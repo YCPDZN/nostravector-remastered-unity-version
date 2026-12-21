@@ -1,0 +1,55 @@
+using UnityEngine;
+
+namespace Nostravector
+{
+    /// <summary>Procedural idle: slow suit breathing, settling weight, and an occasional look across the horizon.</summary>
+    public class WandererIdle : MonoBehaviour
+    {
+        [SerializeField] Transform chest, head, armLeft, armRight;
+        [SerializeField] float breathsPerMinute = 11f;
+        [SerializeField, Range(0f, 1f), Tooltip("Lower it for long hair, beards and high collars.")] float lookRange = 1f;
+
+        Quaternion chestRest, headRest, leftRest, rightRest;
+        Vector3 chestPosition;
+        float yaw, pitch, yawVelocity, pitchVelocity, targetYaw, targetPitch, nextLook;
+
+        void Awake()
+        {
+            chestRest = chest.localRotation; headRest = head.localRotation;
+            leftRest = armLeft.localRotation; rightRest = armRight.localRotation;
+            chestPosition = chest.localPosition;
+        }
+
+        void Update()
+        {
+            float t = Time.time;
+            float breath = Mathf.Sin(t * breathsPerMinute / 60f * Mathf.PI * 2f);
+            float sway = Mathf.PerlinNoise(t * 0.11f, 2f) - 0.5f;
+
+            if (t > nextLook)
+            {
+                nextLook = t + Random.Range(5f, 11f);
+                targetYaw = Random.Range(-24f, 15f) * lookRange;
+                targetPitch = Random.Range(-9f, 3f) * lookRange;
+            }
+            yaw = Mathf.SmoothDamp(yaw, targetYaw, ref yawVelocity, 1.5f);
+            pitch = Mathf.SmoothDamp(pitch, targetPitch, ref pitchVelocity, 1.7f);
+
+            chest.localPosition = chestPosition + chest.parent.InverseTransformVector(transform.up * (breath * 0.0035f));
+            Turn(chest, chestRest, -0.55f * breath, sway * 2.2f, sway * 1.2f);
+            Turn(armLeft, leftRest, 0.5f * breath + sway * 1.5f, 0f, -0.8f * breath);
+            Turn(armRight, rightRest, 0.5f * breath - sway * 1.5f, 0f, 0.8f * breath);
+            Turn(head, headRest, pitch + 0.4f * breath, yaw, 0f);
+        }
+
+        // Angles are about the character's own axes, whatever orientation the bones were exported with.
+        void Turn(Transform bone, Quaternion rest, float x, float y, float z)
+        {
+            var parent = bone.parent;
+            bone.localRotation =
+                Quaternion.AngleAxis(y, parent.InverseTransformDirection(transform.up)) *
+                Quaternion.AngleAxis(x, parent.InverseTransformDirection(transform.right)) *
+                Quaternion.AngleAxis(z, parent.InverseTransformDirection(transform.forward)) * rest;
+        }
+    }
+}

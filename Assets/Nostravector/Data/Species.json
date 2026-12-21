@@ -1,0 +1,409 @@
+{
+  "species": [
+    {
+      "id": "Human",
+      "home": "Earth, Sol III",
+      "homeLabel": "Homeworld",
+      "lore": [
+        "Thirty years ago the Third World War scarred Earth’s cities and redrew its borders. In the decades since, humanity has rebuilt, and only recently turned its eyes upward.",
+        "Spaceflight is still new, costly and dangerous. Every launch from the rebuilt spaceports carries the hopes of a species that nearly ended itself. Resilient, restless and still learning how small they are, humans are the newest arrivals among the stars."
+      ],
+      "hairLabel": "",
+      "lookRange": 1,
+      "skin": [
+        "#f3d6c3",
+        "#e5b593",
+        "#c68b62",
+        "#9c6440",
+        "#6b4227",
+        "#432819"
+      ],
+      "hair": [],
+      "armour": [
+        "#59616e",
+        "#e8ebf0",
+        "#3a3f4b",
+        "#d9772b",
+        "#4f86c6",
+        "#b23a3a",
+        "#6b7a4b",
+        "#c9a24a",
+        "#1b2130"
+      ],
+      "trim": [
+        "#b9bdc2",
+        "#e8ebf0",
+        "#a9dcff",
+        "#ff7a3d",
+        "#ff5f4a",
+        "#7fe0a0",
+        "#c9a24a",
+        "#9a7dff",
+        "#1b2130"
+      ],
+      "visor": [
+        "#1a2436",
+        "#c9a24a",
+        "#c8ccd4",
+        "#b23a3a",
+        "#7fe0a0",
+        "#9a7dff"
+      ],
+      "male": {
+        "model": "Wanderer",
+        "height": 1.85,
+        "reference": [
+          0.02571,
+          0.04629,
+          0.14678,
+          0.0
+        ],
+        "beard": false
+      },
+      "female": {
+        "model": "",
+        "height": 0,
+        "reference": [],
+        "beard": false
+      }
+    },
+    {
+      "id": "Erisian",
+      "home": "Eris, dwarf planet of the outer Sol system",
+      "homeLabel": "Homeworld",
+      "lore": [
+        "Born on the frozen dwarf planet at the far edge of our solar system, Erisians reached Earth long before Earth could reach them.",
+        "They come as travellers: wandering merchants carrying goods no human factory can make, or sworn bodyguards to Earth’s noble houses, prized for their discipline and their silence. Pale, patient and hard to read, an Erisian gives their loyalty once and keeps it for life.",
+        "Their Erisian Empire is old and proud, but it is not free: it is a puppet state of the Chompy Empire. Eris keeps its Matriarch, its great houses and its rites, while the Emperor on Aridaxx has the final word."
+      ],
+      "hairLabel": "Hair colour",
+      "lookRange": 0.7,
+      "skin": [
+        "#eff3f5"
+      ],
+      "hair": [
+        "#f9fafb",
+        "#141414",
+        "#3a2417",
+        "#6b4423",
+        "#9c4a26",
+        "#d9b66d",
+        "#c8ccd4",
+        "#7fc3ff",
+        "#c8619f"
+      ],
+      "armour": [
+        "#636c7c",
+        "#e8ebf0",
+        "#3a3f4b",
+        "#d9772b",
+        "#4f86c6",
+        "#b23a3a",
+        "#6b7a4b",
+        "#c9a24a",
+        "#1b2130"
+      ],
+      "trim": [
+        "#eda8d4",
+        "#e8ebf0",
+        "#a9dcff",
+        "#ff7a3d",
+        "#ff5f4a",
+        "#7fe0a0",
+        "#c9a24a",
+        "#9a7dff",
+        "#1b2130"
+      ],
+      "visor": [],
+      "male": {
+        "model": "Erisian",
+        "height": 1.96,
+        "reference": [
+          0.46636,
+          0.04096,
+          0.08616,
+          0.52508
+        ],
+        "beard": false
+      },
+      "female": {
+        "model": "",
+        "height": 0,
+        "reference": [],
+        "beard": false
+      }
+    },
+    {
+      "id": "Chompy",
+      "home": "Janira Prime and Aridaxx",
+      "homeLabel": "Homeworlds",
+      "lore": [
+        "Chompies live for centuries. The oldest still remember the empire’s fracturing 300 years ago, when the dark lord Sevirrus seized its throne and a civil war tore their worlds apart.",
+        "Those who lived through it carry the memory like a scar. Today the empire stands whole again under Emperor Hak Chompjak V, and Chompies serve him with the utmost loyalty, sworn never to see their worlds divided again."
+      ],
+      "hairLabel": "Hair colour",
+      "lookRange": 0.8,
+      "skin": [
+        "#c4d6f7"
+      ],
+      "hair": [
+        "#654b55",
+        "#141414",
+        "#3a2417",
+        "#6b4423",
+        "#9c4a26",
+        "#d9b66d",
+        "#c8ccd4",
+        "#7fc3ff",
+        "#c8619f"
+      ],
+      "armour": [
+        "#9959c5",
+        "#e8ebf0",
+        "#3a3f4b",
+        "#d9772b",
+        "#4f86c6",
+        "#b23a3a",
+        "#6b7a4b",
+        "#c9a24a",
+        "#1b2130"
+      ],
+      "trim": [
+        "#69b8ea",
+        "#e8ebf0",
+        "#a9dcff",
+        "#ff7a3d",
+        "#ff5f4a",
+        "#7fe0a0",
+        "#c9a24a",
+        "#9a7dff",
+        "#1b2130"
+      ],
+      "visor": [],
+      "male": {
+        "model": "ChompyMale",
+        "height": 2.0,
+        "reference": [
+          0.23219,
+          0.095,
+          0.20865,
+          0.0163
+        ],
+        "beard": true
+      },
+      "female": {
+        "model": "ChompyFemale",
+        "height": 1.93,
+        "reference": [
+          0.26481,
+          0.08028,
+          0.19161,
+          0.01673
+        ],
+        "beard": false
+      }
+    },
+    {
+      "id": "Grek",
+      "home": "Archiostal, the garden space station",
+      "homeLabel": "Home",
+      "lore": [
+        "The Grek make their home aboard Archiostal, a vast garden station where forests and rivers grow beneath artificial skies. Seven great Wards, from Command and Cybernetics to Logistics and Transport, fan out from the Sanctum Ring like the petals of a flower, and the Spire of Archamus rises from its heart. The station belongs to the Order of Archamus, and the Grek Empire is the Order’s puppet state.",
+        "Their lives are shaped by the wise guidance of their god, Archamus, whose teachings they seek before any great journey or decision. Broad, tusked and slow to anger, the Grek tend their station as carefully as they tend their faith."
+      ],
+      "hairLabel": "Hair colour",
+      "lookRange": 0.55,
+      "skin": [
+        "#b8b5a6"
+      ],
+      "hair": [
+        "#6f6152",
+        "#141414",
+        "#3a2417",
+        "#6b4423",
+        "#9c4a26",
+        "#d9b66d",
+        "#c8ccd4",
+        "#7fc3ff",
+        "#c8619f"
+      ],
+      "armour": [
+        "#7c97a8",
+        "#e8ebf0",
+        "#3a3f4b",
+        "#d9772b",
+        "#4f86c6",
+        "#b23a3a",
+        "#6b7a4b",
+        "#c9a24a",
+        "#1b2130"
+      ],
+      "trim": [
+        "#c5a87c",
+        "#e8ebf0",
+        "#a9dcff",
+        "#ff7a3d",
+        "#ff5f4a",
+        "#7fe0a0",
+        "#c9a24a",
+        "#9a7dff",
+        "#1b2130"
+      ],
+      "visor": [],
+      "male": {
+        "model": "GrekMale",
+        "height": 2.06,
+        "reference": [
+          0.21663,
+          0.29855,
+          0.27582,
+          0.09004
+        ],
+        "beard": true
+      },
+      "female": {
+        "model": "GrekFemale",
+        "height": 1.98,
+        "reference": [
+          0.14524,
+          0.25826,
+          0.25155,
+          0.10079
+        ],
+        "beard": false
+      }
+    },
+    {
+      "id": "Taredesiban",
+      "home": "Timpur Prime, Timpur, at the far edge of the galaxy",
+      "homeLabel": "Homeworld",
+      "lore": [
+        "The Taredesibans live at the very tip of the galaxy’s outer spiral arm, on the opposite side of the galaxy from Sol. Tall, pale-blue and long-lived, with swept-back pointed ears, they walk in dark indigo armour lit with teal, armour their smiths engrave by hand and pass from parent to child.",
+        "Their worlds are the Republic of Timpur, governed from Timpur Prime by an elected senate and a First Consul. The last kings of Timpur gave up their throne but not their crown: every First Consul takes the name Timpur and wears it, and the Republic is led today by Timpur IV.",
+        "Like the Grek, they worship Archamus, the Prime Good, and have for twelve billion years, since Taredesiba I, their first king, called on his light against Obsidnia and was answered. For as long as anyone can remember the Republic has been a puppet of the Chompy Empire. Timpur votes, debates and keeps its own laws, but Aridaxx decides its wars and its treaties. Taredesibans are proud of the Republic and quiet about the strings, and few of them ever travel as far as Sol."
+      ],
+      "hairLabel": "Hair colour",
+      "lookRange": 0.7,
+      "skin": [
+        "#a2bbdf"
+      ],
+      "hair": [
+        "#4a5469",
+        "#141414",
+        "#3a2417",
+        "#6b4423",
+        "#9c4a26",
+        "#d9b66d",
+        "#c8ccd4",
+        "#7fc3ff",
+        "#c8619f"
+      ],
+      "armour": [
+        "#35385a",
+        "#e8ebf0",
+        "#3a3f4b",
+        "#d9772b",
+        "#4f86c6",
+        "#b23a3a",
+        "#6b7a4b",
+        "#c9a24a",
+        "#1b2130"
+      ],
+      "trim": [
+        "#59e7e1",
+        "#e8ebf0",
+        "#a9dcff",
+        "#ff7a3d",
+        "#ff5f4a",
+        "#7fe0a0",
+        "#c9a24a",
+        "#9a7dff",
+        "#1b2130"
+      ],
+      "visor": [],
+      "male": {
+        "model": "Taredesiban",
+        "height": 1.98,
+        "reference": [
+          0.09937,
+          0.04518,
+          0.23138,
+          0.02214
+        ],
+        "beard": true
+      },
+      "female": {
+        "model": "",
+        "height": 0,
+        "reference": [],
+        "beard": false
+      }
+    },
+    {
+      "id": "Oilkoumene",
+      "home": "the Cyrannus Galaxy, five galaxies from the Milky Way",
+      "homeLabel": "Homeworld",
+      "lore": [
+        "The Oilkoumene are ancient, primordial beings from the Cyrannus Galaxy, five galaxies from our own. They were old when the Milky Way’s first stars were young: tall and long-necked, scaled like dragons, with crowns of swept horns, and armour of silver that glows green from within.",
+        "They are wise, and they are powerful. A single Oilkoumene, given the tools to do it, can rule an empire of massive proportions, and more than one has. Their own empire once spanned all of Cyrannus, and its name is still spoken there with fear.",
+        "The Vectors, the sons of Lord Zark, wear Oilkoumene bodies. Few Oilkoumene speak of what that means, and fewer still have travelled as far as the Milky Way. The ones who have rarely say why."
+      ],
+      "hairLabel": "Crown colour",
+      "lookRange": 0.9,
+      "skin": [
+        "#6f7c89"
+      ],
+      "hair": [
+        "#8e9bac",
+        "#141414",
+        "#3a2417",
+        "#6b4423",
+        "#9c4a26",
+        "#d9b66d",
+        "#c8ccd4",
+        "#7fc3ff",
+        "#c8619f"
+      ],
+      "armour": [
+        "#d4dddf",
+        "#e8ebf0",
+        "#3a3f4b",
+        "#d9772b",
+        "#4f86c6",
+        "#b23a3a",
+        "#6b7a4b",
+        "#c9a24a",
+        "#1b2130"
+      ],
+      "trim": [
+        "#acffd7",
+        "#e8ebf0",
+        "#a9dcff",
+        "#ff7a3d",
+        "#ff5f4a",
+        "#7fe0a0",
+        "#c9a24a",
+        "#9a7dff",
+        "#1b2130"
+      ],
+      "visor": [],
+      "male": {
+        "model": "Oilkoumene",
+        "height": 2.3,
+        "reference": [
+          0.03832,
+          0.2377,
+          0.18991,
+          0.03125
+        ],
+        "beard": false
+      },
+      "female": {
+        "model": "",
+        "height": 0,
+        "reference": [],
+        "beard": false
+      }
+    }
+  ]
+}

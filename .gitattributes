@@ -1,0 +1,14 @@
+* -text
+*.cs text diff=csharp
+*.shader text
+*.hlsl text
+*.uxml text
+*.uss text
+*.tss text
+*.json text
+*.md text
+*.fbx binary
+*.png binary
+*.jpg binary
+*.wav binary
+*.ttf binary

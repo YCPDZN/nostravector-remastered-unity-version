@@ -1,0 +1,10 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:nv="Nostravector">
+    <ui:Style src="project://database/Assets/Nostravector/UI/MainMenu.uss" />
+    <ui:VisualElement name="screen" class="screen" focusable="true">
+        <ui:VisualElement class="placeholder" picking-mode="Ignore">
+            <ui:Label class="placeholder__title" text="Expedition 01" />
+            <ui:Label class="placeholder__text" text="Gameplay starts in this scene. Press Esc for the main menu." />
+        </ui:VisualElement>
+        <ui:VisualElement name="fader" class="fader" picking-mode="Ignore" />
+    </ui:VisualElement>
+</ui:UXML>

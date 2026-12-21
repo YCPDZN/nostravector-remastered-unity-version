@@ -1,0 +1,108 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Nostravector
+{
+    /// <summary>Player options. Saved in PlayerPrefs, applied the moment they change.</summary>
+    public static class GameSettings
+    {
+        public static event Action Changed;
+
+        public static readonly int[] FrameLimits = { 30, 60, 120, 144, -1 };
+        public static readonly string[] WindowModes = { "Fullscreen", "Borderless", "Windowed" };
+
+        public static float Master { get => F("master", 0.8f); set => Set("master", Mathf.Clamp01(value)); }
+        public static float Music { get => F("music", 0.7f); set => Set("music", Mathf.Clamp01(value)); }
+        public static float Effects { get => F("effects", 0.8f); set => Set("effects", Mathf.Clamp01(value)); }
+        public static float Brightness { get => F("brightness", 0.5f); set => Set("brightness", Mathf.Clamp01(value)); }
+        public static int WindowMode { get => I("window", 1); set => Set("window", value, true); }
+        public static int Resolution { get => I("resolution", -1); set => Set("resolution", value, true); }
+        public static bool VSync { get => I("vsync", 1) == 1; set => Set("vsync", value ? 1 : 0, true); }
+        public static int FrameLimit { get => I("limit", 4); set => Set("limit", value, true); }
+        public static int Quality { get => I("quality", RecommendedQuality); set => Set("quality", value, true); }
+        public static bool ReducedMotion { get => I("reducedMotion", 0) == 1; set => Set("reducedMotion", value ? 1 : 0, false); }
+
+        // First launch: pick a tier from video memory. The player's own choice wins afterwards.
+        static int RecommendedQuality =>
+            Mathf.Clamp(SystemInfo.graphicsMemorySize >= 5000 ? 2 : SystemInfo.graphicsMemorySize >= 1900 ? 1 : 0, 0, QualitySettings.names.Length - 1);
+
+        static List<Vector2Int> resolutions;
+        public static List<Vector2Int> Resolutions
+        {
+            get
+            {
+                if (resolutions != null) return resolutions;
+                resolutions = new List<Vector2Int>();
+                foreach (var r in Screen.resolutions)
+                {
+                    var size = new Vector2Int(r.width, r.height);
+                    if (r.width >= 1024 && !resolutions.Contains(size)) resolutions.Add(size);
+                }
+                if (resolutions.Count == 0) resolutions.Add(new Vector2Int(Screen.width, Screen.height));
+                return resolutions;
+            }
+        }
+
+        public static int ResolutionIndex
+        {
+            get
+            {
+                int saved = Resolution;
+                if (saved >= 0 && saved < Resolutions.Count) return saved;
+                int native = Resolutions.IndexOf(new Vector2Int(Screen.currentResolution.width, Screen.currentResolution.height));
+                return native >= 0 ? native : Resolutions.Count - 1;
+            }
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics()
+        {
+            Changed = null;
+            resolutions = null;
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void Boot() => ApplyDisplay();
+
+        public static void ResetToDefaults()
+        {
+            foreach (var key in new[] { "master", "music", "effects", "brightness", "window", "resolution", "vsync", "limit", "quality", "reducedMotion" })
+                PlayerPrefs.DeleteKey(Prefix + key);
+            ApplyDisplay();
+            Changed?.Invoke();
+        }
+
+        public static void Save() => PlayerPrefs.Save();
+
+        static void ApplyDisplay()
+        {
+            int quality = Mathf.Clamp(Quality, 0, QualitySettings.names.Length - 1);
+            if (QualitySettings.GetQualityLevel() != quality) QualitySettings.SetQualityLevel(quality, true);
+            QualitySettings.vSyncCount = VSync ? 1 : 0;
+            Application.targetFrameRate = FrameLimits[Mathf.Clamp(FrameLimit, 0, FrameLimits.Length - 1)];
+
+            if (Application.isEditor) return;
+            var size = Resolutions[ResolutionIndex];
+            var mode = WindowMode switch
+            {
+                0 => FullScreenMode.ExclusiveFullScreen,
+                1 => FullScreenMode.FullScreenWindow,
+                _ => FullScreenMode.Windowed
+            };
+            if (Screen.width != size.x || Screen.height != size.y || Screen.fullScreenMode != mode)
+                Screen.SetResolution(size.x, size.y, mode);
+        }
+
+        const string Prefix = "nv.";
+        static float F(string key, float fallback) => PlayerPrefs.GetFloat(Prefix + key, fallback);
+        static int I(string key, int fallback) => PlayerPrefs.GetInt(Prefix + key, fallback);
+        static void Set(string key, float value) { PlayerPrefs.SetFloat(Prefix + key, value); Changed?.Invoke(); }
+        static void Set(string key, int value, bool display)
+        {
+            PlayerPrefs.SetInt(Prefix + key, value);
+            if (display) ApplyDisplay();
+            Changed?.Invoke();
+        }
+    }
+}

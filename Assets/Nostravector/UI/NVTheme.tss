@@ -1,0 +1,9 @@
+/* Runtime theme for NOSTRAVECTOR panels. Screens carry their own styles;
+   this only makes every UIDocument fill the display. */
+.unity-ui-document__root {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}

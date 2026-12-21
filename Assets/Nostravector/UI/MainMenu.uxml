@@ -1,0 +1,62 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:nv="Nostravector">
+    <ui:Style src="project://database/Assets/Nostravector/UI/MainMenu.uss" />
+    <ui:VisualElement name="screen" class="screen">
+        <ui:VisualElement class="scrim" picking-mode="Ignore" />
+
+        <ui:VisualElement name="brand" class="brand" picking-mode="Ignore">
+            <nv:VectorEmblem name="emblem" class="brand__emblem" picking-mode="Ignore" />
+            <ui:VisualElement name="wordmark" class="brand__wordmark" picking-mode="Ignore" />
+            <ui:Label name="division" class="brand__division" text="EXPLORATION DIVISION" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+        <nv:SelectionMarker name="marker" class="marker" picking-mode="Ignore" />
+
+        <ui:VisualElement name="main" class="view view--main" picking-mode="Ignore">
+            <nv:MenuItem name="continue" class="menu-item" label="CONTINUE" />
+            <nv:MenuItem name="newExpedition" class="menu-item" label="NEW EXPEDITION" detail="Create a wanderer. Leave the ridge. Follow the vector." />
+            <nv:MenuItem name="wanderer" class="menu-item" label="WANDERER" detail="Change how you look. Your species stays." />
+            <nv:MenuItem name="settings" class="menu-item" label="SETTINGS" detail="Audio, display and motion." />
+            <nv:MenuItem name="credits" class="menu-item" label="CREDITS" detail="Who and what made this." />
+            <nv:MenuItem name="quit" class="menu-item" label="QUIT" detail="Return to desktop." />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="settingsView" class="view view--settings" picking-mode="Ignore" />
+
+        <ui:VisualElement name="creatorView" class="view view--creator" picking-mode="Ignore">
+            <ui:VisualElement name="creatorForm" class="creator__form" picking-mode="Ignore" />
+            <ui:VisualElement class="creator__lore" picking-mode="Ignore">
+                <ui:Label name="speciesHome" class="creator__home" picking-mode="Ignore" />
+                <ui:Label name="speciesLore" class="creator__text" picking-mode="Ignore" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="creditsView" class="view view--credits" picking-mode="Ignore">
+            <ui:Label class="view__title" text="CREDITS" />
+            <ui:VisualElement name="creditsBody" class="credits" picking-mode="Ignore" />
+            <nv:MenuItem name="creditsBack" class="menu-item menu-item--small" label="BACK" />
+        </ui:VisualElement>
+
+        <ui:Label name="detail" class="detail" picking-mode="Ignore" />
+
+        <ui:VisualElement name="hints" class="hints" picking-mode="Ignore">
+            <ui:Label name="version" class="hints__version" picking-mode="Ignore" />
+            <ui:Label class="hints__key" text="ENTER" picking-mode="Ignore" />
+            <ui:Label class="hints__text" text="Select" picking-mode="Ignore" />
+            <ui:Label class="hints__key" text="ESC" picking-mode="Ignore" />
+            <ui:Label class="hints__text" text="Back" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="dialog" class="dialog">
+            <ui:VisualElement class="dialog__body" picking-mode="Ignore">
+                <ui:Label name="dialogTitle" class="dialog__title" />
+                <ui:Label name="dialogText" class="dialog__text" />
+                <ui:VisualElement class="dialog__actions" picking-mode="Ignore">
+                    <nv:MenuItem name="dialogYes" class="dialog-item" />
+                    <nv:MenuItem name="dialogNo" class="dialog-item" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="fader" class="fader" picking-mode="Ignore" />
+    </ui:VisualElement>
+</ui:UXML>

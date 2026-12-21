@@ -1,0 +1,633 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.SceneManagement;
+using UnityEngine.UIElements;
+
+namespace Nostravector.EditorTools
+{
+    /// <summary>
+    /// Assembles materials and scenes from the source assets. Runs once by itself when the project is
+    /// first opened; afterwards the scenes are ordinary scenes and can be edited by hand.
+    /// Tools > Nostravector > Rebuild scenes starts over.
+    /// </summary>
+    public static class ProjectBuilder
+    {
+        const string Root = "Assets/Nostravector/";
+        const string MenuScene = Root + "Scenes/MainMenu.unity";
+        const string ExpeditionScene = Root + "Scenes/Expedition.unity";
+        const string Generated = Root + "Settings/";
+
+        static readonly Vector3 PlanetCenter = new Vector3(930f, 215f, 4000f);
+        const float PlanetRadius = 850f;
+        static readonly Vector3 StarOnDisc = new Vector3(-0.62f, 0.40f, -0.67f);
+
+        [InitializeOnLoadMethod]
+        static void BuildOnFirstOpen()
+        {
+            if (!File.Exists(MenuScene)) EditorApplication.update += BuildWhenIdle;
+        }
+
+        static void BuildWhenIdle()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling || EditorApplication.isUpdating) return;
+            EditorApplication.update -= BuildWhenIdle;
+            if (!File.Exists(MenuScene)) Build();
+        }
+
+        [UnityEditor.MenuItem("Tools/Nostravector/Rebuild scenes")]
+        static void RebuildFromMenu()
+        {
+            if (EditorUtility.DisplayDialog("Rebuild scenes", "This recreates the main menu and expedition scenes and their materials. Changes you made to them by hand are lost.", "Rebuild", "Cancel"))
+                Build();
+        }
+
+        public static void Build()
+        {
+            ConfigureImports();
+            BuildMaterials();
+            BuildProfile();
+            BuildPanel();
+            BuildSpecies();
+            AssetDatabase.SaveAssets();
+
+            BuildExpedition();
+            BuildMenu();
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(MenuScene, true), new EditorBuildSettingsScene(ExpeditionScene, true) };
+            AssetDatabase.SaveAssets();
+        }
+
+        // ------------------------------------------------------------ imports
+
+        static void ConfigureImports()
+        {
+            foreach (string path in Directory.GetFiles(Root + "Art/Character"))
+            {
+                if (path.EndsWith(".meta")) continue;
+                string file = "Art/Character/" + Path.GetFileName(path);
+                if (file.EndsWith("_Normal.png")) Texture(file, t => t.textureType = TextureImporterType.NormalMap);
+                else if (file.EndsWith("_Mask.png") || file.EndsWith("_Surface.png"))
+                    Texture(file, t => { t.sRGBTexture = false; t.alphaSource = TextureImporterAlphaSource.FromInput; t.alphaIsTransparency = false; t.textureCompression = TextureImporterCompression.CompressedHQ; });
+                else if (file.Contains("_BaseColor.")) Texture(file, t => t.textureCompression = TextureImporterCompression.CompressedHQ);
+                else if (file.EndsWith(".fbx")) Model(file, ModelImporterAnimationType.Generic);
+            }
+            Texture("Art/Environment/Rock_Normal.png", t => { t.textureType = TextureImporterType.NormalMap; t.anisoLevel = 8; });
+            Texture("Art/Environment/Rock_Mask.png", t => { t.sRGBTexture = false; t.alphaSource = TextureImporterAlphaSource.FromInput; t.anisoLevel = 4; });
+            Texture("Art/Environment/Cloud_Noise.png", t => { t.sRGBTexture = false; t.textureCompression = TextureImporterCompression.CompressedHQ; });
+            foreach (var name in new[] { "Wordmark", "Scrim" })
+                Texture($"Art/Brand/{name}.png", t =>
+                {
+                    t.alphaIsTransparency = true;
+                    t.wrapMode = TextureWrapMode.Clamp;
+                    t.npotScale = TextureImporterNPOTScale.None;
+                    t.maxTextureSize = 4096;
+                    t.mipmapEnabled = name == "Wordmark";
+                    t.filterMode = FilterMode.Trilinear;
+                    t.textureCompression = TextureImporterCompression.Uncompressed;
+                });
+
+            Model("Art/Environment/Terrain.fbx", ModelImporterAnimationType.None);
+
+            var music = (AudioImporter)AssetImporter.GetAtPath(Root + "Audio/Music_Menu.wav");
+            var sample = music.defaultSampleSettings;
+            sample.loadType = AudioClipLoadType.Streaming;
+            sample.compressionFormat = AudioCompressionFormat.Vorbis;
+            sample.quality = 0.8f;
+            music.defaultSampleSettings = sample;
+            music.SaveAndReimport();
+        }
+
+        static void Texture(string path, System.Action<TextureImporter> configure)
+        {
+            var importer = (TextureImporter)AssetImporter.GetAtPath(Root + path);
+            importer.maxTextureSize = 2048;
+            configure(importer);
+            importer.SaveAndReimport();
+        }
+
+        static void Model(string path, ModelImporterAnimationType rig)
+        {
+            var importer = (ModelImporter)AssetImporter.GetAtPath(Root + path);
+            importer.materialImportMode = ModelImporterMaterialImportMode.None;
+            importer.animationType = rig;
+            importer.importAnimation = false;
+            importer.importCameras = importer.importLights = false;
+            importer.importTangents = ModelImporterTangents.CalculateMikk;
+            importer.SaveAndReimport();
+        }
+
+        // ------------------------------------------------------------ assets
+
+        // Opening a new scene unloads assets that only a script variable points at,
+        // so each scene loads the generated assets again instead of sharing references.
+        class Materials
+        {
+            public readonly Material Rock = Load<Material>("Settings/Rock.mat"),
+                Sky = Load<Material>("Settings/Sky.mat"), Planet = Load<Material>("Settings/Planet.mat"), Field = Load<Material>("Settings/VectorField.mat"),
+                Sea = Load<Material>("Settings/CloudSea.mat"), Mote = Load<Material>("Settings/Mote.mat");
+            public readonly Mesh Quad = Load<Mesh>("Settings/FacingQuad.asset"), SeaPlane = Load<Mesh>("Settings/SeaPlane.asset");
+        }
+
+        static T Load<T>(string path) where T : Object
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<T>(Root + path);
+            if (asset == null) throw new FileNotFoundException($"Missing {typeof(T).Name}: {Root + path}");
+            return asset;
+        }
+
+        static T Store<T>(T asset, string name) where T : Object
+        {
+            Directory.CreateDirectory(Generated);
+            string path = Generated + name;
+            var existing = AssetDatabase.LoadAssetAtPath<T>(path);
+            if (existing != null)
+            {
+                asset.name = existing.name;
+                EditorUtility.CopySerialized(asset, existing);
+                Object.DestroyImmediate(asset);
+                return existing;
+            }
+            AssetDatabase.CreateAsset(asset, path);
+            return asset;
+        }
+
+        static Material NewMaterial(string shader)
+        {
+            var found = Shader.Find(shader);
+            if (found == null) throw new System.InvalidOperationException($"Shader '{shader}' did not compile or is missing.");
+            return new Material(found);
+        }
+
+        static void BuildMaterials()
+        {
+            var rock = NewMaterial("Nostravector/Rock");
+            rock.SetTexture("_RockNormal", Load<Texture2D>("Art/Environment/Rock_Normal.png"));
+            rock.SetTexture("_RockMask", Load<Texture2D>("Art/Environment/Rock_Mask.png"));
+            var sea = NewMaterial("Nostravector/Cloud Sea");
+            sea.SetTexture("_Noise", Load<Texture2D>("Art/Environment/Cloud_Noise.png"));
+            var planet = NewMaterial("Nostravector/Eclipsed Planet");
+            planet.SetVector("_Sun", StarOnDisc);
+            var field = NewMaterial("Nostravector/Vector Field");
+            field.SetVector("_Sun", StarOnDisc);
+
+            var quad = new Mesh
+            {
+                vertices = new[] { new Vector3(-.5f, -.5f), new Vector3(-.5f, .5f), new Vector3(.5f, .5f), new Vector3(.5f, -.5f) },
+                triangles = new[] { 0, 1, 2, 0, 2, 3 },
+                bounds = new Bounds(Vector3.zero, Vector3.one * 6.2f)
+            };
+            var plane = new Mesh
+            {
+                vertices = new[] { new Vector3(-1, 0, -1), new Vector3(-1, 0, 1), new Vector3(1, 0, 1), new Vector3(1, 0, -1) },
+                triangles = new[] { 0, 1, 2, 0, 2, 3 },
+                bounds = new Bounds(Vector3.zero, new Vector3(2f, 0.1f, 2f))
+            };
+
+            Store(rock, "Rock.mat");
+            Store(NewMaterial("Nostravector/Sky"), "Sky.mat");
+            Store(planet, "Planet.mat");
+            Store(field, "VectorField.mat");
+            Store(sea, "CloudSea.mat");
+            Store(NewMaterial("Nostravector/Mote"), "Mote.mat");
+            Store(quad, "FacingQuad.asset");
+            Store(plane, "SeaPlane.asset");
+        }
+
+        // ------------------------------------------------------------ species
+
+        [System.Serializable] class SpeciesFile { public SpeciesData[] species; }
+        [System.Serializable] class BodyData { public string model; public float height; public float[] reference; public bool beard; }
+        [System.Serializable]
+        class SpeciesData
+        {
+            public string id, homeLabel, home, hairLabel;
+            public string[] lore, skin, hair, armour, trim, visor;
+            public float lookRange;
+            public BodyData male, female;
+        }
+
+        static void BuildSpecies()
+        {
+            var file = JsonUtility.FromJson<SpeciesFile>(Load<TextAsset>("Data/Species.json").text);
+            var catalog = ScriptableObject.CreateInstance<SpeciesCatalog>();
+            catalog.entries = file.species.Select(d => new SpeciesEntry
+            {
+                species = (Species)System.Enum.Parse(typeof(Species), d.id),
+                homeLabel = d.homeLabel, home = d.home, lore = d.lore, hairLabel = d.hairLabel,
+                skin = d.skin.Length == 1 ? Shades(d.skin[0]) : d.skin.Select(Hex).ToArray(),
+                hair = d.hair.Select(Hex).ToArray(), armour = d.armour.Select(Hex).ToArray(),
+                trim = d.trim.Select(Hex).ToArray(), visor = d.visor.Select(Hex).ToArray(),
+                male = BuildBody(d.male, d), female = BuildBody(d.female, d)
+            }).ToArray();
+
+            string path = Root + "Data/SpeciesCatalog.asset";
+            var existing = AssetDatabase.LoadAssetAtPath<SpeciesCatalog>(path);
+            if (existing == null) { AssetDatabase.CreateAsset(catalog, path); return; }
+            existing.entries = catalog.entries;
+            EditorUtility.SetDirty(existing);
+        }
+
+        static WandererBody BuildBody(BodyData data, SpeciesData species)
+        {
+            if (string.IsNullOrEmpty(data.model)) return null;
+            string art = "Art/Character/" + data.model;
+            var instance = (GameObject)PrefabUtility.InstantiatePrefab(Load<GameObject>(art + ".fbx"));
+            instance.name = data.model;
+            var skins = instance.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            SkinnedMeshRenderer Part(string name) => skins.FirstOrDefault(s => s.name == name);
+            var beard = Part("Beard");
+            var bare = Part("Bare");
+            var body = Part("Body") ?? skins[0];
+
+            var skinMaterial = CharacterMaterial(data, art, data.model);
+            foreach (var skin in skins)
+            {
+                skin.sharedMaterial = skin == bare ? CharacterMaterial(data, art + "_Bare", data.model + "_Bare") : skinMaterial;
+                skin.updateWhenOffscreen = true;
+            }
+            if (bare != null) bare.gameObject.SetActive(false);
+
+            Transform Bone(string name) => instance.GetComponentsInChildren<Transform>().First(t => t.name == name);
+            var idle = instance.AddComponent<WandererIdle>();
+            Set(idle, "chest", Bone("Chest"));
+            Set(idle, "head", Bone("Head"));
+            Set(idle, "armLeft", Bone("Arm_L"));
+            Set(idle, "armRight", Bone("Arm_R"));
+            Set(idle, "lookRange", species.lookRange);
+            var wanderer = instance.AddComponent<WandererBody>();
+            Set(wanderer, "height", data.height);
+            Set(wanderer, "body", body);
+            Set(wanderer, "beard", beard);
+            Set(wanderer, "shaven", bare);
+
+            Directory.CreateDirectory(Root + "Prefabs/Characters");
+            var prefab = PrefabUtility.SaveAsPrefabAsset(instance, $"{Root}Prefabs/Characters/{data.model}.prefab");
+            Object.DestroyImmediate(instance);
+            return prefab.GetComponent<WandererBody>();
+        }
+
+        static Material CharacterMaterial(BodyData data, string art, string name)
+        {
+            var material = NewMaterial("Nostravector/Character");
+            string colour = File.Exists(Root + art + "_BaseColor.jpg") ? "_BaseColor.jpg" : "_BaseColor.png";
+            material.SetTexture("_BaseMap", Load<Texture2D>(art + colour));
+            material.SetTexture("_BumpMap", Load<Texture2D>(art + "_Normal.png"));
+            material.SetTexture("_MaskMap", Load<Texture2D>(art + "_Mask.png"));
+            material.SetTexture("_SurfaceMap", Load<Texture2D>(art + "_Surface.png"));
+            material.SetVector("_RefLum", new Vector4(data.reference[0], data.reference[1], data.reference[2], data.reference[3]));
+            material.SetFloat("_Visor", data.model == "Wanderer" ? 1f : 0f);
+            // Only capes and long hair carry painted wind weights.
+            if (data.model != "Erisian" && data.model != "Taredesiban" && data.model != "ChompyFemale") material.SetVector("_Wind", Vector4.zero);
+            return Store(material, name + ".mat");
+        }
+
+        static Color Hex(string html) => ColorUtility.TryParseHtmlString(html, out var colour) ? colour : Color.magenta;
+
+        // The original game's six variations on a species' own skin: darker, lighter, warmer, cooler.
+        static Color[] Shades(string html)
+        {
+            var steps = new[] { Vector2.zero, new Vector2(0f, -0.14f), new Vector2(0f, 0.10f), new Vector2(0.06f, -0.02f), new Vector2(-0.06f, -0.02f), new Vector2(0.14f, -0.06f), new Vector2(-0.14f, 0.02f) };
+            return steps.Select(step => Shift(Hex(html), step.x, step.y)).ToArray();
+        }
+
+        static Color Shift(Color colour, float hue, float light)
+        {
+            float max = Mathf.Max(colour.r, colour.g, colour.b), min = Mathf.Min(colour.r, colour.g, colour.b), l = (max + min) * 0.5f, span = max - min;
+            Color.RGBToHSV(colour, out float h, out _, out _);
+            float s = span < 1e-5f ? 0f : span / (1f - Mathf.Abs(2f * l - 1f));
+            h = Mathf.Repeat(h + hue, 1f);
+            l = Mathf.Clamp01(l + light);
+            float chroma = (1f - Mathf.Abs(2f * l - 1f)) * s;
+            var pure = Color.HSVToRGB(h, 1f, 1f);
+            float floor = l - chroma * 0.5f;
+            return new Color(pure.r * chroma + floor, pure.g * chroma + floor, pure.b * chroma + floor);
+        }
+
+        static void BuildProfile()
+        {
+            string path = Generated + "MenuGrade.asset";
+            AssetDatabase.DeleteAsset(path);
+            var profile = ScriptableObject.CreateInstance<VolumeProfile>();
+            AssetDatabase.CreateAsset(profile, path);
+
+            Add<Tonemapping>(profile).mode.Override(TonemappingMode.ACES);
+            var bloom = Add<Bloom>(profile);
+            bloom.threshold.Override(1.05f);
+            bloom.intensity.Override(0.55f);
+            bloom.scatter.Override(0.72f);
+            bloom.tint.Override(new Color(0.90f, 0.94f, 1f));
+            bloom.highQualityFiltering.Override(true);
+            var vignette = Add<Vignette>(profile);
+            vignette.intensity.Override(0.27f);
+            vignette.smoothness.Override(0.5f);
+            vignette.color.Override(Palette.Void);
+            var grade = Add<ColorAdjustments>(profile);
+            grade.postExposure.Override(0.35f);
+            grade.contrast.Override(8f);
+            grade.saturation.Override(6f);
+            var grain = Add<FilmGrain>(profile);
+            grain.type.Override(FilmGrainLookup.Thin1);
+            grain.intensity.Override(0.22f);
+            grain.response.Override(0.8f);
+            EditorUtility.SetDirty(profile);
+        }
+
+        static T Add<T>(VolumeProfile profile) where T : VolumeComponent
+        {
+            var component = profile.Add<T>();
+            component.name = typeof(T).Name;
+            component.hideFlags = HideFlags.HideInInspector | HideFlags.HideInHierarchy;
+            AssetDatabase.AddObjectToAsset(component, profile);
+            return component;
+        }
+
+        static void BuildPanel()
+        {
+            var panel = ScriptableObject.CreateInstance<PanelSettings>();
+            panel.themeStyleSheet = Load<ThemeStyleSheet>("UI/NVTheme.tss");
+            panel.scaleMode = PanelScaleMode.ScaleWithScreenSize;
+            panel.referenceResolution = new Vector2Int(1920, 1080);
+            panel.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
+            panel.match = 1f;
+            Store(panel, "MenuPanel.asset");
+        }
+
+        // ------------------------------------------------------------ scenes
+
+        static void BuildMenu()
+        {
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var world = BuildWorld();
+
+            var rig = world.camera.gameObject.AddComponent<MenuCamera>();
+            Set(rig, "shots", new[]
+            {
+                Shot(MenuShot.Arrival,  new Vector3(-2.60f, 4.60f, -12.5f), new Vector3(-3.0f, 4.0f, 0f), 35f, 0f),
+                Shot(MenuShot.Main,     new Vector3(-1.35f, 2.20f, -7.40f), new Vector3(0.6f, 0f, 0f), 35f, 5.2f),
+                Shot(MenuShot.Settings, new Vector3(-2.35f, 1.62f, 2.55f), new Vector3(1.0f, 121f, 0f), 34f, 2.3f, 0.7f),
+                Shot(MenuShot.Credits,  new Vector3(-1.35f, 0.85f, -4.10f), new Vector3(-9.5f, 1.5f, 0f), 40f, 2.3f),
+                Shot(MenuShot.Create,   new Vector3(-2.75f, 1.45f, 4.05f), new Vector3(4.5f, 141.0f, 0f), 34f, 2.0f, 0.45f),
+                Shot(MenuShot.Portrait, new Vector3(-1.20f, 1.74f, 1.78f), new Vector3(1.5f, 137.5f, 0f), 34f, 1.5f, 1f),
+                Shot(MenuShot.Launch,   new Vector3(0.25f, 3.60f, 6.50f), new Vector3(-4.5f, 12f, 0f), 58f, 5.6f)
+            });
+
+            var ui = NewUi("UI/MainMenu.uxml");
+            var controller = ui.AddComponent<MainMenuController>();
+            Set(controller, "menuCamera", rig);
+            Set(controller, "field", world.field);
+            Set(controller, "stage", world.stage);
+            Set(controller, "creditsText", Load<TextAsset>("UI/Credits.txt"));
+            Save(scene, MenuScene);
+        }
+
+        static void BuildExpedition()
+        {
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var world = BuildWorld();
+            world.camera.transform.SetPositionAndRotation(new Vector3(-0.75f, 1.95f, -2.9f), Quaternion.Euler(2f, 4f, 0f));
+            world.camera.fieldOfView = 48f;
+            NewUi("UI/Expedition.uxml").AddComponent<ExpeditionPlaceholder>();
+            Save(scene, ExpeditionScene);
+        }
+
+        static void Save(Scene scene, string path)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            EditorSceneManager.SaveScene(scene, path);
+        }
+
+        static MenuCamera.Shot Shot(MenuShot id, Vector3 position, Vector3 euler, float fov, float seconds, float follow = 0f) =>
+            new MenuCamera.Shot { id = id, position = position, euler = euler, fieldOfView = fov, seconds = seconds, follow = follow };
+
+        static GameObject NewUi(string uxml)
+        {
+            var ui = new GameObject("Interface");
+            var document = ui.AddComponent<UIDocument>();
+            document.panelSettings = Load<PanelSettings>("Settings/MenuPanel.asset");
+            document.visualTreeAsset = Load<VisualTreeAsset>(uxml);
+            return ui;
+        }
+
+        static (Camera camera, VectorField field, WandererStage stage) BuildWorld()
+        {
+            var m = new Materials();
+
+            // Light and air
+            RenderSettings.skybox = m.Sky;
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.105f, 0.135f, 0.200f);
+            RenderSettings.ambientEquatorColor = new Color(0.070f, 0.084f, 0.115f);
+            RenderSettings.ambientGroundColor = new Color(0.034f, 0.038f, 0.050f);
+            RenderSettings.fog = false;
+            RenderSettings.reflectionIntensity = 1f;
+
+            var light = new GameObject("Star Light").AddComponent<Light>();
+            light.type = LightType.Directional;
+            light.color = new Color(1f, 0.93f, 0.86f);
+            light.intensity = 3.6f;
+            light.shadows = LightShadows.Soft;
+            light.transform.rotation = Quaternion.LookRotation(-new Vector3(-0.42f, 0.46f, 1f));
+            RenderSettings.sun = light;
+
+            var fill = new GameObject("Suit Fill Light").AddComponent<Light>();
+            fill.type = LightType.Spot;
+            fill.color = new Color(0.86f, 0.92f, 1f);
+            fill.intensity = 70f;
+            fill.range = 16f;
+            fill.spotAngle = 38f;
+            fill.innerSpotAngle = 12f;
+            fill.transform.position = new Vector3(-4.2f, 3.6f, -5.2f);
+            fill.transform.LookAt(new Vector3(0f, 1.25f, 0f));
+
+            var rim = new GameObject("Suit Rim Light").AddComponent<Light>();
+            rim.type = LightType.Spot;
+            rim.color = new Color(1f, 0.90f, 0.80f);
+            rim.intensity = 105f;
+            rim.range = 14f;
+            rim.spotAngle = 40f;
+            rim.innerSpotAngle = 20f;
+            rim.transform.position = new Vector3(-3.6f, 3.9f, 3.6f);
+            rim.transform.LookAt(new Vector3(0f, 1.2f, 0f));
+
+            Vector2 onDisc = new Vector2(StarOnDisc.x, StarOnDisc.y).normalized * PlanetRadius;
+            var forward = PlanetCenter.normalized;
+            var right = Vector3.Cross(Vector3.up, forward).normalized;
+            var star = PlanetCenter + right * onDisc.x + Vector3.Cross(forward, right) * onDisc.y;
+            var air = new GameObject("Atmosphere").AddComponent<Atmosphere>();
+            air.towardStar = star.normalized;
+
+            // Sky objects
+            var planet = Render("Eclipsed Planet", m.Quad, m.Planet, PlanetCenter, Vector3.one * PlanetRadius);
+            var fieldObject = Render("Vector Field", null, m.Field, PlanetCenter, Vector3.one * PlanetRadius);
+            var field = fieldObject.AddComponent<VectorField>();
+            planet.isStatic = false;
+
+            // Ground
+            var terrain = Load<GameObject>("Art/Environment/Terrain.fbx");
+            var land = new GameObject("Landscape").transform;
+            Mesh Part(string name) => terrain.GetComponentsInChildren<MeshFilter>(true).First(f => f.name == name).sharedMesh;
+            var outcrop = Render("Outcrop", Part("Outcrop"), m.Rock, Vector3.zero, Vector3.one);
+            outcrop.transform.SetParent(land);
+            outcrop.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.TwoSided;
+
+            var peaks = new (int mesh, float x, float z, float radius, float height, float yaw)[]
+            {
+                // toward the planet
+                (0, -72, 215, 80, 47, 20), (1, 34, 330, 120, 74, 160), (2, 205, 420, 170, 118, 80), (3, -265, 620, 230, 178, 10),
+                (1, 470, 760, 280, 205, 250), (2, -120, 1050, 330, 215, 200), (0, 330, 1350, 420, 260, 120), (3, 900, 1500, 520, 420, 45),
+                (0, -760, 1450, 520, 390, 280), (2, -330, 2100, 640, 380, 330), (1, 760, 2500, 760, 470, 20), (3, 160, 2700, 640, 330, 190),
+                // behind the wanderer, for the settings shot
+                (2, 190, -95, 120, 80, 300), (0, 330, -260, 190, 170, 90), (3, 520, -120, 260, 235, 200), (1, 420, 130, 210, 130, 15),
+                (1, 160, -420, 260, 190, 60), (3, 860, -520, 480, 400, 140), (0, 1100, 180, 520, 360, 220), (2, -260, -300, 220, 150, 110)
+            };
+            foreach (var p in peaks)
+            {
+                var peak = Render($"Peak {p.x:0} {p.z:0}", Part($"Peak_{p.mesh}"), m.Rock, new Vector3(p.x, -30f, p.z), new Vector3(p.radius, p.height, p.radius));
+                peak.transform.rotation = Quaternion.Euler(0f, p.yaw, 0f);
+                peak.transform.SetParent(land);
+                peak.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+            }
+            Render("Cloud Sea", m.SeaPlane, m.Sea, new Vector3(0f, -8.5f, 0f), new Vector3(7000f, 1f, 7000f));
+
+            // Whoever the player created stands here; the default wanderer fills in while editing.
+            var stage = new GameObject("Wanderer Stage").AddComponent<WandererStage>();
+            stage.transform.SetPositionAndRotation(new Vector3(0f, 0.015f, 0f), Quaternion.Euler(0f, 8f, 0f));
+            var catalog = Load<SpeciesCatalog>("Data/SpeciesCatalog.asset");
+            var standIn = (WandererBody)PrefabUtility.InstantiatePrefab(catalog[Species.Human].male, stage.transform);
+            Set(stage, "catalog", catalog);
+            Set(stage, "current", standIn);
+            Set(stage, "star", light);
+            Set(stage, "rim", rim);
+
+            var probe = new GameObject("Visor Reflections").AddComponent<ReflectionProbe>();
+            probe.transform.position = new Vector3(0f, 1.7f, 0.6f);
+            probe.mode = ReflectionProbeMode.Realtime;
+            probe.refreshMode = ReflectionProbeRefreshMode.OnAwake;
+            probe.timeSlicingMode = ReflectionProbeTimeSlicingMode.NoTimeSlicing;
+            probe.size = Vector3.one * 14f;
+            probe.resolution = 256;
+            probe.hdr = true;
+            probe.farClipPlane = 9000f;
+
+            BuildMotes(m.Mote);
+
+            // Camera and grade
+            var cameraObject = new GameObject("Main Camera") { tag = "MainCamera" };
+            var camera = cameraObject.AddComponent<Camera>();
+            cameraObject.AddComponent<AudioListener>();
+            camera.nearClipPlane = 0.1f;
+            camera.farClipPlane = 9000f;
+            camera.fieldOfView = 35f;
+            camera.transform.SetPositionAndRotation(new Vector3(-1.35f, 2.2f, -7.4f), Quaternion.Euler(0.6f, 0f, 0f));
+            var data = camera.GetUniversalAdditionalCameraData();
+            data.renderPostProcessing = true;
+            data.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
+            data.antialiasingQuality = AntialiasingQuality.High;
+            data.dithering = true;
+
+            var volume = new GameObject("Grade").AddComponent<Volume>();
+            volume.isGlobal = true;
+            volume.sharedProfile = Load<VolumeProfile>("Settings/MenuGrade.asset");
+            volume.gameObject.AddComponent<DisplayCalibration>();
+
+            var audio = new GameObject("Audio Director").AddComponent<AudioDirector>();
+            Set(audio, "music", Load<AudioClip>("Audio/Music_Menu.wav"));
+            foreach (var cue in new[] { "hover", "confirm", "back", "adjust", "launch" })
+                Set(audio, cue, Load<AudioClip>($"Audio/UI_{char.ToUpper(cue[0]) + cue.Substring(1)}.wav"));
+
+            return (camera, field, stage);
+        }
+
+        static void BuildMotes(Material material)
+        {
+            var motes = new GameObject("Drifting Ice").AddComponent<ParticleSystem>();
+            motes.transform.position = new Vector3(-0.5f, 1.8f, -2.5f);
+            motes.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main = motes.main;
+            main.loop = true;
+            main.prewarm = true;
+            main.duration = 14f;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(9f, 14f);
+            main.startSpeed = 0f;
+            main.startSize = new ParticleSystem.MinMaxCurve(0.003f, 0.011f);
+            main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 1f, 1f, 0.25f), new Color(1f, 1f, 1f, 0.9f));
+            main.maxParticles = 700;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            var emission = motes.emission;
+            emission.rateOverTime = 46f;
+            var shape = motes.shape;
+            shape.shapeType = ParticleSystemShapeType.Box;
+            shape.scale = new Vector3(11f, 4.5f, 9f);
+            var velocity = motes.velocityOverLifetime;
+            velocity.enabled = true;
+            velocity.space = ParticleSystemSimulationSpace.World;
+            velocity.x = new ParticleSystem.MinMaxCurve(0.08f, 0.30f);
+            velocity.y = new ParticleSystem.MinMaxCurve(-0.05f, 0.05f);
+            velocity.z = new ParticleSystem.MinMaxCurve(-0.12f, 0.02f);
+            var noise = motes.noise;
+            noise.enabled = true;
+            noise.strength = 0.09f;
+            noise.frequency = 0.35f;
+            var fade = motes.colorOverLifetime;
+            fade.enabled = true;
+            var gradient = new Gradient();
+            gradient.SetKeys(new[] { new GradientColorKey(Color.white, 0f) },
+                new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.2f), new GradientAlphaKey(1f, 0.75f), new GradientAlphaKey(0f, 1f) });
+            fade.color = gradient;
+            var view = motes.GetComponent<ParticleSystemRenderer>();
+            view.sharedMaterial = material;
+            view.minParticleSize = 0.0009f;
+        }
+
+        static GameObject Render(string name, Mesh mesh, Material material, Vector3 position, Vector3 scale)
+        {
+            var go = new GameObject(name);
+            go.transform.position = position;
+            go.transform.localScale = scale;
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var view = go.AddComponent<MeshRenderer>();
+            view.sharedMaterial = material;
+            if (material.renderQueue >= 2500) { view.shadowCastingMode = ShadowCastingMode.Off; view.receiveShadows = false; }
+            return go;
+        }
+
+        // ------------------------------------------------------------ serialized fields
+
+        static void Set(Object target, string field, Object value)
+        {
+            var so = new SerializedObject(target);
+            so.FindProperty(field).objectReferenceValue = value;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        static void Set(Object target, string field, float value)
+        {
+            var so = new SerializedObject(target);
+            so.FindProperty(field).floatValue = value;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        static void Set(MenuCamera target, string field, IReadOnlyList<MenuCamera.Shot> shots)
+        {
+            var so = new SerializedObject(target);
+            var list = so.FindProperty(field);
+            list.arraySize = shots.Count;
+            for (int i = 0; i < shots.Count; i++)
+            {
+                var item = list.GetArrayElementAtIndex(i);
+                item.FindPropertyRelative("id").enumValueIndex = (int)shots[i].id;
+                item.FindPropertyRelative("position").vector3Value = shots[i].position;
+                item.FindPropertyRelative("euler").vector3Value = shots[i].euler;
+                item.FindPropertyRelative("fieldOfView").floatValue = shots[i].fieldOfView;
+                item.FindPropertyRelative("seconds").floatValue = shots[i].seconds;
+                item.FindPropertyRelative("follow").floatValue = shots[i].follow;
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+    }
+}

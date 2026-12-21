@@ -1,0 +1,302 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3dc937b8eb4db4e4098a97864251766e, type: 3}
+  m_Name: SpeciesCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::Nostravector.SpeciesCatalog
+  entries:
+  - species: 0
+    homeLabel: Homeworld
+    home: Earth, Sol III
+    lore:
+    - "Thirty years ago the Third World War scarred Earth\u2019s cities and redrew its borders. In the decades since, humanity has rebuilt, and only recently turned its eyes upward."
+    - Spaceflight is still new, costly and dangerous. Every launch from the rebuilt spaceports carries the hopes of a species that nearly ended itself. Resilient, restless and still learning how small they are, humans are the newest arrivals among the stars.
+    hairLabel: 
+    skin:
+    - {r: 0.9529412, g: 0.8392157, b: 0.7647059, a: 1}
+    - {r: 0.8980392, g: 0.70980394, b: 0.5764706, a: 1}
+    - {r: 0.7764706, g: 0.54509807, b: 0.38431373, a: 1}
+    - {r: 0.6117647, g: 0.39215687, b: 0.2509804, a: 1}
+    - {r: 0.41960785, g: 0.25882354, b: 0.15294118, a: 1}
+    - {r: 0.2627451, g: 0.15686275, b: 0.09803922, a: 1}
+    hair: []
+    armour:
+    - {r: 0.34901962, g: 0.38039216, b: 0.43137255, a: 1}
+    - {r: 0.9098039, g: 0.92156863, b: 0.9411765, a: 1}
+    - {r: 0.22745098, g: 0.24705882, b: 0.29411766, a: 1}
+    - {r: 0.8509804, g: 0.46666667, b: 0.16862746, a: 1}
+    - {r: 0.30980393, g: 0.5254902, b: 0.7764706, a: 1}
+    - {r: 0.69803923, g: 0.22745098, b: 0.22745098, a: 1}
+    - {r: 0.41960785, g: 0.47843137, b: 0.29411766, a: 1}
+    - {r: 0.7882353, g: 0.63529414, b: 0.2901961, a: 1}
+    - {r: 0.105882354, g: 0.12941177, b: 0.1882353, a: 1}
+    trim:
+    - {r: 0.7254902, g: 0.7411765, b: 0.7607843, a: 1}
+    - {r: 0.9098039, g: 0.92156863, b: 0.9411765, a: 1}
+    - {r: 0.6627451, g: 0.8627451, b: 1, a: 1}
+    - {r: 1, g: 0.47843137, b: 0.23921569, a: 1}
+    - {r: 1, g: 0.37254903, b: 0.2901961, a: 1}
+    - {r: 0.49803922, g: 0.8784314, b: 0.627451, a: 1}
+    - {r: 0.7882353, g: 0.63529414, b: 0.2901961, a: 1}
+    - {r: 0.6039216, g: 0.49019608, b: 1, a: 1}
+    - {r: 0.105882354, g: 0.12941177, b: 0.1882353, a: 1}
+    visor:
+    - {r: 0.101960786, g: 0.14117648, b: 0.21176471, a: 1}
+    - {r: 0.7882353, g: 0.63529414, b: 0.2901961, a: 1}
+    - {r: 0.78431374, g: 0.8, b: 0.83137256, a: 1}
+    - {r: 0.69803923, g: 0.22745098, b: 0.22745098, a: 1}
+    - {r: 0.49803922, g: 0.8784314, b: 0.627451, a: 1}
+    - {r: 0.6039216, g: 0.49019608, b: 1, a: 1}
+    male: {fileID: 3807871329645950169, guid: bac1749f5e12199479dfca299cf2a8f4, type: 3}
+    female: {fileID: 0}
+  - species: 1
+    homeLabel: Homeworld
+    home: Eris, dwarf planet of the outer Sol system
+    lore:
+    - Born on the frozen dwarf planet at the far edge of our solar system, Erisians reached Earth long before Earth could reach them.
+    - "They come as travellers: wandering merchants carrying goods no human factory can make, or sworn bodyguards to Earth\u2019s noble houses, prized for their discipline and their silence. Pale, patient and hard to read, an Erisian gives their loyalty once and keeps it for life."
+    - 'Their Erisian Empire is old and proud, but it is not free: it is a puppet state of the Chompy Empire. Eris keeps its Matriarch, its great houses and its rites, while the Emperor on Aridaxx has the final word.'
+    hairLabel: Hair colour
+    skin:
+    - {r: 0.9372549, g: 0.9529412, b: 0.9607843, a: 1}
+    - {r: 0.76494724, g: 0.82371044, b: 0.853092, a: 1}
+    - {r: 1, g: 1, b: 1, a: 1}
+    - {r: 0.91263956, g: 0.92268604, b: 0.9453997, a: 1}
+    - {r: 0.91263956, g: 0.9453997, b: 0.94452614, a: 1}
+    - {r: 0.87228715, g: 0.86340874, b: 0.9146305, a: 1}
+    - {r: 0.96187025, g: 0.97616893, b: 0.9689242, a: 1}
+    hair:
+    - {r: 0.9764706, g: 0.98039216, b: 0.9843137, a: 1}
+    - {r: 0.078431375, g: 0.078431375, b: 0.078431375, a: 1}
+    - {r: 0.22745098, g: 0.14117648, b: 0.09019608, a: 1}
+    - {r: 0.41960785, g: 0.26666668, b: 0.13725491, a: 1}
+    - {r: 0.6117647, g: 0.2901961, b: 0.14901961, a: 1}
+    - {r: 0.8509804, g: 0.7137255, b: 0.42745098, a: 1}
+    - {r: 0.78431374, g: 0.8, b: 0.83137256, a: 1}
+    - {r: 0.49803922, g: 0.7647059, b: 1, a: 1}
+    - {r: 0.78431374, g: 0.38039216, b: 0.62352943, a: 1}
+    armour:
+    - {r: 0.3882353, g: 0.42352942, b: 0.4862745, a: 1}
+    - {r: 0.9098039, g: 0.92156863, b: 0.9411765, a: 1}
+    - {r: 0.22745098, g: 0.24705882, b: 0.29411766, a: 1}
+    - {r: 0.8509804, g: 0.46666667, b: 0.16862746, a: 1}
+    - {r: 0.30980393, g: 0.5254902, b: 0.7764706, a: 1}
+    - {r: 0.69803923, g: 0.22745098, b: 0.22745098, a: 1}
+    - {r: 0.41960785, g: 0.47843137, b: 0.29411766, a: 1}
+    - {r: 0.7882353, g: 0.63529414, b: 0.2901961, a: 1}
+    - {r: 0.105882354, g: 0.12941177, b: 0.1882353, a: 1}
+    trim:
+    - {r: 0.92941177, g: 0.65882355, b: 0.83137256, a: 1}
+    - {r: 0.9098039, g: 0.92156863, b: 0.9411765, a: 1}
+    - {r: 0.6627451, g: 0.8627451, b: 1, a: 1}
+    - {r: 1, g: 0.47843137, b: 0.23921569, a: 1}
+    - {r: 1, g: 0.37254903, b: 0.2901961, a: 1}
+    - {r: 0.49803922, g: 0.8784314, b: 0.627451, a: 1}
+    - {r: 0.7882353, g: 0.63529414, b: 0.2901961, a: 1}
+    - {r: 0.6039216, g: 0.49019608, b: 1, a: 1}
+    - {r: 0.105882354, g: 0.12941177, b: 0.1882353, a: 1}
+    visor: []
+    male: {fileID: 4302983627683675838, guid: b803da0ba5c29514ab030bcb9cc6eb4b, type: 3}
+    female: {fileID: 0}
+  - species: 2
+    homeLabel: Homeworlds
+    home: Janira Prime and Aridaxx
+    lore:
+    - "Chompies live for centuries. The oldest still remember the empire\u2019s fracturing 300 years ago, when the dark lord Sevirrus seized its throne and a civil war tore their worlds apart."
+    - Those who lived through it carry the memory like a scar. Today the empire stands whole again under Emperor Hak Chompjak V, and Chompies serve him with the utmost loyalty, sworn never to see their worlds divided again.
+    hairLabel: Hair colour
+    skin:
+    - {r: 0.7686274, g: 0.8392157, b: 0.9686274, a: 1}
+    - {r: 0.52206033, g: 0.6678725, b: 0.9351946, a: 1}
+    - {r: 0.94474685, g: 0.96160376, b: 0.99250805, a: 1}
+    - {r: 0.73503023, g: 0.73340356, b: 0.9638513, a: 1}
+    - {r: 0.73340356, g: 0.8976993, b: 0.9638513, a: 1}
+    - {r: 0.80485696, g: 0.66295576, b: 0.95429903, a: 1}
+    - {r: 0.80385125, g: 0.9734035, b: 0.94068986, a: 1}
+    hair:
+    - {r: 0.39607844, g: 0.29411766, b: 0.33333334, a: 1}
+    - {r: 0.078431375, g: 0.078431375, b: 0.078431375, a: 1}
+    - {r: 0.22745098, g: 0.14117648, b: 0.09019608, a: 1}
+    - {r: 0.41960785, g: 0.26666668, b: 0.13725491, a: 1}
+    - {r: 0.6117647, g: 0.2901961, b: 0.14901961, a: 1}
+    - {r: 0.8509804, g: 0.7137255, b: 0.42745098, a: 1}
+    - {r: 0.78431374, g: 0.8, b: 0.83137256, a: 1}
+    - {r: 0.49803922, g: 0.7647059, b: 1, a: 1}
+    - {r: 0.78431374, g: 0.38039216, b: 0.62352943, a: 1}
+    armour:
+    - {r: 0.6, g: 0.34901962, b: 0.77254903, a: 1}
+    - {r: 0.9098039, g: 0.92156863, b: 0.9411765, a: 1}
+    - {r: 0.22745098, g: 0.24705882, b: 0.29411766, a: 1}
+    - {r: 0.8509804, g: 0.46666667, b: 0.16862746, a: 1}
+    - {r: 0.30980393, g: 0.5254902, b: 0.7764706, a: 1}
+    - {r: 0.69803923, g: 0.22745098, b: 0.22745098, a: 1}
+    - {r: 0.41960785, g: 0.47843137, b: 0.29411766, a: 1}
+    - {r: 0.7882353, g: 0.63529414, b: 0.2901961, a: 1}
+    - {r: 0.105882354, g: 0.12941177, b: 0.1882353, a: 1}
+    trim:
+    - {r: 0.4117647, g: 0.72156864, b: 0.91764706, a: 1}
+    - {r: 0.9098039, g: 0.92156863, b: 0.9411765, a: 1}
+    - {r: 0.6627451, g: 0.8627451, b: 1, a: 1}
+    - {r: 1, g: 0.47843137, b: 0.23921569, a: 1}
+    - {r: 1, g: 0.37254903, b: 0.2901961, a: 1}
+    - {r: 0.49803922, g: 0.8784314, b: 0.627451, a: 1}
+    - {r: 0.7882353, g: 0.63529414, b: 0.2901961, a: 1}
+    - {r: 0.6039216, g: 0.49019608, b: 1, a: 1}
+    - {r: 0.105882354, g: 0.12941177, b: 0.1882353, a: 1}
+    visor: []
+    male: {fileID: 2477086680896219457, guid: bf7151d2886192244ab6f277f2d100b1, type: 3}
+    female: {fileID: 4974350695747792367, guid: 64cdb1777e2ca7b4399967c754a8a9af, type: 3}
+  - species: 3
+    homeLabel: Home
+    home: Archiostal, the garden space station
+    lore:
+    - "The Grek make their home aboard Archiostal, a vast garden station where forests and rivers grow beneath artificial skies. Seven great Wards, from Command and Cybernetics to Logistics and Transport, fan out from the Sanctum Ring like the petals of a flower, and the Spire of Archamus rises from its heart. The station belongs to the Order of Archamus, and the Grek Empire is the Order\u2019s puppet state."
+    - Their lives are shaped by the wise guidance of their god, Archamus, whose teachings they seek before any great journey or decision. Broad, tusked and slow to anger, the Grek tend their station as carefully as they tend their faith.
+    hairLabel: Hair colour
+    skin:
+    - {r: 0.72156864, g: 0.70980394, b: 0.6509804, a: 1}
+    - {r: 0.59731865, g: 0.58030397, b: 0.49523044, a: 1}
+    - {r: 0.8103187, g: 0.80230397, b: 0.76223046, a: 1}
+    - {r: 0.6893016, g: 0.7038186, b: 0.6287304, a: 1}
+    - {r: 0.7038186, g: 0.6642722, b: 0.6287304, a: 1}
+    - {r: 0.6116992, g: 0.6683186, b: 0.5842304, a: 1}
+    - {r: 0.73931867, g: 0.6732304, b: 0.673671, a: 1}
+    hair:
+    - {r: 0.43529412, g: 0.38039216, b: 0.32156864, a: 1}
+    - {r: 0.078431375, g: 0.078431375, b: 0.078431375, a: 1}
+    - {r: 0.22745098, g: 0.14117648, b: 0.09019608, a: 1}
+    - {r: 0.41960785, g: 0.26666668, b: 0.13725491, a: 1}
+    - {r: 0.6117647, g: 0.2901961, b: 0.14901961, a: 1}
+    - {r: 0.8509804, g: 0.7137255, b: 0.42745098, a: 1}
+    - {r: 0.78431374, g: 0.8, b: 0.83137256, a: 1}
+    - {r: 0.49803922, g: 0.7647059, b: 1, a: 1}
+    - {r: 0.78431374, g: 0.38039216, b: 0.62352943, a: 1}
+    armour:
+    - {r: 0.4862745, g: 0.5921569, b: 0.65882355, a: 1}
+    - {r: 0.9098039, g: 0.92156863, b: 0.9411765, a: 1}
+    - {r: 0.22745098, g: 0.24705882, b: 0.29411766, a: 1}
+    - {r: 0.8509804, g: 0.46666667, b: 0.16862746, a: 1}
+    - {r: 0.30980393, g: 0.5254902, b: 0.7764706, a: 1}
+    - {r: 0.69803923, g: 0.22745098, b: 0.22745098, a: 1}
+    - {r: 0.41960785, g: 0.47843137, b: 0.29411766, a: 1}
+    - {r: 0.7882353, g: 0.63529414, b: 0.2901961, a: 1}
+    - {r: 0.105882354, g: 0.12941177, b: 0.1882353, a: 1}
+    trim:
+    - {r: 0.77254903, g: 0.65882355, b: 0.4862745, a: 1}
+    - {r: 0.9098039, g: 0.92156863, b: 0.9411765, a: 1}
+    - {r: 0.6627451, g: 0.8627451, b: 1, a: 1}
+    - {r: 1, g: 0.47843137, b: 0.23921569, a: 1}
+    - {r: 1, g: 0.37254903, b: 0.2901961, a: 1}
+    - {r: 0.49803922, g: 0.8784314, b: 0.627451, a: 1}
+    - {r: 0.7882353, g: 0.63529414, b: 0.2901961, a: 1}
+    - {r: 0.6039216, g: 0.49019608, b: 1, a: 1}
+    - {r: 0.105882354, g: 0.12941177, b: 0.1882353, a: 1}
+    visor: []
+    male: {fileID: 3305266762317786172, guid: e882dcc8a433e3d4b95f61622217d66c, type: 3}
+    female: {fileID: 3329535737437976857, guid: af41d4a72e5b1894e97197cf696ffeb9, type: 3}
+  - species: 4
+    homeLabel: Homeworld
+    home: Timpur Prime, Timpur, at the far edge of the galaxy
+    lore:
+    - "The Taredesibans live at the very tip of the galaxy\u2019s outer spiral arm, on the opposite side of the galaxy from Sol. Tall, pale-blue and long-lived, with swept-back pointed ears, they walk in dark indigo armour lit with teal, armour their smiths engrave by hand and pass from parent to child."
+    - 'Their worlds are the Republic of Timpur, governed from Timpur Prime by an elected senate and a First Consul. The last kings of Timpur gave up their throne but not their crown: every First Consul takes the name Timpur and wears it, and the Republic is led today by Timpur IV.'
+    - Like the Grek, they worship Archamus, the Prime Good, and have for twelve billion years, since Taredesiba I, their first king, called on his light against Obsidnia and was answered. For as long as anyone can remember the Republic has been a puppet of the Chompy Empire. Timpur votes, debates and keeps its own laws, but Aridaxx decides its wars and its treaties. Taredesibans are proud of the Republic and quiet about the strings, and few of them ever travel as far as Sol.
+    hairLabel: Hair colour
+    skin:
+    - {r: 0.6352942, g: 0.7333334, b: 0.8745099, a: 1}
+    - {r: 0.42697418, g: 0.5810134, b: 0.80282986, a: 1}
+    - {r: 0.7840942, g: 0.8421334, b: 0.92570984, a: 1}
+    - {r: 0.6055342, g: 0.6184285, b: 0.86426985, a: 1}
+    - {r: 0.6055342, g: 0.80471826, b: 0.86426985, a: 1}
+    - {r: 0.67410654, g: 0.5460142, b: 0.8437899, a: 1}
+    - {r: 0.66505414, g: 0.8847498, b: 0.82986194, a: 1}
+    hair:
+    - {r: 0.2901961, g: 0.32941177, b: 0.4117647, a: 1}
+    - {r: 0.078431375, g: 0.078431375, b: 0.078431375, a: 1}
+    - {r: 0.22745098, g: 0.14117648, b: 0.09019608, a: 1}
+    - {r: 0.41960785, g: 0.26666668, b: 0.13725491, a: 1}
+    - {r: 0.6117647, g: 0.2901961, b: 0.14901961, a: 1}
+    - {r: 0.8509804, g: 0.7137255, b: 0.42745098, a: 1}
+    - {r: 0.78431374, g: 0.8, b: 0.83137256, a: 1}
+    - {r: 0.49803922, g: 0.7647059, b: 1, a: 1}
+    - {r: 0.78431374, g: 0.38039216, b: 0.62352943, a: 1}
+    armour:
+    - {r: 0.20784314, g: 0.21960784, b: 0.3529412, a: 1}
+    - {r: 0.9098039, g: 0.92156863, b: 0.9411765, a: 1}
+    - {r: 0.22745098, g: 0.24705882, b: 0.29411766, a: 1}
+    - {r: 0.8509804, g: 0.46666667, b: 0.16862746, a: 1}
+    - {r: 0.30980393, g: 0.5254902, b: 0.7764706, a: 1}
+    - {r: 0.69803923, g: 0.22745098, b: 0.22745098, a: 1}
+    - {r: 0.41960785, g: 0.47843137, b: 0.29411766, a: 1}
+    - {r: 0.7882353, g: 0.63529414, b: 0.2901961, a: 1}
+    - {r: 0.105882354, g: 0.12941177, b: 0.1882353, a: 1}
+    trim:
+    - {r: 0.34901962, g: 0.90588236, b: 0.88235295, a: 1}
+    - {r: 0.9098039, g: 0.92156863, b: 0.9411765, a: 1}
+    - {r: 0.6627451, g: 0.8627451, b: 1, a: 1}
+    - {r: 1, g: 0.47843137, b: 0.23921569, a: 1}
+    - {r: 1, g: 0.37254903, b: 0.2901961, a: 1}
+    - {r: 0.49803922, g: 0.8784314, b: 0.627451, a: 1}
+    - {r: 0.7882353, g: 0.63529414, b: 0.2901961, a: 1}
+    - {r: 0.6039216, g: 0.49019608, b: 1, a: 1}
+    - {r: 0.105882354, g: 0.12941177, b: 0.1882353, a: 1}
+    visor: []
+    male: {fileID: 5510509862570236465, guid: 5f69b7e6cb6b7d14a9131a4514432dc6, type: 3}
+    female: {fileID: 0}
+  - species: 5
+    homeLabel: Homeworld
+    home: the Cyrannus Galaxy, five galaxies from the Milky Way
+    lore:
+    - "The Oilkoumene are ancient, primordial beings from the Cyrannus Galaxy, five galaxies from our own. They were old when the Milky Way\u2019s first stars were young: tall and long-necked, scaled like dragons, with crowns of swept horns, and armour of silver that glows green from within."
+    - They are wise, and they are powerful. A single Oilkoumene, given the tools to do it, can rule an empire of massive proportions, and more than one has. Their own empire once spanned all of Cyrannus, and its name is still spoken there with fear.
+    - The Vectors, the sons of Lord Zark, wear Oilkoumene bodies. Few Oilkoumene speak of what that means, and fewer still have travelled as far as the Milky Way. The ones who have rarely say why.
+    hairLabel: Crown colour
+    skin:
+    - {r: 0.43529415, g: 0.48627454, b: 0.5372549, a: 1}
+    - {r: 0.30997157, g: 0.34627452, b: 0.38257754, a: 1}
+    - {r: 0.5429001, g: 0.5862745, b: 0.629649, a: 1}
+    - {r: 0.4173909, g: 0.4310783, b: 0.5151582, a: 1}
+    - {r: 0.4173909, g: 0.50147074, b: 0.5151582, a: 1}
+    - {r: 0.41197374, g: 0.38158447, b: 0.4709646, a: 1}
+    - {r: 0.45451295, g: 0.5580361, b: 0.52283823, a: 1}
+    hair:
+    - {r: 0.5568628, g: 0.60784316, b: 0.6745098, a: 1}
+    - {r: 0.078431375, g: 0.078431375, b: 0.078431375, a: 1}
+    - {r: 0.22745098, g: 0.14117648, b: 0.09019608, a: 1}
+    - {r: 0.41960785, g: 0.26666668, b: 0.13725491, a: 1}
+    - {r: 0.6117647, g: 0.2901961, b: 0.14901961, a: 1}
+    - {r: 0.8509804, g: 0.7137255, b: 0.42745098, a: 1}
+    - {r: 0.78431374, g: 0.8, b: 0.83137256, a: 1}
+    - {r: 0.49803922, g: 0.7647059, b: 1, a: 1}
+    - {r: 0.78431374, g: 0.38039216, b: 0.62352943, a: 1}
+    armour:
+    - {r: 0.83137256, g: 0.8666667, b: 0.8745098, a: 1}
+    - {r: 0.9098039, g: 0.92156863, b: 0.9411765, a: 1}
+    - {r: 0.22745098, g: 0.24705882, b: 0.29411766, a: 1}
+    - {r: 0.8509804, g: 0.46666667, b: 0.16862746, a: 1}
+    - {r: 0.30980393, g: 0.5254902, b: 0.7764706, a: 1}
+    - {r: 0.69803923, g: 0.22745098, b: 0.22745098, a: 1}
+    - {r: 0.41960785, g: 0.47843137, b: 0.29411766, a: 1}
+    - {r: 0.7882353, g: 0.63529414, b: 0.2901961, a: 1}
+    - {r: 0.105882354, g: 0.12941177, b: 0.1882353, a: 1}
+    trim:
+    - {r: 0.6745098, g: 1, b: 0.84313726, a: 1}
+    - {r: 0.9098039, g: 0.92156863, b: 0.9411765, a: 1}
+    - {r: 0.6627451, g: 0.8627451, b: 1, a: 1}
+    - {r: 1, g: 0.47843137, b: 0.23921569, a: 1}
+    - {r: 1, g: 0.37254903, b: 0.2901961, a: 1}
+    - {r: 0.49803922, g: 0.8784314, b: 0.627451, a: 1}
+    - {r: 0.7882353, g: 0.63529414, b: 0.2901961, a: 1}
+    - {r: 0.6039216, g: 0.49019608, b: 1, a: 1}
+    - {r: 0.105882354, g: 0.12941177, b: 0.1882353, a: 1}
+    visor: []
+    male: {fileID: 2201664540810396898, guid: 0bca20bbb5bf821409ab2f9000e8e89f, type: 3}
+    female: {fileID: 0}
