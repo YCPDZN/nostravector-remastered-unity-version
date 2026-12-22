@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 13cb4e4764b9b670ac56e7f251756c07, type: 3}
   m_Name: Nostrapedia
   m_EditorClassIdentifier: Assembly-CSharp::Nostravector.Nostrapedia
-  declassifyAll: 0
+  declassifyAll: 1
   sections:
   - title: "Leaders"
     secret: 0

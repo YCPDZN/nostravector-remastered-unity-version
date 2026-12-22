@@ -149,6 +149,7 @@ namespace Nostravector
             int open = 0, total = 0;
             foreach (var s in files.sections)
                 foreach (var entry in s.entries) { total++; if (files.IsOpen(entry, chapter)) open++; }
+            if (open == total) return "Files on the galaxy and the people in it.";
             return open == 0 ? "Files on the galaxy and the people in it. All of them are still classified." : $"Files on the galaxy and the people in it. {open} of {total} declassified.";
         }
 

@@ -14,7 +14,7 @@ A sci-fi game made in Unity: the Unity version of Nostravector Remastered.
 - **New Game** opens character creation, including the difficulty: Narrative, Easy, Normal, Hard, Brutal or Hell. It can be changed later under **Wanderer**
 - Character creation: Human, Erisian, Chompy, Grek, Taredesiban and Oilkoumene, each as male, female or non-binary, with skin tone and armour colours, and beards for male and non-binary characters of the bearded species
 - The character you create takes the astronaut's place on the main menu
-- The Nostrapedia: 18 files in six sections, all redacted until their chapters exist. The people in them stand on the ridge as black outlines
+- The Nostrapedia: 18 files in six sections, each with its character standing on the ridge. All of them are open for now; they can be redacted until their chapters are reached
 - `Expedition` is a placeholder scene; there is no gameplay yet
 
 ## Where things are
@@ -37,7 +37,7 @@ A sci-fi game made in Unity: the Unity version of Nostravector Remastered.
 
 ## Nostrapedia
 
-- A file opens when `chapter` in the save reaches the file's own `chapter`. To open them, set `save.chapter` and call `SaveSystem.Write(save)` when a chapter begins.
-- To read every file while working in the Editor, tick **Declassify All** on `Data/Nostrapedia.asset`. Builds ignore it.
+- Every file is open while **Declassify All** is ticked on `Data/Nostrapedia.asset`, in builds too. Untick it to redact them by chapter.
+- With it unticked, a file opens when `chapter` in the save reaches the file's own `chapter`. To open them, set `save.chapter` and call `SaveSystem.Write(save)` when a chapter begins.
 - To add or change a file, edit `Data/Nostrapedia.json`, then run **Tools > Nostravector > Rebuild Nostrapedia**. A new character needs `Name.fbx`, `Name_BaseColor.jpg` and `Name_Surface.png` in `Art/Cast`, with bones named Chest, Head, Arm_L and Arm_R.
 - Story characters have a full skeleton for animation. Turn on **Hide faces between limbs** (`_Posed`) on their material before moving their arms: their hands are modelled joined to their thighs.

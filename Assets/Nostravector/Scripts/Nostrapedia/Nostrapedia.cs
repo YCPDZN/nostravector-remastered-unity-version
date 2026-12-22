@@ -31,10 +31,10 @@ namespace Nostravector
             public Entry[] entries = Array.Empty<Entry>();
         }
 
-        [Tooltip("Opens every file while you work in the Editor. Builds ignore it.")] public bool declassifyAll;
+        [Tooltip("Opens every file whatever the chapter, in the Editor and in builds. Untick it to redact them again.")] public bool declassifyAll;
         public Section[] sections = Array.Empty<Section>();
 
-        public bool IsOpen(Entry entry, int chapter) => chapter >= entry.chapter || (declassifyAll && Application.isEditor);
+        public bool IsOpen(Entry entry, int chapter) => declassifyAll || chapter >= entry.chapter;
 
         public bool IsNamed(Section section, int chapter) => !section.secret || Array.Exists(section.entries, e => IsOpen(e, chapter));
     }
