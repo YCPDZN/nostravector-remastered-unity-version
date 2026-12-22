@@ -24,11 +24,11 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BaseMap:
-        m_Texture: {fileID: 2800000, guid: 46bcd1edbe55589ab5dd23ada2488f2a, type: 3}
+        m_Texture: {fileID: 2800000, guid: 44ab9001b3521db40968a0e7c34bdd3b, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _BumpMap:
-        m_Texture: {fileID: 0}
+        m_Texture: {fileID: 2800000, guid: 3c6571a5a3011dd4c8dac31999b74b9e, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MaskMap:
@@ -36,18 +36,21 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _SurfaceMap:
-        m_Texture: {fileID: 2800000, guid: 91af8ef3adf23e5f6a1b2826ef3f6b76, type: 3}
+        m_Texture: {fileID: 2800000, guid: 0a84d1b8cbc45d4409667a6c96227191, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
     - _BumpScale: 1.1
     - _Glow: 3
+    - _Posed: 0
+    - _Redacted: 0
     - _Visor: 0
     m_Colors:
     - _ArmourTint: {r: 1, g: 1, b: 1, a: 0}
     - _HairTint: {r: 1, g: 1, b: 1, a: 0}
-    - _RefLum: {r: 0.24361, g: 0.05215, b: 0.2, a: 0.18098}
+    - _RefLum: {r: 0.2, g: 0.05941, b: 0.2, a: 0.05}
+    - _SkinRef: {r: 0, g: 0, b: 0, a: 0}
     - _SkinTint: {r: 1, g: 1, b: 1, a: 0}
     - _TrimTint: {r: 1, g: 1, b: 1, a: 0}
     - _Wind: {r: 0, g: 0, b: 0, a: 0}

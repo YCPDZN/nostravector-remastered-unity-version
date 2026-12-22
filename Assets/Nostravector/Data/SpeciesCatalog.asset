@@ -28,14 +28,14 @@ MonoBehaviour:
     - {r: 0.41960785, g: 0.25882354, b: 0.15294118, a: 1}
     - {r: 0.2627451, g: 0.15686275, b: 0.09803922, a: 1}
     hair:
-    - {r: 0.35686275, g: 0.29019608, b: 0.25098039, a: 1}
-    - {r: 0.078431373, g: 0.078431373, b: 0.078431373, a: 1}
-    - {r: 0.22745098, g: 0.14117647, b: 0.090196078, a: 1}
-    - {r: 0.41960784, g: 0.26666667, b: 0.1372549, a: 1}
-    - {r: 0.61176471, g: 0.29019608, b: 0.14901961, a: 1}
-    - {r: 0.85098039, g: 0.71372549, b: 0.42745098, a: 1}
-    - {r: 0.56078431, g: 0.57254902, b: 0.6, a: 1}
-    - {r: 0.94117647, g: 0.94509804, b: 0.95294118, a: 1}
+    - {r: 0.35686275, g: 0.2901961, b: 0.2509804, a: 1}
+    - {r: 0.078431375, g: 0.078431375, b: 0.078431375, a: 1}
+    - {r: 0.22745098, g: 0.14117648, b: 0.09019608, a: 1}
+    - {r: 0.41960785, g: 0.26666668, b: 0.13725491, a: 1}
+    - {r: 0.6117647, g: 0.2901961, b: 0.14901961, a: 1}
+    - {r: 0.8509804, g: 0.7137255, b: 0.42745098, a: 1}
+    - {r: 0.56078434, g: 0.57254905, b: 0.6, a: 1}
+    - {r: 0.9411765, g: 0.94509804, b: 0.9529412, a: 1}
     armour:
     - {r: 0.34901962, g: 0.38039216, b: 0.43137255, a: 1}
     - {r: 0.9098039, g: 0.92156863, b: 0.9411765, a: 1}
@@ -67,40 +67,71 @@ MonoBehaviour:
     female: {fileID: 0}
     maleWardrobe:
       outfits:
-      - name: "Hawthorne"
+      - name: Hawthorne
         body: {fileID: 2043972983303804546, guid: c006b0ec25b7c0ff0ec8e9270873d25f, type: 3}
-      - name: "Thomas"
+      - name: Thomas
         body: {fileID: 5124804678008424416, guid: 1711f2645e0159e1efd4e85843f5dfec, type: 3}
-      - name: "Darius"
+      - name: Darius
         body: {fileID: 4173645964829939422, guid: 8f25a728be7e92ed48f1e3fbf4ac50c0, type: 3}
-      - name: "Croxian"
+      - name: Croxian
         body: {fileID: 2963187789851515704, guid: e0ee77d37d9ce280a4e41dd0838c5ba1, type: 3}
-      - name: "Orion"
+      - name: Orion
         body: {fileID: 4542360702962085048, guid: 0a81e6c5c68ee4d2e8c06a4326de4cf6, type: 3}
-      - name: "Space suit"
+      - name: Space suit
         body: {fileID: 3807871329645950169, guid: bac1749f5e12199479dfca299cf2a8f4, type: 3}
+      - name: Young Orion
+        body: {fileID: 7806298561340353374, guid: 310d9e379361bc34bbcbbcaba9af9782, type: 3}
+      - name: James
+        body: {fileID: 329252850963499687, guid: e43599f40909db9438395b6ac4c0ebba, type: 3}
       faces:
-      - name: "Darius"
+      - name: Darius
         mesh: {fileID: -4161556555398600654, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
-        material: {fileID: 2100000, guid: 7cb4c4b091f16ff20e246e56b9c4f70d, type: 2}
-      - name: "Thomas"
+        material: {fileID: 2100000, guid: 7d8c7bf61607a804984cb4c9344db09e, type: 2}
+        shaven: {fileID: 0}
+        shavenMaterial: {fileID: 0}
+      - name: Thomas
         mesh: {fileID: -1684750771466428257, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
-        material: {fileID: 2100000, guid: f44ced1880a9aa637d0d25080bb63835, type: 2}
-      - name: "Croxian"
+        material: {fileID: 2100000, guid: 096bf28158cc3f6448def141c5e746f0, type: 2}
+        shaven: {fileID: 0}
+        shavenMaterial: {fileID: 0}
+      - name: Croxian
         mesh: {fileID: 6825410279141726142, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
-        material: {fileID: 2100000, guid: 5a57a6109575d4f33879ecd25df83bf9, type: 2}
-      - name: "James"
+        material: {fileID: 2100000, guid: 5d3e38d2cfa0a22478031f92d4ca44e4, type: 2}
+        shaven: {fileID: 0}
+        shavenMaterial: {fileID: 0}
+      - name: Pontifex
         mesh: {fileID: 4686161434421511140, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
-        material: {fileID: 2100000, guid: 380c2c79171f2b8b96444f79436adf9c, type: 2}
-      - name: "Hawthorne"
+        material: {fileID: 2100000, guid: a9a15e57a1f8bbd41ae5f31c67ce29df, type: 2}
+        shaven: {fileID: 0}
+        shavenMaterial: {fileID: 0}
+      - name: Hawthorne
         mesh: {fileID: 1433774538268778374, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
-        material: {fileID: 2100000, guid: 36483946e5802342159a73aa39d62073, type: 2}
-      - name: "Orion"
+        material: {fileID: 2100000, guid: e7865e8c7c2ce2a46bad5e33726a246c, type: 2}
+        shaven: {fileID: 6409794595256660846, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        shavenMaterial: {fileID: 2100000, guid: d0f01b447ffba7249900c9c47c7e807c, type: 2}
+      - name: Orion
         mesh: {fileID: 1658511827124190414, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
-        material: {fileID: 2100000, guid: ad427924acff977a61e71cf3fa51a5a3, type: 2}
+        material: {fileID: 2100000, guid: 5153ada460d422a4fa7295620466ebcd, type: 2}
+        shaven: {fileID: 8757575830907548967, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        shavenMaterial: {fileID: 2100000, guid: ee7b91be661294a43825bf3897623c6d, type: 2}
+      - name: James
+        mesh: {fileID: -5320329546740118124, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        material: {fileID: 2100000, guid: 56c6170f846984c43bfc1a3950834753, type: 2}
+        shaven: {fileID: 0}
+        shavenMaterial: {fileID: 0}
+      - name: Young Orion
+        mesh: {fileID: 3341527425729125543, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        material: {fileID: 2100000, guid: a8aca79fb372d5b42af219af573ba276, type: 2}
+        shaven: {fileID: 5272412527767908118, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        shavenMaterial: {fileID: 2100000, guid: 774d60c41ad61f14a95820c044fd6059, type: 2}
+      - name: Eyepatch Orion
+        mesh: {fileID: -3057450870402889321, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        material: {fileID: 2100000, guid: 31e43414fa53ee3409ccf9ef8a5ede25, type: 2}
+        shaven: {fileID: 6941922994342044942, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        shavenMaterial: {fileID: 2100000, guid: a72c930f5364abe4abd355a5deb8341a, type: 2}
       hair:
-      - name: "Crop"
-        material: {fileID: 2100000, guid: 7cb4c4b091f16ff20e246e56b9c4f70d, type: 2}
+      - name: Crop
+        material: {fileID: 2100000, guid: dde06398400679e49b1b9e3452f44853, type: 2}
         fits:
         - {fileID: -661652574114919576, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
         - {fileID: -1061983210027818794, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
@@ -108,8 +139,11 @@ MonoBehaviour:
         - {fileID: 4979355843892430311, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
         - {fileID: 4166332876110216381, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
         - {fileID: -8457971978183142493, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
-      - name: "Swept"
-        material: {fileID: 2100000, guid: f44ced1880a9aa637d0d25080bb63835, type: 2}
+        - {fileID: -71188583591135363, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: 3093004215858611290, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: -4669569653820162463, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+      - name: Swept
+        material: {fileID: 2100000, guid: 20ae2b4f93ee6a64e81cce699bb34a6c, type: 2}
         fits:
         - {fileID: -4988063400495774584, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
         - {fileID: 5261659689512163810, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
@@ -117,8 +151,11 @@ MonoBehaviour:
         - {fileID: 6217958959959383552, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
         - {fileID: -3465597138403512266, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
         - {fileID: 6752214951901232373, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
-      - name: "Short"
-        material: {fileID: 2100000, guid: 5a57a6109575d4f33879ecd25df83bf9, type: 2}
+        - {fileID: 3724907743599392249, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: -2559671398273608658, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: 6734305874299684662, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+      - name: Short
+        material: {fileID: 2100000, guid: e369a0069a487e244a5f6d90efab332c, type: 2}
         fits:
         - {fileID: 8609396223176081806, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
         - {fileID: 4131152172444833614, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
@@ -126,17 +163,23 @@ MonoBehaviour:
         - {fileID: -8146481939998352257, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
         - {fileID: 7089267366752851540, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
         - {fileID: 7555495941857823645, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
-      - name: "Parted"
-        material: {fileID: 2100000, guid: 380c2c79171f2b8b96444f79436adf9c, type: 2}
+        - {fileID: 8274855988691699441, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: 4395084571479431198, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: -2166081093310876754, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+      - name: Parted
+        material: {fileID: 2100000, guid: 82e2e3ff0ddfb3242b765ad024bfd02d, type: 2}
         fits:
-        - {fileID: -2979572306103860259, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
-        - {fileID: 4502996380781822137, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
-        - {fileID: 4061673949894892615, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
-        - {fileID: -7160503709210978632, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
-        - {fileID: 4102080889539206223, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
-        - {fileID: -1642333734533705643, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
-      - name: "Buzzed"
-        material: {fileID: 2100000, guid: 36483946e5802342159a73aa39d62073, type: 2}
+        - {fileID: 8150156987002820342, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: -1989353422716384633, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: -7880632377835035532, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: 7856674187334267474, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: 7389416732593796845, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: 959697566736643152, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: -8294382156909042874, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: 22689270308538329, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: 4148737951149986119, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+      - name: Buzzed
+        material: {fileID: 2100000, guid: bb36b1427340ae24882ac73468277079, type: 2}
         fits:
         - {fileID: -3726870891684050254, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
         - {fileID: 5267983385387841352, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
@@ -144,8 +187,11 @@ MonoBehaviour:
         - {fileID: 3865300670494952105, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
         - {fileID: -797440346346728566, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
         - {fileID: 7904619139697110981, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
-      - name: "Slick"
-        material: {fileID: 2100000, guid: ad427924acff977a61e71cf3fa51a5a3, type: 2}
+        - {fileID: -5707470793698543635, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: 5834419099387770597, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: -5236272285123834251, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+      - name: Slick
+        material: {fileID: 2100000, guid: 7003f062ffb6175438f9a589ea42b105, type: 2}
         fits:
         - {fileID: -7583364560740664574, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
         - {fileID: -4965941126230952013, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
@@ -153,55 +199,76 @@ MonoBehaviour:
         - {fileID: -3327996400191164769, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
         - {fileID: -614376127938861083, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
         - {fileID: 7565553400431341542, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
-      - name: "Shaved"
+        - {fileID: -6378686349839792650, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: 5078417859555215026, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: 6860751172988897945, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+      - name: Shaved
         material: {fileID: 0}
         fits: []
+      - name: Quiff
+        material: {fileID: 2100000, guid: 4ee83230c02fbb14aa604eea04a30fb9, type: 2}
+        fits:
+        - {fileID: 7820301799413485565, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: -8779555121692668347, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: -5622604482672652657, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: 1163343998770125691, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: -3027691956217226454, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: -1897319376256259414, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: -8990767329664516275, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: 2983598166743317682, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: -106434948175088650, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
     femaleWardrobe:
       outfits:
-      - name: "Talina"
+      - name: Talina
         body: {fileID: 9103944327056557571, guid: 4dd937640bc0115f467447a6535913d2, type: 3}
-      - name: "In\u00e9s"
+      - name: "In\xE9s"
         body: {fileID: 7899542963921944601, guid: 1919383706cb8d10028ce8eafa8b6397, type: 3}
-      - name: "Malia"
+      - name: Malia
         body: {fileID: 1273007138563463487, guid: e984f663b13d83c38b125bd019f3c62f, type: 3}
-      - name: "Space suit"
+      - name: Space suit
         body: {fileID: 3807871329645950169, guid: bac1749f5e12199479dfca299cf2a8f4, type: 3}
       faces:
-      - name: "Talina"
+      - name: Talina
         mesh: {fileID: 7693520286164038519, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
-        material: {fileID: 2100000, guid: 01e945f4ef2afd35e79bff442390569c, type: 2}
-      - name: "In\u00e9s"
+        material: {fileID: 2100000, guid: e529fe59e3e21804f8b3b9e4d1e108e3, type: 2}
+        shaven: {fileID: 0}
+        shavenMaterial: {fileID: 0}
+      - name: "In\xE9s"
         mesh: {fileID: -6333273822427955435, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
-        material: {fileID: 2100000, guid: 24352e7f93280c2d2e77de595d440bac, type: 2}
-      - name: "Malia"
+        material: {fileID: 2100000, guid: 5cab56d971eb0034bb9f9ac4eca8d3c8, type: 2}
+        shaven: {fileID: 0}
+        shavenMaterial: {fileID: 0}
+      - name: Malia
         mesh: {fileID: 7429318756342471202, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
-        material: {fileID: 2100000, guid: a361289692ede6995ee2e2b4ab665c21, type: 2}
+        material: {fileID: 2100000, guid: ed8d517d68d31b847ba913807c69f327, type: 2}
+        shaven: {fileID: 0}
+        shavenMaterial: {fileID: 0}
       hair:
-      - name: "Side bun"
+      - name: Side bun
         material: {fileID: 2100000, guid: 01e945f4ef2afd35e79bff442390569c, type: 2}
         fits:
         - {fileID: 5891768100632077083, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
         - {fileID: -640884869128514566, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
         - {fileID: 3709437269999950321, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
-      - name: "Long"
+      - name: Long
         material: {fileID: 2100000, guid: 24352e7f93280c2d2e77de595d440bac, type: 2}
         fits:
         - {fileID: -1844501780291121944, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
         - {fileID: 4900727636475548266, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
         - {fileID: -4412800740241825709, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
-      - name: "Shoulder length"
+      - name: Shoulder length
         material: {fileID: 2100000, guid: 24352e7f93280c2d2e77de595d440bac, type: 2}
         fits:
         - {fileID: -1931704650588897183, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
         - {fileID: 1251999848960304296, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
         - {fileID: 4800812480047005770, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
-      - name: "Bob"
+      - name: Bob
         material: {fileID: 2100000, guid: 24352e7f93280c2d2e77de595d440bac, type: 2}
         fits:
         - {fileID: 8264182525324558821, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
         - {fileID: 7279484570802869179, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
         - {fileID: 253463453453376727, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
-      - name: "Braid"
+      - name: Braid
         material: {fileID: 2100000, guid: a361289692ede6995ee2e2b4ab665c21, type: 2}
         fits:
         - {fileID: -3648060111289263216, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
@@ -256,6 +323,14 @@ MonoBehaviour:
     visor: []
     male: {fileID: 4302983627683675838, guid: b803da0ba5c29514ab030bcb9cc6eb4b, type: 3}
     female: {fileID: 0}
+    maleWardrobe:
+      outfits: []
+      faces: []
+      hair: []
+    femaleWardrobe:
+      outfits: []
+      faces: []
+      hair: []
   - species: 2
     homeLabel: Homeworlds
     home: Janira Prime and Aridaxx
@@ -304,6 +379,14 @@ MonoBehaviour:
     visor: []
     male: {fileID: 2477086680896219457, guid: bf7151d2886192244ab6f277f2d100b1, type: 3}
     female: {fileID: 4974350695747792367, guid: 64cdb1777e2ca7b4399967c754a8a9af, type: 3}
+    maleWardrobe:
+      outfits: []
+      faces: []
+      hair: []
+    femaleWardrobe:
+      outfits: []
+      faces: []
+      hair: []
   - species: 3
     homeLabel: Home
     home: Archiostal, the garden space station
@@ -352,6 +435,14 @@ MonoBehaviour:
     visor: []
     male: {fileID: 3305266762317786172, guid: e882dcc8a433e3d4b95f61622217d66c, type: 3}
     female: {fileID: 3329535737437976857, guid: af41d4a72e5b1894e97197cf696ffeb9, type: 3}
+    maleWardrobe:
+      outfits: []
+      faces: []
+      hair: []
+    femaleWardrobe:
+      outfits: []
+      faces: []
+      hair: []
   - species: 4
     homeLabel: Homeworld
     home: Timpur Prime, Timpur, at the far edge of the galaxy
@@ -401,6 +492,14 @@ MonoBehaviour:
     visor: []
     male: {fileID: 5510509862570236465, guid: 5f69b7e6cb6b7d14a9131a4514432dc6, type: 3}
     female: {fileID: 0}
+    maleWardrobe:
+      outfits: []
+      faces: []
+      hair: []
+    femaleWardrobe:
+      outfits: []
+      faces: []
+      hair: []
   - species: 5
     homeLabel: Homeworld
     home: the Cyrannus Galaxy, five galaxies from the Milky Way
@@ -450,3 +549,11 @@ MonoBehaviour:
     visor: []
     male: {fileID: 2201664540810396898, guid: 0bca20bbb5bf821409ab2f9000e8e89f, type: 3}
     female: {fileID: 0}
+    maleWardrobe:
+      outfits: []
+      faces: []
+      hair: []
+    femaleWardrobe:
+      outfits: []
+      faces: []
+      hair: []

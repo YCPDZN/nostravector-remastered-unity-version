@@ -43,11 +43,14 @@ Material:
     m_Floats:
     - _BumpScale: 1.1
     - _Glow: 3
+    - _Posed: 0
+    - _Redacted: 0
     - _Visor: 0
     m_Colors:
     - _ArmourTint: {r: 1, g: 1, b: 1, a: 0}
     - _HairTint: {r: 1, g: 1, b: 1, a: 0}
     - _RefLum: {r: 0.14934, g: 0.00455, b: 0.0291, a: 0.00896}
+    - _SkinRef: {r: 0, g: 0, b: 0, a: 0}
     - _SkinTint: {r: 1, g: 1, b: 1, a: 0}
     - _TrimTint: {r: 1, g: 1, b: 1, a: 0}
     - _Wind: {r: 0, g: 0, b: 0, a: 0}

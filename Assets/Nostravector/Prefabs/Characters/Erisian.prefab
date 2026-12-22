@@ -115,6 +115,8 @@ MonoBehaviour:
   body: {fileID: 3206086070991825393}
   beard: {fileID: 0}
   shaven: {fileID: 0}
+  cape: {fileID: 0}
+  neck: {fileID: 0}
 --- !u!4 &5015038081214889273 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -52055584255260262, guid: b5ba3fc0fd2e0a143a7c9cbd81ec8197, type: 3}

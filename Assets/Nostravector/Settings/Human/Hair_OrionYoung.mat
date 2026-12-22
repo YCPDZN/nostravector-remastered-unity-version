@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Hair_OrionYoung
+  m_Shader: {fileID: 4800000, guid: b30392b1074c4ce418540cc5dcc4d8cb, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 2800000, guid: 3d6336a437c9f59469a45090e33e4927, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _BumpMap:
+        m_Texture: {fileID: 2800000, guid: 30cf19574b29ef14c8a15eb1b4a7d167, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MaskMap:
+        m_Texture: {fileID: 2800000, guid: 10679cab15ada644999a6393a56b39fa, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _SurfaceMap:
+        m_Texture: {fileID: 2800000, guid: 2428ec7c1fdd3e84ea9a06f85835e1d7, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _BumpScale: 1.1
+    - _Glow: 3
+    - _Posed: 0
+    - _Redacted: 0
+    - _Visor: 0
+    m_Colors:
+    - _ArmourTint: {r: 1, g: 1, b: 1, a: 0}
+    - _HairTint: {r: 1, g: 1, b: 1, a: 0}
+    - _RefLum: {r: 0.2, g: 0.2, b: 0.2, a: 0.00672}
+    - _SkinRef: {r: 0, g: 0, b: 0, a: 0}
+    - _SkinTint: {r: 1, g: 1, b: 1, a: 0}
+    - _TrimTint: {r: 1, g: 1, b: 1, a: 0}
+    - _Wind: {r: 0, g: 0, b: 0, a: 0}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

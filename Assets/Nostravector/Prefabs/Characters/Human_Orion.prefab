@@ -1,5 +1,36 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &5085586152696308172
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2658932404208960369}
+  m_Layer: 0
+  m_Name: Neck
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2658932404208960369
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5085586152696308172}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.023396, y: 1.72199, z: 0.080637}
+  m_LocalScale: {x: 1.07276, y: 1.07276, z: 1.07276}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3067184729237960147}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &3250030201807458872
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -74,11 +105,6 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 4542360702962085048}
   m_SourcePrefab: {fileID: 100100000, guid: 62bb66e009c406125c1bffe87eb5489d, type: 3}
---- !u!137 &4304265165335990122 stripped
-SkinnedMeshRenderer:
-  m_CorrespondingSourceObject: {fileID: 1630794972795428178, guid: 62bb66e009c406125c1bffe87eb5489d, type: 3}
-  m_PrefabInstance: {fileID: 3250030201807458872}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &2439549044138930025 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 62bb66e009c406125c1bffe87eb5489d, type: 3}
@@ -120,9 +146,14 @@ MonoBehaviour:
   shaven: {fileID: 0}
   cape: {fileID: 0}
   neck: {fileID: 2658932404208960369}
---- !u!4 &5935008216036776866 stripped
+--- !u!4 &3067184729237960147 stripped
 Transform:
-  m_CorrespondingSourceObject: {fileID: -52055584255260262, guid: 62bb66e009c406125c1bffe87eb5489d, type: 3}
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 62bb66e009c406125c1bffe87eb5489d, type: 3}
+  m_PrefabInstance: {fileID: 3250030201807458872}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &4304265165335990122 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 1630794972795428178, guid: 62bb66e009c406125c1bffe87eb5489d, type: 3}
   m_PrefabInstance: {fileID: 3250030201807458872}
   m_PrefabAsset: {fileID: 0}
 --- !u!4 &5759528083875361073 stripped
@@ -130,9 +161,9 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7131337280492446473, guid: 62bb66e009c406125c1bffe87eb5489d, type: 3}
   m_PrefabInstance: {fileID: 3250030201807458872}
   m_PrefabAsset: {fileID: 0}
---- !u!4 &7868309617455331567 stripped
+--- !u!4 &5935008216036776866 stripped
 Transform:
-  m_CorrespondingSourceObject: {fileID: 4623988280003701463, guid: 62bb66e009c406125c1bffe87eb5489d, type: 3}
+  m_CorrespondingSourceObject: {fileID: -52055584255260262, guid: 62bb66e009c406125c1bffe87eb5489d, type: 3}
   m_PrefabInstance: {fileID: 3250030201807458872}
   m_PrefabAsset: {fileID: 0}
 --- !u!4 &7850157617865904828 stripped
@@ -140,39 +171,8 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4749945195691180164, guid: 62bb66e009c406125c1bffe87eb5489d, type: 3}
   m_PrefabInstance: {fileID: 3250030201807458872}
   m_PrefabAsset: {fileID: 0}
---- !u!4 &3067184729237960147 stripped
+--- !u!4 &7868309617455331567 stripped
 Transform:
-  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 62bb66e009c406125c1bffe87eb5489d, type: 3}
+  m_CorrespondingSourceObject: {fileID: 4623988280003701463, guid: 62bb66e009c406125c1bffe87eb5489d, type: 3}
   m_PrefabInstance: {fileID: 3250030201807458872}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &5085586152696308172
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2658932404208960369}
-  m_Layer: 0
-  m_Name: Neck
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &2658932404208960369
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5085586152696308172}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0.004245, y: -0.018128, z: -0.002739, w: 0.999823}
-  m_LocalPosition: {x: -0.014829, y: 1.669064, z: 0.126473}
-  m_LocalScale: {x: 1.052632, y: 1.052632, z: 1.052632}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 3067184729237960147}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
