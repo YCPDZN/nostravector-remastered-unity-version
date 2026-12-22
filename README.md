@@ -10,15 +10,17 @@ A sci-fi game made in Unity: the Unity version of Nostravector Remastered.
 
 ## What's in it so far
 
-- Main menu, with settings and credits. **Continue** and **Wanderer** appear once a character exists
-- **New Game** opens character creation, including the difficulty: Narrative, Easy, Normal, Hard, Brutal or Hell. It can be changed later under **Wanderer**
+- Main menu, with settings and credits. **Continue** and **Wanderers** appear once a character exists
+- **New Game** opens character creation, including the difficulty: Narrative, Easy, Normal, Hard, Brutal or Hell. It can be changed later under **Wanderers**
 - Character creation: Human, Erisian, Chompy, Grek, Taredesiban and Oilkoumene, each as male, female or non-binary, with skin tone and armour colours, and a beard that can be switched off for male and non-binary characters of the bearded species and for bearded human faces
 - Human armour, face and hair are chosen separately. Men start in Hawthorne's armour and can switch to Young Thomas's, Darius's, Croxian's, Orion's, Young Orion's, James's jacket or the space suit, with nine faces and eight hair styles. Orion (young, with the eyepatch and old) and Hawthorne can be clean-shaven. Women have Talina's, Inés's and Malia's armour or the space suit, with three faces and five hair styles. Skin, hair, armour and trim colours apply to all of them
 - Every species wears a cape, dyed to match the trim colour. James's jacket goes without. The Erisian cape is cut to fit Humans, Chompy, Grek and Oilkoumene; Taredesibans wear the one on their own model
 - The character you create takes the astronaut's place on the main menu
 - The prologue plays when a new character sets out: the Milky Way, Earth and Antarctica, then the wanderer's collapse and James Brown's rescue. It ends on the Chapter I card. Space, Enter or a click moves on a line; Esc skips the current part
 - The Nostrapedia: 18 files in six sections, each with its character standing on the ridge. All of them are open for now; they can be redacted until their chapters are reached
-- `Expedition` is a placeholder scene; there is no gameplay yet
+- **Wanderers**: a save can hold many wanderers, each with their own story. Send one into the world and they become a *resident*: they live on by themselves, gain levels and can never be played again
+- Antarctica: after the prologue, **Continue** puts you on the ice beside a lantern, where the residents spend their time. They walk, mine, talk, race, dance, spar and argue, and you can talk to them. WASD or the left stick walks, Shift runs, dragging or the right stick looks around, E or the bottom gamepad button talks, Esc leaves
+- There is no combat, mining or mission for the player yet
 
 ## Where things are
 
@@ -33,16 +35,26 @@ A sci-fi game made in Unity: the Unity version of Nostravector Remastered.
 | `Art/Human` | The human wardrobe: headless armour, and `Heads.fbx` with every face and every hair style fitted to each face |
 | `Art/Cast` | Story characters, converted from Nostra Tactics 2 |
 | `Scripts/Prologue`, `Art/Prologue`, `Audio/Prologue` | The prologue: its timeline is `PrologueDirector.cs` |
+| `Scripts/Residents`, `Resources/ResidentLines.json` | Residents: who they are, what they do and everything they say |
+| `Scripts/Frontier`, `UI/Frontier.uxml` | Walking around in Antarctica |
 | `Editor/ProjectBuilder.cs` | Rebuilds materials, prefabs and scenes |
 
-**Tools > Nostravector > Rebuild scenes** regenerates all three scenes and overwrites changes made to them by hand.
+**Tools > Nostravector > Rebuild scenes** regenerates all four scenes and overwrites changes made to them by hand.
 
 ## Prologue
 
 - The prologue scene and its materials are built the first time the project opens without them. Commit `Scenes/Prologue.unity`, `Settings/Prologue` and `ProjectSettings/EditorBuildSettings.asset` afterwards. **Tools > Nostravector > Rebuild prologue** makes them again.
 - To watch it again, make a new character or open `Scenes/Prologue.unity` and press Play.
-- It plays while `chapter` in the save is below 1, sets it to 1 at the end, then loads `Expedition`.
+- It plays while `chapter` in the save is below 1, sets it to 1 at the end, then loads `Antarctica`.
 - The words and voices come from the browser game, NOSTRAVECTOR Remastered.
+
+## Residents
+
+- `Scenes/Antarctica.unity` is built the first time the project opens without it. Commit it, and `ProjectSettings/EditorBuildSettings.asset`, afterwards. **Tools > Nostravector > Rebuild Antarctica** makes it again.
+- Residents gain a level every 30 minutes of real time, up to 110, and are in Antarctica about 80% of the time, in turns of four minutes. The rules are in `Scripts/Residents/People.cs`. Up to six are shown at once, or three on the lowest quality.
+- Personalities are read from the player's own words by `Personality.cs`. To teach it a trait, add its words there and lines for it in `ResidentLines.json`.
+- The lines come from the browser game. Swearing, and lines about empires, guilds, bases and space flight, are left out because those are not in this version.
+- Residents nod, hop and lunge but never lift their arms: the sleeves of these models are joined to their coats, so cloth tears when an arm goes up.
 
 ## Human wardrobe
 

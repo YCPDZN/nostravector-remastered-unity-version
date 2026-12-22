@@ -1,0 +1,35 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:nv="Nostravector">
+    <ui:Style src="project://database/Assets/Nostravector/UI/MainMenu.uss" />
+    <ui:Style src="project://database/Assets/Nostravector/UI/Frontier.uss" />
+    <ui:VisualElement name="screen" class="screen" focusable="true">
+        <ui:VisualElement name="tags" class="tags" picking-mode="Ignore" />
+        <ui:VisualElement class="corner" picking-mode="Ignore">
+            <ui:Label class="corner__place" text="ANTARCTICA" picking-mode="Ignore" />
+            <ui:Label name="count" class="corner__count" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="log" class="log" picking-mode="Ignore" />
+        <ui:VisualElement name="prompt" class="prompt" picking-mode="Ignore">
+            <ui:Label class="hints__key" text="E" picking-mode="Ignore" />
+            <ui:Label name="promptText" class="prompt__text" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="talk" class="talk" picking-mode="Ignore">
+            <ui:VisualElement class="talk__head" picking-mode="Ignore">
+                <ui:Label name="talkWho" class="talk__who" picking-mode="Ignore" />
+                <ui:Label name="talkAbout" class="talk__about" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:Label name="talkLine" class="talk__line" picking-mode="Ignore" />
+            <ui:VisualElement name="choices" class="talk__choices" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="hints" class="hints keys is-on" picking-mode="Ignore">
+            <ui:Label class="hints__key" text="WASD" picking-mode="Ignore" />
+            <ui:Label class="hints__text" text="Walk" picking-mode="Ignore" />
+            <ui:Label class="hints__key" text="SHIFT" picking-mode="Ignore" />
+            <ui:Label class="hints__text" text="Run" picking-mode="Ignore" />
+            <ui:Label class="hints__key" text="DRAG" picking-mode="Ignore" />
+            <ui:Label class="hints__text" text="Look" picking-mode="Ignore" />
+            <ui:Label class="hints__key" text="ESC" picking-mode="Ignore" />
+            <ui:Label class="hints__text" text="Menu" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="fader" class="fader" picking-mode="Ignore" />
+    </ui:VisualElement>
+</ui:UXML>

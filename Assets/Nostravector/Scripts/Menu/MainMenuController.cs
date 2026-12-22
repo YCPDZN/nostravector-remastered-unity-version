@@ -20,11 +20,11 @@ namespace Nostravector
         [SerializeField] TextAsset creditsText;
         [SerializeField] Nostrapedia nostrapedia;
         [SerializeField] string expeditionScene = "Expedition";
-        [SerializeField] string prologueScene = "Prologue";
+        [SerializeField] string prologueScene = "Prologue", worldScene = "Antarctica";
 
         static bool introPlayed;
 
-        VisualElement screen, mainView, settingsPanel, creatorPanel, creditsView, filesPanel, pagePanel, dialog, fader, wordmark, division, hints;
+        VisualElement screen, mainView, settingsPanel, creatorPanel, creditsView, filesPanel, pagePanel, peoplePanel, personPanel, mindPanel, dialog, fader, wordmark, division, hints;
         VectorEmblem emblem;
         SelectionMarker marker;
         Label detail, dialogTitle, dialogText;
@@ -32,6 +32,7 @@ namespace Nostravector
         SettingsView settings;
         CreatorView creator;
         NostrapediaView files;
+        WanderersView people;
 
         readonly List<VisualElement> mainLines = new List<VisualElement>();
         readonly List<VisualElement> creditLines = new List<VisualElement>();
@@ -41,7 +42,10 @@ namespace Nostravector
         VisualElement view, selected, mainMemory, beforeDialog;
         Action dialogAction;
         ExpeditionSave save;
-        bool locked = true, silent, editing;
+        bool locked = true, silent;
+        enum Draft { NewGame, NewWanderer, Existing }
+        Draft draft;
+        VisualElement beforeCreator;
         float markerY = float.NaN, markerVelocity, pulse;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -57,6 +61,9 @@ namespace Nostravector
             creatorPanel = root.Q("creatorView");
             filesPanel = root.Q("nostrapediaView");
             pagePanel = root.Q("fileView");
+            peoplePanel = root.Q("wanderersView");
+            personPanel = root.Q("personView");
+            mindPanel = root.Q("mindView");
             dialog = root.Q("dialog");
             fader = root.Q("fader");
             wordmark = root.Q("wordmark");
@@ -71,8 +78,8 @@ namespace Nostravector
 
             save = SaveSystem.Load();
             continueItem = Line(root, "continue", FieldShape.Route, Launch);
-            Line(root, "newGame", FieldShape.Gate, () => OpenCreator(false));
-            wandererItem = Line(root, "wanderer", FieldShape.Ring, () => OpenCreator(true));
+            Line(root, "newGame", FieldShape.Gate, () => OpenCreator(Draft.NewGame));
+            wandererItem = Line(root, "wanderer", FieldShape.Ring, () => OpenPeople(null, Cue.Confirm));
             filesItem = Line(root, "nostrapedia", FieldShape.Chart, OpenFiles);
             Line(root, "settings", FieldShape.Lattice, () => Show(settingsPanel, MenuShot.Settings, Cue.Confirm));
             Line(root, "credits", FieldShape.Chart, () => Show(creditsView, MenuShot.Credits, Cue.Confirm));
@@ -90,6 +97,17 @@ namespace Nostravector
 
             creator = new CreatorView(creatorPanel, stage, OnDraftChanged, ConfirmCreator, Back);
             foreach (var line in creator.Everything()) Watch(line);
+            people = new WanderersView(peoplePanel, personPanel, mindPanel, stage, () => menuCamera.SubjectHeight = stage.Height, Watch)
+            {
+                Created = () => OpenCreator(Draft.NewWanderer),
+                Opened = _ => OpenPerson(Cue.Confirm),
+                Edited = _ => OpenCreator(Draft.Existing),
+                Played = PlayAs,
+                Sending = _ => { if (locked) return; people.OpenMind(); Show(mindPanel, MenuShot.File, Cue.Confirm); },
+                Sent = AskToSend,
+                Minded = person => { if (locked) return; SaveSystem.Write(save); OpenPerson(Cue.Confirm); },
+                Back = Back
+            };
             screen.RegisterCallback<PointerDownEvent>(StartTurning);
             screen.RegisterCallback<PointerMoveEvent>(e => { if (screen.HasPointerCapture(e.pointerId)) stage.Turn(-e.deltaPosition.x * 0.35f); });
             screen.RegisterCallback<PointerUpEvent>(e => { if (screen.HasPointerCapture(e.pointerId)) screen.ReleasePointer(e.pointerId); });
@@ -112,7 +130,7 @@ namespace Nostravector
             screen.RegisterCallback<NavigationMoveEvent>(OnMove, TrickleDown.TrickleDown);
             screen.RegisterCallback<NavigationCancelEvent>(OnCancel, TrickleDown.TrickleDown);
 
-            foreach (var panel in new[] { settingsPanel, creatorPanel, creditsView, filesPanel, pagePanel })
+            foreach (var panel in new[] { settingsPanel, creatorPanel, creditsView, filesPanel, pagePanel, peoplePanel, personPanel, mindPanel })
             {
                 panel.AddToClassList("is-away");
                 panel.AddToClassList("is-gone");
@@ -154,12 +172,13 @@ namespace Nostravector
             return item;
         }
 
-        /// <summary>Continue and Wanderer only make sense once somebody has set out.</summary>
+        /// <summary>Continue and Wanderers only make sense once somebody has set out.</summary>
         void RefreshMainLines()
         {
             bool saved = save != null;
             continueItem.style.display = wandererItem.style.display = saved ? DisplayStyle.Flex : DisplayStyle.None;
             if (saved) continueItem.detail = $"{save.look.callsign}, {save.look.species}. {save.difficulty} difficulty. Expedition {save.expedition:00}, {save.location}. Saved {save.SavedAt:d MMMM, HH:mm}.";
+            if (saved) wandererItem.detail = WanderersView.Summary(save);
             filesItem.style.display = files != null ? DisplayStyle.Flex : DisplayStyle.None;
             if (files != null) filesItem.detail = NostrapediaView.Summary(nostrapedia, save?.chapter ?? 0);
             mainLines.Clear();
@@ -268,6 +287,11 @@ namespace Nostravector
                 creatorPanel.Q(className: "creator__lore").EnableInClassList("is-dark", shot == MenuShot.Portrait);
             }
             if (view == filesPanel && lines != dialogLines && !locked && line is FileItem file && file != files.Current) files.Preview(file);
+            if (view == peoplePanel && lines != dialogLines && !locked)
+            {
+                people.Reveal(line);
+                if (line is PersonItem somebody && somebody.Person != people.Current) people.Preview(somebody.Person);
+            }
             detail.text = line switch
             {
                 MenuItem when dialogLines.Contains(line) => "",
@@ -282,7 +306,7 @@ namespace Nostravector
             e.StopPropagation();
             screen.focusController.IgnoreEvent(e);
             if (locked) return;
-            if (selected == creator.Callsign && TypingLetters()) return;
+            if ((selected == creator.Callsign || selected == people.Words) && TypingLetters()) return;
 
             int vertical = e.direction == NavigationMoveEvent.Direction.Down ? 1 : e.direction == NavigationMoveEvent.Direction.Up ? -1 : 0;
             int horizontal = e.direction == NavigationMoveEvent.Direction.Right ? 1 : e.direction == NavigationMoveEvent.Direction.Left ? -1 : 0;
@@ -314,7 +338,7 @@ namespace Nostravector
         }
 
         /// <summary>Views with somebody on show, who can be turned round.</summary>
-        bool OnShow => view == creatorPanel || view == filesPanel || view == pagePanel;
+        bool OnShow => view == creatorPanel || view == filesPanel || view == pagePanel || view == peoplePanel || view == personPanel || view == mindPanel;
 
         void StartTurning(PointerDownEvent e)
         {
@@ -372,11 +396,13 @@ namespace Nostravector
             yield return null;
             view.RemoveFromClassList("is-away");
             lines = view == settingsPanel ? settings.Lines : view == creatorPanel ? creator.Lines : view == creditsView ? creditLines
-                : view == filesPanel ? files.Lines : view == pagePanel ? files.PageLines : mainLines;
+                : view == filesPanel ? files.Lines : view == pagePanel ? files.PageLines
+                : view == peoplePanel ? people.ListLines : view == personPanel ? people.PageLines : view == mindPanel ? people.MindLines : mainLines;
             markerY = float.NaN;
             markerVelocity = 0f;
             pulse = 0f;
-            Select(view == mainView && mainMemory != null ? mainMemory : fromPage ? files.Current : lines[0], true);
+            Select(view == mainView && mainMemory != null ? mainMemory : fromPage ? files.Current : view == peoplePanel ? people.CurrentLine : lines[0], true);
+            if (view == peoplePanel) people.Reveal(people.CurrentLine);
             locked = false;
         }
 
@@ -385,7 +411,9 @@ namespace Nostravector
             if (locked) return;
             GameSettings.Save();
             if (view == pagePanel) { Show(filesPanel, MenuShot.File, Cue.Back); return; }
-            if (view == creatorPanel || view == filesPanel) ShowSavedWanderer();
+            if (view == mindPanel || (view == creatorPanel && beforeCreator == personPanel)) { people.Preview(people.Current); OpenPerson(Cue.Back); return; }
+            if (view == personPanel || (view == creatorPanel && beforeCreator == peoplePanel)) { OpenPeople(people.Current, Cue.Back); return; }
+            if (view == creatorPanel || view == filesPanel || view == peoplePanel) ShowSavedWanderer();
             Show(mainView, MenuShot.Main, Cue.Back);
         }
 
@@ -421,13 +449,67 @@ namespace Nostravector
 
         // ---------------------------------------------------------------- leaving
 
-        void OpenCreator(bool edit)
+        void OpenCreator(Draft kind)
         {
-            editing = edit;
-            creator.Begin(edit ? save.look : new WandererLook(), edit ? save.difficulty : Difficulty.Normal, edit);
+            if (locked) return;
+            draft = kind;
+            beforeCreator = view;
+            if (kind == Draft.Existing)
+            {
+                var person = people.Current;
+                creator.Begin(person.look, save.difficulty, true, person.id == save.id, person is Resident);
+            }
+            else creator.Begin(new WandererLook(), Difficulty.Normal, false, kind == Draft.NewGame);
             stage.Face(-22f);
             creatorPanel.Q(className: "creator__lore").RemoveFromClassList("is-dark");
             Show(creatorPanel, MenuShot.Create, Cue.Confirm);
+        }
+
+        void OpenPeople(Person show, Cue cue)
+        {
+            if (locked) return;
+            people.Begin(save, show);
+            stage.Face(-22f);
+            Show(peoplePanel, MenuShot.File, cue);
+        }
+
+        void OpenPerson(Cue cue)
+        {
+            if (locked) return;
+            people.OpenPage();
+            Show(personPanel, MenuShot.File, cue);
+        }
+
+        void PlayAs(Person person)
+        {
+            if (locked) return;
+            save.Play((Wanderer)person);
+            SaveSystem.Write(save);
+            ReturnToRidge();
+        }
+
+        void AskToSend(Person person)
+        {
+            if (locked) return;
+            string name = Speech.Name(person.look.callsign);
+            Ask($"Send {name} into the world?", $"{name} lives on by themselves from now on. You can meet them, but you can never play them again.", $"Send {name}", "Not yet", () =>
+            {
+                var (alignment, words) = people.Mind;
+                var resident = save.Send((Wanderer)person, alignment, words);
+                if (resident == null) return;
+                SaveSystem.Write(save);
+                RefreshMainLines();
+                OpenPeople(resident, Cue.Launch);
+            });
+        }
+
+        /// <summary>Back to the main lines, with whoever is being played now standing there.</summary>
+        void ReturnToRidge()
+        {
+            ShowSavedWanderer();
+            RefreshMainLines();
+            mainMemory = continueItem;
+            Show(mainView, MenuShot.Main, Cue.Confirm);
         }
 
         void OpenFiles()
@@ -451,21 +533,31 @@ namespace Nostravector
         void ConfirmCreator()
         {
             if (locked) return;
-            if (editing || save == null) { KeepWanderer(); return; }
-            Ask("Start a new game?", $"It replaces {save.look.callsign}'s game, saved {save.SavedAt:d MMMM, HH:mm}.",
+            if (draft != Draft.NewGame || save == null) { KeepWanderer(); return; }
+            int more = save.others.Count + save.residents.Count;
+            Ask("Start a new game?", $"It replaces {save.look.callsign}'s game, saved {save.SavedAt:d MMMM, HH:mm}{(more > 0 ? $", and everybody else in it ({more})" : "")}.",
                 "Start new game", "Keep the current one", KeepWanderer);
         }
 
         void KeepWanderer()
         {
-            if (editing) save.look = creator.Finish();
-            else save = new ExpeditionSave { look = creator.Finish() };
-            save.difficulty = creator.Difficulty;
+            if (draft == Draft.Existing)
+            {
+                var person = people.Current;
+                var look = creator.Finish();
+                person.look = look;
+                save.Keep(person.id, look);
+                save.difficulty = creator.Difficulty;
+                SaveSystem.Write(save);
+                RefreshMainLines();
+                people.Preview(person);
+                OpenPerson(Cue.Confirm);
+                return;
+            }
+            if (draft == Draft.NewWanderer) save.Play(new Wanderer { id = Person.NewId(), look = creator.Finish() });
+            else save = new ExpeditionSave { look = creator.Finish(), difficulty = creator.Difficulty };
             SaveSystem.Write(save);
-            ShowSavedWanderer();
-            RefreshMainLines();
-            mainMemory = continueItem;
-            Show(mainView, MenuShot.Main, Cue.Confirm);
+            ReturnToRidge();
         }
 
         void ShowSavedWanderer()
@@ -509,7 +601,7 @@ namespace Nostravector
             fader.style.opacity = 1f;
             // A new wanderer has not reached Chapter I yet, so their story starts with the prologue.
             bool begin = (save == null || save.chapter < 1) && Application.CanStreamedLevelBeLoaded(prologueScene);
-            yield return SceneManager.LoadSceneAsync(begin ? prologueScene : expeditionScene);
+            yield return SceneManager.LoadSceneAsync(begin ? prologueScene : Application.CanStreamedLevelBeLoaded(worldScene) ? worldScene : expeditionScene);
         }
 
         void Quit()

@@ -1,0 +1,169 @@
+/* Out on the ice. Colours and fonts come from MainMenu.uss. Authored at 1920 x 1080. */
+.tags {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+/* A point above somebody's head; the box hangs from it by its bottom edge. */
+.tag {
+    position: absolute;
+    width: 0;
+    height: 0;
+}
+
+.tag__box {
+    position: absolute;
+    left: -200px;
+    bottom: 0;
+    width: 400px;
+    align-items: center;
+}
+
+.tag__bubble {
+    max-width: 380px;
+    margin-bottom: 8px;
+    padding: 9px 16px 11px 16px;
+    background-color: rgba(4, 5, 10, 0.72);
+    font-size: 19px;
+    white-space: normal;
+    color: var(--frost);
+}
+
+.tag__name {
+    font-size: 21px;
+    letter-spacing: 5px;
+    text-shadow: 0 1px 5px rgba(4, 5, 10, 0.9);
+    -unity-font-definition: var(--regular);
+}
+
+.tag__about {
+    font-size: 16px;
+    color: var(--silver);
+    text-shadow: 0 1px 4px rgba(4, 5, 10, 0.9);
+}
+
+.corner {
+    position: absolute;
+    left: 60px;
+    top: 48px;
+    width: 640px;
+}
+
+.corner__place {
+    font-size: 26px;
+    letter-spacing: 34px;
+    color: var(--frost);
+    text-shadow: 0 1px 6px rgba(4, 5, 10, 0.7);
+}
+
+.corner__count {
+    margin-top: 6px;
+    font-size: 19px;
+    white-space: normal;
+    color: var(--silver);
+    text-shadow: 0 1px 5px rgba(4, 5, 10, 0.8);
+}
+
+.log {
+    position: absolute;
+    left: 60px;
+    bottom: 48px;
+    width: 620px;
+}
+
+.log__line {
+    margin-top: 6px;
+    padding: 4px 12px 5px 12px;
+    align-self: flex-start;
+    background-color: rgba(4, 5, 10, 0.46);
+    font-size: 18px;
+    white-space: normal;
+    color: var(--silver);
+}
+
+.prompt,
+.talk,
+.keys {
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.2s;
+}
+
+.prompt.is-on,
+.talk.is-on,
+.keys.is-on {
+    opacity: 1;
+}
+
+.prompt {
+    position: absolute;
+    left: 50%;
+    bottom: 190px;
+    width: 440px;
+    margin-left: -220px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+}
+
+.prompt__text {
+    font-size: 23px;
+    color: var(--frost);
+    text-shadow: 0 1px 5px rgba(4, 5, 10, 0.9);
+}
+
+.talk {
+    position: absolute;
+    left: 50%;
+    bottom: 64px;
+    width: 1040px;
+    margin-left: -520px;
+    padding: 24px 34px 20px 34px;
+    background-color: rgba(4, 5, 10, 0.78);
+}
+
+.talk__head {
+    flex-direction: row;
+    align-items: flex-end;
+}
+
+.talk__who {
+    font-size: 25px;
+    margin-right: 22px;
+    -unity-font-definition: var(--regular);
+}
+
+.talk__about {
+    font-size: 17px;
+    color: var(--slate);
+}
+
+.talk__line {
+    margin-top: 8px;
+    min-height: 74px;
+    font-size: 27px;
+    white-space: normal;
+    color: var(--frost);
+}
+
+.talk__choices {
+    margin-top: 10px;
+}
+
+.talk__choice {
+    height: 40px;
+    justify-content: center;
+    padding-left: 14px;
+    border-left-width: 2px;
+    border-left-color: rgba(205, 210, 220, 0);
+    font-size: 21px;
+    color: rgba(205, 210, 220, 0.66);
+}
+
+.talk__choice:focus {
+    color: var(--frost);
+    border-left-color: var(--frost);
+}

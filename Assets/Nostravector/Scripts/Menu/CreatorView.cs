@@ -259,14 +259,16 @@ namespace Nostravector
         /// <summary>True when the camera should come in close for this line.</summary>
         public bool WantsPortrait(VisualElement line) => portraitRows.Contains(line);
 
-        public void Begin(WandererLook look, Difficulty difficulty, bool editing)
+        /// <summary>Residents and wanderers who are not being played have no difficulty of their own: it belongs to the save.</summary>
+        public void Begin(WandererLook look, Difficulty difficulty, bool editing, bool withDifficulty = true, bool withSpecies = false)
         {
             Difficulty = difficulty;
             Draft = look.Clone();
             title.text = editing ? "EDIT YOUR WANDERER" : "CREATE YOUR WANDERER";
             confirm.label = editing ? "SAVE" : "CONFIRM";
             confirm.detail = editing ? "Keeps these changes." : "Takes this wanderer to the ridge.";
-            speciesRow.style.display = editing ? DisplayStyle.None : DisplayStyle.Flex;
+            Visible(speciesRow, !editing || withSpecies);
+            Visible(difficultyRow, withDifficulty);
             Callsign.SetValueWithoutNotify(Draft.callsign == "WANDERER" ? "" : Draft.callsign);
             Changed();
         }
@@ -339,7 +341,7 @@ namespace Nostravector
             skinRow.Detail = dresses ? "The first is the face's own tone." : "";
             hairRow.Detail = !dresses ? "" : canGrow && Draft.beard ? "The first is the style's own colour. The beard matches." : "The first is the style's own colour.";
             rows.Find(r => r is ChipRow && r.Q<Label>(className: "row__label").text == "Gender").Detail = Pronouns[(int)Draft.gender];
-            difficultyRow.Detail = $"{Difficulties.For(Difficulty).detail} Change it whenever you like, under Wanderer.";
+            difficultyRow.Detail = $"{Difficulties.For(Difficulty).detail} Change it whenever you like, under Wanderers.";
 
             home.text = $"{entry.homeLabel}: {entry.home}";
             lore.text = string.Join("\n\n", entry.lore);

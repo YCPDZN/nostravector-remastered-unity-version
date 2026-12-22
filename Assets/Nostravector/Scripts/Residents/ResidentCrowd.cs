@@ -1,0 +1,407 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+using Random = UnityEngine.Random;
+
+namespace Nostravector
+{
+    /// <summary>One resident who is around right now: their body, what they are doing and what they last said.</summary>
+    public class ResidentAgent
+    {
+        public enum Doing { Idle, Wander, Mine, Greet, Cheer, Dance, Visit, Follow, Together, Listen, Leave }
+
+        public class Task
+        {
+            public Doing doing;
+            public float length, time, waited;      // how long to stay at it once there
+            public Vector2? to;
+            public bool run;
+            public ResidentAgent with;
+            public string kind;                     // for Together: chat, spar, dance, race, walk, argue
+        }
+
+        public Resident who;
+        public Personality mind;
+        public PrologueActor actor;
+        public Vector2 at;
+        public float yaw, pace;
+        public Task task;
+        public string saying;
+        public float sayingFor;
+        public int level;
+
+        public bool Free => task == null || (task.with == null && task.doing <= Doing.Dance);
+    }
+
+    /// <summary>
+    /// The residents on the ice. Each one weighs what they could do, picks something their personality leans towards and sees
+    /// it through; every few seconds two of them may decide on something together. They never touch the player's game.
+    /// </summary>
+    public class ResidentCrowd : MonoBehaviour
+    {
+        const float Roam = 17f, Edge = 34f, WalkSpeed = 1.35f, RunSpeed = 3.3f, Personal = 1.0f;
+
+        public readonly List<ResidentAgent> Around = new List<ResidentAgent>();
+        /// <summary>Somebody spoke. For the chat in the corner.</summary>
+        public event Action<ResidentAgent, string> Said;
+
+        IReadOnlyList<Resident> everyone;
+        SpeciesCatalog catalog;
+        Func<float, float, float> ground;
+        Speech speech;
+        readonly List<(float at, ResidentAgent who, string text)> replies = new List<(float, ResidentAgent, string)>();
+        int most;
+        float nextLook, nextSocial = 5f, clock;
+        bool started;
+
+        public ResidentAgent Listener { get; private set; }
+        public Vector2 Player { get; set; }
+
+        public void Begin(IReadOnlyList<Resident> residents, SpeciesCatalog bodies, Func<float, float, float> height, Speech words, int atOnce)
+        {
+            everyone = residents;
+            catalog = bodies;
+            ground = height;
+            speech = words;
+            most = atOnce;
+        }
+
+        // ------------------------------------------------------------ who is here
+
+        void ComeAndGo(DateTime now)
+        {
+            // Whoever was here first keeps their place, so nobody is swapped out while you watch.
+            var here = everyone.Where(r => Residents.IsHere(r, Residents.Antarctica, now)).ToList();
+            foreach (var a in Around)
+                if (a.task?.doing != ResidentAgent.Doing.Leave && a != Listener && !here.Contains(a.who)) SendOff(a);
+            foreach (var r in here)
+            {
+                if (Around.Count >= most) break;
+                if (Around.All(a => a.who != r)) Arrive(r, now, started);
+            }
+            started = true;
+            foreach (var a in Around)
+            {
+                int level = Residents.Level(a.who, now);
+                if (level > a.level) Speak(a, speech.Say("ding", a.who, a.mind));
+                a.level = level;
+            }
+        }
+
+        void Arrive(Resident r, DateTime now, bool walksIn)
+        {
+            float angle = Residents.Hash(r.id + "|spot" + now.Minute) * Mathf.PI * 2f;
+            var agent = new ResidentAgent
+            {
+                who = r, mind = new Personality(r), level = Residents.Level(r, now),
+                actor = PrologueActor.Cast(Speech.Name(r.look.callsign), r.look, catalog, transform),
+                at = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * (walksIn ? Edge : 4f + 8f * Residents.Hash(r.id + "|far")),
+                yaw = Random.Range(0f, 360f)
+            };
+            agent.actor.ground = Stand(agent.at);
+            Around.Add(agent);
+            Go(agent, ResidentAgent.Doing.Wander, 1f, Spot(Vector2.zero, 9f));
+            if (walksIn) Speak(agent, speech.Say("greet", r, agent.mind));
+        }
+
+        void SendOff(ResidentAgent a)
+        {
+            Part(a);
+            Speak(a, speech.Say("bye", a.who, a.mind));
+            var away = a.at.sqrMagnitude > 1f ? a.at.normalized : Vector2.up;
+            Go(a, ResidentAgent.Doing.Leave, 0f, away * (Edge + 4f));
+        }
+
+        // ------------------------------------------------------------ talking with the player
+
+        public ResidentAgent Nearest(float within)
+        {
+            ResidentAgent best = null;
+            foreach (var a in Around)
+            {
+                float d = (a.at - Player).magnitude;
+                if (a.task?.doing != ResidentAgent.Doing.Leave && d < within) { within = d; best = a; }
+            }
+            return best;
+        }
+
+        public void Attend(ResidentAgent a)
+        {
+            Part(a);
+            Listener = a;
+            a.saying = null;
+            Go(a, ResidentAgent.Doing.Listen, float.PositiveInfinity, null);
+        }
+
+        public void Dismiss(string farewell)
+        {
+            if (Listener == null) return;
+            var a = Listener;
+            Listener = null;
+            Go(a, ResidentAgent.Doing.Greet, 1.8f, null);
+            Speak(a, farewell);
+        }
+
+        // ------------------------------------------------------------ choosing
+
+        void Choose(ResidentAgent a)
+        {
+            var mind = a.mind;
+            bool villain = a.who.alignment == Alignment.Villain, near = (a.at - Player).magnitude < 20f
+                && Around.All(o => o.task == null || (o.task.doing != ResidentAgent.Doing.Visit && o.task.doing != ResidentAgent.Doing.Follow)); // one at a time
+            float friendly = mind.Is("shy") ? 0.35f : mind.Is("kind") || mind.Is("charming") || mind.Is("loyal") ? 1.7f : 1f;
+            var options = new (ResidentAgent.Doing doing, float weight)[]
+            {
+                (ResidentAgent.Doing.Wander, mind.Loves("exploring") || mind.Loves("flying") ? 5.4f : 3f),
+                (ResidentAgent.Doing.Idle, mind.Is("lazy") || mind.Is("calm") ? 3.3f : 1.5f),
+                (ResidentAgent.Doing.Mine, mind.Loves("mining") ? 4f : 1.6f),
+                (ResidentAgent.Doing.Greet, 0.5f), (ResidentAgent.Doing.Cheer, 0.4f), (ResidentAgent.Doing.Dance, mind.Loves("dancing") ? 1.6f : 0.5f),
+                (ResidentAgent.Doing.Visit, near ? friendly * (villain ? 1.6f : 1.2f) : 0f),
+                (ResidentAgent.Doing.Follow, near && !villain ? friendly * 0.5f : 0f)
+            };
+            float r = Random.value * options.Sum(o => o.weight);
+            var pick = options[0].doing;
+            foreach (var (doing, weight) in options) { if ((r -= weight) <= 0f) { pick = doing; break; } }
+
+            switch (pick)
+            {
+                case ResidentAgent.Doing.Wander:
+                    Go(a, pick, Random.Range(0.5f, 2f), Spot(Vector2.zero, Roam)).run = Random.value < 0.18f;
+                    if (Random.value < 0.35f) Mutter(a);
+                    break;
+                case ResidentAgent.Doing.Mine:
+                    Go(a, pick, Random.Range(5f, 9f), Spot(a.at, 7f));
+                    if (Random.value < 0.4f && Quiet) Speak(a, speech.Say("mine", a.who, mind));
+                    break;
+                case ResidentAgent.Doing.Visit:
+                    Go(a, pick, 4.5f, null);
+                    break;
+                case ResidentAgent.Doing.Follow:
+                    Go(a, pick, Random.Range(12f, 20f), null);
+                    Speak(a, speech.Say("follow", a.who, mind));
+                    break;
+                default:
+                    Go(a, pick, pick == ResidentAgent.Doing.Idle ? Random.Range(2.5f, 6f) : pick == ResidentAgent.Doing.Dance ? 5f : 2.4f, null);
+                    if (pick == ResidentAgent.Doing.Idle && Random.value < 0.25f) Mutter(a);
+                    break;
+            }
+        }
+
+        ResidentAgent.Task Go(ResidentAgent a, ResidentAgent.Doing doing, float length, Vector2? to) =>
+            a.task = new ResidentAgent.Task { doing = doing, length = length, to = to };
+
+        void Socialise()
+        {
+            var free = Around.Where(a => a.Free).OrderBy(_ => Random.value).ToList();
+            if (free.Count >= 3 && Random.value < 0.18f)
+            {
+                var middle = free[0].at;
+                Speak(free[0], speech.About("gather", free[0].who, free[0].mind));
+                for (int i = 0; i < free.Count; i++)
+                {
+                    float angle = i * Mathf.PI * 2f / free.Count;
+                    var task = Go(free[i], Random.value < 0.5f ? ResidentAgent.Doing.Dance : ResidentAgent.Doing.Cheer, 6f, Inside(middle + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * 1.7f));
+                    task.run = (task.to.Value - free[i].at).magnitude > 8f;
+                }
+                return;
+            }
+            foreach (var a in free)
+                foreach (var b in free)
+                {
+                    if (a == b || !a.Free || !b.Free || (a.at - b.at).magnitude > 18f || Random.value > 0.5f) continue;
+                    Pair(a, b);
+                    return;
+                }
+        }
+
+        void Pair(ResidentAgent a, ResidentAgent b)
+        {
+            bool villains = a.who.alignment == Alignment.Villain || b.who.alignment == Alignment.Villain;
+            bool rivals = villains && (a.who.alignment == Alignment.Hero || b.who.alignment == Alignment.Hero);
+            var options = new[] { ("chat", 2.5f), ("spar", rivals ? 2.5f : villains ? 1.5f : 0.8f), ("dance", rivals ? 0.2f : 1.2f), ("race", 1f), ("walk", rivals ? 0f : 1.2f), ("argue", rivals ? 3f : 0f) };
+            float r = Random.value * options.Sum(o => o.Item2);
+            string kind = "chat";
+            foreach (var (name, weight) in options) { if ((r -= weight) <= 0f) { kind = name; break; } }
+
+            var middle = Inside((a.at + b.at) * 0.5f);
+            var apart = (b.at - a.at).normalized * (kind == "spar" ? 0.80f : 0.65f);
+            var goal = Spot(Vector2.zero, Roam);
+            ResidentAgent.Task Join(ResidentAgent me, ResidentAgent other, Vector2 to)
+            {
+                var task = Go(me, ResidentAgent.Doing.Together, kind == "dance" || kind == "spar" ? 6.5f : kind == "race" || kind == "walk" ? 1.5f : 5f, to);
+                task.with = other;
+                task.kind = kind;
+                task.run = kind == "race";
+                return task;
+            }
+            Join(a, b, kind == "race" || kind == "walk" ? goal : middle - apart);
+            Join(b, a, kind == "race" || kind == "walk" ? Inside(goal + Vector2.right * 1.1f) : middle + apart);
+
+            var (first, second) = speech.Exchanged(kind, a.who, a.mind, b.who, b.mind);
+            Speak(a, first);
+            replies.Add((clock + Random.Range(1.8f, 2.8f), b, second));
+        }
+
+        /// <summary>Ends whatever two of them were doing. After a spar or a race somebody has the last word.</summary>
+        void Part(ResidentAgent a, bool finished = false)
+        {
+            var other = a.task?.with;
+            if (other == null) return;
+            string kind = a.task.kind;
+            a.task = null;
+            if (other.task?.with == a) other.task = null;
+            replies.RemoveAll(r => r.who == a || r.who == other);
+            if (!finished || (kind != "spar" && kind != "race")) return;
+            var (first, second) = speech.Exchanged(kind + "End", a.who, a.mind, other.who, other.mind);
+            Speak(a, first);
+            replies.Add((clock + 1.8f, other, second));
+        }
+
+        /// <summary>Thinking aloud waits until nobody else is talking.</summary>
+        void Mutter(ResidentAgent a) { if (Quiet) Speak(a, speech.Muse(a.who, a.mind)); }
+        bool Quiet => Around.All(a => a.saying == null);
+
+        void Speak(ResidentAgent a, string text)
+        {
+            if (string.IsNullOrEmpty(text) || Around.Any(o => o.saying == text)) return;
+            a.saying = text;
+            a.sayingFor = Mathf.Clamp(2.2f + text.Length * 0.055f, 3.5f, 8f);
+            Said?.Invoke(a, text);
+        }
+
+        // ------------------------------------------------------------ every frame
+
+        public void Tick(float dt, DateTime now)
+        {
+            clock += dt;
+            if (clock >= nextLook) { nextLook = clock + 2f; ComeAndGo(now); }
+            if (clock >= nextSocial) { nextSocial = clock + Random.Range(6f, 11f); Socialise(); }
+            for (int i = replies.Count - 1; i >= 0; i--)
+                if (clock >= replies[i].at)
+                {
+                    var (_, who, text) = replies[i];
+                    replies.RemoveAt(i);
+                    if (Around.Contains(who) && who != Listener) Speak(who, text);
+                }
+
+            for (int i = Around.Count - 1; i >= 0; i--)
+            {
+                var a = Around[i];
+                if (a.sayingFor > 0f && (a.sayingFor -= dt) <= 0f) a.saying = null;
+                if (a.task == null) Choose(a);
+                if (Act(a, dt)) continue;
+                Around.RemoveAt(i);
+                Destroy(a.actor.gameObject);
+            }
+            KeepApart();
+            foreach (var a in Around)
+            {
+                var stand = Stand(a.at);
+                a.actor.ground = new Vector3(stand.x, Mathf.Lerp(a.actor.ground.y, stand.y, Mathf.Min(1f, dt * 14f)), stand.z);
+                a.actor.yaw = a.yaw;
+                a.actor.Pose(dt);
+            }
+        }
+
+        /// <summary>False once they have left.</summary>
+        bool Act(ResidentAgent a, float dt)
+        {
+            var task = a.task;
+            task.time += dt;
+            Vector2? to = task.to;
+            float stop = 0.35f;
+            bool toPlayer = task.doing == ResidentAgent.Doing.Visit || task.doing == ResidentAgent.Doing.Follow;
+            if (toPlayer) { to = Player; stop = task.doing == ResidentAgent.Doing.Visit ? 2.1f : 2.8f; }
+
+            float left = to.HasValue ? (to.Value - a.at).magnitude : 0f;
+            // Once there, they only set off again if the player has really moved on.
+            bool going = left > (a.pace > 0.1f ? stop : stop + 0.6f);
+            bool run = task.run || (toPlayer && left > 8f);
+            float speed = going ? (run ? RunSpeed : a.mind.Is("lazy") ? WalkSpeed * 0.8f : WalkSpeed) : 0f;
+            a.pace = Mathf.MoveTowards(a.pace, speed, dt * 5f);
+
+            if (going)
+            {
+                var way = (to.Value - a.at) / left;
+                Face(a, way, dt, 220f);
+                a.at += way * Mathf.Min(left, a.pace * dt);
+            }
+            else
+            {
+                if (task.waited == 0f && task.doing == ResidentAgent.Doing.Visit) Speak(a, speech.Say("toPlayer", a.who, a.mind));
+                task.waited += dt;
+                if (toPlayer || task.doing == ResidentAgent.Doing.Listen || task.doing == ResidentAgent.Doing.Greet) Face(a, Player - a.at, dt, 240f);
+                else if (task.with != null) Face(a, task.with.at - a.at, dt, 240f);
+            }
+            Gesture(a, going, dt);
+
+            bool gone = task.doing == ResidentAgent.Doing.Leave && !going;
+            float spent = task.doing == ResidentAgent.Doing.Follow ? task.time : task.waited;
+            if (gone) return false;
+            if (spent > task.length || (task.time > 45f && task.doing != ResidentAgent.Doing.Listen && task.doing != ResidentAgent.Doing.Leave))
+            {
+                if (task.with != null) Part(a, true);
+                else a.task = null;
+            }
+            return true;
+        }
+
+        void Gesture(ResidentAgent a, bool going, float dt)
+        {
+            var body = a.actor;
+            var doing = a.task.doing;
+            string kind = a.task.kind;
+            bool there = !going;
+            void Ease(ref float value, float target, float rate) => value = Mathf.MoveTowards(value, target, dt * rate);
+            body.walk = Mathf.Clamp01(a.pace / WalkSpeed);
+            body.stepsPerSecond = Mathf.Lerp(1.65f, 2.9f, Mathf.InverseLerp(WalkSpeed, RunSpeed, a.pace));
+            Ease(ref body.kneel, there && doing == ResidentAgent.Doing.Mine ? 1f : 0f, 1.8f);
+            Ease(ref body.greet, there && (doing == ResidentAgent.Doing.Greet || (doing == ResidentAgent.Doing.Visit && a.task.waited < 1.6f)) ? 1f : 0f, 3.4f);
+            Ease(ref body.cheer, there && (doing == ResidentAgent.Doing.Cheer || (kind == "race" && a.task.waited > 0f)) ? 1f : 0f, 3.4f);
+            Ease(ref body.dance, there && (doing == ResidentAgent.Doing.Dance || kind == "dance") ? 1f : 0f, 2.6f);
+            float spar = there && kind == "spar" ? Mathf.Max(0f, Mathf.Sin(a.task.waited * 4.4f + (a.at.x > a.task.with.at.x ? Mathf.PI : 0f))) : 0f;
+            Ease(ref body.lunge, spar, 7f);
+            float lean = kind == "spar" && there ? 7f : a.pace > 2f ? 11f : body.kneel * 16f + (a.mind.Is("shy") ? 5f : a.mind.Is("proud") ? -3f : 2f);
+            Ease(ref body.hunch, lean, 30f);
+            bool speaking = a.sayingFor > 0f && there;
+            Ease(ref body.headPitch, body.kneel * 14f + (speaking ? Mathf.Sin(clock * 6f) * 4f : 0f), 40f);
+            Ease(ref body.headYaw, there && a.task.with == null ? Mathf.Sin(clock * 0.45f + a.yaw) * 14f : 0f, 26f);
+        }
+
+        void Face(ResidentAgent a, Vector2 way, float dt, float rate)
+        {
+            if (way.sqrMagnitude > 0.0001f) a.yaw = Mathf.MoveTowardsAngle(a.yaw, Mathf.Atan2(way.x, way.y) * Mathf.Rad2Deg, rate * dt);
+        }
+
+        void KeepApart()
+        {
+            for (int i = 0; i < Around.Count; i++)
+            {
+                for (int j = i + 1; j < Around.Count; j++)
+                {
+                    var push = Push(Around[i].at - Around[j].at);
+                    Around[i].at += push * 0.5f;
+                    Around[j].at -= push * 0.5f;
+                }
+                Around[i].at += Push(Around[i].at - Player);
+            }
+        }
+
+        static Vector2 Push(Vector2 between)
+        {
+            float d = between.magnitude;
+            if (d >= Personal) return Vector2.zero;
+            return (d > 0.001f ? between / d : Vector2.right) * (Personal - d);
+        }
+
+        Vector3 Stand(Vector2 p) => new Vector3(p.x, ground(p.x, p.y), p.y);
+        static Vector2 Inside(Vector2 p) => Vector2.ClampMagnitude(p, Roam + 3f);
+
+        Vector2 Spot(Vector2 centre, float radius)
+        {
+            float angle = Random.Range(0f, Mathf.PI * 2f);
+            return Inside(centre + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * (radius * Mathf.Sqrt(Random.Range(0.08f, 1f))));
+        }
+    }
+}

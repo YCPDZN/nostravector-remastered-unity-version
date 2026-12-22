@@ -1,0 +1,1393 @@
+{
+ "sets": [
+  {
+   "key": "greet.base",
+   "lines": [
+    "Morning. Or whatever it is on {place}.",
+    "Hello again, {place}.",
+    "Oh, good, people. I was starting to talk to the rocks.",
+    "Made it to {place} in one piece.",
+    "Hello, {player}."
+   ]
+  },
+  {
+   "key": "greet.hero",
+   "lines": [
+    "Good to see friendly faces. Everyone all right?",
+    "Hello, {player}! Need a hand with anything?",
+    "I came as soon as I could. What’s happening on {place}?"
+   ]
+  },
+  {
+   "key": "greet.villain",
+   "lines": [
+    "Well. Look who’s still alive.",
+    "Don’t stop on my account. Actually, do.",
+    "I’m back. Try to look pleased."
+   ]
+  },
+  {
+   "key": "greet.shy",
+   "lines": [
+    "Oh. Hi. I’ll just... Be over here.",
+    "Hello. Sorry. Hello.",
+    "I didn’t think anyone would be here."
+   ]
+  },
+  {
+   "key": "greet.bold",
+   "lines": [
+    "Right, I’m here. Let’s get something done.",
+    "{place}! Did you miss me?",
+    "Nobody panic, I’ve arrived."
+   ]
+  },
+  {
+   "key": "greet.funny",
+   "lines": [
+    "I’m here, the party can officially start. Well, a party. Of one.",
+    "Good news, everyone: I’m back. Bad news: I’m back.",
+    "Somebody said there was free food on {place}. Somebody lied."
+   ]
+  },
+  {
+   "key": "greet.grumpy",
+   "lines": [
+    "{place}. Again. Wonderful.",
+    "Don’t talk to me until I’ve had something hot to drink.",
+    "Who left the sky this bright?"
+   ]
+  },
+  {
+   "key": "greet.kind",
+   "lines": [
+    "There you are, {player}. I was hoping I’d run into you.",
+    "It’s nice to be somewhere with friendly faces."
+   ]
+  },
+  {
+   "key": "greet.sarcastic",
+   "lines": [
+    "Oh good, {place}. My favourite place I didn’t choose.",
+    "I’m here. Hold your applause.",
+    "Ah, {player}. The universe keeps throwing us together."
+   ]
+  },
+  {
+   "key": "greet.cheerful",
+   "lines": [
+    "Hello hello! What a day to be alive!",
+    "{place}! I love it here. I love everywhere, honestly.",
+    "Hi, {player}! Isn’t it a lovely day?"
+   ]
+  },
+  {
+   "key": "greet.calm",
+   "lines": [
+    "Hello. It’s peaceful here today.",
+    "Good to be back on solid ground.",
+    "Breathe in. {place} smells of {res} and rain."
+   ]
+  },
+  {
+   "key": "greet.curious",
+   "lines": [
+    "Oh, {place}! I’ve been reading about this place.",
+    "Hello! Have you noticed the soil here? It’s fascinating.",
+    "Back again. I still haven’t worked this place out."
+   ]
+  },
+  {
+   "key": "greet.dramatic",
+   "lines": [
+    "I have returned! Let the songs begin.",
+    "At last, {place}. I have crossed the stars for this moment.",
+    "You may all breathe again. I’m here."
+   ]
+  },
+  {
+   "key": "greet.lazy",
+   "lines": [
+    "Hi. I walked all the way from the ship. I need a sit down.",
+    "Is there anywhere to lie down around here?",
+    "Made it. Barely. The ramp was steep."
+   ]
+  },
+  {
+   "key": "greet.charming",
+   "lines": [
+    "{player}! You look better every time I see you.",
+    "Hello, beautiful {place}. And hello to you too.",
+    "Did someone order a little sunshine?"
+   ]
+  },
+  {
+   "key": "greet.proud",
+   "lines": [
+    "Make room. I’m back.",
+    "You may have heard of me. Everyone has.",
+    "{place} looks better already, don’t you think?"
+   ]
+  },
+  {
+   "key": "greet.loyal",
+   "lines": [
+    "I’m here, {player}. Whatever you need.",
+    "Reporting in. Where do you want me?",
+    "Told you I’d come back. I always do."
+   ]
+  },
+  {
+   "key": "bye.base",
+   "lines": [
+    "I should get going. Take care of yourselves.",
+    "That’s me done for today. See you around.",
+    "I’m off to {other}. Wish me luck.",
+    "Right. Time to move on."
+   ]
+  },
+  {
+   "key": "bye.hero",
+   "lines": [
+    "Stay safe, all of you. I mean it.",
+    "Off to {other}. Someone there needs a hand.",
+    "Look after each other while I’m gone."
+   ]
+  },
+  {
+   "key": "bye.villain",
+   "lines": [
+    "I’m bored. Don’t burn anything down without me.",
+    "Off to {other}. Warn them I’m coming.",
+    "Don’t miss me too much."
+   ]
+  },
+  {
+   "key": "bye.shy",
+   "lines": [
+    "I’m going to go now. Bye. Sorry.",
+    "Um. Goodbye.",
+    "It was nice. Really. Bye."
+   ]
+  },
+  {
+   "key": "bye.bold",
+   "lines": [
+    "I’m off. Try to keep up next time.",
+    "Somewhere else needs me more. Later!",
+    "Onward!"
+   ]
+  },
+  {
+   "key": "bye.funny",
+   "lines": [
+    "I’m leaving before someone makes me work.",
+    "Goodbye, {place}. It’s not you, it’s me."
+   ]
+  },
+  {
+   "key": "bye.grumpy",
+   "lines": [
+    "Finally. I’m going.",
+    "Don’t follow me.",
+    "That’s enough people for one day."
+   ]
+  },
+  {
+   "key": "bye.kind",
+   "lines": [
+    "Take care of yourself, {player}. Eat something warm.",
+    "It was lovely seeing everyone. Be good to each other.",
+    "If you need me, I’m on {other}."
+   ]
+  },
+  {
+   "key": "bye.sarcastic",
+   "lines": [
+    "Well, this has been thrilling. Truly.",
+    "I’ll be on {other}. Try not to miss me.",
+    "Off I go. Contain your grief."
+   ]
+  },
+  {
+   "key": "bye.cheerful",
+   "lines": [
+    "Bye bye! This was the best!",
+    "See you soon! Can’t wait!",
+    "Off to {other}! Adventure!"
+   ]
+  },
+  {
+   "key": "bye.calm",
+   "lines": [
+    "I’ll head on now. Peace, everyone.",
+    "Time to move. The stars aren’t going anywhere, but I am.",
+    "Until next time."
+   ]
+  },
+  {
+   "key": "bye.curious",
+   "lines": [
+    "I want to see what’s on {other}. Bye!",
+    "Off to take some samples elsewhere.",
+    "There’s a whole galaxy I haven’t looked at yet."
+   ]
+  },
+  {
+   "key": "bye.dramatic",
+   "lines": [
+    "And so I depart, into the unknown!",
+    "Remember me fondly.",
+    "Farewell! The stars call my name!"
+   ]
+  },
+  {
+   "key": "bye.lazy",
+   "lines": [
+    "I’m going to go find a bed.",
+    "Nap time. Bye.",
+    "That was a lot of standing. I’m off."
+   ]
+  },
+  {
+   "key": "bye.charming",
+   "lines": [
+    "Don’t forget me now.",
+    "Until we meet again, {player}.",
+    "I’ll be thinking of you all. Some of you."
+   ]
+  },
+  {
+   "key": "bye.proud",
+   "lines": [
+    "My work here is done.",
+    "You’re welcome, {place}.",
+    "I’ve left this place better than I found it."
+   ]
+  },
+  {
+   "key": "bye.loyal",
+   "lines": [
+    "Call me if you need me, {player}. I’ll come.",
+    "I’ll be back. You know I will.",
+    "Keep my spot warm."
+   ]
+  },
+  {
+   "key": "muse.base",
+   "lines": [
+    "You can see {other} from here if you squint.",
+    "I keep meaning to go home to {home}. Maybe next month.",
+    "Strange to think this sky looks normal to someone.",
+    "Some days I can’t believe I live out here."
+   ]
+  },
+  {
+   "key": "muse.hero",
+   "lines": [
+    "If anyone needs help, just shout.",
+    "I hope the people on {other} are doing all right.",
+    "It’s a good day when nobody gets hurt."
+   ]
+  },
+  {
+   "key": "muse.villain",
+   "lines": [
+    "Everyone’s so soft out here.",
+    "Somebody should be in charge of this place. Somebody like me."
+   ]
+  },
+  {
+   "key": "muse.shy",
+   "lines": [
+    "It’s nice when it’s quiet like this.",
+    "I practised saying hello to people. I still forget.",
+    "I like watching the clouds. Nobody asks you anything."
+   ]
+  },
+  {
+   "key": "muse.bold",
+   "lines": [
+    "Who’s up for something dangerous?",
+    "Somebody give me a challenge."
+   ]
+  },
+  {
+   "key": "muse.funny",
+   "lines": [
+    "I told a Grek a joke once. He laughed three days later.",
+    "If I had a unit for every time I got lost, I could buy a map.",
+    "My mother said I’d never amount to anything. I’m on another planet, Mum."
+   ]
+  },
+  {
+   "key": "muse.grumpy",
+   "lines": [
+    "Everything out here wants to bite you.",
+    "Nobody ever fixes anything around here."
+   ]
+  },
+  {
+   "key": "muse.kind",
+   "lines": [
+    "Has everyone eaten today?",
+    "You never know who needs a kind word."
+   ]
+  },
+  {
+   "key": "muse.sarcastic",
+   "lines": [
+    "Oh look, another rock. Riveting.",
+    "Living the dream. Somebody’s dream, anyway.",
+    "Yes, I’m having the time of my life."
+   ]
+  },
+  {
+   "key": "muse.cheerful",
+   "lines": [
+    "Look at that sky! Every colour at once!",
+    "I just found the prettiest stone. I’m keeping it.",
+    "Today is going to be a good day. I can feel it."
+   ]
+  },
+  {
+   "key": "muse.calm",
+   "lines": [
+    "If you sit still long enough, {place} starts to hum.",
+    "No rush. The galaxy will wait.",
+    "I like the sound of the wind out here."
+   ]
+  },
+  {
+   "key": "muse.curious",
+   "lines": [
+    "Why do you think the fauna here glow at night?",
+    "I’d love to know how old these rocks are.",
+    "There’s a pattern in the {res} deposits. I’m nearly sure of it."
+   ]
+  },
+  {
+   "key": "muse.dramatic",
+   "lines": [
+    "One day they’ll write songs about this walk.",
+    "The stars weep for us. Or it’s raining. Hard to tell.",
+    "I feel destiny in the air. Or dust."
+   ]
+  },
+  {
+   "key": "muse.lazy",
+   "lines": [
+    "I could sleep right here. On this rock. It’s a nice rock.",
+    "Walking is overrated.",
+    "Is it lunch yet? It feels like lunch."
+   ]
+  },
+  {
+   "key": "muse.charming",
+   "lines": [
+    "It’s a beautiful day. Almost as nice as the company.",
+    "I’ve made friends on every world I’ve been to.",
+    "You meet the best people in the strangest places."
+   ]
+  },
+  {
+   "key": "muse.proud",
+   "lines": [
+    "Nobody mines faster than me. It’s a fact.",
+    "I’m the best thing that’s happened to {place} this year.",
+    "People still talk about what I did on {other}."
+   ]
+  },
+  {
+   "key": "muse.loyal",
+   "lines": [
+    "I keep my promises. It’s about all I have.",
+    "Friends are worth more than any ore.",
+    "If {player} needs me, I’m there. Simple."
+   ]
+  },
+  {
+   "key": "job.miner",
+   "lines": [
+    "I worked the deep shafts back on {home}. You never forget the dark.",
+    "Ten years with a drill in my hands. I can tell good ore by the sound.",
+    "Miners get the dust in their lungs and the stars in their eyes."
+   ]
+  },
+  {
+   "key": "job.pilot",
+   "lines": [
+    "I flew freight before this. Seven hundred jumps, never lost a crate.",
+    "I still reach for a throttle when I’m nervous.",
+    "The best thing about flying is the quiet between systems."
+   ]
+  },
+  {
+   "key": "job.medic",
+   "lines": [
+    "I was a medic once. I still check everyone’s colour when they walk past.",
+    "Drink water. Doctor’s orders. Former doctor."
+   ]
+  },
+  {
+   "key": "job.soldier",
+   "lines": [
+    "I wore a uniform for twelve years. Now I wear whatever I like.",
+    "Old habit: I always know where the exits are.",
+    "War teaches you who your friends are. Then it takes some of them."
+   ]
+  },
+  {
+   "key": "job.trader",
+   "lines": [
+    "Never pay the first price. Never.",
+    "Everything has a price. Even friendship. Especially friendship."
+   ]
+  },
+  {
+   "key": "job.cook",
+   "lines": [
+    "Give me a fire and some {res}-root and I’ll make you cry. In a good way.",
+    "People trust you when you feed them."
+   ]
+  },
+  {
+   "key": "job.scholar",
+   "lines": [
+    "I taught history before I came out here. Now I’m living it.",
+    "I keep a journal. Everything goes in it. Even you, probably.",
+    "Libraries are just quiet spaceships for the mind."
+   ]
+  },
+  {
+   "key": "job.farmer",
+   "lines": [
+    "My family grew grain on {home} for six generations.",
+    "You learn patience when your crops take a season to answer you.",
+    "I still check the sky for rain every morning."
+   ]
+  },
+  {
+   "key": "job.smuggler",
+   "lines": [
+    "Let’s just say I used to move things that didn’t want to be found.",
+    "I know three ways off every planet. Four, on a good day.",
+    "Customs officers and I have an understanding. They don’t understand me."
+   ]
+  },
+  {
+   "key": "job.engineer",
+   "lines": [
+    "I built reactor housings before this. I still hear the hum in my sleep.",
+    "If it’s broken, give it to me. If it’s not broken, give it to me anyway.",
+    "Every machine has a heartbeat if you listen."
+   ]
+  },
+  {
+   "key": "job.pilgrim",
+   "lines": [
+    "I set out to see the holy places of Archamus. I kept walking after that.",
+    "Every road is a prayer if you walk it honestly.",
+    "The pilgrims on the Archiostal road taught me to share my bread."
+   ]
+  },
+  {
+   "key": "job.musician",
+   "lines": [
+    "I played in a band on {home}. We were terrible. We were wonderful.",
+    "Every planet has a different sound. {place} is a slow one.",
+    "I hum when I mine. The rocks don’t complain."
+   ]
+  },
+  {
+   "key": "likes.mining",
+   "lines": [
+    "There’s a vein of {res} near here. I can smell it.",
+    "Nothing beats the feeling of a good strike."
+   ]
+  },
+  {
+   "key": "likes.building",
+   "lines": [
+    "I’m going to build something tall here one day.",
+    "Give me walls and a roof and I’m happy."
+   ]
+  },
+  {
+   "key": "likes.exploring",
+   "lines": [
+    "There’s a ridge over there nobody’s climbed. Yet."
+   ]
+  },
+  {
+   "key": "likes.trading",
+   "lines": [
+    "Prices on {other} are better. I’ll make a killing.",
+    "Buy low, sell high, sleep well."
+   ]
+  },
+  {
+   "key": "likes.fighting",
+   "lines": [
+    "I could use a good fight. Just a friendly one.",
+    "My hands get itchy when it’s this quiet."
+   ]
+  },
+  {
+   "key": "likes.dancing",
+   "lines": [
+    "I wish someone would put some music on.",
+    "Every good day ends with dancing. That’s my rule."
+   ]
+  },
+  {
+   "key": "likes.cooking",
+   "lines": [
+    "I found some herbs that would go lovely in a stew.",
+    "Food tastes better under an alien sky."
+   ]
+  },
+  {
+   "key": "likes.flying",
+   "lines": [
+    "I miss my ship when I’m on the ground too long.",
+    "Did you see that shuttle come in? Beautiful landing."
+   ]
+  },
+  {
+   "key": "likes.nature",
+   "lines": [
+    "Look at these plants. Nobody planted them. They just decided to live.",
+    "The animals here are more polite than people."
+   ]
+  },
+  {
+   "key": "mine.base",
+   "lines": [
+    "Just need a few more {res} and I can finally make something useful.",
+    "There’s good {res} in this one.",
+    "Come on, come on, crack..."
+   ]
+  },
+  {
+   "key": "mine.villain",
+   "lines": [
+    "Back off. I was here first."
+   ]
+  },
+  {
+   "key": "mine.grumpy",
+   "lines": [
+    "This rock is harder than my landlord.",
+    "Of course it’s the stubborn kind."
+   ]
+  },
+  {
+   "key": "mine.cheerful",
+   "lines": [
+    "Ooh, sparkly!",
+    "Every swing is a little surprise!"
+   ]
+  },
+  {
+   "key": "mine.lazy",
+   "lines": [
+    "Five more swings. Then a nap.",
+    "Why is all the good ore so far down?"
+   ]
+  },
+  {
+   "key": "toPlayer.base",
+   "lines": [
+    "Hey, {player}. How are you holding up?",
+    "{player}! Good to see you.",
+    "You look like you’ve been busy, {player}."
+   ]
+  },
+  {
+   "key": "toPlayer.hero",
+   "lines": [
+    "Need anything, {player}? I’ve got spare medkits.",
+    "Be careful out there, {player}. I mean it."
+   ]
+  },
+  {
+   "key": "toPlayer.villain",
+   "lines": [
+    "Nice armour. Shame about the person inside it.",
+    "Stay out of my way today, {player}."
+   ]
+  },
+  {
+   "key": "toPlayer.shy",
+   "lines": [
+    "Oh, {player}. Hi. I just wanted to say hi.",
+    "Sorry, I didn’t mean to stare."
+   ]
+  },
+  {
+   "key": "toPlayer.funny",
+   "lines": [
+    "{player}! Quick, look busy, somebody important is coming. Oh wait, it’s me.",
+    "Fancy meeting you here. And there. And everywhere, really."
+   ]
+  },
+  {
+   "key": "toPlayer.grumpy",
+   "lines": [
+    "What do you want, {player}?",
+    "If you’re here to ask me for something, the answer’s no. Probably."
+   ]
+  },
+  {
+   "key": "toPlayer.kind",
+   "lines": [
+    "You look tired, {player}. Sit down a minute.",
+    "I was just thinking about you. Have you eaten?"
+   ]
+  },
+  {
+   "key": "toPlayer.sarcastic",
+   "lines": [
+    "{player}. My day was going so well.",
+    "Oh, it’s you. Everyone’s favourite."
+   ]
+  },
+  {
+   "key": "toPlayer.cheerful",
+   "lines": [
+    "{player}! Hi hi hi! Isn’t this place great?",
+    "You made my day just by turning up!"
+   ]
+  },
+  {
+   "key": "toPlayer.curious",
+   "lines": [
+    "{player}, have you ever wondered why the sky here is that colour?",
+    "Where have you been lately? Tell me everything."
+   ]
+  },
+  {
+   "key": "toPlayer.charming",
+   "lines": [
+    "There’s my favourite person on {place}.",
+    "Every time I see you, {player}, the day gets better."
+   ]
+  },
+  {
+   "key": "toPlayer.proud",
+   "lines": [
+    "Admit it, {player}. You came over to see me.",
+    "Taking notes, {player}? Smart."
+   ]
+  },
+  {
+   "key": "toPlayer.loyal",
+   "lines": [
+    "Whatever you need, {player}. Just say it.",
+    "I’ve got your back, {player}. Always."
+   ]
+  },
+  {
+   "key": "doing.base",
+   "lines": [
+    "Mining a bit of {res}, then heading to {other}.",
+    "Just exploring. No plan, really.",
+    "Looking for good {res}. You?"
+   ]
+  },
+  {
+   "key": "doing.hero",
+   "lines": [
+    "Helping where I can. {place} could use it.",
+    "Checking on the people I met yesterday."
+   ]
+  },
+  {
+   "key": "doing.villain",
+   "lines": [
+    "Looking for someone to annoy. You’ll do.",
+    "Plotting. Don’t ask."
+   ]
+  },
+  {
+   "key": "doing.shy",
+   "lines": [
+    "Oh, nothing much. Just keeping to myself.",
+    "Picking up stones. They don’t mind me."
+   ]
+  },
+  {
+   "key": "doing.bold",
+   "lines": [
+    "Looking for the toughest thing on {place} so I can fight it.",
+    "Making a name for myself."
+   ]
+  },
+  {
+   "key": "doing.funny",
+   "lines": [
+    "Avoiding responsibilities, mostly. You?",
+    "Practising my jokes on the wildlife. Tough crowd."
+   ]
+  },
+  {
+   "key": "doing.grumpy",
+   "lines": [
+    "Trying to have five minutes of peace.",
+    "Working. Unlike some people."
+   ]
+  },
+  {
+   "key": "doing.kind",
+   "lines": [
+    "Making sure everyone’s all right.",
+    "Gathering spare {res} for the newcomers."
+   ]
+  },
+  {
+   "key": "doing.sarcastic",
+   "lines": [
+    "Saving the galaxy, obviously. Can’t you tell?",
+    "The usual. Glamour and excitement."
+   ]
+  },
+  {
+   "key": "doing.cheerful",
+   "lines": [
+    "Everything! I’m doing everything today!",
+    "Collecting pretty rocks and good memories!"
+   ]
+  },
+  {
+   "key": "doing.calm",
+   "lines": [
+    "Sitting with my thoughts for a while.",
+    "Taking it slowly. There’s time."
+   ]
+  },
+  {
+   "key": "doing.curious",
+   "lines": [
+    "Taking notes on the local fauna.",
+    "Trying to work out why {place} smells like that."
+   ]
+  },
+  {
+   "key": "doing.dramatic",
+   "lines": [
+    "Living my legend, one step at a time.",
+    "Seeking my destiny. It keeps moving."
+   ]
+  },
+  {
+   "key": "doing.lazy",
+   "lines": [
+    "Resting. Between rests.",
+    "As little as possible."
+   ]
+  },
+  {
+   "key": "doing.charming",
+   "lines": [
+    "Making friends. You’re next.",
+    "Waiting for someone interesting. Oh, hello."
+   ]
+  },
+  {
+   "key": "doing.proud",
+   "lines": [
+    "Being excellent at everything I do.",
+    "Showing these people how it’s done."
+   ]
+  },
+  {
+   "key": "doing.loyal",
+   "lines": [
+    "Waiting to see if you needed me, honestly.",
+    "Keeping watch over my friends."
+   ]
+  },
+  {
+   "key": "intro.base",
+   "lines": [
+    "I’m {name}. {species}, from {home}.",
+    "Name’s {name}. I come from {home}, if you were wondering."
+   ]
+  },
+  {
+   "key": "intro.shy",
+   "lines": [
+    "Oh. Me? I’m {name}. From {home}. That’s... That’s it, really."
+   ]
+  },
+  {
+   "key": "intro.bold",
+   "lines": [
+    "{name}. Remember it. I’m from {home}, and I’m going places."
+   ]
+  },
+  {
+   "key": "intro.funny",
+   "lines": [
+    "I’m {name}, professional wanderer, amateur disaster. Born on {home}, which explains a lot."
+   ]
+  },
+  {
+   "key": "intro.grumpy",
+   "lines": [
+    "{name}. From {home}. Is this going to take long?"
+   ]
+  },
+  {
+   "key": "intro.kind",
+   "lines": [
+    "I’m {name}. I grew up on {home}. It’s lovely to properly meet you."
+   ]
+  },
+  {
+   "key": "intro.sarcastic",
+   "lines": [
+    "{name}. From {home}. My life story, in two words."
+   ]
+  },
+  {
+   "key": "intro.cheerful",
+   "lines": [
+    "I’m {name}! From {home}! Oh, I love introductions!"
+   ]
+  },
+  {
+   "key": "intro.calm",
+   "lines": [
+    "My name is {name}. I come from {home}, a long way from here."
+   ]
+  },
+  {
+   "key": "intro.curious",
+   "lines": [
+    "I’m {name}. I left {home} because I had too many questions and not enough answers."
+   ]
+  },
+  {
+   "key": "intro.dramatic",
+   "lines": [
+    "I am {name}, child of {home}, wanderer of the endless dark!"
+   ]
+  },
+  {
+   "key": "intro.lazy",
+   "lines": [
+    "{name}. {home}. Can we sit down for the rest?"
+   ]
+  },
+  {
+   "key": "intro.charming",
+   "lines": [
+    "{name}, at your service. I’m from {home}, but I’d rather talk about you."
+   ]
+  },
+  {
+   "key": "intro.proud",
+   "lines": [
+    "You don’t know who I am? {name}. Of {home}. You’ll hear the name again."
+   ]
+  },
+  {
+   "key": "intro.loyal",
+   "lines": [
+    "I’m {name}, from {home}. Once I call you a friend, that’s it. You’re stuck with me."
+   ]
+  },
+  {
+   "key": "ding.base",
+   "lines": [
+    "I feel stronger today. Level {lv}.",
+    "Level {lv}. It’s been a long road.",
+    "Did you see that? Level {lv}!"
+   ]
+  },
+  {
+   "key": "ding.villain",
+   "lines": [
+    "Level {lv}. You should all be very nervous."
+   ]
+  },
+  {
+   "key": "ding.shy",
+   "lines": [
+    "I... I think I got stronger. Level {lv}."
+   ]
+  },
+  {
+   "key": "ding.proud",
+   "lines": [
+    "Level {lv}. As expected."
+   ]
+  },
+  {
+   "key": "ding.cheerful",
+   "lines": [
+    "Level {lv}! I could dance!"
+   ]
+  },
+  {
+   "key": "follow.base",
+   "lines": [
+    "Mind if I walk with you a while, {player}?",
+    "Lead the way, {player}.",
+    "Where are we going?"
+   ]
+  },
+  {
+   "key": "follow.end",
+   "lines": [
+    "I’ll head off on my own now. Thanks for the company.",
+    "That was nice. See you around, {player}."
+   ]
+  },
+  {
+   "key": "wander.hero",
+   "lines": [
+    "Beautiful out here.",
+    "Anyone need help?",
+    "Love the view from this ridge.",
+    "Remember to eat something today.",
+    "Scouting the area, all clear so far.",
+    "Found a nice spot for a camp over here.",
+    "If anyone’s new, ask me anything.",
+    "Stay together out there.",
+    "The sky on {place} never gets old.",
+    "Saw a supply pod near the hills.",
+    "Just walking, it helps me think.",
+    "Wish my friends could see this.",
+    "Okay {place} is growing on me.",
+    "Anyone want to explore together later?",
+    "Careful on the ice, it’s slippery.",
+    "Spotted fauna to the east, leave them be.",
+    "Good vibes only on {place}.",
+    "Whoever built that bench, thank you.",
+    "Hydrate, wanderers.",
+    "Cleared the path to the north.",
+    "I’ll keep watch for a bit.",
+    "Reminder: you’re doing great.",
+    "Lost my way, found a nicer one.",
+    "So peaceful today.",
+    "That sunset though.",
+    "Anyone hurt? I have spare kits.",
+    "Heading for the high ground, holler if you need me."
+   ]
+  },
+  {
+   "key": "farewell.hero",
+   "lines": [
+    "Take care, {player}!",
+    "See you around, friend.",
+    "Stay safe out there.",
+    "Be kind to yourself today."
+   ]
+  },
+  {
+   "key": "wander.neutral",
+   "lines": [
+    "Where is everyone.",
+    "Map says there’s {res} over there.",
+    "Just exploring.",
+    "What’s the fastest way to {other}?",
+    "Is it me or is {place} bigger today.",
+    "Hmm.",
+    "Need warp cells, anyone?",
+    "Walking, not lost. Probably.",
+    "My jetpack makes a weird noise.",
+    "Where did I leave my ship.",
+    "This ridge again.",
+    "Kinda hungry.",
+    "Wondering what’s over that hill.",
+    "Nice weather for it.",
+    "Not sure what I’m doing honestly.",
+    "One more lap then bed.",
+    "Checked the stalls, nothing good.",
+    "I swear this rock moved.",
+    "Eh.",
+    "Still exploring {place}.",
+    "What time is it even.",
+    "My bag is full of junk."
+   ]
+  },
+  {
+   "key": "farewell.neutral",
+   "lines": [
+    "See you {player}.",
+    "Later.",
+    "Bye.",
+    "See you."
+   ]
+  },
+  {
+   "key": "wander.villain",
+   "lines": [
+    "So quiet. Boring.",
+    "Who wants to fight.",
+    "This planet needs a new owner.",
+    "I could take {place} with a stick.",
+    "Everyone here is so soft.",
+    "Looking for trouble. Found none.",
+    "I miss when things were on fire.",
+    "Walking around being better than you.",
+    "Nobody stands on that hill. It’s mine.",
+    "Need something to break.",
+    "Heard {player} is around. Good.",
+    "Heroes everywhere. Ugh.",
+    "This place lacks ambition.",
+    "I could do this blindfolded.",
+    "Stop staring.",
+    "Mood: menacing.",
+    "What are you looking at.",
+    "I’m not lost. The map is wrong.",
+    "Too many people being nice.",
+    "Someone say something stupid, I’m bored.",
+    "Plotting. Don’t mind me.",
+    "Peace is overrated.",
+    "The sky here is ugly.",
+    "Should I conquer something today.",
+    "Feeling generous. I’ll only ruin one day.",
+    "Tick tock."
+   ]
+  },
+  {
+   "key": "farewell.villain",
+   "lines": [
+    "Finally.",
+    "Whatever.",
+    "Run along.",
+    "Don’t come back.",
+    "Bye, little hero."
+   ]
+  },
+  {
+   "key": "species.human",
+   "lines": [
+    "Still miss real coffee.",
+    "Earth feels so far away.",
+    "Thirty years since the war and we’re still at it.",
+    "Humans: small, stubborn, everywhere.",
+    "My grandparents never left Earth. Look at me now.",
+    "The Federation sends its regards.",
+    "Sometimes I forget I was born on a blue rock.",
+    "Anyone else’s helmet fog up or just mine.",
+    "We came a long way from Antarctica.",
+    "Antarctica was colder than this, trust me.",
+    "I miss rain. Real rain.",
+    "Humans are new out here. We learn fast.",
+    "Darius gave a speech today. Long one.",
+    "Other species laugh at our ships. They work fine.",
+    "My mum still thinks this is a phase.",
+    "New London was beautiful once.",
+    "They say humans can’t sit still. True.",
+    "Built an Earth-style kettle out of scrap.",
+    "Every sunrise out here reminds me of home.",
+    "I carry a photo of the old world.",
+    "Humans made it to the stars. Not bad.",
+    "Tea. I need tea.",
+    "The Exploration Division never gives up.",
+    "We’re the youngest species out here and it shows.",
+    "Proud to be from Sol."
+   ]
+  },
+  {
+   "key": "species.chompy",
+   "lines": [
+    "Chompy navy stopped me twice today.",
+    "For the Emperor I guess.",
+    "Alphinos traffic is worse than this.",
+    "Chompy cooking > everyone’s cooking.",
+    "I miss the purple skies of Aridaxx.",
+    "My teeth are fine, thanks for asking.",
+    "Karribassa’s Hall of Oaths is gorgeous at night.",
+    "Hak Chompjak V knows what he’s doing. Mostly.",
+    "Nobody out-trades a Chompy.",
+    "My uncle flew in the Steca campaign.",
+    "Chompy armour is the comfiest armour.",
+    "Another tax from Alphinos, yay.",
+    "Grew up under seven hundred towers.",
+    "Chomp chomp, back to work.",
+    "We were star-faring before most of you had fire.",
+    "The Empire remembers everything.",
+    "Erisians are fine. A bit cold.",
+    "Ever seen Alphinos from orbit? Stunning.",
+    "My beard has seen things.",
+    "Sevirrus is a story every Chompy kid knows.",
+    "The Grob Collective? We don’t talk about them.",
+    "The Emperor’s patrols keep our space quiet.",
+    "Aridaxx dust gets everywhere.",
+    "A Chompy never forgets a debt.",
+    "Purple is the best colour. Fight me."
+   ]
+  },
+  {
+   "key": "species.erisian",
+   "lines": [
+    "Too warm here.",
+    "A billion years and we still can’t find good boots.",
+    "Eris > everywhere.",
+    "We saw Earth’s oceans form. Long story.",
+    "Cold is comfortable, actually.",
+    "Dysnomia’s ice fields are my happy place.",
+    "The Empire on Eris is older than your sun’s planets’ names.",
+    "Erisians don’t rush. We have time.",
+    "I’m pale because it’s dark on Eris, okay.",
+    "Vishara keeps Eris running.",
+    "We watch. We wait. We mine.",
+    "The edge of Sol is home.",
+    "Sunlight here is so loud.",
+    "I can hear the ice sing on cold nights.",
+    "Everything feels so young out here.",
+    "Patience is an Erisian virtue.",
+    "Our history has no beginning that anyone remembers.",
+    "The coup? We don’t speak of it.",
+    "Chompy allies, Chompy strings. It’s complicated.",
+    "I’d trade this heat for one frozen sunrise.",
+    "Erisian armour reflects starlight.",
+    "Calm. Always calm.",
+    "We were here first. By a lot.",
+    "You call this cold?",
+    "One day I’ll show you the white crowns of Eris."
+   ]
+  },
+  {
+   "key": "species.grek",
+   "lines": [
+    "The gardens on Archiostal are nicer.",
+    "My beard is full of dust.",
+    "Malana sends its regards.",
+    "Am-Grek watches over us.",
+    "The Order says patience. So, patience.",
+    "Archiostal’s forests under glass. You have to see them.",
+    "Grek are built for heavy work.",
+    "Braids take hours, worth it.",
+    "Carax was ours once.",
+    "I pray for the pilgrims on the long routes.",
+    "Big, slow, steady. That’s us.",
+    "Archamus speaks, the Grek listen.",
+    "Every Grek remembers the Catharsis.",
+    "My ancestors farmed Malana.",
+    "My hands were made for picks.",
+    "The station turns, the gardens grow.",
+    "Grek don’t complain. Much.",
+    "I miss the smell of Archiostal soil.",
+    "Pilgrims need escorts, if you’re free.",
+    "We built the gardens with our own hands.",
+    "Stone is honest. I like stone.",
+    "A Grek oath is a Grek oath.",
+    "We carry our history in our braids.",
+    "The High Hierarch was born on Malana, you know.",
+    "Tall enough to see over the ridge, finally useful."
+   ]
+  },
+  {
+   "key": "species.taredesiban",
+   "lines": [
+    "Timpur Prime is a long way from here.",
+    "The senate would hate this place.",
+    "For the Republic, I guess.",
+    "This armour was my grandmother’s."
+   ]
+  },
+  {
+   "key": "species.oilkoumene",
+   "lines": [
+    "Cyrannus is five galaxies that way.",
+    "We had an empire once. It was bigger.",
+    "My horns keep catching on doorframes.",
+    "Older than your sun, still lost.",
+    "Everyone stares at the tail."
+   ]
+  },
+  {
+   "key": "place.antarctica",
+   "lines": [
+    "This wind cuts right through the suit.",
+    "The aurora tonight is unreal.",
+    "Stay close to the station when the storm picks up.",
+    "Ice for days.",
+    "Saw seal tracks by the shore.",
+    "The station lights look tiny from up here.",
+    "Frostbite is not a vibe.",
+    "Polar night forever.",
+    "Snow’s getting heavier.",
+    "Found a frozen crate, nothing inside.",
+    "Heaters save lives out here.",
+    "James walked these trails, they say.",
+    "The ridge east of the station has crystal.",
+    "My visor keeps icing up.",
+    "Antarctica: where scrap goes to freeze."
+   ]
+  },
+  {
+   "key": "place.any",
+   "lines": [
+    "{place} has good {res}, if you look by the rocks.",
+    "This part of {place} is quiet. I like it.",
+    "Traders here change prices every hour, swear.",
+    "I’ve walked every ridge on {place}, ask me anything.",
+    "Storms come in from the west here.",
+    "The best view on {place} is up that hill.",
+    "Careful at night, fauna get bold.",
+    "There’s a crashed pod somewhere past the ridge.",
+    "{place} feels alive today.",
+    "People come to {place} to start over.",
+    "Locals say {place} used to be busier.",
+    "I respawned here once. Long story.",
+    "Nothing much happens on {place}, that’s the appeal.",
+    "If you’re building, the flat ground is east.",
+    "Water’s scarce here, plan ahead.",
+    "Everyone passes through {place} eventually.",
+    "I met {b} here, years ago it feels like.",
+    "{place} at sunset is my favourite thing."
+   ]
+  },
+  {
+   "key": "chapter.1",
+   "lines": [
+    "The storm on the ice is getting worse.",
+    "James is out there somewhere in this weather.",
+    "The station feels so small in the storm.",
+    "Make camp before night, seriously.",
+    "The Exploration Division sent us here for a reason.",
+    "The aurora is the only nice thing in this storm.",
+    "Follow the trail, it goes somewhere.",
+    "Don’t wander off in the dark.",
+    "Can’t believe we started out in Antarctica.",
+    "A lantern in the snow means a friend.",
+    "The cold here makes you appreciate warmth.",
+    "Save often, the ice doesn’t forgive.",
+    "Everyone starts somewhere. This was mine.",
+    "Scrap from the crates makes good tools.",
+    "The station heaters are a lifesaver.",
+    "Build walls against the wind.",
+    "This storm feels like a test.",
+    "Chapter one vibes: cold and confused."
+   ]
+  },
+  {
+   "key": "gather",
+   "lines": [
+    "Everyone, over here!",
+    "Come on, let’s all stand together a minute.",
+    "Group picture! Squeeze in!"
+   ]
+  }
+ ],
+ "pairs": [
+  {
+   "kind": "chat",
+   "first": "{b}! You’re on {place} too?",
+   "second": "Just passing through. You look well."
+  },
+  {
+   "kind": "chat",
+   "first": "How have you been, {b}?",
+   "second": "Busy. The war, the mining, the usual."
+  },
+  {
+   "kind": "chat",
+   "first": "Have you seen {player} lately?",
+   "second": "Yesterday. Still causing trouble, as usual."
+  },
+  {
+   "kind": "chat",
+   "first": "I’m thinking of heading to {other}.",
+   "second": "Take me with you. I’m sick of this rock."
+  },
+  {
+   "kind": "chat",
+   "first": "Do you ever miss {home}?",
+   "second": "Every day. Don’t tell anyone."
+  },
+  {
+   "kind": "spar",
+   "first": "Fancy a friendly round? Loser buys the drinks.",
+   "second": "You’re on."
+  },
+  {
+   "kind": "spar",
+   "first": "Bet I can put you on the ground.",
+   "second": "Bet you can’t."
+  },
+  {
+   "kind": "spar",
+   "first": "Hands up. Let’s see what you’ve learned.",
+   "second": "Don’t cry when you lose."
+  },
+  {
+   "kind": "sparEnd",
+   "first": "Good fight.",
+   "second": "Good fight. Again tomorrow?"
+  },
+  {
+   "kind": "sparEnd",
+   "first": "Lucky.",
+   "second": "Skill. Pure skill."
+  },
+  {
+   "kind": "sparEnd",
+   "first": "All right, you win this time.",
+   "second": "I win every time."
+  },
+  {
+   "kind": "dance",
+   "first": "Dance with me!",
+   "second": "Oh, it’s on."
+  },
+  {
+   "kind": "dance",
+   "first": "Somebody put some music on!",
+   "second": "I’ll hum. Go!"
+  },
+  {
+   "kind": "race",
+   "first": "Race you to that ridge!",
+   "second": "Go!"
+  },
+  {
+   "kind": "race",
+   "first": "Last one there buys dinner!",
+   "second": "Hey, that’s not fair!"
+  },
+  {
+   "kind": "raceEnd",
+   "first": "First!",
+   "second": "You started early!"
+  },
+  {
+   "kind": "raceEnd",
+   "first": "Too easy.",
+   "second": "My legs are shorter, all right?"
+  },
+  {
+   "kind": "walk",
+   "first": "Walk with me a while?",
+   "second": "Sure. You lead."
+  },
+  {
+   "kind": "walk",
+   "first": "Come and see this view.",
+   "second": "Coming."
+  },
+  {
+   "kind": "argue",
+   "first": "Still playing the hero, {b}? How sweet.",
+   "second": "Someone has to clean up after you."
+  },
+  {
+   "kind": "argue",
+   "first": "You’re the reason {place} is such a mess.",
+   "second": "And you’re the reason it’s so boring."
+  },
+  {
+   "kind": "argue",
+   "first": "Keep walking, {b}.",
+   "second": "Make me."
+  }
+ ]
+}

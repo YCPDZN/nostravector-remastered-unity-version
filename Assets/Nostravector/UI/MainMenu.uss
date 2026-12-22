@@ -550,6 +550,102 @@
     margin-top: 16px;
 }
 
+/* ---------- wanderers and residents */
+.view--people {
+    top: 262px;
+    width: 720px;
+}
+
+.view--person {
+    top: 262px;
+    width: 720px;
+}
+
+.people {
+    height: 440px;
+    margin-bottom: 12px;
+}
+
+.people .group {
+    margin-top: 18px;
+}
+
+.person__note {
+    margin-left: auto;
+    font-size: 16px;
+    letter-spacing: 2px;
+    word-spacing: 0;
+    color: var(--slate);
+}
+
+.person--resident {
+    color: rgba(127, 137, 156, 0.95);
+}
+
+.person--resident:focus {
+    color: var(--frost);
+}
+
+.person__facts {
+    margin-bottom: 16px;
+}
+
+.is-unavailable {
+    color: rgba(127, 137, 156, 0.5);
+}
+
+.mind__note {
+    width: 640px;
+    margin-bottom: 10px;
+    font-size: 19px;
+    white-space: normal;
+    color: var(--silver);
+}
+
+.mind__words {
+    width: 640px;
+    height: 92px;
+    margin: 0 0 10px 0;
+}
+
+.mind__words > .unity-base-field__input {
+    padding: 8px 12px;
+    background-color: rgba(4, 5, 10, 0.45);
+    border-width: 1px;
+    border-color: rgba(127, 137, 156, 0.35);
+    font-size: 20px;
+    white-space: normal;
+    color: var(--frost);
+    --unity-cursor-color: rgb(241, 244, 250);
+    --unity-selection-color: rgba(143, 182, 255, 0.35);
+}
+
+.mind__words > .unity-base-field__input:focus {
+    border-color: var(--silver);
+}
+
+.ideas {
+    width: 660px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+}
+
+.idea {
+    height: 32px;
+    margin-right: 20px;
+    font-size: 17px;
+}
+
+.mind__reading {
+    width: 640px;
+    min-height: 54px;
+    margin: 10px 0 8px 0;
+    font-size: 19px;
+    white-space: normal;
+    color: var(--silver);
+}
+
 /* ---------- credits */
 .credits {
     width: 700px;

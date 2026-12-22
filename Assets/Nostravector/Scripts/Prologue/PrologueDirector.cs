@@ -58,7 +58,7 @@ namespace Nostravector
         [SerializeField] AudioClip[] jamesVoices;
         [SerializeField] AudioClip wind, heart, snowfall, alarm, plunge, step;
         [Header("Afterwards")]
-        [SerializeField] string nextScene = "Expedition";
+        [SerializeField] string worldScene = "Antarctica";
 
         static readonly int LampId = Shader.PropertyToID("_NVLamp"), LampColourId = Shader.PropertyToID("_NVLampColor"),
             WindId = Shader.PropertyToID("_NVWindOffset"), StormId = Shader.PropertyToID("_NVStorm"),
@@ -120,9 +120,9 @@ namespace Nostravector
             flakes.sharedMesh = PrologueMeshes.Flakes(rich ? 26000 : 11000);
             veils.sharedMesh = PrologueMeshes.Veils(30f, 17f, 9f, 4.5f);
 
-            wanderer = Cast("Wanderer", save?.look ?? new WandererLook());
+            wanderer = PrologueActor.Cast("Wanderer", save?.look ?? new WandererLook(), catalog, ice.transform);
             // James as he was: his own jacket, face and hair from the human wardrobe.
-            james = Cast("James Brown", JamesLook());
+            james = PrologueActor.Cast("James Brown", JamesLook(), catalog, ice.transform);
             StartCoroutine(Play());
         }
 
@@ -138,20 +138,6 @@ namespace Nostravector
             source.loop = loop;
             source.volume = 0f;
             return source;
-        }
-
-        PrologueActor Cast(string name, WandererLook look)
-        {
-            var root = new GameObject(name).transform;
-            root.SetParent(ice.transform, false);
-            var entry = catalog[look.species];
-            var body = Instantiate(entry.BodyFor(look), root);
-            body.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
-            body.Apply(look, entry);
-            body.LetLimbsPart();
-            var actor = root.gameObject.AddComponent<PrologueActor>();
-            actor.Take(body);
-            return actor;
         }
 
         WandererLook JamesLook()
@@ -450,7 +436,7 @@ namespace Nostravector
                 SaveSystem.Write(save);
             }
             AudioDirector.Instance?.FadeMusic(0.25f, 2f);
-            yield return SceneManager.LoadSceneAsync(nextScene);
+            yield return SceneManager.LoadSceneAsync(Application.CanStreamedLevelBeLoaded(worldScene) ? worldScene : "Expedition");
         }
 
         // ------------------------------------------------------------ actors and camera

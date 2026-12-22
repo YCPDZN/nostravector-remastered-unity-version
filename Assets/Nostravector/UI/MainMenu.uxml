@@ -14,7 +14,7 @@
         <ui:VisualElement name="main" class="view view--main" picking-mode="Ignore">
             <nv:MenuItem name="continue" class="menu-item" label="CONTINUE" />
             <nv:MenuItem name="newGame" class="menu-item" label="NEW GAME" detail="Create a wanderer and choose a difficulty." />
-            <nv:MenuItem name="wanderer" class="menu-item" label="WANDERER" detail="Change how you look, or the difficulty. Your species stays." />
+            <nv:MenuItem name="wanderer" class="menu-item" label="WANDERERS" />
             <nv:MenuItem name="nostrapedia" class="menu-item" label="NOSTRAPEDIA" />
             <nv:MenuItem name="settings" class="menu-item" label="SETTINGS" detail="Audio, display and motion." />
             <nv:MenuItem name="credits" class="menu-item" label="CREDITS" detail="Who and what made this." />
@@ -33,6 +33,10 @@
 
         <ui:VisualElement name="nostrapediaView" class="view view--files" picking-mode="Ignore" />
         <ui:VisualElement name="fileView" class="view view--file" picking-mode="Ignore" />
+
+        <ui:VisualElement name="wanderersView" class="view view--people" picking-mode="Ignore" />
+        <ui:VisualElement name="personView" class="view view--person" picking-mode="Ignore" />
+        <ui:VisualElement name="mindView" class="view view--person" picking-mode="Ignore" />
 
         <ui:VisualElement name="creditsView" class="view view--credits" picking-mode="Ignore">
             <ui:Label class="view__title" text="CREDITS" />

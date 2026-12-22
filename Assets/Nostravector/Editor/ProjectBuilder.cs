@@ -49,6 +49,7 @@ namespace Nostravector.EditorTools
             if (bodies.Any(b => CapeFor(b.name) != null && !b.HasCape) || !WardrobesAreWhole()) RebuildSpecies();
 
             if (!File.Exists(PrologueScene)) BuildPrologue();
+            if (!File.Exists(FrontierScene)) BuildFrontier();
         }
 
         static bool WardrobesAreWhole()
@@ -92,7 +93,7 @@ namespace Nostravector.EditorTools
         [UnityEditor.MenuItem("Tools/Nostravector/Rebuild scenes")]
         static void RebuildFromMenu()
         {
-            if (EditorUtility.DisplayDialog("Rebuild scenes", "This recreates the main menu, expedition and prologue scenes and their materials. Changes you made to them by hand are lost.", "Rebuild", "Cancel"))
+            if (EditorUtility.DisplayDialog("Rebuild scenes", "This recreates the main menu, expedition, prologue and Antarctica scenes and their materials. Changes you made to them by hand are lost.", "Rebuild", "Cancel"))
                 Build();
         }
 
@@ -119,7 +120,7 @@ namespace Nostravector.EditorTools
             BuildExpedition();
             BuildMenu();
             BuildPrologue();
-            ListScenes();
+            BuildFrontier();
             AssetDatabase.SaveAssets();
         }
 
