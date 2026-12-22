@@ -12,9 +12,9 @@ A sci-fi game made in Unity: the Unity version of Nostravector Remastered.
 
 - Main menu, with settings and credits. **Continue** and **Wanderer** appear once a character exists
 - **New Game** opens character creation, including the difficulty: Narrative, Easy, Normal, Hard, Brutal or Hell. It can be changed later under **Wanderer**
-- Character creation: Human, Erisian, Chompy, Grek, Taredesiban and Oilkoumene, each as male, female or non-binary, with skin tone and armour colours, and beards for male and non-binary characters of the bearded species
-- Human armour, face and hair are chosen separately. Men start in Hawthorne's armour and can switch to Young Thomas's, Darius's, Croxian's, Orion's or the space suit, with six faces and seven hair styles. Women have Talina's, Inés's and Malia's armour or the space suit, with three faces and five hair styles. Skin, hair, armour and trim colours apply to all of them
-- Every species wears a cape, dyed to match the trim colour. The Erisian cape is cut to fit Humans, Chompy, Grek and Oilkoumene; Taredesibans wear the one on their own model
+- Character creation: Human, Erisian, Chompy, Grek, Taredesiban and Oilkoumene, each as male, female or non-binary, with skin tone and armour colours, and a beard that can be switched off for male and non-binary characters of the bearded species and for bearded human faces
+- Human armour, face and hair are chosen separately. Men start in Hawthorne's armour and can switch to Young Thomas's, Darius's, Croxian's, Orion's, Young Orion's, James's jacket or the space suit, with nine faces and eight hair styles. Orion (young, with the eyepatch and old) and Hawthorne can be clean-shaven. Women have Talina's, Inés's and Malia's armour or the space suit, with three faces and five hair styles. Skin, hair, armour and trim colours apply to all of them
+- Every species wears a cape, dyed to match the trim colour. James's jacket goes without. The Erisian cape is cut to fit Humans, Chompy, Grek and Oilkoumene; Taredesibans wear the one on their own model
 - The character you create takes the astronaut's place on the main menu
 - The Nostrapedia: 18 files in six sections, each with its character standing on the ridge. All of them are open for now; they can be redacted until their chapters are reached
 - `Expedition` is a placeholder scene; there is no gameplay yet
@@ -38,8 +38,9 @@ A sci-fi game made in Unity: the Unity version of Nostravector Remastered.
 ## Human wardrobe
 
 - `maleWardrobe` and `femaleWardrobe` in `Data/Species.json` list the armour, faces and hair, in menu order. The first of each is the default. Run **Tools > Nostravector > Rebuild species** after a change.
-- A new hair style needs one mesh per face in `Art/Human/Heads.fbx`, named `Hair_Style_Face`. A new face needs `Face_Name`, plus every hair style fitted to it.
-- The wardrobe reuses the story characters' textures in `Art/Cast`, so keep those files.
+- A new hair style needs one mesh per face in `Art/Human/Heads.fbx`, named `Hair_Style_Face`. A new face needs `Face_Name`, plus every hair style fitted to it. A bearded face also needs `Shaven_Name` and a `shaven` material in `Species.json`; that turns the Beard option on for it.
+- Every head faces straight ahead around the same point, so an outfit's `neck` only sets position and size.
+- Heads and hair have their own textures in `Art/Human` (`Head_Name`, `Hair_Name`). Darius's, Talina's, Inés's and Malia's armour and the women's hair still use the story characters' textures in `Art/Cast`, so keep those files.
 
 ## Difficulty
 

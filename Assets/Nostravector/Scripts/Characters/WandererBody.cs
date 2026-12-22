@@ -58,7 +58,8 @@ namespace Nostravector
         {
             if (face == null) { face = HeadPart("Face"); hair = HeadPart("Hair"); }
             var chosen = Wardrobe.Pick(wardrobe.faces, look.face);
-            Wear(face, chosen.mesh, chosen.material);
+            bool clean = chosen.HasBeard && !look.beard;
+            Wear(face, clean ? chosen.shaven : chosen.mesh, clean ? chosen.shavenMaterial : chosen.material);
             var style = Wardrobe.Pick(wardrobe.hair, look.hairStyle);
             int fit = System.Array.IndexOf(wardrobe.faces, chosen);
             Wear(hair, fit < style.fits.Length ? style.fits[fit] : null, style.material);

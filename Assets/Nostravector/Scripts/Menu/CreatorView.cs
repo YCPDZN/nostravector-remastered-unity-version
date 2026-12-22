@@ -322,7 +322,7 @@ namespace Nostravector
             bool canGrow = entry.CanGrowBeard(Draft);
             bool dresses = !Wardrobe.IsEmpty, bareHeaded = entry.BodyFor(Draft).TakesHead;
             bool helmeted = entry.visor.Length > 0 && !bareHeaded;
-            bool hasHair = !dresses || (bareHeaded && Wardrobe.Pick(Wardrobe.hair, Draft.hairStyle).fits.Length > 0);
+            bool hasHair = !dresses || (bareHeaded && (Wardrobe.Pick(Wardrobe.hair, Draft.hairStyle).fits.Length > 0 || (canGrow && Draft.beard)));
             bool grekMaleBody = Draft.species == Species.Grek && entry.BodyFor(Draft).HasBeard;
 
             Visible(buildRow, entry.HasTwoBuilds && Draft.gender == Gender.NonBinary);
@@ -337,7 +337,7 @@ namespace Nostravector
             armourRow.Label = helmeted ? "Suit colour" : "Armour colour";
             armourRow.Detail = dresses ? "The first is the armour's own colour." : "";
             skinRow.Detail = dresses ? "The first is the face's own tone." : "";
-            hairRow.Detail = dresses ? "The first is the style's own colour." : "";
+            hairRow.Detail = !dresses ? "" : canGrow && Draft.beard ? "The first is the style's own colour. The beard matches." : "The first is the style's own colour.";
             rows.Find(r => r is ChipRow && r.Q<Label>(className: "row__label").text == "Gender").Detail = Pronouns[(int)Draft.gender];
             difficultyRow.Detail = $"{Difficulties.For(Difficulty).detail} Change it whenever you like, under Wanderer.";
 

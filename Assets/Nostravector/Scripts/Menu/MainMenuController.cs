@@ -128,6 +128,21 @@ namespace Nostravector
             StartCoroutine(Reveal());
         }
 
+        /// <summary>Editing the UXML in Play mode switches the menu off and on again with new elements, so nothing may hold on to the old ones.</summary>
+        void OnDisable()
+        {
+            StopAllCoroutines();
+            mainLines.Clear();
+            creditLines.Clear();
+            dialogLines.Clear();
+            formations.Clear();
+            selected = mainMemory = beforeDialog = null;
+            dialogAction = null;
+            locked = true;
+            pulse = 0f;
+            markerY = float.NaN;
+        }
+
         MenuItem Line(VisualElement root, string id, FieldShape shape, Action chosen)
         {
             var item = root.Q<MenuItem>(id);

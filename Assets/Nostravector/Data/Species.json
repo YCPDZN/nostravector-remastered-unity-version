@@ -1,784 +1,1179 @@
 {
-  "species": [
+ "species": [
+  {
+   "id": "Human",
+   "home": "Earth, Sol III",
+   "homeLabel": "Homeworld",
+   "lore": [
+    "Thirty years ago the Third World War scarred Earth’s cities and redrew its borders. In the decades since, humanity has rebuilt, and only recently turned its eyes upward.",
+    "Spaceflight is still new, costly and dangerous. Every launch from the rebuilt spaceports carries the hopes of a species that nearly ended itself. Resilient, restless and still learning how small they are, humans are the newest arrivals among the stars."
+   ],
+   "hairLabel": "Hair colour",
+   "lookRange": 1,
+   "skin": [
+    "#f3d6c3",
+    "#e5b593",
+    "#c68b62",
+    "#9c6440",
+    "#6b4227",
+    "#432819"
+   ],
+   "hair": [
+    "#5b4a40",
+    "#141414",
+    "#3a2417",
+    "#6b4423",
+    "#9c4a26",
+    "#d9b66d",
+    "#8f9299",
+    "#f0f1f3"
+   ],
+   "armour": [
+    "#59616e",
+    "#e8ebf0",
+    "#3a3f4b",
+    "#d9772b",
+    "#4f86c6",
+    "#b23a3a",
+    "#6b7a4b",
+    "#c9a24a",
+    "#1b2130"
+   ],
+   "trim": [
+    "#b9bdc2",
+    "#e8ebf0",
+    "#a9dcff",
+    "#ff7a3d",
+    "#ff5f4a",
+    "#7fe0a0",
+    "#c9a24a",
+    "#9a7dff",
+    "#1b2130"
+   ],
+   "visor": [
+    "#1a2436",
+    "#c9a24a",
+    "#c8ccd4",
+    "#b23a3a",
+    "#7fe0a0",
+    "#9a7dff"
+   ],
+   "male": {
+    "model": "Wanderer",
+    "height": 1.85,
+    "reference": [
+     0.02571,
+     0.04629,
+     0.14678,
+     0.0
+    ],
+    "beard": false
+   },
+   "female": {
+    "model": "",
+    "height": 0,
+    "reference": [],
+    "beard": false
+   },
+   "materials": [
     {
-      "id": "Human",
-      "home": "Earth, Sol III",
-      "homeLabel": "Homeworld",
-      "lore": [
-        "Thirty years ago the Third World War scarred Earth’s cities and redrew its borders. In the decades since, humanity has rebuilt, and only recently turned its eyes upward.",
-        "Spaceflight is still new, costly and dangerous. Every launch from the rebuilt spaceports carries the hopes of a species that nearly ended itself. Resilient, restless and still learning how small they are, humans are the newest arrivals among the stars."
-      ],
-      "hairLabel": "Hair colour",
-      "lookRange": 1,
-      "skin": [
-        "#f3d6c3",
-        "#e5b593",
-        "#c68b62",
-        "#9c6440",
-        "#6b4227",
-        "#432819"
-      ],
-      "hair": [
-        "#5b4a40",
-        "#141414",
-        "#3a2417",
-        "#6b4423",
-        "#9c4a26",
-        "#d9b66d",
-        "#8f9299",
-        "#f0f1f3"
-      ],
-      "armour": [
-        "#59616e",
-        "#e8ebf0",
-        "#3a3f4b",
-        "#d9772b",
-        "#4f86c6",
-        "#b23a3a",
-        "#6b7a4b",
-        "#c9a24a",
-        "#1b2130"
-      ],
-      "trim": [
-        "#b9bdc2",
-        "#e8ebf0",
-        "#a9dcff",
-        "#ff7a3d",
-        "#ff5f4a",
-        "#7fe0a0",
-        "#c9a24a",
-        "#9a7dff",
-        "#1b2130"
-      ],
-      "visor": [
-        "#1a2436",
-        "#c9a24a",
-        "#c8ccd4",
-        "#b23a3a",
-        "#7fe0a0",
-        "#9a7dff"
-      ],
-      "male": {
-        "model": "Wanderer",
-        "height": 1.85,
-        "reference": [
-          0.02571,
-          0.04629,
-          0.14678,
-          0.0
-        ],
-        "beard": false
-      },
-      "female": {
-        "model": "",
-        "height": 0,
-        "reference": [],
-        "beard": false
-      },
-      "materials": [
-        {
-          "id": "ThomasHawthorne",
-          "source": "ThomasHawthorne",
-          "reference": [
-            0.24361,
-            0.05215,
-            0.2,
-            0.18098
-          ]
-        },
-        {
-          "id": "ThomasYoung",
-          "source": "ThomasYoung",
-          "reference": [
-            0.19145,
-            0.02115,
-            0.1254,
-            0.00561
-          ]
-        },
-        {
-          "id": "DariusAncin",
-          "source": "DariusAncin",
-          "reference": [
-            0.27052,
-            0.10867,
-            0.2,
-            0.01357
-          ]
-        },
-        {
-          "id": "JamesPontifex",
-          "source": "JamesPontifex",
-          "reference": [
-            0.29254,
-            0.05951,
-            0.08255,
-            0.07322
-          ]
-        },
-        {
-          "id": "Croxian",
-          "source": "Croxian",
-          "reference": [
-            0.12501,
-            0.02998,
-            0.72355,
-            0.02894
-          ]
-        },
-        {
-          "id": "Orion",
-          "source": "Orion",
-          "reference": [
-            0.27782,
-            0.04986,
-            0.2,
-            0.18717
-          ]
-        },
-        {
-          "id": "Talina",
-          "source": "Talina",
-          "reference": [
-            0.14934,
-            0.00455,
-            0.0291,
-            0.00896
-          ]
-        },
-        {
-          "id": "Ines",
-          "source": "Ines",
-          "reference": [
-            0.18463,
-            0.01142,
-            0.05234,
-            0.03154
-          ]
-        },
-        {
-          "id": "Malia",
-          "source": "Malia",
-          "reference": [
-            0.19849,
-            0.06687,
-            0.44395,
-            0.01022
-          ]
-        },
-        {
-          "id": "InesCoat",
-          "source": "Talina",
-          "reference": [
-            0.2,
-            0.01061,
-            0.01218,
-            0.05
-          ]
-        }
-      ],
-      "maleWardrobe": {
-        "outfits": [
-          {
-            "name": "Hawthorne",
-            "id": "ThomasHawthorne",
-            "model": "ThomasHawthorne",
-            "height": 1.85,
-            "lookRange": 0.8,
-            "neck": [
-              0.000824,
-              1.709771,
-              0.07091,
-              -0.03491,
-              0.100123,
-              0.03154,
-              0.993862,
-              1.06383
-            ]
-          },
-          {
-            "name": "Thomas",
-            "id": "ThomasYoung",
-            "model": "ThomasYoung",
-            "height": 1.8,
-            "lookRange": 0.8,
-            "neck": [
-              -0.004025,
-              1.647489,
-              0.071464,
-              -0.032643,
-              0.024791,
-              0.007444,
-              0.999132,
-              1.041667
-            ]
-          },
-          {
-            "name": "Darius",
-            "id": "DariusAncin",
-            "model": "DariusAncin",
-            "height": 1.86,
-            "lookRange": 0.8,
-            "neck": [
-              -0.017,
-              1.711,
-              0.086931,
-              0.0,
-              0.0,
-              -0.0,
-              1.0,
-              1.0
-            ]
-          },
-          {
-            "name": "Croxian",
-            "id": "Croxian",
-            "model": "Croxian",
-            "height": 1.85,
-            "lookRange": 0.8,
-            "neck": [
-              -0.016113,
-              1.695831,
-              0.065869,
-              -0.014103,
-              0.036023,
-              -0.000611,
-              0.999251,
-              1.0
-            ]
-          },
-          {
-            "name": "Orion",
-            "id": "Orion",
-            "model": "Orion",
-            "height": 1.83,
-            "lookRange": 0.7,
-            "neck": [
-              -0.014829,
-              1.669064,
-              0.126473,
-              -0.004245,
-              -0.018128,
-              -0.002739,
-              0.999823,
-              1.052632
-            ]
-          },
-          {
-            "name": "Space suit",
-            "id": "Wanderer",
-            "model": "",
-            "height": 0,
-            "lookRange": 0,
-            "neck": []
-          }
-        ],
-        "faces": [
-          {
-            "name": "Darius",
-            "source": "DariusAncin"
-          },
-          {
-            "name": "Thomas",
-            "source": "ThomasYoung"
-          },
-          {
-            "name": "Croxian",
-            "source": "Croxian"
-          },
-          {
-            "name": "James",
-            "source": "JamesPontifex"
-          },
-          {
-            "name": "Hawthorne",
-            "source": "ThomasHawthorne"
-          },
-          {
-            "name": "Orion",
-            "source": "Orion"
-          }
-        ],
-        "hair": [
-          {
-            "name": "Crop",
-            "source": "DariusAncin",
-            "mesh": "DariusAncin"
-          },
-          {
-            "name": "Swept",
-            "source": "ThomasYoung",
-            "mesh": "ThomasYoung"
-          },
-          {
-            "name": "Short",
-            "source": "Croxian",
-            "mesh": "Croxian"
-          },
-          {
-            "name": "Parted",
-            "source": "JamesPontifex",
-            "mesh": "JamesPontifex"
-          },
-          {
-            "name": "Buzzed",
-            "source": "ThomasHawthorne",
-            "mesh": "ThomasHawthorne"
-          },
-          {
-            "name": "Slick",
-            "source": "Orion",
-            "mesh": "Orion"
-          },
-          {
-            "name": "Shaved",
-            "source": "",
-            "mesh": ""
-          }
-        ]
-      },
-      "femaleWardrobe": {
-        "outfits": [
-          {
-            "name": "Talina",
-            "id": "Talina",
-            "model": "Talina",
-            "height": 1.72,
-            "lookRange": 0.4,
-            "neck": [
-              -0.019826,
-              1.57183,
-              0.053835,
-              -0.037756,
-              -0.005055,
-              0.015562,
-              0.999153,
-              0.892857
-            ]
-          },
-          {
-            "name": "Inés",
-            "id": "InesCoat",
-            "model": "Talina",
-            "height": 1.72,
-            "lookRange": 0.4,
-            "neck": [
-              -0.019826,
-              1.57183,
-              0.053835,
-              -0.037756,
-              -0.005055,
-              0.015562,
-              0.999153,
-              0.892857
-            ]
-          },
-          {
-            "name": "Malia",
-            "id": "Malia",
-            "model": "Malia",
-            "height": 1.75,
-            "lookRange": 0.4,
-            "neck": [
-              0.0235,
-              1.607252,
-              0.024713,
-              0.019764,
-              0.076516,
-              -0.004945,
-              0.99686,
-              0.892857
-            ]
-          },
-          {
-            "name": "Space suit",
-            "id": "Wanderer",
-            "model": "",
-            "height": 0,
-            "lookRange": 0,
-            "neck": []
-          }
-        ],
-        "faces": [
-          {
-            "name": "Talina",
-            "source": "Talina"
-          },
-          {
-            "name": "Inés",
-            "source": "Ines"
-          },
-          {
-            "name": "Malia",
-            "source": "Malia"
-          }
-        ],
-        "hair": [
-          {
-            "name": "Side bun",
-            "source": "Talina",
-            "mesh": "Talina"
-          },
-          {
-            "name": "Long",
-            "source": "Ines",
-            "mesh": "Ines"
-          },
-          {
-            "name": "Shoulder length",
-            "source": "Ines",
-            "mesh": "InesMid"
-          },
-          {
-            "name": "Bob",
-            "source": "Ines",
-            "mesh": "InesBob"
-          },
-          {
-            "name": "Braid",
-            "source": "Malia",
-            "mesh": "Malia"
-          }
-        ]
-      }
+     "id": "ThomasHawthorne",
+     "source": "ThomasHawthorne",
+     "reference": [
+      0.2,
+      0.05941,
+      0.2,
+      0.05
+     ]
     },
     {
-      "id": "Erisian",
-      "home": "Eris, dwarf planet of the outer Sol system",
-      "homeLabel": "Homeworld",
-      "lore": [
-        "Born on the frozen dwarf planet at the far edge of our solar system, Erisians reached Earth long before Earth could reach them.",
-        "They come as travellers: wandering merchants carrying goods no human factory can make, or sworn bodyguards to Earth’s noble houses, prized for their discipline and their silence. Pale, patient and hard to read, an Erisian gives their loyalty once and keeps it for life.",
-        "Their Erisian Empire is old and proud, but it is not free: it is a puppet state of the Chompy Empire. Eris keeps its Matriarch, its great houses and its rites, while the Emperor on Aridaxx has the final word."
-      ],
-      "hairLabel": "Hair colour",
-      "lookRange": 0.7,
-      "skin": [
-        "#eff3f5"
-      ],
-      "hair": [
-        "#f9fafb",
-        "#141414",
-        "#3a2417",
-        "#6b4423",
-        "#9c4a26",
-        "#d9b66d",
-        "#c8ccd4",
-        "#7fc3ff",
-        "#c8619f"
-      ],
-      "armour": [
-        "#636c7c",
-        "#e8ebf0",
-        "#3a3f4b",
-        "#d9772b",
-        "#4f86c6",
-        "#b23a3a",
-        "#6b7a4b",
-        "#c9a24a",
-        "#1b2130"
-      ],
-      "trim": [
-        "#eda8d4",
-        "#e8ebf0",
-        "#a9dcff",
-        "#ff7a3d",
-        "#ff5f4a",
-        "#7fe0a0",
-        "#c9a24a",
-        "#9a7dff",
-        "#1b2130"
-      ],
-      "visor": [],
-      "male": {
-        "model": "Erisian",
-        "height": 1.96,
-        "reference": [
-          0.46636,
-          0.04096,
-          0.08616,
-          0.52508
-        ],
-        "beard": false
-      },
-      "female": {
-        "model": "",
-        "height": 0,
-        "reference": [],
-        "beard": false
-      }
+     "id": "ThomasYoung",
+     "source": "ThomasYoung",
+     "reference": [
+      0.2,
+      0.02904,
+      0.05917,
+      0.05
+     ]
     },
     {
-      "id": "Chompy",
-      "home": "Janira Prime and Aridaxx",
-      "homeLabel": "Homeworlds",
-      "lore": [
-        "Chompies live for centuries. The oldest still remember the empire’s fracturing 300 years ago, when the dark lord Sevirrus seized its throne and a civil war tore their worlds apart.",
-        "Those who lived through it carry the memory like a scar. Today the empire stands whole again under Emperor Hak Chompjak V, and Chompies serve him with the utmost loyalty, sworn never to see their worlds divided again."
-      ],
-      "hairLabel": "Hair colour",
-      "lookRange": 0.8,
-      "skin": [
-        "#c4d6f7"
-      ],
-      "hair": [
-        "#654b55",
-        "#141414",
-        "#3a2417",
-        "#6b4423",
-        "#9c4a26",
-        "#d9b66d",
-        "#c8ccd4",
-        "#7fc3ff",
-        "#c8619f"
-      ],
-      "armour": [
-        "#9959c5",
-        "#e8ebf0",
-        "#3a3f4b",
-        "#d9772b",
-        "#4f86c6",
-        "#b23a3a",
-        "#6b7a4b",
-        "#c9a24a",
-        "#1b2130"
-      ],
-      "trim": [
-        "#69b8ea",
-        "#e8ebf0",
-        "#a9dcff",
-        "#ff7a3d",
-        "#ff5f4a",
-        "#7fe0a0",
-        "#c9a24a",
-        "#9a7dff",
-        "#1b2130"
-      ],
-      "visor": [],
-      "male": {
-        "model": "ChompyMale",
-        "height": 2.0,
-        "reference": [
-          0.23219,
-          0.095,
-          0.20865,
-          0.0163
-        ],
-        "beard": true
-      },
-      "female": {
-        "model": "ChompyFemale",
-        "height": 1.93,
-        "reference": [
-          0.26481,
-          0.08028,
-          0.19161,
-          0.01673
-        ],
-        "beard": false
-      }
+     "id": "DariusAncin",
+     "source": "DariusAncin",
+     "reference": [
+      0.27052,
+      0.10867,
+      0.2,
+      0.01357
+     ]
     },
     {
-      "id": "Grek",
-      "home": "Archiostal, the garden space station",
-      "homeLabel": "Home",
-      "lore": [
-        "The Grek make their home aboard Archiostal, a vast garden station where forests and rivers grow beneath artificial skies. Seven great Wards, from Command and Cybernetics to Logistics and Transport, fan out from the Sanctum Ring like the petals of a flower, and the Spire of Archamus rises from its heart. The station belongs to the Order of Archamus, and the Grek Empire is the Order’s puppet state.",
-        "Their lives are shaped by the wise guidance of their god, Archamus, whose teachings they seek before any great journey or decision. Broad, tusked and slow to anger, the Grek tend their station as carefully as they tend their faith."
-      ],
-      "hairLabel": "Hair colour",
-      "lookRange": 0.55,
-      "skin": [
-        "#b8b5a6"
-      ],
-      "hair": [
-        "#6f6152",
-        "#141414",
-        "#3a2417",
-        "#6b4423",
-        "#9c4a26",
-        "#d9b66d",
-        "#c8ccd4",
-        "#7fc3ff",
-        "#c8619f"
-      ],
-      "armour": [
-        "#7c97a8",
-        "#e8ebf0",
-        "#3a3f4b",
-        "#d9772b",
-        "#4f86c6",
-        "#b23a3a",
-        "#6b7a4b",
-        "#c9a24a",
-        "#1b2130"
-      ],
-      "trim": [
-        "#c5a87c",
-        "#e8ebf0",
-        "#a9dcff",
-        "#ff7a3d",
-        "#ff5f4a",
-        "#7fe0a0",
-        "#c9a24a",
-        "#9a7dff",
-        "#1b2130"
-      ],
-      "visor": [],
-      "male": {
-        "model": "GrekMale",
-        "height": 2.06,
-        "reference": [
-          0.21663,
-          0.29855,
-          0.27582,
-          0.09004
-        ],
-        "beard": true
-      },
-      "female": {
-        "model": "GrekFemale",
-        "height": 1.98,
-        "reference": [
-          0.14524,
-          0.25826,
-          0.25155,
-          0.10079
-        ],
-        "beard": false
-      }
+     "id": "Croxian",
+     "source": "Croxian",
+     "reference": [
+      0.2,
+      0.03586,
+      0.21935,
+      0.05
+     ]
     },
     {
-      "id": "Taredesiban",
-      "home": "Timpur Prime, Timpur, at the far edge of the galaxy",
-      "homeLabel": "Homeworld",
-      "lore": [
-        "The Taredesibans live at the very tip of the galaxy’s outer spiral arm, on the opposite side of the galaxy from Sol. Tall, pale-blue and long-lived, with swept-back pointed ears, they walk in dark indigo armour lit with teal, armour their smiths engrave by hand and pass from parent to child.",
-        "Their worlds are the Republic of Timpur, governed from Timpur Prime by an elected senate and a First Consul. The last kings of Timpur gave up their throne but not their crown: every First Consul takes the name Timpur and wears it, and the Republic is led today by Timpur IV.",
-        "Like the Grek, they worship Archamus, the Prime Good, and have for twelve billion years, since Taredesiba I, their first king, called on his light against Obsidnia and was answered. For as long as anyone can remember the Republic has been a puppet of the Chompy Empire. Timpur votes, debates and keeps its own laws, but Aridaxx decides its wars and its treaties. Taredesibans are proud of the Republic and quiet about the strings, and few of them ever travel as far as Sol."
-      ],
-      "hairLabel": "Hair colour",
-      "lookRange": 0.7,
-      "skin": [
-        "#a2bbdf"
-      ],
-      "hair": [
-        "#4a5469",
-        "#141414",
-        "#3a2417",
-        "#6b4423",
-        "#9c4a26",
-        "#d9b66d",
-        "#c8ccd4",
-        "#7fc3ff",
-        "#c8619f"
-      ],
-      "armour": [
-        "#35385a",
-        "#e8ebf0",
-        "#3a3f4b",
-        "#d9772b",
-        "#4f86c6",
-        "#b23a3a",
-        "#6b7a4b",
-        "#c9a24a",
-        "#1b2130"
-      ],
-      "trim": [
-        "#59e7e1",
-        "#e8ebf0",
-        "#a9dcff",
-        "#ff7a3d",
-        "#ff5f4a",
-        "#7fe0a0",
-        "#c9a24a",
-        "#9a7dff",
-        "#1b2130"
-      ],
-      "visor": [],
-      "male": {
-        "model": "Taredesiban",
-        "height": 1.98,
-        "reference": [
-          0.09937,
-          0.04518,
-          0.23138,
-          0.02214
-        ],
-        "beard": true
-      },
-      "female": {
-        "model": "",
-        "height": 0,
-        "reference": [],
-        "beard": false
-      }
+     "id": "Orion",
+     "source": "Orion",
+     "reference": [
+      0.2,
+      0.03616,
+      0.2,
+      0.05
+     ]
     },
     {
-      "id": "Oilkoumene",
-      "home": "the Cyrannus Galaxy, five galaxies from the Milky Way",
-      "homeLabel": "Homeworld",
-      "lore": [
-        "The Oilkoumene are ancient, primordial beings from the Cyrannus Galaxy, five galaxies from our own. They were old when the Milky Way’s first stars were young: tall and long-necked, scaled like dragons, with crowns of swept horns, and armour of silver that glows green from within.",
-        "They are wise, and they are powerful. A single Oilkoumene, given the tools to do it, can rule an empire of massive proportions, and more than one has. Their own empire once spanned all of Cyrannus, and its name is still spoken there with fear.",
-        "The Vectors, the sons of Lord Zark, wear Oilkoumene bodies. Few Oilkoumene speak of what that means, and fewer still have travelled as far as the Milky Way. The ones who have rarely say why."
-      ],
-      "hairLabel": "Crown colour",
-      "lookRange": 0.9,
-      "skin": [
-        "#6f7c89"
-      ],
-      "hair": [
-        "#8e9bac",
-        "#141414",
-        "#3a2417",
-        "#6b4423",
-        "#9c4a26",
-        "#d9b66d",
-        "#c8ccd4",
-        "#7fc3ff",
-        "#c8619f"
-      ],
-      "armour": [
-        "#d4dddf",
-        "#e8ebf0",
-        "#3a3f4b",
-        "#d9772b",
-        "#4f86c6",
-        "#b23a3a",
-        "#6b7a4b",
-        "#c9a24a",
-        "#1b2130"
-      ],
-      "trim": [
-        "#acffd7",
-        "#e8ebf0",
-        "#a9dcff",
-        "#ff7a3d",
-        "#ff5f4a",
-        "#7fe0a0",
-        "#c9a24a",
-        "#9a7dff",
-        "#1b2130"
-      ],
-      "visor": [],
-      "male": {
-        "model": "Oilkoumene",
-        "height": 2.3,
-        "reference": [
-          0.03832,
-          0.2377,
-          0.18991,
-          0.03125
-        ],
-        "beard": false
-      },
-      "female": {
-        "model": "",
-        "height": 0,
-        "reference": [],
-        "beard": false
-      }
+     "id": "OrionYoung",
+     "source": "OrionYoung",
+     "reference": [
+      0.2,
+      0.05569,
+      0.2,
+      0.05
+     ]
+    },
+    {
+     "id": "JamesYoung",
+     "source": "JamesYoung",
+     "reference": [
+      0.2,
+      0.02501,
+      0.03793,
+      0.05
+     ]
+    },
+    {
+     "id": "Talina",
+     "source": "Talina",
+     "reference": [
+      0.14934,
+      0.00455,
+      0.0291,
+      0.00896
+     ]
+    },
+    {
+     "id": "Malia",
+     "source": "Malia",
+     "reference": [
+      0.19849,
+      0.06687,
+      0.44395,
+      0.01022
+     ]
+    },
+    {
+     "id": "InesCoat",
+     "source": "Talina",
+     "reference": [
+      0.2,
+      0.01061,
+      0.01218,
+      0.05
+     ]
+    },
+    {
+     "id": "Ines",
+     "source": "Ines",
+     "reference": [
+      0.18463,
+      0.01142,
+      0.05234,
+      0.03154
+     ]
+    },
+    {
+     "id": "Head_DariusAncin",
+     "source": "Head_DariusAncin",
+     "reference": [
+      0.31843,
+      0.2,
+      0.2,
+      0.05
+     ],
+     "skin": [
+      0.47016,
+      0.2836,
+      0.21678
+     ]
+    },
+    {
+     "id": "Head_ThomasYoung",
+     "source": "Head_ThomasYoung",
+     "reference": [
+      0.27676,
+      0.2,
+      0.2,
+      0.05
+     ],
+     "skin": [
+      0.4541,
+      0.23614,
+      0.1569
+     ]
+    },
+    {
+     "id": "Head_Croxian",
+     "source": "Head_Croxian",
+     "reference": [
+      NaN,
+      0.2,
+      0.2,
+      0.05
+     ],
+     "skin": [
+      NaN,
+      NaN,
+      NaN
+     ]
+    },
+    {
+     "id": "Head_JamesPontifex",
+     "source": "Head_JamesPontifex",
+     "reference": [
+      0.34898,
+      0.2,
+      0.2,
+      0.05
+     ],
+     "skin": [
+      0.53082,
+      0.30505,
+      0.2487
+     ]
+    },
+    {
+     "id": "Head_ThomasHawthorne",
+     "source": "Head_ThomasHawthorne",
+     "reference": [
+      0.26909,
+      0.2,
+      0.2,
+      0.11659
+     ],
+     "skin": [
+      0.44593,
+      0.22685,
+      0.1668
+     ]
+    },
+    {
+     "id": "Head_ThomasHawthorne_Shaven",
+     "source": "Head_ThomasHawthorne_Shaven",
+     "reference": [
+      0.26797,
+      0.2,
+      0.2,
+      0.05
+     ],
+     "skin": [
+      0.44375,
+      0.22604,
+      0.16574
+     ]
+    },
+    {
+     "id": "Head_Orion",
+     "source": "Head_Orion",
+     "reference": [
+      0.27763,
+      0.2,
+      0.2,
+      0.13763
+     ],
+     "skin": [
+      0.43408,
+      0.24097,
+      0.18011
+     ]
+    },
+    {
+     "id": "Head_Orion_Shaven",
+     "source": "Head_Orion_Shaven",
+     "reference": [
+      0.28058,
+      0.2,
+      0.2,
+      0.05
+     ],
+     "skin": [
+      0.44177,
+      0.24284,
+      0.17969
+     ]
+    },
+    {
+     "id": "Head_JamesYoung",
+     "source": "Head_JamesYoung",
+     "reference": [
+      NaN,
+      0.2,
+      0.2,
+      0.05
+     ],
+     "skin": [
+      NaN,
+      NaN,
+      NaN
+     ]
+    },
+    {
+     "id": "Head_OrionYoung",
+     "source": "Head_OrionYoung",
+     "reference": [
+      0.25157,
+      0.2,
+      0.2,
+      0.03709
+     ],
+     "skin": [
+      0.41638,
+      0.21343,
+      0.14406
+     ]
+    },
+    {
+     "id": "Head_OrionYoung_Shaven",
+     "source": "Head_OrionYoung_Shaven",
+     "reference": [
+      0.25362,
+      0.2,
+      0.2,
+      0.05
+     ],
+     "skin": [
+      0.42035,
+      0.21521,
+      0.14322
+     ]
+    },
+    {
+     "id": "Head_OrionEyepatch",
+     "source": "Head_OrionEyepatch",
+     "reference": [
+      0.23612,
+      0.2,
+      0.2,
+      0.019
+     ],
+     "skin": [
+      0.38071,
+      0.20297,
+      0.1388
+     ]
+    },
+    {
+     "id": "Head_OrionEyepatch_Shaven",
+     "source": "Head_OrionEyepatch_Shaven",
+     "reference": [
+      0.24315,
+      0.2,
+      0.2,
+      0.05
+     ],
+     "skin": [
+      0.396,
+      0.20807,
+      0.1405
+     ]
+    },
+    {
+     "id": "Hair_DariusAncin",
+     "source": "Hair_DariusAncin",
+     "reference": [
+      0.2,
+      0.2,
+      0.2,
+      0.01373
+     ]
+    },
+    {
+     "id": "Hair_ThomasYoung",
+     "source": "Hair_ThomasYoung",
+     "reference": [
+      0.2,
+      0.2,
+      0.2,
+      0.0045
+     ]
+    },
+    {
+     "id": "Hair_Croxian",
+     "source": "Hair_Croxian",
+     "reference": [
+      0.2,
+      0.2,
+      0.2,
+      0.02667
+     ]
+    },
+    {
+     "id": "Hair_JamesYoung",
+     "source": "Hair_JamesYoung",
+     "reference": [
+      0.2,
+      0.2,
+      0.2,
+      0.0656
+     ]
+    },
+    {
+     "id": "Hair_ThomasHawthorne",
+     "source": "Hair_ThomasHawthorne",
+     "reference": [
+      0.2,
+      0.2,
+      0.2,
+      0.15276
+     ]
+    },
+    {
+     "id": "Hair_Orion",
+     "source": "Hair_Orion",
+     "reference": [
+      0.2,
+      0.2,
+      0.2,
+      0.10424
+     ]
+    },
+    {
+     "id": "Hair_OrionYoung",
+     "source": "Hair_OrionYoung",
+     "reference": [
+      0.2,
+      0.2,
+      0.2,
+      0.00672
+     ]
+    },
+    {
+     "id": "Head_Talina",
+     "source": "Head_Talina",
+     "reference": [
+      0.27286,
+      0.2,
+      0.2,
+      0.05
+     ],
+     "skin": [
+      0.42967,
+      0.23808,
+      0.15557
+     ]
+    },
+    {
+     "id": "Head_Ines",
+     "source": "Head_Ines",
+     "reference": [
+      0.28294,
+      0.2,
+      0.2,
+      0.05
+     ],
+     "skin": [
+      0.44482,
+      0.2461,
+      0.17125
+     ]
+    },
+    {
+     "id": "Head_Malia",
+     "source": "Head_Malia",
+     "reference": [
+      0.27979,
+      0.2,
+      0.2,
+      0.05
+     ],
+     "skin": [
+      0.43732,
+      0.24402,
+      0.17031
+     ]
     }
-  ]
+   ],
+   "maleWardrobe": {
+    "outfits": [
+     {
+      "name": "Hawthorne",
+      "id": "ThomasHawthorne",
+      "model": "ThomasHawthorne",
+      "height": 1.85,
+      "lookRange": 0.8,
+      "neck": [
+       -0.011642,
+       1.687128,
+       0.024014,
+       0,
+       0,
+       0,
+       1,
+       1.12
+      ]
+     },
+     {
+      "name": "Thomas",
+      "id": "ThomasYoung",
+      "model": "ThomasYoung",
+      "height": 1.8,
+      "lookRange": 0.8,
+      "neck": [
+       0.021604,
+       1.674931,
+       0.017834,
+       0,
+       0,
+       0,
+       1,
+       1.12
+      ]
+     },
+     {
+      "name": "Darius",
+      "id": "DariusAncin",
+      "model": "DariusAncin",
+      "height": 1.86,
+      "lookRange": 0.8,
+      "neck": [
+       0.015871,
+       1.755998,
+       0.027601,
+       0,
+       0,
+       0,
+       1,
+       1.03454
+      ]
+     },
+     {
+      "name": "Croxian",
+      "id": "Croxian",
+      "model": "Croxian",
+      "height": 1.85,
+      "lookRange": 0.8,
+      "neck": [
+       0.020124,
+       1.737003,
+       0.014312,
+       0,
+       0,
+       0,
+       1,
+       1.03
+      ]
+     },
+     {
+      "name": "Orion",
+      "id": "Orion",
+      "model": "Orion",
+      "height": 1.83,
+      "lookRange": 0.7,
+      "neck": [
+       0.023396,
+       1.72199,
+       0.080637,
+       0,
+       0,
+       0,
+       1,
+       1.07276
+      ]
+     },
+     {
+      "name": "Space suit",
+      "id": "Wanderer",
+      "model": "",
+      "height": 0,
+      "lookRange": 0,
+      "neck": []
+     },
+     {
+      "name": "Young Orion",
+      "id": "OrionYoung",
+      "model": "OrionYoung",
+      "height": 1.83,
+      "lookRange": 0.8,
+      "neck": [
+       -0.015078,
+       1.712652,
+       0.028892,
+       0,
+       0,
+       0,
+       1,
+       1.08566
+      ]
+     },
+     {
+      "name": "James",
+      "id": "JamesYoung",
+      "model": "JamesYoung",
+      "height": 1.85,
+      "lookRange": 0.8,
+      "neck": [
+       -0.00084,
+       1.748824,
+       0.01001,
+       0,
+       0,
+       0,
+       1,
+       1.03
+      ]
+     }
+    ],
+    "faces": [
+     {
+      "name": "Darius",
+      "source": "DariusAncin",
+      "material": "Head_DariusAncin",
+      "shaven": ""
+     },
+     {
+      "name": "Thomas",
+      "source": "ThomasYoung",
+      "material": "Head_ThomasYoung",
+      "shaven": ""
+     },
+     {
+      "name": "Croxian",
+      "source": "Croxian",
+      "material": "Head_Croxian",
+      "shaven": ""
+     },
+     {
+      "name": "Pontifex",
+      "source": "JamesPontifex",
+      "material": "Head_JamesPontifex",
+      "shaven": ""
+     },
+     {
+      "name": "Hawthorne",
+      "source": "ThomasHawthorne",
+      "material": "Head_ThomasHawthorne",
+      "shaven": "Head_ThomasHawthorne_Shaven"
+     },
+     {
+      "name": "Orion",
+      "source": "Orion",
+      "material": "Head_Orion",
+      "shaven": "Head_Orion_Shaven"
+     },
+     {
+      "name": "James",
+      "source": "JamesYoung",
+      "material": "Head_JamesYoung",
+      "shaven": ""
+     },
+     {
+      "name": "Young Orion",
+      "source": "OrionYoung",
+      "material": "Head_OrionYoung",
+      "shaven": "Head_OrionYoung_Shaven"
+     },
+     {
+      "name": "Eyepatch Orion",
+      "source": "OrionEyepatch",
+      "material": "Head_OrionEyepatch",
+      "shaven": "Head_OrionEyepatch_Shaven"
+     }
+    ],
+    "hair": [
+     {
+      "name": "Crop",
+      "source": "Hair_DariusAncin",
+      "mesh": "DariusAncin"
+     },
+     {
+      "name": "Swept",
+      "source": "Hair_ThomasYoung",
+      "mesh": "ThomasYoung"
+     },
+     {
+      "name": "Short",
+      "source": "Hair_Croxian",
+      "mesh": "Croxian"
+     },
+     {
+      "name": "Parted",
+      "source": "Hair_JamesYoung",
+      "mesh": "JamesYoung"
+     },
+     {
+      "name": "Buzzed",
+      "source": "Hair_ThomasHawthorne",
+      "mesh": "ThomasHawthorne"
+     },
+     {
+      "name": "Slick",
+      "source": "Hair_Orion",
+      "mesh": "Orion"
+     },
+     {
+      "name": "Shaved",
+      "source": "",
+      "mesh": ""
+     },
+     {
+      "name": "Quiff",
+      "source": "Hair_OrionYoung",
+      "mesh": "OrionYoung"
+     }
+    ]
+   },
+   "femaleWardrobe": {
+    "outfits": [
+     {
+      "name": "Talina",
+      "id": "Talina",
+      "model": "Talina",
+      "height": 1.72,
+      "lookRange": 0.4,
+      "neck": [
+       0.001077,
+       1.603104,
+       0.032975,
+       0,
+       0,
+       0,
+       1,
+       0.892857
+      ]
+     },
+     {
+      "name": "Inés",
+      "id": "InesCoat",
+      "model": "Talina",
+      "height": 1.72,
+      "lookRange": 0.4,
+      "neck": [
+       0.001077,
+       1.603104,
+       0.032975,
+       0,
+       0,
+       0,
+       1,
+       0.892857
+      ]
+     },
+     {
+      "name": "Malia",
+      "id": "Malia",
+      "model": "Malia",
+      "height": 1.75,
+      "lookRange": 0.4,
+      "neck": [
+       0.028156,
+       1.645679,
+       -0.010489,
+       0,
+       0,
+       0,
+       1,
+       0.892857
+      ]
+     },
+     {
+      "name": "Space suit",
+      "id": "Wanderer",
+      "model": "",
+      "height": 0,
+      "lookRange": 0,
+      "neck": []
+     }
+    ],
+    "faces": [
+     {
+      "name": "Talina",
+      "source": "Talina",
+      "material": "Head_Talina",
+      "shaven": ""
+     },
+     {
+      "name": "Inés",
+      "source": "Ines",
+      "material": "Head_Ines",
+      "shaven": ""
+     },
+     {
+      "name": "Malia",
+      "source": "Malia",
+      "material": "Head_Malia",
+      "shaven": ""
+     }
+    ],
+    "hair": [
+     {
+      "name": "Side bun",
+      "source": "Talina",
+      "mesh": "Talina"
+     },
+     {
+      "name": "Long",
+      "source": "Ines",
+      "mesh": "Ines"
+     },
+     {
+      "name": "Shoulder length",
+      "source": "Ines",
+      "mesh": "InesMid"
+     },
+     {
+      "name": "Bob",
+      "source": "Ines",
+      "mesh": "InesBob"
+     },
+     {
+      "name": "Braid",
+      "source": "Malia",
+      "mesh": "Malia"
+     }
+    ]
+   }
+  },
+  {
+   "id": "Erisian",
+   "home": "Eris, dwarf planet of the outer Sol system",
+   "homeLabel": "Homeworld",
+   "lore": [
+    "Born on the frozen dwarf planet at the far edge of our solar system, Erisians reached Earth long before Earth could reach them.",
+    "They come as travellers: wandering merchants carrying goods no human factory can make, or sworn bodyguards to Earth’s noble houses, prized for their discipline and their silence. Pale, patient and hard to read, an Erisian gives their loyalty once and keeps it for life.",
+    "Their Erisian Empire is old and proud, but it is not free: it is a puppet state of the Chompy Empire. Eris keeps its Matriarch, its great houses and its rites, while the Emperor on Aridaxx has the final word."
+   ],
+   "hairLabel": "Hair colour",
+   "lookRange": 0.7,
+   "skin": [
+    "#eff3f5"
+   ],
+   "hair": [
+    "#f9fafb",
+    "#141414",
+    "#3a2417",
+    "#6b4423",
+    "#9c4a26",
+    "#d9b66d",
+    "#c8ccd4",
+    "#7fc3ff",
+    "#c8619f"
+   ],
+   "armour": [
+    "#636c7c",
+    "#e8ebf0",
+    "#3a3f4b",
+    "#d9772b",
+    "#4f86c6",
+    "#b23a3a",
+    "#6b7a4b",
+    "#c9a24a",
+    "#1b2130"
+   ],
+   "trim": [
+    "#eda8d4",
+    "#e8ebf0",
+    "#a9dcff",
+    "#ff7a3d",
+    "#ff5f4a",
+    "#7fe0a0",
+    "#c9a24a",
+    "#9a7dff",
+    "#1b2130"
+   ],
+   "visor": [],
+   "male": {
+    "model": "Erisian",
+    "height": 1.96,
+    "reference": [
+     0.46636,
+     0.04096,
+     0.08616,
+     0.52508
+    ],
+    "beard": false
+   },
+   "female": {
+    "model": "",
+    "height": 0,
+    "reference": [],
+    "beard": false
+   }
+  },
+  {
+   "id": "Chompy",
+   "home": "Janira Prime and Aridaxx",
+   "homeLabel": "Homeworlds",
+   "lore": [
+    "Chompies live for centuries. The oldest still remember the empire’s fracturing 300 years ago, when the dark lord Sevirrus seized its throne and a civil war tore their worlds apart.",
+    "Those who lived through it carry the memory like a scar. Today the empire stands whole again under Emperor Hak Chompjak V, and Chompies serve him with the utmost loyalty, sworn never to see their worlds divided again."
+   ],
+   "hairLabel": "Hair colour",
+   "lookRange": 0.8,
+   "skin": [
+    "#c4d6f7"
+   ],
+   "hair": [
+    "#654b55",
+    "#141414",
+    "#3a2417",
+    "#6b4423",
+    "#9c4a26",
+    "#d9b66d",
+    "#c8ccd4",
+    "#7fc3ff",
+    "#c8619f"
+   ],
+   "armour": [
+    "#9959c5",
+    "#e8ebf0",
+    "#3a3f4b",
+    "#d9772b",
+    "#4f86c6",
+    "#b23a3a",
+    "#6b7a4b",
+    "#c9a24a",
+    "#1b2130"
+   ],
+   "trim": [
+    "#69b8ea",
+    "#e8ebf0",
+    "#a9dcff",
+    "#ff7a3d",
+    "#ff5f4a",
+    "#7fe0a0",
+    "#c9a24a",
+    "#9a7dff",
+    "#1b2130"
+   ],
+   "visor": [],
+   "male": {
+    "model": "ChompyMale",
+    "height": 2.0,
+    "reference": [
+     0.23219,
+     0.095,
+     0.20865,
+     0.0163
+    ],
+    "beard": true
+   },
+   "female": {
+    "model": "ChompyFemale",
+    "height": 1.93,
+    "reference": [
+     0.26481,
+     0.08028,
+     0.19161,
+     0.01673
+    ],
+    "beard": false
+   }
+  },
+  {
+   "id": "Grek",
+   "home": "Archiostal, the garden space station",
+   "homeLabel": "Home",
+   "lore": [
+    "The Grek make their home aboard Archiostal, a vast garden station where forests and rivers grow beneath artificial skies. Seven great Wards, from Command and Cybernetics to Logistics and Transport, fan out from the Sanctum Ring like the petals of a flower, and the Spire of Archamus rises from its heart. The station belongs to the Order of Archamus, and the Grek Empire is the Order’s puppet state.",
+    "Their lives are shaped by the wise guidance of their god, Archamus, whose teachings they seek before any great journey or decision. Broad, tusked and slow to anger, the Grek tend their station as carefully as they tend their faith."
+   ],
+   "hairLabel": "Hair colour",
+   "lookRange": 0.55,
+   "skin": [
+    "#b8b5a6"
+   ],
+   "hair": [
+    "#6f6152",
+    "#141414",
+    "#3a2417",
+    "#6b4423",
+    "#9c4a26",
+    "#d9b66d",
+    "#c8ccd4",
+    "#7fc3ff",
+    "#c8619f"
+   ],
+   "armour": [
+    "#7c97a8",
+    "#e8ebf0",
+    "#3a3f4b",
+    "#d9772b",
+    "#4f86c6",
+    "#b23a3a",
+    "#6b7a4b",
+    "#c9a24a",
+    "#1b2130"
+   ],
+   "trim": [
+    "#c5a87c",
+    "#e8ebf0",
+    "#a9dcff",
+    "#ff7a3d",
+    "#ff5f4a",
+    "#7fe0a0",
+    "#c9a24a",
+    "#9a7dff",
+    "#1b2130"
+   ],
+   "visor": [],
+   "male": {
+    "model": "GrekMale",
+    "height": 2.06,
+    "reference": [
+     0.21663,
+     0.29855,
+     0.27582,
+     0.09004
+    ],
+    "beard": true
+   },
+   "female": {
+    "model": "GrekFemale",
+    "height": 1.98,
+    "reference": [
+     0.14524,
+     0.25826,
+     0.25155,
+     0.10079
+    ],
+    "beard": false
+   }
+  },
+  {
+   "id": "Taredesiban",
+   "home": "Timpur Prime, Timpur, at the far edge of the galaxy",
+   "homeLabel": "Homeworld",
+   "lore": [
+    "The Taredesibans live at the very tip of the galaxy’s outer spiral arm, on the opposite side of the galaxy from Sol. Tall, pale-blue and long-lived, with swept-back pointed ears, they walk in dark indigo armour lit with teal, armour their smiths engrave by hand and pass from parent to child.",
+    "Their worlds are the Republic of Timpur, governed from Timpur Prime by an elected senate and a First Consul. The last kings of Timpur gave up their throne but not their crown: every First Consul takes the name Timpur and wears it, and the Republic is led today by Timpur IV.",
+    "Like the Grek, they worship Archamus, the Prime Good, and have for twelve billion years, since Taredesiba I, their first king, called on his light against Obsidnia and was answered. For as long as anyone can remember the Republic has been a puppet of the Chompy Empire. Timpur votes, debates and keeps its own laws, but Aridaxx decides its wars and its treaties. Taredesibans are proud of the Republic and quiet about the strings, and few of them ever travel as far as Sol."
+   ],
+   "hairLabel": "Hair colour",
+   "lookRange": 0.7,
+   "skin": [
+    "#a2bbdf"
+   ],
+   "hair": [
+    "#4a5469",
+    "#141414",
+    "#3a2417",
+    "#6b4423",
+    "#9c4a26",
+    "#d9b66d",
+    "#c8ccd4",
+    "#7fc3ff",
+    "#c8619f"
+   ],
+   "armour": [
+    "#35385a",
+    "#e8ebf0",
+    "#3a3f4b",
+    "#d9772b",
+    "#4f86c6",
+    "#b23a3a",
+    "#6b7a4b",
+    "#c9a24a",
+    "#1b2130"
+   ],
+   "trim": [
+    "#59e7e1",
+    "#e8ebf0",
+    "#a9dcff",
+    "#ff7a3d",
+    "#ff5f4a",
+    "#7fe0a0",
+    "#c9a24a",
+    "#9a7dff",
+    "#1b2130"
+   ],
+   "visor": [],
+   "male": {
+    "model": "Taredesiban",
+    "height": 1.98,
+    "reference": [
+     0.09937,
+     0.04518,
+     0.23138,
+     0.02214
+    ],
+    "beard": true
+   },
+   "female": {
+    "model": "",
+    "height": 0,
+    "reference": [],
+    "beard": false
+   }
+  },
+  {
+   "id": "Oilkoumene",
+   "home": "the Cyrannus Galaxy, five galaxies from the Milky Way",
+   "homeLabel": "Homeworld",
+   "lore": [
+    "The Oilkoumene are ancient, primordial beings from the Cyrannus Galaxy, five galaxies from our own. They were old when the Milky Way’s first stars were young: tall and long-necked, scaled like dragons, with crowns of swept horns, and armour of silver that glows green from within.",
+    "They are wise, and they are powerful. A single Oilkoumene, given the tools to do it, can rule an empire of massive proportions, and more than one has. Their own empire once spanned all of Cyrannus, and its name is still spoken there with fear.",
+    "The Vectors, the sons of Lord Zark, wear Oilkoumene bodies. Few Oilkoumene speak of what that means, and fewer still have travelled as far as the Milky Way. The ones who have rarely say why."
+   ],
+   "hairLabel": "Crown colour",
+   "lookRange": 0.9,
+   "skin": [
+    "#6f7c89"
+   ],
+   "hair": [
+    "#8e9bac",
+    "#141414",
+    "#3a2417",
+    "#6b4423",
+    "#9c4a26",
+    "#d9b66d",
+    "#c8ccd4",
+    "#7fc3ff",
+    "#c8619f"
+   ],
+   "armour": [
+    "#d4dddf",
+    "#e8ebf0",
+    "#3a3f4b",
+    "#d9772b",
+    "#4f86c6",
+    "#b23a3a",
+    "#6b7a4b",
+    "#c9a24a",
+    "#1b2130"
+   ],
+   "trim": [
+    "#acffd7",
+    "#e8ebf0",
+    "#a9dcff",
+    "#ff7a3d",
+    "#ff5f4a",
+    "#7fe0a0",
+    "#c9a24a",
+    "#9a7dff",
+    "#1b2130"
+   ],
+   "visor": [],
+   "male": {
+    "model": "Oilkoumene",
+    "height": 2.3,
+    "reference": [
+     0.03832,
+     0.2377,
+     0.18991,
+     0.03125
+    ],
+    "beard": false
+   },
+   "female": {
+    "model": "",
+    "height": 0,
+    "reference": [],
+    "beard": false
+   }
+  }
+ ]
 }

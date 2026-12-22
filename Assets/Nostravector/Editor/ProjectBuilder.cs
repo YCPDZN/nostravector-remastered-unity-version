@@ -59,6 +59,9 @@ namespace Nostravector.EditorTools
                 foreach (var (wanted, built) in new[] { (data.maleWardrobe, entry.maleWardrobe), (data.femaleWardrobe, entry.femaleWardrobe) })
                 {
                     if (built.outfits.Length != (wanted?.outfits?.Length ?? 0) || !built.IsWhole) return false;
+                    if (built.faces.Length != (wanted?.faces?.Length ?? 0) || built.hair.Length != (wanted?.hair?.Length ?? 0)) return false;
+                    for (int i = 0; i < built.faces.Length; i++)
+                        if (built.faces[i].name != wanted.faces[i].name || built.faces[i].HasBeard == string.IsNullOrEmpty(wanted.faces[i].shaven)) return false;
                     for (int i = 0; i < built.outfits.Length; i++)
                         if (CapeFor(wanted.outfits[i].model) != null && !built.outfits[i].body.HasCape) return false;
                 }
@@ -90,6 +93,12 @@ namespace Nostravector.EditorTools
             if (EditorUtility.DisplayDialog("Rebuild scenes", "This recreates the main menu and expedition scenes and their materials. Changes you made to them by hand are lost.", "Rebuild", "Cancel"))
                 Build();
         }
+
+        // In Play mode, components wake up before their fields are filled in, and scenes cannot be created. The menu items are greyed out until it stops.
+        [UnityEditor.MenuItem("Tools/Nostravector/Rebuild Nostrapedia", true)]
+        [UnityEditor.MenuItem("Tools/Nostravector/Rebuild species", true)]
+        [UnityEditor.MenuItem("Tools/Nostravector/Rebuild scenes", true)]
+        static bool CanRebuild() => !EditorApplication.isPlayingOrWillChangePlaymode;
 
         public static void Build()
         {
@@ -266,11 +275,12 @@ namespace Nostravector.EditorTools
             public WardrobeData maleWardrobe, femaleWardrobe;
         }
 
-        // A wardrobe material paints one story character's texture; "source" says whose mask and surface maps go with it.
-        [System.Serializable] class MaterialData { public string id, source; public float[] reference; }
+        // A wardrobe material paints one texture; "source" says whose mask, surface and normal maps go with it. "skin" is a face's average colour.
+        [System.Serializable] class MaterialData { public string id, source; public float[] reference, skin; }
         // "neck" is where a head goes on this armour: position, rotation (xyzw) and scale. An outfit without a model is the species' own body.
         [System.Serializable] class OutfitData { public string name, id, model; public float height, lookRange; public float[] neck; }
-        [System.Serializable] class FaceData { public string name, source; }
+        // "source" names the mesh: Face_Source, and Shaven_Source when "shaven" names a material for the face without its beard.
+        [System.Serializable] class FaceData { public string name, source, material, shaven; }
         [System.Serializable] class HairData { public string name, source, mesh; }
         [System.Serializable] class WardrobeData { public OutfitData[] outfits; public FaceData[] faces; public HairData[] hair; }
 
@@ -311,7 +321,11 @@ namespace Nostravector.EditorTools
             return new Wardrobe
             {
                 outfits = data.outfits.Select(o => new Outfit { name = o.name, body = string.IsNullOrEmpty(o.model) ? own : BuildOutfit(o, species, Paint(o.id)) }).ToArray(),
-                faces = data.faces.Select(f => new Face { name = f.name, mesh = heads["Face_" + f.source], material = Paint(f.source) }).ToArray(),
+                faces = data.faces.Select(f => new Face
+                {
+                    name = f.name, mesh = heads["Face_" + f.source], material = Paint(string.IsNullOrEmpty(f.material) ? f.source : f.material),
+                    shaven = string.IsNullOrEmpty(f.shaven) ? null : heads["Shaven_" + f.source], shavenMaterial = Paint(f.shaven)
+                }).ToArray(),
                 hair = data.hair.Select(h => new HairStyle
                 {
                     name = h.name, material = Paint(h.source),
@@ -329,8 +343,11 @@ namespace Nostravector.EditorTools
             string own = $"Art/Human/{data.id}_BaseColor.jpg";
             material.SetTexture("_BaseMap", Load<Texture2D>(File.Exists(Root + own) ? own : $"Art/Cast/{data.id}_BaseColor.jpg"));
             material.SetTexture("_MaskMap", Load<Texture2D>($"Art/Human/{data.source}_Mask.png"));
-            material.SetTexture("_SurfaceMap", Load<Texture2D>($"Art/Cast/{data.source}_Surface.png"));
+            string surface = $"Art/Human/{data.source}_Surface.png", normal = $"Art/Human/{data.source}_Normal.png";
+            material.SetTexture("_SurfaceMap", Load<Texture2D>(File.Exists(Root + surface) ? surface : $"Art/Cast/{data.source}_Surface.png"));
+            if (File.Exists(Root + normal)) material.SetTexture("_BumpMap", Load<Texture2D>(normal));
             material.SetVector("_RefLum", new Vector4(data.reference[0], data.reference[1], data.reference[2], data.reference[3]));
+            if (data.skin != null && data.skin.Length == 3) material.SetVector("_SkinRef", new Vector4(data.skin[0], data.skin[1], data.skin[2], 0.6f));
             material.SetVector("_Wind", Vector4.zero);
             return Store(material, $"Human/{data.id}.mat");
         }

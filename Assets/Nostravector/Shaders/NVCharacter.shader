@@ -15,6 +15,7 @@ Shader "Nostravector/Character"
         _Glow ("Glow", Range(0, 8)) = 3
         [Toggle] _Visor ("Skin region is a glass visor", Float) = 0
         _RefLum ("Reference luminance (skin, armour, trim, hair)", Vector) = (0.2, 0.2, 0.2, 0.05)
+        _SkinRef ("Average skin colour (w: how much of the face's own colouring a skin tone keeps)", Vector) = (0,0,0,0)
         _SkinTint ("Skin", Color) = (1,1,1,0)
         _ArmourTint ("Armour", Color) = (1,1,1,0)
         _TrimTint ("Trim", Color) = (1,1,1,0)
@@ -30,7 +31,7 @@ Shader "Nostravector/Character"
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         CBUFFER_START(UnityPerMaterial)
-            float4 _BaseMap_ST, _RefLum, _Wind;
+            float4 _BaseMap_ST, _RefLum, _SkinRef, _Wind;
             half4 _SkinTint, _ArmourTint, _TrimTint, _HairTint;
             float _BumpScale, _Glow, _Visor, _Posed, _Redacted;
         CBUFFER_END
@@ -88,12 +89,20 @@ Shader "Nostravector/Character"
                 return lerp(col, painted, region * tint.a);
             }
 
+            // Human faces: lips, cheeks and shadows keep their own hue relative to the average, so a new tone still looks like skin.
+            half3 PaintSkin(half3 col, half region)
+            {
+                half lum = dot(col, half3(0.2126, 0.7152, 0.0722));
+                half3 relative = lerp((lum / max(_RefLum.x, 0.004)).xxx, col / max((half3)_SkinRef.rgb, 0.004), _SkinRef.w);
+                return lerp(col, _SkinTint.rgb * min(relative, 4.0) * 0.82, region * _SkinTint.a);
+            }
+
             half4 frag(V i, FRONT_FACE_TYPE face : FRONT_FACE_SEMANTIC) : SV_Target
             {
                 half3 col = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).rgb;
                 half4 m = SAMPLE_TEXTURE2D(_MaskMap, sampler_MaskMap, i.uv);
                 half4 s = SAMPLE_TEXTURE2D(_SurfaceMap, sampler_SurfaceMap, i.uv);
-                col = Paint(col, _SkinTint, _RefLum.x, m.r, 0.10);
+                col = _SkinRef.w > 0.0 ? PaintSkin(col, m.r) : Paint(col, _SkinTint, _RefLum.x, m.r, 0.10);
                 col = Paint(col, _ArmourTint, _RefLum.y, m.g, 0.06);
                 col = Paint(col, _TrimTint, _RefLum.z, m.b, 0.04);
                 col = Paint(col, _HairTint, _RefLum.w, m.a, 0.10);

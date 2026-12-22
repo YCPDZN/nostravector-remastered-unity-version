@@ -308,6 +308,35 @@
     width: 520px;
 }
 
+/* The form is tall: humans have the most to choose from. */
+.view .creator__form .row {
+    height: 38px;
+}
+
+.creator__form .row__control,
+.creator__form .chip {
+    height: 38px;
+}
+
+.creator__form .group {
+    margin-top: 10px;
+}
+
+.creator__form .view__title {
+    margin-bottom: 12px;
+}
+
+/* Long lists of faces, hair and armour run on to a second line. */
+.view .creator__form .row--tight {
+    height: auto;
+    min-height: 38px;
+}
+
+.creator__form .row--tight > .chips {
+    flex-wrap: wrap;
+    height: auto;
+}
+
 .view .row--wide > .row__label {
     display: none;
 }
@@ -335,9 +364,10 @@
     transition-duration: 0.15s;
 }
 
-.row--tight .chip {
-    margin-right: 20px;
-    font-size: 18px;
+.creator__form .row--tight .chip {
+    height: 30px;
+    margin-right: 18px;
+    font-size: 17px;
 }
 
 .chip:hover {

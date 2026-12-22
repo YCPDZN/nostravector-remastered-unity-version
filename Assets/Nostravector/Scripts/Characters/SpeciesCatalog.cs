@@ -16,6 +16,11 @@ namespace Nostravector
         public string name;
         public Mesh mesh;
         public Material material;
+        [Tooltip("The same face without its beard. Leave both empty for faces that never had one.")]
+        public Mesh shaven;
+        public Material shavenMaterial;
+
+        public bool HasBeard => shaven != null;
     }
 
     [Serializable]
@@ -39,7 +44,7 @@ namespace Nostravector
         /// <summary>False when an import renamed something and a part went missing.</summary>
         public bool IsWhole =>
             Array.TrueForAll(outfits, o => o.body != null && o.body.IsWhole) &&
-            Array.TrueForAll(faces, f => f.mesh != null && f.material != null) &&
+            Array.TrueForAll(faces, f => f.mesh != null && f.material != null && (f.shaven == null) == (f.shavenMaterial == null)) &&
             Array.TrueForAll(hair, h => Array.TrueForAll(h.fits, m => m != null) && (h.fits.Length == 0 || h.material != null));
 
         /// <summary>Saves can hold a number from the other wardrobe, or from a longer list.</summary>
@@ -72,8 +77,13 @@ namespace Nostravector
             return UsesSecond(look) ? female : male;
         }
 
-        /// <summary>Beards are for men and non-binary wanderers whose model has one.</summary>
-        public bool CanGrowBeard(WandererLook look) => look.gender != Gender.Female && BodyFor(look).HasBeard;
+        /// <summary>Beards are for men and non-binary wanderers whose model, or chosen face, has one.</summary>
+        public bool CanGrowBeard(WandererLook look)
+        {
+            if (look.gender == Gender.Female) return false;
+            var body = BodyFor(look);
+            return body.TakesHead ? Wardrobe.Pick(WardrobeFor(look).faces, look.face).HasBeard : body.HasBeard;
+        }
     }
 
     /// <summary>The playable species: lore, palettes and models.</summary>
