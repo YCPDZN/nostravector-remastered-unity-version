@@ -9,6 +9,12 @@ EditorBuildSettings:
     path: Assets/Nostravector/Scenes/MainMenu.unity
     guid: 3665ec211e59de34b829539a6c094862
   - enabled: 1
+    path: Assets/Nostravector/Scenes/Prologue.unity
+    guid: 6e26734636b6dd14e887f6be723fb5d6
+  - enabled: 1
+    path: Assets/Nostravector/Scenes/Antarctica.unity
+    guid: 24624b58332e7b54ebba24643bd8c197
+  - enabled: 1
     path: Assets/Nostravector/Scenes/Expedition.unity
     guid: 8ebd91020aff3cd43959cd5bcc2f903e
   m_configObjects:

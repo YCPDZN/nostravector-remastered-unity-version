@@ -333,12 +333,12 @@ void NVFlake(float4 seed, float2 corner, float3 cam, float3 ahead, float px, out
 
     float3 v = p - cam;
     float d = length(v), size = lerp(0.0045, 0.016, seed.w * seed.w);
-    float real = max(size, d * px * 0.75);                    // never thinner than a pixel; dimmer instead
+    float flakeWidth = max(size, d * px * 0.75);                    // never thinner than a pixel; dimmer instead
     float3 along = normalize(wind * pace), across = normalize(cross(along, v));
-    ws = p + across * corner.x * real + along * corner.y * (real + length(wind) * pace * 0.0065);
+    ws = p + across * corner.x * flakeWidth + along * corner.y * (flakeWidth + length(wind) * pace * 0.0065);
 
     float shown = step(frac(seed.w * 7.31 + seed.x * 3.7), 0.12 + 0.88 * _NVStorm.x);
-    float a = shown * smoothstep(0.35, 1.3, d) * smoothstep(17.0, 9.0, d) * min(1.0, size * size / (real * real) * 1.6 + 0.12);
+    float a = shown * smoothstep(0.35, 1.3, d) * smoothstep(17.0, 9.0, d) * min(1.0, size * size / (flakeWidth * flakeWidth) * 1.6 + 0.12);
     float3 light = float3(0.20, 0.28, 0.40) * (0.35 + _NVMoon.w) + NVLampLight(p, normalize(cam - p), 1.0) * 1.3;
     tint = half4(light, a);
 }

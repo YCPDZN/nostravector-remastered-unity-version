@@ -171,6 +171,8 @@ namespace Nostravector.EditorTools
         static void Texture(string path, System.Action<TextureImporter> configure)
         {
             var importer = (TextureImporter)AssetImporter.GetAtPath(Root + path);
+            // A .meta file with only a GUID in it can come in as a cubemap, which Load<Texture2D> and the style sheets cannot use.
+            importer.textureShape = TextureImporterShape.Texture2D;
             importer.maxTextureSize = 2048;
             configure(importer);
             importer.SaveAndReimport();
