@@ -87,6 +87,7 @@ namespace Nostravector
             changedAt = Time.frameCount;
             Time.timeScale = 0f;
             cover.style.display = DisplayStyle.Flex;
+            Around(false);
             ShowList();
         }
 
@@ -98,7 +99,15 @@ namespace Nostravector
             Time.timeScale = 1f;
             (cover.focusController?.focusedElement as VisualElement)?.Blur();
             cover.style.display = DisplayStyle.None;
+            Around(true);
             resumed?.Invoke();
+        }
+
+        /// <summary>Objectives, prompts and name tags step aside while the menu is open.</summary>
+        void Around(bool on)
+        {
+            foreach (var other in cover.parent.Children())
+                if (other != cover) other.style.opacity = on ? new StyleFloat(StyleKeyword.Null) : 0f;
         }
 
         void ShowList()

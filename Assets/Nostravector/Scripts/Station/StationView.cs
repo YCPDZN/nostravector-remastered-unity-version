@@ -6,7 +6,7 @@ namespace Nostravector
     /// <summary>Everything flat in the research station: objectives, prompts, subtitles, eyelids and the fade.</summary>
     public class StationView
     {
-        readonly VisualElement screen, fader, lidTop, lidBottom, tasks, prompt, speech, more, notice, skip, keys;
+        readonly VisualElement screen, fader, lidTop, lidBottom, tasks, prompt, speech, more, notice, skip, keys, drift;
         readonly Label promptText, who, line, noticeSmall, noticeBig;
         float noticeUntil;
 
@@ -16,7 +16,7 @@ namespace Nostravector
             prompt = root.Q("prompt"); promptText = root.Q<Label>("promptText");
             speech = root.Q("speech"); who = root.Q<Label>("who"); line = root.Q<Label>("line"); more = root.Q("more");
             notice = root.Q("notice"); noticeSmall = root.Q<Label>("noticeSmall"); noticeBig = root.Q<Label>("noticeBig");
-            skip = root.Q("skip"); keys = root.Q("keys");
+            skip = root.Q("skip"); keys = root.Q("keys"); drift = root.Q("drift");
         }
 
         public float Fade { set { fader.style.opacity = value; } }
@@ -26,13 +26,15 @@ namespace Nostravector
         {
             set
             {
-                lidTop.style.translate = new Translate(0f, Length.Percent(-100f + 100f * value));
-                lidBottom.style.translate = new Translate(0f, Length.Percent(100f - 100f * value));
+                lidTop.style.translate = new Translate(0f, Length.Percent(-106f + 106f * value));
+                lidBottom.style.translate = new Translate(0f, Length.Percent(106f - 106f * value));
             }
         }
 
         /// <summary>The walking screen: objectives and keys. Off while a scene plays.</summary>
         public void Walking(bool on) { Show(tasks, on); Show(keys, on); if (!on) Prompt(null); }
+        /// <summary>"You drift into a dreamless sleep", alone on the black.</summary>
+        public void Drift(bool on) => Show(drift, on);
         public void Skip(bool on) => Show(skip, on);
 
         public void Tasks(params (string text, bool done)[] list)

@@ -47,8 +47,8 @@ namespace Nostravector
         {
             set
             {
-                lidTop.style.translate = new Translate(0f, Length.Percent(-100f + 100f * value));
-                lidBottom.style.translate = new Translate(0f, Length.Percent(100f - 100f * value));
+                lidTop.style.translate = new Translate(0f, Length.Percent(-106f + 106f * value));
+                lidBottom.style.translate = new Translate(0f, Length.Percent(106f - 106f * value));
             }
         }
 

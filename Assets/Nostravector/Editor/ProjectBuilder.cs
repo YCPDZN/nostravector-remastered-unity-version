@@ -751,6 +751,7 @@ namespace Nostravector.EditorTools
             cameraObject.AddComponent<AudioListener>();
             camera.nearClipPlane = 0.1f;
             camera.farClipPlane = 9000f;
+            camera.backgroundColor = Palette.Void;
             camera.fieldOfView = 35f;
             camera.transform.SetPositionAndRotation(new Vector3(-1.35f, 2.2f, -7.4f), Quaternion.Euler(0.6f, 0f, 0f));
             var data = camera.GetUniversalAdditionalCameraData();

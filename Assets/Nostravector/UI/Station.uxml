@@ -20,6 +20,7 @@
             <ui:Label class="hints__text" text="Menu" picking-mode="Ignore" />
         </ui:VisualElement>
         <ui:VisualElement name="fader" class="fader" picking-mode="Ignore" />
+        <ui:Label name="drift" class="drift" text="YOU DRIFT INTO A DREAMLESS SLEEP" picking-mode="Ignore" />
         <ui:VisualElement name="notice" class="notice" picking-mode="Ignore">
             <ui:Label name="noticeSmall" class="notice__small" picking-mode="Ignore" />
             <ui:Label name="noticeBig" class="notice__big" picking-mode="Ignore" />

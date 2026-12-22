@@ -325,10 +325,12 @@ namespace Nostravector
             busy = true;
             ui.Walking(false);
             windTo = 0.03f;
-            FadeTo(1f, 1.6f);
-            yield return new WaitForSeconds(2.8f);
+            FadeTo(1f, 2.4f);
+            yield return new WaitForSeconds(1.6f);
+            ui.Drift(true);
+            yield return new WaitForSeconds(1.7f);
 
-            // The dream
+            // The dream. It is already there behind the black, so whatever the graphics card still has to prepare never shows.
             int species = (int)(save?.look.species ?? Species.Human);
             room.SetActive(false);
             player.gameObject.SetActive(false);
@@ -355,6 +357,10 @@ namespace Nostravector
                 ring.localRotation = Quaternion.Euler(0f, t * 17f, 0f);
                 outerRing.localRotation = Quaternion.Euler(0f, -t * 10f, 0f);
             });
+            yield return new WaitForSeconds(1.3f);
+            ui.Drift(false);
+            yield return new WaitForSeconds(1.2f);
+            shotTime = 0f;
             FadeTo(0f, 2.6f);
             yield return new WaitForSeconds(1.9f);
             string speaker = species == (int)Species.Oilkoumene ? "????" : "???";

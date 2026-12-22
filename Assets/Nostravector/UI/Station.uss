@@ -47,6 +47,27 @@
     margin-left: 14px;
 }
 
+/* On the black, between lying down and the dream. */
+.drift {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    -unity-text-align: middle-center;
+    font-size: 22px;
+    letter-spacing: 42px;
+    word-spacing: 40px;
+    color: var(--silver);
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 1.6s;
+}
+
+.drift.is-on {
+    opacity: 1;
+}
+
 .notice {
     position: absolute;
     left: 0;

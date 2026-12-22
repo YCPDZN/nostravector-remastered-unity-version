@@ -253,6 +253,7 @@ namespace Nostravector.EditorTools
             cameraObject.AddComponent<AudioListener>();
             camera.nearClipPlane = 0.1f;
             camera.farClipPlane = 9000f;
+            camera.backgroundColor = Palette.Void;
             var data = camera.GetUniversalAdditionalCameraData();
             data.renderPostProcessing = true;
             data.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
