@@ -4,6 +4,49 @@ using UnityEngine;
 namespace Nostravector
 {
     [Serializable]
+    public class Outfit
+    {
+        public string name;
+        public WandererBody body;
+    }
+
+    [Serializable]
+    public class Face
+    {
+        public string name;
+        public Mesh mesh;
+        public Material material;
+    }
+
+    [Serializable]
+    public class HairStyle
+    {
+        public string name;
+        public Material material;
+        [Tooltip("The style fitted to each face, in the order of the faces. Empty for a shaved head.")]
+        public Mesh[] fits = Array.Empty<Mesh>();
+    }
+
+    /// <summary>Armour, faces and hair that can be combined freely. Empty for species with a single model.</summary>
+    [Serializable]
+    public class Wardrobe
+    {
+        public Outfit[] outfits = Array.Empty<Outfit>();
+        public Face[] faces = Array.Empty<Face>();
+        public HairStyle[] hair = Array.Empty<HairStyle>();
+
+        public bool IsEmpty => outfits.Length == 0;
+        /// <summary>False when an import renamed something and a part went missing.</summary>
+        public bool IsWhole =>
+            Array.TrueForAll(outfits, o => o.body != null && o.body.IsWhole) &&
+            Array.TrueForAll(faces, f => f.mesh != null && f.material != null) &&
+            Array.TrueForAll(hair, h => Array.TrueForAll(h.fits, m => m != null) && (h.fits.Length == 0 || h.material != null));
+
+        /// <summary>Saves can hold a number from the other wardrobe, or from a longer list.</summary>
+        public static T Pick<T>(T[] list, int index) => list[index >= 0 && index < list.Length ? index : 0];
+    }
+
+    [Serializable]
     public class SpeciesEntry
     {
         public Species species;
@@ -14,14 +57,19 @@ namespace Nostravector
         public WandererBody male;
         [Tooltip("Leave empty when every gender shares one model.")]
         public WandererBody female;
+        public Wardrobe maleWardrobe = new Wardrobe(), femaleWardrobe = new Wardrobe();
 
-        public bool HasTwoBuilds => female != null;
+        public bool HasTwoBuilds => female != null || !femaleWardrobe.IsEmpty;
+
+        bool UsesSecond(WandererLook look) => HasTwoBuilds && (look.gender == Gender.Female || (look.gender == Gender.NonBinary && look.build == 1));
+
+        public Wardrobe WardrobeFor(WandererLook look) => UsesSecond(look) ? femaleWardrobe : maleWardrobe;
 
         public WandererBody BodyFor(WandererLook look)
         {
-            if (female == null) return male;
-            bool second = look.gender == Gender.Female || (look.gender == Gender.NonBinary && look.build == 1);
-            return second ? female : male;
+            var wardrobe = WardrobeFor(look);
+            if (!wardrobe.IsEmpty) return Wardrobe.Pick(wardrobe.outfits, look.outfit).body;
+            return UsesSecond(look) ? female : male;
         }
 
         /// <summary>Beards are for men and non-binary wanderers whose model has one.</summary>

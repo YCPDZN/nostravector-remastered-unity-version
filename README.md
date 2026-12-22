@@ -13,6 +13,7 @@ A sci-fi game made in Unity: the Unity version of Nostravector Remastered.
 - Main menu, with settings and credits. **Continue** and **Wanderer** appear once a character exists
 - **New Game** opens character creation, including the difficulty: Narrative, Easy, Normal, Hard, Brutal or Hell. It can be changed later under **Wanderer**
 - Character creation: Human, Erisian, Chompy, Grek, Taredesiban and Oilkoumene, each as male, female or non-binary, with skin tone and armour colours, and beards for male and non-binary characters of the bearded species
+- Human armour, face and hair are chosen separately. Men start in Hawthorne's armour and can switch to Young Thomas's, Darius's, Croxian's, Orion's or the space suit, with six faces and seven hair styles. Women have Talina's, Inés's and Malia's armour or the space suit, with three faces and five hair styles. Skin, hair, armour and trim colours apply to all of them
 - Every species wears a cape, dyed to match the trim colour. The Erisian cape is cut to fit Humans, Chompy, Grek and Oilkoumene; Taredesibans wear the one on their own model
 - The character you create takes the astronaut's place on the main menu
 - The Nostrapedia: 18 files in six sections, each with its character standing on the ridge. All of them are open for now; they can be redacted until their chapters are reached
@@ -28,10 +29,17 @@ A sci-fi game made in Unity: the Unity version of Nostravector Remastered.
 | `Data/Species.json` | Species, builds and colour choices |
 | `Data/Nostrapedia.json` | Nostrapedia files, the chapter that opens each one, and which model it shows |
 | `Art/Cape` | The Erisian cape, with one mesh per body, named after the body it fits |
+| `Art/Human` | The human wardrobe: headless armour, and `Heads.fbx` with every face and every hair style fitted to each face |
 | `Art/Cast` | Story characters, converted from Nostra Tactics 2 |
 | `Editor/ProjectBuilder.cs` | Rebuilds materials, prefabs and scenes |
 
 **Tools > Nostravector > Rebuild scenes** regenerates both scenes and overwrites changes made to them by hand.
+
+## Human wardrobe
+
+- `maleWardrobe` and `femaleWardrobe` in `Data/Species.json` list the armour, faces and hair, in menu order. The first of each is the default. Run **Tools > Nostravector > Rebuild species** after a change.
+- A new hair style needs one mesh per face in `Art/Human/Heads.fbx`, named `Hair_Style_Face`. A new face needs `Face_Name`, plus every hair style fitted to it.
+- The wardrobe reuses the story characters' textures in `Art/Cast`, so keep those files.
 
 ## Difficulty
 

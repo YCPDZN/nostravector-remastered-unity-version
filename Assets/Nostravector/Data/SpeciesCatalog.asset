@@ -19,7 +19,7 @@ MonoBehaviour:
     lore:
     - "Thirty years ago the Third World War scarred Earth\u2019s cities and redrew its borders. In the decades since, humanity has rebuilt, and only recently turned its eyes upward."
     - Spaceflight is still new, costly and dangerous. Every launch from the rebuilt spaceports carries the hopes of a species that nearly ended itself. Resilient, restless and still learning how small they are, humans are the newest arrivals among the stars.
-    hairLabel: 
+    hairLabel: Hair colour
     skin:
     - {r: 0.9529412, g: 0.8392157, b: 0.7647059, a: 1}
     - {r: 0.8980392, g: 0.70980394, b: 0.5764706, a: 1}
@@ -27,7 +27,15 @@ MonoBehaviour:
     - {r: 0.6117647, g: 0.39215687, b: 0.2509804, a: 1}
     - {r: 0.41960785, g: 0.25882354, b: 0.15294118, a: 1}
     - {r: 0.2627451, g: 0.15686275, b: 0.09803922, a: 1}
-    hair: []
+    hair:
+    - {r: 0.35686275, g: 0.29019608, b: 0.25098039, a: 1}
+    - {r: 0.078431373, g: 0.078431373, b: 0.078431373, a: 1}
+    - {r: 0.22745098, g: 0.14117647, b: 0.090196078, a: 1}
+    - {r: 0.41960784, g: 0.26666667, b: 0.1372549, a: 1}
+    - {r: 0.61176471, g: 0.29019608, b: 0.14901961, a: 1}
+    - {r: 0.85098039, g: 0.71372549, b: 0.42745098, a: 1}
+    - {r: 0.56078431, g: 0.57254902, b: 0.6, a: 1}
+    - {r: 0.94117647, g: 0.94509804, b: 0.95294118, a: 1}
     armour:
     - {r: 0.34901962, g: 0.38039216, b: 0.43137255, a: 1}
     - {r: 0.9098039, g: 0.92156863, b: 0.9411765, a: 1}
@@ -57,6 +65,148 @@ MonoBehaviour:
     - {r: 0.6039216, g: 0.49019608, b: 1, a: 1}
     male: {fileID: 3807871329645950169, guid: bac1749f5e12199479dfca299cf2a8f4, type: 3}
     female: {fileID: 0}
+    maleWardrobe:
+      outfits:
+      - name: "Hawthorne"
+        body: {fileID: 2043972983303804546, guid: c006b0ec25b7c0ff0ec8e9270873d25f, type: 3}
+      - name: "Thomas"
+        body: {fileID: 5124804678008424416, guid: 1711f2645e0159e1efd4e85843f5dfec, type: 3}
+      - name: "Darius"
+        body: {fileID: 4173645964829939422, guid: 8f25a728be7e92ed48f1e3fbf4ac50c0, type: 3}
+      - name: "Croxian"
+        body: {fileID: 2963187789851515704, guid: e0ee77d37d9ce280a4e41dd0838c5ba1, type: 3}
+      - name: "Orion"
+        body: {fileID: 4542360702962085048, guid: 0a81e6c5c68ee4d2e8c06a4326de4cf6, type: 3}
+      - name: "Space suit"
+        body: {fileID: 3807871329645950169, guid: bac1749f5e12199479dfca299cf2a8f4, type: 3}
+      faces:
+      - name: "Darius"
+        mesh: {fileID: -4161556555398600654, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        material: {fileID: 2100000, guid: 7cb4c4b091f16ff20e246e56b9c4f70d, type: 2}
+      - name: "Thomas"
+        mesh: {fileID: -1684750771466428257, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        material: {fileID: 2100000, guid: f44ced1880a9aa637d0d25080bb63835, type: 2}
+      - name: "Croxian"
+        mesh: {fileID: 6825410279141726142, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        material: {fileID: 2100000, guid: 5a57a6109575d4f33879ecd25df83bf9, type: 2}
+      - name: "James"
+        mesh: {fileID: 4686161434421511140, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        material: {fileID: 2100000, guid: 380c2c79171f2b8b96444f79436adf9c, type: 2}
+      - name: "Hawthorne"
+        mesh: {fileID: 1433774538268778374, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        material: {fileID: 2100000, guid: 36483946e5802342159a73aa39d62073, type: 2}
+      - name: "Orion"
+        mesh: {fileID: 1658511827124190414, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        material: {fileID: 2100000, guid: ad427924acff977a61e71cf3fa51a5a3, type: 2}
+      hair:
+      - name: "Crop"
+        material: {fileID: 2100000, guid: 7cb4c4b091f16ff20e246e56b9c4f70d, type: 2}
+        fits:
+        - {fileID: -661652574114919576, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: -1061983210027818794, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: -2281471116343443534, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: 4979355843892430311, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: 4166332876110216381, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: -8457971978183142493, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+      - name: "Swept"
+        material: {fileID: 2100000, guid: f44ced1880a9aa637d0d25080bb63835, type: 2}
+        fits:
+        - {fileID: -4988063400495774584, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: 5261659689512163810, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: 4693595046517535722, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: 6217958959959383552, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: -3465597138403512266, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: 6752214951901232373, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+      - name: "Short"
+        material: {fileID: 2100000, guid: 5a57a6109575d4f33879ecd25df83bf9, type: 2}
+        fits:
+        - {fileID: 8609396223176081806, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: 4131152172444833614, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: 7394557111659240072, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: -8146481939998352257, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: 7089267366752851540, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: 7555495941857823645, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+      - name: "Parted"
+        material: {fileID: 2100000, guid: 380c2c79171f2b8b96444f79436adf9c, type: 2}
+        fits:
+        - {fileID: -2979572306103860259, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: 4502996380781822137, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: 4061673949894892615, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: -7160503709210978632, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: 4102080889539206223, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: -1642333734533705643, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+      - name: "Buzzed"
+        material: {fileID: 2100000, guid: 36483946e5802342159a73aa39d62073, type: 2}
+        fits:
+        - {fileID: -3726870891684050254, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: 5267983385387841352, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: -8781867793596143954, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: 3865300670494952105, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: -797440346346728566, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: 7904619139697110981, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+      - name: "Slick"
+        material: {fileID: 2100000, guid: ad427924acff977a61e71cf3fa51a5a3, type: 2}
+        fits:
+        - {fileID: -7583364560740664574, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: -4965941126230952013, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: 7429342108907511859, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: -3327996400191164769, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: -614376127938861083, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: 7565553400431341542, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+      - name: "Shaved"
+        material: {fileID: 0}
+        fits: []
+    femaleWardrobe:
+      outfits:
+      - name: "Talina"
+        body: {fileID: 9103944327056557571, guid: 4dd937640bc0115f467447a6535913d2, type: 3}
+      - name: "In\u00e9s"
+        body: {fileID: 7899542963921944601, guid: 1919383706cb8d10028ce8eafa8b6397, type: 3}
+      - name: "Malia"
+        body: {fileID: 1273007138563463487, guid: e984f663b13d83c38b125bd019f3c62f, type: 3}
+      - name: "Space suit"
+        body: {fileID: 3807871329645950169, guid: bac1749f5e12199479dfca299cf2a8f4, type: 3}
+      faces:
+      - name: "Talina"
+        mesh: {fileID: 7693520286164038519, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        material: {fileID: 2100000, guid: 01e945f4ef2afd35e79bff442390569c, type: 2}
+      - name: "In\u00e9s"
+        mesh: {fileID: -6333273822427955435, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        material: {fileID: 2100000, guid: 24352e7f93280c2d2e77de595d440bac, type: 2}
+      - name: "Malia"
+        mesh: {fileID: 7429318756342471202, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        material: {fileID: 2100000, guid: a361289692ede6995ee2e2b4ab665c21, type: 2}
+      hair:
+      - name: "Side bun"
+        material: {fileID: 2100000, guid: 01e945f4ef2afd35e79bff442390569c, type: 2}
+        fits:
+        - {fileID: 5891768100632077083, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: -640884869128514566, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: 3709437269999950321, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+      - name: "Long"
+        material: {fileID: 2100000, guid: 24352e7f93280c2d2e77de595d440bac, type: 2}
+        fits:
+        - {fileID: -1844501780291121944, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: 4900727636475548266, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: -4412800740241825709, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+      - name: "Shoulder length"
+        material: {fileID: 2100000, guid: 24352e7f93280c2d2e77de595d440bac, type: 2}
+        fits:
+        - {fileID: -1931704650588897183, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: 1251999848960304296, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: 4800812480047005770, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+      - name: "Bob"
+        material: {fileID: 2100000, guid: 24352e7f93280c2d2e77de595d440bac, type: 2}
+        fits:
+        - {fileID: 8264182525324558821, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: 7279484570802869179, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: 253463453453376727, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+      - name: "Braid"
+        material: {fileID: 2100000, guid: a361289692ede6995ee2e2b4ab665c21, type: 2}
+        fits:
+        - {fileID: -3648060111289263216, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: 5204791019085789407, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: 8406250450230414384, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
   - species: 1
     homeLabel: Homeworld
     home: Eris, dwarf planet of the outer Sol system

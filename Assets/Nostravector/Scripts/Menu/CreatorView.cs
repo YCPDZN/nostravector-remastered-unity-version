@@ -104,7 +104,8 @@ namespace Nostravector
     /// <summary>All options side by side, for choices worth seeing at once.</summary>
     public class ChipRow : SettingRow
     {
-        readonly string[] names;
+        readonly Func<string[]> source;
+        string[] names;
         readonly Func<int> get;
         readonly Action<int> set;
         readonly List<Label> chips = new List<Label>();
@@ -117,7 +118,18 @@ namespace Nostravector
             AddToClassList("row--chips");
             if (label.Length == 0) AddToClassList("row--wide");
             Control.AddToClassList("chips");
-            for (int i = 0; i < names.Length; i++)
+            Fill();
+        }
+
+        /// <summary>For options that depend on another row. They are read again on every refresh.</summary>
+        public ChipRow(string label, string detail, Func<string[]> source, Func<int> get, Action<int> set) : this(label, detail, Array.Empty<string>(), get, set)
+        {
+            this.source = source;
+        }
+
+        void Fill()
+        {
+            for (int i = chips.Count; i < names.Length; i++)
             {
                 int index = i;
                 var chip = new Label(names[i]);
@@ -142,7 +154,10 @@ namespace Nostravector
             chip.style.width = bars.style.width;
         }
 
-        public override void Step(int direction) => Choose(((get() + direction) % names.Length + names.Length) % names.Length);
+        public override void Step(int direction)
+        {
+            if (names.Length > 0) Choose(((get() + direction) % names.Length + names.Length) % names.Length);
+        }
 
         void Choose(int index)
         {
@@ -153,6 +168,16 @@ namespace Nostravector
 
         public override void Refresh()
         {
+            if (source != null)
+            {
+                names = source();
+                Fill();
+                for (int i = 0; i < chips.Count; i++)
+                {
+                    chips[i].style.display = i < names.Length ? DisplayStyle.Flex : DisplayStyle.None;
+                    if (i < names.Length) chips[i].text = names[i];
+                }
+            }
             for (int i = 0; i < chips.Count; i++) chips[i].EnableInClassList("chip--on", i == get());
         }
     }
@@ -174,7 +199,7 @@ namespace Nostravector
         readonly Action changed;
         readonly Label title, home, lore;
         readonly List<SettingRow> rows = new List<SettingRow>();
-        readonly SettingRow speciesRow, buildRow, difficultyRow, skinRow, beardRow, visorRow;
+        readonly SettingRow speciesRow, buildRow, difficultyRow, faceRow, skinRow, styleRow, beardRow, outfitRow, visorRow;
         readonly SwatchRow hairRow, armourRow;
         readonly MenuItem confirm;
         readonly List<VisualElement> actions = new List<VisualElement>();
@@ -198,31 +223,38 @@ namespace Nostravector
             Callsign.RegisterCallback<PointerEnterEvent>(_ => { if (Callsign.focusController?.focusedElement is not TextField) Callsign.Focus(); });
             form.Add(Callsign);
 
-            Add(form, new ChipRow("Gender", "", Genders, () => (int)Draft.gender, v => { Draft.gender = (Gender)v; Changed(); }));
-            buildRow = Add(form, new ChipRow("Build", "This species has two models. Pick either.", Builds, () => Draft.build, v => { Draft.build = v; Changed(); }));
+            Add(form, new ChipRow("Gender", "", Genders, () => (int)Draft.gender, v => Rebuild(() => Draft.gender = (Gender)v)));
+            buildRow = Add(form, new ChipRow("Build", "This species has two models. Pick either.", Builds, () => Draft.build, v => Rebuild(() => Draft.build = v)));
             difficultyRow = Add(form, new ChipRow("Difficulty", "", Difficulties.Names, () => (int)Difficulty, v => { Difficulty = (Difficulty)v; Changed(); }));
             difficultyRow.AddToClassList("row--roomy");
 
             Text(form, "Appearance", "group");
+            faceRow = Add(form, new ChipRow("Face", "", () => Names(Wardrobe.faces, f => f.name), () => Draft.face, v => { Draft.face = v; Changed(); }));
             skinRow = Add(form, new SwatchRow("Skin tone", "", () => Entry.skin, () => Draft.skin, v => { Draft.skin = v; Changed(); }));
+            styleRow = Add(form, new ChipRow("Hair style", "", () => Names(Wardrobe.hair, h => h.name), () => Draft.hairStyle, v => { Draft.hairStyle = v; Changed(); }));
             hairRow = (SwatchRow)Add(form, new SwatchRow("Hair colour", "", () => Entry.hair, () => Draft.hair, v => { Draft.hair = v; Changed(); }));
             beardRow = Add(form, new ChipRow("Beard", "", BeardChoices, () => Draft.beard ? 1 : 0, v => { Draft.beard = v == 1; Changed(); }));
 
             Text(form, "Armour", "group");
+            outfitRow = Add(form, new ChipRow("Armour", "", () => Names(Wardrobe.outfits, o => o.name), () => Draft.outfit, v => { Draft.outfit = v; Changed(); }));
             armourRow = (SwatchRow)Add(form, new SwatchRow("Armour colour", "", () => Entry.armour, () => Draft.armour, v => { Draft.armour = v; Changed(); }));
             Add(form, new SwatchRow("Trim colour", "", () => Entry.trim, () => Draft.trim, v => { Draft.trim = v; Changed(); }));
             visorRow = Add(form, new SwatchRow("Visor", "", () => Entry.visor, () => Draft.visor, v => { Draft.visor = v; Changed(); }));
-            foreach (var row in new VisualElement[] { skinRow, hairRow, beardRow, visorRow }) portraitRows.Add(row);
+            foreach (var row in new[] { faceRow, styleRow, outfitRow }) row.AddToClassList("row--tight");
+            foreach (var row in new VisualElement[] { faceRow, skinRow, styleRow, hairRow, beardRow, visorRow }) portraitRows.Add(row);
 
             var bar = new VisualElement { pickingMode = PickingMode.Ignore };
             bar.AddToClassList("creator__actions");
             form.Add(bar);
             confirm = Act(bar, "CONFIRM", "", confirmed);
-            Act(bar, "RANDOMISE", "Rolls colours, gender and beard. Species, callsign and difficulty stay.", Randomise);
+            Act(bar, "RANDOMISE", "Rolls everything but species, callsign and difficulty.", Randomise);
             Act(bar, "BACK", "", back);
         }
 
         SpeciesEntry Entry => stage.Catalog[Draft.species];
+        Wardrobe Wardrobe => Entry.WardrobeFor(Draft);
+
+        static string[] Names<T>(T[] list, Func<T, string> name) => Array.ConvertAll(list, item => name(item));
 
         /// <summary>True when the camera should come in close for this line.</summary>
         public bool WantsPortrait(VisualElement line) => portraitRows.Contains(line);
@@ -251,8 +283,17 @@ namespace Nostravector
             Draft = new WandererLook
             {
                 callsign = Draft.callsign, gender = Draft.gender, build = Draft.build,
-                species = (Species)index, skin = (Species)index == Species.Human ? 2 : 0
+                species = (Species)index
             };
+            Changed();
+        }
+
+        /// <summary>The two builds have separate wardrobes, so crossing over starts again from the first of everything.</summary>
+        void Rebuild(Action change)
+        {
+            var before = Wardrobe;
+            change();
+            if (Wardrobe != before) Draft.outfit = Draft.face = Draft.hairStyle = 0;
             Changed();
         }
 
@@ -266,26 +307,37 @@ namespace Nostravector
             Draft.armour = Roll(Entry.armour);
             Draft.trim = Roll(Entry.trim);
             Draft.visor = Roll(Entry.visor);
+            Draft.outfit = Roll(Wardrobe.outfits);
+            Draft.face = Roll(Wardrobe.faces);
+            Draft.hairStyle = Roll(Wardrobe.hair);
             AudioDirector.Instance?.Play(Cue.Confirm);
             Changed();
         }
 
-        static int Roll(Color[] palette) => palette.Length == 0 ? 0 : UnityEngine.Random.Range(0, palette.Length);
+        static int Roll<T>(T[] options) => options.Length == 0 ? 0 : UnityEngine.Random.Range(0, options.Length);
 
         void Changed()
         {
             var entry = Entry;
             bool canGrow = entry.CanGrowBeard(Draft);
-            bool human = Draft.species == Species.Human;
+            bool dresses = !Wardrobe.IsEmpty, bareHeaded = entry.BodyFor(Draft).TakesHead;
+            bool helmeted = entry.visor.Length > 0 && !bareHeaded;
+            bool hasHair = !dresses || (bareHeaded && Wardrobe.Pick(Wardrobe.hair, Draft.hairStyle).fits.Length > 0);
             bool grekMaleBody = Draft.species == Species.Grek && entry.BodyFor(Draft).HasBeard;
 
             Visible(buildRow, entry.HasTwoBuilds && Draft.gender == Gender.NonBinary);
             Visible(beardRow, canGrow);
-            Visible(hairRow, entry.hair.Length > 0 && (!grekMaleBody || (canGrow && Draft.beard)));
-            Visible(visorRow, human);
+            Visible(outfitRow, dresses);
+            Visible(faceRow, bareHeaded);
+            Visible(styleRow, bareHeaded);
+            Visible(skinRow, !helmeted);
+            Visible(hairRow, hasHair && entry.hair.Length > 0 && (!grekMaleBody || (canGrow && Draft.beard)));
+            Visible(visorRow, helmeted);
             hairRow.Label = grekMaleBody ? "Beard colour" : entry.hairLabel;
-            armourRow.Label = human ? "Suit colour" : "Armour colour";
-            skinRow.Detail = human ? "Saved with your wanderer. The helmet hides it for now." : "";
+            armourRow.Label = helmeted ? "Suit colour" : "Armour colour";
+            armourRow.Detail = dresses ? "The first is the armour's own colour." : "";
+            skinRow.Detail = dresses ? "The first is the face's own tone." : "";
+            hairRow.Detail = dresses ? "The first is the style's own colour." : "";
             rows.Find(r => r is ChipRow && r.Q<Label>(className: "row__label").text == "Gender").Detail = Pronouns[(int)Draft.gender];
             difficultyRow.Detail = $"{Difficulties.For(Difficulty).detail} Change it whenever you like, under Wanderer.";
 

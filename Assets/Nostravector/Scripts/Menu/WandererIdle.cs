@@ -25,6 +25,9 @@ namespace Nostravector
         /// <summary>Hangs something from the shoulders, so it moves with every breath.</summary>
         public void Carry(Transform item) => item.SetParent(chest, true);
 
+        /// <summary>Fixes something to the head, so it turns when the wanderer looks around.</summary>
+        public void CarryOnHead(Transform item) => item.SetParent(head, true);
+
         void Update()
         {
             float t = Time.time;

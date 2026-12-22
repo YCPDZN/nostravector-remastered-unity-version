@@ -15,6 +15,8 @@ namespace Nostravector
         public int build;
         public int skin, hair, armour, trim, visor;
         public bool beard = true;
+        /// <summary>What they wear and how their head looks, for species with a wardrobe.</summary>
+        public int outfit, face, hairStyle;
 
         public WandererLook Clone() => (WandererLook)MemberwiseClone();
     }

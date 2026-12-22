@@ -304,6 +304,10 @@
     width: 520px;
 }
 
+.creator__form .row--tight > .row__control {
+    width: 520px;
+}
+
 .view .row--wide > .row__label {
     display: none;
 }
@@ -329,6 +333,11 @@
     border-bottom-width: 2px;
     border-bottom-color: rgba(205, 210, 220, 0);
     transition-duration: 0.15s;
+}
+
+.row--tight .chip {
+    margin-right: 20px;
+    font-size: 18px;
 }
 
 .chip:hover {

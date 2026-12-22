@@ -408,7 +408,7 @@ namespace Nostravector
         void OpenCreator(bool edit)
         {
             editing = edit;
-            creator.Begin(edit ? save.look : new WandererLook { skin = 2 }, edit ? save.difficulty : Difficulty.Normal, edit);
+            creator.Begin(edit ? save.look : new WandererLook(), edit ? save.difficulty : Difficulty.Normal, edit);
             stage.Face(-22f);
             creatorPanel.Q(className: "creator__lore").RemoveFromClassList("is-dark");
             Show(creatorPanel, MenuShot.Create, Cue.Confirm);

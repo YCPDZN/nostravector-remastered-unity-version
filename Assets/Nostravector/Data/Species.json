@@ -8,7 +8,7 @@
         "Thirty years ago the Third World War scarred Earth’s cities and redrew its borders. In the decades since, humanity has rebuilt, and only recently turned its eyes upward.",
         "Spaceflight is still new, costly and dangerous. Every launch from the rebuilt spaceports carries the hopes of a species that nearly ended itself. Resilient, restless and still learning how small they are, humans are the newest arrivals among the stars."
       ],
-      "hairLabel": "",
+      "hairLabel": "Hair colour",
       "lookRange": 1,
       "skin": [
         "#f3d6c3",
@@ -18,7 +18,16 @@
         "#6b4227",
         "#432819"
       ],
-      "hair": [],
+      "hair": [
+        "#5b4a40",
+        "#141414",
+        "#3a2417",
+        "#6b4423",
+        "#9c4a26",
+        "#d9b66d",
+        "#8f9299",
+        "#f0f1f3"
+      ],
       "armour": [
         "#59616e",
         "#e8ebf0",
@@ -65,6 +74,372 @@
         "height": 0,
         "reference": [],
         "beard": false
+      },
+      "materials": [
+        {
+          "id": "ThomasHawthorne",
+          "source": "ThomasHawthorne",
+          "reference": [
+            0.24361,
+            0.05215,
+            0.2,
+            0.18098
+          ]
+        },
+        {
+          "id": "ThomasYoung",
+          "source": "ThomasYoung",
+          "reference": [
+            0.19145,
+            0.02115,
+            0.1254,
+            0.00561
+          ]
+        },
+        {
+          "id": "DariusAncin",
+          "source": "DariusAncin",
+          "reference": [
+            0.27052,
+            0.10867,
+            0.2,
+            0.01357
+          ]
+        },
+        {
+          "id": "JamesPontifex",
+          "source": "JamesPontifex",
+          "reference": [
+            0.29254,
+            0.05951,
+            0.08255,
+            0.07322
+          ]
+        },
+        {
+          "id": "Croxian",
+          "source": "Croxian",
+          "reference": [
+            0.12501,
+            0.02998,
+            0.72355,
+            0.02894
+          ]
+        },
+        {
+          "id": "Orion",
+          "source": "Orion",
+          "reference": [
+            0.27782,
+            0.04986,
+            0.2,
+            0.18717
+          ]
+        },
+        {
+          "id": "Talina",
+          "source": "Talina",
+          "reference": [
+            0.14934,
+            0.00455,
+            0.0291,
+            0.00896
+          ]
+        },
+        {
+          "id": "Ines",
+          "source": "Ines",
+          "reference": [
+            0.18463,
+            0.01142,
+            0.05234,
+            0.03154
+          ]
+        },
+        {
+          "id": "Malia",
+          "source": "Malia",
+          "reference": [
+            0.19849,
+            0.06687,
+            0.44395,
+            0.01022
+          ]
+        },
+        {
+          "id": "InesCoat",
+          "source": "Talina",
+          "reference": [
+            0.2,
+            0.01061,
+            0.01218,
+            0.05
+          ]
+        }
+      ],
+      "maleWardrobe": {
+        "outfits": [
+          {
+            "name": "Hawthorne",
+            "id": "ThomasHawthorne",
+            "model": "ThomasHawthorne",
+            "height": 1.85,
+            "lookRange": 0.8,
+            "neck": [
+              0.000824,
+              1.709771,
+              0.07091,
+              -0.03491,
+              0.100123,
+              0.03154,
+              0.993862,
+              1.06383
+            ]
+          },
+          {
+            "name": "Thomas",
+            "id": "ThomasYoung",
+            "model": "ThomasYoung",
+            "height": 1.8,
+            "lookRange": 0.8,
+            "neck": [
+              -0.004025,
+              1.647489,
+              0.071464,
+              -0.032643,
+              0.024791,
+              0.007444,
+              0.999132,
+              1.041667
+            ]
+          },
+          {
+            "name": "Darius",
+            "id": "DariusAncin",
+            "model": "DariusAncin",
+            "height": 1.86,
+            "lookRange": 0.8,
+            "neck": [
+              -0.017,
+              1.711,
+              0.086931,
+              0.0,
+              0.0,
+              -0.0,
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "name": "Croxian",
+            "id": "Croxian",
+            "model": "Croxian",
+            "height": 1.85,
+            "lookRange": 0.8,
+            "neck": [
+              -0.016113,
+              1.695831,
+              0.065869,
+              -0.014103,
+              0.036023,
+              -0.000611,
+              0.999251,
+              1.0
+            ]
+          },
+          {
+            "name": "Orion",
+            "id": "Orion",
+            "model": "Orion",
+            "height": 1.83,
+            "lookRange": 0.7,
+            "neck": [
+              -0.014829,
+              1.669064,
+              0.126473,
+              -0.004245,
+              -0.018128,
+              -0.002739,
+              0.999823,
+              1.052632
+            ]
+          },
+          {
+            "name": "Space suit",
+            "id": "Wanderer",
+            "model": "",
+            "height": 0,
+            "lookRange": 0,
+            "neck": []
+          }
+        ],
+        "faces": [
+          {
+            "name": "Darius",
+            "source": "DariusAncin"
+          },
+          {
+            "name": "Thomas",
+            "source": "ThomasYoung"
+          },
+          {
+            "name": "Croxian",
+            "source": "Croxian"
+          },
+          {
+            "name": "James",
+            "source": "JamesPontifex"
+          },
+          {
+            "name": "Hawthorne",
+            "source": "ThomasHawthorne"
+          },
+          {
+            "name": "Orion",
+            "source": "Orion"
+          }
+        ],
+        "hair": [
+          {
+            "name": "Crop",
+            "source": "DariusAncin",
+            "mesh": "DariusAncin"
+          },
+          {
+            "name": "Swept",
+            "source": "ThomasYoung",
+            "mesh": "ThomasYoung"
+          },
+          {
+            "name": "Short",
+            "source": "Croxian",
+            "mesh": "Croxian"
+          },
+          {
+            "name": "Parted",
+            "source": "JamesPontifex",
+            "mesh": "JamesPontifex"
+          },
+          {
+            "name": "Buzzed",
+            "source": "ThomasHawthorne",
+            "mesh": "ThomasHawthorne"
+          },
+          {
+            "name": "Slick",
+            "source": "Orion",
+            "mesh": "Orion"
+          },
+          {
+            "name": "Shaved",
+            "source": "",
+            "mesh": ""
+          }
+        ]
+      },
+      "femaleWardrobe": {
+        "outfits": [
+          {
+            "name": "Talina",
+            "id": "Talina",
+            "model": "Talina",
+            "height": 1.72,
+            "lookRange": 0.4,
+            "neck": [
+              -0.019826,
+              1.57183,
+              0.053835,
+              -0.037756,
+              -0.005055,
+              0.015562,
+              0.999153,
+              0.892857
+            ]
+          },
+          {
+            "name": "Inés",
+            "id": "InesCoat",
+            "model": "Talina",
+            "height": 1.72,
+            "lookRange": 0.4,
+            "neck": [
+              -0.019826,
+              1.57183,
+              0.053835,
+              -0.037756,
+              -0.005055,
+              0.015562,
+              0.999153,
+              0.892857
+            ]
+          },
+          {
+            "name": "Malia",
+            "id": "Malia",
+            "model": "Malia",
+            "height": 1.75,
+            "lookRange": 0.4,
+            "neck": [
+              0.0235,
+              1.607252,
+              0.024713,
+              0.019764,
+              0.076516,
+              -0.004945,
+              0.99686,
+              0.892857
+            ]
+          },
+          {
+            "name": "Space suit",
+            "id": "Wanderer",
+            "model": "",
+            "height": 0,
+            "lookRange": 0,
+            "neck": []
+          }
+        ],
+        "faces": [
+          {
+            "name": "Talina",
+            "source": "Talina"
+          },
+          {
+            "name": "Inés",
+            "source": "Ines"
+          },
+          {
+            "name": "Malia",
+            "source": "Malia"
+          }
+        ],
+        "hair": [
+          {
+            "name": "Side bun",
+            "source": "Talina",
+            "mesh": "Talina"
+          },
+          {
+            "name": "Long",
+            "source": "Ines",
+            "mesh": "Ines"
+          },
+          {
+            "name": "Shoulder length",
+            "source": "Ines",
+            "mesh": "InesMid"
+          },
+          {
+            "name": "Bob",
+            "source": "Ines",
+            "mesh": "InesBob"
+          },
+          {
+            "name": "Braid",
+            "source": "Malia",
+            "mesh": "Malia"
+          }
+        ]
       }
     },
     {

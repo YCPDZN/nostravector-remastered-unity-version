@@ -44,9 +44,26 @@ namespace Nostravector.EditorTools
             int whole = files == null ? -1 : files.sections.Sum(s => s.entries.Count(e => e.body != null && e.body.IsWhole));
             if (whole != ReadCast().sections.Sum(s => s.entries.Count(e => !string.IsNullOrEmpty(e.model)))) RebuildCast();
 
-            // The same goes for the capes.
+            // The same goes for the capes and the human wardrobe.
             var bodies = AssetDatabase.LoadAssetAtPath<SpeciesCatalog>(Root + "Data/SpeciesCatalog.asset").entries.SelectMany(e => new[] { e.male, e.female }).Where(b => b != null);
-            if (bodies.Any(b => CapeFor(b.name) != null && !b.HasCape)) RebuildSpecies();
+            if (bodies.Any(b => CapeFor(b.name) != null && !b.HasCape) || !WardrobesAreWhole()) RebuildSpecies();
+        }
+
+        static bool WardrobesAreWhole()
+        {
+            var entries = AssetDatabase.LoadAssetAtPath<SpeciesCatalog>(Root + "Data/SpeciesCatalog.asset").entries;
+            var file = JsonUtility.FromJson<SpeciesFile>(Load<TextAsset>("Data/Species.json").text);
+            foreach (var data in file.species)
+            {
+                var entry = entries.First(e => e.species.ToString() == data.id);
+                foreach (var (wanted, built) in new[] { (data.maleWardrobe, entry.maleWardrobe), (data.femaleWardrobe, entry.femaleWardrobe) })
+                {
+                    if (built.outfits.Length != (wanted?.outfits?.Length ?? 0) || !built.IsWhole) return false;
+                    for (int i = 0; i < built.outfits.Length; i++)
+                        if (CapeFor(wanted.outfits[i].model) != null && !built.outfits[i].body.HasCape) return false;
+                }
+            }
+            return true;
         }
 
         [UnityEditor.MenuItem("Tools/Nostravector/Rebuild Nostrapedia")]
@@ -62,6 +79,7 @@ namespace Nostravector.EditorTools
         {
             ConfigureImports("Art/Character/");
             ConfigureImports("Art/Cape/");
+            ConfigureImports("Art/Human/");
             BuildSpecies();
             AssetDatabase.SaveAssets();
         }
@@ -78,6 +96,7 @@ namespace Nostravector.EditorTools
             ConfigureImports("Art/Character/");
             ConfigureImports("Art/Cast/");
             ConfigureImports("Art/Cape/");
+            ConfigureImports("Art/Human/");
             ConfigureSharedImports();
             BuildMaterials();
             BuildProfile();
@@ -104,7 +123,7 @@ namespace Nostravector.EditorTools
                 else if (file.EndsWith("_Mask.png") || file.EndsWith("_Surface.png"))
                     Texture(file, t => { t.sRGBTexture = false; t.alphaSource = TextureImporterAlphaSource.FromInput; t.alphaIsTransparency = false; t.textureCompression = TextureImporterCompression.CompressedHQ; });
                 else if (file.Contains("_BaseColor.")) Texture(file, t => t.textureCompression = TextureImporterCompression.CompressedHQ);
-                else if (file.EndsWith(".fbx")) Model(file, folder == "Art/Cape/" ? ModelImporterAnimationType.None : ModelImporterAnimationType.Generic);
+                else if (file.EndsWith(".fbx")) Model(file, folder == "Art/Cape/" || file.EndsWith("/Heads.fbx") ? ModelImporterAnimationType.None : ModelImporterAnimationType.Generic);
             }
         }
 
@@ -243,13 +262,34 @@ namespace Nostravector.EditorTools
             public string[] lore, skin, hair, armour, trim, visor;
             public float lookRange;
             public BodyData male, female;
+            public MaterialData[] materials;
+            public WardrobeData maleWardrobe, femaleWardrobe;
         }
+
+        // A wardrobe material paints one story character's texture; "source" says whose mask and surface maps go with it.
+        [System.Serializable] class MaterialData { public string id, source; public float[] reference; }
+        // "neck" is where a head goes on this armour: position, rotation (xyzw) and scale. An outfit without a model is the species' own body.
+        [System.Serializable] class OutfitData { public string name, id, model; public float height, lookRange; public float[] neck; }
+        [System.Serializable] class FaceData { public string name, source; }
+        [System.Serializable] class HairData { public string name, source, mesh; }
+        [System.Serializable] class WardrobeData { public OutfitData[] outfits; public FaceData[] faces; public HairData[] hair; }
 
         static void BuildSpecies()
         {
             var file = JsonUtility.FromJson<SpeciesFile>(Load<TextAsset>("Data/Species.json").text);
             var catalog = ScriptableObject.CreateInstance<SpeciesCatalog>();
-            catalog.entries = file.species.Select(d => new SpeciesEntry
+            catalog.entries = file.species.Select(BuildEntry).ToArray();
+
+            string path = Root + "Data/SpeciesCatalog.asset";
+            var existing = AssetDatabase.LoadAssetAtPath<SpeciesCatalog>(path);
+            if (existing == null) { AssetDatabase.CreateAsset(catalog, path); return; }
+            existing.entries = catalog.entries;
+            EditorUtility.SetDirty(existing);
+        }
+
+        static SpeciesEntry BuildEntry(SpeciesData d)
+        {
+            var entry = new SpeciesEntry
             {
                 species = (Species)System.Enum.Parse(typeof(Species), d.id),
                 homeLabel = d.homeLabel, home = d.home, lore = d.lore, hairLabel = d.hairLabel,
@@ -257,13 +297,42 @@ namespace Nostravector.EditorTools
                 hair = d.hair.Select(Hex).ToArray(), armour = d.armour.Select(Hex).ToArray(),
                 trim = d.trim.Select(Hex).ToArray(), visor = d.visor.Select(Hex).ToArray(),
                 male = BuildBody(d.male, d), female = BuildBody(d.female, d)
-            }).ToArray();
+            };
+            entry.maleWardrobe = BuildWardrobe(d.maleWardrobe, d, entry.male);
+            entry.femaleWardrobe = BuildWardrobe(d.femaleWardrobe, d, entry.male);
+            return entry;
+        }
 
-            string path = Root + "Data/SpeciesCatalog.asset";
-            var existing = AssetDatabase.LoadAssetAtPath<SpeciesCatalog>(path);
-            if (existing == null) { AssetDatabase.CreateAsset(catalog, path); return; }
-            existing.entries = catalog.entries;
-            EditorUtility.SetDirty(existing);
+        static Wardrobe BuildWardrobe(WardrobeData data, SpeciesData species, WandererBody own)
+        {
+            if (data?.outfits == null || data.outfits.Length == 0) return new Wardrobe();
+            var heads = Load<GameObject>("Art/Human/Heads.fbx").GetComponentsInChildren<MeshFilter>(true).ToDictionary(f => f.name, f => f.sharedMesh);
+            Material Paint(string id) => string.IsNullOrEmpty(id) ? null : WardrobeMaterial(species.materials.First(m => m.id == id));
+            return new Wardrobe
+            {
+                outfits = data.outfits.Select(o => new Outfit { name = o.name, body = string.IsNullOrEmpty(o.model) ? own : BuildOutfit(o, species, Paint(o.id)) }).ToArray(),
+                faces = data.faces.Select(f => new Face { name = f.name, mesh = heads["Face_" + f.source], material = Paint(f.source) }).ToArray(),
+                hair = data.hair.Select(h => new HairStyle
+                {
+                    name = h.name, material = Paint(h.source),
+                    fits = string.IsNullOrEmpty(h.source) ? new Mesh[0] : data.faces.Select(f => heads[$"Hair_{h.mesh}_{f.source}"]).ToArray()
+                }).ToArray()
+            };
+        }
+
+        static WandererBody BuildOutfit(OutfitData data, SpeciesData species, Material material) =>
+            BuildFigure("Art/Human/" + data.model, $"Prefabs/Characters/{species.id}_{data.id}", material, () => material, data.height, 1f, data.lookRange, CapeFor(data.model), data.neck);
+
+        static Material WardrobeMaterial(MaterialData data)
+        {
+            var material = NewMaterial("Nostravector/Character");
+            string own = $"Art/Human/{data.id}_BaseColor.jpg";
+            material.SetTexture("_BaseMap", Load<Texture2D>(File.Exists(Root + own) ? own : $"Art/Cast/{data.id}_BaseColor.jpg"));
+            material.SetTexture("_MaskMap", Load<Texture2D>($"Art/Human/{data.source}_Mask.png"));
+            material.SetTexture("_SurfaceMap", Load<Texture2D>($"Art/Cast/{data.source}_Surface.png"));
+            material.SetVector("_RefLum", new Vector4(data.reference[0], data.reference[1], data.reference[2], data.reference[3]));
+            material.SetVector("_Wind", Vector4.zero);
+            return Store(material, $"Human/{data.id}.mat");
         }
 
         static WandererBody BuildBody(BodyData data, SpeciesData species)
@@ -289,7 +358,7 @@ namespace Nostravector.EditorTools
             return Store(material, "Cape.mat");
         }
 
-        static WandererBody BuildFigure(string art, string prefabPath, Material skinMaterial, System.Func<Material> bareMaterial, float height, float scale, float lookRange, Mesh cape = null)
+        static WandererBody BuildFigure(string art, string prefabPath, Material skinMaterial, System.Func<Material> bareMaterial, float height, float scale, float lookRange, Mesh cape = null, float[] neck = null)
         {
             var instance = (GameObject)PrefabUtility.InstantiatePrefab(Load<GameObject>(art + ".fbx"));
             instance.name = Path.GetFileName(prefabPath);
@@ -324,6 +393,14 @@ namespace Nostravector.EditorTools
                 var worn = Render("Cape", cape, CapeMaterial(), Vector3.zero, Vector3.one);
                 worn.transform.SetParent(instance.transform, false);
                 Set(wanderer, "cape", worn.GetComponent<MeshRenderer>());
+            }
+            if (neck != null)
+            {
+                var socket = new GameObject("Neck").transform;
+                socket.SetParent(instance.transform, false);
+                socket.SetLocalPositionAndRotation(new Vector3(neck[0], neck[1], neck[2]), new Quaternion(neck[3], neck[4], neck[5], neck[6]));
+                socket.localScale = Vector3.one * neck[7];
+                Set(wanderer, "neck", socket);
             }
 
             Directory.CreateDirectory(Path.GetDirectoryName(Root + prefabPath));
