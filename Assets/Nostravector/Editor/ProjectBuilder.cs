@@ -43,6 +43,10 @@ namespace Nostravector.EditorTools
             var files = AssetDatabase.LoadAssetAtPath<Nostrapedia>(Root + "Data/Nostrapedia.asset");
             int whole = files == null ? -1 : files.sections.Sum(s => s.entries.Count(e => e.body != null && e.body.IsWhole));
             if (whole != ReadCast().sections.Sum(s => s.entries.Count(e => !string.IsNullOrEmpty(e.model)))) RebuildCast();
+
+            // The same goes for the capes.
+            var bodies = AssetDatabase.LoadAssetAtPath<SpeciesCatalog>(Root + "Data/SpeciesCatalog.asset").entries.SelectMany(e => new[] { e.male, e.female }).Where(b => b != null);
+            if (bodies.Any(b => CapeFor(b.name) != null && !b.HasCape)) RebuildSpecies();
         }
 
         [UnityEditor.MenuItem("Tools/Nostravector/Rebuild Nostrapedia")]
@@ -50,6 +54,15 @@ namespace Nostravector.EditorTools
         {
             ConfigureImports("Art/Cast/");
             BuildCast();
+            AssetDatabase.SaveAssets();
+        }
+
+        [UnityEditor.MenuItem("Tools/Nostravector/Rebuild species")]
+        static void RebuildSpecies()
+        {
+            ConfigureImports("Art/Character/");
+            ConfigureImports("Art/Cape/");
+            BuildSpecies();
             AssetDatabase.SaveAssets();
         }
 
@@ -64,6 +77,7 @@ namespace Nostravector.EditorTools
         {
             ConfigureImports("Art/Character/");
             ConfigureImports("Art/Cast/");
+            ConfigureImports("Art/Cape/");
             ConfigureSharedImports();
             BuildMaterials();
             BuildProfile();
@@ -90,7 +104,7 @@ namespace Nostravector.EditorTools
                 else if (file.EndsWith("_Mask.png") || file.EndsWith("_Surface.png"))
                     Texture(file, t => { t.sRGBTexture = false; t.alphaSource = TextureImporterAlphaSource.FromInput; t.alphaIsTransparency = false; t.textureCompression = TextureImporterCompression.CompressedHQ; });
                 else if (file.Contains("_BaseColor.")) Texture(file, t => t.textureCompression = TextureImporterCompression.CompressedHQ);
-                else if (file.EndsWith(".fbx")) Model(file, ModelImporterAnimationType.Generic);
+                else if (file.EndsWith(".fbx")) Model(file, folder == "Art/Cape/" ? ModelImporterAnimationType.None : ModelImporterAnimationType.Generic);
             }
         }
 
@@ -257,10 +271,25 @@ namespace Nostravector.EditorTools
             if (string.IsNullOrEmpty(data.model)) return null;
             string art = "Art/Character/" + data.model;
             return BuildFigure(art, "Prefabs/Characters/" + data.model, CharacterMaterial(data, art, data.model),
-                () => CharacterMaterial(data, art + "_Bare", data.model + "_Bare"), data.height, 1f, species.lookRange);
+                () => CharacterMaterial(data, art + "_Bare", data.model + "_Bare"), data.height, 1f, species.lookRange, CapeFor(data.model));
         }
 
-        static WandererBody BuildFigure(string art, string prefabPath, Material skinMaterial, System.Func<Material> bareMaterial, float height, float scale, float lookRange)
+        /// <summary>The Erisian cape, cut to fit one body. Null for the Erisians and Taredesibans, who are modelled wearing theirs.</summary>
+        static Mesh CapeFor(string model) =>
+            Load<GameObject>("Art/Cape/Cape.fbx").GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(f => f.name == model)?.sharedMesh;
+
+        static Material CapeMaterial()
+        {
+            var material = NewMaterial("Nostravector/Character");
+            material.SetTexture("_BaseMap", Load<Texture2D>("Art/Cape/Cape_BaseColor.jpg"));
+            material.SetTexture("_BumpMap", Load<Texture2D>("Art/Cape/Cape_Normal.png"));
+            material.SetTexture("_MaskMap", Load<Texture2D>("Art/Cape/Cape_Mask.png"));
+            material.SetTexture("_SurfaceMap", Load<Texture2D>("Art/Cape/Cape_Surface.png"));
+            material.SetVector("_RefLum", new Vector4(0.2f, 0.2f, 0.08717f, 0.05f));
+            return Store(material, "Cape.mat");
+        }
+
+        static WandererBody BuildFigure(string art, string prefabPath, Material skinMaterial, System.Func<Material> bareMaterial, float height, float scale, float lookRange, Mesh cape = null)
         {
             var instance = (GameObject)PrefabUtility.InstantiatePrefab(Load<GameObject>(art + ".fbx"));
             instance.name = Path.GetFileName(prefabPath);
@@ -290,6 +319,12 @@ namespace Nostravector.EditorTools
             Set(wanderer, "body", body);
             Set(wanderer, "beard", beard);
             Set(wanderer, "shaven", bare);
+            if (cape != null)
+            {
+                var worn = Render("Cape", cape, CapeMaterial(), Vector3.zero, Vector3.one);
+                worn.transform.SetParent(instance.transform, false);
+                Set(wanderer, "cape", worn.GetComponent<MeshRenderer>());
+            }
 
             Directory.CreateDirectory(Path.GetDirectoryName(Root + prefabPath));
             var prefab = PrefabUtility.SaveAsPrefabAsset(instance, $"{Root}{prefabPath}.prefab");

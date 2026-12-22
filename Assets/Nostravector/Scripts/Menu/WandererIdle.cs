@@ -22,6 +22,9 @@ namespace Nostravector
             chestPosition = chest.localPosition;
         }
 
+        /// <summary>Hangs something from the shoulders, so it moves with every breath.</summary>
+        public void Carry(Transform item) => item.SetParent(chest, true);
+
         void Update()
         {
             float t = Time.time;
