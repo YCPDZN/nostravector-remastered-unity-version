@@ -1,6 +1,5 @@
 using System;
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -9,14 +8,16 @@ using UnityEngine.UIElements;
 namespace Nostravector
 {
     /// <summary>
-    /// The first place to walk around in: the ice by a lantern, where the residents of this world spend their time.
-    /// Moves the player, the camera and the weather, and runs conversations. Chapter I can grow from here.
+    /// The open world. It begins on the ice by the research station, where the residents of this world gather around a lantern,
+    /// and goes on for a thousand kilometres in every direction: the whole Earth can be crossed on foot, by jetpack and swimming.
+    /// Moves the player, the camera and the weather, runs conversations, and hands over to the story when James is found.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
     public class FrontierDirector : MonoBehaviour
     {
-        const float Bounds = 30f, WalkSpeed = 1.9f, RunSpeed = 4.2f, TalkDistance = 2.9f;
+        const float TalkDistance = 2.9f, MouseTurn = 0.11f;
         const string Here = "Antarctica";
+        static readonly Vector3 Hut = new Vector3(5f, 0f, -22f);
 
         [SerializeField] Camera view;
         [SerializeField] Atmosphere air;
@@ -30,64 +31,103 @@ namespace Nostravector
 
         static readonly int LampId = Shader.PropertyToID("_NVLamp"), LampColourId = Shader.PropertyToID("_NVLampColor"),
             WindId = Shader.PropertyToID("_NVWindOffset"), StormId = Shader.PropertyToID("_NVStorm"),
-            TrailId = Shader.PropertyToID("_NVTrail"), MoonId = Shader.PropertyToID("_NVMoon");
+            TrailId = Shader.PropertyToID("_NVTrail"), MoonId = Shader.PropertyToID("_NVMoon"), DayId = Shader.PropertyToID("_NVDay");
 
         FrontierView ui;
         PauseMenu pause;
         ResidentCrowd crowd;
-        PrologueActor player;
+        Planet planet;
+        PlanetSky sky;
+        PlanetLife life;
+        Explorer player;
+        Jetpack pack;
+        Footprints prints;
+        JamesMeeting story;
+        Soil soil;
         AudioSource effects, windSource;
+        AudioClip swing, smash, splash;
         ExpeditionSave save;
         Speech speech;
         ResidentAgent talkingTo;
-        Vector3 windOffset, eye;
-        Vector2 at = new Vector2(1.6f, -6.5f);
-        float heading, pace, orbit = -14f, tilt = 9f, fade = 1f;
-        bool leaving, placed, real;
+        Transform hut, beacon;
+        Vector3 windOffset, eye, focusAt;
+        float orbit = -14f, tilt = 9f, fade = 1f, reach = 4.6f, signAt, autosaveAt = 90f, shake;
+        bool leaving, placed, real, left, locked;
+        string continent;
 
         void Start()
         {
             save = SaveSystem.Load();
             real = save != null;
             save ??= new ExpeditionSave();
-            if (save.place.scene == Here)
-            {
-                at = new Vector2(save.place.x, save.place.z);
-                heading = save.place.heading;
-                orbit = save.place.orbit;
-            }
+            save.station ??= new StationProgress();
+            var from = new Vector3(1.6f, 0f, -6.5f);
+            float heading = 0f;
+            var kept = save.place.scene == Here ? save.place : null;
+            if (kept != null) { from = new Vector3(kept.x, 0f, kept.z); heading = kept.heading; orbit = kept.orbit; }
+            bool far = kept != null && kept.roaming;
+
+            planet = new GameObject("Earth").AddComponent<Planet>();
+            planet.Begin(far ? kept.latitude : Terra.HomeLatitude, far ? kept.longitude : Terra.HomeLongitude);
+            if (far) from = planet.Stand(kept.latitude, kept.longitude);
+            life = PlanetLife.Begin(planet);
+            sky = PlanetSky.Begin(planet, moon, air);
+            planet.Moved += Shift;
+            view.farClipPlane = 60000f;
+
+            // The little stage this scene was built with gives way to the planet.
+            field.gameObject.SetActive(false);
+            var range = field.transform.parent.Find("Mountains");
+            if (range != null) range.gameObject.SetActive(false);
+
             speech = new Speech(Resources.Load<TextAsset>("ResidentLines").text, save.look.callsign, Residents.Antarctica);
             bool rich = QualitySettings.GetQualityLevel() > 0;
             flakes.sharedMesh = PrologueMeshes.Flakes(rich ? 26000 : 11000);
             veils.sharedMesh = PrologueMeshes.Veils(30f, 17f, 9f, 4.5f);
+            veils.transform.position = new Vector3(0f, Terra.HomeLevel, 0f);
 
-            player = PrologueActor.Cast("Wanderer", save.look, catalog, transform);
-            player.ground = Stand(at);
-            player.hunch = 3f;
+            var body = PrologueActor.Cast("Wanderer", save.look, catalog, transform);
+            player = new Explorer(body, planet, life);
+            player.Put(from, heading);
+            pack = Jetpack.Wear(body, save.look.species);
+            prints = Footprints.Begin(planet, 260, false);
             crowd = new GameObject("Residents").AddComponent<ResidentCrowd>();
-            crowd.Player = at;
-            crowd.Begin(save.residents, catalog, Ground, speech, rich ? 6 : 3);
+            crowd.Player = Flat(from);
+            crowd.Begin(save.residents, catalog, planet.HomeHeight, speech, rich ? 6 : 3);
 
             var root = GetComponent<UIDocument>().rootVisualElement;
             ui = new FrontierView(root, save.residents.Count);
             pause = new PauseMenu(root, Snapshot, ui.Refocus, () => { if (!leaving) StartCoroutine(Leave()); });
-            ui.Cancelled += () => { if (talkingTo != null) StopTalking(); else if (!leaving && !pause.JustChanged) pause.Show(); };
-            ui.Dragged += delta => { orbit += delta.x * 0.22f; tilt = Mathf.Clamp(tilt + delta.y * 0.12f, -6f, 48f); };
+            ui.Cancelled += Cancel;
             crowd.Said += (agent, text) => ui.Log(agent, text);
+            story = JamesMeeting.Begin(planet, life, catalog, ui, save.station, player);
+            story.Changed += () => Snapshot();
+            Aim();
+
+            hut = new GameObject("Research Station").transform;
+            hut.position = new Vector3(Hut.x, planet.HomeHeight(Hut.x, Hut.z) - 0.1f, Hut.z);
+            Jetpack.Gear("Hut", hut, "Snowcapped");
+            Jetpack.Gear("Hut_Light", hut, "Windows");
+            beacon = Jetpack.Gear("Beacon", hut, "Beacon");
+            beacon.localPosition = new Vector3(3.4f, 8f, 0f);
 
             effects = Source(false);
+            swing = Sounds.Swing(); smash = Sounds.Smash(); splash = Sounds.Splash();
             windSource = Source(true);
             windSource.clip = wind;
             windSource.Play();
             lantern.position = Stand(Vector2.zero) + new Vector3(0f, 0.12f, 0f);
             AudioDirector.Instance?.FadeMusic(0.35f, 3f);
+            if (story.Now == JamesMeeting.Stage.Meeting && kept == null) ui.Notice("JAMES BROWN IS GONE", "FIND JAMES BROWN", 6f);
         }
 
         /// <summary>For the save slots: the game with the wanderer standing where they stand now.</summary>
         ExpeditionSave Snapshot()
         {
             if (!real) return null;
-            save.place = new Place { scene = Here, x = at.x, z = at.y, heading = heading, orbit = orbit };
+            var (latitude, longitude) = planet.PlaceOf(player.at);
+            save.place = new Place { scene = Here, x = player.at.x, z = player.at.z, heading = player.heading, orbit = orbit, roaming = !planet.AtHome, latitude = latitude, longitude = longitude };
+            if (continent != null) save.location = continent;
             SaveSystem.Write(save);
             return save;
         }
@@ -95,7 +135,8 @@ namespace Nostravector
         void OnDisable()
         {
             Time.timeScale = 1f;
-            foreach (int id in new[] { LampId, LampColourId, WindId, StormId, TrailId, MoonId }) Shader.SetGlobalVector(id, Vector4.zero);
+            Hold(false);
+            foreach (int id in new[] { LampId, LampColourId, WindId, StormId, TrailId, MoonId, DayId }) Shader.SetGlobalVector(id, Vector4.zero);
         }
 
         AudioSource Source(bool loop)
@@ -106,8 +147,27 @@ namespace Nostravector
             return source;
         }
 
-        float Ground(float x, float z) => field.Height(x, z) - 0.05f;
-        Vector3 Stand(Vector2 p) => new Vector3(p.x, Ground(p.x, p.y), p.y);
+        static Vector2 Flat(Vector3 p) => new Vector2(p.x, p.z);
+        /// <summary>By the station.</summary>
+        Vector3 Stand(Vector2 p) => new Vector3(p.x, planet.HomeHeight(p.x, p.y) - 0.02f, p.y);
+
+        /// <summary>The scene was laid against another part of the planet. Everything that travels with the player moves over.</summary>
+        void Shift(Func<Vector3, Vector3> move)
+        {
+            player.Shift(move);
+            pack.Jumped();
+            eye = move(eye);
+            focusAt = move(focusAt);
+            view.transform.position = move(view.transform.position);
+        }
+
+        void Aim() => ui.Goal(story.Now switch
+        {
+            JamesMeeting.Stage.Meeting => "Find James Brown",
+            JamesMeeting.Stage.Waiting => "Speak to James Brown",
+            JamesMeeting.Stage.Together => "Explore the seven continents",
+            _ => null
+        });
 
         // ------------------------------------------------------------ talking
 
@@ -136,24 +196,61 @@ namespace Nostravector
             crowd.Dismiss(speech.Say("farewell", who.who, who.mind));
         }
 
+        void Cancel()
+        {
+            if (story.Holds || leaving) return;
+            if (ui.MapOpen) ui.Map(false, "");
+            else if (talkingTo != null) StopTalking();
+            else if (!pause.JustChanged) pause.Show();
+        }
+
         // ------------------------------------------------------------ every frame
+
+        struct Keys
+        {
+            public Vector2 move, turn;
+            public bool sprint, stroll, jump, hold, use, attack, map;
+        }
 
         void LateUpdate()
         {
             float dt = Mathf.Min(Time.deltaTime, 0.05f);
-            if (!leaving) fade = Mathf.MoveTowards(fade, 0f, dt / 1.6f);
+            if (!leaving && (planet.Ready || Time.timeSinceLevelLoad > 25f)) fade = Mathf.MoveTowards(fade, 0f, dt / 1.6f);
 
-            var (move, run, turn, talk) = talkingTo == null && !leaving && !pause.Open && !pause.JustChanged ? ReadControls() : default;
-            orbit += turn.x * 140f * dt;
-            tilt = Mathf.Clamp(tilt - turn.y * 80f * dt, -6f, 48f);
-            Walk(move, run, dt);
+            bool free = talkingTo == null && !leaving && !pause.Open && !pause.JustChanged && !story.Holds && !ui.MapOpen && planet.Ready;
+            var keys = Read();
+            if (keys.map && !pause.Open && talkingTo == null && !story.Holds && !leaving) ToggleMap();
+            Hold(free);
+            if (free)
+            {
+                orbit += keys.turn.x;
+                tilt = Mathf.Clamp(tilt - keys.turn.y, -24f, 74f);
+            }
+            else keys = default;
 
-            crowd.Player = at;
-            crowd.Tick(dt, DateTime.UtcNow);
+            Explore(keys, dt);
+            planet.Tick(player.at, view.transform.position);
+            soil = planet.SoilAt(player.at);
+            sky.Tick(player.at, soil);
+            life.Tick(dt, player.at);
+            story.Tick(dt, free);
+            Aim();
+
+            crowd.gameObject.SetActive(planet.AtHome);
+            lantern.gameObject.SetActive(planet.AtHome);
+            hut.gameObject.SetActive(planet.AtHome);
+            veils.gameObject.SetActive(planet.AtHome);
+            beacon.gameObject.SetActive(Mathf.Repeat(Time.time, 2.4f) < 0.35f);
+            if (planet.AtHome)
+            {
+                crowd.Player = Flat(player.at);
+                crowd.Tick(dt, DateTime.UtcNow);
+            }
             pause.Tick();
-            var near = talkingTo == null ? crowd.Nearest(TalkDistance) : null;
-            ui.Prompt(near);
-            if (talk && near != null) StartTalking(near);
+            var near = planet.AtHome && talkingTo == null && free && !player.airborne ? crowd.Nearest(TalkDistance) : null;
+            string offer = free ? story.Offer : null;
+            ui.Prompt(offer ?? (near != null ? $"Talk to {Speech.Name(near.who.look.callsign)}" : null));
+            if (keys.use) { if (offer != null) story.Use(); else if (near != null) StartTalking(near); }
 
             Look(dt);
             // Nobody is seen from the inside when the camera backs into them.
@@ -162,82 +259,181 @@ namespace Nostravector
                 var way = a.actor.ground - eye;
                 a.actor.gameObject.SetActive(a == talkingTo || way.x * way.x + way.z * way.z > 0.8f);
             }
+            if (story.James.actor.gameObject.activeSelf) story.James.actor.Body.gameObject.SetActive(story.Holds || (story.James.actor.ground + new Vector3(0f, 1.2f, 0f) - eye).sqrMagnitude > 1.7f);
             PushWeather(dt);
-            windSource.volume = 0.16f * GameSettings.Master * GameSettings.Effects;
-            ui.Tick(dt, fade, crowd.Around, talkingTo, view);
+            Signs(dt);
+            ui.Tick(dt, fade, crowd.Around, talkingTo, view, planet.AtHome);
         }
 
-        static (Vector2 move, bool run, Vector2 turn, bool talk) ReadControls()
+        /// <summary>The mouse turns the camera while walking and is a pointer in every menu.</summary>
+        void Hold(bool on)
         {
-            Vector2 move = Vector2.zero, turn = Vector2.zero;
-            bool run = false, talk = false;
+            on &= Application.isFocused;
+            if (on == locked && (UnityEngine.Cursor.lockState == CursorLockMode.Locked) == on) return;
+            locked = on;
+            UnityEngine.Cursor.lockState = on ? CursorLockMode.Locked : CursorLockMode.None;
+            UnityEngine.Cursor.visible = !on;
+        }
+
+        Keys Read()
+        {
+            var k = new Keys();
             var keys = Keyboard.current;
             if (keys != null)
             {
-                move.x = (keys.dKey.isPressed || keys.rightArrowKey.isPressed ? 1f : 0f) - (keys.aKey.isPressed || keys.leftArrowKey.isPressed ? 1f : 0f);
-                move.y = (keys.wKey.isPressed || keys.upArrowKey.isPressed ? 1f : 0f) - (keys.sKey.isPressed || keys.downArrowKey.isPressed ? 1f : 0f);
-                run = keys.leftShiftKey.isPressed || keys.rightShiftKey.isPressed;
-                talk = keys.eKey.wasPressedThisFrame;
+                k.move.x = (keys.dKey.isPressed || keys.rightArrowKey.isPressed ? 1f : 0f) - (keys.aKey.isPressed || keys.leftArrowKey.isPressed ? 1f : 0f);
+                k.move.y = (keys.wKey.isPressed || keys.upArrowKey.isPressed ? 1f : 0f) - (keys.sKey.isPressed || keys.downArrowKey.isPressed ? 1f : 0f);
+                k.sprint = keys.leftShiftKey.isPressed || keys.rightShiftKey.isPressed;
+                k.stroll = keys.leftCtrlKey.isPressed || keys.rightCtrlKey.isPressed;
+                k.jump = keys.spaceKey.wasPressedThisFrame;
+                k.hold = keys.spaceKey.isPressed;
+                k.use = keys.eKey.wasPressedThisFrame;
+                k.attack = keys.fKey.wasPressedThisFrame;
+                k.map = keys.mKey.wasPressedThisFrame;
+            }
+            var mouse = Mouse.current;
+            if (mouse != null && locked)
+            {
+                k.turn += mouse.delta.ReadValue() * MouseTurn;
+                k.attack |= mouse.leftButton.wasPressedThisFrame;
             }
             var pad = Gamepad.current;
             if (pad != null)
             {
-                move += pad.leftStick.ReadValue();
-                turn = pad.rightStick.ReadValue();
-                run |= pad.leftStick.ReadValue().magnitude > 0.92f;
-                talk |= pad.buttonSouth.wasPressedThisFrame;
+                var stick = pad.leftStick.ReadValue();
+                k.move += stick;
+                k.stroll |= stick.magnitude > 0.1f && stick.magnitude < 0.6f;
+                k.turn += pad.rightStick.ReadValue() * new Vector2(150f, 90f) * Time.deltaTime;
+                k.sprint |= pad.leftStickButton.isPressed || pad.rightShoulder.isPressed;
+                k.jump |= pad.buttonSouth.wasPressedThisFrame;
+                k.hold |= pad.buttonSouth.isPressed;
+                k.use |= pad.buttonNorth.wasPressedThisFrame;
+                k.attack |= pad.buttonWest.wasPressedThisFrame || pad.rightTrigger.wasPressedThisFrame;
+                k.map |= pad.selectButton.wasPressedThisFrame;
             }
-            return (Vector2.ClampMagnitude(move, 1f), run, turn, talk);
+            k.move = Vector2.ClampMagnitude(k.move, 1f);
+            return k;
         }
 
-        void Walk(Vector2 move, bool run, float dt)
+        void Explore(Keys keys, float dt)
         {
-            float wanted = move.magnitude * (run ? RunSpeed : WalkSpeed);
-            pace = Mathf.MoveTowards(pace, wanted, dt * 9f);
-            if (wanted > 0.05f)
+            float a = orbit * Mathf.Deg2Rad;
+            var wish = new Wish
             {
-                float goal = orbit + Mathf.Atan2(move.x, move.y) * Mathf.Rad2Deg;
-                heading = Mathf.MoveTowardsAngle(heading, goal, 420f * dt);
-            }
-            else if (talkingTo != null)
+                way = new Vector2(keys.move.x * Mathf.Cos(a) + keys.move.y * Mathf.Sin(a), keys.move.y * Mathf.Cos(a) - keys.move.x * Mathf.Sin(a)),
+                sprint = keys.sprint, stroll = keys.stroll, jump = keys.jump, holdJump = keys.hold
+            };
+            if (player.actor.Attacking && !player.airborne) wish.way *= 0.25f;
+            if (planet.AtHome) player.at = OutsideHut(player.at);
+            player.Tick(wish, dt);
+            if (wish.way.sqrMagnitude < 0.01f && !player.airborne && !player.swimming)
             {
-                var way = talkingTo.at - at;
-                heading = Mathf.MoveTowardsAngle(heading, Mathf.Atan2(way.x, way.y) * Mathf.Rad2Deg, 240f * dt);
+                float goal = keys.attack || player.actor.Attacking ? orbit : talkingTo != null ? Angle(Flat(player.at), talkingTo.at) : player.heading;
+                player.heading = Mathf.MoveTowardsAngle(player.heading, goal, (talkingTo != null ? 240f : 720f) * dt);
             }
-            float a = heading * Mathf.Deg2Rad;
-            at = Vector2.ClampMagnitude(at + new Vector2(Mathf.Sin(a), Mathf.Cos(a)) * (pace * dt), Bounds);
 
-            var stand = Stand(at);
-            player.ground = new Vector3(stand.x, Mathf.Lerp(player.ground.y, stand.y, Mathf.Min(1f, dt * 14f)), stand.z);
-            player.yaw = heading;
-            player.walk = Mathf.Clamp01(pace / WalkSpeed);
-            player.stepsPerSecond = Mathf.Lerp(1.9f, 3.1f, Mathf.InverseLerp(WalkSpeed, RunSpeed, pace));
-            player.hunch = Mathf.MoveTowards(player.hunch, pace > 2.4f ? 11f : 3f, dt * 26f);
-            player.Pose(dt);
-            if (player.Stepped) effects.PlayOneShot(step, 0.16f * GameSettings.Master * GameSettings.Effects);
+            var body = player.actor;
+            float loud = GameSettings.Master * GameSettings.Effects;
+            if (keys.attack && !player.swimming && body.Attack()) { effects.pitch = UnityEngine.Random.Range(0.9f, 1.15f); effects.PlayOneShot(swing, 0.5f * loud); }
+            if (body.Struck)
+            {
+                var ahead = player.at + Quaternion.Euler(0f, player.heading, 0f) * new Vector3(0f, 0.55f, 0.95f);
+                if (life.Smash(ahead, 0.75f)) { effects.PlayOneShot(smash, 0.8f * loud); shake = 0.7f; }
+                shake = Mathf.Max(shake, 0.18f);
+            }
+            if (body.Stepped)
+            {
+                effects.PlayOneShot(step, Mathf.Lerp(0.12f, 0.30f, player.Pace / 9f) * loud);
+                left = !left;
+                if (soil.snow > 0.4f || soil.sand > 0.3f || player.at.y - Planet.SeaLevel(player.at.x, player.at.z) < 3f)
+                    prints.Add(new Vector3(player.at.x, 0f, player.at.z), player.heading, left, 0.9f, planet.Height);
+            }
+            if (player.Jumped) effects.PlayOneShot(step, 0.28f * loud);
+            if (player.Landed) { effects.PlayOneShot(step, 0.5f * loud); shake = Mathf.Max(shake, body.squash * 0.6f); }
+            if (player.Splashed) { effects.PlayOneShot(splash, 0.6f * loud); }
+            pack.Tick(dt);
+        }
+
+        static float Angle(Vector2 from, Vector2 to) => Mathf.Atan2(to.x - from.x, to.y - from.y) * Mathf.Rad2Deg;
+
+        /// <summary>The station's three modules, as boxes: left, right, near, far.</summary>
+        static readonly Vector4[] Walls =
+        {
+            new Vector4(-4.6f, 4.6f, -1.85f, 1.85f), new Vector4(-0.4f, 2.8f, -6.8f, 0f), new Vector4(-4.75f, -2.05f, 0f, 4.9f)
+        };
+
+        static Vector3 OutsideHut(Vector3 p)
+        {
+            foreach (var w in Walls)
+            {
+                float x0 = Hut.x + w.x - 0.3f, x1 = Hut.x + w.y + 0.3f, z0 = Hut.z + w.z - 0.3f, z1 = Hut.z + w.w + 0.3f;
+                if (p.x <= x0 || p.x >= x1 || p.z <= z0 || p.z >= z1 || p.y > Terra.HomeLevel + 4.2f) continue;
+                float a = p.x - x0, b = x1 - p.x, c = p.z - z0, d = z1 - p.z, least = Mathf.Min(Mathf.Min(a, b), Mathf.Min(c, d));
+                if (least == a) p.x = x0; else if (least == b) p.x = x1; else if (least == c) p.z = z0; else p.z = z1;
+            }
+            return p;
         }
 
         void Look(float dt)
         {
-            Vector3 focus = player.ground + new Vector3(0f, 1.38f, 0f), wanted;
-            float distance = 4.6f;
+            float blend;
+            Vector3 focus, wanted;
+            float angle;
+            shake = Mathf.MoveTowards(shake, 0f, dt * 2.2f);
+            var held = story.Shot;
+            if (held.HasValue)
+            {
+                var shot = held.Value;
+                // The story cuts from shot to shot.
+                bool cut = (shot.eye - eye).magnitude > 1.2f;
+                eye = shot.eye;
+                focusAt = cut ? shot.focus : Vector3.Lerp(focusAt, shot.focus, 1f - Mathf.Exp(-dt * 5f));
+                view.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(focusAt - eye, Vector3.up));
+                view.fieldOfView = shot.angle;
+                placed = false;
+                return;
+            }
+            float fast = Mathf.InverseLerp(5f, 24f, player.Pace), size = player.actor.Body.Height / 1.85f;
             if (talkingTo != null)
             {
                 // Over the player's shoulder, with the face of whoever is speaking in the light.
+                focus = player.actor.ground + new Vector3(0f, 1.38f, 0f);
                 var them = talkingTo.actor.ground + new Vector3(0f, 1.42f, 0f);
                 var line = (them - focus).normalized;
                 var side = Vector3.Cross(Vector3.up, line);
                 focus = Vector3.Lerp(focus, them, 0.75f);
-                wanted = player.ground + new Vector3(0f, 1.72f, 0f) - line * 1.55f + side * 0.85f;
+                wanted = player.actor.ground + new Vector3(0f, 1.72f, 0f) - line * 1.55f + side * 0.85f;
+                blend = 1f - Mathf.Exp(-dt * 4f);
+                angle = 36f;
             }
-            else wanted = focus - Quaternion.Euler(tilt, orbit, 0f) * new Vector3(0f, 0f, distance);
-            wanted.y = Mathf.Max(wanted.y, Ground(wanted.x, wanted.z) + 0.35f);
+            else
+            {
+                focus = player.actor.ground + new Vector3(0f, (player.swimming ? 0.55f : 1.42f) * size, 0f);
+                reach = Mathf.Lerp(reach, (player.airborne && player.actor.thrust > 0f ? 5.6f : 4.4f) * size + fast * 2.4f, 1f - Mathf.Exp(-dt * 3f));
+                var turn = Quaternion.Euler(tilt, orbit, 0f);
+                wanted = focus - turn * new Vector3(-0.35f * size, 0f, reach);
+                focus += turn * new Vector3(0.35f * size, 0f, 0f);
+                blend = 1f - Mathf.Exp(-dt * 26f);
+                angle = Mathf.Lerp(50f, 66f, fast);
+            }
+            if (talkingTo == null) wanted = life.Around(wanted, 0.45f);
+            // Between the hills: come closer rather than sink into the snow.
+            float under = Mathf.Max(planet.Height(wanted.x, wanted.z), Planet.SeaLevel(wanted.x, wanted.z)) + 0.35f;
+            if (wanted.y < under) wanted.y = under;
 
-            float blend = placed ? 1f - Mathf.Exp(-dt * (talkingTo != null ? 4f : 11f)) : 1f;
+            if (!placed) { blend = 1f; focusAt = focus; }
+            if (talkingTo == null && placed)
+            {
+                // Turning is immediate; only the distance and the following are eased.
+                eye += focus - focusAt;
+                focusAt = focus;
+            }
+            else focusAt = Vector3.Lerp(focusAt, focus, blend);
             eye = Vector3.Lerp(eye, wanted, blend);
-            var towards = Quaternion.LookRotation(focus - eye, Vector3.up);
-            view.transform.SetPositionAndRotation(eye, placed ? Quaternion.Slerp(view.transform.rotation, towards, blend) : towards);
-            view.fieldOfView = Mathf.Lerp(view.fieldOfView, talkingTo != null ? 36f : 48f, placed ? blend * 0.5f : 1f);
+            var towards = Quaternion.LookRotation(focusAt - eye, Vector3.up);
+            if (shake > 0f) towards *= Quaternion.Euler(Mathf.Sin(Time.time * 71f) * shake, Mathf.Sin(Time.time * 57f) * shake, 0f);
+            view.transform.SetPositionAndRotation(eye, placed && talkingTo != null ? Quaternion.Slerp(view.transform.rotation, towards, blend) : towards);
+            view.fieldOfView = Mathf.Lerp(view.fieldOfView, angle, placed ? 1f - Mathf.Exp(-dt * 6f) : 1f);
             placed = true;
         }
 
@@ -245,22 +441,78 @@ namespace Nostravector
         {
             // A calm night: the storm that brought them here has blown itself out.
             windOffset += new Vector3(-3.2f, -0.9f, 1.1f) * dt;
-            var toward = -moon.transform.forward;
-            air.towardStar = toward;
-            air.density = 0.0016f;
-            air.seaLevel = -6f;
-            air.heightFalloff = 0.02f;
-            air.clearDistance = 20f;
-            air.mist = new Color(0.036f, 0.058f, 0.098f);
-            air.mistTowardStar = air.mist * 1.6f;
             float flicker = 1f + 0.05f * Mathf.Sin(Time.time * 11f) + 0.04f * Mathf.Sin(Time.time * 23f);
             lanternLight.intensity = 3.2f * flicker;
-            suitLight.transform.position = player.ground + new Vector3(0f, 1.75f, 0f) + Quaternion.Euler(0f, heading, 0f) * new Vector3(0f, 0f, 0.8f);
-            Shader.SetGlobalVector(LampId, new Vector4(lantern.position.x, lantern.position.y + 0.25f, lantern.position.z, 13f));
-            Shader.SetGlobalVector(LampColourId, new Vector4(1f, 0.56f, 0.24f, 0f) * (1.15f * flicker));
-            Shader.SetGlobalVector(MoonId, new Vector4(toward.x, toward.y, toward.z, 0.62f));
+            suitLight.transform.position = player.actor.ground + new Vector3(0f, 1.75f, 0f) + Quaternion.Euler(0f, player.heading, 0f) * new Vector3(0f, 0f, 0.8f);
+            suitLight.intensity = 0.95f * (1f - sky.Day);
+            suitLight.range = 4.5f;
+            Vector3 lamp = lantern.position + new Vector3(0f, 0.25f, 0f);
+            float strength = planet.AtHome ? 1f : 0f;
+            // The ground knows one lamp: the lantern, or James's when he is nearer.
+            if (story.James.actor.gameObject.activeSelf && (story.James.at - player.at).sqrMagnitude < (lamp - player.at).sqrMagnitude || !planet.AtHome)
+            {
+                lamp = story.James.actor.ground + new Vector3(0f, 1.05f, 0f);
+                strength = story.James.actor.gameObject.activeSelf ? 0.8f * (1f - sky.Day * 0.8f) : 0f;
+            }
+            Shader.SetGlobalVector(LampId, new Vector4(lamp.x, lamp.y, lamp.z, 13f));
+            Shader.SetGlobalVector(LampColourId, new Vector4(1f, 0.56f, 0.24f, 0f) * (1.15f * flicker * strength));
             Shader.SetGlobalVector(WindId, windOffset);
-            Shader.SetGlobalVector(StormId, new Vector4(0.10f, 1f, 0.12f, 0f));
+            Shader.SetGlobalVector(StormId, new Vector4(0.10f, Mathf.Lerp(1f, 0f, sky.Day), 0.12f * soil.snow, 0f));
+            flakes.gameObject.SetActive(soil.snow > 0.55f && sky.Day < 0.6f);
+            windSource.volume = (0.12f + 0.10f * soil.snow + 0.25f * Mathf.InverseLerp(8f, 27f, player.Pace)) * GameSettings.Master * GameSettings.Effects;
+            windSource.pitch = 0.95f + 0.25f * Mathf.InverseLerp(5f, 27f, player.Pace);
+        }
+
+        // ------------------------------------------------------------ signs and the map
+
+        void Signs(float dt)
+        {
+            var north = planet.NorthIn(player.at);
+            float? goal = null;
+            string distance = "";
+            if (story.Now == JamesMeeting.Stage.Meeting || story.Now == JamesMeeting.Stage.Waiting)
+            {
+                var there = story.Now == JamesMeeting.Stage.Waiting ? Flat(story.James.at) : JamesMeeting.Spot;
+                float metres;
+                if (planet.AtHome) { goal = Angle(Flat(player.at), there); metres = (there - Flat(player.at)).magnitude; }
+                else { goal = planet.TowardsHome(player.at); metres = (float)planet.FromHome(player.at); }
+                distance = metres < 1000f ? $"JAMES  {metres:0} m" : $"JAMES  {metres / 1000f:0.0} km";
+            }
+            ui.Compass(orbit, north, goal, distance);
+            ui.Fuel(player.fuel, player.airborne && player.actor.thrust > 0f);
+
+            if ((signAt -= dt) <= 0f)
+            {
+                signAt = 0.5f;
+                var (latitude, longitude) = planet.PlaceOf(player.at);
+                bool wet = player.swimming || soil.height < -1.5f;
+                string land = WorldPlaces.Continent(latitude, longitude), name = wet ? WorldPlaces.Sea(latitude, longitude) : land;
+                ui.Sign(name, $"{WorldPlaces.Degrees(latitude, longitude)}     {Mathf.Max(soil.height, 0f) + player.Above:0} m     {sky.Warmth:0} \u00b0C");
+                continent = name;
+                if (!wet && !player.airborne && !save.station.continents.Contains(land))
+                {
+                    save.station.continents.Add(land);
+                    if (land != Here) { ui.Notice($"CONTINENT {save.station.continents.Count} OF 7", land.ToUpperInvariant(), 5f); Snapshot(); }
+                }
+                if (ui.MapOpen) Chart();
+            }
+            // Hours of walking are worth keeping even when the power goes out.
+            if (!player.airborne && !player.swimming && talkingTo == null && !story.Holds && (autosaveAt -= dt) <= 0f) { autosaveAt = 90f; Snapshot(); }
+        }
+
+        void ToggleMap()
+        {
+            if (ui.MapOpen) { ui.Map(false, ""); return; }
+            Chart();
+        }
+
+        void Chart()
+        {
+            var (latitude, longitude) = planet.PlaceOf(player.at);
+            ui.Dot("You", "you", latitude, longitude, true);
+            ui.Dot("Research station", "", Terra.HomeLatitude, Terra.HomeLongitude, planet.FromHome(player.at) > 4000.0);
+            var seen = save.station.continents;
+            ui.Map(true, $"{seen.Count} of 7 continents reached: {string.Join(", ", seen)}.   The way around is 1,000 km.");
         }
 
         IEnumerator Leave()

@@ -11,6 +11,9 @@ namespace Nostravector
     {
         public string scene = "";
         public float x, z, heading, orbit;
+        /// <summary>Set once they are far from the station; x and z only mean something near it.</summary>
+        public bool roaming;
+        public double latitude, longitude;
     }
 
     [Serializable]

@@ -4,10 +4,11 @@ using UnityEngine;
 namespace Nostravector
 {
     /// <summary>
-    /// Moves one character by turning its bones: trudging, collapsing, kneeling, waving. The prologue and the residents use it.
-    /// Works on every species. Bodies without leg bones sink into the snow where the others bend their knees.
+    /// Moves one character by turning its bones: trudging, collapsing, kneeling, waving. Works on every species.
+    /// Walking, running, sprinting, jumping, flying, swimming and fighting are in Locomotion.cs.
+    /// Bodies without leg bones sink into the snow where the others bend their knees.
     /// </summary>
-    public class PrologueActor : MonoBehaviour
+    public partial class PrologueActor : MonoBehaviour
     {
         class Joint
         {
@@ -27,8 +28,7 @@ namespace Nostravector
         /// <summary>Folds both arms across the chest against the cold.</summary>
         public float huddle;
         /// <summary>
-        /// For people with time on their hands, each 0 to 1: a nod and a small bow, hops, a dance, and a lunge. All of it comes from the
-        /// body and legs. The sleeves of these models are sculpted onto the coat, so an arm lifted beyond a walking swing drags cloth along.
+        /// For people with time on their hands, each 0 to 1: a wave, hops with both arms up, a dance, and a lunge.
         /// </summary>
         public float greet, cheer, dance, lunge;
         /// <summary>Degrees.</summary>
@@ -65,9 +65,9 @@ namespace Nostravector
             var body = Instantiate(entry.BodyFor(look), root);
             body.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
             body.Apply(look, entry);
-            body.LetLimbsPart();
             var actor = root.gameObject.AddComponent<PrologueActor>();
             actor.Take(body);
+            if (!actor.Rigged) body.LetLimbsPart();     // the others have hands that were never joined to their legs
             return actor;
         }
 
@@ -75,6 +75,7 @@ namespace Nostravector
         {
             var idle = body.GetComponent<WandererIdle>();
             if (idle != null) idle.enabled = false;
+            this.body = body;
             joints.Clear();
             foreach (var bone in body.GetComponentsInChildren<Transform>())
             {
@@ -87,10 +88,13 @@ namespace Nostravector
                     forward = bone.parent.InverseTransformDirection(transform.forward)
                 };
             }
+            Measure();
         }
 
         public void Pose(float dt)
         {
+            if (pace >= 0f) walk = 0f;
+            Still();
             phase += dt * stepsPerSecond * Mathf.PI * walk;
             float s = Mathf.Sin(phase), c = Mathf.Cos(phase), t = Time.time;
             Stepped = walk > 0.2f && s > 0f != stepped;
@@ -113,9 +117,9 @@ namespace Nostravector
             transform.position += new Vector3(0f, (Mathf.Abs(beat) * 0.05f - 0.04f) * dance + Mathf.Max(0f, beat) * 0.16f * cheer - 0.05f * lunge, 0f)
                 + transform.right * (half * 0.09f * dance) + transform.forward * (0.16f * lunge);
             float nod = Mathf.Max(0f, Mathf.Sin(t * 5.2f)) * greet;
-            Turn("Hips", 0f, s * 4f * walk + half * 16f * dance, beat * 3f * dance);
-            Turn("Chest", hunch * (1f - 0.8f * fall) + 10f * knees * (1f - fall) + breath * 0.8f + 9f * greet + 8f * lunge, -s * 7f * walk - half * 14f * dance - 22f * lunge, s * 2.5f * walk + half * 6f * dance);
-            Turn("Head", Mathf.Lerp(headPitch + 14f * knees + 12f * nod, -10f, fall), Mathf.Lerp(headYaw + 18f * lunge, 38f, fall), half * 7f * dance);
+            Turn(Hips, 0f, s * 4f * walk + half * 16f * dance, beat * 3f * dance);
+            Turn(Chest, hunch * (1f - 0.8f * fall) + 10f * knees * (1f - fall) + breath * 0.8f + 9f * greet + 8f * lunge, -s * 7f * walk - half * 14f * dance - 22f * lunge, s * 2.5f * walk + half * 6f * dance);
+            Turn(Head_, Mathf.Lerp(headPitch + 14f * knees + 12f * nod, -10f, fall), Mathf.Lerp(headYaw + 18f * lunge, 38f, fall), half * 7f * dance);
 
             if (legs)
             {
@@ -123,10 +127,10 @@ namespace Nostravector
                 float bendL = Mathf.Max(0f, c) * 46f * walk + 10f * walk, bendR = Mathf.Max(0f, -c) * 46f * walk + 10f * walk;
                 float down = knees * (1f - fall), hop = Mathf.Max(0f, -beat) * cheer;
                 float stepL = Mathf.Max(0f, half) * dance, stepR = Mathf.Max(0f, -half) * dance;
-                Turn("Thigh_L", left - 12f * down - 82f * kneel - 3f * fall - 24f * stepL - 12f * hop - 26f * lunge, 0f, 0f);
-                Turn("Thigh_R", right - 4f * down + 6f * kneel + 2f * fall - 24f * stepR - 12f * hop + 15f * lunge, 0f, 0f);
-                Turn("Shin_L", bendL + 92f * down + 84f * kneel + 5f * fall + 44f * stepL + 24f * hop + 28f * lunge, 0f, 0f);
-                Turn("Shin_R", bendR + 88f * down + 84f * kneel + 3f * fall + 44f * stepR + 24f * hop + 6f * lunge, 0f, 0f);
+                Turn(ThighL, left - 12f * down - 82f * kneel - 3f * fall - 24f * stepL - 12f * hop - 26f * lunge, 0f, 0f);
+                Turn(ThighR, right - 4f * down + 6f * kneel + 2f * fall - 24f * stepR - 12f * hop + 15f * lunge, 0f, 0f);
+                Turn(ShinL, bendL + 92f * down + 84f * kneel + 5f * fall + 44f * stepL + 24f * hop + 28f * lunge, 0f, 0f);
+                Turn(ShinR, bendR + 88f * down + 84f * kneel + 3f * fall + 44f * stepR + 24f * hop + 6f * lunge, 0f, 0f);
             }
 
             // Arms: swing, hug, brace for the fall, and finally lie where they landed.
@@ -135,16 +139,13 @@ namespace Nostravector
             float lift = half * 15f * dance;
             float armL = s * swing + lift - 12f * cheer - 34f * hug - brace - 128f * fall, armR = Mathf.Lerp(-s * swing - lift - 12f * cheer - 15f * lunge - 30f * hug - brace - 62f * fall, -58f, raise);
             float foreL = -12f * walk - 78f * hug - 24f * fall, foreR = Mathf.Lerp(-12f * walk - 82f * hug - 40f * fall, -46f, raise);
-            Turn("Arm_L", armL, 16f * hug, 6f * fall);
-            Turn("Forearm_L", foreL, 30f * hug, 0f);
-            Turn("Arm_R", armR, -16f * hug, -10f * raise - 14f * fall);
-            Turn("Forearm_R", foreR, -30f * hug, 0f);
-        }
-
-        void Turn(string name, float x, float y, float z)
-        {
-            if (!joints.TryGetValue(name, out var j)) return;
-            j.bone.localRotation = Quaternion.AngleAxis(y, j.up) * Quaternion.AngleAxis(x, j.right) * Quaternion.AngleAxis(z, j.forward) * j.rest;
+            Turn(ArmL, armL, 16f * hug, 6f * fall);
+            Turn(ForearmL, foreL, 30f * hug, 0f);
+            Turn(ArmR, armR, -16f * hug, -10f * raise - 14f * fall);
+            Turn(ForearmR, foreR, -30f * hug, 0f);
+            if (Rigged) Express(beat, t);
+            Move(dt);
+            Settle();
         }
     }
 }

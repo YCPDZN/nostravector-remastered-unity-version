@@ -1,0 +1,111 @@
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace Nostravector
+{
+    /// <summary>The pack on somebody's back. It unfolds when it is needed and folds away a moment after landing.</summary>
+    public class Jetpack : MonoBehaviour
+    {
+        PrologueActor who;
+        Transform pack;
+        readonly Transform[] flames = new Transform[2];
+        Light glow;
+        AudioSource sound;
+        TrailRenderer streak;
+        float open, burn, idle = 9f, size = 1f;
+
+        static GameObject Part(string name) { foreach (var f in Resources.Load<GameObject>("Planet/Gear").GetComponentsInChildren<MeshFilter>(true)) if (f.name == name) return f.gameObject; return null; }
+
+        /// <summary>One piece of gear from Gear.fbx, in metres, wearing the given material.</summary>
+        public static Transform Gear(string name, Transform parent, string material)
+        {
+            var part = Instantiate(Part(name), parent);
+            part.name = name;
+            var view = part.GetComponent<MeshRenderer>();
+            view.sharedMaterial = Resources.Load<Material>("Planet/" + material);
+            if (material != "Gear") view.shadowCastingMode = ShadowCastingMode.Off;
+            return part.transform;
+        }
+
+        public static Jetpack Wear(PrologueActor who, Species species)
+        {
+            var j = who.gameObject.AddComponent<Jetpack>();
+            j.who = who;
+            // How far each kind of back is from the spine.
+            float back = species == Species.Grek ? 0.255f : species == Species.Erisian || species == Species.Oilkoumene ? 0.175f : 0.225f;
+            j.size = species == Species.Oilkoumene ? 1.2f : species == Species.Human ? 0.94f : 1.05f;
+            j.pack = new GameObject("Jetpack").transform;
+            j.pack.SetPositionAndRotation(who.Back.position + who.transform.rotation * new Vector3(0f, 0.20f * j.size, -back), who.transform.rotation);
+            Gear("Pack", j.pack, "Gear");
+            Gear("Pack_Light", j.pack, "GearLight");
+            for (int s = 0; s < 2; s++)
+            {
+                j.flames[s] = new GameObject("Flame").transform;
+                j.flames[s].SetParent(j.pack, false);
+                j.flames[s].localPosition = new Vector3(s == 0 ? -0.165f : 0.165f, -0.215f, -0.085f);
+                Gear("Flame", j.flames[s], "Flame");
+            }
+            j.pack.SetParent(who.Back, true);
+            j.glow = new GameObject("Glow").AddComponent<Light>();
+            j.glow.transform.SetParent(j.pack, false);
+            j.glow.transform.localPosition = new Vector3(0f, -0.65f, -0.3f);
+            j.glow.type = LightType.Point;
+            j.glow.color = new Color(0.45f, 0.75f, 1f);
+            j.glow.range = 7f;
+            j.sound = who.gameObject.AddComponent<AudioSource>();
+            j.sound.clip = Sounds.Jet();
+            j.sound.loop = true;
+            j.sound.playOnAwake = false;
+            j.sound.volume = 0f;
+
+            j.streak = new GameObject("Streak").AddComponent<TrailRenderer>();
+            j.streak.transform.SetParent(who.transform.parent, false);
+            j.streak.sharedMaterial = Resources.Load<Material>("Planet/Streak");
+            j.streak.time = 0.17f;
+            j.streak.minVertexDistance = 0.03f;
+            j.streak.widthCurve = new AnimationCurve(new Keyframe(0f, 0.26f), new Keyframe(1f, 0.02f));
+            j.streak.startColor = Color.white;
+            j.streak.endColor = new Color(1f, 1f, 1f, 0f);
+            j.streak.shadowCastingMode = ShadowCastingMode.Off;
+            j.streak.emitting = false;
+            j.Fold(0f);
+            return j;
+        }
+
+        void Fold(float amount)
+        {
+            pack.gameObject.SetActive(amount > 0.01f);
+            // It pops a little past its size before it settles.
+            float s = amount * (1f + 0.35f * Mathf.Sin(amount * Mathf.PI)) * size;
+            var over = pack.parent.lossyScale;
+            pack.localScale = new Vector3(s / over.x, s / over.y, s / over.z);
+        }
+
+        /// <summary>After the body has been posed.</summary>
+        public void Tick(float dt)
+        {
+            burn = Mathf.MoveTowards(burn, who.thrust, dt * (who.thrust > burn ? 9f : 4f));
+            idle = who.airborne && who.thrust > 0f ? 0f : who.airborne ? Mathf.Min(idle, 0.5f) : idle + dt;
+            open = Mathf.MoveTowards(open, idle < 0.9f ? 1f : 0f, dt / 0.16f);
+            Fold(open);
+            foreach (var f in flames)
+            {
+                f.gameObject.SetActive(burn > 0.02f);
+                f.localScale = new Vector3(0.8f + 0.3f * burn, burn * (1.05f + 0.22f * Mathf.Sin(Time.time * 47f)), 0.8f + 0.3f * burn);
+            }
+            glow.intensity = burn * (5f + Mathf.Sin(Time.time * 39f));
+            glow.enabled = burn > 0.02f;
+            sound.volume = burn * 0.30f * GameSettings.Master * GameSettings.Effects;
+            sound.pitch = 0.86f + 0.22f * burn + who.pace * 0.004f;
+            if (burn > 0f && !sound.isPlaying) sound.Play();
+            if (burn <= 0f && sound.isPlaying) sound.Stop();
+            streak.transform.position = who.Fist;
+            streak.emitting = who.Attacking;
+        }
+
+        /// <summary>The scene was laid against another place: the streak must not stretch across it.</summary>
+        public void Jumped() => streak.Clear();
+
+        void OnDestroy() { if (streak != null) Destroy(streak.gameObject); }
+    }
+}

@@ -1,13 +1,27 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:nv="Nostravector">
     <ui:Style src="project://database/Assets/Nostravector/UI/MainMenu.uss" />
+    <ui:Style src="project://database/Assets/Nostravector/UI/Prologue.uss" />
+    <ui:Style src="project://database/Assets/Nostravector/UI/Station.uss" />
     <ui:Style src="project://database/Assets/Nostravector/UI/Frontier.uss" />
     <ui:VisualElement name="screen" class="screen" focusable="true">
         <ui:VisualElement name="tags" class="tags" picking-mode="Ignore" />
-        <ui:VisualElement class="corner" picking-mode="Ignore">
-            <ui:Label class="corner__place" text="ANTARCTICA" picking-mode="Ignore" />
+        <ui:VisualElement name="compass" class="compass" picking-mode="Ignore">
+            <ui:VisualElement name="marks" class="compass__marks" picking-mode="Ignore" />
+            <ui:VisualElement class="compass__needle" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="corner" class="corner" picking-mode="Ignore">
+            <ui:Label name="place" class="corner__place" text="ANTARCTICA" picking-mode="Ignore" />
+            <ui:Label name="where" class="corner__where" picking-mode="Ignore" />
+            <ui:VisualElement name="goal" class="task corner__goal" picking-mode="Ignore">
+                <ui:VisualElement class="task__mark" picking-mode="Ignore" />
+                <ui:Label name="goalText" class="task__text" picking-mode="Ignore" />
+            </ui:VisualElement>
             <ui:Label name="count" class="corner__count" picking-mode="Ignore" />
         </ui:VisualElement>
         <ui:VisualElement name="log" class="log" picking-mode="Ignore" />
+        <ui:VisualElement name="tank" class="tank" picking-mode="Ignore">
+            <ui:VisualElement name="fuel" class="tank__fuel" picking-mode="Ignore" />
+        </ui:VisualElement>
         <ui:VisualElement name="prompt" class="prompt" picking-mode="Ignore">
             <ui:Label class="hints__key" text="E" picking-mode="Ignore" />
             <ui:Label name="promptText" class="prompt__text" picking-mode="Ignore" />
@@ -21,14 +35,37 @@
             <ui:VisualElement name="choices" class="talk__choices" picking-mode="Ignore" />
         </ui:VisualElement>
         <ui:VisualElement name="hints" class="hints keys is-on" picking-mode="Ignore">
-            <ui:Label class="hints__key" text="WASD" picking-mode="Ignore" />
-            <ui:Label class="hints__text" text="Walk" picking-mode="Ignore" />
             <ui:Label class="hints__key" text="SHIFT" picking-mode="Ignore" />
-            <ui:Label class="hints__text" text="Run" picking-mode="Ignore" />
-            <ui:Label class="hints__key" text="DRAG" picking-mode="Ignore" />
-            <ui:Label class="hints__text" text="Look" picking-mode="Ignore" />
+            <ui:Label class="hints__text" text="Sprint" picking-mode="Ignore" />
+            <ui:Label class="hints__key" text="CTRL" picking-mode="Ignore" />
+            <ui:Label class="hints__text" text="Walk" picking-mode="Ignore" />
+            <ui:Label class="hints__key" text="SPACE" picking-mode="Ignore" />
+            <ui:Label class="hints__text" text="Jump, hold to fly" picking-mode="Ignore" />
+            <ui:Label class="hints__key" text="CLICK" picking-mode="Ignore" />
+            <ui:Label class="hints__text" text="Attack" picking-mode="Ignore" />
+            <ui:Label class="hints__key" text="M" picking-mode="Ignore" />
+            <ui:Label class="hints__text" text="Map" picking-mode="Ignore" />
             <ui:Label class="hints__key" text="ESC" picking-mode="Ignore" />
             <ui:Label class="hints__text" text="Menu" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="barTop" class="bar bar--top" picking-mode="Ignore" />
+        <ui:VisualElement name="barBottom" class="bar bar--bottom" picking-mode="Ignore" />
+        <ui:VisualElement name="notice" class="notice" picking-mode="Ignore">
+            <ui:Label name="noticeSmall" class="notice__small" picking-mode="Ignore" />
+            <ui:Label name="noticeBig" class="notice__big notice__big--long" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="speech" class="speech" picking-mode="Ignore">
+            <ui:Label name="who" class="speech__who" picking-mode="Ignore" />
+            <ui:Label name="line" class="speech__line" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="skip" class="skip" picking-mode="Ignore">
+            <ui:Label class="hints__key" text="ESC" picking-mode="Ignore" />
+            <ui:Label class="skip__text" text="Skip" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="atlas" class="atlas" picking-mode="Ignore">
+            <ui:Label class="atlas__title" text="EARTH" picking-mode="Ignore" />
+            <ui:VisualElement name="sheet" class="atlas__sheet" picking-mode="Ignore" />
+            <ui:Label name="atlasNote" class="atlas__note" picking-mode="Ignore" />
         </ui:VisualElement>
         <ui:VisualElement name="fader" class="fader" picking-mode="Ignore" />
     </ui:VisualElement>

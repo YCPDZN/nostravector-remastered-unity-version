@@ -15,9 +15,11 @@ namespace Nostravector
         static readonly int TrimTint = Shader.PropertyToID("_TrimTint");
         static readonly int HairTint = Shader.PropertyToID("_HairTint");
         static readonly int Redacted = Shader.PropertyToID("_Redacted");
+        static readonly int Trailing = Shader.PropertyToID("_Drift");
         static readonly int Posed = Shader.PropertyToID("_Posed");
         MaterialPropertyBlock block, cloth;
         MeshRenderer face, hair;
+        bool? painted;
 
         public float Height => height;
         public bool HasBeard => beard != null;
@@ -53,6 +55,24 @@ namespace Nostravector
             if (beard != null) beard.gameObject.SetActive(bearded);
             if (shaven != null) shaven.gameObject.SetActive(!bearded);
             Send();
+        }
+
+        /// <summary>Colours that are not in anybody's palette, for people from the story.</summary>
+        public void Dye(Color armour, Color trim)
+        {
+            block ??= new MaterialPropertyBlock();
+            block.SetColor(ArmourTint, armour);
+            block.SetColor(TrimTint, trim);
+            cloth?.SetColor(TrimTint, armour);
+            Send();
+        }
+
+        /// <summary>Takes off the face and hair, to make room for a closed helmet. Returns where it goes.</summary>
+        public Transform Bareheaded()
+        {
+            if (face != null) face.gameObject.SetActive(false);
+            if (hair != null) hair.gameObject.SetActive(false);
+            return neck;
         }
 
         void PutOnHead(WandererLook look, Wardrobe wardrobe)
@@ -96,12 +116,24 @@ namespace Nostravector
             Send();
         }
 
+        /// <summary>Lets capes and coat tails trail behind somebody who moves, in metres at the hem.</summary>
+        public void Drift(Vector3 metres)
+        {
+            if (block == null) return;
+            // A model without painted cloth counts as all cloth to the shader, so it is left alone.
+            painted ??= body is SkinnedMeshRenderer skin && skin.sharedMesh != null && skin.sharedMesh.HasVertexAttribute(UnityEngine.Rendering.VertexAttribute.Color);
+            block.SetVector(Trailing, painted.Value ? metres : Vector3.zero);
+            cloth?.SetVector(Trailing, metres);
+            Send();
+        }
+
         void Send()
         {
-            foreach (var part in new[] { body, beard, shaven, face, hair })
-                if (part != null) part.SetPropertyBlock(block);
+            Wear(body); Wear(beard); Wear(shaven); Wear(face); Wear(hair);
             if (cape != null) cape.SetPropertyBlock(cloth);
         }
+
+        void Wear(Renderer part) { if (part != null) part.SetPropertyBlock(block); }
 
         static Color Tint(Color[] palette, int index)
         {

@@ -22,7 +22,10 @@ A sci-fi game made in Unity: the Unity version of Nostravector Remastered.
 - Three save slots, as in the browser game: **Save game**, **Load game** and **Delete a save** on the main menu, and in the pause menu (Esc) in the research station and on the ice. A save puts you back exactly where you stood. The game also keeps itself up to date for **Continue**
 - The research station: the wanderer comes round in a bunk, talks to James Brown, looks at five things and sleeps. In the dream the leader of their own species speaks: Darius Ancin, Vishara, Hak, Am-Grek, Timpur IV or Tyrotaronus. When they wake James is gone and the hatch is open. E uses things, dragging looks around, Esc leaves and keeps your progress
 - Antarctica: once you have gone out through the hatch, **Continue** puts you on the ice beside a lantern, where the residents spend their time. They walk, mine, talk, race, dance, spar and argue, and you can talk to them. WASD or the left stick walks, Shift runs, dragging or the right stick looks around, E or the bottom gamepad button talks, Esc leaves
-- There is no combat, mining or mission for the player yet
+- The whole Earth: Antarctica is one end of a planet 1,000 km around with the real continents, seas and climates. It can be crossed on foot, by jetpack and swimming, with a 40-minute day. The map (M) shows where you are and how many of the seven continents you have reached
+- Finding James: his tracks lead from the station to a meeting with an armoured officer. Speak to him afterwards and he comes along
+- Moving: walk (Ctrl), run, sprint (Shift), jump (Space), jetpack (hold Space), swim, and a three-hit attack (click or F) that breaks stones. The same moves work for all six species
+- There are no enemies or mining yet, and the story stops once James has joined you
 
 ## Where things are
 
@@ -39,7 +42,9 @@ A sci-fi game made in Unity: the Unity version of Nostravector Remastered.
 | `Scripts/Prologue`, `Art/Prologue`, `Audio/Prologue` | The prologue: its timeline is `PrologueDirector.cs` |
 | `Scripts/Residents`, `Resources/ResidentLines.json` | Residents: who they are, what they do and everything they say |
 | `Scripts/Station`, `Art/Station`, `Audio/Station`, `UI/Station.uxml` | The research station and the dream |
-| `Scripts/Frontier`, `UI/Frontier.uxml` | Walking around in Antarctica |
+| `Scripts/Frontier`, `UI/Frontier.uxml` | The open world: camera, residents, James and the officer, compass and map |
+| `Scripts/Planet`, `Resources/Planet` | The planet: `Terra.cs` is the ground as a function, `Planet.cs` shows it, `PlanetLife.cs` plants it, `PlanetSky.cs` lights it, `Explorer.cs` moves a body over it |
+| `Scripts/Characters/Locomotion.cs` | Every movement, for every species |
 | `Editor/ProjectBuilder.cs` | Rebuilds materials, prefabs and scenes |
 
 **Tools > Nostravector > Rebuild scenes** regenerates all four scenes and overwrites changes made to them by hand.
@@ -58,7 +63,7 @@ A sci-fi game made in Unity: the Unity version of Nostravector Remastered.
 - Residents gain a level every 30 minutes of real time, up to 110, and are in Antarctica about 80% of the time, in turns of four minutes. The rules are in `Scripts/Residents/People.cs`. Up to six are shown at once, or three on the lowest quality.
 - Personalities are read from the player's own words by `Personality.cs`. To teach it a trait, add its words there and lines for it in `ResidentLines.json`.
 - The lines come from the browser game. Swearing, and lines about empires, guilds, bases and space flight, are left out because those are not in this version.
-- Residents nod, hop and lunge but never lift their arms: the sleeves of these models are joined to their coats, so cloth tears when an arm goes up.
+- Every playable body has the same 15 bones (the Oilkoumene also have a tail), so a movement written once in `Locomotion.cs` works for everybody. Models of the story cast that are not playable keep the older, stiffer rig.
 
 ## Human wardrobe
 

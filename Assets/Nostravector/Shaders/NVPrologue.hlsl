@@ -8,6 +8,9 @@ float4 _NVLampColor;   // rgb
 float4 _NVWindOffset;  // xyz: how far the wind has carried the snow
 float4 _NVStorm;       // x: storm strength, y: fog on characters, z: snow lying on characters
 float4 _NVTrail;       // x: where the footprints begin (z), y: where the wanderer is (z), z: their x, w: 1 when visible
+#ifdef NV_WORLD_SKY
+float4 _NVDay;
+#endif
 float4 _NVMoon;        // xyz: direction toward the moon, w: strength
 
 float2 NVHash2(float2 p)
@@ -205,7 +208,9 @@ half3 NVPolarSky(float3 rd, float jitter)
     float up = saturate(rd.y);
     float3 c = lerp(float3(0.040, 0.064, 0.110), float3(0.0045, 0.0085, 0.022), pow(up, 0.42));
     float west = saturate(dot(normalize(float3(rd.x, 0.0, rd.z) + 1e-5), normalize(float3(0.55, 0.0, -0.85))) * 0.5 + 0.5);
+    #ifndef NV_WORLD_SKY
     c += float3(0.30, 0.135, 0.075) * exp(-up * 13.0) * pow(west, 7.0) * 0.55;   // the sun that will not rise until spring
+    #endif
     c += float3(0.05, 0.075, 0.12) * exp(-up * 6.0) * pow(west, 3.0);
 
     float3 axis = normalize(float3(0.80, 0.50, 0.30));
@@ -232,7 +237,11 @@ half3 NVPolarSky(float3 rd, float jitter)
     }
     float md = dot(rd, normalize(_NVMoon.xyz));
     c += float3(0.60, 0.72, 0.95) * _NVMoon.w * (0.16 * pow(saturate(md), 90.0) + 0.035 * pow(saturate(md), 9.0));
+    #ifdef NV_WORLD_SKY
+    if (_NVDay.z > 0.01) c += NVAurora(rd, jitter) * 8.5 * _NVDay.z;     // only near the poles
+    #else
     c += NVAurora(rd, jitter) * 8.5;
+    #endif
     return c;
 }
 #endif

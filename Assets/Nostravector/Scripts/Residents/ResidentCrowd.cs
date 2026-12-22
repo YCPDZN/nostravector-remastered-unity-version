@@ -354,14 +354,14 @@ namespace Nostravector
             string kind = a.task.kind;
             bool there = !going;
             void Ease(ref float value, float target, float rate) => value = Mathf.MoveTowards(value, target, dt * rate);
-            body.walk = Mathf.Clamp01(a.pace / WalkSpeed);
-            body.stepsPerSecond = Mathf.Lerp(1.65f, 2.9f, Mathf.InverseLerp(WalkSpeed, RunSpeed, a.pace));
+            body.pace = a.pace;
             Ease(ref body.kneel, there && doing == ResidentAgent.Doing.Mine ? 1f : 0f, 1.8f);
             Ease(ref body.greet, there && (doing == ResidentAgent.Doing.Greet || (doing == ResidentAgent.Doing.Visit && a.task.waited < 1.6f)) ? 1f : 0f, 3.4f);
             Ease(ref body.cheer, there && (doing == ResidentAgent.Doing.Cheer || (kind == "race" && a.task.waited > 0f)) ? 1f : 0f, 3.4f);
             Ease(ref body.dance, there && (doing == ResidentAgent.Doing.Dance || kind == "dance") ? 1f : 0f, 2.6f);
             float spar = there && kind == "spar" ? Mathf.Max(0f, Mathf.Sin(a.task.waited * 4.4f + (a.at.x > a.task.with.at.x ? Mathf.PI : 0f))) : 0f;
-            Ease(ref body.lunge, spar, 7f);
+            if (body.Rigged) { if (spar > 0.9f) body.Attack(); }
+            else Ease(ref body.lunge, spar, 7f);
             float lean = kind == "spar" && there ? 7f : a.pace > 2f ? 11f : body.kneel * 16f + (a.mind.Is("shy") ? 5f : a.mind.Is("proud") ? -3f : 2f);
             Ease(ref body.hunch, lean, 30f);
             bool speaking = a.sayingFor > 0f && there;

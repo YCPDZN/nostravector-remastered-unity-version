@@ -5,8 +5,8 @@ using UnityEngine.UIElements;
 
 namespace Nostravector
 {
-    /// <summary>Everything flat out on the ice: name tags, speech bubbles, the chat in the corner and the conversation box.</summary>
-    public class FrontierView
+    /// <summary>Everything flat out in the world: name tags, speech bubbles, the chat in the corner and the conversation box. The compass, signs and map are in PlanetView.cs.</summary>
+    public partial class FrontierView
     {
         const int LogLines = 6;
 
@@ -18,7 +18,6 @@ namespace Nostravector
 
         /// <summary>Esc: ends the conversation, or leaves for the menu.</summary>
         public event Action Cancelled;
-        public event Action<Vector2> Dragged;
 
         readonly VisualElement screen, tags, log, talk, choices, prompt, fader, hints;
         readonly Label talkWho, talkAbout, talkLine, promptText, count;
@@ -47,19 +46,18 @@ namespace Nostravector
                 int index = choices.IndexOf(screen.focusController.focusedElement as VisualElement);
                 choices[(Mathf.Max(index, 0) + step + choices.childCount) % choices.childCount].Focus();
             }, TrickleDown.TrickleDown);
-            screen.RegisterCallback<PointerDownEvent>(e => { if (e.target == screen) screen.CapturePointer(e.pointerId); });
-            screen.RegisterCallback<PointerMoveEvent>(e => { if (screen.HasPointerCapture(e.pointerId)) Dragged?.Invoke(e.deltaPosition); });
-            screen.RegisterCallback<PointerUpEvent>(e => { if (screen.HasPointerCapture(e.pointerId)) screen.ReleasePointer(e.pointerId); });
+            FindSigns(root);
             screen.schedule.Execute(() => screen.Focus());
         }
 
         /// <summary>After something else had the keyboard.</summary>
         public void Refocus() => screen.Focus();
 
-        public void Prompt(ResidentAgent near)
+        /// <summary>What E would do now. Null for nothing.</summary>
+        public void Prompt(string text)
         {
-            Show(prompt, near != null);
-            if (near != null) promptText.text = $"Talk to {Speech.Name(near.who.look.callsign)}";
+            Show(prompt, text != null);
+            if (text != null) promptText.text = text;
         }
 
         public void Talk(ResidentAgent who, string line, params (string text, Action chosen)[] options)
@@ -108,13 +106,15 @@ namespace Nostravector
             entries.RemoveAt(0);
         }
 
-        public void Tick(float dt, float fade, List<ResidentAgent> around, ResidentAgent talking, Camera view)
+        public void Tick(float dt, float fade, List<ResidentAgent> around, ResidentAgent talking, Camera view, bool home)
         {
             clock += dt;
+            TickSigns();
             fader.style.opacity = fade;
             while (entries.Count > 0 && entries[0].until < clock) Drop();
             foreach (var (line, until) in entries) line.style.opacity = Mathf.Clamp01((until - clock) / 2f);
-            count.text = residents == 0 ? "Nobody lives here yet. Send a wanderer into the world from Wanderers, on the main menu."
+            count.text = !home ? ""
+                : residents == 0 ? "Nobody lives here yet. Send a wanderer into the world from Wanderers, on the main menu."
                 : around.Count == 0 ? "Everybody is elsewhere on Earth. They come and go every few minutes."
                 : around.Count == 1 ? "1 resident nearby" : $"{around.Count} residents nearby";
 

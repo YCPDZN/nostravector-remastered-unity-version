@@ -556,8 +556,7 @@ namespace Nostravector
 
             player.ground = new Vector3(at.x, 0f, at.y);
             player.yaw = heading;
-            player.walk = Mathf.MoveTowards(player.walk, Mathf.Clamp01(really / WalkSpeed), dt * 6f);
-            player.stepsPerSecond = Mathf.Lerp(1.8f, 2.7f, Mathf.InverseLerp(WalkSpeed, RunSpeed, really));
+            player.pace = Mathf.MoveTowards(Mathf.Max(player.pace, 0f), really, dt * 14f);
             player.hunch = 2f;
             player.Pose(dt);
             if (player.Stepped) PlayOnce(step, 0.10f);

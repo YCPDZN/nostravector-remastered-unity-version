@@ -21,6 +21,7 @@ Shader "Nostravector/Character"
         _TrimTint ("Trim", Color) = (1,1,1,0)
         _HairTint ("Hair", Color) = (1,1,1,0)
         _Wind ("Wind (xyz direction, w metres)", Vector) = (0.5, 0.1, -0.85, 0.11)
+        _Drift ("How far loose cloth trails (metres)", Vector) = (0, 0, 0, 0)
         [Toggle] _Posed ("Hide faces between limbs (turn on when the character moves)", Float) = 0
         _Redacted ("Redacted to an outline", Range(0, 1)) = 0
     }
@@ -31,7 +32,7 @@ Shader "Nostravector/Character"
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         CBUFFER_START(UnityPerMaterial)
-            float4 _BaseMap_ST, _RefLum, _SkinRef, _Wind;
+            float4 _BaseMap_ST, _RefLum, _SkinRef, _Wind, _Drift;
             half4 _SkinTint, _ArmourTint, _TrimTint, _HairTint;
             float _BumpScale, _Glow, _Visor, _Posed, _Redacted;
         CBUFFER_END
@@ -41,7 +42,7 @@ Shader "Nostravector/Character"
         {
             float t = _Time.y;
             float wave = 0.55 + 0.45 * sin(t * 1.3 + ws.x * 2.1 + ws.y * 1.7) + 0.22 * sin(t * 3.1 - ws.x * 4.0 + ws.y * 3.3);
-            return ws + (_Wind.xyz * wave + float3(0.35, 0.0, 0.1) * sin(t * 2.2 + ws.y * 5.0 + ws.x * 3.0)) * (_Wind.w * amount);
+            return ws + (_Wind.xyz * wave + float3(0.35, 0.0, 0.1) * sin(t * 2.2 + ws.y * 5.0 + ws.x * 3.0)) * (_Wind.w * amount) + _Drift.xyz * (amount * amount * (0.86 + 0.14 * sin(t * 9.0 + ws.y * 6.0)));
         }
         ENDHLSL
 
