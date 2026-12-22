@@ -3,6 +3,7 @@
     <ui:Style src="project://database/Assets/Nostravector/UI/Prologue.uss" />
     <ui:Style src="project://database/Assets/Nostravector/UI/Station.uss" />
     <ui:Style src="project://database/Assets/Nostravector/UI/Frontier.uss" />
+    <ui:Style src="project://database/Assets/Nostravector/UI/Touch.uss" />
     <ui:VisualElement name="screen" class="screen" focusable="true">
         <ui:VisualElement name="tags" class="tags" picking-mode="Ignore" />
         <ui:VisualElement name="compass" class="compass" picking-mode="Ignore">

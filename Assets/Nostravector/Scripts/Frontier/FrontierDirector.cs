@@ -35,6 +35,8 @@ namespace Nostravector
 
         FrontierView ui;
         PauseMenu pause;
+        TouchPad touch;                 // null without a touch screen
+        TouchPad.Button jump, attack, chart;
         ResidentCrowd crowd;
         Planet planet;
         PlanetSky sky;
@@ -95,10 +97,18 @@ namespace Nostravector
             crowd.Player = Flat(from);
             crowd.Begin(save.residents, catalog, planet.HomeHeight, speech, rich ? 6 : 3);
 
+            Mobile.Fit(GetComponent<UIDocument>(), true);
             var root = GetComponent<UIDocument>().rootVisualElement;
             ui = new FrontierView(root, save.residents.Count);
             pause = new PauseMenu(root, Snapshot, ui.Refocus, () => { if (!leaving) StartCoroutine(Leave()); });
             ui.Cancelled += Cancel;
+            if (Mobile.On)
+            {
+                touch = new TouchPad(root, "Left thumb walks, past the ring sprints.  Right thumb looks around.  Hold JUMP to fly.");
+                jump = touch.Add("JUMP", "pad__jump", true);
+                attack = touch.Add("ATTACK", "pad__attack", true);
+                chart = touch.Add("MAP", "pad__map");
+            }
             crowd.Said += (agent, text) => ui.Log(agent, text);
             story = JamesMeeting.Begin(planet, life, catalog, ui, save.station, player);
             story.Changed += () => Snapshot();
@@ -131,6 +141,9 @@ namespace Nostravector
             SaveSystem.Write(save);
             return save;
         }
+
+        /// <summary>A phone may close the game for good any time after it leaves the screen.</summary>
+        void OnApplicationPause(bool away) { if (away && player != null && !leaving) Snapshot(); }
 
         void OnDisable()
         {
@@ -218,9 +231,11 @@ namespace Nostravector
             if (!leaving && (planet.Ready || Time.timeSinceLevelLoad > 25f)) fade = Mathf.MoveTowards(fade, 0f, dt / 1.6f);
 
             bool free = talkingTo == null && !leaving && !pause.Open && !pause.JustChanged && !story.Holds && !ui.MapOpen && planet.Ready;
+            touch?.Tick(free);
             var keys = Read();
+            if (touch != null && touch.Menu.Pressed) { Cancel(); free = false; }
             if (keys.map && !pause.Open && talkingTo == null && !story.Holds && !leaving) ToggleMap();
-            Hold(free);
+            Hold(free && !Mobile.On);
             if (free)
             {
                 orbit += keys.turn.x;
@@ -310,6 +325,19 @@ namespace Nostravector
                 k.use |= pad.buttonNorth.wasPressedThisFrame;
                 k.attack |= pad.buttonWest.wasPressedThisFrame || pad.rightTrigger.wasPressedThisFrame;
                 k.map |= pad.selectButton.wasPressedThisFrame;
+            }
+            if (touch != null)
+            {
+                float push = touch.Move.magnitude;
+                k.move += touch.Move;
+                k.stroll |= push > 0.1f && push < 0.6f;
+                k.turn += touch.Turn;
+                k.sprint |= touch.Sprint;
+                k.jump |= jump.Pressed;
+                k.hold |= jump.Held;
+                k.use |= touch.Use.Pressed;
+                k.attack |= attack.Pressed;
+                k.map |= chart.Pressed || ui.MapOpen && Mobile.Tapped;
             }
             k.move = Vector2.ClampMagnitude(k.move, 1f);
             return k;
@@ -512,7 +540,7 @@ namespace Nostravector
             ui.Dot("You", "you", latitude, longitude, true);
             ui.Dot("Research station", "", Terra.HomeLatitude, Terra.HomeLongitude, planet.FromHome(player.at) > 4000.0);
             var seen = save.station.continents;
-            ui.Map(true, $"{seen.Count} of 7 continents reached: {string.Join(", ", seen)}.   The way around is 1,000 km.");
+            ui.Map(true, $"{seen.Count} of 7 continents reached: {string.Join(", ", seen)}.   The way around is 1,000 km.{(Mobile.On ? "   Tap to close." : "")}");
         }
 
         IEnumerator Leave()

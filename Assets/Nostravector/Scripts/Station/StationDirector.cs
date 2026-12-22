@@ -129,6 +129,7 @@ namespace Nostravector
 
         StationView ui;
         PauseMenu pause;
+        TouchPad touch;                 // null without a touch screen
         PrologueActor player, james;
         AudioSource voice, effects, windSource;
         ExpeditionSave save;
@@ -147,8 +148,10 @@ namespace Nostravector
             // Played on its own in the Editor it starts from the beginning and leaves the save alone.
             rehearsal = Application.isEditor && Time.time < 1f;
             progress = rehearsal || save == null ? new StationProgress() : save.station;
+            Mobile.Fit(GetComponent<UIDocument>(), true);
             var root = GetComponent<UIDocument>().rootVisualElement;
             ui = new StationView(root);
+            if (Mobile.On) touch = new TouchPad(root, "Left thumb walks, past the ring runs.  Right thumb looks around.");
             pause = new PauseMenu(root, Snapshot, null, () => StartCoroutine(Leave(menuScene)));
             if (progress.woke && save.place.scene == Here)
             {
@@ -198,6 +201,9 @@ namespace Nostravector
         }
 
         void OnDisable() => Time.timeScale = 1f;
+
+        /// <summary>A phone may close the game for good any time after it leaves the screen.</summary>
+        void OnApplicationPause(bool away) { if (away && progress != null && progress.woke) Keep(); }
 
         int SeenCount { get { int n = 0; foreach (var s in Spots) if (progress.seen.Contains(s.id)) n++; return n; } }
         bool AllSeen => SeenCount >= Spots.Length;
@@ -445,7 +451,7 @@ namespace Nostravector
         {
             var keys = Keyboard.current; var mouse = Mouse.current; var pad = Gamepad.current;
             return keys != null && (keys.eKey.wasPressedThisFrame || keys.spaceKey.wasPressedThisFrame || keys.enterKey.wasPressedThisFrame || keys.numpadEnterKey.wasPressedThisFrame)
-                || mouse != null && mouse.leftButton.wasPressedThisFrame || pad != null && pad.buttonSouth.wasPressedThisFrame;
+                || mouse != null && mouse.leftButton.wasPressedThisFrame || pad != null && pad.buttonSouth.wasPressedThisFrame || Mobile.Tapped;
         }
 
         static bool Cancelled()
@@ -478,7 +484,8 @@ namespace Nostravector
             windSource.volume = Mathf.MoveTowards(windSource.volume, windTo * GameSettings.Master * GameSettings.Effects, dt * 0.25f);
 
             pause.Tick();
-            if (!leaving && !pause.Open && !pause.JustChanged && Cancelled())
+            touch?.Tick(!busy && !pause.Open && !pause.JustChanged);
+            if (!leaving && !pause.Open && !pause.JustChanged && (Cancelled() || ui.SkipTapped || touch != null && touch.Menu.Pressed))
             {
                 if (!progress.woke) skip = true;
                 else if (!busy) pause.Show();
@@ -536,6 +543,14 @@ namespace Nostravector
                 tilt = Mathf.Clamp(tilt - turn.y * 80f * dt, -12f, 42f);
                 run |= pad.leftStick.ReadValue().magnitude > 0.92f;
                 use |= pad.buttonSouth.wasPressedThisFrame;
+            }
+            if (touch != null)
+            {
+                move += touch.Move;
+                orbit += touch.Turn.x;
+                tilt = Mathf.Clamp(tilt - touch.Turn.y * 0.6f, -12f, 42f);
+                run |= touch.Sprint;
+                use |= touch.Use.Pressed;
             }
             move = Vector2.ClampMagnitude(move, 1f);
         }

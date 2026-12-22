@@ -53,7 +53,12 @@ namespace Nostravector
             Control.Add(value);
 
             area.RegisterCallback<PointerDownEvent>(e => { area.CapturePointer(e.pointerId); Drag(e.localPosition.x); });
-            area.RegisterCallback<PointerMoveEvent>(e => { if (area.HasPointerCapture(e.pointerId)) Drag(e.localPosition.x); });
+            area.RegisterCallback<PointerMoveEvent>(e =>
+            {
+                if (!area.HasPointerCapture(e.pointerId)) return;
+                e.StopPropagation();        // or the list around it scrolls along
+                Drag(e.localPosition.x);
+            });
             area.RegisterCallback<PointerUpEvent>(e => { if (area.HasPointerCapture(e.pointerId)) area.ReleasePointer(e.pointerId); });
             Refresh();
         }
@@ -126,15 +131,15 @@ namespace Nostravector
     public class SettingsView
     {
         public readonly List<VisualElement> Lines = new List<VisualElement>();
-        readonly VisualElement root;
+        readonly VisualElement rowsRoot;
         readonly List<SettingRow> rows = new List<SettingRow>();
 
         public SettingsView(VisualElement root, Action back)
         {
-            this.root = root;
             var title = new Label("SETTINGS") { pickingMode = PickingMode.Ignore };
             title.AddToClassList("view__title");
             root.Add(title);
+            rowsRoot = Mobile.Rows(root);
 
             Group("Audio");
             Row(new SliderRow("Master volume", "Everything you hear.", () => GameSettings.Master, v => GameSettings.Master = v));
@@ -142,11 +147,12 @@ namespace Nostravector
             Row(new SliderRow("Effects", "Interface and world sound.", () => GameSettings.Effects, v => GameSettings.Effects = v));
 
             Group("Display");
-            Row(new ChoiceRow("Resolution", "Takes effect immediately in a build.", ResolutionNames, () => GameSettings.ResolutionIndex, v => GameSettings.Resolution = v));
-            Row(new ChoiceRow("Window mode", "Takes effect immediately in a build.", () => GameSettings.WindowModes, () => GameSettings.WindowMode, v => GameSettings.WindowMode = v));
+            // A phone has one screen and one window, and always waits for the display.
+            if (!Mobile.On) Row(new ChoiceRow("Resolution", "Takes effect immediately in a build.", ResolutionNames, () => GameSettings.ResolutionIndex, v => GameSettings.Resolution = v));
+            if (!Mobile.On) Row(new ChoiceRow("Window mode", "Takes effect immediately in a build.", () => GameSettings.WindowModes, () => GameSettings.WindowMode, v => GameSettings.WindowMode = v));
             Row(new ChoiceRow("Graphics quality", "Shadows, cloud detail, star density and render scale.", () => QualitySettings.names, () => GameSettings.Quality, v => GameSettings.Quality = v));
-            Row(new ChoiceRow("VSync", "Matches the frame rate to your screen.", () => OffOn, () => GameSettings.VSync ? 1 : 0, v => GameSettings.VSync = v == 1));
-            Row(new ChoiceRow("Frame rate limit", "Used only while VSync is off.", FrameLimitNames, () => GameSettings.FrameLimit, v => GameSettings.FrameLimit = v));
+            if (!Mobile.On) Row(new ChoiceRow("VSync", "Matches the frame rate to your screen.", () => OffOn, () => GameSettings.VSync ? 1 : 0, v => GameSettings.VSync = v == 1));
+            Row(new ChoiceRow("Frame rate limit", Mobile.On ? "30 keeps the phone cooler and the battery fuller." : "Used only while VSync is off.", FrameLimitNames, () => GameSettings.FrameLimit, v => GameSettings.FrameLimit = v));
             Row(new SliderRow("Brightness", "Raise it until the far peaks are just visible.", () => GameSettings.Brightness, v => GameSettings.Brightness = v));
 
             Group("Accessibility");
@@ -176,7 +182,7 @@ namespace Nostravector
         static IReadOnlyList<string> FrameLimitNames()
         {
             var names = new List<string>();
-            foreach (int limit in GameSettings.FrameLimits) names.Add(limit > 0 ? $"{limit} fps" : "Unlimited");
+            foreach (int limit in GameSettings.FrameLimits) if (!Mobile.On || limit > 0 && limit <= 120) names.Add(limit > 0 ? $"{limit} fps" : "Unlimited");
             return names;
         }
 
@@ -186,10 +192,10 @@ namespace Nostravector
         {
             var label = new Label(name) { pickingMode = PickingMode.Ignore };
             label.AddToClassList("group");
-            root.Add(label);
+            rowsRoot.Add(label);
         }
 
-        void Row(SettingRow row) { root.Add(row); rows.Add(row); Lines.Add(row); }
+        void Row(SettingRow row) { rowsRoot.Add(row); rows.Add(row); Lines.Add(row); }
 
         void Action(VisualElement parent, string label, string detail, Action chosen)
         {

@@ -15,10 +15,16 @@ namespace Nostravector
 
         void OnEnable()
         {
+            Mobile.Fit(GetComponent<UIDocument>());
             var root = GetComponent<UIDocument>().rootVisualElement;
             screen = root.Q("screen");
             fader = root.Q("fader");
             screen.RegisterCallback<NavigationCancelEvent>(_ => { if (!leaving) StartCoroutine(Leave()); });
+            if (Mobile.On)
+            {
+                root.Q<Label>(className: "placeholder__text").text = "Gameplay starts in this scene. Tap for the main menu.";
+                screen.RegisterCallback<PointerDownEvent>(_ => { if (!leaving) StartCoroutine(Leave()); });
+            }
             screen.schedule.Execute(() => screen.Focus());
             StartCoroutine(Fade(1f, 0f, 1.6f));
         }

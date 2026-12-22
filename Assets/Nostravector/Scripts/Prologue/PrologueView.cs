@@ -30,6 +30,11 @@ namespace Nostravector
                 else if (e.keyCode == KeyCode.Space || e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter) Next?.Invoke();
             });
             screen.RegisterCallback<PointerDownEvent>(_ => Next?.Invoke());
+            if (Mobile.On)
+            {
+                hint.pickingMode = PickingMode.Position;
+                hint.RegisterCallback<PointerDownEvent>(e => { e.StopPropagation(); if (hint.ClassListContains("is-on")) Skip?.Invoke(); });
+            }
             // A gamepad has no key events: submit and cancel arrive as navigation. Keyboards send both, so theirs are ignored here.
             screen.RegisterCallback<NavigationSubmitEvent>(_ => { if (!Keyboard) Next?.Invoke(); });
             screen.RegisterCallback<NavigationCancelEvent>(_ => { if (!Keyboard) Skip?.Invoke(); });

@@ -1,0 +1,825 @@
+/* Phones and tablets. Mobile.cs puts the class "touch" on the root and sets the height of the panel: 600 px on a small phone, up to 900 on a tablet.
+   The width follows from the shape of the screen and is at least 1066. A finger needs about 60 px.
+   Every rule here starts with .touch, or with .pad for what only exists on a touch screen, so nothing changes with a mouse. */
+
+/* ---------- keys nobody has */
+.touch .hints__key,
+.touch .hints__text,
+.touch .keys,
+.touch .marker,
+.touch .is-inside > .hints {
+    display: none;
+}
+
+.touch .hints {
+    right: 24px;
+    bottom: 14px;
+    padding: 0;
+    background-color: rgba(4, 5, 10, 0);
+    font-size: 14px;
+}
+
+.touch .hints__version {
+    margin-right: 0;
+}
+
+/* ---------- title and main menu */
+.touch .scrim {
+    width: 860px;
+}
+
+.touch .brand__emblem {
+    left: 40px;
+    top: 26px;
+    width: 88px;
+    height: 78px;
+}
+
+.touch .brand__wordmark {
+    left: 126px;
+    top: 20px;
+    width: 500px;
+    height: 78px;
+}
+
+.touch .brand__division {
+    display: none;
+}
+
+/* A view inside the menu needs the whole height. */
+.touch .is-inside > .brand {
+    display: none;
+}
+
+.touch .view {
+    left: 40px;
+}
+
+.touch .view--main {
+    top: 128px;
+    bottom: auto;
+    width: 600px;
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.touch .view--main > .menu-item {
+    width: 298px;
+    height: 70px;
+    padding-left: 12px;
+    padding-right: 0;
+    font-size: 21px;
+    letter-spacing: 18px;
+    word-spacing: 16px;
+}
+
+.touch .menu-item:focus {
+    translate: 6px 0;
+}
+
+.touch .menu-item--small {
+    height: 60px;
+    font-size: 20px;
+    letter-spacing: 18px;
+    word-spacing: 20px;
+}
+
+.touch .view__title {
+    flex-shrink: 0;
+    font-size: 24px;
+    margin-bottom: 10px;
+}
+
+.touch .detail {
+    left: 52px;
+    bottom: 18px;
+    width: 600px;
+    font-size: 17px;
+}
+
+.touch .is-inside > .detail {
+    left: auto;
+    right: 24px;
+    bottom: 14px;
+    width: 38%;
+    color: var(--silver);
+    text-shadow: 0 1px 6px rgba(4, 5, 10, 0.95);
+    -unity-text-align: lower-right;
+}
+
+/* ---------- views: rows scroll, the buttons under them stay */
+.touch .scroller {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+}
+
+.touch .view--settings,
+.touch .view--files,
+.touch .view--file,
+.touch .view--people,
+.touch .view--person,
+.touch .view--slots,
+.touch .view--credits {
+    top: 20px;
+    bottom: 12px;
+    width: 46%;
+    max-width: 620px;
+}
+
+.touch .view--settings,
+.touch .view--slots,
+.touch .view--credits {
+    width: 640px;
+    max-width: 640px;
+}
+
+.touch .group {
+    margin-top: 12px;
+    font-size: 15px;
+}
+
+.touch .row {
+    height: 60px;
+    font-size: 18px;
+}
+
+.touch .row__control,
+.touch .slider,
+.touch .stepper__arrow {
+    height: 60px;
+}
+
+.touch .stepper__arrow {
+    width: 64px;
+    font-size: 34px;
+}
+
+.touch .slider__knob {
+    top: 16px;
+    width: 8px;
+    height: 28px;
+    margin-left: -4px;
+}
+
+.touch .settings__actions {
+    flex-direction: row;
+    flex-shrink: 0;
+    margin-top: 6px;
+}
+
+.touch .settings__actions > .menu-item {
+    padding-right: 48px;
+}
+
+/* ---------- options side by side */
+.touch .chips,
+.touch .swatches {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+}
+
+.touch .chip,
+.touch .creator__form .chip,
+.touch .creator__form .row--tight .chip {
+    height: 52px;
+    margin-right: 6px;
+    padding: 0 9px;
+    font-size: 17px;
+}
+
+.touch .swatch {
+    width: 54px;
+    height: 48px;
+    margin-right: 2px;
+}
+
+.touch .row--chips,
+.touch .view .creator__form .row,
+.touch .view .creator__form .row--tight {
+    height: auto;
+    min-height: 60px;
+    flex-shrink: 0;
+}
+
+.touch .row--chips > .row__control,
+.touch .view .row--wide > .row__control,
+.touch .creator__form .row__control,
+.touch .creator__form .row--roomy > .row__control,
+.touch .creator__form .row--tight > .row__control {
+    width: auto;
+    height: auto;
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+}
+
+.touch .creator__form .row__label,
+.touch .row--chips > .row__label {
+    width: 122px;
+    flex-grow: 0;
+    flex-shrink: 0;
+    white-space: normal;
+    font-size: 16px;
+}
+
+/* ---------- character creator */
+.touch .view--creator {
+    left: 0;
+}
+
+.touch .creator__form {
+    left: 40px;
+    top: 20px;
+    bottom: 12px;
+    width: 46%;
+    max-width: 620px;
+}
+
+.touch .creator__form .view__title {
+    margin-bottom: 4px;
+}
+
+.touch .callsign > .unity-base-field__label {
+    width: 122px;
+    flex-grow: 0;
+    flex-shrink: 0;
+    font-size: 16px;
+}
+
+.touch .callsign > .unity-base-field__input {
+    width: auto;
+    height: 48px;
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+}
+
+.touch .creator__lore,
+.touch .creator__lore.is-dark {
+    position: relative;
+    right: auto;
+    top: auto;
+    width: auto;
+    margin-top: 22px;
+    margin-bottom: 16px;
+    opacity: 1;
+}
+
+.touch .creator__actions {
+    flex-shrink: 0;
+    margin-top: 4px;
+}
+
+.touch .creator__actions > .menu-item {
+    padding-right: 26px;
+    font-size: 18px;
+    letter-spacing: 12px;
+}
+
+/* ---------- Nostrapedia, wanderers */
+.touch .files,
+.touch .people {
+    height: auto;
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    margin-top: 6px;
+    margin-bottom: 0;
+}
+
+.touch .files__back {
+    margin-top: 0;
+}
+
+.touch .view--files > .menu-item,
+.touch .view--file > .menu-item,
+.touch .view--people > .menu-item,
+.touch .view--person > .menu-item {
+    flex-shrink: 0;
+}
+
+.touch .file-item {
+    width: 100%;
+    flex-shrink: 0;
+    letter-spacing: 3px;
+}
+
+.touch .person__note {
+    font-size: 14px;
+    letter-spacing: 0;
+}
+
+.touch .file__name {
+    font-size: 26px;
+    white-space: normal;
+}
+
+.touch .file__title,
+.touch .file__notice {
+    font-size: 17px;
+    white-space: normal;
+    margin-bottom: 8px;
+}
+
+.touch .file__page,
+.touch .fact,
+.touch .file__stance,
+.touch .file__text,
+.touch .mind__note,
+.touch .mind__words,
+.touch .mind__reading,
+.touch .ideas {
+    width: 100%;
+    flex-shrink: 0;
+}
+
+.touch .file__page {
+    flex-shrink: 1;
+}
+
+.touch .fact__label {
+    width: 132px;
+    font-size: 15px;
+}
+
+.touch .fact__value,
+.touch .file__text,
+.touch .mind__note,
+.touch .mind__reading {
+    font-size: 17px;
+}
+
+.touch .file__stance {
+    font-size: 19px;
+}
+
+.touch .idea {
+    height: 48px;
+    margin-right: 6px;
+}
+
+/* ---------- save slots, pause, questions */
+.touch .slot {
+    width: 100%;
+    flex-shrink: 0;
+    margin-bottom: 10px;
+    padding: 11px 18px 13px 18px;
+    font-size: 14px;
+}
+
+.touch .slot:focus {
+    translate: 0 0;
+}
+
+.touch .slot__who {
+    margin-top: 2px;
+    font-size: 21px;
+}
+
+.touch .slot__about {
+    font-size: 15px;
+    white-space: normal;
+}
+
+.touch .slots__note {
+    height: auto;
+    min-height: 26px;
+    margin-top: 2px;
+    font-size: 17px;
+    white-space: normal;
+}
+
+.touch .pause__column {
+    margin-left: 60px;
+    width: 640px;
+}
+
+.touch .dialog__body {
+    margin-left: 60px;
+    width: 800px;
+}
+
+.touch .dialog__title {
+    font-size: 30px;
+}
+
+.touch .dialog__text {
+    margin-bottom: 28px;
+    font-size: 19px;
+}
+
+.touch .dialog-item {
+    height: 64px;
+}
+
+.touch .placeholder {
+    left: 60px;
+    bottom: 80px;
+}
+
+/* ---------- words over a scene */
+.touch .speech {
+    left: 40px;
+    right: 40px;
+    bottom: 22px;
+    width: auto;
+    min-height: 0;
+    margin-left: 0;
+    padding: 14px 24px 18px 24px;
+}
+
+.touch .speech__who {
+    font-size: 16px;
+}
+
+.touch .speech__line {
+    margin-top: 4px;
+    font-size: 24px;
+}
+
+/* Tapped anywhere, so the box does not have to say where. */
+.touch .more {
+    display: none;
+}
+
+.touch .skip {
+    right: 24px;
+    top: 16px;
+    bottom: auto;
+    height: 56px;
+    padding: 0 26px;
+    border-width: 1px;
+    border-color: rgba(205, 210, 220, 0.5);
+    background-color: rgba(4, 5, 10, 0.5);
+}
+
+.touch .skip__text {
+    margin-left: 0;
+    font-size: 17px;
+    color: var(--frost);
+}
+
+.touch .bar {
+    height: 52px;
+    transition-property: translate;
+    transition-duration: 0.8s;
+}
+
+.touch .quote {
+    left: 40px;
+    right: 40px;
+    bottom: 76px;
+}
+
+.touch .quote__text {
+    font-size: 27px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+
+.touch .place {
+    left: 48px;
+    bottom: 84px;
+}
+
+.touch .place__name {
+    font-size: 40px;
+}
+
+.touch .place__fact {
+    font-size: 17px;
+}
+
+.touch .alert {
+    right: 24px;
+    top: 90px;
+}
+
+.touch .alert__title {
+    font-size: 17px;
+}
+
+.touch .alert__value {
+    font-size: 24px;
+}
+
+.touch .chapter__name {
+    font-size: 62px;
+}
+
+.touch .notice {
+    top: 132px;
+}
+
+.touch .notice__small {
+    font-size: 17px;
+}
+
+.touch .notice__big {
+    margin-top: 6px;
+    font-size: 32px;
+    letter-spacing: 12px;
+}
+
+.touch .notice__big--long {
+    font-size: 25px;
+    letter-spacing: 6px;
+}
+
+.touch .drift {
+    font-size: 19px;
+    letter-spacing: 28px;
+    word-spacing: 30px;
+}
+
+/* ---------- walking around */
+.touch .tasks {
+    left: 24px;
+    top: 20px;
+    width: 420px;
+}
+
+.touch .task__text {
+    font-size: 18px;
+}
+
+.touch .task__mark {
+    width: 11px;
+    height: 11px;
+    margin-right: 13px;
+}
+
+.touch .corner {
+    left: 16px;
+    top: 14px;
+    width: 292px;
+    padding: 8px 12px 8px 12px;
+}
+
+.touch .corner__place {
+    font-size: 19px;
+    letter-spacing: 12px;
+}
+
+.touch .corner__where {
+    margin-top: 2px;
+    font-size: 14px;
+    letter-spacing: 0;
+    white-space: normal;
+}
+
+.touch .corner__goal {
+    margin-top: 8px;
+    margin-bottom: 2px;
+}
+
+.touch .corner__goal > .task__text {
+    font-size: 16px;
+}
+
+.touch .corner__count {
+    margin-top: 4px;
+    font-size: 14px;
+}
+
+.touch .compass {
+    top: 14px;
+    width: 400px;
+    margin-left: -200px;
+}
+
+.touch .compass__needle {
+    left: 199px;
+}
+
+.touch .compass__mark {
+    font-size: 15px;
+}
+
+/* The corner at the bottom belongs to the thumb. */
+.touch .log {
+    left: 16px;
+    top: 186px;
+    bottom: auto;
+    width: 292px;
+}
+
+.touch .log__line {
+    margin-top: 4px;
+    padding: 3px 8px 4px 8px;
+    font-size: 14px;
+}
+
+.touch .tag__bubble {
+    max-width: 300px;
+    font-size: 16px;
+}
+
+.touch .tag__name {
+    font-size: 17px;
+}
+
+.touch .tag__about {
+    font-size: 14px;
+}
+
+.touch .tank {
+    bottom: 24px;
+    width: 220px;
+    margin-left: -110px;
+}
+
+.touch .talk {
+    left: 40px;
+    right: 40px;
+    bottom: 16px;
+    width: auto;
+    margin-left: 0;
+    padding: 14px 24px 10px 24px;
+}
+
+.touch .talk__who {
+    font-size: 20px;
+}
+
+.touch .talk__about {
+    font-size: 15px;
+}
+
+.touch .talk__line {
+    margin-top: 4px;
+    min-height: 60px;
+    font-size: 21px;
+}
+
+.touch .talk__choices {
+    margin-top: 6px;
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.touch .talk__choice {
+    width: 50%;
+    height: 58px;
+    font-size: 18px;
+}
+
+.touch .atlas__title {
+    margin-bottom: 10px;
+    font-size: 20px;
+}
+
+.touch .atlas__sheet {
+    width: 900px;
+    height: 450px;
+}
+
+.touch .atlas__note {
+    width: 900px;
+    margin-top: 10px;
+    font-size: 16px;
+    white-space: normal;
+    -unity-text-align: upper-center;
+}
+
+.touch .atlas__name {
+    font-size: 15px;
+}
+
+/* ---------- thumbs */
+.pad {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.2s;
+}
+
+.pad.is-on {
+    opacity: 1;
+}
+
+/* Half of this is TouchPad.Reach. */
+.pad__ring {
+    position: absolute;
+    left: 44px;
+    bottom: 36px;
+    width: 148px;
+    height: 148px;
+    align-items: center;
+    justify-content: center;
+    border-width: 1.5px;
+    border-radius: 74px;
+    border-color: rgba(241, 244, 250, 0.42);
+    background-color: rgba(4, 5, 10, 0.22);
+}
+
+.pad__ring.is-held {
+    border-color: rgba(241, 244, 250, 0.72);
+}
+
+.pad__ring--sprint,
+.pad__ring--sprint.is-held {
+    border-color: rgb(143, 182, 255);
+}
+
+.pad__knob {
+    width: 60px;
+    height: 60px;
+    border-radius: 30px;
+    background-color: rgba(241, 244, 250, 0.42);
+}
+
+.pad__button,
+.touch .prompt {
+    position: absolute;
+    align-items: center;
+    justify-content: center;
+    border-width: 1.5px;
+    border-color: rgba(241, 244, 250, 0.5);
+    background-color: rgba(4, 5, 10, 0.42);
+    color: var(--frost);
+}
+
+.pad__button {
+    font-size: 15px;
+    letter-spacing: 8px;
+    -unity-text-align: middle-center;
+    -unity-font-definition: var(--regular);
+}
+
+.pad__button.is-held,
+.touch .prompt.is-held {
+    background-color: rgba(241, 244, 250, 0.34);
+}
+
+.pad__jump {
+    right: 30px;
+    bottom: 34px;
+    width: 122px;
+    height: 122px;
+    border-radius: 61px;
+}
+
+.pad__attack {
+    right: 170px;
+    bottom: 26px;
+    width: 98px;
+    height: 98px;
+    border-radius: 49px;
+}
+
+.pad__menu,
+.pad__map {
+    top: 14px;
+    width: 82px;
+    height: 56px;
+}
+
+.pad__menu {
+    right: 16px;
+}
+
+.pad__map {
+    right: 108px;
+}
+
+.touch .prompt {
+    left: auto;
+    right: 30px;
+    bottom: 176px;
+    width: auto;
+    max-width: 420px;
+    height: 66px;
+    margin-left: 0;
+    padding: 0 24px;
+}
+
+.touch .prompt__text {
+    margin-left: 0;
+    font-size: 19px;
+}
+
+.pad__tip {
+    position: absolute;
+    left: 250px;
+    right: 300px;
+    bottom: 58px;
+    padding: 8px 14px;
+    font-size: 16px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    color: var(--frost);
+    background-color: rgba(4, 5, 10, 0.5);
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.8s;
+}
+
+.pad__tip.is-on {
+    opacity: 1;
+}

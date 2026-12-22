@@ -346,13 +346,13 @@ namespace Nostravector
         {
             var keys = Keyboard.current; var mouse = Mouse.current; var pad = Gamepad.current;
             return keys != null && (keys.eKey.wasPressedThisFrame || keys.spaceKey.wasPressedThisFrame || keys.enterKey.wasPressedThisFrame)
-                || mouse != null && mouse.leftButton.wasPressedThisFrame || pad != null && pad.buttonSouth.wasPressedThisFrame;
+                || mouse != null && mouse.leftButton.wasPressedThisFrame || pad != null && pad.buttonSouth.wasPressedThisFrame || Mobile.Tapped;
         }
 
         bool Skipping()
         {
             var keys = Keyboard.current; var pad = Gamepad.current;
-            if (keys != null && keys.escapeKey.wasPressedThisFrame || pad != null && pad.buttonEast.wasPressedThisFrame) skipped = true;
+            if (keys != null && keys.escapeKey.wasPressedThisFrame || pad != null && pad.buttonEast.wasPressedThisFrame || ui.SkipTapped) skipped = true;
             return skipped;
         }
     }

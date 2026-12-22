@@ -8,7 +8,7 @@ namespace Nostravector
     /// <summary>Everything flat out in the world: name tags, speech bubbles, the chat in the corner and the conversation box. The compass, signs and map are in PlanetView.cs.</summary>
     public partial class FrontierView
     {
-        const int LogLines = 6;
+        static int LogLines => Mobile.On ? 3 : 6;
 
         class Tag
         {

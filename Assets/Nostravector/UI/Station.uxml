@@ -3,6 +3,7 @@
     <ui:Style src="project://database/Assets/Nostravector/UI/Prologue.uss" />
     <ui:Style src="project://database/Assets/Nostravector/UI/Frontier.uss" />
     <ui:Style src="project://database/Assets/Nostravector/UI/Station.uss" />
+    <ui:Style src="project://database/Assets/Nostravector/UI/Touch.uss" />
     <ui:VisualElement name="screen" class="screen" picking-mode="Ignore">
         <ui:VisualElement name="lidTop" class="lid lid--top" picking-mode="Ignore"><ui:VisualElement class="lid__edge lid__edge--top" picking-mode="Ignore" /></ui:VisualElement>
         <ui:VisualElement name="lidBottom" class="lid lid--bottom" picking-mode="Ignore"><ui:VisualElement class="lid__edge lid__edge--bottom" picking-mode="Ignore" /></ui:VisualElement>

@@ -49,6 +49,14 @@ A sci-fi game made in Unity: the Unity version of Nostravector Remastered.
 
 **Tools > Nostravector > Rebuild scenes** regenerates all four scenes and overwrites changes made to them by hand.
 
+## Phones and tablets
+
+- Android and iOS, landscape only. Switch platform under **File > Build Profiles** and build as usual. Set your own **Player > Identification > bundle identifier** before publishing; it is still the one from Unity's template.
+- The left thumb walks: a stick appears wherever it lands, a light push strolls and pushing past the ring sprints. The right thumb looks around. JUMP (hold to fly) and ATTACK can be dragged on from to look around at the same time. What E does on a keyboard is a button that appears when there is something to do. A tap moves a line on.
+- To try it without a phone, open **Window > General > Device Simulator** and press Play. It has one finger only; walking and looking at the same time needs a real device.
+- `Scripts/Core/Mobile.cs` decides what counts as a phone, how large the interface is and what stays clear of the camera cut-out. `Scripts/Core/TouchPad.cs` is the stick and the buttons. `UI/Touch.uss` is the phone layout: a new screen has to include it, call `Mobile.Fit` before building its views, and put long lists in `Mobile.Rows`.
+- Phones start on Low at 60 frames a second, and draw the world with fewer pixels than the interface (`FitPhone` in `GameSettings.cs`). The game is also saved when it leaves the screen, because a phone may close it.
+
 ## Prologue
 
 - The prologue scene and its materials are built the first time the project opens without them. Commit `Scenes/Prologue.unity`, `Settings/Prologue` and `ProjectSettings/EditorBuildSettings.asset` afterwards. **Tools > Nostravector > Rebuild prologue** makes them again.

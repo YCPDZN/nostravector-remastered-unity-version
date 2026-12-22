@@ -1,5 +1,6 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:nv="Nostravector">
     <ui:Style src="project://database/Assets/Nostravector/UI/MainMenu.uss" />
+    <ui:Style src="project://database/Assets/Nostravector/UI/Touch.uss" />
     <ui:VisualElement name="screen" class="screen" focusable="true">
         <ui:VisualElement class="placeholder" picking-mode="Ignore">
             <ui:Label class="placeholder__title" text="Expedition 01" />

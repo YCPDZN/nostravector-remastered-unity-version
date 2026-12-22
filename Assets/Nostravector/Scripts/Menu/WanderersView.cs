@@ -57,7 +57,7 @@ namespace Nostravector
 
         public WanderersView(VisualElement listRoot, VisualElement pageRoot, VisualElement mindRoot, WandererStage stage, Action changed, Action<VisualElement> watch)
         {
-            this.pageRoot = pageRoot;
+            this.pageRoot = Mobile.Rows(pageRoot);
             this.stage = stage;
             this.changed = changed;
             this.watch = watch;
@@ -68,12 +68,14 @@ namespace Nostravector
             listRoot.Add(list);
             listBack = Item(listRoot, "BACK", "", () => Back());
 
+            var mindPanel = mindRoot;
+            mindRoot = Mobile.Rows(mindPanel);
             mindTitle = Text(mindRoot, "", "view__title");
             mindNote = Text(mindRoot, "", "mind__note");
             Words = new TextField { multiline = true, maxLength = 400 };
             Words.AddToClassList("mind__words");
             Words.RegisterValueChangedCallback(_ => Read());
-            Words.RegisterCallback<PointerEnterEvent>(_ => Words.Focus());
+            if (!Mobile.On) Words.RegisterCallback<PointerEnterEvent>(_ => Words.Focus());
             mindRoot.Add(Words);
             watch(Words);
             ideas.AddToClassList("ideas");
@@ -94,8 +96,8 @@ namespace Nostravector
             mindRoot.Add(alignmentRow);
             watch(alignmentRow);
             reading = Text(mindRoot, "", "mind__reading");
-            mindConfirm = Item(mindRoot, "", "", () => { if (Current is Resident r) { Keep(r); Minded(r); } else Sent(Current); });
-            MindLines.AddRange(new VisualElement[] { Words, alignmentRow, mindConfirm, Item(mindRoot, "BACK", "", () => Back()) });
+            mindConfirm = Item(mindPanel, "", "", () => { if (Current is Resident r) { Keep(r); Minded(r); } else Sent(Current); });
+            MindLines.AddRange(new VisualElement[] { Words, alignmentRow, mindConfirm, Item(mindPanel, "BACK", "", () => Back()) });
         }
 
         /// <summary>One line for the main menu.</summary>
@@ -224,7 +226,7 @@ namespace Nostravector
             var resident = Current as Resident;
             string name = Speech.Name(Current.look.callsign);
             mindTitle.text = resident != null ? "PERSONALITY" : "SEND INTO THE WORLD";
-            mindNote.text = $"Describe {name} in your own words, or click some ideas. Put a catchphrase in quotes.";
+            mindNote.text = $"Describe {name} in your own words, or {(Mobile.On ? "tap" : "click")} some ideas. Put a catchphrase in quotes.";
             alignment = resident?.alignment ?? Alignment.Neutral;
             Words.SetValueWithoutNotify(resident?.personality ?? "");
             mindConfirm.label = resident != null ? "SAVE" : $"SEND {Current.look.callsign}";

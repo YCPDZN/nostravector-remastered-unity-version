@@ -116,19 +116,20 @@ namespace Nostravector
             this.changed = changed;
 
             Text(listRoot, "NOSTRAPEDIA", "view__title");
-            sections = new ChipRow("", "Left and right change the section.", Array.ConvertAll(files.sections, s => s.title), () => section, OpenSection);
+            sections = new ChipRow("", Mobile.On ? "" : "Left and right change the section.", Array.ConvertAll(files.sections, s => s.title), () => section, OpenSection);
             listRoot.Add(sections);
             int most = 0;
             foreach (var s in files.sections) most = Mathf.Max(most, s.entries.Length);
             var list = new VisualElement { pickingMode = PickingMode.Ignore };
             list.AddToClassList("files");
             listRoot.Add(list);
+            var rows = Mobile.Rows(list);
             for (int i = 0; i < most; i++)
             {
                 var item = new FileItem();
                 item.Chosen += () => { Preview(item); opened(); };
                 items.Add(item);
-                list.Add(item);
+                rows.Add(item);
             }
             listBack = Back(listRoot, back);
 
@@ -212,7 +213,7 @@ namespace Nostravector
             head.Clear();
             page.Clear();
             page.scrollOffset = Vector2.zero;
-            pageBack.detail = "Up and down scroll." + (files.sections[section].entries.Length > 1 ? " Left and right turn to the next file." : "");
+            pageBack.detail = Mobile.On ? "" : "Up and down scroll." + (files.sections[section].entries.Length > 1 ? " Left and right turn to the next file." : "");
 
             if (open) Text(head, entry.name.ToUpperInvariant(), "file__name");
             else Strike(head, entry.name, 34f, "file__name--redacted");

@@ -209,18 +209,20 @@ namespace Nostravector
         {
             this.stage = stage;
             this.changed = changed;
-            var form = root.Q("creatorForm");
+            var panel = root.Q("creatorForm");
             home = root.Q<Label>("speciesHome");
             lore = root.Q<Label>("speciesLore");
 
-            title = Text(form, "CREATE YOUR WANDERER", "view__title");
+            title = Text(panel, "CREATE YOUR WANDERER", "view__title");
+            var form = Mobile.Rows(panel);
             speciesRow = Add(form, new ChipRow("", "Your species is chosen once, when a new game begins.", Enum.GetNames(typeof(Species)), () => (int)Draft.species, SetSpecies));
 
             Callsign = new TextField { maxLength = 24, label = "Callsign" };
             Callsign.AddToClassList("row");
             Callsign.AddToClassList("callsign");
             Callsign.RegisterValueChangedCallback(e => Draft.callsign = e.newValue);
-            Callsign.RegisterCallback<PointerEnterEvent>(_ => { if (Callsign.focusController?.focusedElement is not TextField) Callsign.Focus(); });
+            // Under a finger that would bring up the keyboard while scrolling past.
+            if (!Mobile.On) Callsign.RegisterCallback<PointerEnterEvent>(_ => { if (Callsign.focusController?.focusedElement is not TextField) Callsign.Focus(); });
             form.Add(Callsign);
 
             Add(form, new ChipRow("Gender", "", Genders, () => (int)Draft.gender, v => Rebuild(() => Draft.gender = (Gender)v)));
@@ -245,7 +247,9 @@ namespace Nostravector
 
             var bar = new VisualElement { pickingMode = PickingMode.Ignore };
             bar.AddToClassList("creator__actions");
-            form.Add(bar);
+            panel.Add(bar);
+            // There is no room for it beside the wanderer on a phone.
+            if (Mobile.On) form.Add(root.Q(className: "creator__lore"));
             confirm = Act(bar, "CONFIRM", "", confirmed);
             Act(bar, "RANDOMISE", "Rolls everything but species, callsign and difficulty.", Randomise);
             Act(bar, "BACK", "", back);

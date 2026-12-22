@@ -1,5 +1,6 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:nv="Nostravector">
     <ui:Style src="project://database/Assets/Nostravector/UI/MainMenu.uss" />
+    <ui:Style src="project://database/Assets/Nostravector/UI/Touch.uss" />
     <ui:VisualElement name="screen" class="screen">
         <ui:VisualElement class="scrim" picking-mode="Ignore" />
 

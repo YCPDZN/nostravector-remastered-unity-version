@@ -7,7 +7,7 @@ namespace Nostravector
     /// <summary>The compass, the sign that says where you are, the fuel gauge, what people of the story say, and the map of the world.</summary>
     public partial class FrontierView
     {
-        const float Wide = 760f, Seen = 75f;
+        const float Seen = 75f;
         static readonly string[] Winds = { "N", "NE", "E", "SE", "S", "SW", "W", "NW" };
 
         VisualElement marks, goal, tank, fuel, notice, speech, skip, barTop, barBottom, atlas, sheet, corner, compass;
@@ -54,11 +54,13 @@ namespace Nostravector
         /// <param name="toGoal">The same for the goal; null for none.</param>
         public void Compass(float facing, float north, float? toGoal, string distance)
         {
+            float wide = compass.resolvedStyle.width;           // narrower on a phone
+            if (float.IsNaN(wide)) return;
             void Set(Label label, float angle)
             {
                 float off = Mathf.DeltaAngle(facing, angle);
                 label.style.display = Mathf.Abs(off) < Seen ? DisplayStyle.Flex : DisplayStyle.None;
-                label.style.left = Wide * 0.5f + off / Seen * Wide * 0.5f;
+                label.style.left = wide * 0.5f + off / Seen * wide * 0.5f;
                 label.style.opacity = Mathf.Clamp01((Seen - Mathf.Abs(off)) / 18f);
             }
             for (int i = 0; i < 8; i++) Set(winds[i], north + i * 45f);
@@ -105,6 +107,7 @@ namespace Nostravector
 
         public void Hush() => Show(speech, false);
         public void Skip(bool on) => Show(skip, on);
+        public bool SkipTapped => skip.ClassListContains("is-on") && Mobile.TappedOn(skip);
 
         public void Letterbox(bool on)
         {

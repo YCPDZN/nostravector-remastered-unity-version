@@ -36,6 +36,7 @@ namespace Nostravector
         /// <summary>"You drift into a dreamless sleep", alone on the black.</summary>
         public void Drift(bool on) => Show(drift, on);
         public void Skip(bool on) => Show(skip, on);
+        public bool SkipTapped => skip.ClassListContains("is-on") && Mobile.TappedOn(skip);
 
         public void Tasks(params (string text, bool done)[] list)
         {

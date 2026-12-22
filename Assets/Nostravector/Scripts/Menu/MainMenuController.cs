@@ -54,6 +54,7 @@ namespace Nostravector
 
         void OnEnable()
         {
+            Mobile.Fit(GetComponent<UIDocument>());
             var root = GetComponent<UIDocument>().rootVisualElement;
             screen = root.Q("screen");
             mainView = root.Q("main");
@@ -88,7 +89,9 @@ namespace Nostravector
             filesItem = Line(root, "nostrapedia", FieldShape.Chart, OpenFiles);
             Line(root, "settings", FieldShape.Lattice, () => Show(settingsPanel, MenuShot.Settings, Cue.Confirm));
             Line(root, "credits", FieldShape.Chart, () => Show(creditsView, MenuShot.Credits, Cue.Confirm));
-            Line(root, "quit", FieldShape.Adrift, () => Ask("Quit to desktop?", "", "Quit", "Stay", Quit));
+            // Nobody quits an app on a phone; they leave it.
+            var quit = Line(root, "quit", FieldShape.Adrift, () => Ask("Quit to desktop?", "", "Quit", "Stay", Quit));
+            if (Mobile.On) quit.style.display = DisplayStyle.None;
 
             if (nostrapedia != null)
             {
@@ -154,6 +157,9 @@ namespace Nostravector
             foreach (var line in mainLines) line.AddToClassList("is-waiting");
             StartCoroutine(Reveal());
         }
+
+        /// <summary>A phone may close the game for good any time after it leaves the screen.</summary>
+        void OnApplicationPause(bool away) { if (away) GameSettings.Save(); }
 
         /// <summary>Editing the UXML in Play mode switches the menu off and on again with new elements, so nothing may hold on to the old ones.</summary>
         void OnDisable()
@@ -299,7 +305,8 @@ namespace Nostravector
             if (view == filesPanel && lines != dialogLines && !locked && line is FileItem file && file != files.Current) files.Preview(file);
             if (view == peoplePanel && lines != dialogLines && !locked)
             {
-                people.Reveal(line);
+                // Not under a finger: the line would slip away before the finger lifts.
+                if (!Mobile.Touching) people.Reveal(line);
                 if (line is PersonItem somebody && somebody.Person != people.Current) people.Preview(somebody.Person);
             }
             detail.text = line switch
@@ -337,7 +344,10 @@ namespace Nostravector
             int step = lines == dialogLines ? vertical + horizontal : vertical;
             if (step == 0) return;
             int index = Mathf.Max(lines.IndexOf(selected), 0);
-            Select(lines[(index + step + lines.Count) % lines.Count]);
+            var next = lines[(index + step + lines.Count) % lines.Count];
+            Select(next);
+            // A gamepad on a phone has to bring the rest of a long view along.
+            if (Mobile.On) next.GetFirstAncestorOfType<ScrollView>()?.ScrollTo(next);
         }
 
         // WASD also means "navigate", which must not happen halfway through a name.
@@ -371,7 +381,8 @@ namespace Nostravector
             var pad = UnityEngine.InputSystem.Gamepad.current;
             if (OnShow && !locked && pad != null) stage.Turn(-pad.rightStick.x.ReadValue() * 150f * dt);
 
-            if (!locked && selected != null && screen.focusController.focusedElement == null) Select(selected, true);
+            // A text field keeps quiet on a phone, or the keyboard would come back as soon as it is put away.
+            if (!locked && selected != null && screen.focusController.focusedElement == null && !(Mobile.On && selected is TextField)) Select(selected, true);
 
             bool show = selected != null && lines != dialogLines && !float.IsNaN(selected.worldBound.y);
             marker.Presence = Mathf.MoveTowards(marker.Presence, show && !screen.ClassListContains("is-leaving") ? 1f : 0f, dt * 5f);
@@ -400,6 +411,7 @@ namespace Nostravector
             view.AddToClassList("is-gone");
             bool fromPage = view == pagePanel;
             view = next;
+            screen.EnableInClassList("is-inside", view != mainView);
             view.RemoveFromClassList("is-gone");
             detail.EnableInClassList("detail--low", view == settingsPanel || OnShow);
             yield return null;
@@ -411,10 +423,13 @@ namespace Nostravector
             markerY = float.NaN;
             markerVelocity = 0f;
             pulse = 0f;
-            Select(view == mainView && mainMemory != null ? mainMemory : fromPage ? files.Current : view == peoplePanel ? people.CurrentLine : lines[0], true);
+            Select(view == mainView && mainMemory != null ? mainMemory : fromPage ? files.Current : view == peoplePanel ? people.CurrentLine : FirstLine(), true);
             if (view == peoplePanel) people.Reveal(people.CurrentLine);
             locked = false;
         }
+
+        /// <summary>On a phone a text field waits to be tapped: selecting it brings up the keyboard, over everything else.</summary>
+        VisualElement FirstLine() => Mobile.On ? lines.Find(l => l is not TextField) : lines[0];
 
         void Back()
         {

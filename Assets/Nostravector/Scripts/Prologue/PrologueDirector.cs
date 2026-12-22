@@ -102,6 +102,7 @@ namespace Nostravector
         void Start()
         {
             save = SaveSystem.Load();
+            Mobile.Fit(GetComponent<UIDocument>(), true);
             ui = new PrologueView(GetComponent<UIDocument>().rootVisualElement);
             ui.Next += () => next = true;
             ui.Skip += () => { skip = true; ui.FadeColour = Palette.Void; fade.Set(1f); };
