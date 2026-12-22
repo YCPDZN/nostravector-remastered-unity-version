@@ -26,6 +26,14 @@ Shader "Nostravector/Eclipsed Planet"
                 half4 _Ice, _Rust, _Air, _Star; float4 _Sun; float _AirPower, _Glint;
             CBUFFER_END
             #define EXTENT 3.0
+            // How many octaves the ice gets.
+            #ifdef NV_PHONE
+            #define FEW 2
+            #define MANY 3
+            #else
+            #define FEW 4
+            #define MANY 5
+            #endif
             struct A { float4 pos : POSITION; };
             struct V { float4 cs : SV_POSITION; float2 p : TEXCOORD0; float3 ws : TEXCOORD1; };
             V vert(A i)
@@ -60,16 +68,16 @@ Shader "Nostravector/Eclipsed Planet"
                         float a = _Time.y * 0.0045, s, co; sincos(a, s, co);
                         float3 q = float3(n.x * co + n.z * s, n.y, -n.x * s + n.z * co);
                         q = q.yxz;
-                        float3 w = float3(NVFbm(q * 2.1 + 4.0, 4), NVFbm(q * 2.1 + 9.0, 4), NVFbm(q * 2.1 + 14.0, 4));
-                        float base = NVFbm(q * 3.2 + w * 2.4, 5);
-                        float cr = 1.0 - abs(NVFbm(q * 5.5 + w * 3.0 + 21.0, 5) * 2.0 - 0.97);
+                        float3 w = float3(NVFbm(q * 2.1 + 4.0, FEW), NVFbm(q * 2.1 + 9.0, FEW), NVFbm(q * 2.1 + 14.0, FEW));
+                        float base = NVFbm(q * 3.2 + w * 2.4, MANY);
+                        float cr = 1.0 - abs(NVFbm(q * 5.5 + w * 3.0 + 21.0, MANY) * 2.0 - 0.97);
                         cr = smoothstep(0.90, 1.0, cr);
                         float cr2 = 1.0 - abs(NVNoise(q * 9.0 + w * 5.0) * 2.0 - 1.0);
                         cr = saturate(cr + 0.5 * smoothstep(0.94, 1.0, cr2));
                         half3 alb = _Ice.rgb * (0.35 + 1.0 * base);
                         alb = lerp(alb, _Rust.rgb, cr * 0.75);
                         // cheap relief: darken by the noise slope along the light
-                        float rel = NVFbm((q + sun.yxz * 0.02) * 3.2 + w * 2.4, 5) - base;
+                        float rel = NVFbm((q + sun.yxz * 0.02) * 3.2 + w * 2.4, MANY) - base;
                         col += alb * sunlit * saturate(1.0 - rel * 7.0 * (1.0 - sunlit * 0.6)) * 1.15;
                     }
                     float rim = 1.0 - n.z;

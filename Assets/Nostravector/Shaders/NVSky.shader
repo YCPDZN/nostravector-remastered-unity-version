@@ -50,8 +50,13 @@ Shader "Nostravector/Sky"
                 half3 c = lerp(_Horizon.rgb, _Zenith.rgb, saturate(rd.y * 2.2));
                 float3 axis = normalize(float3(0.46, 0.80, -0.38));
                 float band = exp(-pow(dot(rd, axis) * 3.1, 2.0));
-                float cl = NVFbm(rd * 5.0 + 3.0, 5);
-                float dust = smoothstep(0.42, 0.72, NVFbm(rd * 9.0 + 8.0, 4));
+                #ifdef NV_PHONE
+                float2 flat_ = NVFlatten(rd);
+                float cl = NVTile(flat_ * 5.0 + 3.0).x, murk = NVTile(flat_ * 9.0 + 8.0).x;
+                #else
+                float cl = NVFbm(rd * 5.0 + 3.0, 5), murk = NVFbm(rd * 9.0 + 8.0, 4);
+                #endif
+                float dust = smoothstep(0.42, 0.72, murk);
                 c += _Band.rgb * band * cl * cl * 2.4 * (1.0 - 0.8 * dust);
                 half3 st = StarLayer(rd, 46, 0.00074, 0.045) * 2.6
                          + StarLayer(rd, 90, 0.00054, 0.10 + 0.22 * band)

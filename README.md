@@ -55,7 +55,14 @@ A sci-fi game made in Unity: the Unity version of Nostravector Remastered.
 - The left thumb walks: a stick appears wherever it lands, a light push strolls and pushing past the ring sprints. The right thumb looks around. JUMP (hold to fly) and ATTACK can be dragged on from to look around at the same time. What E does on a keyboard is a button that appears when there is something to do. A tap moves a line on.
 - To try it without a phone, open **Window > General > Device Simulator** and press Play. It has one finger only; walking and looking at the same time needs a real device.
 - `Scripts/Core/Mobile.cs` decides what counts as a phone, how large the interface is and what stays clear of the camera cut-out. `Scripts/Core/TouchPad.cs` is the stick and the buttons. `UI/Touch.uss` is the phone layout: a new screen has to include it, call `Mobile.Fit` before building its views, and put long lists in `Mobile.Rows`.
-- Phones start on Low at 60 frames a second, and draw the world with fewer pixels than the interface (`FitPhone` in `GameSettings.cs`). The game is also saved when it leaves the screen, because a phone may close it.
+- The game is saved when it leaves the screen, because a phone may close it.
+
+### Keeping up on a phone
+
+- Phones start on Low at 60 frames a second. `Scripts/Core/PhoneGraphics.cs` holds what they leave out: ambient occlusion, film grain, the finer bloom, and on Low also lamp shadows, most of the veils and flakes, and distant plants. High keeps everything except the full shaders. A change of quality is complete from the next scene on.
+- The world is drawn with fewer pixels than the interface. When frames come late, `Scripts/Core/Pace.cs` takes away more, and gives them back later. Where that does not help it settles for a steady 30.
+- The shaders have shorter versions for phones, marked `NV_PHONE`. They look clouds, snow, sea and the southern lights up in a small picture (`NoiseMap.cs`), so these have other shapes than on a computer. The Device Simulator shows the phone versions only while the project's platform is Android or iOS.
+- `Editor/PhoneModels.cs` lets Unity make simpler shapes of the models for further away. It only does so for Android and iOS, so the first switch to them imports every model again and takes a while.
 
 ## Prologue
 

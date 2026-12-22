@@ -8,6 +8,20 @@ half4  _NVFogSun;      // mist in front of the star
 float4 _NVFogParams;   // x density, y sea level, z height falloff, w start distance
 float4 _NVDetail;      // x cloud march steps, y vector-field density
 
+// Phones cannot afford to work out noise for every pixel, so there it comes from a small picture made by NoiseMap.cs.
+// Everything between NV_PHONE and #else is only compiled for Android and iOS.
+#ifdef SHADER_API_MOBILE
+#define NV_PHONE
+TEXTURE2D(_NVNoiseMap); SAMPLER(sampler_NVNoiseMap);
+// Repeats every 16 units. x: four octaves (NVFbm2), y: one octave (NVValue), zw: the slope of y.
+float4 NVUntile(float4 t) { return float4(t.xy, (t.zw - 0.5) * 4.0); }
+float4 NVTile(float2 p) { return NVUntile(SAMPLE_TEXTURE2D_LOD(_NVNoiseMap, sampler_NVNoiseMap, p * (1.0 / 16.0), 0.0)); }
+// For surfaces that run into the distance. Not inside branches or loops.
+float4 NVTileFar(float2 p) { return NVUntile(SAMPLE_TEXTURE2D(_NVNoiseMap, sampler_NVNoiseMap, p * (1.0 / 16.0))); }
+// Directions on a flat sheet, without a seam where the sky is seen.
+float2 NVFlatten(float3 rd) { return rd.xz * (1.7 / (1.0 + abs(rd.y))); }
+#endif
+
 half NVFogAmount(float3 v)
 {
     float d = max(length(v) - _NVFogParams.w, 0.0);

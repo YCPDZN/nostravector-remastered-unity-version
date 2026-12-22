@@ -32,6 +32,17 @@ Shader "Nostravector/Cloud Sea"
             struct V { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; };
             V vert(A i) { V o; o.ws = TransformObjectToWorld(i.pos.xyz); o.cs = TransformWorldToHClip(o.ws); return o; }
 
+            #ifdef NV_PHONE
+            // The same clouds with half the looks at the picture: how a ray is bent is decided once, and the light only compares the billows.
+            float2 Bend(float2 xz, float lod)
+            {
+                return SAMPLE_TEXTURE2D_LOD(_Noise, sampler_Noise, (xz + _Drift.xy * _Time.y) / _Scale * 0.31 + 0.37, lod).ba - 0.5;
+            }
+            float Billow(float2 xz, float2 warp, float lod)
+            {
+                return SAMPLE_TEXTURE2D_LOD(_Noise, sampler_Noise, (xz + _Drift.xy * _Time.y) / _Scale + warp * 0.10, lod).r * 0.52;
+            }
+            #endif
             float Surface(float2 xz, float footprint, bool fine)
             {
                 float2 d = _Drift.xy * _Time.y;
@@ -66,7 +77,11 @@ Shader "Nostravector/Cloud Sea"
                 float top = i.ws.y;
                 if (scene < t0) discard;
 
+                #ifdef NV_PHONE
+                int steps = 8;
+                #else
                 int steps = clamp((int)_NVDetail.x, 8, 40);
+                #endif
                 float span = min(_Thickness / -rd.y, 40.0 + t0 * 0.9);
                 float dt = span / steps;
                 float slope = lerp(5.0, 2.4, saturate(t0 / 500.0));
@@ -80,12 +95,25 @@ Shader "Nostravector/Cloud Sea"
                 half3 litCol = _Lit.rgb * (0.45 + 1.5 * pow(sunView, 5.0)) + _NVFogSun.rgb * 0.55 * pow(sunView, 14.0);
                 float foot = max(t0 * 0.0011, dt * 0.32);
                 int count = steps + steps / 2;
+                #ifdef NV_PHONE
+                count = 13;
+                float lod = log2(max(foot * 1024.0 / _Scale, 1.0));
+                float2 warp = Bend(i.ws.xz, lod), slide = _Drift.xy * _Time.y;
+                #endif
                 [loop] for (int s = 0; s < count; s++)
                 {
                     if (t > scene || t > t0 + span || trans < 0.015) break;
                     float3 p = ro + rd * t;
                     float y01 = 1.0 - (top - p.y) / _Thickness;
+                    #ifdef NV_PHONE
+                    float2 uv = (p.xz + slide) / _Scale;
+                    float big = Billow(p.xz, warp, lod), base = SAMPLE_TEXTURE2D_LOD(_Noise, sampler_Noise, uv * 0.23 - slide * 0.0006, max(lod - 1.0, 0.0)).b * 0.55 - 0.04;
+                    float h = big + base;
+                    // the small billows only once the ray is in them
+                    if (inside) h += (SAMPLE_TEXTURE2D_LOD(_Noise, sampler_Noise, uv * 3.7 + warp * 0.35 + slide * 0.004, lod + 1.9).g - 0.5) * 0.24;
+                    #else
                     float h = Surface(p.xz, foot, true);
+                    #endif
                     float f = h - y01;
                     if (!inside)
                     {
@@ -94,11 +122,21 @@ Shader "Nostravector/Cloud Sea"
                         t = lerp(tPrev, t, fPrev / min(fPrev - f, -1e-4));
                         p = ro + rd * t;
                         y01 = 1.0 - (top - p.y) / _Thickness;
+                        #ifdef NV_PHONE
+                        uv = (p.xz + slide) / _Scale;
+                        big = Billow(p.xz, warp, lod);
+                        h = big + base + (SAMPLE_TEXTURE2D_LOD(_Noise, sampler_Noise, uv * 3.7 + warp * 0.35 + slide * 0.004, lod + 1.9).g - 0.5) * 0.24;
+                        #else
                         h = Surface(p.xz, foot, true);
+                        #endif
                         f = h - y01;
                         inside = true;
                     }
+                    #ifdef NV_PHONE
+                    float hs = Billow(p.xz + toSun * _Scale * 0.055, warp, lod) + base;
+                    #else
                     float hs = Surface(p.xz + toSun * _Scale * 0.055, foot, false);
+                    #endif
                     float light = saturate(0.50 + (h - hs) * 2.3) * saturate(0.25 + y01 * 1.1);
                     half3 c = lerp(_Shade.rgb, litCol, light * light);
                     float shore = saturate((scene - t) * _Soft);

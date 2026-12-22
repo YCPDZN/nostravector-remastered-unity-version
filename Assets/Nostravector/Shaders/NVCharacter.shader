@@ -133,7 +133,11 @@ Shader "Nostravector/Character"
                 x.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.cs);
                 x.bakedGI = SampleSH(x.normalWS);
                 x.shadowMask = half4(1, 1, 1, 1);
+                #ifdef NV_PHONE
+                half lying = _NVStorm.z * smoothstep(0.15, 0.80, x.normalWS.y + (NVTileFar(i.ws.xz * 26.0 + i.ws.y * float2(15.0, -21.0)).y - 0.5) * 0.7);
+                #else
                 half lying = _NVStorm.z * smoothstep(0.15, 0.80, x.normalWS.y + (NVNoise(i.ws * 26.0) - 0.5) * 0.7);
+                #endif
                 d.albedo = lerp(d.albedo, half3(0.78, 0.85, 0.95), lying);
                 d.metallic *= 1.0 - lying;
                 d.smoothness = lerp(d.smoothness, 0.25, lying);

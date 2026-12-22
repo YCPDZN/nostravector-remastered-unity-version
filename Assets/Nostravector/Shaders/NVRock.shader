@@ -72,7 +72,9 @@ Shader "Nostravector/Rock"
                 if (closeUp > 0.01)
                 {
                     N = TriNormal(p * 4.7, N, w, _Bump * 0.55 * closeUp);
+                    #ifndef NV_PHONE
                     m = lerp(m, m * (0.55 + 0.9 * TriMask(p * 4.7, w)), closeUp * 0.8);
+                    #endif
                 }
                 half cav = saturate(m.b * 1.35);
                 half dust = smoothstep(0.62, 0.93, N.y + (m.a - 0.5) * 0.35) * _DustAmount;

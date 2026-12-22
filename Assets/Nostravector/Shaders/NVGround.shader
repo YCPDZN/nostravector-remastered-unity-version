@@ -52,11 +52,15 @@ Shader "Nostravector/Ground"
                 float3 v = _WorldSpaceCameraPos - i.ws;
                 float dist = length(v);
                 float3 view = v / dist, N0 = normalize(i.n);
+                #ifdef NV_PHONE
+                float near = saturate(1.0 - dist / 28.0), mid = saturate(1.0 - dist / 180.0);
+                #else
                 float near = saturate(1.0 - dist / 45.0), mid = saturate(1.0 - dist / 420.0);
+                #endif
                 float2 p = i.across.xy;
                 float h = i.across.z, green = saturate(i.across.w), dry = saturate(i.climate.z), snow = saturate(i.climate.w);
                 float4 d = Bumps(p, near);
-                float broad = NVFbm2(p * (1.0 / 32.0)), vast = NVFbm2(p * (1.0 / 256.0) * 2.0 + 3.7);
+                float broad = NVFbm2Far(p * (1.0 / 32.0)), vast = NVFbm2Far(p * (1.0 / 256.0) * 2.0 + 3.7);
 
                 // How much of each there is, decided by climate and slope, then by whose bumps stand higher.
                 float up = N0.y + (broad - 0.45) * 0.10;
@@ -79,7 +83,11 @@ Shader "Nostravector/Ground"
                 float3 turf = lerp(soil, grass, smoothstep(0.10, 0.45, green + (d.b - 0.5) * 0.5));
                 float3 dunes = lerp(float3(0.46, 0.325, 0.180), tint * 0.98, 0.50 * (1.0 - beach)) * (0.88 + 0.22 * vast);
                 dunes *= lerp(1.0, 0.45, smoothstep(0.9, 0.15, h + broad * 0.7));          // wet where the sea reaches
+                #ifdef NV_PHONE
+                float strata = NVTileFar(float2(h * 0.45 + broad * 3.0, vast * 4.0)).y;
+                #else
                 float strata = NVValue(float2(h * 0.45 + broad * 3.0, vast * 4.0));
+                #endif
                 float3 stone = lerp(float3(0.165, 0.155, 0.150), tint * 0.95, 0.38) * (0.62 + 0.62 * strata);
                 float3 powder = lerp(float3(0.80, 0.86, 0.94), float3(0.66, 0.70, 0.75), _NVDay.x);
                 float3 albedo = powder * (0.90 + 0.10 * d.r) * w.x + (dunes * w.y + turf * w.z + stone * w.w) * grain;

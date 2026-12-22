@@ -23,6 +23,11 @@ float2 NVHash2(float2 p)
 // Breaks up banding between raymarch steps.
 float NVDither(float2 pixel) { return frac(52.9829189 * frac(dot(pixel, float2(0.06711056, 0.00583715)))); }
 
+#ifdef NV_PHONE
+float NVValue(float2 p) { return NVTile(p).y; }
+float NVFbm2(float2 p) { return NVTile(p).x; }
+float NVFbm2Far(float2 p) { return NVTileFar(p).x; }
+#else
 float NVValue(float2 p)
 {
     float2 i = floor(p), f = frac(p);
@@ -41,6 +46,8 @@ float NVFbm2(float2 p)
     p = float2(p.x * 0.8 - p.y * 0.6, p.x * 0.6 + p.y * 0.8) * 2.02 + 3.3;
     return s + 0.0625 * NVValue(p);
 }
+#define NVFbm2Far NVFbm2
+#endif
 
 half3 NVLampLight(float3 ws, float3 n, float wrap)
 {
@@ -68,7 +75,11 @@ half4 NVGalaxyMarch(float3 ro, float3 rd, float jitter, float gain)
     if (tb <= ta) return half4(0.0, 0.0, 0.0, 0.0);
     float tc = clamp(-ro.y * iy, ta, tb);       // where the ray meets the plane: samples crowd around it
 
+    #ifdef NV_PHONE
+    const float N = 24.0;
+    #else
     const float N = 52.0;
+    #endif
     float3 light = float3(0.0, 0.0, 0.0), seen = float3(1.0, 1.0, 1.0);
     for (float k = 0.0; k < N; k += 1.0)
     {
@@ -153,7 +164,11 @@ half4 NVGlobe(float3 ro, float3 rd, float3 sun, float jitter)
         col += day * float3(0.0040, 0.0065, 0.012) * (1.0 + 2.0 * ice);  // moonlit ice
     }
     // air, and the southern lights standing in it
+    #ifdef NV_PHONE
+    const float N = 13.0;
+    #else
     const float N = 22.0;
+    #endif
     float dt = (tb - ta) / N, thick = 0.0;
     float3 air = float3(0.0, 0.0, 0.0), aurora = float3(0.0, 0.0, 0.0);
     float3 pole = normalize(float3(0.16, -0.97, -0.18));
@@ -165,6 +180,9 @@ half4 NVGlobe(float3 ro, float3 rd, float3 sun, float jitter)
         float d = exp(-h * 130.0) * dt, mu = dot(n, sun);
         thick += d;
         air += d * NVSunset(mu) * exp(-thick * float3(4.0, 9.0, 21.0));
+        #ifdef NV_PHONE
+        if (h > 0.05 || dot(n, pole) < 0.84) continue;      // the lights are nowhere near here
+        #endif
         float ang = acos(clamp(dot(n, pole), -1.0, 1.0));
         float wob = NVNoise(n * 9.0 + _Time.y * 0.05) * 0.10 + NVNoise(n * 34.0 + _Time.y * 0.10) * 0.022;
         float ring = exp(-pow((ang - 0.27 - wob) / 0.013, 2.0)) + 0.5 * exp(-pow((ang - 0.33 - wob * 1.3) / 0.008, 2.0));
@@ -186,15 +204,31 @@ half3 NVAurora(float3 rd, float jitter)
 {
     if (rd.y < 0.02) return half3(0.0, 0.0, 0.0);
     float3 sum = float3(0.0, 0.0, 0.0);
+    #ifdef NV_PHONE
+    const float N = 14.0;
+    #else
     const float N = 40.0;
+    #endif
     for (float k = 0.0; k < N; k += 1.0)
     {
         float s = (k + jitter) / N;
         float2 p = rd.xz / (rd.y + 0.10) * (0.95 + 0.85 * s) * 0.80;
         float t = _Time.y;
+        #ifdef NV_PHONE
+        float2 w = p + 1.1 * NVTile(p * 0.9 + t * 0.022).yx;
+        #else
         float2 w = p + 0.55 * float2(NVValue(p * 0.9 + t * 0.025), NVValue(p * 0.9 + 7.0 - t * 0.02)) * 2.0;
+        #endif
         float ribbon = abs(NVValue(w * float2(0.42, 1.05) + float2(t * 0.012, 3.0)) - 0.5) * 2.0;
+        #ifdef NV_PHONE
+        // Low in the sky the steps lie far apart. Softer curtains there, or one would see the gaps.
+        float curtain = pow(saturate(1.0 - ribbon * 1.25), lerp(5.0, 11.0, saturate(rd.y * 2.5))) * lerp(0.6, 1.0, saturate(rd.y * 2.5));
+        #else
         float curtain = pow(saturate(1.0 - ribbon * 1.25), 11.0);
+        #endif
+        #ifdef NV_PHONE
+        if (curtain < 0.004) continue;                      // most of the sky is dark
+        #endif
         curtain *= 0.35 + 1.0 * NVValue(float2(w.x * 6.0 + t * 0.22, w.y * 2.2));
         float fall = smoothstep(0.0, 0.07, s) * exp(-s * 3.1);
         float3 tint = lerp(float3(0.10, 1.0, 0.52), float3(0.50, 0.20, 0.95), smoothstep(0.12, 0.75, s));
@@ -215,8 +249,13 @@ half3 NVPolarSky(float3 rd, float jitter)
 
     float3 axis = normalize(float3(0.80, 0.50, 0.30));
     float across = dot(rd, axis), band = exp(-pow(across * 3.4, 2.0));
-    float cl = NVFbm(rd * 4.2 + 3.0, 5), fine = NVFbm(rd * 13.0 + 8.0, 4);
-    float dust = smoothstep(0.40, 0.62, NVFbm(rd * float3(6.0, 6.0, 6.0) + 21.0, 5) + 0.16 * exp(-pow(across * 9.0, 2.0)));
+    #ifdef NV_PHONE
+    float2 flat_ = NVFlatten(rd);
+    float cl = NVFbm2(flat_ * 4.2 + 3.0), fine = NVFbm2(flat_ * 11.0 + 8.0), murk = NVFbm2(flat_ * 6.0 + 5.3);
+    #else
+    float cl = NVFbm(rd * 4.2 + 3.0, 5), fine = NVFbm(rd * 13.0 + 8.0, 4), murk = NVFbm(rd * float3(6.0, 6.0, 6.0) + 21.0, 5);
+    #endif
+    float dust = smoothstep(0.40, 0.62, murk + 0.16 * exp(-pow(across * 9.0, 2.0)));
     float heart = exp(-pow(across * 5.5, 2.0)) * smoothstep(-0.2, 0.9, dot(rd, normalize(float3(-0.42, 0.62, -0.66))));
     float3 milk = float3(0.120, 0.145, 0.215) * band * cl * cl * 4.2 + float3(0.36, 0.24, 0.155) * heart * (0.25 + fine) * 0.95;
     c += milk * (1.0 - 0.86 * dust * band);
@@ -255,12 +294,9 @@ float NVPrint(float2 q, float2 c) // one boot, 30 cm long
     return -smoothstep(1.25, 0.55, l) + 0.35 * exp(-pow((sqrt(l) - 1.35) * 4.0, 2.0));
 }
 
-float NVSnowDetail(float2 p, float close)
+float NVTracks(float2 p)
 {
-    float2 w = float2(p.x * -0.95 + p.y * 0.31, p.x * 0.31 + p.y * 0.95);
-    float drift = NVValue(w * float2(0.55, 2.3) + NVValue(w * 0.7) * 1.6);
-    float h = (1.0 - abs(drift * 2.0 - 1.0)) * 0.060;
-    h += NVValue(w * float2(2.4, 9.0)) * 0.014 * close + NVValue(p * 34.0) * 0.0035 * close;
+    float h = 0.0;
     if (_NVTrail.w > 0.0 && abs(p.x - _NVTrail.z) < 1.0 && p.y > _NVTrail.x && p.y < _NVTrail.y + 0.3)
     {
         float2 q = float2(p.x - _NVTrail.z, p.y);
@@ -273,6 +309,32 @@ float NVSnowDetail(float2 p, float close)
     return h;
 }
 
+float NVSnowDetail(float2 p, float close)
+{
+    float2 w = float2(p.x * -0.95 + p.y * 0.31, p.x * 0.31 + p.y * 0.95);
+    float drift = NVValue(w * float2(0.55, 2.3) + NVValue(w * 0.7) * 1.6);
+    float h = (1.0 - abs(drift * 2.0 - 1.0)) * 0.060;
+    h += NVValue(w * float2(2.4, 9.0)) * 0.014 * close + NVValue(p * 34.0) * 0.0035 * close;
+    return h + NVTracks(p);
+}
+
+#ifdef NV_PHONE
+// The slope of NVSnowDetail in x and z. The picture knows its own slope, so one look is enough where the other needs three.
+float2 NVSnowSlope(float2 p, float close, float e)
+{
+    float2 w = float2(p.x * -0.95 + p.y * 0.31, p.x * 0.31 + p.y * 0.95);
+    float4 drift = NVTileFar(w * float2(0.55, 2.3) + NVTileFar(w * 0.7).y * 1.6), fine = NVTileFar(w * float2(2.4, 9.0));
+    float2 s = drift.zw * float2(0.55, 2.3) * (-0.12 * clamp((drift.y * 2.0 - 1.0) * 8.0, -1.0, 1.0)) + fine.zw * float2(2.4, 9.0) * (0.014 * close);
+    s = float2(s.x * -0.95 + s.y * 0.31, s.x * 0.31 + s.y * 0.95);
+    if (_NVTrail.w > 0.0 && abs(p.x - _NVTrail.z) < 1.0)
+    {
+        float h = NVTracks(p);
+        s += float2(NVTracks(p + float2(e, 0.0)) - h, NVTracks(p + float2(0.0, e)) - h) / e;
+    }
+    return s;
+}
+#endif
+
 half3 NVSnow(float3 ws, float3 N0, float3 cam, float shadow, float rocky)
 {
     float3 v = cam - ws;
@@ -280,6 +342,10 @@ half3 NVSnow(float3 ws, float3 N0, float3 cam, float shadow, float rocky)
     float3 V = v / dist, L = normalize(_NVMoon.xyz);
     float close = saturate(1.0 - dist / 26.0), mid = saturate(1.0 - dist / 160.0);
     float3 N = N0;
+    #ifdef NV_PHONE
+    float2 slope = NVSnowSlope(ws.xz, close, 0.012 + dist * 0.0016) * (mid * 0.85);
+    N = normalize(N0 - float3(slope.x, 0.0, slope.y));
+    #else
     if (mid > 0.0)
     {
         float e = 0.012 + dist * 0.0016;
@@ -287,8 +353,9 @@ half3 NVSnow(float3 ws, float3 N0, float3 cam, float shadow, float rocky)
         float hx = NVSnowDetail(ws.xz + float2(e, 0.0), close), hz = NVSnowDetail(ws.xz + float2(0.0, e), close);
         N = normalize(N0 - float3(hx - h0, 0.0, hz - h0) / e * mid * 0.85);
     }
+    #endif
     // bare rock where it is too steep for snow to lie
-    float grit = NVFbm2(ws.xz * 0.021 + ws.y * 0.035), crag = NVFbm2(float2(ws.x + ws.z, ws.y * 2.4) * 0.055);
+    float grit = NVFbm2Far(ws.xz * 0.021 + ws.y * 0.035), crag = NVFbm2Far(float2(ws.x + ws.z, ws.y * 2.4) * 0.055);
     float bare = rocky * smoothstep(0.56, 0.32, N0.y + (grit - 0.45) * 0.55 + (crag - 0.45) * 0.30);
     N = normalize(lerp(N, N0 + float3(crag - 0.45, (grit - 0.45) * 0.5, 0.45 - crag) * 1.1, rocky * 0.55));
     float3 albedo = lerp(float3(0.80, 0.86, 0.94), float3(0.060, 0.064, 0.075) * (0.5 + 1.6 * crag), bare);

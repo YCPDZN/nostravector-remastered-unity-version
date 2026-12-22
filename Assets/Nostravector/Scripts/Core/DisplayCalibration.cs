@@ -4,7 +4,7 @@ using UnityEngine.Rendering.Universal;
 
 namespace Nostravector
 {
-    /// <summary>Feeds the Brightness option into the scene's post-processing volume.</summary>
+    /// <summary>Feeds the Brightness option into the scene's post-processing volume, and tells phones which effects to leave out.</summary>
     [RequireComponent(typeof(Volume))]
     public class DisplayCalibration : MonoBehaviour
     {
@@ -18,6 +18,8 @@ namespace Nostravector
             GameSettings.Changed += Apply;
             Apply();
         }
+
+        void Start() => PhoneGraphics.Lighten(GetComponent<Volume>().profile);
 
         void OnDisable() => GameSettings.Changed -= Apply;
 

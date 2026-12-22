@@ -84,8 +84,8 @@ namespace Nostravector
 
             speech = new Speech(Resources.Load<TextAsset>("ResidentLines").text, save.look.callsign, Residents.Antarctica);
             bool rich = QualitySettings.GetQualityLevel() > 0;
-            flakes.sharedMesh = PrologueMeshes.Flakes(rich ? 26000 : 11000);
-            veils.sharedMesh = PrologueMeshes.Veils(30f, 17f, 9f, 4.5f);
+            flakes.sharedMesh = PrologueMeshes.Flakes(PhoneGraphics.Sparing ? 5000 : rich ? 26000 : 11000);
+            veils.sharedMesh = PhoneGraphics.Sparing ? PrologueMeshes.Veils(12f) : PrologueMeshes.Veils(30f, 17f, 9f, 4.5f);
             veils.transform.position = new Vector3(0f, Terra.HomeLevel, 0f);
 
             var body = PrologueActor.Cast("Wanderer", save.look, catalog, transform);

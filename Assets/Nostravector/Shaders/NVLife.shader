@@ -55,7 +55,11 @@ Shader "Nostravector/Life"
             half4 frag(V i, FRONT_FACE_TYPE face : FRONT_FACE_SEMANTIC) : SV_Target
             {
                 float3 N = normalize(i.n) * IS_FRONT_VFACE(face, 1.0, -1.0);
+                #ifdef NV_PHONE
+                float speck = NVTileFar(i.ws.xz * 9.0 + i.ws.y * float2(5.3, -7.1)).y;
+                #else
                 float speck = NVNoise(i.ws * 9.0);
+                #endif
                 half3 albedo = i.c.rgb * (0.78 + 0.44 * speck);
                 albedo = lerp(albedo, half3(0.80, 0.86, 0.94), _Snow * smoothstep(0.25, 0.62, N.y + (speck - 0.5) * 0.5));
                 half shadow = NVShadow(i.ws);

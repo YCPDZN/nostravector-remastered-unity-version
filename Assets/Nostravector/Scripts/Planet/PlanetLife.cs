@@ -74,7 +74,7 @@ namespace Nostravector
         {
             for (int layer = 0; layer < 3; layer++)
             {
-                float reach = Reach[layer][quality], size = (float)(Terra.Radius * math.PI_DBL * 0.5 / (1 << Levels[layer]));
+                float reach = Reach[layer][quality] * (PhoneGraphics.Sparing ? 0.75f : 1f), size = (float)(Terra.Radius * math.PI_DBL * 0.5 / (1 << Levels[layer]));
                 if (reach <= 0f || (player - looked[layer]).sqrMagnitude < size * size * 0.06f) continue;
                 looked[layer] = player;
                 foreach (var c in cells.Values) if (c.layer == layer) c.near = false;

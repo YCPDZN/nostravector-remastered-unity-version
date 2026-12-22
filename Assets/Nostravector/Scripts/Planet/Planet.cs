@@ -48,6 +48,7 @@ namespace Nostravector
         readonly List<Piece> working = new List<Piece>(), waiting = new List<Piece>(), stale = new List<Piece>();
         readonly Stack<(GameObject, Mesh)> spare = new Stack<(GameObject, Mesh)>();
         ushort[] triangles;
+        NativeArray<float> answer;
         int finest;
         double detail;
         double3 eye;
@@ -65,11 +66,12 @@ namespace Nostravector
         public void Begin(double latitude, double longitude)
         {
             Terra = Terra.Load();
+            answer = new NativeArray<float>(1, Allocator.Persistent);
             triangles = GroundJob.Triangles();
             Ground = Resources.Load<Material>("Planet/Ground");
             int quality = QualitySettings.GetQualityLevel();
             finest = quality == 0 ? 12 : 13;
-            detail = quality == 0 ? 1.15 : quality == 1 ? 1.5 : 1.8;
+            detail = PhoneGraphics.Sparing ? 0.95 : quality == 0 ? 1.15 : quality == 1 ? 1.5 : 1.8;
             home = Terra.Direction(Terra.HomeLatitude, Terra.HomeLongitude);
             homeNorth = North(home);
             homeEast = math.cross(home, homeNorth);
@@ -85,6 +87,7 @@ namespace Nostravector
             foreach (var p in pieces.Values) if (p.mesh != null) Destroy(p.mesh);
             foreach (var (_, mesh) in spare) Destroy(mesh);
             Terra.Dispose();
+            if (answer.IsCreated) answer.Dispose();
         }
 
         // ------------------------------------------------------------ between the ball and the scene
@@ -127,14 +130,8 @@ namespace Nostravector
 
         float HeightIn(double3 u, double3 e, double3 n, float x, float z)
         {
-            double y = -(x * (double)x + z * (double)z) / (2.0 * Terra.Radius) + Terra.HomeLevel;
-            for (int i = 0; i < 2; i++)
-            {
-                double3 p = u * (Terra.Radius + y) + e * x + n * z;
-                double r = math.length(p);
-                y += Terra.Radius + Terra.At(p / r, 1f).height - r;
-            }
-            return (float)y;
+            new HeightJob { terra = Terra, up = u, east = e, north = n, x = x, z = z, height = answer }.Run();
+            return answer[0];
         }
 
         /// <summary>The surface of the sea in the scene.</summary>

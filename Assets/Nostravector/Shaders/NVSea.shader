@@ -31,6 +31,17 @@ Shader "Nostravector/Sea"
                 o.cs = TransformWorldToHClip(o.ws);
                 return o;
             }
+            #ifdef NV_PHONE
+            // Height, and its slope in x and z. The noise picture knows its own slope, so the water is looked up once instead of three times.
+            float3 Swell(float2 q, float near)
+            {
+                float t = _Time.y;
+                float2 turned = float2(q.x * 0.8 - q.y * 0.6, q.x * 0.6 + q.y * 0.8) * 0.43 - float2(t * 0.42, -t * 0.3);
+                float4 a = NVTileFar(q * 0.16 + float2(t * 0.32, t * 0.21)), b = NVTileFar(turned), c = NVTileFar(q * 1.3 + t * 0.7), d = NVTileFar(q.yx * 3.1 - t * 0.9);
+                float2 slope = a.zw * (0.16 * 0.55) + float2(b.z * 0.8 + b.w * 0.6, b.w * 0.8 - b.z * 0.6) * (0.43 * 0.22) + (c.zw * (1.3 * 0.075) + d.wz * (3.1 * 0.028)) * near;
+                return float3(a.y * 0.55 + b.y * 0.22 + (c.y * 0.075 + d.y * 0.028) * near, slope);
+            }
+            #endif
             float Waves(float2 q, float near)
             {
                 float t = _Time.y;
@@ -44,8 +55,14 @@ Shader "Nostravector/Sea"
                 v /= dist;
                 float2 q = i.ws.xz + _NVSeaAt.xz;
                 float near = saturate(1.0 - dist / 90.0), calm = 1.0 / (1.0 + dist * 0.012), e = 0.05 + dist * 0.004;
+                #ifdef NV_PHONE
+                float3 wave = Swell(q, near);
+                float h = wave.x;
+                float3 N = normalize(float3(-wave.y, 1.0 / max(calm, 0.02) * 0.9, -wave.z));
+                #else
                 float h = Waves(q, near);
                 float3 N = normalize(float3((h - Waves(q + float2(e, 0.0), near)) / e, 1.0 / max(calm, 0.02) * 0.9, (h - Waves(q + float2(0.0, e), near)) / e));
+                #endif
                 Light sun = GetMainLight();
                 float shine = 0.02 + 0.98 * pow(1.0 - saturate(dot(N, v)), 5.0);
                 float3 r = reflect(-v, N);

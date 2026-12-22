@@ -24,7 +24,12 @@ namespace Nostravector
         static readonly int FogParams = Shader.PropertyToID("_NVFogParams");
         static readonly int Detail = Shader.PropertyToID("_NVDetail");
 
-        void OnEnable() => Push();
+        void OnEnable()
+        {
+            NoiseMap.Push();
+            Push();
+        }
+
         void OnValidate() => Push();
         void LateUpdate() => Push();
 

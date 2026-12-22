@@ -118,9 +118,9 @@ namespace Nostravector
             var everywhere = new Bounds(Vector3.zero, Vector3.one * 100f);
             galaxy.GetComponent<Renderer>().localBounds = everywhere;
             earth.GetComponent<Renderer>().localBounds = everywhere;
-            stars.sharedMesh = PrologueMeshes.Stars(rich ? 60000 : 26000);
-            flakes.sharedMesh = PrologueMeshes.Flakes(rich ? 26000 : 11000);
-            veils.sharedMesh = PrologueMeshes.Veils(30f, 17f, 9f, 4.5f);
+            stars.sharedMesh = PrologueMeshes.Stars(PhoneGraphics.Sparing ? 16000 : rich ? 60000 : 26000);
+            flakes.sharedMesh = PrologueMeshes.Flakes(PhoneGraphics.Sparing ? 6500 : rich ? 26000 : 11000);
+            veils.sharedMesh = PhoneGraphics.Sparing ? PrologueMeshes.Veils(20f, 6f) : PrologueMeshes.Veils(30f, 17f, 9f, 4.5f);
 
             wanderer = PrologueActor.Cast("Wanderer", save?.look ?? new WandererLook(), catalog, ice.transform);
             // James as he was: his own jacket, face and hair from the human wardrobe.

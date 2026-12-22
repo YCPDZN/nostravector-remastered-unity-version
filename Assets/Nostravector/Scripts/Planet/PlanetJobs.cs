@@ -158,6 +158,28 @@ namespace Nostravector
         public int kind;
     }
 
+    /// <summary>How high the ground is under one point of the scene. A job only because compiled code is far quicker; it is run on the spot.</summary>
+    [BurstCompile(FloatPrecision.High, FloatMode.Strict)]
+    public struct HeightJob : IJob
+    {
+        [ReadOnly] public Terra terra;
+        public double3 up, east, north;
+        public double x, z;
+        [WriteOnly] public NativeArray<float> height;
+
+        public void Execute()
+        {
+            double y = -(x * x + z * z) / (2.0 * Terra.Radius) + Terra.HomeLevel;
+            for (int i = 0; i < 2; i++)
+            {
+                double3 p = up * (Terra.Radius + y) + east * x + north * z;
+                double r = math.length(p);
+                y += Terra.Radius + terra.At(p / r, 1f).height - r;
+            }
+            height[0] = (float)y;
+        }
+    }
+
     /// <summary>Decides what stands on one cell: trees on large cells, stones and bushes on smaller ones, grass on the smallest.</summary>
     [BurstCompile(FloatPrecision.High, FloatMode.Strict)]
     public struct LifeJob : IJob

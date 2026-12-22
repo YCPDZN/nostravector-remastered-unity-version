@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Rendering.Universal;
 
 namespace Nostravector
 {
@@ -20,8 +19,10 @@ namespace Nostravector
         public static int WindowMode { get => I("window", 1); set => Set("window", value, true); }
         public static int Resolution { get => I("resolution", -1); set => Set("resolution", value, true); }
         public static bool VSync { get => I("vsync", 1) == 1; set => Set("vsync", value ? 1 : 0, true); }
-        // Phones run at 30 unless they are asked for more.
+        // Phones start at 60 and drop to 30 by themselves when they cannot keep up; see Pace.cs.
         public static int FrameLimit { get => I("limit", Mobile.On ? 1 : 4); set => Set("limit", value, true); }
+        /// <summary>Frames a second, or -1 for as many as there can be.</summary>
+        public static int FrameRate => FrameLimits[Mathf.Clamp(FrameLimit, 0, FrameLimits.Length - 1)];
         public static int Quality { get => I("quality", RecommendedQuality); set => Set("quality", value, true); }
         public static bool ReducedMotion { get => I("reducedMotion", 0) == 1; set => Set("reducedMotion", value ? 1 : 0, false); }
 
@@ -83,10 +84,10 @@ namespace Nostravector
             int quality = Mathf.Clamp(Quality, 0, QualitySettings.names.Length - 1);
             if (QualitySettings.GetQualityLevel() != quality) QualitySettings.SetQualityLevel(quality, true);
             QualitySettings.vSyncCount = VSync && !Mobile.On ? 1 : 0;
-            Application.targetFrameRate = FrameLimits[Mathf.Clamp(FrameLimit, 0, FrameLimits.Length - 1)];
+            Application.targetFrameRate = FrameRate;
 
             if (Application.isEditor) return;
-            if (Mobile.On) { FitPhone(quality); return; }
+            if (Mobile.On) { PhoneGraphics.Begin(quality); return; }
             var size = Resolutions[ResolutionIndex];
             var mode = WindowMode switch
             {
@@ -96,18 +97,6 @@ namespace Nostravector
             };
             if (Screen.width != size.x || Screen.height != size.y || Screen.fullScreenMode != mode)
                 Screen.SetResolution(size.x, size.y, mode);
-        }
-
-        /// <summary>
-        /// A phone always fills its own screen, which has more pixels than its graphics chip can shade. The world is drawn with fewer
-        /// and the interface keeps them all. On Low the textures are halved as well: the menu alone holds the whole cast.
-        /// </summary>
-        static void FitPhone(int quality)
-        {
-            QualitySettings.globalTextureMipmapLimit = quality == 0 ? 1 : 0;
-            float lines = quality == 0 ? 720f : quality == 1 ? 900f : 1080f, most = quality == 0 ? 0.75f : quality == 1 ? 0.9f : 1f;
-            if (QualitySettings.renderPipeline is UniversalRenderPipelineAsset pipeline)
-                pipeline.renderScale = Mathf.Clamp(lines / Mathf.Min(Screen.width, Screen.height), 0.4f, most);
         }
 
         const string Prefix = "nv.";
