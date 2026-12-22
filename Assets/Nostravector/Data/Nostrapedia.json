@@ -167,6 +167,77 @@
           "modelHeight": 1.87,
           "lookRange": 0.9,
           "wind": false
+        },
+        {
+          "id": "am-grek",
+          "name": "Am-Grek",
+          "title": "High Hierarch of the Grek",
+          "chapter": 3,
+          "stance": "Devout, disciplined and certain. Am-Grek follows Archamus’s law to the letter, and the subjugation of the Catharsis shows that his law is not always kind.",
+          "facts": [
+            {
+              "label": "Species",
+              "value": "Grek"
+            },
+            {
+              "label": "Born",
+              "value": "1700 AD"
+            },
+            {
+              "label": "Birthplace",
+              "value": "Malana, in the Malana Prime system near Sol"
+            },
+            {
+              "label": "Ancestor",
+              "value": "Grekitan, warden of Archiostal in the age of Obsidnia"
+            },
+            {
+              "label": "Capital",
+              "value": "Carax, airless fortress world in the galactic core (taken in 1800 AD)"
+            },
+            {
+              "label": "Faith",
+              "value": "Archamus, the Prime Good"
+            },
+            {
+              "label": "Realm",
+              "value": "The Grek Empire, a puppet state of the Order of Archamus"
+            },
+            {
+              "label": "Overlord",
+              "value": "The Order of Archamus, from Archiostal"
+            },
+            {
+              "label": "Puppet state",
+              "value": "The Catharsis, near the galactic core"
+            },
+            {
+              "label": "Head of state",
+              "value": "Am-Grek, High Hierarch"
+            },
+            {
+              "label": "Head of government",
+              "value": "Am-Grek, ruling from Carax"
+            },
+            {
+              "label": "Alignment",
+              "value": "Lawful Neutral"
+            }
+          ],
+          "text": [
+            "Am-Grek was born in 1700 AD on Malana, in the Malana Prime system not far from Sol, the same system that is home to Archiostal, the Grek garden station. He grew up in a family of priests and was raised on the teachings of Archamus, the Prime Good, whose guidance the Grek seek before every great decision. He remains the most devout follower of Archamus alive.",
+            "His family’s line runs back to Grekitan, warden of Archiostal in the age of Obsidnia, some twelve billion years ago, and the first of the Grek ever to take the field himself. When Lord Zark came hunting Archamus in the gardens, Grekitan led the Grek Empire out to meet him with six wardens at his side. He had never seen Archamus’s face, and never needed to. Every Grek child learns his name, but Am-Grek was raised on it: the priests of his family counted the generations back to the warden of the gardens, and taught him that faith without sight was his inheritance. He has tried all his life to be worthy of it. His followers say he is; his critics point out that Grekitan defended the gardens, and never took anyone’s world.",
+            "In 1800 AD, during the war against Sevirrus, Am-Grek led the Grek across the galaxy to capture Carax, an airless fortress world deep in the galactic core. He made it his capital and has ruled from it ever since, far from home, while most of his people still live among the forests of Archiostal back near Sol. Carax was also where the Cult of Zark was broken in 1826 AD, and Am-Grek guards it as sacred ground.",
+            "In another war he subjugated a species known only as the mysterious Catharsis. Little is known about them, and Am-Grek rarely speaks of it. Today the Catharsis lives on near the galactic core as a puppet state of the Grek Empire: quiet, neutral, trading with anyone who comes, and waiting. His followers call it Archamus’s will; his critics call it the one stain on a righteous life.",
+            "As High Hierarch he is both head of state and head of government of the Grek Empire, and the Grek follow him as they follow their faith: slowly, carefully and without question.",
+            "Yet the Grek Empire is not its own master. It is a puppet state of the Order of Archamus, the priesthood that controls Archiostal, the garden station at the heart of Grek life. The Order speaks for Archamus, and the High Hierarch, devout to the bone, rules by its leave and does as it asks."
+          ],
+          "figure": "AmGrek",
+          "model": "AmGrek",
+          "height": 2.18,
+          "modelHeight": 2.18,
+          "lookRange": 0.45,
+          "wind": false
         }
       ]
     },

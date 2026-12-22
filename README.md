@@ -17,7 +17,7 @@ A sci-fi game made in Unity: the Unity version of Nostravector Remastered.
 - Every species wears a cape, dyed to match the trim colour. James's jacket goes without. The Erisian cape is cut to fit Humans, Chompy, Grek and Oilkoumene; Taredesibans wear the one on their own model
 - The character you create takes the astronaut's place on the main menu
 - The prologue plays when a new character sets out: the Milky Way, Earth and Antarctica, then the wanderer's collapse and James Brown's rescue. It ends on the Chapter I card. Space, Enter or a click moves on a line; Esc skips the current part
-- The Nostrapedia: 18 files in six sections, each with its character standing on the ridge. All of them are open for now; they can be redacted until their chapters are reached
+- The Nostrapedia: 19 files in six sections, each with its character standing on the ridge. All of them are open for now; they can be redacted until their chapters are reached
 - **Wanderers**: a save can hold many wanderers, each with their own story. Send one into the world and they become a *resident*: they live on by themselves, gain levels and can never be played again
 - Antarctica: after the prologue, **Continue** puts you on the ice beside a lantern, where the residents spend their time. They walk, mine, talk, race, dance, spar and argue, and you can talk to them. WASD or the left stick walks, Shift runs, dragging or the right stick looks around, E or the bottom gamepad button talks, Esc leaves
 - There is no combat, mining or mission for the player yet
