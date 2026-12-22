@@ -1,0 +1,91 @@
+using System;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Nostravector
+{
+    /// <summary>Everything flat in the prologue: quotes, subtitles, suit alarm, frost, eyelids and the fade.</summary>
+    public class PrologueView
+    {
+        readonly VisualElement fader, frost, lidTop, lidBottom, barTop, barBottom, quoteBox, place, alert, speech, sol, chapter, hint;
+        readonly Label quote, quoteNumber, temperature, who, line, hintText;
+
+        /// <summary>Continue the line, and leave this part.</summary>
+        public event Action Next, Skip;
+
+        public PrologueView(VisualElement root)
+        {
+            var screen = root.Q("screen");
+            fader = root.Q("fader"); frost = root.Q("frost");
+            lidTop = root.Q("lidTop"); lidBottom = root.Q("lidBottom");
+            barTop = root.Q("barTop"); barBottom = root.Q("barBottom");
+            quoteBox = root.Q("quoteBox"); quote = root.Q<Label>("quote"); quoteNumber = root.Q<Label>("quoteNumber");
+            place = root.Q("place"); alert = root.Q("alert"); temperature = root.Q<Label>("temperature");
+            speech = root.Q("speech"); who = root.Q<Label>("who"); line = root.Q<Label>("line");
+            sol = root.Q("sol"); chapter = root.Q("chapter"); hint = root.Q("hint"); hintText = root.Q<Label>("hintText");
+
+            screen.RegisterCallback<KeyDownEvent>(e =>
+            {
+                if (e.keyCode == KeyCode.Escape) Skip?.Invoke();
+                else if (e.keyCode == KeyCode.Space || e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter) Next?.Invoke();
+            });
+            screen.RegisterCallback<PointerDownEvent>(_ => Next?.Invoke());
+            // A gamepad has no key events: submit and cancel arrive as navigation. Keyboards send both, so theirs are ignored here.
+            screen.RegisterCallback<NavigationSubmitEvent>(_ => { if (!Keyboard) Next?.Invoke(); });
+            screen.RegisterCallback<NavigationCancelEvent>(_ => { if (!Keyboard) Skip?.Invoke(); });
+            screen.schedule.Execute(() => screen.Focus());
+        }
+
+        static bool Keyboard => UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.anyKey.isPressed;
+
+        public float Fade { set { fader.style.opacity = value; } }
+        public Color FadeColour { set { fader.style.backgroundColor = value; } }
+        public float Frost { set { frost.style.opacity = value; } }
+
+        /// <summary>0 wide awake, 1 eyes closed.</summary>
+        public float Lids
+        {
+            set
+            {
+                lidTop.style.translate = new Translate(0f, Length.Percent(-100f + 100f * value));
+                lidBottom.style.translate = new Translate(0f, Length.Percent(100f - 100f * value));
+            }
+        }
+
+        public void Quote(int number, string text)
+        {
+            Show(quoteBox, text != null);
+            if (text == null) return;
+            quote.text = text;
+            quoteNumber.text = $"{new[] { "I", "II", "III", "IV", "V" }[number]}  \u00b7  V";
+        }
+
+        /// <summary>The ring around our own sun. The position is in viewport space, from the bottom left.</summary>
+        public void Sol(Vector3 viewport, float opacity)
+        {
+            sol.style.opacity = viewport.z > 0f ? opacity : 0f;
+            sol.style.left = Length.Percent(viewport.x * 100f);
+            sol.style.top = Length.Percent(100f - viewport.y * 100f);
+        }
+
+        public void Letterbox(bool on) { Show(barTop, on); Show(barBottom, on); }
+        public void Place(bool on) => Show(place, on);
+        public void Alert(bool on) => Show(alert, on);
+        public void Chapter(bool on) => Show(chapter, on);
+        public void Hint(bool on, string text = null) { Show(hint, on); if (text != null) hintText.text = text; }
+
+        public float Temperature
+        {
+            set { temperature.text = "CORE TEMP " + value.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " \u00b0C"; }
+        }
+
+        public void Speak(string name) { who.text = name; line.text = ""; Show(speech, true); }
+        public void Hush() => Show(speech, false);
+
+        /// <summary>The rest of the line stays in place, invisible, so words never jump to the next row while it types.</summary>
+        public void Type(string text, int shown) =>
+            line.text = shown >= text.Length ? text : text.Substring(0, shown) + "<alpha=#00>" + text.Substring(shown);
+
+        static void Show(VisualElement element, bool on) => element.EnableInClassList("is-on", on);
+    }
+}

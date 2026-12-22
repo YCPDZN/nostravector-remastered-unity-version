@@ -16,6 +16,7 @@ A sci-fi game made in Unity: the Unity version of Nostravector Remastered.
 - Human armour, face and hair are chosen separately. Men start in Hawthorne's armour and can switch to Young Thomas's, Darius's, Croxian's, Orion's, Young Orion's, James's jacket or the space suit, with nine faces and eight hair styles. Orion (young, with the eyepatch and old) and Hawthorne can be clean-shaven. Women have Talina's, Inés's and Malia's armour or the space suit, with three faces and five hair styles. Skin, hair, armour and trim colours apply to all of them
 - Every species wears a cape, dyed to match the trim colour. James's jacket goes without. The Erisian cape is cut to fit Humans, Chompy, Grek and Oilkoumene; Taredesibans wear the one on their own model
 - The character you create takes the astronaut's place on the main menu
+- The prologue plays when a new character sets out: the Milky Way, Earth and Antarctica, then the wanderer's collapse and James Brown's rescue. It ends on the Chapter I card. Space, Enter or a click moves on a line; Esc skips the current part
 - The Nostrapedia: 18 files in six sections, each with its character standing on the ridge. All of them are open for now; they can be redacted until their chapters are reached
 - `Expedition` is a placeholder scene; there is no gameplay yet
 
@@ -31,9 +32,17 @@ A sci-fi game made in Unity: the Unity version of Nostravector Remastered.
 | `Art/Cape` | The Erisian cape, with one mesh per body, named after the body it fits |
 | `Art/Human` | The human wardrobe: headless armour, and `Heads.fbx` with every face and every hair style fitted to each face |
 | `Art/Cast` | Story characters, converted from Nostra Tactics 2 |
+| `Scripts/Prologue`, `Art/Prologue`, `Audio/Prologue` | The prologue: its timeline is `PrologueDirector.cs` |
 | `Editor/ProjectBuilder.cs` | Rebuilds materials, prefabs and scenes |
 
-**Tools > Nostravector > Rebuild scenes** regenerates both scenes and overwrites changes made to them by hand.
+**Tools > Nostravector > Rebuild scenes** regenerates all three scenes and overwrites changes made to them by hand.
+
+## Prologue
+
+- The prologue scene and its materials are built the first time the project opens without them. Commit `Scenes/Prologue.unity`, `Settings/Prologue` and `ProjectSettings/EditorBuildSettings.asset` afterwards. **Tools > Nostravector > Rebuild prologue** makes them again.
+- To watch it again, make a new character or open `Scenes/Prologue.unity` and press Play.
+- It plays while `chapter` in the save is below 1, sets it to 1 at the end, then loads `Expedition`.
+- The words and voices come from the browser game, NOSTRAVECTOR Remastered.
 
 ## Human wardrobe
 

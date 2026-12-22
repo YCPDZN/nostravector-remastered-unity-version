@@ -16,7 +16,7 @@ namespace Nostravector.EditorTools
     /// first opened; afterwards the scenes are ordinary scenes and can be edited by hand.
     /// Tools > Nostravector > Rebuild scenes starts over.
     /// </summary>
-    public static class ProjectBuilder
+    public static partial class ProjectBuilder
     {
         const string Root = "Assets/Nostravector/";
         const string MenuScene = Root + "Scenes/MainMenu.unity";
@@ -47,6 +47,8 @@ namespace Nostravector.EditorTools
             // The same goes for the capes and the human wardrobe.
             var bodies = AssetDatabase.LoadAssetAtPath<SpeciesCatalog>(Root + "Data/SpeciesCatalog.asset").entries.SelectMany(e => new[] { e.male, e.female }).Where(b => b != null);
             if (bodies.Any(b => CapeFor(b.name) != null && !b.HasCape) || !WardrobesAreWhole()) RebuildSpecies();
+
+            if (!File.Exists(PrologueScene)) BuildPrologue();
         }
 
         static bool WardrobesAreWhole()
@@ -90,7 +92,7 @@ namespace Nostravector.EditorTools
         [UnityEditor.MenuItem("Tools/Nostravector/Rebuild scenes")]
         static void RebuildFromMenu()
         {
-            if (EditorUtility.DisplayDialog("Rebuild scenes", "This recreates the main menu and expedition scenes and their materials. Changes you made to them by hand are lost.", "Rebuild", "Cancel"))
+            if (EditorUtility.DisplayDialog("Rebuild scenes", "This recreates the main menu, expedition and prologue scenes and their materials. Changes you made to them by hand are lost.", "Rebuild", "Cancel"))
                 Build();
         }
 
@@ -116,7 +118,8 @@ namespace Nostravector.EditorTools
 
             BuildExpedition();
             BuildMenu();
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(MenuScene, true), new EditorBuildSettingsScene(ExpeditionScene, true) };
+            BuildPrologue();
+            ListScenes();
             AssetDatabase.SaveAssets();
         }
 

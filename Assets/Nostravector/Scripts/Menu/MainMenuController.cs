@@ -20,6 +20,7 @@ namespace Nostravector
         [SerializeField] TextAsset creditsText;
         [SerializeField] Nostrapedia nostrapedia;
         [SerializeField] string expeditionScene = "Expedition";
+        [SerializeField] string prologueScene = "Prologue";
 
         static bool introPlayed;
 
@@ -506,7 +507,9 @@ namespace Nostravector
                 yield return null;
             }
             fader.style.opacity = 1f;
-            yield return SceneManager.LoadSceneAsync(expeditionScene);
+            // A new wanderer has not reached Chapter I yet, so their story starts with the prologue.
+            bool begin = (save == null || save.chapter < 1) && Application.CanStreamedLevelBeLoaded(prologueScene);
+            yield return SceneManager.LoadSceneAsync(begin ? prologueScene : expeditionScene);
         }
 
         void Quit()

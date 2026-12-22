@@ -15,6 +15,7 @@ namespace Nostravector
         static readonly int TrimTint = Shader.PropertyToID("_TrimTint");
         static readonly int HairTint = Shader.PropertyToID("_HairTint");
         static readonly int Redacted = Shader.PropertyToID("_Redacted");
+        static readonly int Posed = Shader.PropertyToID("_Posed");
         MaterialPropertyBlock block, cloth;
         MeshRenderer face, hair;
 
@@ -84,6 +85,14 @@ namespace Nostravector
         {
             block ??= new MaterialPropertyBlock();
             block.SetFloat(Redacted, on ? 1f : 0f);
+            Send();
+        }
+
+        /// <summary>For characters that move their limbs: hides the skin that joins their hands to their thighs.</summary>
+        public void LetLimbsPart()
+        {
+            block ??= new MaterialPropertyBlock();
+            block.SetFloat(Posed, 1f);
             Send();
         }
 

@@ -63,6 +63,8 @@ Shader "Nostravector/Character"
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "NVCommon.hlsl"
+            float4 _NVStorm; // y: how much mist covers characters, z: snow lying on them. Both 0 outside the prologue.
             TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
             TEXTURE2D(_BumpMap); SAMPLER(sampler_BumpMap);
             TEXTURE2D(_MaskMap); SAMPLER(sampler_MaskMap);
@@ -130,6 +132,11 @@ Shader "Nostravector/Character"
                 x.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.cs);
                 x.bakedGI = SampleSH(x.normalWS);
                 x.shadowMask = half4(1, 1, 1, 1);
+                half lying = _NVStorm.z * smoothstep(0.15, 0.80, x.normalWS.y + (NVNoise(i.ws * 26.0) - 0.5) * 0.7);
+                d.albedo = lerp(d.albedo, half3(0.78, 0.85, 0.95), lying);
+                d.metallic *= 1.0 - lying;
+                d.smoothness = lerp(d.smoothness, 0.25, lying);
+                d.emission *= 1.0 - lying;
                 half4 lit3 = UniversalFragmentPBR(x, d);
 
                 // light bleeding through ears, brows and jaw
@@ -139,6 +146,7 @@ Shader "Nostravector/Character"
 
                 half edge = pow(1.0 - saturate(dot(x.normalWS, x.viewDirectionWS)), 3.0);
                 lit3.rgb = lerp(lit3.rgb, half3(0.003, 0.004, 0.007) + half3(0.10, 0.13, 0.19) * edge, _Redacted);
+                if (_NVStorm.y > 0.0) lit3.rgb = lerp(lit3.rgb, NVApplyFog(lit3.rgb, i.ws), _NVStorm.y);
                 return half4(lit3.rgb, 1);
             }
             ENDHLSL

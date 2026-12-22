@@ -1,0 +1,41 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:nv="Nostravector">
+    <ui:Style src="project://database/Assets/Nostravector/UI/MainMenu.uss" />
+    <ui:Style src="project://database/Assets/Nostravector/UI/Prologue.uss" />
+    <ui:VisualElement name="screen" class="screen" focusable="true">
+        <ui:VisualElement name="frost" class="cover frost" picking-mode="Ignore" />
+        <ui:VisualElement name="lidTop" class="lid lid--top" picking-mode="Ignore"><ui:VisualElement class="lid__edge lid__edge--top" picking-mode="Ignore" /></ui:VisualElement>
+        <ui:VisualElement name="lidBottom" class="lid lid--bottom" picking-mode="Ignore"><ui:VisualElement class="lid__edge lid__edge--bottom" picking-mode="Ignore" /></ui:VisualElement>
+        <ui:VisualElement name="sol" class="sol" picking-mode="Ignore">
+            <ui:VisualElement class="sol__ring" picking-mode="Ignore" />
+            <ui:Label class="sol__name" text="SOL" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="fader" class="fader" picking-mode="Ignore" />
+        <ui:VisualElement name="barTop" class="bar bar--top" picking-mode="Ignore" />
+        <ui:VisualElement name="barBottom" class="bar bar--bottom" picking-mode="Ignore" />
+        <ui:VisualElement name="quoteBox" class="quote" picking-mode="Ignore">
+            <ui:Label name="quote" class="quote__text" picking-mode="Ignore" />
+            <ui:Label name="quoteNumber" class="quote__number" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="place" class="place" picking-mode="Ignore">
+            <ui:Label class="place__name" text="ANTARCTICA" picking-mode="Ignore" />
+            <ui:Label class="place__fact" text="82°51′S · 135°04′E" picking-mode="Ignore" />
+            <ui:Label class="place__fact" text="−58 °C · WIND 140 KM/H" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="alert" class="alert" picking-mode="Ignore">
+            <ui:Label class="alert__title" text="THERMAL REGULATION FAILURE" picking-mode="Ignore" />
+            <ui:Label name="temperature" class="alert__value" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="speech" class="speech" picking-mode="Ignore">
+            <ui:Label name="who" class="speech__who" picking-mode="Ignore" />
+            <ui:Label name="line" class="speech__line" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="chapter" class="chapter" picking-mode="Ignore">
+            <ui:Label class="chapter__number" text="CHAPTER I" picking-mode="Ignore" />
+            <ui:Label class="chapter__name" text="ANTARCTICA" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="hint" class="skip" picking-mode="Ignore">
+            <ui:Label class="hints__key" text="ESC" picking-mode="Ignore" />
+            <ui:Label name="hintText" class="skip__text" text="Skip" picking-mode="Ignore" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
