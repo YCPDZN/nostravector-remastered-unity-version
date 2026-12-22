@@ -1,0 +1,656 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+using UnityEngine.UIElements;
+
+namespace Nostravector
+{
+    /// <summary>
+    /// After the rescue: the wanderer comes round in the research station, hears James Brown out, looks at five things and sleeps.
+    /// In the dream the leader of their own species speaks to them. When they wake James is gone and the hatch is open.
+    /// Words, voices and the floor plan are from the browser game. One metre is one unit; the door between the rooms is at the origin.
+    /// </summary>
+    [RequireComponent(typeof(UIDocument))]
+    public class StationDirector : MonoBehaviour
+    {
+        const float WalkSpeed = 1.75f, RunSpeed = 3.0f, Girth = 0.27f;
+        const string Here = "Station";
+
+        class Spot
+        {
+            public string id, label, text;
+            public Vector2 at;
+            public float reach;
+        }
+
+        static readonly Spot[] Spots =
+        {
+            new Spot { id = "bunk", at = new Vector2(-6.2f, 1.6f), reach = 1.35f, label = "Bunk", text = "The blanket is still warm. Someone kept watch while you slept." },
+            new Spot { id = "heater", at = new Vector2(-3.4f, -2.6f), reach = 1.25f, label = "Heater", text = "A battered thermal unit, glowing orange. It\u2019s the only reason you can feel your hands." },
+            new Spot { id = "window", at = new Vector2(5.6f, -2.75f), reach = 1.25f, label = "Window", text = "Nothing but white. The blizzard is still screaming against the glass." },
+            new Spot { id = "radio", at = new Vector2(2.85f, -2.5f), reach = 1.2f, label = "Radio", text = "Static hisses from the speaker. Whoever runs this station has been trying to reach someone." },
+            new Spot { id = "hatch", at = new Vector2(6.85f, 0f), reach = 1.35f, label = "Outer hatch", text = "The outer hatch is sealed tight. Through the porthole, the storm hasn\u2019t eased." }
+        };
+
+        static readonly string[] James =
+        {
+            "You\u2019re up. Good \u2014 for a while there I wasn\u2019t sure you\u2019d wake.",
+            "The storm\u2019s got us boxed in. Nothing\u2019s flying in or out until it clears.",
+            "Rest. Warm up. When you can stand properly, we\u2019ll figure out what happened to you out there."
+        };
+
+        static readonly Dictionary<Species, string[]> Dreams = new Dictionary<Species, string[]>
+        {
+            // Darius Ancin
+            [Species.Human] = new[]
+            {
+                "Thirty years of rebuilding, and still the sky keeps calling you.",
+                "Earth sent you because no one else would go. I sent you because no one else could.",
+                "What you found out there on the ice was no accident.",
+                "Trust the man who pulled you from the snow \u2014 for now.",
+                "When the storm breaks, the real journey begins. Humanity is watching you, wanderer."
+            },
+            // Hak Chompjak V
+            [Species.Chompy] = new[]
+            {
+                "Three hundred years I waited for our worlds to be whole again. Do not make me wait for you.",
+                "Janira Prime remembers every oath ever sworn. So do I.",
+                "The shadow that broke our empire was never truly banished.",
+                "Even here, at the bottom of a frozen world, you serve the throne.",
+                "Rise, wanderer. The empire has need of you yet."
+            },
+            // Vishara Erisconos
+            [Species.Erisian] = new[]
+            {
+                "Eris is cold too, little wanderer. We learned long ago to listen to the cold.",
+                "Our merchants bring Earth its treasures. Our guardians bring it silence. You bring something else.",
+                "I have kept my vows longer than Earth\u2019s nobles have kept their names.",
+                "Do not mistake a stranger\u2019s kindness for loyalty.",
+                "Wake now. And remember who reached the stars first."
+            },
+            // Am-Grek
+            [Species.Grek] = new[]
+            {
+                "Archamus sees you, child of Archiostal, even beneath the ice.",
+                "The garden grows quiet when one of its own is far from home.",
+                "Seek guidance before you seek answers. The answers will wound.",
+                "The one who carried you walks his own path. Walk beside it, not upon it.",
+                "Sleep is a door. When you wake, step through it."
+            },
+            // Timpur IV
+            [Species.Taredesiban] = new[]
+            {
+                "The edge of the galaxy is a long way from this ice, child of Timpur. The Republic still counts you among its own.",
+                "I wear a king\u2019s crown and answer to a senate. Remember that power can be held lightly, and still be held.",
+                "Aridaxx pulls our strings. Do not let anyone out here pull yours.",
+                "The man who brought you in from the storm has his reasons. Learn them before you trust them.",
+                "Wake now, and walk carefully. Timpur is watching, even from so far away."
+            },
+            // Tyrotaronus, though he does not say so
+            [Species.Oilkoumene] = new[]
+            {
+                "You are a long way from Cyrannus, little one. So am I.",
+                "Our people ruled once, across a whole galaxy. Empires forget that. We do not.",
+                "I will not tell you what to do. I never tell anyone. I only keep the scales level, and watch.",
+                "The man who brought you in from the snow means well. Most do, at the start.",
+                "Wake now. When you are ready to find me, I will still be here. I am very good at waiting."
+            }
+        };
+
+        // What stands on the floor: x from and to, z from and to.
+        static readonly Vector4[] Solid =
+        {
+            new Vector4(-0.15f, 0.15f, -3f, -0.92f), new Vector4(-0.15f, 0.15f, 0.92f, 3f), new Vector4(-6.8f, -5.6f, 0.45f, 2.75f), new Vector4(-3.9f, -2.9f, -3f, -2.5f),
+            new Vector4(-1.4f, -0.6f, 1.95f, 3f), new Vector4(-1.98f, -1.32f, 2.2f, 3f), new Vector4(2.45f, 4.75f, -3f, -2.2f), new Vector4(3.45f, 4.95f, 0.9f, 1.9f),
+            new Vector4(3.1f, 3.6f, 1.15f, 1.65f), new Vector4(4.8f, 5.3f, 1.15f, 1.65f), new Vector4(5.85f, 6.75f, 1.85f, 2.75f)
+        };
+
+        [Header("Stage")]
+        [SerializeField] Camera view;
+        [SerializeField] SpeciesCatalog catalog;
+        [SerializeField] GameObject room;
+        [SerializeField] Transform door;
+        [SerializeField] Renderer radioLight;
+        [SerializeField] Light heat, screenLight, cold;
+        [Header("The dream")]
+        [SerializeField] GameObject dream;
+        [SerializeField] Transform ring, outerRing;
+        [SerializeField, Tooltip("Who speaks to each species, in the order of the Species list.")] WandererBody[] leaders;
+        [Header("Sound")]
+        [SerializeField] AudioClip[] jamesVoices;
+        [SerializeField, Tooltip("Five lines for each species, in the order of the Species list.")] AudioClip[] dreamVoices;
+        [SerializeField] AudioClip wind, step, heart, alarm;
+        [Header("Afterwards")]
+        [SerializeField] string worldScene = "Antarctica";
+        [SerializeField] string menuScene = "MainMenu";
+
+        StationView ui;
+        PauseMenu pause;
+        PrologueActor player, james;
+        AudioSource voice, effects, windSource;
+        ExpeditionSave save;
+        StationProgress progress;
+        Quaternion doorRest;
+        Action<float> shot;             // takes over the camera: seconds into the shot
+        Vector2 at = new Vector2(-5f, 1.1f);
+        float heading = 90f, pace, orbit = 90f, tilt = 13f, reach = 2.7f, shotTime, dreamTime;
+        float fade = 1f, fadeTo, fadeSpeed = 1f, lids, lidsTo, lidsSpeed = 1f, heartRate, nextBeat, jamesYaw = 180f, doorAngle, doorTo, windTo = 0.07f;
+        bool busy = true, talking, skip, leaving, rehearsal, snap = true;
+        Color ambientSky, ambientEquator, ambientGround;
+
+        void Start()
+        {
+            save = SaveSystem.Load();
+            // Played on its own in the Editor it starts from the beginning and leaves the save alone.
+            rehearsal = Application.isEditor && Time.time < 1f;
+            progress = rehearsal || save == null ? new StationProgress() : save.station;
+            var root = GetComponent<UIDocument>().rootVisualElement;
+            ui = new StationView(root);
+            pause = new PauseMenu(root, Snapshot, null, () => StartCoroutine(Leave(menuScene)));
+            if (progress.woke && save.place.scene == Here)
+            {
+                at = new Vector2(save.place.x, save.place.z);
+                heading = save.place.heading;
+                orbit = save.place.orbit;
+            }
+            voice = Source(false);
+            effects = Source(false);
+            effects.volume = 1f;
+            windSource = Source(true);
+            windSource.clip = wind;
+            windSource.Play();
+            doorRest = door.rotation;
+            ambientSky = RenderSettings.ambientSkyColor; ambientEquator = RenderSettings.ambientEquatorColor; ambientGround = RenderSettings.ambientGroundColor;
+
+            player = PrologueActor.Cast("Wanderer", save?.look ?? new WandererLook(), catalog, transform);
+            james = PrologueActor.Cast("James Brown", PrologueDirector.JamesLook(catalog), catalog, transform);
+            james.walk = player.walk = 0f;
+            dream.SetActive(false);
+            AudioDirector.Instance?.FadeMusic(0.22f, 3f);
+            if (save != null && save.location != "Research station") { save.location = "Research station"; Keep(); }
+            StartCoroutine(progress.woke ? Resume() : ComeRound());
+        }
+
+        AudioSource Source(bool loop)
+        {
+            var source = gameObject.AddComponent<AudioSource>();
+            source.playOnAwake = false;
+            source.loop = loop;
+            source.volume = 0f;
+            return source;
+        }
+
+        void Keep()
+        {
+            if (save == null || rehearsal) return;
+            if (!progress.left) save.place = new Place { scene = Here, x = at.x, z = at.y, heading = heading, orbit = orbit };
+            SaveSystem.Write(save);
+        }
+
+        /// <summary>For the save slots: the game with the wanderer standing where they stand now.</summary>
+        ExpeditionSave Snapshot()
+        {
+            Keep();
+            return rehearsal ? null : save;
+        }
+
+        void OnDisable() => Time.timeScale = 1f;
+
+        int SeenCount { get { int n = 0; foreach (var s in Spots) if (progress.seen.Contains(s.id)) n++; return n; } }
+        bool AllSeen => SeenCount >= Spots.Length;
+        bool SleepReady => progress.talked && AllSeen && !progress.slept;
+
+        void Objectives()
+        {
+            if (progress.slept) { ui.Tasks(("Sleep", true), ("Find James Brown", false)); return; }
+            if (!progress.talked) { ui.Tasks(("Speak to James Brown", false)); return; }
+            var inspect = ($"Inspect the station  \u00b7  {SeenCount}/{Spots.Length}", AllSeen);
+            if (AllSeen) ui.Tasks(("Speak to James Brown", true), inspect, ("Sleep", false));
+            else ui.Tasks(("Speak to James Brown", true), inspect);
+        }
+
+        // ------------------------------------------------------------ the story
+
+        /// <summary>From the bunk: the ceiling, then a stranger watching over them.</summary>
+        IEnumerator ComeRound()
+        {
+            player.gameObject.SetActive(false);
+            StandJames(new Vector2(-4.6f, -0.6f), Mathf.Atan2(-1.6f, 2.8f) * Mathf.Rad2Deg);
+            ui.Skip(true);
+            fade = 1f; lids = 1f; lidsTo = 1f;
+            heartRate = 0.9f;
+            var ceiling = new Vector3(-6.05f, 3f, 1.75f);
+            Film(t =>
+            {
+                float turn = Mathf.SmoothStep(0f, 1f, (t - 3.2f) / 4.3f), sit = Mathf.SmoothStep(0f, 1f, (t - 8.5f) / 2f);
+                var from = new Vector3(-6.2f, Mathf.Lerp(0.95f, 1.42f, sit), Mathf.Lerp(2.2f, 1.95f, sit));
+                var face = james.Head.position + new Vector3(0f, 0.04f, 0f);
+                var to = Vector3.Slerp((ceiling - from).normalized, (face - from).normalized, turn);
+                var up = Vector3.Slerp(Vector3.back, Vector3.up, Mathf.Clamp01(turn * 1.6f));
+                view.transform.SetPositionAndRotation(from, Quaternion.LookRotation(to, up) * Quaternion.Euler(0f, 0f, Mathf.Lerp(7f, 0f, turn)));
+                view.fieldOfView = Mathf.Lerp(58f, 46f, turn);
+            });
+            FadeTo(0f, 1.2f);
+            LidsTo(0.45f, 1.6f);
+            yield return Wait(1.8f);
+            LidsTo(0.85f, 0.5f);
+            yield return Wait(0.6f);
+            LidsTo(0.04f, 1.8f);
+            yield return Wait(3f);
+            heartRate = 0f;
+            LidsTo(0f, 1f);
+            yield return Wait(6f);
+            FadeTo(1f, 0.6f);
+            skip = false;
+            yield return Wait(0.7f);
+            ui.Skip(false);
+            progress.woke = true;
+            Keep();
+            yield return Resume();
+        }
+
+        IEnumerator Resume()
+        {
+            shot = null; skip = false;
+            heartRate = 0f; lids = lidsTo = 0f; fade = 1f;
+            player.gameObject.SetActive(true);
+            StandJames(new Vector2(4.15f, -1.55f), 180f);
+            if (progress.slept) Opened();
+            Objectives();
+            ui.Walking(true);
+            snap = true;
+            busy = false;
+            FadeTo(0f, 1.4f);
+            yield return new WaitForSeconds(0.8f);
+            if (!progress.talked) ui.Notice("New objective", "SPEAK TO JAMES BROWN", 3.6f);
+        }
+
+        void StandJames(Vector2 p, float yaw)
+        {
+            james.gameObject.SetActive(true);
+            james.ground = new Vector3(p.x, 0f, p.y);
+            james.yaw = jamesYaw = yaw;
+        }
+
+        /// <summary>James has gone out and left the hatch open behind him.</summary>
+        void Opened()
+        {
+            james.gameObject.SetActive(false);
+            doorAngle = doorTo = -98f;
+            cold.enabled = true;
+            screenLight.enabled = false;
+            windTo = 0.24f;
+        }
+
+        IEnumerator TalkToJames()
+        {
+            busy = talking = true;
+            ui.Walking(false);
+            for (int i = 0; i < James.Length; i++) yield return Say("JAMES BROWN", James[i], Clip(jamesVoices, i));
+            ui.Hush();
+            bool first = !progress.talked;
+            progress.talked = true;
+            Keep();
+            Objectives();
+            busy = talking = false;
+            ui.Walking(true);
+            if (!first) yield break;
+            AudioDirector.Instance?.Play(Cue.Confirm);
+            ui.Notice("New objective", SleepReady ? "SLEEP" : "INSPECT THE STATION", 3.4f);
+        }
+
+        IEnumerator Inspect(Spot spot)
+        {
+            busy = true;
+            ui.Walking(false);
+            yield return Say(spot.label.ToUpperInvariant(), spot.text, null);
+            ui.Hush();
+            if (!progress.seen.Contains(spot.id))
+            {
+                progress.seen.Add(spot.id);
+                Keep();
+                AudioDirector.Instance?.Play(Cue.Adjust);
+                if (SleepReady) ui.Notice("New objective", "SLEEP", 3.4f);
+            }
+            Objectives();
+            ui.Walking(true);
+            busy = false;
+        }
+
+        IEnumerator Sleep()
+        {
+            busy = true;
+            ui.Walking(false);
+            windTo = 0.03f;
+            FadeTo(1f, 1.6f);
+            yield return new WaitForSeconds(2.8f);
+
+            // The dream
+            int species = (int)(save?.look.species ?? Species.Human);
+            room.SetActive(false);
+            player.gameObject.SetActive(false);
+            james.gameObject.SetActive(false);
+            dream.SetActive(true);
+            RenderSettings.ambientSkyColor = new Color(0.115f, 0.100f, 0.200f);
+            RenderSettings.ambientEquatorColor = new Color(0.060f, 0.056f, 0.110f);
+            RenderSettings.ambientGroundColor = new Color(0.018f, 0.016f, 0.034f);
+            windTo = 0f;
+            WandererBody leader = species < leaders.Length && leaders[species] != null ? Instantiate(leaders[species], dream.transform) : null;
+            if (leader != null) leader.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            float height = leader != null ? leader.Height : 2f;
+            var centre = dream.transform.position;
+            dreamTime = 0f;
+            Film(t =>
+            {
+                dreamTime = t;
+                float away = Mathf.Lerp(4.6f, 3.0f, Mathf.SmoothStep(0f, 1f, t / 16f)) * Mathf.Max(1f, height / 2.2f);
+                // They face the camera, which stands on the side they look towards.
+                var from = centre + new Vector3(Mathf.Sin(t * 0.12f) * 0.35f, 1.5f + Mathf.Sin(t * 0.3f) * 0.04f, away);
+                view.transform.SetPositionAndRotation(from, Quaternion.LookRotation(centre + new Vector3(0f, height * 0.73f, 0f) - from, Vector3.up));
+                view.fieldOfView = 42f;
+                if (leader != null) leader.transform.localPosition = new Vector3(0f, Mathf.Sin(t * 1.1f) * 0.025f, 0f);
+                ring.localRotation = Quaternion.Euler(0f, t * 17f, 0f);
+                outerRing.localRotation = Quaternion.Euler(0f, -t * 10f, 0f);
+            });
+            FadeTo(0f, 2.6f);
+            yield return new WaitForSeconds(1.9f);
+            string speaker = species == (int)Species.Oilkoumene ? "????" : "???";
+            var lines = Dreams[(Species)species];
+            for (int i = 0; i < lines.Length; i++) yield return Say(speaker, lines[i], Clip(dreamVoices, species * 5 + i), true);
+            ui.Hush();
+            FadeTo(1f, 2.4f);
+            yield return new WaitForSeconds(2.7f);
+
+            // Awake, and alone
+            shot = null;
+            if (leader != null) Destroy(leader.gameObject);
+            dream.SetActive(false);
+            room.SetActive(true);
+            RenderSettings.ambientSkyColor = ambientSky; RenderSettings.ambientEquatorColor = ambientEquator; RenderSettings.ambientGroundColor = ambientGround;
+            player.gameObject.SetActive(true);
+            at = new Vector2(-5.15f, 1.5f);
+            heading = orbit = 90f;
+            pace = 0f;
+            snap = true;
+            progress.slept = true;
+            Keep();
+            Opened();
+            Objectives();
+            yield return new WaitForSeconds(0.9f);
+            FadeTo(0f, 3f);
+            yield return new WaitForSeconds(1.6f);
+            PlayOnce(alarm, 0.25f);
+            ui.Notice("You wake to the cold", "THE HATCH IS OPEN", 2.8f);
+            ui.Walking(true);
+            busy = false;
+            yield return new WaitForSeconds(3.6f);
+            if (leaving) yield break;
+            AudioDirector.Instance?.Play(Cue.Confirm);
+            ui.Notice("James Brown is gone", "FIND JAMES BROWN", 3.4f);
+        }
+
+        IEnumerator Leave(string scene)
+        {
+            busy = leaving = true;
+            Keep();
+            ui.Walking(false);
+            FadeTo(1f, 0.8f);
+            yield return new WaitForSeconds(0.9f);
+            yield return SceneManager.LoadSceneAsync(scene);
+        }
+
+        void GoOutside()
+        {
+            progress.left = true;
+            if (save != null) { save.location = "Antarctica"; save.place = new Place(); }
+            Keep();
+            StartCoroutine(Leave(Application.CanStreamedLevelBeLoaded(worldScene) ? worldScene : menuScene));
+        }
+
+        // ------------------------------------------------------------ words and sound
+
+        /// <summary>Types a line in time with its voice and waits to be told to go on. A voiced line also goes on by itself.</summary>
+        IEnumerator Say(string name, string text, AudioClip clip, bool dreaming = false)
+        {
+            ui.Speak(name, dreaming);
+            float length = clip != null ? clip.length : 0f, rate = clip != null ? Mathf.Clamp(length * 0.82f / text.Length, 0.012f, 0.055f) : 0.026f;
+            if (clip != null) { voice.clip = clip; voice.volume = GameSettings.Master; voice.Play(); }
+            yield return null;          // the press that opened this line must not also finish it
+            for (float t = 0f; ; t += Time.deltaTime)
+            {
+                bool whole = t >= text.Length * rate;
+                if (Onward())
+                {
+                    if (whole) break;
+                    t = text.Length * rate;
+                }
+                if (clip != null && t > length + 0.9f) break;
+                ui.Type(text, (int)(t / rate));
+                yield return null;
+            }
+            voice.Stop();
+            yield return null;
+        }
+
+        static bool Onward()
+        {
+            var keys = Keyboard.current; var mouse = Mouse.current; var pad = Gamepad.current;
+            return keys != null && (keys.eKey.wasPressedThisFrame || keys.spaceKey.wasPressedThisFrame || keys.enterKey.wasPressedThisFrame || keys.numpadEnterKey.wasPressedThisFrame)
+                || mouse != null && mouse.leftButton.wasPressedThisFrame || pad != null && pad.buttonSouth.wasPressedThisFrame;
+        }
+
+        static bool Cancelled()
+        {
+            var keys = Keyboard.current; var pad = Gamepad.current;
+            return keys != null && keys.escapeKey.wasPressedThisFrame || pad != null && (pad.buttonEast.wasPressedThisFrame || pad.startButton.wasPressedThisFrame);
+        }
+
+        static AudioClip Clip(AudioClip[] clips, int i) => clips != null && i < clips.Length ? clips[i] : null;
+
+        void PlayOnce(AudioClip clip, float volume) { if (clip != null) effects.PlayOneShot(clip, volume * GameSettings.Master * GameSettings.Effects); }
+
+        IEnumerator Wait(float seconds) { for (float t = 0f; t < seconds && !skip; t += Time.deltaTime) yield return null; }
+
+        void Film(Action<float> frame) { shot = frame; shotTime = 0f; }
+        void FadeTo(float value, float seconds) { fadeTo = value; fadeSpeed = 1f / Mathf.Max(seconds, 0.01f); }
+        void LidsTo(float value, float seconds) { lidsTo = value; lidsSpeed = Mathf.Abs(value - lids) / Mathf.Max(seconds, 0.01f); }
+
+        // ------------------------------------------------------------ every frame
+
+        void LateUpdate()
+        {
+            float dt = Mathf.Min(Time.deltaTime, 0.05f);
+            fade = Mathf.MoveTowards(fade, fadeTo, fadeSpeed * dt);
+            lids = Mathf.MoveTowards(lids, lidsTo, lidsSpeed * dt);
+            ui.Fade = Mathf.SmoothStep(0f, 1f, fade);
+            ui.Lids = lids;
+            ui.Tick();
+            if (heartRate > 0f && (nextBeat -= dt) <= 0f) { nextBeat = 1f / heartRate; PlayOnce(heart, 0.35f); }
+            windSource.volume = Mathf.MoveTowards(windSource.volume, windTo * GameSettings.Master * GameSettings.Effects, dt * 0.25f);
+
+            pause.Tick();
+            if (!leaving && !pause.Open && !pause.JustChanged && Cancelled())
+            {
+                if (!progress.woke) skip = true;
+                else if (!busy) pause.Show();
+            }
+
+            if (room.activeSelf) Breathe(dt);
+            Vector2 move = Vector2.zero;
+            bool run = false, use = false;
+            bool free = !busy && !pause.Open && !pause.JustChanged;
+            if (free) ReadControls(dt, out move, out run, out use);
+            if (player.gameObject.activeSelf) Walk(move, run, dt);
+            if (james.gameObject.activeSelf) TurnJames(dt);
+
+            shotTime += dt;
+            if (shot != null) shot(shotTime);
+            else Follow(dt);
+            if (free && !busy) Offer(use);
+        }
+
+        /// <summary>The heater flickers, the radio's lamp blinks and the hatch swings.</summary>
+        void Breathe(float dt)
+        {
+            float t = Time.time;
+            heat.intensity = 5.2f * (1f + 0.055f * Mathf.Sin(t * 9f) + 0.035f * Mathf.Sin(t * 23f));
+            radioLight.enabled = Mathf.Repeat(t, 1.7f) < 0.9f;
+            doorAngle = Mathf.MoveTowards(doorAngle, doorTo, dt * 60f);
+            door.rotation = Quaternion.AngleAxis(doorAngle + (progress.slept ? Mathf.Sin(t * 0.9f) * 1.6f : 0f), Vector3.up) * doorRest;
+        }
+
+        void ReadControls(float dt, out Vector2 move, out bool run, out bool use)
+        {
+            move = Vector2.zero;
+            run = use = false;
+            var keys = Keyboard.current;
+            if (keys != null)
+            {
+                move.x = (keys.dKey.isPressed || keys.rightArrowKey.isPressed ? 1f : 0f) - (keys.aKey.isPressed || keys.leftArrowKey.isPressed ? 1f : 0f);
+                move.y = (keys.wKey.isPressed || keys.upArrowKey.isPressed ? 1f : 0f) - (keys.sKey.isPressed || keys.downArrowKey.isPressed ? 1f : 0f);
+                run = keys.leftShiftKey.isPressed || keys.rightShiftKey.isPressed;
+                use = keys.eKey.wasPressedThisFrame;
+            }
+            var mouse = Mouse.current;
+            if (mouse != null && (mouse.leftButton.isPressed || mouse.rightButton.isPressed))
+            {
+                var drag = mouse.delta.ReadValue();
+                orbit += drag.x * 0.20f;
+                tilt = Mathf.Clamp(tilt - drag.y * 0.12f, -12f, 42f);
+            }
+            var pad = Gamepad.current;
+            if (pad != null)
+            {
+                move += pad.leftStick.ReadValue();
+                var turn = pad.rightStick.ReadValue();
+                orbit += turn.x * 140f * dt;
+                tilt = Mathf.Clamp(tilt - turn.y * 80f * dt, -12f, 42f);
+                run |= pad.leftStick.ReadValue().magnitude > 0.92f;
+                use |= pad.buttonSouth.wasPressedThisFrame;
+            }
+            move = Vector2.ClampMagnitude(move, 1f);
+        }
+
+        void Walk(Vector2 move, bool run, float dt)
+        {
+            float wanted = move.magnitude * (run ? RunSpeed : WalkSpeed);
+            pace = Mathf.MoveTowards(pace, wanted, dt * 8f);
+            if (wanted > 0.05f) heading = Mathf.MoveTowardsAngle(heading, orbit + Mathf.Atan2(move.x, move.y) * Mathf.Rad2Deg, 420f * dt);
+            else if (talking) heading = Mathf.MoveTowardsAngle(heading, Towards(at, Flat(james.ground)), 240f * dt);
+            float a = heading * Mathf.Deg2Rad;
+            var stepBy = new Vector2(Mathf.Sin(a), Mathf.Cos(a)) * (pace * dt);
+            // One axis at a time, so walking into something slides along it.
+            var before = at;
+            if (!Blocked(new Vector2(at.x + stepBy.x, at.y))) at.x += stepBy.x;
+            if (!Blocked(new Vector2(at.x, at.y + stepBy.y))) at.y += stepBy.y;
+            float really = dt > 0f ? (at - before).magnitude / dt : 0f;
+
+            player.ground = new Vector3(at.x, 0f, at.y);
+            player.yaw = heading;
+            player.walk = Mathf.MoveTowards(player.walk, Mathf.Clamp01(really / WalkSpeed), dt * 6f);
+            player.stepsPerSecond = Mathf.Lerp(1.8f, 2.7f, Mathf.InverseLerp(WalkSpeed, RunSpeed, really));
+            player.hunch = 2f;
+            player.Pose(dt);
+            if (player.Stepped) PlayOnce(step, 0.10f);
+        }
+
+        bool Blocked(Vector2 p)
+        {
+            if (p.x < -6.9f + Girth || p.x > 6.82f - Girth || Mathf.Abs(p.y) > 2.9f - Girth) return true;
+            foreach (var s in Solid)
+                if (p.x > s.x - Girth && p.x < s.y + Girth && p.y > s.z - Girth && p.y < s.w + Girth) return true;
+            return james.gameObject.activeSelf && (p - Flat(james.ground)).magnitude < 0.62f;
+        }
+
+        void TurnJames(float dt)
+        {
+            var him = Flat(james.ground);
+            bool near = !busy && (at - him).magnitude < 2.6f || talking;
+            if (player.gameObject.activeSelf) jamesYaw = Mathf.MoveTowardsAngle(jamesYaw, near ? Towards(him, at) : 180f, 150f * dt);
+            james.yaw = jamesYaw;
+            float t = Time.time;
+            james.headPitch = talking && voice.isPlaying ? Mathf.Sin(t * 6.5f) * 2.2f + 2f : 1f;
+            james.headYaw = Mathf.Sin(t * 0.5f) * (near ? 3f : 12f);
+            james.hunch = 2f + Mathf.Sin(t * 0.7f);
+            james.Pose(dt);
+        }
+
+        static Vector2 Flat(Vector3 p) => new Vector2(p.x, p.z);
+        static float Towards(Vector2 from, Vector2 to) => Mathf.Atan2(to.x - from.x, to.y - from.y) * Mathf.Rad2Deg;
+
+        // ------------------------------------------------------------ what is in reach
+
+        void Offer(bool use)
+        {
+            Spot best = null;
+            float nearest = float.MaxValue;
+            bool toJames = false;
+            if (james.gameObject.activeSelf)
+            {
+                float d = (Flat(james.ground) - at).magnitude;
+                if (d < 1.9f) { toJames = true; nearest = d - 0.6f; }
+            }
+            foreach (var s in Spots)
+            {
+                float d = (s.at - at).magnitude;
+                if (d < s.reach && d < nearest) { best = s; nearest = d; toJames = false; }
+            }
+            if (best == null && !toJames) { ui.Prompt(null); return; }
+
+            bool sleep = best?.id == "bunk" && SleepReady, exit = best?.id == "hatch" && progress.slept;
+            ui.Prompt(toJames ? "Talk to James Brown" : sleep ? "Sleep" : exit ? "Go outside" : $"Inspect  \u00b7  {best.label}");
+            if (!use) return;
+            if (toJames) StartCoroutine(TalkToJames());
+            else if (sleep) StartCoroutine(Sleep());
+            else if (exit) GoOutside();
+            else StartCoroutine(Inspect(best));
+        }
+
+        // ------------------------------------------------------------ the camera
+
+        void Follow(float dt)
+        {
+            float tall = Mathf.Clamp(player.Head.position.y, 1.3f, 2.3f);
+            Vector3 focus = new Vector3(at.x, tall - 0.12f, at.y), wanted;
+            float fov = 54f;
+            if (talking)
+            {
+                // Over the shoulder, on whichever side has room.
+                var them = james.Head.position;
+                var line = Vector3.ProjectOnPlane(them - focus, Vector3.up).normalized;
+                var side = Vector3.Cross(Vector3.up, line);
+                if ((focus + side).z > 2f || (focus + side).z < -2.2f) side = -side;
+                wanted = focus + new Vector3(0f, 0.16f, 0f) - line * 0.95f + side * 0.52f;
+                focus = Vector3.Lerp(focus, them, 0.86f);
+                fov = 38f;
+            }
+            else wanted = focus - Quaternion.Euler(tilt, orbit, 0f) * new Vector3(0f, 0f, reach);
+
+            var eye = Clear(new Vector3(at.x, tall - 0.12f, at.y), wanted);
+            float blend = snap ? 1f : 1f - Mathf.Exp(-dt * (talking ? 4.5f : 12f));
+            var position = Vector3.Lerp(view.transform.position, eye, blend);
+            var towards = Quaternion.LookRotation(focus - position, Vector3.up);
+            view.transform.SetPositionAndRotation(position, snap ? towards : Quaternion.Slerp(view.transform.rotation, towards, blend));
+            view.fieldOfView = snap ? fov : Mathf.Lerp(view.fieldOfView, fov, blend * 0.6f);
+            snap = false;
+        }
+
+        /// <summary>Keeps the camera inside, sliding along the walls, and never on the other side of the partition from what it looks at.</summary>
+        static Vector3 Clear(Vector3 focus, Vector3 wanted)
+        {
+            wanted = new Vector3(Mathf.Clamp(wanted.x, -6.75f, 6.70f), Mathf.Clamp(wanted.y, 0.30f, 2.62f), Mathf.Clamp(wanted.z, -2.70f, 2.70f));
+            const int steps = 30;
+            var clear = focus;
+            for (int i = 1; i <= steps; i++)
+            {
+                var p = Vector3.Lerp(focus, wanted, i / (float)steps);
+                if (Mathf.Abs(p.x) < 0.28f && (Mathf.Abs(p.z) > 0.80f || p.y > 2.2f)) break;
+                clear = p;
+            }
+            return clear;
+        }
+    }
+}

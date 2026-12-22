@@ -71,6 +71,26 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 6519261026456487126}
   m_SourcePrefab: {fileID: 100100000, guid: efebbf9e09631185e9e0f25377d28715, type: 3}
+--- !u!4 &2035555778509618672 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4623988280003701463, guid: efebbf9e09631185e9e0f25377d28715, type: 3}
+  m_PrefabInstance: {fileID: 6634941230838945575}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &2161510222424741795 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4749945195691180164, guid: efebbf9e09631185e9e0f25377d28715, type: 3}
+  m_PrefabInstance: {fileID: 6634941230838945575}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &2545383014798220989 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -52055584255260262, guid: efebbf9e09631185e9e0f25377d28715, type: 3}
+  m_PrefabInstance: {fileID: 6634941230838945575}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &4531626849867871278 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7131337280492446473, guid: efebbf9e09631185e9e0f25377d28715, type: 3}
+  m_PrefabInstance: {fileID: 6634941230838945575}
+  m_PrefabAsset: {fileID: 0}
 --- !u!137 &5383407418540116597 stripped
 SkinnedMeshRenderer:
   m_CorrespondingSourceObject: {fileID: 1630794972795428178, guid: efebbf9e09631185e9e0f25377d28715, type: 3}
@@ -88,7 +108,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5824669670794504822}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f2397d01549f4a8498e856ba9ca18e83, type: 3}
   m_Name: 
@@ -115,23 +135,5 @@ MonoBehaviour:
   body: {fileID: 5383407418540116597}
   beard: {fileID: 0}
   shaven: {fileID: 0}
---- !u!4 &2545383014798220989 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: -52055584255260262, guid: efebbf9e09631185e9e0f25377d28715, type: 3}
-  m_PrefabInstance: {fileID: 6634941230838945575}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &4531626849867871278 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 7131337280492446473, guid: efebbf9e09631185e9e0f25377d28715, type: 3}
-  m_PrefabInstance: {fileID: 6634941230838945575}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &2035555778509618672 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 4623988280003701463, guid: efebbf9e09631185e9e0f25377d28715, type: 3}
-  m_PrefabInstance: {fileID: 6634941230838945575}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &2161510222424741795 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 4749945195691180164, guid: efebbf9e09631185e9e0f25377d28715, type: 3}
-  m_PrefabInstance: {fileID: 6634941230838945575}
-  m_PrefabAsset: {fileID: 0}
+  cape: {fileID: 0}
+  neck: {fileID: 0}

@@ -53,6 +53,9 @@ namespace Nostravector
             screen.schedule.Execute(() => screen.Focus());
         }
 
+        /// <summary>After something else had the keyboard.</summary>
+        public void Refocus() => screen.Focus();
+
         public void Prompt(ResidentAgent near)
         {
             Show(prompt, near != null);

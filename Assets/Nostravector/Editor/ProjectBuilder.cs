@@ -30,12 +30,17 @@ namespace Nostravector.EditorTools
         [InitializeOnLoadMethod]
         static void BuildOnFirstOpen()
         {
+            busyUntil = EditorApplication.timeSinceStartup + 1.0;
             EditorApplication.update += BuildWhenIdle;
         }
 
+        static double busyUntil;
+
         static void BuildWhenIdle()
         {
-            if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling || EditorApplication.isUpdating) return;
+            // In the moment Play mode stops, components still wake up when they are added. Give the Editor a second to settle.
+            if (Application.isPlaying || EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling || EditorApplication.isUpdating) busyUntil = EditorApplication.timeSinceStartup + 1.0;
+            if (EditorApplication.timeSinceStartup < busyUntil) return;
             EditorApplication.update -= BuildWhenIdle;
             if (!File.Exists(MenuScene)) { Build(); return; }
 
@@ -50,6 +55,7 @@ namespace Nostravector.EditorTools
 
             if (!File.Exists(PrologueScene)) BuildPrologue();
             if (!File.Exists(FrontierScene)) BuildFrontier();
+            if (!File.Exists(StationScene) && AssetDatabase.LoadAssetAtPath<GameObject>(Root + "Art/Station/Station.fbx") != null) BuildStation();
         }
 
         static bool WardrobesAreWhole()
@@ -121,6 +127,7 @@ namespace Nostravector.EditorTools
             BuildMenu();
             BuildPrologue();
             BuildFrontier();
+            BuildStation();
             AssetDatabase.SaveAssets();
         }
 

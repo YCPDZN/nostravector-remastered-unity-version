@@ -22,6 +22,8 @@ namespace Nostravector
     public class Wanderer : Person
     {
         public string location = "Landing ridge";
+        public StationProgress station = new StationProgress();
+        public Place place = new Place();
     }
 
     /// <summary>One who was sent into the world. They live there for good and can never be played again.</summary>

@@ -16,10 +16,12 @@ A sci-fi game made in Unity: the Unity version of Nostravector Remastered.
 - Human armour, face and hair are chosen separately. Men start in Hawthorne's armour and can switch to Young Thomas's, Darius's, Croxian's, Orion's, Young Orion's, James's jacket or the space suit, with nine faces and eight hair styles. Orion (young, with the eyepatch and old) and Hawthorne can be clean-shaven. Women have Talina's, Inés's and Malia's armour or the space suit, with three faces and five hair styles. Skin, hair, armour and trim colours apply to all of them
 - Every species wears a cape, dyed to match the trim colour. James's jacket goes without. The Erisian cape is cut to fit Humans, Chompy, Grek and Oilkoumene; Taredesibans wear the one on their own model
 - The character you create takes the astronaut's place on the main menu
-- The prologue plays when a new character sets out: the Milky Way, Earth and Antarctica, then the wanderer's collapse and James Brown's rescue. It ends on the Chapter I card. Space, Enter or a click moves on a line; Esc skips the current part
-- The Nostrapedia: 19 files in six sections, each with its character standing on the ridge. All of them are open for now; they can be redacted until their chapters are reached
+- The prologue plays when a new character sets out: the Milky Way, Earth and Antarctica, then the wanderer's collapse and James Brown's rescue. It ends on the Chapter I card and leads into the research station. Space, Enter or a click moves on a line; Esc skips the current part
+- The Nostrapedia: 20 files in six sections, each with its character standing on the ridge. All of them are open for now; they can be redacted until their chapters are reached
 - **Wanderers**: a save can hold many wanderers, each with their own story. Send one into the world and they become a *resident*: they live on by themselves, gain levels and can never be played again
-- Antarctica: after the prologue, **Continue** puts you on the ice beside a lantern, where the residents spend their time. They walk, mine, talk, race, dance, spar and argue, and you can talk to them. WASD or the left stick walks, Shift runs, dragging or the right stick looks around, E or the bottom gamepad button talks, Esc leaves
+- Three save slots, as in the browser game: **Save game**, **Load game** and **Delete a save** on the main menu, and in the pause menu (Esc) in the research station and on the ice. A save puts you back exactly where you stood. The game also keeps itself up to date for **Continue**
+- The research station: the wanderer comes round in a bunk, talks to James Brown, looks at five things and sleeps. In the dream the leader of their own species speaks: Darius Ancin, Vishara, Hak, Am-Grek, Timpur IV or Tyrotaronus. When they wake James is gone and the hatch is open. E uses things, dragging looks around, Esc leaves and keeps your progress
+- Antarctica: once you have gone out through the hatch, **Continue** puts you on the ice beside a lantern, where the residents spend their time. They walk, mine, talk, race, dance, spar and argue, and you can talk to them. WASD or the left stick walks, Shift runs, dragging or the right stick looks around, E or the bottom gamepad button talks, Esc leaves
 - There is no combat, mining or mission for the player yet
 
 ## Where things are
@@ -36,6 +38,7 @@ A sci-fi game made in Unity: the Unity version of Nostravector Remastered.
 | `Art/Cast` | Story characters, converted from Nostra Tactics 2 |
 | `Scripts/Prologue`, `Art/Prologue`, `Audio/Prologue` | The prologue: its timeline is `PrologueDirector.cs` |
 | `Scripts/Residents`, `Resources/ResidentLines.json` | Residents: who they are, what they do and everything they say |
+| `Scripts/Station`, `Art/Station`, `Audio/Station`, `UI/Station.uxml` | The research station and the dream |
 | `Scripts/Frontier`, `UI/Frontier.uxml` | Walking around in Antarctica |
 | `Editor/ProjectBuilder.cs` | Rebuilds materials, prefabs and scenes |
 
@@ -45,7 +48,8 @@ A sci-fi game made in Unity: the Unity version of Nostravector Remastered.
 
 - The prologue scene and its materials are built the first time the project opens without them. Commit `Scenes/Prologue.unity`, `Settings/Prologue` and `ProjectSettings/EditorBuildSettings.asset` afterwards. **Tools > Nostravector > Rebuild prologue** makes them again.
 - To watch it again, make a new character or open `Scenes/Prologue.unity` and press Play.
-- It plays while `chapter` in the save is below 1, sets it to 1 at the end, then loads `Antarctica`.
+- It plays while `chapter` in the save is below 1, sets it to 1 at the end, then loads `Station`.
+- `Scenes/Station.unity` is built the first time the project opens without it. Commit it, `Settings/Station` and `ProjectSettings/EditorBuildSettings.asset` afterwards. **Tools > Nostravector > Rebuild research station** makes it again. The story is in `Scripts/Station/StationDirector.cs`; how far each wanderer got is `station` in the save.
 - The words and voices come from the browser game, NOSTRAVECTOR Remastered.
 
 ## Residents

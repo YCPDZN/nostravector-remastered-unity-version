@@ -20,19 +20,20 @@ namespace Nostravector
         [SerializeField] TextAsset creditsText;
         [SerializeField] Nostrapedia nostrapedia;
         [SerializeField] string expeditionScene = "Expedition";
-        [SerializeField] string prologueScene = "Prologue", worldScene = "Antarctica";
+        [SerializeField] string prologueScene = "Prologue", stationScene = "Station", worldScene = "Antarctica";
 
         static bool introPlayed;
 
-        VisualElement screen, mainView, settingsPanel, creatorPanel, creditsView, filesPanel, pagePanel, peoplePanel, personPanel, mindPanel, dialog, fader, wordmark, division, hints;
+        VisualElement screen, mainView, settingsPanel, creatorPanel, creditsView, filesPanel, pagePanel, peoplePanel, personPanel, mindPanel, slotsPanel, dialog, fader, wordmark, division, hints;
         VectorEmblem emblem;
         SelectionMarker marker;
         Label detail, dialogTitle, dialogText;
-        MenuItem continueItem, wandererItem, filesItem, dialogYes, dialogNo;
+        MenuItem continueItem, wandererItem, filesItem, saveItem, loadItem, deleteItem, dialogYes, dialogNo;
         SettingsView settings;
         CreatorView creator;
         NostrapediaView files;
         WanderersView people;
+        SlotsView slots;
 
         readonly List<VisualElement> mainLines = new List<VisualElement>();
         readonly List<VisualElement> creditLines = new List<VisualElement>();
@@ -64,6 +65,7 @@ namespace Nostravector
             peoplePanel = root.Q("wanderersView");
             personPanel = root.Q("personView");
             mindPanel = root.Q("mindView");
+            slotsPanel = root.Q("slotsView");
             dialog = root.Q("dialog");
             fader = root.Q("fader");
             wordmark = root.Q("wordmark");
@@ -79,6 +81,9 @@ namespace Nostravector
             save = SaveSystem.Load();
             continueItem = Line(root, "continue", FieldShape.Route, Launch);
             Line(root, "newGame", FieldShape.Gate, () => OpenCreator(Draft.NewGame));
+            saveItem = Line(root, "saveGame", FieldShape.Lattice, () => OpenSlots(SlotMode.Save));
+            loadItem = Line(root, "loadGame", FieldShape.Route, () => OpenSlots(SlotMode.Load));
+            deleteItem = Line(root, "deleteSave", FieldShape.Adrift, () => OpenSlots(SlotMode.Delete));
             wandererItem = Line(root, "wanderer", FieldShape.Ring, () => OpenPeople(null, Cue.Confirm));
             filesItem = Line(root, "nostrapedia", FieldShape.Chart, OpenFiles);
             Line(root, "settings", FieldShape.Lattice, () => Show(settingsPanel, MenuShot.Settings, Cue.Confirm));
@@ -91,6 +96,9 @@ namespace Nostravector
                 foreach (var line in files.Everything()) Watch(line);
             }
             RefreshMainLines();
+
+            slots = new SlotsView(slotsPanel, () => save, _ => LoadGame(), Back) { Busy = () => locked };
+            foreach (var line in slots.Lines) Watch(line);
 
             settings = new SettingsView(settingsPanel, Back);
             foreach (var line in settings.Lines) Watch(line);
@@ -130,7 +138,7 @@ namespace Nostravector
             screen.RegisterCallback<NavigationMoveEvent>(OnMove, TrickleDown.TrickleDown);
             screen.RegisterCallback<NavigationCancelEvent>(OnCancel, TrickleDown.TrickleDown);
 
-            foreach (var panel in new[] { settingsPanel, creatorPanel, creditsView, filesPanel, pagePanel, peoplePanel, personPanel, mindPanel })
+            foreach (var panel in new[] { settingsPanel, creatorPanel, creditsView, filesPanel, pagePanel, peoplePanel, personPanel, mindPanel, slotsPanel })
             {
                 panel.AddToClassList("is-away");
                 panel.AddToClassList("is-gone");
@@ -177,6 +185,8 @@ namespace Nostravector
         {
             bool saved = save != null;
             continueItem.style.display = wandererItem.style.display = saved ? DisplayStyle.Flex : DisplayStyle.None;
+            saveItem.style.display = saved ? DisplayStyle.Flex : DisplayStyle.None;
+            loadItem.style.display = deleteItem.style.display = SaveSystem.AnySlot ? DisplayStyle.Flex : DisplayStyle.None;
             if (saved) continueItem.detail = $"{save.look.callsign}, {save.look.species}. {save.difficulty} difficulty. Expedition {save.expedition:00}, {save.location}. Saved {save.SavedAt:d MMMM, HH:mm}.";
             if (saved) wandererItem.detail = WanderersView.Summary(save);
             filesItem.style.display = files != null ? DisplayStyle.Flex : DisplayStyle.None;
@@ -377,7 +387,7 @@ namespace Nostravector
         void Show(VisualElement next, MenuShot shot, Cue cue)
         {
             AudioDirector.Instance?.Play(cue);
-            stage.FrontView = next != mainView && next != creditsView;
+            stage.FrontView = next != mainView && next != creditsView && next != slotsPanel;
             StartCoroutine(Swap(next));
             menuCamera.Move(shot);
         }
@@ -397,7 +407,7 @@ namespace Nostravector
             view.RemoveFromClassList("is-away");
             lines = view == settingsPanel ? settings.Lines : view == creatorPanel ? creator.Lines : view == creditsView ? creditLines
                 : view == filesPanel ? files.Lines : view == pagePanel ? files.PageLines
-                : view == peoplePanel ? people.ListLines : view == personPanel ? people.PageLines : view == mindPanel ? people.MindLines : mainLines;
+                : view == peoplePanel ? people.ListLines : view == personPanel ? people.PageLines : view == mindPanel ? people.MindLines : view == slotsPanel ? slots.Lines : mainLines;
             markerY = float.NaN;
             markerVelocity = 0f;
             pulse = 0f;
@@ -414,6 +424,11 @@ namespace Nostravector
             if (view == mindPanel || (view == creatorPanel && beforeCreator == personPanel)) { people.Preview(people.Current); OpenPerson(Cue.Back); return; }
             if (view == personPanel || (view == creatorPanel && beforeCreator == peoplePanel)) { OpenPeople(people.Current, Cue.Back); return; }
             if (view == creatorPanel || view == filesPanel || view == peoplePanel) ShowSavedWanderer();
+            if (view == slotsPanel)
+            {
+                RefreshMainLines();
+                if (!mainLines.Contains(mainMemory)) mainMemory = null;
+            }
             Show(mainView, MenuShot.Main, Cue.Back);
         }
 
@@ -512,6 +527,23 @@ namespace Nostravector
             Show(mainView, MenuShot.Main, Cue.Confirm);
         }
 
+        void OpenSlots(SlotMode mode)
+        {
+            if (locked) return;
+            slots.Begin(mode);
+            Show(slotsPanel, MenuShot.Settings, Cue.Confirm);
+        }
+
+        /// <summary>A slot has become the current game: straight into it, as in the browser game.</summary>
+        void LoadGame()
+        {
+            if (locked) return;
+            save = SaveSystem.Load();
+            ShowSavedWanderer();
+            RefreshMainLines();
+            Launch();
+        }
+
         void OpenFiles()
         {
             files.Begin(save?.chapter ?? 0);
@@ -583,7 +615,7 @@ namespace Nostravector
             audio?.FadeMusic(0.25f, 4f);
             pulse = 1f;
             field.Form(FieldShape.Gate);
-            foreach (var element in new[] { mainView, detail, hints, wordmark, division }) element.AddToClassList("is-leaving");
+            foreach (var element in new[] { view, detail, hints, wordmark, division }) element.AddToClassList("is-leaving");
             menuCamera.Move(MenuShot.Launch);
 
             const float seconds = 5.6f;
@@ -601,7 +633,9 @@ namespace Nostravector
             fader.style.opacity = 1f;
             // A new wanderer has not reached Chapter I yet, so their story starts with the prologue.
             bool begin = (save == null || save.chapter < 1) && Application.CanStreamedLevelBeLoaded(prologueScene);
-            yield return SceneManager.LoadSceneAsync(begin ? prologueScene : Application.CanStreamedLevelBeLoaded(worldScene) ? worldScene : expeditionScene);
+            // Then the research station, until they have gone out through its hatch.
+            bool inside = !begin && save != null && !save.station.left && Application.CanStreamedLevelBeLoaded(stationScene);
+            yield return SceneManager.LoadSceneAsync(begin ? prologueScene : inside ? stationScene : Application.CanStreamedLevelBeLoaded(worldScene) ? worldScene : expeditionScene);
         }
 
         void Quit()

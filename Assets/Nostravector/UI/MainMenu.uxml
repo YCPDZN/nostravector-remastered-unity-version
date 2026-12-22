@@ -14,6 +14,9 @@
         <ui:VisualElement name="main" class="view view--main" picking-mode="Ignore">
             <nv:MenuItem name="continue" class="menu-item" label="CONTINUE" />
             <nv:MenuItem name="newGame" class="menu-item" label="NEW GAME" detail="Create a wanderer and choose a difficulty." />
+            <nv:MenuItem name="saveGame" class="menu-item" label="SAVE GAME" detail="Keep this game in one of three slots." />
+            <nv:MenuItem name="loadGame" class="menu-item" label="LOAD GAME" detail="Go back to one of your three saves." />
+            <nv:MenuItem name="deleteSave" class="menu-item" label="DELETE A SAVE" detail="Empty one of the three slots." />
             <nv:MenuItem name="wanderer" class="menu-item" label="WANDERERS" />
             <nv:MenuItem name="nostrapedia" class="menu-item" label="NOSTRAPEDIA" />
             <nv:MenuItem name="settings" class="menu-item" label="SETTINGS" detail="Audio, display and motion." />
@@ -37,6 +40,8 @@
         <ui:VisualElement name="wanderersView" class="view view--people" picking-mode="Ignore" />
         <ui:VisualElement name="personView" class="view view--person" picking-mode="Ignore" />
         <ui:VisualElement name="mindView" class="view view--person" picking-mode="Ignore" />
+
+        <ui:VisualElement name="slotsView" class="view view--slots" picking-mode="Ignore" />
 
         <ui:VisualElement name="creditsView" class="view view--credits" picking-mode="Ignore">
             <ui:Label class="view__title" text="CREDITS" />

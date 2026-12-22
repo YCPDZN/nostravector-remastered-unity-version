@@ -5,6 +5,14 @@ using UnityEngine;
 
 namespace Nostravector
 {
+    /// <summary>Where somebody was standing, so a save puts them back there. Without a scene they start at that scene's own beginning.</summary>
+    [Serializable]
+    public class Place
+    {
+        public string scene = "";
+        public float x, z, heading, orbit;
+    }
+
     [Serializable]
     public class ExpeditionSave
     {
@@ -13,6 +21,8 @@ namespace Nostravector
         public int chapter;
         public Difficulty difficulty = Difficulty.Normal;
         public string location = "Landing ridge";
+        public StationProgress station = new StationProgress();
+        public Place place = new Place();
         public long savedAtUtcTicks;
         public WandererLook look = new WandererLook();
         /// <summary>The fields above belong to the wanderer being played. The rest of the roster waits here.</summary>
@@ -22,7 +32,7 @@ namespace Nostravector
         public List<Resident> residents = new List<Resident>();
         public DateTime SavedAt => new DateTime(savedAtUtcTicks, DateTimeKind.Utc).ToLocalTime();
 
-        public Wanderer Playing => new Wanderer { id = id, look = look, chapter = chapter, location = location };
+        public Wanderer Playing => new Wanderer { id = id, look = look, chapter = chapter, location = location, station = station, place = place };
         public int Wanderers => 1 + others.Count;
         /// <summary>Somebody always has to stay playable.</summary>
         public bool CanSend => others.Count > 0 && residents.Count < Residents.Most;
@@ -65,27 +75,33 @@ namespace Nostravector
 
         void Become(Wanderer w)
         {
-            id = w.id; look = w.look; chapter = w.chapter; location = w.location;
+            id = w.id; look = w.look; chapter = w.chapter; location = w.location; station = w.station ?? new StationProgress(); place = w.place ?? new Place();
         }
     }
 
-    /// <summary>One expedition, one JSON file. Grow ExpeditionSave as the game gains state.</summary>
+    /// <summary>
+    /// The game being played is one JSON file that keeps itself up to date. Beside it are three slots the player fills and loads by hand.
+    /// Grow ExpeditionSave as the game gains state.
+    /// </summary>
     public static class SaveSystem
     {
+        public const int Slots = 3;
+
         static string FilePath => Path.Combine(Application.persistentDataPath, "expedition.json");
+        static string SlotPath(int slot) => Path.Combine(Application.persistentDataPath, $"slot{slot + 1}.json");
 
         public static ExpeditionSave Load()
         {
-            var save = Read();
+            var save = Read(FilePath);
             Difficulties.Current = save?.difficulty ?? Difficulty.Normal;
             return save;
         }
 
-        static ExpeditionSave Read()
+        static ExpeditionSave Read(string path)
         {
             try
             {
-                return File.Exists(FilePath) ? JsonUtility.FromJson<ExpeditionSave>(File.ReadAllText(FilePath)) : null;
+                return File.Exists(path) ? JsonUtility.FromJson<ExpeditionSave>(File.ReadAllText(path)) : null;
             }
             catch (Exception e)
             {
@@ -98,17 +114,77 @@ namespace Nostravector
         {
             save.savedAtUtcTicks = DateTime.UtcNow.Ticks;
             Difficulties.Current = save.difficulty;
+            Write(save, FilePath);
+        }
+
+        static bool Write(ExpeditionSave save, string path)
+        {
             try
             {
-                string temp = FilePath + ".tmp";
+                string temp = path + ".tmp";
                 File.WriteAllText(temp, JsonUtility.ToJson(save, true));
-                if (File.Exists(FilePath)) File.Delete(FilePath);
-                File.Move(temp, FilePath);
+                if (File.Exists(path)) File.Delete(path);
+                File.Move(temp, path);
+                return true;
             }
             catch (Exception e)
             {
                 Debug.LogError($"Expedition save could not be written: {e.Message}");
+                return false;
             }
         }
+
+        // ------------------------------------------------------------ the three slots
+
+        public static ExpeditionSave ReadSlot(int slot) => Read(SlotPath(slot));
+
+        public static bool AnySlot
+        {
+            get
+            {
+                for (int i = 0; i < Slots; i++) if (File.Exists(SlotPath(i))) return true;
+                return false;
+            }
+        }
+
+        /// <summary>Copies the game into a slot.</summary>
+        public static bool SaveToSlot(int slot, ExpeditionSave save)
+        {
+            Write(save);
+            return Write(save, SlotPath(slot));
+        }
+
+        /// <summary>Makes a slot the game being played. The slot itself stays as it is.</summary>
+        public static bool LoadSlot(int slot)
+        {
+            var save = ReadSlot(slot);
+            return save != null && Write(save, FilePath);
+        }
+
+        public static void DeleteSlot(int slot)
+        {
+            try { File.Delete(SlotPath(slot)); }
+            catch (Exception e) { Debug.LogError($"Slot {slot + 1} could not be deleted: {e.Message}"); }
+        }
+
+        /// <summary>True when the game has gone on since it was last saved to, or loaded from, a slot.</summary>
+        public static bool HasUnslotted(ExpeditionSave save)
+        {
+            if (save == null) return false;
+            for (int i = 0; i < Slots; i++)
+                if (ReadSlot(i) is ExpeditionSave kept && Text(kept) == Text(JsonUtility.FromJson<ExpeditionSave>(JsonUtility.ToJson(save)))) return false;
+            return true;
+        }
+
+        /// <summary>Everything in a save except when it was written.</summary>
+        static string Text(ExpeditionSave save)
+        {
+            save.savedAtUtcTicks = 0;
+            return JsonUtility.ToJson(save);
+        }
+
+        /// <summary>The scene a game goes on in.</summary>
+        public static string SceneFor(ExpeditionSave save) =>
+            save == null || save.chapter < 1 ? "Prologue" : !save.station.left ? "Station" : "Antarctica";
     }
 }

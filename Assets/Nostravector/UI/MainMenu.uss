@@ -423,6 +423,113 @@
     -unity-text-align: middle-left;
 }
 
+/* ---------- save slots and the pause menu */
+.view--main > .menu-item {
+    height: 57px;
+}
+
+.view--slots {
+    top: 262px;
+    width: 900px;
+}
+
+.slot {
+    width: 860px;
+    margin-bottom: 14px;
+    padding: 16px 24px 18px 24px;
+    background-color: rgba(4, 5, 10, 0.46);
+    border-width: 1px;
+    border-color: rgba(127, 137, 156, 0.35);
+    font-size: 16px;
+    letter-spacing: 9px;
+    color: var(--slate);
+    transition-duration: 0.18s;
+}
+
+.slot:focus {
+    background-color: rgba(127, 137, 156, 0.16);
+    border-color: var(--frost);
+    translate: 14px 0;
+}
+
+.slot--armed,
+.slot--armed:focus {
+    border-color: rgb(255, 146, 126);
+}
+
+.slot__who {
+    margin-top: 4px;
+    font-size: 26px;
+    letter-spacing: 1px;
+    color: var(--frost);
+}
+
+.slot__about {
+    margin-top: 2px;
+    font-size: 18px;
+    letter-spacing: 0;
+    color: var(--silver);
+}
+
+.slot--empty > .slot__who,
+.slot--empty > .slot__about {
+    color: var(--slate);
+}
+
+.slots__note {
+    height: 34px;
+    margin-top: 6px;
+    font-size: 20px;
+    color: var(--silver);
+}
+
+.slots__note--warning {
+    color: rgb(255, 146, 126);
+}
+
+.pause {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    justify-content: center;
+    background-color: rgba(4, 5, 10, 0.80);
+    color: var(--silver);
+    -unity-font-definition: var(--light);
+}
+
+.pause__column {
+    margin-left: 250px;
+    width: 900px;
+}
+
+/* ---------- scrolling lists */
+/* NVTheme leaves out Unity's default theme, and with it the rules a ScrollView needs.
+   Without them the content is squeezed to the height of the view: lines overlap and nothing scrolls. */
+.unity-scroll-view {
+    overflow: hidden;
+}
+
+.unity-scroll-view__content-and-vertical-scroll-container {
+    flex-direction: row;
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+}
+
+.unity-scroll-view__content-viewport {
+    flex-direction: column;
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    overflow: hidden;
+}
+
+.unity-scroll-view__content-container {
+    flex-shrink: 0;
+}
+
 /* ---------- Nostrapedia */
 .view--files {
     top: 262px;

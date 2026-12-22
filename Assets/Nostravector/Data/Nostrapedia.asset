@@ -14,450 +14,518 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Nostravector.Nostrapedia
   declassifyAll: 1
   sections:
-  - title: "Leaders"
+  - title: Leaders
     secret: 0
     entries:
-    - id: "vishara"
-      name: "Vishara Erisconos"
-      title: "Matriarch of Eris"
+    - id: vishara
+      name: Vishara Erisconos
+      title: Matriarch of Eris
       chapter: 3
       body: {fileID: 4950958743717925362, guid: e64d56c200143a32a9ef0bbe9fe13c27, type: 3}
-      stance: "Bound by oaths older than most stars. Vishara keeps her word, protects the balance and rarely takes sides, but once she does, she never breaks faith."
+      stance: Bound by oaths older than most stars. Vishara keeps her word, protects the balance and rarely takes sides, but once she does, she never breaks faith.
       facts:
-      - label: "Species"
-        value: "Erisian"
-      - label: "Born"
-        value: "c. 1,000,000,000 BC"
-      - label: "Homeworld"
-        value: "Eris, outer Sol system"
-      - label: "Realm"
-        value: "The Erisian Empire, a puppet state of the Chompy Empire"
-      - label: "Overlord"
-        value: "Hak Chompjak V, Emperor of the Chompy Empire"
-      - label: "Head of state"
-        value: "Vishara Erisconos, Matriarch of Eris"
-      - label: "Head of government"
-        value: "Vishara Erisconos (the great houses of the Empire carry out her word)"
-      - label: "Alignment"
-        value: "Lawful Neutral"
+      - label: Species
+        value: Erisian
+      - label: Born
+        value: c. 1,000,000,000 BC
+      - label: Homeworld
+        value: Eris, outer Sol system
+      - label: Realm
+        value: The Erisian Empire, a puppet state of the Chompy Empire
+      - label: Overlord
+        value: Hak Chompjak V, Emperor of the Chompy Empire
+      - label: Head of state
+        value: Vishara Erisconos, Matriarch of Eris
+      - label: Head of government
+        value: Vishara Erisconos (the great houses of the Empire carry out her word)
+      - label: Alignment
+        value: Lawful Neutral
       text:
-      - "Vishara Erisconos was born roughly a billion years before the common era, when Eris was young and the outer Sol system had no names at all. She is the oldest living ruler known to any species, so old that Erisian scholars divide their history into the ages before and after her birth."
+      - Vishara Erisconos was born roughly a billion years before the common era, when Eris was young and the outer Sol system had no names at all. She is the oldest living ruler known to any species, so old that Erisian scholars divide their history into the ages before and after her birth.
       - "In the deep past an alien force swept into the region and threatened every world it touched. Vishara met it in a long series of campaigns, fighting side by side with Shakhak Chompjak, an ancestor of today\u2019s Emperor Hak Chompjak. The alliance between Eris and the house of Chompjak was forged in that war, and Erisians still honour it. Few will speak the enemy\u2019s name, even now."
-      - "When the fighting ended, Vishara turned Eris inward. Instead of armies she sent her people out as wandering merchants and sworn bodyguards, which is how Erisians came to know Earth long before Earth could reach them. She has watched empires rise and fall from the cold edge of the solar system, and she has outlived all of them."
-      - "As Matriarch she is both head of state and head of government. The great Erisian houses run trade, travel and their famous guard contracts, but every house answers to her, and a single word from the Matriarch can end a feud that has lasted ten thousand years."
+      - When the fighting ended, Vishara turned Eris inward. Instead of armies she sent her people out as wandering merchants and sworn bodyguards, which is how Erisians came to know Earth long before Earth could reach them. She has watched empires rise and fall from the cold edge of the solar system, and she has outlived all of them.
+      - As Matriarch she is both head of state and head of government. The great Erisian houses run trade, travel and their famous guard contracts, but every house answers to her, and a single word from the Matriarch can end a feud that has lasted ten thousand years.
       - "Her own word, in turn, answers to the Chompy Empire. The old alliance with the house of Chompjak has hardened, over the ages, into something less equal: the Erisian Empire is a puppet state of the Chompy Empire. Eris keeps its Matriarch, its houses and its rites, but its wars and its treaties are decided on Aridaxx, and Vishara rules with the Emperor\u2019s blessing."
-    - id: "hak"
-      name: "Hak Chompjak V"
-      title: "Emperor of the Chompy Empire"
+    - id: hak
+      name: Hak Chompjak V
+      title: Emperor of the Chompy Empire
       chapter: 3
       body: {fileID: 1254619750895615680, guid: 522d122e06896e6642c0aa4ffed0d24b, type: 3}
-      stance: "A tyrant who chose to become something better. Hak no longer trusts thrones or rules to make people good, so he does what is right himself, whatever the cost."
+      stance: A tyrant who chose to become something better. Hak no longer trusts thrones or rules to make people good, so he does what is right himself, whatever the cost.
       facts:
-      - label: "Species"
-        value: "Chompy"
-      - label: "Born"
-        value: "1750 AD"
-      - label: "Homeworld"
-        value: "Janira Prime"
-      - label: "Parents"
-        value: "Jakal Chompjak XVI and Hanaxa Chompjak"
-      - label: "Realm"
-        value: "The Chompy Empire"
-      - label: "Puppet state"
-        value: "The Erisian Empire"
-      - label: "Head of state"
-        value: "Hak Chompjak V, Emperor"
-      - label: "Capital"
+      - label: Species
+        value: Chompy
+      - label: Born
+        value: 1750 AD
+      - label: Homeworld
+        value: Janira Prime
+      - label: Parents
+        value: Jakal Chompjak XVI and Hanaxa Chompjak
+      - label: Realm
+        value: The Chompy Empire
+      - label: Puppet state
+        value: The Erisian Empire
+      - label: Head of state
+        value: Hak Chompjak V, Emperor
+      - label: Capital
         value: "Aridaxx, the empire\u2019s true capital world"
-      - label: "Head of government"
-        value: "Hak Chompjak V, ruling from Aridaxx"
-      - label: "Alignment"
-        value: "Neutral Good (formerly Chaotic Evil)"
+      - label: Head of government
+        value: Hak Chompjak V, ruling from Aridaxx
+      - label: Alignment
+        value: Neutral Good (formerly Chaotic Evil)
       text:
       - "Hak Chompjak was born in 1750 AD on Janira Prime, one of the Chompy Empire\u2019s homeworlds, the son of Emperor Jakal Chompjak XVI and Hanaxa Chompjak. As a young prince he was ambitious, cruel and impatient for power, and the empire paid for it. Some say the young Hak and the usurper remembered as Lord Sevirrus were one and the same; Hak has never denied it."
-      - "His turning point came in 1826 AD on Carax, the airless fortress world in the galactic core. There he stood against the Cult of Zark and fought them to the end. He won, but the battle took his sight, and the prince who had once ruled through fear returned to Janira Prime blind. He renounced his old ways completely."
-      - "For nearly three centuries he led in darkness, learning to rule by listening rather than by watching. In time the empire forgave him, and he took the throne as Emperor Hak Chompjak V, the Chompy who swore that their worlds would never be divided again."
+      - His turning point came in 1826 AD on Carax, the airless fortress world in the galactic core. There he stood against the Cult of Zark and fought them to the end. He won, but the battle took his sight, and the prince who had once ruled through fear returned to Janira Prime blind. He renounced his old ways completely.
+      - For nearly three centuries he led in darkness, learning to rule by listening rather than by watching. In time the empire forgave him, and he took the throne as Emperor Hak Chompjak V, the Chompy who swore that their worlds would never be divided again.
       - "In 2100 AD Hak met humans for the first time, and through that meeting his vision was finally restored. He calls it the second gift of his life. Over more than two hundred years since Carax he has dedicated himself to making the galaxy a better place, and he is now humanity\u2019s most patient friend among the stars."
-    - id: "darius"
-      name: "Darius Ancin"
-      title: "President of the Human Federation of Sol"
+    - id: darius
+      name: Darius Ancin
+      title: President of the Human Federation of Sol
       chapter: 3
       body: {fileID: 3167532536285595654, guid: 7f7b91844ba0cb88fdec6f1a53cb215b, type: 3}
-      stance: "A believer in rules made fairly and kept for everyone. Darius thinks the Federation is only worth defending if it lives up to its own laws."
+      stance: A believer in rules made fairly and kept for everyone. Darius thinks the Federation is only worth defending if it lives up to its own laws.
       facts:
-      - label: "Species"
-        value: "Human"
-      - label: "Born"
-        value: "2085 AD"
-      - label: "Homeworld"
-        value: "Earth, Sol III"
-      - label: "Realm"
-        value: "The Human Federation of Sol (HFOS)"
-      - label: "Head of state"
-        value: "Darius Ancin, President"
-      - label: "Head of government"
-        value: "Darius Ancin, President (presidential federation)"
-      - label: "Alignment"
-        value: "Lawful Good"
+      - label: Species
+        value: Human
+      - label: Born
+        value: 2085 AD
+      - label: Homeworld
+        value: Earth, Sol III
+      - label: Realm
+        value: The Human Federation of Sol (HFOS)
+      - label: Head of state
+        value: Darius Ancin, President
+      - label: Head of government
+        value: Darius Ancin, President (presidential federation)
+      - label: Alignment
+        value: Lawful Good
       text:
-      - "Darius Ancin was born on Earth in 2085 AD and grew up during the Third World War and the hard years that followed it. He belongs to the generation that cleared the rubble, rebuilt the cities and swore humanity would never come so close to ending itself again."
+      - Darius Ancin was born on Earth in 2085 AD and grew up during the Third World War and the hard years that followed it. He belongs to the generation that cleared the rubble, rebuilt the cities and swore humanity would never come so close to ending itself again.
       - "He rose through the post-war reconstruction councils that eventually joined Earth\u2019s rebuilt nations and its first colonies into the Human Federation of Sol. When he was elected President he became both its head of state and its head of government, the first leader to speak for all of humanity at once."
-      - "He came of age just as humanity met the Chompy Empire in 2100 AD, and his presidency has been defined by what came after. Darius has spent his career turning a frightening new neighbourhood into a set of allies: Eris, the Chompy Empire and the Grek. He is careful, stubborn and famously hard to rush."
+      - 'He came of age just as humanity met the Chompy Empire in 2100 AD, and his presidency has been defined by what came after. Darius has spent his career turning a frightening new neighbourhood into a set of allies: Eris, the Chompy Empire and the Grek. He is careful, stubborn and famously hard to rush.'
       - "The Federation\u2019s soldiers wear blue and gold, and Darius is proud of what that armour stands for. Anyone wearing it in other colours does not speak for him."
-  - title: "Companions"
+    - id: am-grek
+      name: Am-Grek
+      title: High Hierarch of the Grek
+      chapter: 3
+      body: {fileID: 6840945941156229285, guid: 75e5f2ae6969dd344a6d932e82283d1d, type: 3}
+      stance: "Devout, disciplined and certain. Am-Grek follows Archamus\u2019s law to the letter, and the subjugation of the Catharsis shows that his law is not always kind."
+      facts:
+      - label: Species
+        value: Grek
+      - label: Born
+        value: 1700 AD
+      - label: Birthplace
+        value: Malana, in the Malana Prime system near Sol
+      - label: Ancestor
+        value: Grekitan, warden of Archiostal in the age of Obsidnia
+      - label: Capital
+        value: Carax, airless fortress world in the galactic core (taken in 1800 AD)
+      - label: Faith
+        value: Archamus, the Prime Good
+      - label: Realm
+        value: The Grek Empire, a puppet state of the Order of Archamus
+      - label: Overlord
+        value: The Order of Archamus, from Archiostal
+      - label: Puppet state
+        value: The Catharsis, near the galactic core
+      - label: Head of state
+        value: Am-Grek, High Hierarch
+      - label: Head of government
+        value: Am-Grek, ruling from Carax
+      - label: Alignment
+        value: Lawful Neutral
+      text:
+      - Am-Grek was born in 1700 AD on Malana, in the Malana Prime system not far from Sol, the same system that is home to Archiostal, the Grek garden station. He grew up in a family of priests and was raised on the teachings of Archamus, the Prime Good, whose guidance the Grek seek before every great decision. He remains the most devout follower of Archamus alive.
+      - "His family\u2019s line runs back to Grekitan, warden of Archiostal in the age of Obsidnia, some twelve billion years ago, and the first of the Grek ever to take the field himself. When Lord Zark came hunting Archamus in the gardens, Grekitan led the Grek Empire out to meet him with six wardens at his side. He had never seen Archamus\u2019s face, and never needed to. Every Grek child learns his name, but Am-Grek was raised on it: the priests of his family counted the generations back to the warden of the gardens, and taught him that faith without sight was his inheritance. He has tried all his life to be worthy of it. His followers say he is; his critics point out that Grekitan defended the gardens, and never took anyone\u2019s world."
+      - In 1800 AD, during the war against Sevirrus, Am-Grek led the Grek across the galaxy to capture Carax, an airless fortress world deep in the galactic core. He made it his capital and has ruled from it ever since, far from home, while most of his people still live among the forests of Archiostal back near Sol. Carax was also where the Cult of Zark was broken in 1826 AD, and Am-Grek guards it as sacred ground.
+      - "In another war he subjugated a species known only as the mysterious Catharsis. Little is known about them, and Am-Grek rarely speaks of it. Today the Catharsis lives on near the galactic core as a puppet state of the Grek Empire: quiet, neutral, trading with anyone who comes, and waiting. His followers call it Archamus\u2019s will; his critics call it the one stain on a righteous life."
+      - 'As High Hierarch he is both head of state and head of government of the Grek Empire, and the Grek follow him as they follow their faith: slowly, carefully and without question.'
+      - Yet the Grek Empire is not its own master. It is a puppet state of the Order of Archamus, the priesthood that controls Archiostal, the garden station at the heart of Grek life. The Order speaks for Archamus, and the High Hierarch, devout to the bone, rules by its leave and does as it asks.
+    - id: timpur
+      name: Timpur IV
+      title: First Consul of the Republic of Timpur
+      chapter: 3
+      body: {fileID: 6641592090510232419, guid: d8cec2dba40f5d548b8850468985ccd3, type: 3}
+      stance: "A constitutionalist to the bone. Timpur IV keeps the Republic\u2019s laws to the letter, even the ones that bind it to Aridaxx, because he believes a law broken once is never whole again."
+      facts:
+      - label: Species
+        value: Taredesiban
+      - label: Born
+        value: 1912 AD
+      - label: Homeworld
+        value: Timpur Prime, in the Timpur system at the far edge of the galaxy
+      - label: Realm
+        value: The Republic of Timpur, a puppet state of the Chompy Empire
+      - label: Overlord
+        value: Hak Chompjak V, Emperor of the Chompy Empire
+      - label: Head of state
+        value: Timpur IV, First Consul
+      - label: Head of government
+        value: The Senate of Timpur, under the First Consul
+      - label: Capital
+        value: Timpur Prime
+      - label: Alignment
+        value: Lawful Neutral
+      text:
+      - "The Taredesibans are a tall, long-lived people from the very edge of the Milky Way: the tip of its outer spiral arm, beyond Janira Proxima, on the far side of the galaxy from Sol. Their skin is pale blue, their ears sweep back to points, and they go armoured in dark indigo plate lit with teal, engraved by hand and handed down from parent to child. Most of them never leave the Republic\u2019s 38 systems; a Taredesiban in Sol is a rare sight."
+      - "Twelve billion years ago their first king, Taredesiba I, led an offensive against Obsidnia of the Conqrix Empire and called on Archamus, the Prime Good, when it was nearly lost. The light answered, and the Taredesibans have worshipped Archamus ever since, as the Grek do. Their empire, one of the galaxy\u2019s few democracies, fell around 8 billion BC, and its successor, the zealous Confederation of Timpur, lasted until shortly after 1000 AD. In 1900 AD the last king of Timpur, Timpur the Elder, gave up the throne of his own free will and handed power to an elected senate, founding the Republic of Timpur, but the Taredesibans would not let the crown go to waste. Ever since, the First Consul the senate chooses takes the name Timpur and wears the old gold crown of nine points, with the crimson stone at the brow. A king\u2019s crown on an elected head: Taredesibans call it the Republic\u2019s promise and its warning."
+      - "Timpur IV was born in 1912 AD on Timpur Prime and spent seventy years in the senate before it chose him as First Consul, the fourth to wear the crown. He is patient, formal and very hard to hurry, and he wears the Consul\u2019s gold chain over armour older than most human nations."
+      - 'He also knows exactly how little his crown is worth. The Republic of Timpur has been a puppet of the Chompy Empire for as long as anyone can remember: Timpur elects its senate and its First Consul and keeps its own laws, but Aridaxx decides its wars and its treaties, and the Republic Guard sails in Chompy ships. Timpur IV serves Emperor Hak Chompjak V faithfully, and argues with him, in private, more than anyone else in the galaxy dares to.'
+  - title: Companions
     secret: 0
     entries:
-    - id: "orion"
-      name: "Orion Mascar"
-      title: "Veteran and father"
+    - id: orion
+      name: Orion Mascar
+      title: Veteran and father
       chapter: 2
       body: {fileID: 2416604935300575175, guid: d0ea019409c9664940d972f95579ebd7, type: 3}
-      stance: "Kind, stubborn and allergic to orders. Orion does the right thing, and he rarely asks permission first."
+      stance: Kind, stubborn and allergic to orders. Orion does the right thing, and he rarely asks permission first.
       facts:
-      - label: "Species"
-        value: "Human"
-      - label: "Born"
-        value: "2069 AD"
-      - label: "Family"
-        value: "His son, a general born in the United Kingdom"
-      - label: "Alignment"
-        value: "Chaotic Good"
+      - label: Species
+        value: Human
+      - label: Born
+        value: 2069 AD
+      - label: Family
+        value: His son, a general born in the United Kingdom
+      - label: Alignment
+        value: Chaotic Good
       text:
       - "Orion Mascar was born in 2069 AD and has lived through more of humanity\u2019s worst century than most people would care to. He was in his twenties when the Third World War ended, and he has spent the decades since helping people rebuild, usually without asking anyone\u2019s permission."
-      - "He is the father of a human general, a son born in the United Kingdom who grew up to command soldiers of his own. The two have not spoken in years. Orion will tell you that his boy is a fine soldier, and he will not tell you who his boy fights for."
-      - "Easy-going, generous and impossible to boss around, Orion is the kind of companion who will share his last ration with you and then argue with you about where you are going."
-    - id: "croxian"
-      name: "Croxian Mascar"
-      title: "Former soldier of Terra Imperia"
+      - He is the father of a human general, a son born in the United Kingdom who grew up to command soldiers of his own. The two have not spoken in years. Orion will tell you that his boy is a fine soldier, and he will not tell you who his boy fights for.
+      - Easy-going, generous and impossible to boss around, Orion is the kind of companion who will share his last ration with you and then argue with you about where you are going.
+    - id: croxian
+      name: Croxian Mascar
+      title: Former soldier of Terra Imperia
       chapter: 3
       body: {fileID: 1621534971002569845, guid: 9caa1c740bce1123575607ca44266b5d, type: 3}
-      stance: "A good man who served a bad cause, and is trying to make up for it one decision at a time."
+      stance: A good man who served a bad cause, and is trying to make up for it one decision at a time.
       facts:
-      - label: "Species"
-        value: "Human"
-      - label: "Born"
-        value: "2094 AD, Kaliningrad, Russia, Earth"
-      - label: "Raised"
-        value: "England"
-      - label: "Father"
-        value: "Orion Mascar"
-      - label: "Mother"
-        value: "Talina Mascar"
-      - label: "Partner"
-        value: "Malia de Toro"
-      - label: "Formerly"
-        value: "A soldier of Terra Imperia"
-      - label: "Alignment"
-        value: "Neutral Good"
+      - label: Species
+        value: Human
+      - label: Born
+        value: 2094 AD, Kaliningrad, Russia, Earth
+      - label: Raised
+        value: England
+      - label: Father
+        value: Orion Mascar
+      - label: Mother
+        value: Talina Mascar
+      - label: Partner
+        value: Malia de Toro
+      - label: Formerly
+        value: A soldier of Terra Imperia
+      - label: Alignment
+        value: Neutral Good
       text:
-      - "Croxian Mascar was born in Kaliningrad, Russia, in 2094 AD, the son of Orion and Talina Mascar, and raised in England. He grew up in the rebuilt Britain after the Third World War and joined the army young, as his father had warned him not to."
-      - "He rose quickly as a soldier of Terra Imperia, and he was good at it. He is a former soldier now. He does not talk about why he left, or about what he saw before he did."
-      - "His girlfriend, Malia de Toro, is the one person he never lies to. His father is the one person he cannot bring himself to call."
-    - id: "malia"
-      name: "Malia de Toro"
-      title: "Terra Imperia"
+      - Croxian Mascar was born in Kaliningrad, Russia, in 2094 AD, the son of Orion and Talina Mascar, and raised in England. He grew up in the rebuilt Britain after the Third World War and joined the army young, as his father had warned him not to.
+      - He rose quickly as a soldier of Terra Imperia, and he was good at it. He is a former soldier now. He does not talk about why he left, or about what he saw before he did.
+      - His girlfriend, Malia de Toro, is the one person he never lies to. His father is the one person he cannot bring himself to call.
+    - id: malia
+      name: Malia de Toro
+      title: Terra Imperia
       chapter: 3
       body: {fileID: 6060319374459721324, guid: a087e3ebd0eceaa3df258c2e82efa32b, type: 3}
-      stance: "Professional to the bone. Malia does her job, keeps her word, and keeps her opinions about her employer to herself."
+      stance: Professional to the bone. Malia does her job, keeps her word, and keeps her opinions about her employer to herself.
       facts:
-      - label: "Species"
-        value: "Human"
-      - label: "Born"
-        value: "2096 AD, Spain"
-      - label: "Works for"
-        value: "Terra Imperia"
-      - label: "Partner"
-        value: "Croxian Mascar"
-      - label: "Alignment"
-        value: "Lawful Neutral"
+      - label: Species
+        value: Human
+      - label: Born
+        value: 2096 AD, Spain
+      - label: Works for
+        value: Terra Imperia
+      - label: Partner
+        value: Croxian Mascar
+      - label: Alignment
+        value: Lawful Neutral
       text:
-      - "Malia de Toro is a Spanish woman, born in 2096 AD, who also works for Terra Imperia. She is sharp, organised and very difficult to surprise, and she is considerably better at her job than most of the people who give her orders."
+      - Malia de Toro is a Spanish woman, born in 2096 AD, who also works for Terra Imperia. She is sharp, organised and very difficult to surprise, and she is considerably better at her job than most of the people who give her orders.
       - "She met Croxian Mascar while they were both in Terra Imperia\u2019s service, and they have been together ever since, even now that he has left and she has not."
-      - "Whether she stays out of loyalty, ambition or something she is not ready to say aloud is the question that hangs over everyone who travels with her."
-    - id: "nyrexia"
-      name: "Nyrexia Erisconos"
-      title: "Princess of the Erisian Empire"
+      - Whether she stays out of loyalty, ambition or something she is not ready to say aloud is the question that hangs over everyone who travels with her.
+    - id: nyrexia
+      name: Nyrexia Erisconos
+      title: Princess of the Erisian Empire
       chapter: 3
       body: {fileID: 6492559543155953790, guid: e935777df9dc353be374b01dc21befe1, type: 3}
       stance: "Royal blood, restless heart. Nyrexia keeps her oaths, but not always her family\u2019s rules."
       facts:
-      - label: "Species"
-        value: "Erisian"
-      - label: "Homeworld"
-        value: "Eris, outer Sol system"
-      - label: "Rank"
-        value: "Princess of the Erisian Empire"
-      - label: "Sisters"
-        value: "Vishara Erisconos, Matriarch of Eris \u00b7 Alexia Erisconos"
-      - label: "Alignment"
-        value: "Chaotic Good"
+      - label: Species
+        value: Erisian
+      - label: Homeworld
+        value: Eris, outer Sol system
+      - label: Rank
+        value: Princess of the Erisian Empire
+      - label: Sisters
+        value: "Vishara Erisconos, Matriarch of Eris \xB7 Alexia Erisconos"
+      - label: Alignment
+        value: Chaotic Good
       text:
-      - "Nyrexia Erisconos is a princess of the Erisian Empire and a sister of Alexia Erisconos and of Vishara Erisconos herself, the Matriarch of Eris."
-      - "Where her sisters are patient and unreadable in the Erisian way, Nyrexia is curious and impatient, and far too interested in the rest of the galaxy for a princess of the oldest court in the solar system. She has slipped her bodyguards more times than the great houses like to admit."
-      - "She travels with you partly out of loyalty, partly out of curiosity, and partly, she admits, because it annoys her family."
-  - title: "Terra Imperia"
+      - Nyrexia Erisconos is a princess of the Erisian Empire and a sister of Alexia Erisconos and of Vishara Erisconos herself, the Matriarch of Eris.
+      - Where her sisters are patient and unreadable in the Erisian way, Nyrexia is curious and impatient, and far too interested in the rest of the galaxy for a princess of the oldest court in the solar system. She has slipped her bodyguards more times than the great houses like to admit.
+      - She travels with you partly out of loyalty, partly out of curiosity, and partly, she admits, because it annoys her family.
+  - title: Terra Imperia
     secret: 0
     entries:
-    - id: "hawthorne"
-      name: "Thomas Hawthorne"
-      title: "Grand Imperarch of Terra Imperia"
+    - id: hawthorne
+      name: Thomas Hawthorne
+      title: Grand Imperarch of Terra Imperia
       chapter: 3
       body: {fileID: 9067639760579783673, guid: d31abd7764a18fa4198fd743f5a2ede3, type: 3}
-      stance: "Order through strength. Hawthorne believes humanity needs a master, not a president, and he has always assumed the master would be him."
+      stance: Order through strength. Hawthorne believes humanity needs a master, not a president, and he has always assumed the master would be him.
       facts:
-      - label: "Species"
-        value: "Human"
-      - label: "Rank"
-        value: "Grand Imperarch"
-      - label: "Formerly"
-        value: "Head of Government, Human Federation of Sol"
-      - label: "Rival"
-        value: "Darius Ancin"
-      - label: "Allegiance"
-        value: "Terra Imperia"
-      - label: "Alignment"
-        value: "Lawful Evil"
+      - label: Species
+        value: Human
+      - label: Rank
+        value: Grand Imperarch
+      - label: Formerly
+        value: Head of Government, Human Federation of Sol
+      - label: Rival
+        value: Darius Ancin
+      - label: Allegiance
+        value: Terra Imperia
+      - label: Alignment
+        value: Lawful Evil
       text:
-      - "Thomas Hawthorne is the Grand Imperarch of Terra Imperia. For years he was also the Head of Government of the Human Federation of Sol, running its day-to-day affairs from the seat beside President Darius Ancin."
-      - "He despises Darius. To Hawthorne the President is a speech-maker who mistakes kindness for leadership, and the Federation a soft republic that will not survive the galaxy it has just met. Terra Imperia was his answer: an army and an order loyal to him rather than to any vote."
-      - "When Darius finally took the government back, Hawthorne did not go quietly. He took Terra Imperia with him."
-    - id: "james"
-      name: "James Brown"
-      title: "Pontifex Maximus of Terra Imperia"
+      - Thomas Hawthorne is the Grand Imperarch of Terra Imperia. For years he was also the Head of Government of the Human Federation of Sol, running its day-to-day affairs from the seat beside President Darius Ancin.
+      - 'He despises Darius. To Hawthorne the President is a speech-maker who mistakes kindness for leadership, and the Federation a soft republic that will not survive the galaxy it has just met. Terra Imperia was his answer: an army and an order loyal to him rather than to any vote.'
+      - When Darius finally took the government back, Hawthorne did not go quietly. He took Terra Imperia with him.
+    - id: james
+      name: James Brown
+      title: Pontifex Maximus of Terra Imperia
       chapter: 3
       body: {fileID: 8829743851770520527, guid: 2a82d31761ab138a220a35f7f0fcfc23, type: 3}
-      stance: "Faithful to the order, never to people. James keeps his oaths to Terra Imperia and none of the promises he made to you."
+      stance: Faithful to the order, never to people. James keeps his oaths to Terra Imperia and none of the promises he made to you.
       facts:
-      - label: "Species"
-        value: "Human"
-      - label: "Rank"
-        value: "Pontifex Maximus"
-      - label: "Cover"
-        value: "Explorer, Human Federation of Sol"
-      - label: "Answers to"
-        value: "Thomas Hawthorne"
-      - label: "Alignment"
-        value: "Lawful Evil"
+      - label: Species
+        value: Human
+      - label: Rank
+        value: Pontifex Maximus
+      - label: Cover
+        value: Explorer, Human Federation of Sol
+      - label: Answers to
+        value: Thomas Hawthorne
+      - label: Alignment
+        value: Lawful Evil
       text:
       - "James Brown is the Pontifex Maximus of Terra Imperia, its highest priest and Hawthorne\u2019s keeper of oaths. The friendly explorer from New London was a cover, worn well enough that it fooled you for two chapters."
-      - "His meeting in the Antarctic storm, his interest in the signal under the ice, and his interest in you were all Terra Imperia business."
-    - id: "alexia"
-      name: "Alexia Erisconos"
-      title: "Princess of Eris \u00b7 ally of Terra Imperia"
+      - His meeting in the Antarctic storm, his interest in the signal under the ice, and his interest in you were all Terra Imperia business.
+    - id: alexia
+      name: Alexia Erisconos
+      title: "Princess of Eris \xB7 ally of Terra Imperia"
       chapter: 3
       body: {fileID: 2063547278204863061, guid: 7b703d0143050f1779d8d6cfe4ad58e6, type: 3}
       stance: "Patient, proud and done waiting. Alexia believes Eris has slept behind her sister\u2019s caution for long enough."
       facts:
-      - label: "Species"
-        value: "Erisian"
-      - label: "Homeworld"
-        value: "Eris, outer Sol system"
-      - label: "Mother"
-        value: "Lianna Erisconos"
-      - label: "Sisters"
-        value: "Vishara Erisconos, Matriarch of Eris \u00b7 Nyrexia Erisconos"
-      - label: "Allegiance"
-        value: "Terra Imperia"
-      - label: "Alignment"
-        value: "Lawful Evil"
+      - label: Species
+        value: Erisian
+      - label: Homeworld
+        value: Eris, outer Sol system
+      - label: Mother
+        value: Lianna Erisconos
+      - label: Sisters
+        value: "Vishara Erisconos, Matriarch of Eris \xB7 Nyrexia Erisconos"
+      - label: Allegiance
+        value: Terra Imperia
+      - label: Alignment
+        value: Lawful Evil
       text:
-      - "Alexia Erisconos is a princess of the Erisian Empire, a daughter of Lianna Erisconos and a sister of Vishara and Nyrexia. Where Vishara keeps Eris watchful and apart, Alexia has always wanted it to rule."
+      - Alexia Erisconos is a princess of the Erisian Empire, a daughter of Lianna Erisconos and a sister of Vishara and Nyrexia. Where Vishara keeps Eris watchful and apart, Alexia has always wanted it to rule.
       - "She found her chance in Terra Imperia. Hawthorne offered what Vishara never would: a place for Eris at the head of a new order, and an army to take it. Alexia now commands the Erisian forces that fight under Terra Imperia\u2019s banner."
-      - "Her sisters still hope she can be brought home. Alexia has not asked to be."
-  - title: "Primes"
+      - Her sisters still hope she can be brought home. Alexia has not asked to be.
+  - title: Primes
     secret: 1
     entries:
-    - id: "archamus"
-      name: "Archamus"
-      title: "The Prime Good"
+    - id: archamus
+      name: Archamus
+      title: The Prime Good
       chapter: 4
       body: {fileID: 5085478171063963767, guid: b830e9c8331982ac7cddc7e5f589fb24, type: 3}
-      stance: "Order, mercy and guidance. Archamus asks his followers to do good by the rules he gives them, and he does not explain the rules."
+      stance: Order, mercy and guidance. Archamus asks his followers to do good by the rules he gives them, and he does not explain the rules.
       facts:
-      - label: "Nature"
-        value: "Unknown"
-      - label: "Worshipped by"
-        value: "The Grek Empire, and the Taredesibans of the Republic of Timpur"
-      - label: "His order"
-        value: "The Order of Archamus, which controls Archiostal"
-      - label: "Puppet state of the Order"
-        value: "The Grek Empire"
-      - label: "Chosen champion"
-        value: "Am-Grek, High Hierarch"
-      - label: "Father"
-        value: "The Prime Secretary"
-      - label: "Opposed by"
-        value: "Lord Zark, the Prime Evil"
-      - label: "Alignment"
-        value: "Lawful Good"
+      - label: Nature
+        value: Unknown
+      - label: Worshipped by
+        value: The Grek Empire, and the Taredesibans of the Republic of Timpur
+      - label: His order
+        value: The Order of Archamus, which controls Archiostal
+      - label: Puppet state of the Order
+        value: The Grek Empire
+      - label: Chosen champion
+        value: Am-Grek, High Hierarch
+      - label: Father
+        value: The Prime Secretary
+      - label: Opposed by
+        value: Lord Zark, the Prime Evil
+      - label: Alignment
+        value: Lawful Good
       text:
-      - "Archamus is the Prime Good, the god of the Grek Empire. No Grek has ever seen his face. When he appears at all, it is as a tall hooded figure at the very edge of sight, and he is gone before anyone can be sure he was there."
+      - Archamus is the Prime Good, the god of the Grek Empire. No Grek has ever seen his face. When he appears at all, it is as a tall hooded figure at the very edge of sight, and he is gone before anyone can be sure he was there.
       - "The Grek seek his guidance before every journey, every war and every vow. Am-Grek built both his faith and his empire on that guidance, and many Grek believe Carax itself was taken at Archamus\u2019s word."
-      - "Scholars aboard Archiostal still argue about what Archamus is: a god, the last of some older species, or something stranger than either. The Grek themselves do not argue. They simply listen."
-      - "The Grek are not his only faithful, nor his oldest. At the far edge of the galaxy the Taredesibans of Timpur have worshipped him for twelve billion years, ever since Taredesiba I, their first king, called on his light against Obsidnia of the Conqrix Empire and was answered. The Taredesibans keep no Order and no priesthood: every First Consul who wears the crown of Timpur swears to remember whose light it was, and that is their whole faith. The Grek and the Taredesibans have never quite agreed on whose god he is."
-      - "His priesthood, the Order of Archamus, controls Archiostal itself, and through the station it holds the Grek Empire as its puppet state. The High Hierarch rules the Grek, but the Order tells him what Archamus wants."
-      - "The oldest Grek texts add one more detail, and priests rarely read it aloud. Archamus is not alone. He shares a father with Lord Zark, the Prime Evil, and that father is named in the texts only by a title: the Prime Secretary."
-  - title: "Vectors"
+      - 'Scholars aboard Archiostal still argue about what Archamus is: a god, the last of some older species, or something stranger than either. The Grek themselves do not argue. They simply listen.'
+      - 'The Grek are not his only faithful, nor his oldest. At the far edge of the galaxy the Taredesibans of Timpur have worshipped him for twelve billion years, ever since Taredesiba I, their first king, called on his light against Obsidnia of the Conqrix Empire and was answered. The Taredesibans keep no Order and no priesthood: every First Consul who wears the crown of Timpur swears to remember whose light it was, and that is their whole faith. The Grek and the Taredesibans have never quite agreed on whose god he is.'
+      - His priesthood, the Order of Archamus, controls Archiostal itself, and through the station it holds the Grek Empire as its puppet state. The High Hierarch rules the Grek, but the Order tells him what Archamus wants.
+      - 'The oldest Grek texts add one more detail, and priests rarely read it aloud. Archamus is not alone. He shares a father with Lord Zark, the Prime Evil, and that father is named in the texts only by a title: the Prime Secretary.'
+  - title: Vectors
     secret: 1
     entries:
-    - id: "tyrotaronus"
-      name: "Tyrotaronus"
-      title: "Vector of Neutrality"
+    - id: tyrotaronus
+      name: Tyrotaronus
+      title: Vector of Neutrality
       chapter: 4
       body: {fileID: 7241305033150467525, guid: e32f895d5369e7398da4903fee791995, type: 3}
-      stance: "Balance above everything. Tyrotaronus does not side with good, evil, his father, his uncle or his brothers, and no argument has ever moved him."
+      stance: Balance above everything. Tyrotaronus does not side with good, evil, his father, his uncle or his brothers, and no argument has ever moved him.
       facts:
-      - label: "Origin"
-        value: "The Big Bang \u00b7 Cyrannus Galaxy, five galaxies from the Milky Way"
-      - label: "Father"
-        value: "Lord Zark, the Prime Evil"
-      - label: "Grandfather"
-        value: "The Prime Secretary"
-      - label: "Brothers"
-        value: "The other Oilkoumene Vectors"
-      - label: "Once ruled"
-        value: "The Andromeda Galaxy, a few billion years ago"
-      - label: "Now"
-        value: "Waiting in the Milky Way"
-      - label: "Serves"
-        value: "No one"
-      - label: "Alignment"
-        value: "True Neutral"
+      - label: Origin
+        value: "The Big Bang \xB7 Cyrannus Galaxy, five galaxies from the Milky Way"
+      - label: Father
+        value: Lord Zark, the Prime Evil
+      - label: Grandfather
+        value: The Prime Secretary
+      - label: Brothers
+        value: The other Oilkoumene Vectors
+      - label: Once ruled
+        value: The Andromeda Galaxy, a few billion years ago
+      - label: Now
+        value: Waiting in the Milky Way
+      - label: Serves
+        value: No one
+      - label: Alignment
+        value: True Neutral
       text:
-      - "Tyrotaronus emerged from the Big Bang in the Cyrannus Galaxy, a son of Lord Zark and the Vector of Neutrality. He means the title literally: he does not side with his father, with Archamus, with his brothers or with anyone else."
-      - "A few billion years ago he held the whole Andromeda Galaxy, ruling it neither kindly nor cruelly, only keeping everything in balance. Then he lost his hold on it. How that happened is disputed, and Tyrotaronus will not say."
-      - "Now he is here, somewhere in the Milky Way, waiting for a rescue. Rescue from what, or by whom, nobody knows. He has not asked anyone for help. He has simply let it be known that he is here, and that he is patient."
-      - "Every power in the galaxy has wondered whether he could be useful. None of them has found a way to make him care."
-  - title: "History"
+      - 'Tyrotaronus emerged from the Big Bang in the Cyrannus Galaxy, a son of Lord Zark and the Vector of Neutrality. He means the title literally: he does not side with his father, with Archamus, with his brothers or with anyone else.'
+      - A few billion years ago he held the whole Andromeda Galaxy, ruling it neither kindly nor cruelly, only keeping everything in balance. Then he lost his hold on it. How that happened is disputed, and Tyrotaronus will not say.
+      - Now he is here, somewhere in the Milky Way, waiting for a rescue. Rescue from what, or by whom, nobody knows. He has not asked anyone for help. He has simply let it be known that he is here, and that he is patient.
+      - Every power in the galaxy has wondered whether he could be useful. None of them has found a way to make him care.
+  - title: History
     secret: 0
     entries:
-    - id: "sevirrus"
-      name: "Lord Sevirrus"
-      title: "The Usurper Prince"
+    - id: sevirrus
+      name: Lord Sevirrus
+      title: The Usurper Prince
       chapter: 3
       body: {fileID: 8837297543617342561, guid: 7f0a77906ce8fc4e10a90d8646742f9d, type: 3}
-      stance: "Ambition without limit. Sevirrus took what he wanted and made sure everyone watched him take it."
+      stance: Ambition without limit. Sevirrus took what he wanted and made sure everyone watched him take it.
       facts:
-      - label: "Species"
-        value: "Chompy"
-      - label: "Born"
-        value: "1750 AD, Janira Prime"
-      - label: "Father"
-        value: "Emperor Jakal Chompjak XVI"
-      - label: "Mother"
-        value: "Hanaxa Chompjak"
-      - label: "Ruled"
-        value: "The Chompy Empire, for more than ten years"
-      - label: "Defeated"
-        value: "1800 AD at Alphinos, capital city of Aridaxx, by Arixal Chompjak"
-      - label: "Alignment"
-        value: "Chaotic Evil"
+      - label: Species
+        value: Chompy
+      - label: Born
+        value: 1750 AD, Janira Prime
+      - label: Father
+        value: Emperor Jakal Chompjak XVI
+      - label: Mother
+        value: Hanaxa Chompjak
+      - label: Ruled
+        value: The Chompy Empire, for more than ten years
+      - label: Defeated
+        value: 1800 AD at Alphinos, capital city of Aridaxx, by Arixal Chompjak
+      - label: Alignment
+        value: Chaotic Evil
       text:
       - "Born in 1750 AD on Janira Prime, one of the Chompy Empire\u2019s homeworlds, Sevirrus was the empire\u2019s Crown Prince and the son of the emperor Jakal Chompjak XVI. He did not wait for his inheritance. He overthrew his own father and, so the old emperor would understand exactly what had happened, murdered his cousin Damix Chompjak in front of him."
-      - "Those who survived his reign whisper that he did not fall alone: something calling itself Lord Zark had his ear long before he reached for the crown. For more than ten years Sevirrus ruled the empire through fear."
+      - 'Those who survived his reign whisper that he did not fall alone: something calling itself Lord Zark had his ear long before he reached for the crown. For more than ten years Sevirrus ruled the empire through fear.'
       - "His reign ended in 1800 AD at Alphinos, the capital city of Aridaxx, where Arixal Chompjak defeated him and placed Sevirrus\u2019s mother, Hanaxa, on the throne he had stolen. In the same war the Grek took the fortress world of Carax."
-      - "He carried a black sword, and had an unsettling habit of snapping his neck to one side mid-stare, like a slasher-film villain who had not yet decided whether to stop."
-    - id: "damix"
-      name: "Damix Chompjak"
-      title: "Cousin of the heir"
+      - He carried a black sword, and had an unsettling habit of snapping his neck to one side mid-stare, like a slasher-film villain who had not yet decided whether to stop.
+    - id: damix
+      name: Damix Chompjak
+      title: Cousin of the heir
       chapter: 3
       body: {fileID: 3207397834237832109, guid: 0b2db39f23d3c6b68cfa5126b9f8a041, type: 3}
-      stance: "He laughed at everything, and at his cousin Hak most of all."
+      stance: He laughed at everything, and at his cousin Hak most of all.
       facts:
-      - label: "Species"
-        value: "Chompy"
-      - label: "Father"
-        value: "Jazmak Chompjak"
-      - label: "Cousin"
-        value: "Hak Chompjak"
-      - label: "Fought with"
-        value: "Force blasts"
-      - label: "Died"
-        value: "Alphinos, 1790 AD"
+      - label: Species
+        value: Chompy
+      - label: Father
+        value: Jazmak Chompjak
+      - label: Cousin
+        value: Hak Chompjak
+      - label: Fought with
+        value: Force blasts
+      - label: Died
+        value: Alphinos, 1790 AD
       text:
-      - "Damix was the only Chompy on Aridaxx who was never afraid of Sevirrus. He knew who was under the mask, and he threw his cousin down the steps of Alphinos again and again, laughing."
-      - "He ran at Sevirrus once more in the courtyard, to keep him from the Emperor. He always ran at things."
-    - id: "arixal"
-      name: "Arixal Chompjak"
-      title: "Cousin of the Emperor"
+      - Damix was the only Chompy on Aridaxx who was never afraid of Sevirrus. He knew who was under the mask, and he threw his cousin down the steps of Alphinos again and again, laughing.
+      - He ran at Sevirrus once more in the courtyard, to keep him from the Emperor. He always ran at things.
+    - id: arixal
+      name: Arixal Chompjak
+      title: Cousin of the Emperor
       chapter: 3
       body: {fileID: 6519261026456487126, guid: 37b57418131311aeb664b754312b7639, type: 3}
-      stance: "He raised the south against Sevirrus, and rode away from Kesh whole."
+      stance: He raised the south against Sevirrus, and rode away from Kesh whole.
       facts:
-      - label: "Species"
-        value: "Chompy"
-      - label: "Cousin"
-        value: "Hak Chompjak"
-      - label: "Sons"
-        value: "Kiv, Zhar and Ulma Chompjak"
-      - label: "Battles"
-        value: "Kesh, Alphinos, Carax"
-      - label: "Regent"
-        value: "1800 to 1826 AD"
-      - label: "Alignment"
-        value: "Lawful Good"
+      - label: Species
+        value: Chompy
+      - label: Cousin
+        value: Hak Chompjak
+      - label: Sons
+        value: Kiv, Zhar and Ulma Chompjak
+      - label: Battles
+        value: Kesh, Alphinos, Carax
+      - label: Regent
+        value: 1800 to 1826 AD
+      - label: Alignment
+        value: Lawful Good
       text:
-      - "Arixal fought Sevirrus on the Plain of Kesh in 1790 and again at the gates of Alphinos in 1800. The second time, his cousin took off the mask and asked him for a cell, and Arixal gave him one."
-      - "He ruled the Empire as regent for twenty-six years. When Hak came out, Arixal gave him a ship to Carax, and went with him. His sons guard Hak still."
-    - id: "thomas-young"
-      name: "Thomas Hawthorne"
-      title: "The apprentice"
+      - Arixal fought Sevirrus on the Plain of Kesh in 1790 and again at the gates of Alphinos in 1800. The second time, his cousin took off the mask and asked him for a cell, and Arixal gave him one.
+      - He ruled the Empire as regent for twenty-six years. When Hak came out, Arixal gave him a ship to Carax, and went with him. His sons guard Hak still.
+    - id: thomas-young
+      name: Thomas Hawthorne
+      title: The apprentice
       chapter: 3
       body: {fileID: 8180580160676627568, guid: c29a39731b127927558f4e733f1acefc, type: 3}
       stance: "He believed in the rules: protect the people who can\u2019t protect themselves, and never shoot a man with his hands up."
       facts:
-      - label: "Species"
-        value: "Human"
-      - label: "Born"
-        value: "2074 AD"
-      - label: "Service"
-        value: "Apprentice to Commander Mascar, British Command"
-      - label: "Battles"
-        value: "New London, Dover, Normandy, Kaliningrad, Harbin"
-      - label: "Alignment"
-        value: "Lawful Good"
+      - label: Species
+        value: Human
+      - label: Born
+        value: 2074 AD
+      - label: Service
+        value: Apprentice to Commander Mascar, British Command
+      - label: Battles
+        value: New London, Dover, Normandy, Kaliningrad, Harbin
+      - label: Alignment
+        value: Lawful Good
       text:
       - "Thomas was six when the war began, and grew up in the shelters beneath a Britain under siege. At sixteen he was too young for the front, so British Command made him Orion Mascar\u2019s apprentice. They were the closest thing to family either of them had."
-      - "At Dover, with Orion missing, Thomas fought up the beach alone and destroyed the Tidebreaker so the American fleet could land. He fought at Normandy, and through the snow at Kaliningrad."
-      - "The war ended at the Siege of Harbin in 2095. He had given it his whole childhood."
-    - id: "talina"
-      name: "Talina Alvarez"
-      title: "Commander of the Dover Garrison"
+      - At Dover, with Orion missing, Thomas fought up the beach alone and destroyed the Tidebreaker so the American fleet could land. He fought at Normandy, and through the snow at Kaliningrad.
+      - The war ended at the Siege of Harbin in 2095. He had given it his whole childhood.
+    - id: talina
+      name: Talina Alvarez
+      title: Commander of the Dover Garrison
       chapter: 3
       body: {fileID: 5177447714625163783, guid: 4083cb74e067f740c87acdcad38e242d, type: 3}
-      stance: "She swore the same oath Orion did. Then she watched London burn."
+      stance: She swore the same oath Orion did. Then she watched London burn.
       facts:
-      - label: "Species"
-        value: "Human"
-      - label: "Born"
-        value: "Seville, Spain"
-      - label: "Raised"
-        value: "London"
-      - label: "Formerly"
-        value: "Instructor at the academy, British Command"
-      - label: "Sister"
-        value: "In\u00e9s Alvarez"
-      - label: "Son"
-        value: "Croxian Mascar"
+      - label: Species
+        value: Human
+      - label: Born
+        value: Seville, Spain
+      - label: Raised
+        value: London
+      - label: Formerly
+        value: Instructor at the academy, British Command
+      - label: Sister
+        value: "In\xE9s Alvarez"
+      - label: Son
+        value: Croxian Mascar
       text:
       - "Talina Alvarez was one of British Command\u2019s finest, and trained half of its cadets. After the fall of London she went over to the Sino-Russian Pact, which gave her the garrison at Dover."
-      - "Orion Mascar beat her at Dover Castle in December 2090. On one knee, she took his left eye, and he let her go. At Normandy in 2091 he beat her again, and held out his hand instead of his sword. She took it."
-      - "Their son, Croxian, was born in a besieged field hospital at Kaliningrad in the winter of 2094."
-    - id: "ines"
-      name: "In\u00e9s Alvarez"
-      title: "Officer of the Pact"
+      - Orion Mascar beat her at Dover Castle in December 2090. On one knee, she took his left eye, and he let her go. At Normandy in 2091 he beat her again, and held out his hand instead of his sword. She took it.
+      - Their son, Croxian, was born in a besieged field hospital at Kaliningrad in the winter of 2094.
+    - id: ines
+      name: "In\xE9s Alvarez"
+      title: Officer of the Pact
       chapter: 3
       body: {fileID: 761765586932182024, guid: 64526a0e9e539d0de966810344449375, type: 3}
-      stance: "\u201cShe taught me everything. Every cut.\u201d"
+      stance: "\u201CShe taught me everything. Every cut.\u201D"
       facts:
-      - label: "Species"
-        value: "Human"
-      - label: "Sister"
-        value: "Talina Alvarez"
-      - label: "Served"
-        value: "The Sino-Russian Pact"
-      - label: "Battle"
-        value: "Normandy, June 2091"
+      - label: Species
+        value: Human
+      - label: Sister
+        value: Talina Alvarez
+      - label: Served
+        value: The Sino-Russian Pact
+      - label: Battle
+        value: Normandy, June 2091
       text:
-      - "In\u00e9s Alvarez is Talina\u2019s sister, and served as an officer under her. Everything she knew of the sabre, Talina taught her."
-      - "She stood beside her sister in the church square at Normandy in June 2091, and lost there to Orion Mascar. She had known his face before they met: Talina wrote about him in her letters."
+      - "In\xE9s Alvarez is Talina\u2019s sister, and served as an officer under her. Everything she knew of the sabre, Talina taught her."
+      - 'She stood beside her sister in the church square at Normandy in June 2091, and lost there to Orion Mascar. She had known his face before they met: Talina wrote about him in her letters.'

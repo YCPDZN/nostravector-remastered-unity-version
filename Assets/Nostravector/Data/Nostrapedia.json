@@ -238,6 +238,63 @@
           "modelHeight": 2.18,
           "lookRange": 0.45,
           "wind": false
+        },
+        {
+          "id": "timpur",
+          "name": "Timpur IV",
+          "title": "First Consul of the Republic of Timpur",
+          "chapter": 3,
+          "stance": "A constitutionalist to the bone. Timpur IV keeps the Republic’s laws to the letter, even the ones that bind it to Aridaxx, because he believes a law broken once is never whole again.",
+          "facts": [
+            {
+              "label": "Species",
+              "value": "Taredesiban"
+            },
+            {
+              "label": "Born",
+              "value": "1912 AD"
+            },
+            {
+              "label": "Homeworld",
+              "value": "Timpur Prime, in the Timpur system at the far edge of the galaxy"
+            },
+            {
+              "label": "Realm",
+              "value": "The Republic of Timpur, a puppet state of the Chompy Empire"
+            },
+            {
+              "label": "Overlord",
+              "value": "Hak Chompjak V, Emperor of the Chompy Empire"
+            },
+            {
+              "label": "Head of state",
+              "value": "Timpur IV, First Consul"
+            },
+            {
+              "label": "Head of government",
+              "value": "The Senate of Timpur, under the First Consul"
+            },
+            {
+              "label": "Capital",
+              "value": "Timpur Prime"
+            },
+            {
+              "label": "Alignment",
+              "value": "Lawful Neutral"
+            }
+          ],
+          "text": [
+            "The Taredesibans are a tall, long-lived people from the very edge of the Milky Way: the tip of its outer spiral arm, beyond Janira Proxima, on the far side of the galaxy from Sol. Their skin is pale blue, their ears sweep back to points, and they go armoured in dark indigo plate lit with teal, engraved by hand and handed down from parent to child. Most of them never leave the Republic’s 38 systems; a Taredesiban in Sol is a rare sight.",
+            "Twelve billion years ago their first king, Taredesiba I, led an offensive against Obsidnia of the Conqrix Empire and called on Archamus, the Prime Good, when it was nearly lost. The light answered, and the Taredesibans have worshipped Archamus ever since, as the Grek do. Their empire, one of the galaxy’s few democracies, fell around 8 billion BC, and its successor, the zealous Confederation of Timpur, lasted until shortly after 1000 AD. In 1900 AD the last king of Timpur, Timpur the Elder, gave up the throne of his own free will and handed power to an elected senate, founding the Republic of Timpur, but the Taredesibans would not let the crown go to waste. Ever since, the First Consul the senate chooses takes the name Timpur and wears the old gold crown of nine points, with the crimson stone at the brow. A king’s crown on an elected head: Taredesibans call it the Republic’s promise and its warning.",
+            "Timpur IV was born in 1912 AD on Timpur Prime and spent seventy years in the senate before it chose him as First Consul, the fourth to wear the crown. He is patient, formal and very hard to hurry, and he wears the Consul’s gold chain over armour older than most human nations.",
+            "He also knows exactly how little his crown is worth. The Republic of Timpur has been a puppet of the Chompy Empire for as long as anyone can remember: Timpur elects its senate and its First Consul and keeps its own laws, but Aridaxx decides its wars and its treaties, and the Republic Guard sails in Chompy ships. Timpur IV serves Emperor Hak Chompjak V faithfully, and argues with him, in private, more than anyone else in the galaxy dares to."
+          ],
+          "figure": "TimpurIV",
+          "model": "TimpurIV",
+          "height": 2.1,
+          "modelHeight": 2.016,
+          "lookRange": 0.6,
+          "wind": true
         }
       ]
     },

@@ -58,6 +58,7 @@ namespace Nostravector
         [SerializeField] AudioClip[] jamesVoices;
         [SerializeField] AudioClip wind, heart, snowfall, alarm, plunge, step;
         [Header("Afterwards")]
+        [SerializeField] string stationScene = "Station";
         [SerializeField] string worldScene = "Antarctica";
 
         static readonly int LampId = Shader.PropertyToID("_NVLamp"), LampColourId = Shader.PropertyToID("_NVLampColor"),
@@ -122,7 +123,7 @@ namespace Nostravector
 
             wanderer = PrologueActor.Cast("Wanderer", save?.look ?? new WandererLook(), catalog, ice.transform);
             // James as he was: his own jacket, face and hair from the human wardrobe.
-            james = PrologueActor.Cast("James Brown", JamesLook(), catalog, ice.transform);
+            james = PrologueActor.Cast("James Brown", JamesLook(catalog), catalog, ice.transform);
             StartCoroutine(Play());
         }
 
@@ -140,7 +141,8 @@ namespace Nostravector
             return source;
         }
 
-        WandererLook JamesLook()
+        /// <summary>James as the human wardrobe has him. The research station casts him too.</summary>
+        public static WandererLook JamesLook(SpeciesCatalog catalog)
         {
             var wardrobe = catalog[Species.Human].maleWardrobe;
             return new WandererLook
@@ -432,11 +434,13 @@ namespace Nostravector
             if (save != null && save.chapter < 1)
             {
                 save.chapter = 1;
-                save.location = "Antarctica";
+                save.location = "Research station";
+                save.station = new StationProgress();
                 SaveSystem.Write(save);
             }
             AudioDirector.Instance?.FadeMusic(0.25f, 2f);
-            yield return SceneManager.LoadSceneAsync(Application.CanStreamedLevelBeLoaded(worldScene) ? worldScene : "Expedition");
+            string scene = Array.Find(new[] { stationScene, worldScene }, Application.CanStreamedLevelBeLoaded) ?? "Expedition";
+            yield return SceneManager.LoadSceneAsync(scene);
         }
 
         // ------------------------------------------------------------ actors and camera

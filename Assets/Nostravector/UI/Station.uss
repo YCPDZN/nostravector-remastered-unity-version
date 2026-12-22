@@ -1,0 +1,104 @@
+/* The research station. Colours and fonts come from MainMenu.uss, eyelids and subtitles from Prologue.uss, prompts from Frontier.uss. Authored at 1920 x 1080. */
+.tasks {
+    position: absolute;
+    left: 60px;
+    top: 48px;
+    width: 560px;
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.4s;
+}
+
+.tasks.is-on {
+    opacity: 1;
+}
+
+.task {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.task__mark {
+    width: 13px;
+    height: 13px;
+    margin-right: 16px;
+    border-width: 1.5px;
+    border-color: var(--frost);
+    rotate: 45deg;
+}
+
+.task--done > .task__mark {
+    background-color: var(--slate);
+    border-color: var(--slate);
+}
+
+.task__text {
+    font-size: 23px;
+    color: var(--frost);
+    text-shadow: 0 1px 6px rgba(4, 5, 10, 0.9);
+}
+
+.task--done > .task__text {
+    color: var(--slate);
+}
+
+.prompt__text--station {
+    margin-left: 14px;
+}
+
+.notice {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 190px;
+    align-items: center;
+    opacity: 0;
+    translate: 0 -12px;
+    transition-property: opacity, translate;
+    transition-duration: 0.7s;
+}
+
+.notice.is-on {
+    opacity: 1;
+    translate: 0 0;
+}
+
+.notice__small {
+    font-size: 22px;
+    letter-spacing: 12px;
+    color: var(--silver);
+    text-shadow: 0 0 12px rgba(4, 5, 10, 0.95);
+    -unity-font-definition: var(--regular);
+}
+
+.notice__big {
+    margin-top: 10px;
+    font-size: 52px;
+    letter-spacing: 22px;
+    color: var(--frost);
+    text-shadow: 0 0 22px rgba(4, 5, 10, 0.9);
+}
+
+.speech {
+    min-height: 168px;
+}
+
+.speech--dream .speech__who {
+    color: rgb(196, 180, 255);
+}
+
+.more {
+    position: absolute;
+    right: 26px;
+    bottom: 16px;
+    flex-direction: row;
+    align-items: center;
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.3s;
+}
+
+.more.is-on {
+    opacity: 0.85;
+}

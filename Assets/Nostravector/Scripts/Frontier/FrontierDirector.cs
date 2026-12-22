@@ -16,6 +16,7 @@ namespace Nostravector
     public class FrontierDirector : MonoBehaviour
     {
         const float Bounds = 30f, WalkSpeed = 1.9f, RunSpeed = 4.2f, TalkDistance = 2.9f;
+        const string Here = "Antarctica";
 
         [SerializeField] Camera view;
         [SerializeField] Atmosphere air;
@@ -32,6 +33,7 @@ namespace Nostravector
             TrailId = Shader.PropertyToID("_NVTrail"), MoonId = Shader.PropertyToID("_NVMoon");
 
         FrontierView ui;
+        PauseMenu pause;
         ResidentCrowd crowd;
         PrologueActor player;
         AudioSource effects, windSource;
@@ -41,11 +43,19 @@ namespace Nostravector
         Vector3 windOffset, eye;
         Vector2 at = new Vector2(1.6f, -6.5f);
         float heading, pace, orbit = -14f, tilt = 9f, fade = 1f;
-        bool leaving, placed;
+        bool leaving, placed, real;
 
         void Start()
         {
-            save = SaveSystem.Load() ?? new ExpeditionSave();
+            save = SaveSystem.Load();
+            real = save != null;
+            save ??= new ExpeditionSave();
+            if (save.place.scene == Here)
+            {
+                at = new Vector2(save.place.x, save.place.z);
+                heading = save.place.heading;
+                orbit = save.place.orbit;
+            }
             speech = new Speech(Resources.Load<TextAsset>("ResidentLines").text, save.look.callsign, Residents.Antarctica);
             bool rich = QualitySettings.GetQualityLevel() > 0;
             flakes.sharedMesh = PrologueMeshes.Flakes(rich ? 26000 : 11000);
@@ -58,8 +68,10 @@ namespace Nostravector
             crowd.Player = at;
             crowd.Begin(save.residents, catalog, Ground, speech, rich ? 6 : 3);
 
-            ui = new FrontierView(GetComponent<UIDocument>().rootVisualElement, save.residents.Count);
-            ui.Cancelled += () => { if (talkingTo != null) StopTalking(); else if (!leaving) StartCoroutine(Leave()); };
+            var root = GetComponent<UIDocument>().rootVisualElement;
+            ui = new FrontierView(root, save.residents.Count);
+            pause = new PauseMenu(root, Snapshot, ui.Refocus, () => { if (!leaving) StartCoroutine(Leave()); });
+            ui.Cancelled += () => { if (talkingTo != null) StopTalking(); else if (!leaving && !pause.JustChanged) pause.Show(); };
             ui.Dragged += delta => { orbit += delta.x * 0.22f; tilt = Mathf.Clamp(tilt + delta.y * 0.12f, -6f, 48f); };
             crowd.Said += (agent, text) => ui.Log(agent, text);
 
@@ -71,8 +83,18 @@ namespace Nostravector
             AudioDirector.Instance?.FadeMusic(0.35f, 3f);
         }
 
+        /// <summary>For the save slots: the game with the wanderer standing where they stand now.</summary>
+        ExpeditionSave Snapshot()
+        {
+            if (!real) return null;
+            save.place = new Place { scene = Here, x = at.x, z = at.y, heading = heading, orbit = orbit };
+            SaveSystem.Write(save);
+            return save;
+        }
+
         void OnDisable()
         {
+            Time.timeScale = 1f;
             foreach (int id in new[] { LampId, LampColourId, WindId, StormId, TrailId, MoonId }) Shader.SetGlobalVector(id, Vector4.zero);
         }
 
@@ -121,13 +143,14 @@ namespace Nostravector
             float dt = Mathf.Min(Time.deltaTime, 0.05f);
             if (!leaving) fade = Mathf.MoveTowards(fade, 0f, dt / 1.6f);
 
-            var (move, run, turn, talk) = talkingTo == null && !leaving ? ReadControls() : default;
+            var (move, run, turn, talk) = talkingTo == null && !leaving && !pause.Open && !pause.JustChanged ? ReadControls() : default;
             orbit += turn.x * 140f * dt;
             tilt = Mathf.Clamp(tilt - turn.y * 80f * dt, -6f, 48f);
             Walk(move, run, dt);
 
             crowd.Player = at;
             crowd.Tick(dt, DateTime.UtcNow);
+            pause.Tick();
             var near = talkingTo == null ? crowd.Nearest(TalkDistance) : null;
             ui.Prompt(near);
             if (talk && near != null) StartTalking(near);
@@ -243,6 +266,7 @@ namespace Nostravector
         IEnumerator Leave()
         {
             leaving = true;
+            Snapshot();
             AudioDirector.Instance?.Play(Cue.Back);
             for (; fade < 1f; fade = Mathf.MoveTowards(fade, 1f, Time.unscaledDeltaTime / 0.5f)) yield return null;
             yield return SceneManager.LoadSceneAsync(menuScene);
