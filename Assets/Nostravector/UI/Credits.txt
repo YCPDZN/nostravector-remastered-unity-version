@@ -1,6 +1,7 @@
 # One "Role: Name" per line. Lines starting with # are ignored.
 # Add yourself and your team at the top.
 Character models: Generated with Tripo
+Story characters: From Nostra Tactics 2
 Typeface: Lexend, The Lexend Project Authors (SIL OFL 1.1)
 Music and interface sound: Synthesised for NOSTRAVECTOR
 Engine: Made with Unity

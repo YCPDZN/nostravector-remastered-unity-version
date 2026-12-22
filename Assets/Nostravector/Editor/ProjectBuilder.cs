@@ -30,14 +30,27 @@ namespace Nostravector.EditorTools
         [InitializeOnLoadMethod]
         static void BuildOnFirstOpen()
         {
-            if (!File.Exists(MenuScene)) EditorApplication.update += BuildWhenIdle;
+            EditorApplication.update += BuildWhenIdle;
         }
 
         static void BuildWhenIdle()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling || EditorApplication.isUpdating) return;
             EditorApplication.update -= BuildWhenIdle;
-            if (!File.Exists(MenuScene)) Build();
+            if (!File.Exists(MenuScene)) { Build(); return; }
+
+            // The story characters came in without the Editor. Put them together if one is new, or if this version of Unity reads their models differently.
+            var files = AssetDatabase.LoadAssetAtPath<Nostrapedia>(Root + "Data/Nostrapedia.asset");
+            int whole = files == null ? -1 : files.sections.Sum(s => s.entries.Count(e => e.body != null && e.body.IsWhole));
+            if (whole != ReadCast().sections.Sum(s => s.entries.Count(e => !string.IsNullOrEmpty(e.model)))) RebuildCast();
+        }
+
+        [UnityEditor.MenuItem("Tools/Nostravector/Rebuild Nostrapedia")]
+        static void RebuildCast()
+        {
+            ConfigureImports("Art/Cast/");
+            BuildCast();
+            AssetDatabase.SaveAssets();
         }
 
         [UnityEditor.MenuItem("Tools/Nostravector/Rebuild scenes")]
@@ -49,11 +62,14 @@ namespace Nostravector.EditorTools
 
         public static void Build()
         {
-            ConfigureImports();
+            ConfigureImports("Art/Character/");
+            ConfigureImports("Art/Cast/");
+            ConfigureSharedImports();
             BuildMaterials();
             BuildProfile();
             BuildPanel();
             BuildSpecies();
+            BuildCast();
             AssetDatabase.SaveAssets();
 
             BuildExpedition();
@@ -64,18 +80,22 @@ namespace Nostravector.EditorTools
 
         // ------------------------------------------------------------ imports
 
-        static void ConfigureImports()
+        static void ConfigureImports(string folder)
         {
-            foreach (string path in Directory.GetFiles(Root + "Art/Character"))
+            foreach (string path in Directory.GetFiles(Root + folder))
             {
                 if (path.EndsWith(".meta")) continue;
-                string file = "Art/Character/" + Path.GetFileName(path);
+                string file = folder + Path.GetFileName(path);
                 if (file.EndsWith("_Normal.png")) Texture(file, t => t.textureType = TextureImporterType.NormalMap);
                 else if (file.EndsWith("_Mask.png") || file.EndsWith("_Surface.png"))
                     Texture(file, t => { t.sRGBTexture = false; t.alphaSource = TextureImporterAlphaSource.FromInput; t.alphaIsTransparency = false; t.textureCompression = TextureImporterCompression.CompressedHQ; });
                 else if (file.Contains("_BaseColor.")) Texture(file, t => t.textureCompression = TextureImporterCompression.CompressedHQ);
                 else if (file.EndsWith(".fbx")) Model(file, ModelImporterAnimationType.Generic);
             }
+        }
+
+        static void ConfigureSharedImports()
+        {
             Texture("Art/Environment/Rock_Normal.png", t => { t.textureType = TextureImporterType.NormalMap; t.anisoLevel = 8; });
             Texture("Art/Environment/Rock_Mask.png", t => { t.sRGBTexture = false; t.alphaSource = TextureImporterAlphaSource.FromInput; t.anisoLevel = 4; });
             Texture("Art/Environment/Cloud_Noise.png", t => { t.sRGBTexture = false; t.textureCompression = TextureImporterCompression.CompressedHQ; });
@@ -142,8 +162,8 @@ namespace Nostravector.EditorTools
 
         static T Store<T>(T asset, string name) where T : Object
         {
-            Directory.CreateDirectory(Generated);
             string path = Generated + name;
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
             var existing = AssetDatabase.LoadAssetAtPath<T>(path);
             if (existing != null)
             {
@@ -236,18 +256,24 @@ namespace Nostravector.EditorTools
         {
             if (string.IsNullOrEmpty(data.model)) return null;
             string art = "Art/Character/" + data.model;
+            return BuildFigure(art, "Prefabs/Characters/" + data.model, CharacterMaterial(data, art, data.model),
+                () => CharacterMaterial(data, art + "_Bare", data.model + "_Bare"), data.height, 1f, species.lookRange);
+        }
+
+        static WandererBody BuildFigure(string art, string prefabPath, Material skinMaterial, System.Func<Material> bareMaterial, float height, float scale, float lookRange)
+        {
             var instance = (GameObject)PrefabUtility.InstantiatePrefab(Load<GameObject>(art + ".fbx"));
-            instance.name = data.model;
+            instance.name = Path.GetFileName(prefabPath);
+            if (scale != 1f) instance.transform.localScale = Vector3.one * scale;
             var skins = instance.GetComponentsInChildren<SkinnedMeshRenderer>(true);
             SkinnedMeshRenderer Part(string name) => skins.FirstOrDefault(s => s.name == name);
             var beard = Part("Beard");
             var bare = Part("Bare");
             var body = Part("Body") ?? skins[0];
 
-            var skinMaterial = CharacterMaterial(data, art, data.model);
             foreach (var skin in skins)
             {
-                skin.sharedMaterial = skin == bare ? CharacterMaterial(data, art + "_Bare", data.model + "_Bare") : skinMaterial;
+                skin.sharedMaterial = skin == bare ? bareMaterial() : skinMaterial;
                 skin.updateWhenOffscreen = true;
             }
             if (bare != null) bare.gameObject.SetActive(false);
@@ -258,15 +284,15 @@ namespace Nostravector.EditorTools
             Set(idle, "head", Bone("Head"));
             Set(idle, "armLeft", Bone("Arm_L"));
             Set(idle, "armRight", Bone("Arm_R"));
-            Set(idle, "lookRange", species.lookRange);
+            Set(idle, "lookRange", lookRange);
             var wanderer = instance.AddComponent<WandererBody>();
-            Set(wanderer, "height", data.height);
+            Set(wanderer, "height", height);
             Set(wanderer, "body", body);
             Set(wanderer, "beard", beard);
             Set(wanderer, "shaven", bare);
 
-            Directory.CreateDirectory(Root + "Prefabs/Characters");
-            var prefab = PrefabUtility.SaveAsPrefabAsset(instance, $"{Root}Prefabs/Characters/{data.model}.prefab");
+            Directory.CreateDirectory(Path.GetDirectoryName(Root + prefabPath));
+            var prefab = PrefabUtility.SaveAsPrefabAsset(instance, $"{Root}{prefabPath}.prefab");
             Object.DestroyImmediate(instance);
             return prefab.GetComponent<WandererBody>();
         }
@@ -284,6 +310,65 @@ namespace Nostravector.EditorTools
             // Only capes and long hair carry painted wind weights.
             if (data.model != "Erisian" && data.model != "Taredesiban" && data.model != "ChompyFemale") material.SetVector("_Wind", Vector4.zero);
             return Store(material, name + ".mat");
+        }
+
+        // ------------------------------------------------------------ Nostrapedia
+
+        [System.Serializable] class CastFile { public CastSection[] sections; }
+        [System.Serializable] class CastSection { public string title; public bool secret; public CastEntry[] entries; }
+        [System.Serializable]
+        class CastEntry
+        {
+            public string id, name, title, stance, figure, model;
+            public int chapter;
+            public Nostrapedia.Fact[] facts;
+            public string[] text;
+            public float height, modelHeight, lookRange;
+            public bool wind;
+        }
+
+        static CastFile ReadCast() => JsonUtility.FromJson<CastFile>(Load<TextAsset>("Data/Nostrapedia.json").text);
+
+        static void BuildCast()
+        {
+            var sections = ReadCast().sections.Select(s => new Nostrapedia.Section
+            {
+                title = s.title, secret = s.secret,
+                entries = s.entries.Select(e => new Nostrapedia.Entry
+                {
+                    id = e.id, name = e.name, title = e.title, chapter = e.chapter, stance = e.stance, facts = e.facts, text = e.text, body = BuildCastBody(e)
+                }).ToArray()
+            }).ToArray();
+
+            string path = Root + "Data/Nostrapedia.asset";
+            var files = AssetDatabase.LoadAssetAtPath<Nostrapedia>(path);
+            if (files == null) AssetDatabase.CreateAsset(files = ScriptableObject.CreateInstance<Nostrapedia>(), path);
+            files.sections = sections;
+            EditorUtility.SetDirty(files);
+        }
+
+        /// <summary>A model from Art/Cast, or one of the playable species' own at another size.</summary>
+        static WandererBody BuildCastBody(CastEntry entry)
+        {
+            if (string.IsNullOrEmpty(entry.model)) return null;
+            string art = "Art/Cast/" + entry.model;
+            Material material;
+            if (File.Exists(Root + art + ".fbx")) material = CastMaterial(entry, art);
+            else
+            {
+                art = "Art/Character/" + entry.model;
+                material = Load<Material>($"Settings/{entry.model}.mat");
+            }
+            return BuildFigure(art, "Prefabs/Cast/" + entry.figure, material, () => material, entry.height, entry.height / entry.modelHeight, entry.lookRange);
+        }
+
+        static Material CastMaterial(CastEntry entry, string art)
+        {
+            var material = NewMaterial("Nostravector/Character");
+            foreach (var (slot, map) in new[] { ("_BaseMap", "_BaseColor.jpg"), ("_BumpMap", "_Normal.png"), ("_MaskMap", "_Mask.png"), ("_SurfaceMap", "_Surface.png") })
+                if (File.Exists(Root + art + map)) material.SetTexture(slot, Load<Texture2D>(art + map));
+            if (!entry.wind) material.SetVector("_Wind", Vector4.zero);
+            return Store(material, $"Cast/{entry.model}.mat");
         }
 
         static Color Hex(string html) => ColorUtility.TryParseHtmlString(html, out var colour) ? colour : Color.magenta;
@@ -373,6 +458,7 @@ namespace Nostravector.EditorTools
                 Shot(MenuShot.Credits,  new Vector3(-1.35f, 0.85f, -4.10f), new Vector3(-9.5f, 1.5f, 0f), 40f, 2.3f),
                 Shot(MenuShot.Create,   new Vector3(-2.75f, 1.45f, 4.05f), new Vector3(4.5f, 141.0f, 0f), 34f, 2.0f, 0.45f),
                 Shot(MenuShot.Portrait, new Vector3(-1.20f, 1.74f, 1.78f), new Vector3(1.5f, 137.5f, 0f), 34f, 1.5f, 1f),
+                Shot(MenuShot.File,     new Vector3(-2.75f, 1.45f, 4.05f), new Vector3(4.5f, 139.5f, 0f), 39f, 2.0f, 0.45f),
                 Shot(MenuShot.Launch,   new Vector3(0.25f, 3.60f, 6.50f), new Vector3(-4.5f, 12f, 0f), 58f, 5.6f)
             });
 
@@ -382,6 +468,7 @@ namespace Nostravector.EditorTools
             Set(controller, "field", world.field);
             Set(controller, "stage", world.stage);
             Set(controller, "creditsText", Load<TextAsset>("UI/Credits.txt"));
+            Set(controller, "nostrapedia", Load<Nostrapedia>("Data/Nostrapedia.asset"));
             Save(scene, MenuScene);
         }
 

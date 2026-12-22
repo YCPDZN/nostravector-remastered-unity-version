@@ -8,6 +8,9 @@ namespace Nostravector
     public class ExpeditionSave
     {
         public int expedition = 1;
+        /// <summary>The latest chapter reached. 0 until Chapter I exists; it opens the Nostrapedia's files.</summary>
+        public int chapter;
+        public Difficulty difficulty = Difficulty.Normal;
         public string location = "Landing ridge";
         public long savedAtUtcTicks;
         public WandererLook look = new WandererLook();
@@ -20,6 +23,13 @@ namespace Nostravector
         static string FilePath => Path.Combine(Application.persistentDataPath, "expedition.json");
 
         public static ExpeditionSave Load()
+        {
+            var save = Read();
+            Difficulties.Current = save?.difficulty ?? Difficulty.Normal;
+            return save;
+        }
+
+        static ExpeditionSave Read()
         {
             try
             {
@@ -35,6 +45,7 @@ namespace Nostravector
         public static void Write(ExpeditionSave save)
         {
             save.savedAtUtcTicks = DateTime.UtcNow.Ticks;
+            Difficulties.Current = save.difficulty;
             try
             {
                 string temp = FilePath + ".tmp";

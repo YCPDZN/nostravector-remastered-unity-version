@@ -128,6 +128,20 @@ namespace Nostravector
             }
         }
 
+        /// <summary>Renames an option, or strikes its name out.</summary>
+        public void Set(int index, string name, bool redacted)
+        {
+            var chip = chips[index];
+            chip.Clear();
+            chip.text = redacted ? "" : name;
+            chip.EnableInClassList("chip--redacted", redacted);
+            chip.style.width = StyleKeyword.Null;
+            if (!redacted) return;
+            var bars = new RedactedText(name, 19f);
+            chip.Add(bars);
+            chip.style.width = bars.style.width;
+        }
+
         public override void Step(int direction) => Choose(((get() + direction) % names.Length + names.Length) % names.Length);
 
         void Choose(int index)
@@ -148,6 +162,7 @@ namespace Nostravector
     {
         public readonly List<VisualElement> Lines = new List<VisualElement>();
         public WandererLook Draft { get; private set; } = new WandererLook();
+        public Difficulty Difficulty { get; private set; } = Difficulty.Normal;
         public TextField Callsign { get; }
 
         static readonly string[] Genders = { "Male", "Female", "Non-binary" };
@@ -159,7 +174,7 @@ namespace Nostravector
         readonly Action changed;
         readonly Label title, home, lore;
         readonly List<SettingRow> rows = new List<SettingRow>();
-        readonly SettingRow speciesRow, buildRow, skinRow, beardRow, visorRow;
+        readonly SettingRow speciesRow, buildRow, difficultyRow, skinRow, beardRow, visorRow;
         readonly SwatchRow hairRow, armourRow;
         readonly MenuItem confirm;
         readonly List<VisualElement> actions = new List<VisualElement>();
@@ -174,7 +189,7 @@ namespace Nostravector
             lore = root.Q<Label>("speciesLore");
 
             title = Text(form, "CREATE YOUR WANDERER", "view__title");
-            speciesRow = Add(form, new ChipRow("", "Your species is chosen once, when an expedition begins.", Enum.GetNames(typeof(Species)), () => (int)Draft.species, SetSpecies));
+            speciesRow = Add(form, new ChipRow("", "Your species is chosen once, when a new game begins.", Enum.GetNames(typeof(Species)), () => (int)Draft.species, SetSpecies));
 
             Callsign = new TextField { maxLength = 24, label = "Callsign" };
             Callsign.AddToClassList("row");
@@ -185,6 +200,8 @@ namespace Nostravector
 
             Add(form, new ChipRow("Gender", "", Genders, () => (int)Draft.gender, v => { Draft.gender = (Gender)v; Changed(); }));
             buildRow = Add(form, new ChipRow("Build", "This species has two models. Pick either.", Builds, () => Draft.build, v => { Draft.build = v; Changed(); }));
+            difficultyRow = Add(form, new ChipRow("Difficulty", "", Difficulties.Names, () => (int)Difficulty, v => { Difficulty = (Difficulty)v; Changed(); }));
+            difficultyRow.AddToClassList("row--roomy");
 
             Text(form, "Appearance", "group");
             skinRow = Add(form, new SwatchRow("Skin tone", "", () => Entry.skin, () => Draft.skin, v => { Draft.skin = v; Changed(); }));
@@ -201,7 +218,7 @@ namespace Nostravector
             bar.AddToClassList("creator__actions");
             form.Add(bar);
             confirm = Act(bar, "CONFIRM", "", confirmed);
-            Act(bar, "RANDOMISE", "Rolls colours, gender and beard. Your species and callsign stay.", Randomise);
+            Act(bar, "RANDOMISE", "Rolls colours, gender and beard. Species, callsign and difficulty stay.", Randomise);
             Act(bar, "BACK", "", back);
         }
 
@@ -210,8 +227,9 @@ namespace Nostravector
         /// <summary>True when the camera should come in close for this line.</summary>
         public bool WantsPortrait(VisualElement line) => portraitRows.Contains(line);
 
-        public void Begin(WandererLook look, bool editing)
+        public void Begin(WandererLook look, Difficulty difficulty, bool editing)
         {
+            Difficulty = difficulty;
             Draft = look.Clone();
             title.text = editing ? "EDIT YOUR WANDERER" : "CREATE YOUR WANDERER";
             confirm.label = editing ? "SAVE" : "CONFIRM";
@@ -269,6 +287,7 @@ namespace Nostravector
             armourRow.Label = human ? "Suit colour" : "Armour colour";
             skinRow.Detail = human ? "Saved with your wanderer. The helmet hides it for now." : "";
             rows.Find(r => r is ChipRow && r.Q<Label>(className: "row__label").text == "Gender").Detail = Pronouns[(int)Draft.gender];
+            difficultyRow.Detail = $"{Difficulties.For(Difficulty).detail} Change it whenever you like, under Wanderer.";
 
             home.text = $"{entry.homeLabel}: {entry.home}";
             lore.text = string.Join("\n\n", entry.lore);

@@ -1384,6 +1384,12 @@ MonoBehaviour:
     fieldOfView: 34
     seconds: 1.5
     follow: 1
+  - id: 7
+    position: {x: -2.75, y: 1.45, z: 4.05}
+    euler: {x: 4.5, y: 139.5, z: 0}
+    fieldOfView: 39
+    seconds: 2
+    follow: 0.45
   - id: 4
     position: {x: 0.25, y: 3.6, z: 6.5}
     euler: {x: -4.5, y: 12, z: 0}
@@ -5338,6 +5344,7 @@ MonoBehaviour:
   field: {fileID: 94354217}
   stage: {fileID: 1438808405}
   creditsText: {fileID: 4900000, guid: e4ee052f08e599b4f871d032e56ec443, type: 3}
+  nostrapedia: {fileID: 11400000, guid: 706265371b53cfab3e6eac11dc8e16ed, type: 2}
   expeditionScene: Expedition
 --- !u!114 &1714464980
 MonoBehaviour:

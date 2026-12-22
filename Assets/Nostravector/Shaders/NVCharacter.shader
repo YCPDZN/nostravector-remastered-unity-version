@@ -4,6 +4,7 @@ Shader "Nostravector/Character"
     // Mask:    R skin (or visor), G armour, B trim, A hair / beard / horns
     // Surface: R metal, B glow, A smoothness
     // A tint with alpha 0 leaves that region exactly as it was textured.
+    // Vertex colour: R wind, G faces that weld one limb to another (story characters only).
     Properties
     {
         [MainTexture] _BaseMap ("Base colour", 2D) = "white" {}
@@ -19,6 +20,8 @@ Shader "Nostravector/Character"
         _TrimTint ("Trim", Color) = (1,1,1,0)
         _HairTint ("Hair", Color) = (1,1,1,0)
         _Wind ("Wind (xyz direction, w metres)", Vector) = (0.5, 0.1, -0.85, 0.11)
+        [Toggle] _Posed ("Hide faces between limbs (turn on when the character moves)", Float) = 0
+        _Redacted ("Redacted to an outline", Range(0, 1)) = 0
     }
     SubShader
     {
@@ -29,8 +32,10 @@ Shader "Nostravector/Character"
         CBUFFER_START(UnityPerMaterial)
             float4 _BaseMap_ST, _RefLum, _Wind;
             half4 _SkinTint, _ArmourTint, _TrimTint, _HairTint;
-            float _BumpScale, _Glow, _Visor;
+            float _BumpScale, _Glow, _Visor, _Posed, _Redacted;
         CBUFFER_END
+        // A hand modelled against a thigh is joined to it. At rest that is invisible; once the arm swings the join would stretch into a sheet.
+        float4 Unweld(float4 cs, half weld) { return _Posed * weld > 0.5 ? float4(0, 0, -2, 1) : cs; }
         float3 Sway(float3 ws, half amount)
         {
             float t = _Time.y;
@@ -68,7 +73,7 @@ Shader "Nostravector/Character"
             {
                 V o;
                 o.ws = Sway(TransformObjectToWorld(i.pos.xyz), i.c.r);
-                o.cs = TransformWorldToHClip(o.ws);
+                o.cs = Unweld(TransformWorldToHClip(o.ws), i.c.g);
                 VertexNormalInputs q = GetVertexNormalInputs(i.n, i.t);
                 o.n = q.normalWS; o.t = half4(q.tangentWS, i.t.w * GetOddNegativeScale());
                 o.uv = i.uv; o.sh = SampleSH(o.n);
@@ -122,6 +127,9 @@ Shader "Nostravector/Character"
                 Light key = GetMainLight(x.shadowCoord);
                 half wrap = saturate((dot(x.normalWS, key.direction) + 0.35) / 1.35) - saturate(dot(x.normalWS, key.direction));
                 lit3.rgb += d.albedo * half3(1.0, 0.45, 0.35) * wrap * key.color * flesh * 0.16;
+
+                half edge = pow(1.0 - saturate(dot(x.normalWS, x.viewDirectionWS)), 3.0);
+                lit3.rgb = lerp(lit3.rgb, half3(0.003, 0.004, 0.007) + half3(0.10, 0.13, 0.19) * edge, _Redacted);
                 return half4(lit3.rgb, 1);
             }
             ENDHLSL
@@ -152,7 +160,7 @@ Shader "Nostravector/Character"
                 #else
                     cs.z = max(cs.z, UNITY_NEAR_CLIP_VALUE);
                 #endif
-                return cs;
+                return Unweld(cs, i.c.g);
             }
             half4 frag() : SV_Target { return 0; }
             ENDHLSL
@@ -166,7 +174,7 @@ Shader "Nostravector/Character"
             #pragma vertex vert
             #pragma fragment frag
             struct A { float4 pos : POSITION; half4 c : COLOR; };
-            float4 vert(A i) : SV_POSITION { return TransformWorldToHClip(Sway(TransformObjectToWorld(i.pos.xyz), i.c.r)); }
+            float4 vert(A i) : SV_POSITION { return Unweld(TransformWorldToHClip(Sway(TransformObjectToWorld(i.pos.xyz), i.c.r)), i.c.g); }
             half4 frag(float4 cs : SV_POSITION) : SV_Target { return cs.z; }
             ENDHLSL
         }
@@ -180,7 +188,7 @@ Shader "Nostravector/Character"
             #pragma fragment frag
             struct A { float4 pos : POSITION; float3 n : NORMAL; half4 c : COLOR; };
             struct V { float4 cs : SV_POSITION; float3 n : TEXCOORD0; };
-            V vert(A i) { V o; o.cs = TransformWorldToHClip(Sway(TransformObjectToWorld(i.pos.xyz), i.c.r)); o.n = TransformObjectToWorldNormal(i.n); return o; }
+            V vert(A i) { V o; o.cs = Unweld(TransformWorldToHClip(Sway(TransformObjectToWorld(i.pos.xyz), i.c.r)), i.c.g); o.n = TransformObjectToWorldNormal(i.n); return o; }
             half4 frag(V i) : SV_Target { return half4(normalize(i.n), 0); }
             ENDHLSL
         }

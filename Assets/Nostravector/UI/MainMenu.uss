@@ -300,11 +300,15 @@
     width: 430px;
 }
 
-.creator__form .row--wide > .row__label {
+.creator__form .row--roomy > .row__control {
+    width: 520px;
+}
+
+.view .row--wide > .row__label {
     display: none;
 }
 
-.creator__form .row--wide > .row__control {
+.view .row--wide > .row__control {
     width: 640px;
 }
 
@@ -312,7 +316,7 @@
     justify-content: flex-start;
 }
 
-.creator__form > .row--chips:disabled {
+.view .row--chips:disabled {
     opacity: 0.4;
 }
 
@@ -378,6 +382,133 @@
 .callsign .unity-text-element--inner-input-field-component {
     flex-grow: 1;
     -unity-text-align: middle-left;
+}
+
+/* ---------- Nostrapedia */
+.view--files {
+    top: 262px;
+    width: 720px;
+}
+
+.view--files .row--wide > .row__control {
+    width: 720px;
+}
+
+.view--file {
+    top: 236px;
+    bottom: 128px;
+    width: 720px;
+}
+
+.redacted {
+    flex-shrink: 0;
+}
+
+.chip--redacted {
+    justify-content: center;
+}
+
+.files {
+    margin-top: 14px;
+    height: 324px;
+}
+
+.file-item {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    width: 640px;
+    padding-right: 0;
+    letter-spacing: 6px;
+    word-spacing: 6px;
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(127, 137, 156, 0.16);
+}
+
+.file-item__chapter {
+    margin-left: auto;
+    font-size: 16px;
+    letter-spacing: 7px;
+    color: var(--slate);
+}
+
+.files__back {
+    margin-top: 12px;
+    flex-shrink: 0;
+}
+
+.file__name {
+    font-size: 34px;
+    letter-spacing: 14px;
+    word-spacing: 20px;
+    color: var(--frost);
+}
+
+.file__name--redacted {
+    margin-bottom: 4px;
+}
+
+.file__title {
+    font-size: 20px;
+    color: var(--silver);
+    margin-bottom: 14px;
+}
+
+.file__notice {
+    font-size: 20px;
+    color: var(--signal);
+    margin-bottom: 14px;
+}
+
+.file__page {
+    flex-grow: 1;
+    flex-basis: 0;
+    width: 680px;
+}
+
+.fact {
+    flex-direction: row;
+    width: 640px;
+    padding: 5px 0;
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(127, 137, 156, 0.16);
+}
+
+.fact__label {
+    width: 180px;
+    flex-shrink: 0;
+    font-size: 16px;
+    padding-top: 2px;
+    white-space: normal;
+    color: var(--slate);
+}
+
+.fact__value {
+    flex-grow: 1;
+    flex-basis: 0;
+    font-size: 19px;
+    white-space: normal;
+    color: var(--silver);
+}
+
+.file__stance {
+    width: 640px;
+    margin-top: 16px;
+    font-size: 21px;
+    white-space: normal;
+    color: var(--frost);
+}
+
+.file__text {
+    width: 640px;
+    margin-top: 14px;
+    font-size: 19px;
+    white-space: normal;
+    color: rgba(205, 210, 220, 0.86);
+}
+
+.file__text--redacted {
+    margin-top: 16px;
 }
 
 /* ---------- credits */

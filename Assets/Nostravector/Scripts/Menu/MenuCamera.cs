@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 
 namespace Nostravector
 {
-    public enum MenuShot { Arrival, Main, Settings, Credits, Launch, Create, Portrait }
+    public enum MenuShot { Arrival, Main, Settings, Credits, Launch, Create, Portrait, File }
 
     /// <summary>Glides between framed shots, with handheld drift and a little pointer parallax.</summary>
     [RequireComponent(typeof(Camera))]

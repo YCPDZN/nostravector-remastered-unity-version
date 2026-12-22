@@ -4,7 +4,7 @@ namespace Nostravector
 {
     /// <summary>
     /// The spot on the ridge where the player's wanderer stands. Shows the saved character on load
-    /// and whatever the creator is editing.
+    /// and whatever the creator is editing, and lends the spot to the people in the Nostrapedia.
     /// </summary>
     public class WandererStage : MonoBehaviour
     {
@@ -34,15 +34,24 @@ namespace Nostravector
         public void Show(WandererLook look)
         {
             var entry = catalog[look.species];
-            var wanted = entry.BodyFor(look);
-            if (source != wanted)
-            {
-                if (current != null) Destroy(current.gameObject);
-                current = Instantiate(wanted, transform);
-                current.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
-                source = wanted;
-            }
+            Stand(entry.BodyFor(look));
             current.Apply(look, entry);
+        }
+
+        /// <summary>Somebody from the Nostrapedia takes the spot, as a black outline while their file is classified.</summary>
+        public void ShowFigure(WandererBody figure, bool redacted)
+        {
+            Stand(figure);
+            current.Redact(redacted);
+        }
+
+        void Stand(WandererBody wanted)
+        {
+            if (source == wanted) return;
+            if (current != null) Destroy(current.gameObject);
+            current = Instantiate(wanted, transform);
+            current.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            source = wanted;
         }
 
         public void FaceHorizon() => Face(horizonYaw);

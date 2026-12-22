@@ -13,6 +13,8 @@ namespace Nostravector
         Vector3 chestPosition;
         float yaw, pitch, yawVelocity, pitchVelocity, targetYaw, targetPitch, nextLook;
 
+        public bool HasBones => chest != null && head != null && armLeft != null && armRight != null;
+
         void Awake()
         {
             chestRest = chest.localRotation; headRest = head.localRotation;
