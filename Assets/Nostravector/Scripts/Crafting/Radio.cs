@@ -41,7 +41,8 @@ namespace Nostravector
                 {
                     new Programme { file = "AdNostra_1", title = "Episode 1: Finding God" },
                     new Programme { file = "MrPolite", title = "MC Irie: Mr. Polite", level = 0.75f },
-                    new Programme { file = "LifeAfterDeath", title = "MC Irie: Life After Death", level = 0.67f }
+                    new Programme { file = "LifeAfterDeath", title = "MC Irie: Life After Death", level = 0.67f },
+                    new Programme { file = "DariusDiss", title = "MC Irie: Fuck the HFOS", level = 0.72f }
                 }
             }
         };
