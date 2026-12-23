@@ -165,6 +165,16 @@ namespace Nostravector
             }
         }
 
+        /// <summary>The first slot with nothing in it, or -1. A file that cannot be read still counts as something.</summary>
+        public static int EmptySlot
+        {
+            get
+            {
+                for (int i = 0; i < Slots; i++) if (!File.Exists(SlotPath(i))) return i;
+                return -1;
+            }
+        }
+
         /// <summary>Copies the game into a slot.</summary>
         public static bool SaveToSlot(int slot, ExpeditionSave save)
         {

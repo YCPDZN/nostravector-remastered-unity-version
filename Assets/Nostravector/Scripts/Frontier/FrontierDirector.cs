@@ -61,6 +61,9 @@ namespace Nostravector
         Vector3 windOffset, eye, focusAt;
         float orbit = -14f, tilt = 9f, fade = 1f, reach = 4.6f, signAt, autosaveAt = 90f, shake;
         bool leaving, jumping, placed, real, left, locked;
+        /// <summary>How loud the music is now: behind a scene, a voice or the pause menu it steps back.</summary>
+        const float Open = 0.7f, Behind = 0.42f;
+        float score = Open;
         string continent;
 
         void Start()
@@ -146,7 +149,7 @@ namespace Nostravector
             windSource.clip = wind;
             windSource.Play();
             lantern.position = Stand(Vector2.zero) + new Vector3(0f, 0.12f, 0f);
-            AudioDirector.Instance?.FadeMusic(0.35f, 3f);
+            AudioDirector.Instance?.FadeMusic(score, 3f);
             if (story.Now == JamesMeeting.Stage.Meeting && kept == null) ui.Notice("JAMES BROWN IS GONE", "FIND JAMES BROWN", 6f);
         }
 
@@ -336,6 +339,8 @@ namespace Nostravector
             party.Tick(dt, camp.Driving, party.Storm);
             story.Tick(dt, free && !camp.Driving);
             party.Listen(bout, dt);
+            float wanted = story.Holds || tale.Speaking || pause.Open ? Behind : Open;
+            if (wanted != score && !leaving) AudioDirector.Instance?.FadeMusic(score = wanted, 1.6f);
             Live(dt, free);
             Aim();
 

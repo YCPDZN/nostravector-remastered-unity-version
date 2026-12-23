@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace Nostravector
@@ -6,7 +8,8 @@ namespace Nostravector
 
     /// <summary>
     /// Music and interface sound. Survives scene loads so the score never cuts: a scene with the same music lets it play on,
-    /// and one with other music fades over to its own. The main menu has the theme, the rest of the game the ambience.
+    /// and one with other music fades over to its own. The main menu has the theme and the research station a song of its own;
+    /// the open world and the prologue have the four Antarctica tracks, which take turns with a silence between them, as in the browser game.
     /// Every source multiplies through the Master / Music / Effects options.
     /// </summary>
     public class AudioDirector : MonoBehaviour
@@ -14,13 +17,18 @@ namespace Nostravector
         public static AudioDirector Instance { get; private set; }
 
         [SerializeField] AudioClip music;
+        [SerializeField, Tooltip("These take turns with the music above, shuffled, with a pause between them. Leave it empty and the one above plays on and on.")] AudioClip[] others = {};
         [SerializeField] AudioClip hover, confirm, back, adjust, launch;
-        [SerializeField, Range(0, 1)] float musicLevel = 0.62f;
+        [SerializeField, Range(0, 1)] float musicLevel = 0.82f;
 
         AudioSource musicSource, effectSource;
         float fade, fadeTarget = 1f, fadeSpeed = 0.35f;
         const float Handover = 0.8f;
-        AudioClip next;
+        /// <summary>Seconds of silence between two tracks.</summary>
+        static readonly Vector2 Silence = new Vector2(9f, 25f);
+        AudioClip[] tracks, next;
+        readonly List<AudioClip> waiting = new List<AudioClip>();
+        float quiet;
         float nextLevel, held = 1f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -28,24 +36,41 @@ namespace Nostravector
 
         void Awake()
         {
-            if (Instance != null) { Instance.Change(music, musicLevel); Destroy(gameObject); return; }
+            if (Instance != null) { Instance.Change(Tracks, musicLevel); Destroy(gameObject); return; }
             Instance = this;
             DontDestroyOnLoad(gameObject);
 
             musicSource = gameObject.AddComponent<AudioSource>();
-            musicSource.clip = music;
-            musicSource.loop = true;
             musicSource.playOnAwake = false;
             musicSource.volume = 0f;
             effectSource = gameObject.AddComponent<AudioSource>();
             effectSource.playOnAwake = false;
-            if (music != null) musicSource.Play();
+            tracks = Tracks;
+            PlayNext();
+        }
+
+        AudioClip[] Tracks => others.Prepend(music).Where(c => c != null).ToArray();
+
+        /// <summary>The next one of the shuffled tracks. All of them have their turn before one comes again, and never twice running.</summary>
+        void PlayNext()
+        {
+            if (tracks.Length == 0) return;
+            if (waiting.Count == 0)
+            {
+                waiting.AddRange(tracks.OrderBy(_ => Random.value));
+                if (waiting.Count > 1 && waiting[0] == musicSource.clip) { waiting.Add(waiting[0]); waiting.RemoveAt(0); }
+            }
+            musicSource.clip = waiting[0];
+            waiting.RemoveAt(0);
+            musicSource.loop = tracks.Length == 1;
+            quiet = Random.Range(Silence.x, Silence.y);
+            musicSource.Play();
         }
 
         /// <summary>Lets the music that is playing go quiet, then begins this. FadeMusic still says how loud it gets.</summary>
-        void Change(AudioClip clip, float level)
+        void Change(AudioClip[] those, float level)
         {
-            next = clip == null || clip == musicSource.clip ? null : clip;
+            next = those.Length == 0 || those.SequenceEqual(tracks) ? null : those;
             nextLevel = level;
         }
 
@@ -78,14 +103,17 @@ namespace Nostravector
             if (next != null && held <= 0f)
             {
                 musicSource.Stop();
-                musicSource.clip = next;
+                musicSource.clip = null;
+                tracks = next;
+                waiting.Clear();
                 musicLevel = nextLevel;
                 next = null;
                 fade = 0f;
                 held = 1f;
                 musicSource.volume = 0f;
-                musicSource.Play();
+                PlayNext();
             }
+            else if (next == null && tracks.Length > 1 && !musicSource.isPlaying && (quiet -= Mathf.Min(Time.unscaledDeltaTime, 0.05f)) <= 0f) PlayNext();
             float gain = GameSettings.Master * GameSettings.Music;
             musicSource.volume = fade * fade * held * musicLevel * gain * gain;
         }

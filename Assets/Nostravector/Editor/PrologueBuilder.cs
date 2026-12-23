@@ -266,11 +266,20 @@ namespace Nostravector.EditorTools
             return camera;
         }
 
+        /// <summary>The music of the open world and the prologue.</summary>
+        static void Score(AudioDirector audio)
+        {
+            Set(audio, "music", Load<AudioClip>("Audio/Antarctica_1.mp3"));
+            Set(audio, "others", new Object[] { Load<AudioClip>("Audio/Antarctica_2.mp3"), Load<AudioClip>("Audio/Antarctica_3.mp3"), Load<AudioClip>("Audio/Antarctica_4.mp3") });
+        }
+
         /// <summary>So a scene also has its sound when it is played on its own. Coming from the menu, the menu's director stays.</summary>
-        static void SceneSound()
+        /// <param name="indoors">The research station has a song of its own.</param>
+        static void SceneSound(bool indoors = false)
         {
             var audio = new GameObject("Audio Director").AddComponent<AudioDirector>();
-            Set(audio, "music", Load<AudioClip>("Audio/Music_Menu.wav"));
+            if (indoors) { Set(audio, "music", Load<AudioClip>("Audio/Music_Menu.wav")); Set(audio, "musicLevel", 0.62f); }
+            else Score(audio);
             foreach (var cue in new[] { "Hover", "Confirm", "Back", "Adjust", "Launch" }) Set(audio, cue.ToLowerInvariant(), Load<AudioClip>($"Audio/UI_{cue}.wav"));
         }
 

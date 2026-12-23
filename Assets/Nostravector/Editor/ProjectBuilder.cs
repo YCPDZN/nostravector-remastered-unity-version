@@ -168,7 +168,7 @@ namespace Nostravector.EditorTools
 
             Model("Art/Environment/Terrain.fbx", ModelImporterAnimationType.None);
 
-            foreach (var file in new[] { "Theme_Menu.mp3", "Music_Menu.wav" })
+            foreach (var file in new[] { "Theme_Menu.mp3", "Music_Menu.wav", "Antarctica_1.mp3", "Antarctica_2.mp3", "Antarctica_3.mp3", "Antarctica_4.mp3" })
             {
                 var music = (AudioImporter)AssetImporter.GetAtPath(Root + "Audio/" + file);
                 var sample = music.defaultSampleSettings;
@@ -804,7 +804,7 @@ namespace Nostravector.EditorTools
             volume.gameObject.AddComponent<DisplayCalibration>();
 
             var audio = new GameObject("Audio Director").AddComponent<AudioDirector>();
-            Set(audio, "music", Load<AudioClip>("Audio/Music_Menu.wav"));
+            Score(audio);
             foreach (var cue in new[] { "hover", "confirm", "back", "adjust", "launch" })
                 Set(audio, cue, Load<AudioClip>($"Audio/UI_{char.ToUpper(cue[0]) + cue.Substring(1)}.wav"));
 

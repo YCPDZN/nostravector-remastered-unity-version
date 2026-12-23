@@ -5,7 +5,7 @@ using UnityEngine.UIElements;
 
 namespace Nostravector
 {
-    public enum SlotMode { Save, Load, Delete }
+    public enum SlotMode { Save, Load, Delete, Keep }
 
     /// <summary>One of the three saves in the list.</summary>
     public class SlotItem : MenuItem
@@ -50,6 +50,11 @@ namespace Nostravector
         readonly Action<int> loaded;
         readonly Label title = new Label { pickingMode = PickingMode.Ignore }, note = new Label { pickingMode = PickingMode.Ignore };
         readonly SlotItem[] items = new SlotItem[SaveSystem.Slots];
+        /// <summary>Only when a new game is about to begin and every slot is full.</summary>
+        readonly MenuItem without = new MenuItem { label = "START WITHOUT KEEPING IT" };
+        /// <summary>The old game is in a slot now, or is to be given up. The new one can begin.</summary>
+        public Action Kept;
+        public bool Keeping => mode == SlotMode.Keep;
         /// <summary>While the menu is moving nothing may be chosen.</summary>
         public Func<bool> Busy;
         SlotMode mode;
@@ -73,6 +78,11 @@ namespace Nostravector
             }
             note.AddToClassList("slots__note");
             root.Add(note);
+            without.AddToClassList("menu-item");
+            without.AddToClassList("menu-item--small");
+            without.Chosen += () => { if (!(Busy != null && Busy()) && Sure(items.Length, "Choose this again to give the old game up for good.")) Kept(); };
+            root.Add(without);
+            Lines.Add(without);
             var backItem = new MenuItem { label = "BACK" };
             backItem.AddToClassList("menu-item");
             backItem.AddToClassList("menu-item--small");
@@ -85,8 +95,11 @@ namespace Nostravector
         {
             mode = how;
             armed = -1;
-            title.text = mode == SlotMode.Save ? "SAVE GAME" : mode == SlotMode.Load ? "LOAD GAME" : "DELETE A SAVE";
-            Say(mode == SlotMode.Save ? "Choose a slot to save in." : mode == SlotMode.Load ? "Choose a save to load." : "Choose a save to delete.");
+            without.style.display = Keeping ? DisplayStyle.Flex : DisplayStyle.None;
+            Lines.Remove(without);
+            if (Keeping) Lines.Insert(Lines.Count - 1, without);
+            title.text = Keeping ? "KEEP THE OLD GAME" : mode == SlotMode.Save ? "SAVE GAME" : mode == SlotMode.Load ? "LOAD GAME" : "DELETE A SAVE";
+            Say(Keeping ? $"Choose the slot for {current().look.callsign}'s game. It replaces the save in it." : mode == SlotMode.Save ? "Choose a slot to save in." : mode == SlotMode.Load ? "Choose a save to load." : "Choose a save to delete.");
             Refresh();
         }
 
@@ -116,12 +129,14 @@ namespace Nostravector
         {
             if (Busy != null && Busy()) return;
             var there = SaveSystem.ReadSlot(slot);
-            if (mode == SlotMode.Save)
+            if (mode == SlotMode.Save || Keeping)
             {
-                if (there != null && !Sure(slot, $"Slot {slot + 1} already has a save. Choose it again to replace it.")) return;
                 var save = current();
+                bool same = there != null && save != null && (there.id == save.id || there.others.Exists(w => w.id == save.id));
+                if (there != null && !Sure(slot, same ? $"Slot {slot + 1} has an earlier save of the same game. Choose it again to replace it." : $"Slot {slot + 1} already has a save. Choose it again to replace it.")) return;
                 if (save == null) { armed = -1; Say("There is nothing to save yet.", true); Refresh(); return; }
                 bool kept = SaveSystem.SaveToSlot(slot, save);
+                if (kept && Keeping) { Kept(); return; }
                 AudioDirector.Instance?.Play(kept ? Cue.Confirm : Cue.Back);
                 Say(kept ? $"Saved to slot {slot + 1}." : "The save could not be written. Your game itself is still safe.", !kept);
                 armed = -1;

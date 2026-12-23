@@ -102,7 +102,7 @@ namespace Nostravector
             }
             RefreshMainLines();
 
-            slots = new SlotsView(slotsPanel, () => save, _ => LoadGame(), Back) { Busy = () => locked };
+            slots = new SlotsView(slotsPanel, () => save, _ => LoadGame(), Back) { Busy = () => locked, Kept = KeepWanderer };
             foreach (var line in slots.Lines) Watch(line);
 
             settings = new SettingsView(settingsPanel, Back);
@@ -408,7 +408,7 @@ namespace Nostravector
         void Show(VisualElement next, MenuShot shot, Cue cue)
         {
             AudioDirector.Instance?.Play(cue);
-            stage.FrontView = next != mainView && next != creditsView && next != slotsPanel;
+            stage.FrontView = next != mainView && next != creditsView && (next != slotsPanel || slots.Keeping);
             StartCoroutine(Swap(next));
             menuCamera.Move(shot);
         }
@@ -449,6 +449,7 @@ namespace Nostravector
             if (view == mindPanel || (view == creatorPanel && beforeCreator == personPanel)) { people.Preview(people.Current); OpenPerson(Cue.Back); return; }
             if (view == personPanel || view == importPanel || (view == creatorPanel && beforeCreator == peoplePanel)) { OpenPeople(people.Current, Cue.Back); return; }
             if (view == creatorPanel || view == filesPanel || view == peoplePanel) ShowSavedWanderer();
+            if (view == slotsPanel && slots.Keeping) { Show(creatorPanel, MenuShot.Create, Cue.Back); return; }
             if (view == slotsPanel)
             {
                 RefreshMainLines();
@@ -598,10 +599,24 @@ namespace Nostravector
         void ConfirmCreator()
         {
             if (locked) return;
-            if (draft != Draft.NewGame || save == null) { KeepWanderer(); return; }
-            int more = save.others.Count + save.residents.Count;
-            Ask("Start a new game?", $"It replaces {save.look.callsign}'s game, saved {save.SavedAt:d MMMM, HH:mm}{(more > 0 ? $", and everybody else in it ({more})" : "")}.",
-                "Start new game", "Keep the current one", KeepWanderer);
+            // A game that is in one of the slots as it is now cannot be lost.
+            if (draft != Draft.NewGame || save == null || !SaveSystem.HasUnslotted(save)) { KeepWanderer(); return; }
+            string old = $"{save.look.callsign}'s game";
+            int slot = SaveSystem.EmptySlot;
+            if (slot >= 0)
+            {
+                Ask("Start a new game?", $"{old} is kept in slot {slot + 1}. Load game on the main menu brings you back to it.", "Start new game", "Not yet", () =>
+                {
+                    if (SaveSystem.SaveToSlot(slot, save)) KeepWanderer();
+                    else Ask($"{old} could not be saved", "Nothing has changed. Is the disk full?", "Try again", "Back", ConfirmCreator);
+                });
+                return;
+            }
+            Ask("Your three slots are full", $"{old}, saved {save.SavedAt:d MMMM, HH:mm}, has gone on since it was last in a slot. Choose a slot to keep it in before the new one begins.", "Choose a slot", "Back", () =>
+            {
+                slots.Begin(SlotMode.Keep);
+                Show(slotsPanel, MenuShot.Settings, Cue.Confirm);
+            });
         }
 
         void KeepWanderer()

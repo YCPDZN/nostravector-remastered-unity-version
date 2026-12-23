@@ -41,7 +41,7 @@ namespace Nostravector
         public bool Holds => Shot.HasValue;
         public Explorer James { get; private set; }
         /// <summary>What he does once he travels with the player: follows, or carries out an order.</summary>
-        public Companion Mate;
+        public Companion Mate { get; set; }
         public Jetpack Pack => pack;
         /// <summary>Walls and roofs. He walks around the first and does not fly under the second.</summary>
         public Settlement town;

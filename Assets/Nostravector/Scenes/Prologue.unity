@@ -625,13 +625,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5e87bed98a72e7147b3ad6f6c362d53b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Nostravector.AudioDirector
-  music: {fileID: 8300000, guid: 4e24819cebe8f9c41aec834f7c90a3c2, type: 3}
+  music: {fileID: 8300000, guid: 8ee49ade47b357cbb23df610cf943442, type: 3}
+  others:
+  - {fileID: 8300000, guid: 4adc8f71f9b358d7b0a559abedb62254, type: 3}
+  - {fileID: 8300000, guid: fe55a1c4f4f85153892d2af7ba0a051b, type: 3}
+  - {fileID: 8300000, guid: 5dfbe580e10f5977a811265d63d1e425, type: 3}
   hover: {fileID: 8300000, guid: 80d4453ba2e0ca749a80fb8e82535825, type: 3}
   confirm: {fileID: 8300000, guid: 0964cd1e82a7242449d78e087c6b2506, type: 3}
   back: {fileID: 8300000, guid: 5cf5e91d2b7637a45a8c78017e9556f1, type: 3}
   adjust: {fileID: 8300000, guid: a040b7b77279e544da738f70eaddc1cc, type: 3}
   launch: {fileID: 8300000, guid: 441a22a523012cc47952a78b614be8da, type: 3}
-  musicLevel: 0.62
+  musicLevel: 0.82
 --- !u!4 &659980111
 Transform:
   m_ObjectHideFlags: 0

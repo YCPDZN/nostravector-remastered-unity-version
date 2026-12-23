@@ -148,7 +148,7 @@ namespace Nostravector.EditorTools
             var (dream, ring, outer) = Dream();
             var camera = NightCamera();
             camera.nearClipPlane = 0.05f;
-            SceneSound();
+            SceneSound(true);
 
             var director = NewUi("UI/Station.uxml").AddComponent<StationDirector>();
             Set(director, "view", camera); Set(director, "catalog", Load<SpeciesCatalog>("Data/SpeciesCatalog.asset"));
