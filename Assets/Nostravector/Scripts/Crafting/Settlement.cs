@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Unity.Mathematics;
 using UnityEngine;
 
 namespace Nostravector
@@ -50,6 +51,15 @@ namespace Nostravector
         public Vector3 Local(Vector3 scene) { var d = scene - at; return new Vector3(Vector3.Dot(d, right), d.y, Vector3.Dot(d, forward)); }
         public Vector3 Scene(Vector3 local) => at + right * local.x + forward * local.z + new Vector3(0f, local.y, 0f);
         public Vector3 Scene(Placed p) => Scene(new Vector3(p.x, p.y, p.z));
+
+        /// <summary>Where a piece is on the planet, also when the site lies far beyond the scene.</summary>
+        public (double latitude, double longitude) PlaceOf(Placed p)
+        {
+            double a = site.turn * System.Math.PI / 180.0, e = p.x * System.Math.Cos(a) + p.z * System.Math.Sin(a), n = -p.x * System.Math.Sin(a) + p.z * System.Math.Cos(a);
+            var d = Terra.Direction(site.latitude, site.longitude);
+            var north = Planet.North(d);
+            return Terra.Place(math.normalize(d * Terra.Radius + math.cross(d, north) * e + north * n));
+        }
 
         /// <summary>After pieces came or went.</summary>
         public void Changed() { stale = true; Count(); }

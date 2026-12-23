@@ -52,6 +52,17 @@ namespace Nostravector
             crowd.PlayerInScene = Flat(player.at);
             crowd.Begin(catalog, (x, z) => { float h = planet.Height(x, z); return Mathf.Max(h, camp.town.Top(x, z, h + 0.6f)); }, speech, rich ? 6 : 3);
             Gather(false);
+            if (StationDirector.JustDreamt) StartCoroutine(Woken());
+        }
+
+        IEnumerator Woken()
+        {
+            StationDirector.JustDreamt = false;
+            save.works.slept += 600.0;
+            PlanetSky.Slept = save.works.slept;
+            save.belongings.heat = Belongings.FullHeat;
+            yield return new WaitForSeconds(2.5f);
+            ui.Notice("A VOICE IN YOUR DREAM", "DO NOT TRUST JAMES BROWN", 6f);
         }
 
         // ------------------------------------------------------------ every frame

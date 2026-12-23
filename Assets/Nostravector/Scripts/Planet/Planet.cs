@@ -92,7 +92,7 @@ namespace Nostravector
 
         // ------------------------------------------------------------ between the ball and the scene
 
-        static double3 North(double3 d)
+        public static double3 North(double3 d)
         {
             var axis = new double3(0.0, 1.0, 0.0);
             var n = axis - d * math.dot(axis, d);

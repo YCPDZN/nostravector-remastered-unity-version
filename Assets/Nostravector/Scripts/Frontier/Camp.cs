@@ -422,7 +422,7 @@ namespace Nostravector
                     if (p.kind != "teleporter" || p == here || v.site.owner.Length > 0 && v.site.owner != Station) continue;
                     var place = p;
                     var site = v;
-                    var (latitude, longitude) = planet.PlaceOf(v.Scene(p));
+                    var (latitude, longitude) = v.PlaceOf(p);
                     double metres = Planet.Between(self, Terra.Direction(latitude, longitude));
                     page.rows.Add(new CraftRow
                     {

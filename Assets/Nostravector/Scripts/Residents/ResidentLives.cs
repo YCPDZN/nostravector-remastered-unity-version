@@ -43,9 +43,9 @@ namespace Nostravector
         {
             new Landmark("the Great Pyramid", 29.98, 31.05), new Landmark("the edge of the Sahara", 27.0, 13.0), new Landmark("the Serengeti", -2.4, 34.8), new Landmark("Kilimanjaro", -3.2, 37.2),
             new Landmark("Table Mountain", -33.6, 19.0), new Landmark("Paris", 48.8, 2.4), new Landmark("London", 51.6, -0.6), new Landmark("the Alps", 46.5, 9.0), new Landmark("Rome", 42.1, 12.9),
-            new Landmark("the Sami country", 67.5, 22.0), new Landmark("the Himalayas", 28.3, 86.2), new Landmark("the Taj Mahal", 27.2, 78.0), new Landmark("the Great Wall", 40.6, 116.0),
+            new Landmark("the Sami country", 67.5, 22.0), new Landmark("the Himalayas", 28.36, 86.2), new Landmark("the Taj Mahal", 27.2, 78.0), new Landmark("the Great Wall", 40.6, 116.0),
             new Landmark("Mount Fuji", 35.6, 138.5), new Landmark("the Mongolian steppe", 46.5, 103.0), new Landmark("Lake Baikal", 52.5, 106.0), new Landmark("the Mekong", 15.0, 104.5), new Landmark("Uluru", -25.3, 131.0),
-            new Landmark("the Blue Mountains", -33.4, 149.8), new Landmark("the Amazon", -4.0, -62.0), new Landmark("Machu Picchu", -13.3, -72.2), new Landmark("the Atacama", -23.5, -68.8), new Landmark("Patagonia", -48.0, -71.0),
+            new Landmark("the Blue Mountains", -33.4, 149.8), new Landmark("the Amazon", -4.0, -62.0), new Landmark("Machu Picchu", -13.2, -72.3), new Landmark("the Atacama", -23.2, -68.5), new Landmark("Patagonia", -48.0, -71.0),
             new Landmark("the Grand Canyon", 36.1, -112.1), new Landmark("the Great Plains", 41.0, -100.0), new Landmark("the Rocky Mountains", 51.0, -116.0), new Landmark("New York", 41.4, -74.6), new Landmark("the Yucat\u00e1n", 20.2, -89.0),
             new Landmark("Alaska", 64.5, -150.0), new Landmark("the Greenland ice", 70.0, -42.0), new Landmark("the South Pole", -89.6, 0.0)
         };
@@ -115,7 +115,7 @@ namespace Nostravector
         bool Sets(Resident r, long trip)
         {
             var m = Mind(r);
-            float often = m.Loves("exploring") || m.Loves("flying") ? 0.62f : m.Is("curious") || m.Is("bold") ? 0.50f : m.Is("lazy") ? 0.20f : 0.38f;
+            float often = m.Loves("exploring") || m.Loves("flying") ? 0.42f : m.Is("curious") || m.Is("bold") ? 0.32f : m.Is("lazy") ? 0.12f : 0.22f;
             // They have to have been here for the whole of it.
             var start = new DateTime((long)(trip * Trip * TimeSpan.TicksPerMinute), DateTimeKind.Utc);
             return Residents.Away(r, start).TotalMinutes >= Settling && Residents.Hash($"{r.id}|trip{trip}") < often;
@@ -129,7 +129,7 @@ namespace Nostravector
             if (Sets(r, trip)) return (Goal(r, trip), null);
             // Those who would have stayed can be talked into it by a friend.
             foreach (var f in Friends(r, utc))
-                if (Sets(f, trip) && Residents.Away(r, utc).TotalMinutes > Settling + Trip && Residents.Hash($"{r.id}|with{f.id}{trip}") < 0.6f) return (Goal(f, trip), f);
+                if (Sets(f, trip) && Residents.Away(r, utc).TotalMinutes > Settling + Trip && Residents.Hash($"{r.id}|with{f.id}{trip}") < 0.35f) return (Goal(f, trip), f);
             return (null, null);
         }
 
@@ -222,6 +222,9 @@ namespace Nostravector
 
         public static bool Finished(Resident r, DateTime utc) => House(r, utc).Count >= Plan(r, 1).Count;
 
+        /// <summary>How far the middle of the house lies from its first cell, both ways.</summary>
+        public const float Middle = Pieces.Cell * 0.5f;
+
         /// <summary>
         /// The whole house in the order it goes up. Two cells by two; the second storey stands on the first and is reached by stairs at
         /// the side, the third plan adds a balcony on the roof. The door looks towards the lantern, which is where -z points.
@@ -235,10 +238,9 @@ namespace Nostravector
             var all = new List<Placed>();
             void Put(string kind, string matter, float x, float y, float z, float turn = 0f, string text = "")
             {
-                // The middle of the house, not of its first cell, is the middle of the plot.
-                x = (x - 0.5f) * 3f + 1.5f; z = (z - 0.5f) * 3f + 1.5f;
-                if (mirror) { x = 3f - x; turn = -turn; }
-                all.Add(new Placed { kind = kind, matter = matter, x = x, y = y * 3f, z = z, turn = turn, text = text });
+                x *= Pieces.Cell; z *= Pieces.Cell;
+                if (mirror) { x = Middle * 2f - x; turn = -turn; }
+                all.Add(new Placed { kind = kind, matter = matter, x = x, y = y * Pieces.Storey, z = z, turn = turn, text = text });
             }
             foreach (int x in new[] { 0, 1 }) foreach (int z in new[] { 0, 1 }) Put("floor", low, x, 0f, z);
             Put("sign", "", -0.62f, 0f, -0.85f, 0f, " ");

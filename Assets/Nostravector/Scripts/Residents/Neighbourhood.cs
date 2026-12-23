@@ -30,7 +30,9 @@ namespace Nostravector
                 // The player may have built there already. Then they move further out.
                 if (Occupied(at)) at = Plot(ResidentLives.MostHouses + i);
                 var r = residents[i];
-                var (latitude, longitude) = planet.HomePlace(at.x, at.y);
+                // The first cell of the house lies half a cell to the side of its middle.
+                Vector2 ahead = at.normalized, side = new Vector2(ahead.y, -ahead.x), corner = at - (ahead + side) * ResidentLives.Middle;
+                var (latitude, longitude) = planet.HomePlace(corner.x, corner.y);
                 var (_, high) = Ground(at);
                 var site = new Site { id = "house." + r.id, owner = r.id, latitude = latitude, longitude = longitude, turn = Mathf.Atan2(at.x, at.y) * Mathf.Rad2Deg, height = high + 0.10f + at.sqrMagnitude / (2f * (float)Terra.Radius) };
                 Fill(site, r, now);
