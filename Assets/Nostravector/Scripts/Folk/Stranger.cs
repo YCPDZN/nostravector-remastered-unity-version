@@ -22,8 +22,15 @@ namespace Nostravector
             }
         }
 
-        /// <summary>The five peoples one can meet on Earth. The Oilkoumene keep to themselves.</summary>
-        public static readonly Species[] Peoples = { Species.Human, Species.Erisian, Species.Chompy, Species.Grek, Species.Taredesiban };
+        /// <summary>
+        /// Who lives on Earth, out of every ten: four Humans, two Chompy, two Grek, one Erisian and one Taredesiban. The Oilkoumene keep
+        /// to themselves. Mixed, because neighbours in this list stand next to each other in a street.
+        /// </summary>
+        public static readonly Species[] Peoples =
+        {
+            Species.Human, Species.Chompy, Species.Grek, Species.Human, Species.Erisian,
+            Species.Human, Species.Chompy, Species.Grek, Species.Human, Species.Taredesiban
+        };
 
         /// <summary>Thinks somebody up. The same id always gives the same person.</summary>
         /// <param name="names">Lists of words by key, from FolkLines.</param>

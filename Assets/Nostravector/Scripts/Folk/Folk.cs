@@ -104,7 +104,7 @@ namespace Nostravector
                 bool near = dx * dx + dz * dz < Within * Within;
                 for (int k = 0; k < count; k++)
                 {
-                    // All five peoples take turns, so every place has some of each.
+                    // They take turns through the ten, so every town has its share of each.
                     var species = Stranger.Peoples[(turn + number++) % Stranger.Peoples.Length];
                     if (near) here.Add((Person($"{v.sight.id}.{day}.{i}.{k}", species, false), new Vector2(scene.x, scene.z), Mathf.Clamp(roam, 2.5f, 14f)));
                 }
@@ -154,7 +154,7 @@ namespace Nostravector
             c.way = way.ToArray();
             c.who = new List<Stranger>();
             int count = 1 + luck.Next(3), turn = luck.Next(Stranger.Peoples.Length);
-            for (int i = 0; i < count; i++) c.who.Add(Stranger.Made($"road.{tile.face}.{tile.x}.{tile.y}.{day}.{i}", Stranger.Peoples[(turn + i * 2) % Stranger.Peoples.Length], true, speech.Words, catalog));
+            for (int i = 0; i < count; i++) c.who.Add(Stranger.Made($"road.{tile.face}.{tile.x}.{tile.y}.{day}.{i}", Stranger.Peoples[(turn + i) % Stranger.Peoples.Length], true, speech.Words, catalog));
             return c;
         }
 
