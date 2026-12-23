@@ -670,9 +670,39 @@
     font-size: 20px;
 }
 
+.touch .atlas__body {
+    height: 390px;
+}
+
 .touch .atlas__sheet {
-    width: 900px;
-    height: 450px;
+    width: 780px;
+    height: 390px;
+}
+
+.touch .atlas__sheet--near {
+    width: 390px;
+}
+
+.touch .atlas__list {
+    width: 230px;
+    height: 390px;
+    margin-left: 14px;
+}
+
+.touch .atlas__line {
+    margin-bottom: 5px;
+    font-size: 15px;
+}
+
+.touch .atlas__chips {
+    margin-top: 8px;
+}
+
+.touch .atlas__chip {
+    height: 54px;
+    margin: 0 4px;
+    padding: 0 12px;
+    font-size: 15px;
 }
 
 .touch .atlas__note {
@@ -684,6 +714,114 @@
 }
 
 .touch .atlas__name {
+    font-size: 15px;
+}
+
+/* ---------- bag, building and the cold */
+.touch .craft {
+    left: 24px;
+    right: 24px;
+    top: 14px;
+    bottom: 14px;
+    width: auto;
+    height: auto;
+    margin-left: 0;
+    padding: 14px 20px 10px 20px;
+}
+
+.touch .craft__title {
+    font-size: 20px;
+    letter-spacing: 8px;
+}
+
+.touch .craft__tab {
+    height: 48px;
+    margin-left: 10px;
+    padding: 0 10px;
+    font-size: 17px;
+}
+
+.touch .craft__body {
+    margin-top: 6px;
+}
+
+.touch .craft__rows {
+    width: 56%;
+}
+
+.touch .craft__row {
+    height: 58px;
+    font-size: 18px;
+}
+
+.touch .craft__side {
+    font-size: 14px;
+}
+
+.touch .craft__details {
+    margin-left: 16px;
+    padding-left: 16px;
+}
+
+.touch .icon--big {
+    width: 84px;
+    height: 84px;
+    margin-bottom: 8px;
+}
+
+.touch .craft__name {
+    font-size: 21px;
+}
+
+.touch .craft__note,
+.touch .craft__about {
+    margin-top: 6px;
+    font-size: 16px;
+}
+
+.touch .craft__foot {
+    margin-top: 4px;
+    font-size: 14px;
+}
+
+.touch .plan {
+    left: 330px;
+    right: 330px;
+    top: 74px;
+    bottom: auto;
+    width: auto;
+    margin-left: 0;
+}
+
+.touch .plan__keys {
+    display: none;
+}
+
+.touch .plan__title {
+    font-size: 20px;
+}
+
+.touch .plan__price,
+.touch .plan__why {
+    font-size: 15px;
+}
+
+.touch .heat {
+    top: 66px;
+    width: 260px;
+    margin-left: -130px;
+    padding: 4px 10px 6px 10px;
+}
+
+.touch .heat__text {
+    font-size: 13px;
+}
+
+.touch .heat__track {
+    width: 240px;
+}
+
+.touch .heat__storm {
     font-size: 15px;
 }
 
@@ -786,6 +924,51 @@
 
 .pad__map {
     right: 108px;
+}
+
+.pad__bag,
+.pad__build {
+    top: 14px;
+    width: 82px;
+    height: 56px;
+}
+
+.pad__bag {
+    right: 200px;
+}
+
+.pad__build {
+    right: 292px;
+}
+
+/* While building, above the thumb: what the keys do on a computer. */
+.pad__plan {
+    right: 16px;
+    width: 104px;
+    height: 54px;
+    display: none;
+}
+
+.pad__plan.is-on {
+    display: flex;
+}
+
+.pad__plan--piece {
+    top: 78px;
+}
+
+.pad__plan--matter {
+    top: 138px;
+}
+
+.pad__plan--turn {
+    top: 78px;
+    right: 128px;
+}
+
+.pad__plan--away {
+    top: 138px;
+    right: 128px;
 }
 
 .touch .prompt {

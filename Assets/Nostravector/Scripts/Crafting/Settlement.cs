@@ -159,6 +159,44 @@ namespace Nostravector
             return false;
         }
 
+        /// <summary>The piece at a point, whatever stands on a floor before the floor itself.</summary>
+        public Placed PieceAt(Vector3 scene, float room)
+        {
+            var p = Local(scene);
+            Placed best = null;
+            float closest = float.PositiveInfinity;
+            var own = new List<Block>();
+            foreach (var piece in site.pieces)
+            {
+                if (Mathf.Abs(piece.x - p.x) > 3f || Mathf.Abs(piece.z - p.z) > 3f) continue;
+                own.Clear();
+                Pieces.Blocks(piece, own);
+                if (own.Count == 0) own.Add(new Block { x0 = piece.x - 0.15f, x1 = piece.x + 0.15f, y0 = piece.y, y1 = piece.y + 0.45f, z0 = piece.z - 0.15f, z1 = piece.z + 0.15f });
+                bool flat = Pieces.Get(piece.kind)?.snap == Snap.Cell && piece.kind != "stairs";
+                foreach (var b in own)
+                {
+                    float off = Mathf.Max(Mathf.Max(b.x0 - p.x, p.x - b.x1), Mathf.Max(Mathf.Max(b.y0 - p.y, p.y - b.TopAt(p.x, p.z)), Mathf.Max(b.z0 - p.z, p.z - b.z1)));
+                    if (off > room) continue;
+                    off += flat ? 1f : 0f;
+                    if (off < closest) { closest = off; best = piece; }
+                }
+            }
+            return best;
+        }
+
+        /// <summary>For the plants: whether a spot lies under a floor or on a doorstep.</summary>
+        public bool Covers(Vector3 scene)
+        {
+            var p = Local(scene);
+            if (floors.Contains((Near(p.x, Pieces.Cell), Near(p.z, Pieces.Cell), 0))) return true;
+            foreach (var piece in site.pieces)
+            {
+                float dx = piece.x - p.x, dz = piece.z - p.z, room = piece.kind == "teleporter" ? 1.9f : 0.9f;
+                if (dx * dx + dz * dz < room * room && Mathf.Abs(piece.y - p.y) < 2f) return true;
+            }
+            return false;
+        }
+
         // ------------------------------------------------------------ rooms
 
         public bool HasFloor(int x, int z, int level) => floors.Contains((x, z, level));
@@ -290,6 +328,7 @@ namespace Nostravector
                 s.lamps[i].range = 9f;
                 s.lamps[i].enabled = false;
             }
+            life.Built = s.Built;
             planet.Moved += move =>
             {
                 foreach (var v in s.Sites) v.Place(planet);
@@ -346,6 +385,9 @@ namespace Nostravector
             Destroy(rover.gameObject);
         }
 
+        /// <summary>Looks again at once, after a jump.</summary>
+        public void Look(Vector3 player) { lookAgain = 0f; Tick(player, 0f); }
+
         public void Tick(Vector3 player, float dt)
         {
             if ((lookAgain -= dt) <= 0f)
@@ -373,6 +415,7 @@ namespace Nostravector
             v.Show(true);
             if (!near.Contains(v)) near.Add(v);
             lookAgain = 0f;
+            life.Mow();
         }
 
         /// <summary>The four nearest lanterns and fires really shine.</summary>
@@ -417,6 +460,7 @@ namespace Nostravector
         public Vector3 Around(Vector3 p, float room = 0.26f)
         {
             foreach (var v in near) if (!Far(v, p.x, p.z, room)) p = v.Around(p, room, StepUp, Tall);
+            foreach (var r in Rovers) if (!r.Driven) p = r.Around(p, room);
             return p;
         }
 
@@ -445,6 +489,12 @@ namespace Nostravector
                 to = clear;
             }
             return to;
+        }
+
+        public bool Built(Vector3 p)
+        {
+            foreach (var v in Sites) if (!Far(v, p.x, p.z, 0f) && Mathf.Abs(v.at.y - p.y) < 60f && v.Covers(p)) return true;
+            return false;
         }
 
         /// <summary>A roof is right over their head.</summary>
@@ -490,7 +540,8 @@ namespace Nostravector
             var ahead = p + new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * 0.6f;
             foreach (var v in near)
             {
-                if (v.site.owner.Length > 0 || Far(v, p.x, p.z, 3f)) continue;
+                // Nobody uses what stands in somebody's house, but the station's teleporter is everybody's.
+                if (v.site.owner.Length > 0 && v.site.owner != Camp.Station || Far(v, p.x, p.z, 3f)) continue;
                 foreach (var piece in v.site.pieces)
                 {
                     if (piece.kind != "table" && piece.kind != "furnace" && piece.kind != "bed" && piece.kind != "chest" && piece.kind != "mannequin" && piece.kind != "sign" && piece.kind != "teleporter") continue;

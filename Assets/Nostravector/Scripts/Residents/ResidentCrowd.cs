@@ -30,23 +30,33 @@ namespace Nostravector
         public string saying;
         public float sayingFor;
         public int level;
+        /// <summary>What they stay around, and how far they stray from it.</summary>
+        public Vector2 centre;
+        public float roam;
 
         public bool Free => task == null || (task.with == null && task.doing <= Doing.Dance);
     }
 
     /// <summary>
-    /// The residents on the ice. Each one weighs what they could do, picks something their personality leans towards and sees
+    /// The residents who are about: at the lantern, in front of their houses or wherever on Earth they have gone. Each one weighs what they could do, picks something their personality leans towards and sees
     /// it through; every few seconds two of them may decide on something together. They never touch the player's game.
     /// </summary>
     public class ResidentCrowd : MonoBehaviour
     {
-        const float Roam = 17f, Edge = 34f, WalkSpeed = 1.35f, RunSpeed = 3.3f, Personal = 1.0f;
+        public const float Roam = 17f;
+        const float Edge = 34f, Lost = 125f, WalkSpeed = 1.35f, RunSpeed = 3.3f, Personal = 1.0f;
 
         public readonly List<ResidentAgent> Around = new List<ResidentAgent>();
         /// <summary>Somebody spoke. For the chat in the corner.</summary>
         public event Action<ResidentAgent, string> Said;
 
-        IReadOnlyList<Resident> everyone;
+        /// <summary>Who is about right now, what they stay around and how far they stray. Positions count from the origin.</summary>
+        public Func<DateTime, List<(Resident who, Vector2 centre, float roam)>> Present;
+        /// <summary>Keeps them out of walls. In the scene.</summary>
+        public Func<Vector3, Vector3> Solid;
+        /// <summary>Where the crowd's own middle lies in the scene.</summary>
+        public Vector2 Origin { get; private set; }
+
         SpeciesCatalog catalog;
         Func<float, float, float> ground;
         Speech speech;
@@ -56,11 +66,26 @@ namespace Nostravector
         bool started;
 
         public ResidentAgent Listener { get; private set; }
-        public Vector2 Player { get; set; }
+        /// <summary>From the origin.</summary>
+        public Vector2 Player { get; private set; }
+        public Vector2 PlayerInScene { set => Player = value - Origin; }
 
-        public void Begin(IReadOnlyList<Resident> residents, SpeciesCatalog bodies, Func<float, float, float> height, Speech words, int atOnce)
+        /// <summary>The scene moved, or another crowd takes over.</summary>
+        public void MoveTo(Vector2 origin, bool others)
         {
-            everyone = residents;
+            Player += Origin - origin;
+            Origin = origin;
+            if (!others) { foreach (var a in Around) a.actor.ground = Stand(a.at); return; }
+            Listener = null;
+            replies.Clear();
+            foreach (var a in Around) Destroy(a.actor.gameObject);
+            Around.Clear();
+            nextLook = 0f;
+            started = false;
+        }
+
+        public void Begin(SpeciesCatalog bodies, Func<float, float, float> height, Speech words, int atOnce)
+        {
             catalog = bodies;
             ground = height;
             speech = words;
@@ -72,13 +97,31 @@ namespace Nostravector
         void ComeAndGo(DateTime now)
         {
             // Whoever was here first keeps their place, so nobody is swapped out while you watch.
-            var here = everyone.Where(r => Residents.IsHere(r, Residents.Antarctica, now)).ToList();
-            foreach (var a in Around)
-                if (a.task?.doing != ResidentAgent.Doing.Leave && a != Listener && !here.Contains(a.who)) SendOff(a);
-            foreach (var r in here)
+            var here = Present(now);
+            for (int i = Around.Count - 1; i >= 0; i--)
+            {
+                var a = Around[i];
+                int known = here.FindIndex(h => h.who == a.who);
+                if (known >= 0)
+                {
+                    // They go home, or back to the lantern, on foot.
+                    if (a.centre != here[known].centre && a != Listener && a.task?.doing != ResidentAgent.Doing.Leave)
+                    {
+                        Part(a);
+                        (_, a.centre, a.roam) = here[known];
+                        Go(a, ResidentAgent.Doing.Wander, 1f, Spot(a, a.centre, a.roam * 0.5f));
+                    }
+                }
+                else if (a.task?.doing != ResidentAgent.Doing.Leave && a != Listener) SendOff(a);
+                if (a == Listener || (a.at - Player).magnitude < Lost) continue;
+                Part(a);
+                Around.RemoveAt(i);
+                Destroy(a.actor.gameObject);
+            }
+            foreach (var h in here.OrderBy(h => (h.centre - Player).sqrMagnitude))
             {
                 if (Around.Count >= most) break;
-                if (Around.All(a => a.who != r)) Arrive(r, now, started);
+                if ((h.centre - Player).magnitude < Lost * 0.8f && Around.All(a => a.who != h.who)) Arrive(h.who, h.centre, h.roam, now, started);
             }
             started = true;
             foreach (var a in Around)
@@ -89,19 +132,20 @@ namespace Nostravector
             }
         }
 
-        void Arrive(Resident r, DateTime now, bool walksIn)
+        void Arrive(Resident r, Vector2 centre, float roam, DateTime now, bool walksIn)
         {
             float angle = Residents.Hash(r.id + "|spot" + now.Minute) * Mathf.PI * 2f;
             var agent = new ResidentAgent
             {
-                who = r, mind = new Personality(r), level = Residents.Level(r, now),
+                who = r, mind = new Personality(r), centre = centre, roam = roam, level = Residents.Level(r, now),
                 actor = PrologueActor.Cast(Speech.Name(r.look.callsign), r.look, catalog, transform),
-                at = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * (walksIn ? Edge : 4f + 8f * Residents.Hash(r.id + "|far")),
+                at = centre + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * (roam < 6f ? roam * 0.7f : walksIn ? Edge : 4f + 8f * Residents.Hash(r.id + "|far")),
                 yaw = Random.Range(0f, 360f)
             };
+            if (r.worn != null && r.worn.Exists(w => !string.IsNullOrEmpty(w))) Armoury.Dress(agent.actor, r.look, catalog, r.worn);
             agent.actor.ground = Stand(agent.at);
             Around.Add(agent);
-            Go(agent, ResidentAgent.Doing.Wander, 1f, Spot(Vector2.zero, 9f));
+            Go(agent, ResidentAgent.Doing.Wander, 1f, Spot(agent, centre, Mathf.Min(roam, 9f)));
             if (walksIn) Speak(agent, speech.Say("greet", r, agent.mind));
         }
 
@@ -109,8 +153,9 @@ namespace Nostravector
         {
             Part(a);
             Speak(a, speech.Say("bye", a.who, a.mind));
-            var away = a.at.sqrMagnitude > 1f ? a.at.normalized : Vector2.up;
-            Go(a, ResidentAgent.Doing.Leave, 0f, away * (Edge + 4f));
+            var away = a.at - a.centre;
+            away = away.sqrMagnitude > 1f ? away.normalized : Vector2.up;
+            Go(a, ResidentAgent.Doing.Leave, 0f, a.centre + away * (Edge + 4f));
         }
 
         // ------------------------------------------------------------ talking with the player
@@ -167,11 +212,11 @@ namespace Nostravector
             switch (pick)
             {
                 case ResidentAgent.Doing.Wander:
-                    Go(a, pick, Random.Range(0.5f, 2f), Spot(Vector2.zero, Roam)).run = Random.value < 0.18f;
+                    Go(a, pick, Random.Range(0.5f, 2f), Spot(a, a.centre, a.roam)).run = Random.value < 0.18f;
                     if (Random.value < 0.35f) Mutter(a);
                     break;
                 case ResidentAgent.Doing.Mine:
-                    Go(a, pick, Random.Range(5f, 9f), Spot(a.at, 7f));
+                    Go(a, pick, Random.Range(5f, 9f), Spot(a, a.at, 7f));
                     if (Random.value < 0.4f && Quiet) Speak(a, speech.Say("mine", a.who, mind));
                     break;
                 case ResidentAgent.Doing.Visit:
@@ -193,7 +238,8 @@ namespace Nostravector
 
         void Socialise()
         {
-            var free = Around.Where(a => a.Free).OrderBy(_ => Random.value).ToList();
+            // Those in front of their own houses only meet whoever is close by.
+            var free = Around.Where(a => a.Free && a.roam >= 6f).OrderBy(_ => Random.value).ToList();
             if (free.Count >= 3 && Random.value < 0.18f)
             {
                 var middle = free[0].at;
@@ -201,7 +247,7 @@ namespace Nostravector
                 for (int i = 0; i < free.Count; i++)
                 {
                     float angle = i * Mathf.PI * 2f / free.Count;
-                    var task = Go(free[i], Random.value < 0.5f ? ResidentAgent.Doing.Dance : ResidentAgent.Doing.Cheer, 6f, Inside(middle + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * 1.7f));
+                    var task = Go(free[i], Random.value < 0.5f ? ResidentAgent.Doing.Dance : ResidentAgent.Doing.Cheer, 6f, middle + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * 1.7f);
                     task.run = (task.to.Value - free[i].at).magnitude > 8f;
                 }
                 return;
@@ -224,9 +270,9 @@ namespace Nostravector
             string kind = "chat";
             foreach (var (name, weight) in options) { if ((r -= weight) <= 0f) { kind = name; break; } }
 
-            var middle = Inside((a.at + b.at) * 0.5f);
+            var middle = Inside(a, (a.at + b.at) * 0.5f);
             var apart = (b.at - a.at).normalized * (kind == "spar" ? 0.80f : 0.65f);
-            var goal = Spot(Vector2.zero, Roam);
+            var goal = Spot(a, a.centre, a.roam);
             ResidentAgent.Task Join(ResidentAgent me, ResidentAgent other, Vector2 to)
             {
                 var task = Go(me, ResidentAgent.Doing.Together, kind == "dance" || kind == "spar" ? 6.5f : kind == "race" || kind == "walk" ? 1.5f : 5f, to);
@@ -236,7 +282,7 @@ namespace Nostravector
                 return task;
             }
             Join(a, b, kind == "race" || kind == "walk" ? goal : middle - apart);
-            Join(b, a, kind == "race" || kind == "walk" ? Inside(goal + Vector2.right * 1.1f) : middle + apart);
+            Join(b, a, kind == "race" || kind == "walk" ? goal + Vector2.right * 1.1f : middle + apart);
 
             var (first, second) = speech.Exchanged(kind, a.who, a.mind, b.who, b.mind);
             Speak(a, first);
@@ -326,6 +372,7 @@ namespace Nostravector
                 var way = (to.Value - a.at) / left;
                 Face(a, way, dt, 220f);
                 a.at += way * Mathf.Min(left, a.pace * dt);
+                if (Solid != null) { var clear = Solid(Stand(a.at)); a.at = new Vector2(clear.x, clear.z) - Origin; }
             }
             else
             {
@@ -395,13 +442,14 @@ namespace Nostravector
             return (d > 0.001f ? between / d : Vector2.right) * (Personal - d);
         }
 
-        Vector3 Stand(Vector2 p) => new Vector3(p.x, ground(p.x, p.y), p.y);
-        static Vector2 Inside(Vector2 p) => Vector2.ClampMagnitude(p, Roam + 3f);
+        /// <summary>In the scene.</summary>
+        Vector3 Stand(Vector2 p) { p += Origin; return new Vector3(p.x, ground(p.x, p.y), p.y); }
+        static Vector2 Inside(ResidentAgent a, Vector2 p) => a.centre + Vector2.ClampMagnitude(p - a.centre, a.roam + (a.roam < 6f ? 0f : 3f));
 
-        Vector2 Spot(Vector2 centre, float radius)
+        static Vector2 Spot(ResidentAgent a, Vector2 centre, float radius)
         {
             float angle = Random.Range(0f, Mathf.PI * 2f);
-            return Inside(centre + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * (radius * Mathf.Sqrt(Random.Range(0.08f, 1f))));
+            return Inside(a, centre + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * (radius * Mathf.Sqrt(Random.Range(0.08f, 1f))));
         }
     }
 }

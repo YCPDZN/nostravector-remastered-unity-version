@@ -1,0 +1,265 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace Nostravector
+{
+    /// <summary>
+    /// The other half of the open world: the camp and its story, the houses and journeys of the residents, jumps from one place on Earth
+    /// to another, and what the map shows.
+    /// </summary>
+    public partial class FrontierDirector
+    {
+        const float Met = 260f;
+
+        ResidentLives lives;
+        Neighbourhood houses;
+        NearMap around;
+        Landmark meeting;               // the one the player stands at, with whoever travelled there
+        AudioClip warp;
+        float houseAt;
+
+        void Settle(Vector3 from, float heading, bool rich)
+        {
+            camp = new Camp(planet, life, player, ui, save) { Catalog = catalog };
+            story.town = camp.town;
+            story.James.town = camp.town;
+            story.James.ore = camp.ore;
+            lives = new ResidentLives(save.residents);
+            houses = new Neighbourhood(planet, camp.town, lives, save.residents);
+            tale = CampStory.Begin(planet, story, ui, camp, player, save);
+            around = new NearMap(planet);
+            warp = Sounds.Warp();
+
+            // Only now are there walls and floors to stand on.
+            camp.town.Look(from);
+            player.Put(from, heading);
+            var rover = camp.town.NearestRover(player.at, 2.4f);
+            if (rover != null) player.Put(rover.Beside(1f), heading);
+
+            camp.Changed += () => Snapshot();
+            camp.Sounded += (clip, loud) => effects.PlayOneShot(clip, loud * GameSettings.Master * GameSettings.Effects);
+            camp.Travel += (latitude, longitude, height) => { if (!jumping) StartCoroutine(Jump(latitude, longitude, height)); };
+            camp.Sleep += Sleep;
+            tale.Changed += () => Snapshot();
+            tale.Fainted += Faint;
+            ui.MapChanged += () => { if (ui.MapOpen) Chart(); };
+
+            crowd.Present = Present;
+            crowd.Solid = p => camp.town.Around(p);
+            crowd.PlayerInScene = Flat(player.at);
+            crowd.Begin(catalog, (x, z) => { float h = planet.Height(x, z); return Mathf.Max(h, camp.town.Top(x, z, h + 0.6f)); }, speech, rich ? 6 : 3);
+            Gather(false);
+        }
+
+        // ------------------------------------------------------------ every frame
+
+        void Build(Keys keys)
+        {
+            if (keys.build && !camp.Driving) { camp.ToggleBuilding(); return; }
+            if (!camp.Building) return;
+            if (keys.piece != 0) camp.builder.Turn(keys.piece);
+            if (keys.matter != 0) camp.builder.TurnMatter(keys.matter);
+            if (keys.rotate) camp.builder.Rotate();
+            camp.builder.Tick(view.transform.position, view.transform.forward, player.at, orbit);
+            if (keys.attack || keys.use) camp.Place();
+            else if (keys.remove) camp.Dismantle();
+        }
+
+        void Drive(Keys keys, float dt)
+        {
+            camp.Drive(new Vector2(keys.move.x, keys.move.y), keys.sprint, sky.Day < 0.5f || tale.Storm > 0.2f, dt);
+            // The view swings round behind the rover while nobody turns it.
+            if (keys.turn.sqrMagnitude > 0.0001f) lookedAround = 1.6f;
+            else if ((lookedAround -= dt) <= 0f && Mathf.Abs(camp.Rover.speed) > 1.5f) orbit = Mathf.MoveTowardsAngle(orbit, camp.Rover.heading, Mathf.Abs(Mathf.DeltaAngle(orbit, camp.Rover.heading)) * 1.8f * dt);
+            pack.Jumped();
+        }
+
+        float lookedAround;
+
+        void Live(float dt, bool free)
+        {
+            camp.Tick(dt, free, Everybody());
+            bool nearHut = planet.AtHome && (Flat(player.at) - Flat(Hut)).magnitude < 9.5f;
+            tale.Tick(dt, free, nearHut);
+            if (planet.AtHome && (houseAt -= dt) <= 0f) { houseAt = 0.2f; houses.Tick(DateTime.UtcNow); }
+            if (ui.MapOpen && ui.MapNear) { around.Around(player.at); around.Tick(3); }
+        }
+
+        IEnumerable<Vector3> Everybody()
+        {
+            if (story.James.actor.gameObject.activeSelf) yield return story.James.at;
+            foreach (var a in crowd.Around) yield return a.actor.ground;
+        }
+
+        // ------------------------------------------------------------ residents
+
+        /// <summary>Who is about: at the lantern and at their doors while the player is by the station, or whoever travelled to the same place.</summary>
+        List<(Resident, Vector2, float)> Present(DateTime now)
+        {
+            var here = new List<(Resident, Vector2, float)>();
+            if (tale.Storm > 0.3f && planet.PlaceOf(player.at).latitude < -62.0) return here;      // nobody stands about in that
+            foreach (var r in save.residents)
+            {
+                var stop = lives.Now(r, now);
+                if (meeting != null) { if (stop.kind == Stop.Kind.There && stop.landmark == meeting) here.Add((r, Vector2.zero, 10f)); }
+                else if (stop.kind == Stop.Kind.Station) here.Add((r, Vector2.zero, ResidentCrowd.Roam));
+                else if (stop.kind == Stop.Kind.House && houses.Porch(r) is Vector2 porch) here.Add((r, porch, 3.2f));
+            }
+            return here;
+        }
+
+        /// <summary>The crowd belongs to the lantern, or to the landmark the player has come to.</summary>
+        void Gather(bool moved)
+        {
+            if (crowd == null || lives == null) return;
+            var before = meeting;
+            meeting = null;
+            if (!planet.AtHome)
+            {
+                var here = planet.DirectionAt(player.at);
+                foreach (var l in ResidentLives.Landmarks) if (Planet.Between(here, Terra.Direction(l.latitude, l.longitude)) < Met) meeting = l;
+            }
+            bool others = meeting != before || meeting == null && !planet.AtHome;
+            if (!others && !moved) return;
+            if (others && talkingTo != null) StopTalking();
+            crowd.MoveTo(meeting != null ? Flat(planet.Stand(meeting.latitude, meeting.longitude)) : Vector2.zero, others);
+            speech.place = meeting != null ? WorldPlaces.Continent(meeting.latitude, meeting.longitude) : Residents.Antarctica;
+            if (others && meeting != null) ui.Notice("YOU HAVE REACHED", meeting.name.ToUpperInvariant(), 5f);
+        }
+
+        string OfFriends(Resident r, Personality mind)
+        {
+            var friends = lives.Friends(r, DateTime.UtcNow);
+            if (friends.Count == 0) return speech.Say("friendless", r, mind);
+            return speech.Say("friends", r, mind, friends[UnityEngine.Random.Range(0, friends.Count)].look.callsign);
+        }
+
+        string OfHouse(Resident r, Personality mind) =>
+            speech.Say(lives.HouseOf(r) < 0 ? "bunk" : ResidentLives.Finished(r, DateTime.UtcNow) ? "house" : "housing", r, mind);
+
+        string OfTravels(Resident r, Personality mind)
+        {
+            if (meeting != null) return speech.Of("there", meeting.name, r, mind);
+            var been = lives.Travelled(r, DateTime.UtcNow, 4);
+            return been.Count == 0 ? speech.Say("stay", r, mind) : speech.Of("travel", been[UnityEngine.Random.Range(0, been.Count)].name, r, mind);
+        }
+
+        // ------------------------------------------------------------ from one place to another
+
+        IEnumerator Dark(float seconds)
+        {
+            for (; fade < 1f; fade = Mathf.MoveTowards(fade, 1f, Time.deltaTime / seconds)) yield return null;
+        }
+
+        /// <param name="height">Metres above the sea.</param>
+        IEnumerator Jump(double latitude, double longitude, float height)
+        {
+            jumping = true;
+            effects.PlayOneShot(warp, 0.6f * GameSettings.Master * GameSettings.Effects);
+            yield return Dark(0.45f);
+            planet.GoTo(latitude, longitude);
+            var there = planet.SceneOf(Terra.Direction(latitude, longitude) * (Terra.Radius + height));
+            camp.town.Look(there);
+            player.Put(there + new Vector3(0f, 0.2f, 0f), player.heading);
+            placed = false;
+            pack.Jumped();
+            Gather(false);
+            // The picture comes back once there is ground to see.
+            yield return null;
+            jumping = false;
+            Snapshot();
+        }
+
+        /// <summary>The suit has no heat left: it brings them back to the station.</summary>
+        void Faint()
+        {
+            if (jumping) return;
+            if (camp.Driving) camp.Leave();
+            if (camp.Building) camp.ToggleBuilding();
+            var (latitude, longitude) = planet.HomePlace(1.5f, -14f);
+            StartCoroutine(Jump(latitude, longitude, planet.Terra.At(Terra.Direction(latitude, longitude), 1f).height));
+        }
+
+        // ------------------------------------------------------------ sleeping
+
+        void Sleep(SiteView site, Placed bed)
+        {
+            if (jumping) return;
+            if (tale.Blowing) { ui.Gain("Nobody sleeps through this storm", false); return; }
+            var told = save.station;
+            StartCoroutine(told.bedded && !told.dreamt && real ? Dream() : Rest());
+        }
+
+        /// <summary>A quarter of a day goes by, and the suit is warm again.</summary>
+        IEnumerator Rest()
+        {
+            jumping = true;
+            yield return Dark(1.2f);
+            save.works.slept += 600.0;
+            PlanetSky.Slept = save.works.slept;
+            save.belongings.heat = Belongings.FullHeat;
+            yield return new WaitForSeconds(0.8f);
+            jumping = false;
+            Snapshot();
+            ui.Notice("YOU SLEPT", "SOME HOURS HAVE PASSED", 4f);
+        }
+
+        /// <summary>James's bed. Somebody is waiting in the dream, which is staged in the station's scene.</summary>
+        IEnumerator Dream()
+        {
+            leaving = true;
+            save.station.dreaming = true;
+            Snapshot();
+            AudioDirector.Instance?.FadeMusic(0.1f, 2f);
+            yield return Dark(2.2f);
+            yield return SceneManager.LoadSceneAsync(SaveSystem.SceneFor(save));
+        }
+
+        // ------------------------------------------------------------ the map
+
+        void Chart()
+        {
+            var now = DateTime.UtcNow;
+            bool close = ui.MapNear;
+            var spots = new List<MapSpot>();
+            void Add(string name, string style, (double latitude, double longitude) at, string where = null) => spots.Add(new MapSpot { name = name, style = style, latitude = at.latitude, longitude = at.longitude, where = where });
+
+            var station = (Terra.HomeLatitude, Terra.HomeLongitude);
+            var own = planet.PlaceOf(player.at);
+            if (close || planet.FromHome(player.at) > 4000.0) Add("Research station", "", station);
+            Add(Speech.Name(save.look.callsign) + " (you)", "you", own, meeting != null ? "At " + meeting.name : $"In {continent ?? Here}, {WorldPlaces.Degrees(own.latitude, own.longitude)}");
+            foreach (var w in save.others)
+            {
+                var place = w.place;
+                bool out_ = place != null && place.scene == Here;
+                var at = out_ && place.roaming ? (place.latitude, place.longitude) : out_ ? planet.HomePlace(place.x, place.z) : station;
+                string where = out_ && place.roaming ? $"In {WorldPlaces.Continent(at.Item1, at.Item2)}, {WorldPlaces.Degrees(at.Item1, at.Item2)}" : w.station != null && w.station.left ? "By the research station" : w.chapter > 0 ? "In the research station" : "Has not landed yet";
+                if (w.chapter > 0) Add(Speech.Name(w.look.callsign), "wanderer", at, where);
+            }
+            foreach (var r in save.residents)
+            {
+                var stop = lives.Now(r, now);
+                var home = stop.kind == Stop.Kind.House && houses.Place(r) is (double, double) house ? house : station;
+                // Those who are about right now are where they can be seen.
+                var seen = crowd.Around.Find(a => a.who == r);
+                Add(Speech.Name(r.look.callsign), "resident", seen != null ? planet.PlaceOf(seen.actor.ground) : ResidentLives.Place(stop, home), lives.Words(r, now));
+                if (close && houses.Place(r) is (double, double) theirs) Add(Speech.Name(r.look.callsign) + "\u2019s house", "home", theirs);
+            }
+            foreach (var s in save.works.sites)
+            {
+                if (s.pieces.Exists(p => p.kind == "floor")) Add("Your building", "home", (s.latitude, s.longitude));
+                foreach (var p in s.pieces) if (p.kind == "teleporter") Add(p.text, "pad", (s.latitude, s.longitude));
+            }
+            foreach (var r in save.works.rovers) Add("Rover", "home", (r.latitude, r.longitude));
+
+            var reached = save.station.continents;
+            string note = close ? $"{NearMap.Reach * 2f / 1000f:0.0} km across.   North is up." : $"{reached.Count} of 7 continents reached: {string.Join(", ", reached)}.   The way around is 1,000 km.";
+            ui.Map(true, note + (Mobile.On ? "   Tap the map to close." : ""));
+            if (close) { around.Around(player.at); ui.Spots(spots, around.Picture, around.Spot); }
+            else ui.Spots(spots, null, (latitude, longitude) => new Vector2((float)(longitude / 360.0 + 0.5), (float)(0.5 - latitude / 180.0)));
+        }
+    }
+}

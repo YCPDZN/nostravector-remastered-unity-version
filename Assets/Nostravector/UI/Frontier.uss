@@ -305,11 +305,69 @@
     color: var(--frost);
 }
 
+.atlas__body {
+    flex-direction: row;
+    height: 700px;
+}
+
 .atlas__sheet {
-    width: 1560px;
-    height: 780px;
+    width: 1400px;
+    height: 700px;
     border-width: 1px;
     border-color: rgba(127, 137, 156, 0.4);
+}
+
+/* Around the player: a square cut out of the ground they stand on. */
+.atlas__sheet--near {
+    width: 700px;
+}
+
+.atlas__list {
+    width: 360px;
+    height: 700px;
+    margin-left: 28px;
+}
+
+.atlas__group {
+    margin-top: 10px;
+    margin-bottom: 4px;
+    font-size: 15px;
+    letter-spacing: 10px;
+    color: var(--slate);
+}
+
+.atlas__line {
+    margin-bottom: 8px;
+    font-size: 18px;
+    white-space: normal;
+    color: var(--silver);
+}
+
+.atlas__chips {
+    margin-top: 18px;
+    flex-direction: row;
+    justify-content: center;
+}
+
+.atlas__chip {
+    height: 42px;
+    margin: 0 6px;
+    padding: 0 20px;
+    justify-content: center;
+    border-width: 1px;
+    border-color: rgba(127, 137, 156, 0.45);
+    font-size: 18px;
+    color: var(--slate);
+}
+
+.atlas__chip.is-chosen {
+    border-color: var(--signal);
+    color: var(--frost);
+    background-color: rgba(143, 182, 255, 0.16);
+}
+
+.atlas__chip:focus {
+    border-color: var(--frost);
 }
 
 .atlas__note {
@@ -332,6 +390,42 @@
 
 .atlas__dot--goal {
     background-color: rgb(255, 178, 122);
+}
+
+.atlas__dot--wanderer {
+    background-color: rgb(143, 182, 255);
+}
+
+.atlas__dot--resident {
+    width: 12px;
+    height: 12px;
+    margin-left: -6px;
+    margin-top: -6px;
+    background-color: rgb(196, 232, 150);
+}
+
+.atlas__dot--home {
+    border-radius: 2px;
+    background-color: rgb(224, 174, 60);
+}
+
+.atlas__dot--pad {
+    border-radius: 2px;
+    rotate: 45deg;
+    background-color: rgb(79, 220, 255);
+}
+
+.atlas__dot--pad > .atlas__name {
+    rotate: -45deg;
+    left: 9px;
+    top: 0;
+    transform-origin: 0 50%;
+}
+
+.atlas__name--left {
+    left: auto;
+    right: 20px;
+    -unity-text-align: upper-right;
 }
 
 .atlas__dot--you {

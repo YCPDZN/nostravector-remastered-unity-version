@@ -22,7 +22,9 @@ namespace Nostravector
 
         readonly Dictionary<string, string[]> sets;
         readonly ILookup<string, Exchange> pairs;
-        readonly string player, place;
+        readonly string player;
+        /// <summary>Where the conversation takes place: Antarctica, or wherever they met.</summary>
+        public string place;
 
         public Speech(string json, string player, string place)
         {
@@ -31,6 +33,13 @@ namespace Nostravector
             pairs = pack.pairs.ToLookup(p => p.kind);
             this.player = player;
             this.place = place;
+        }
+
+        /// <summary>A line that names a place: "I have been to {where}."</summary>
+        public string Of(string kind, string where, Resident who, Personality mind, string other = null)
+        {
+            string line = Say(kind, who, mind, other)?.Replace("[where]", where);
+            return string.IsNullOrEmpty(line) ? line : char.ToUpperInvariant(line[0]) + line.Substring(1);
         }
 
         /// <summary>A line of one kind, such as greet, bye or doing: by temperament, then alignment, then whatever suits anybody.</summary>
@@ -53,7 +62,7 @@ namespace Nostravector
             if (r < 0.62f) return Finish(Pick("likes." + mind.likes[0]), who, mind);
             if (r < 0.74f) return Finish(Pick("species." + who.look.species.ToString().ToLowerInvariant()), who, mind);
             if (r < 0.86f) return Say("wander", who, mind);
-            return Finish(Pick(r < 0.93f ? "place.antarctica" : "chapter.1"), who, mind);
+            return Finish(Pick(place != Residents.Antarctica ? "place.any" : r < 0.93f ? "place.antarctica" : "chapter.1"), who, mind);
         }
 
         public string About(string key, Resident who, Personality mind) => Finish(Pick(key), who, mind);

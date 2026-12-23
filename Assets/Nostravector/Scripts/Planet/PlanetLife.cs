@@ -39,6 +39,11 @@ namespace Nostravector
         readonly Matrix4x4[] flying = new Matrix4x4[160];
         readonly Vector3[] looked = { Vector3.one * 1e6f, Vector3.one * 1e6f, Vector3.one * 1e6f };
         int quality;
+        Vector3 chopping;
+        int blows;
+
+        /// <summary>Where nothing may grow, because something was built there.</summary>
+        public System.Func<Vector3, bool> Built;
 
         public static PlanetLife Begin(Planet planet)
         {
@@ -104,6 +109,8 @@ namespace Nostravector
                 c.job.found.Dispose();
                 c.job.count.Dispose();
                 c.ready = true;
+                c.at = planet.SceneOf(c.middle);
+                Mow(c);
                 Place(c);
             }
 
@@ -150,6 +157,28 @@ namespace Nostravector
             for (int i = 0; i < lists.Length; i++) c.groups[i] = lists[i]?.ToArray();
         }
 
+        bool Mow(Cell c) => Built != null && c.rooted.Count > 0 && c.rooted.RemoveAll(r => Built(Foot(c, r))) > 0;
+
+        /// <summary>After something was built: takes away what grows inside it.</summary>
+        public void Mow() { foreach (var c in cells.Values) if (c.ready && Mow(c)) Place(c); }
+
+        /// <summary>A trunk or a big stone stands within so many metres.</summary>
+        public bool Blocked(Vector3 p, float room)
+        {
+            foreach (var c in cells.Values)
+            {
+                if (!c.ready || c.layer == 2 || (c.at - p).sqrMagnitude > c.tile.Size * c.tile.Size) continue;
+                foreach (var r in c.rooted)
+                {
+                    float girth = Girth(r);
+                    if (girth <= 0f || (Stone(r.kind) && r.size < 0.55f)) continue;
+                    var gap = Foot(c, r) - p;
+                    if (gap.x * gap.x + gap.z * gap.z < (girth + room) * (girth + room) && Mathf.Abs(gap.y) < 5f) return true;
+                }
+            }
+            return false;
+        }
+
         static bool Stone(int kind) => kind <= (int)Plant.SnowRockC;
         static float Girth(Rooted r) => Stone(r.kind) ? r.size * 0.78f : r.kind >= (int)Plant.Pine && r.kind <= (int)Plant.Cactus ? 0.28f * r.size + 0.12f : 0f;
 
@@ -174,21 +203,47 @@ namespace Nostravector
             return p;
         }
 
-        /// <summary>Breaks the stones within reach of a blow. True when something broke.</summary>
-        public bool Smash(Vector3 at, float reach)
+        /// <summary>
+        /// A blow at whatever stands there. Stones break at once, bushes give cloth, a tree takes three blows. What it yields goes into
+        /// the list. True when something was hit.
+        /// </summary>
+        public bool Smash(Vector3 at, float reach, List<(string item, int count)> found)
         {
             bool any = false;
             foreach (var c in cells.Values)
             {
-                if (!c.ready || c.layer != 1 || (c.at - at).sqrMagnitude > c.tile.Size * c.tile.Size) continue;
+                if (!c.ready || c.layer == 2 || (c.at - at).sqrMagnitude > c.tile.Size * c.tile.Size) continue;
                 bool broke = false;
                 for (int i = c.rooted.Count - 1; i >= 0; i--)
                 {
                     var r = c.rooted[i];
-                    var foot = Foot(c, r) + new Vector3(0f, r.size * 0.4f, 0f);
-                    if (!Stone(r.kind) || (foot - at).magnitude > reach + r.size * 0.8f) continue;
+                    var foot = Foot(c, r);
+                    if (Stone(r.kind))
+                    {
+                        foot.y += r.size * 0.4f;
+                        if ((foot - at).magnitude > reach + r.size * 0.8f) continue;
+                        Burst(foot, r.size, Mathf.Clamp((int)(6 + r.size * 9f), 6, 26));
+                        found.Add(("stone", Mathf.Clamp(Mathf.RoundToInt(r.size * 2.6f), 1, 6)));
+                    }
+                    else
+                    {
+                        bool tree = r.kind >= (int)Plant.Pine && r.kind <= (int)Plant.Cactus;
+                        float flat = new Vector2(foot.x - at.x, foot.z - at.z).magnitude;
+                        if (flat > reach * (tree ? 0.75f : 0.6f) + (tree ? Girth(r) : 0.3f * r.size) || Mathf.Abs(foot.y - at.y) > 1.8f) continue;
+                        if (tree)
+                        {
+                            any = true;
+                            blows = (foot - chopping).sqrMagnitude < 0.04f ? blows + 1 : 1;
+                            chopping = foot;
+                            Burst(foot + new Vector3(0f, 0.9f, 0f), 0.35f, 5);
+                            if (blows < 3) continue;
+                            blows = 0;
+                            Burst(foot + new Vector3(0f, 1.6f, 0f), 0.8f, 24);
+                            if (r.kind == (int)Plant.Cactus) found.Add(("cloth", 2)); else found.Add(("wood", Mathf.Clamp(Mathf.RoundToInt(4f + r.size * 4f), 5, 12)));
+                        }
+                        else found.Add(("cloth", UnityEngine.Random.Range(1, 3)));
+                    }
                     c.rooted.RemoveAt(i);
-                    Burst(foot, r.size, Mathf.Clamp((int)(6 + r.size * 9f), 6, 26));
                     broke = true;
                 }
                 if (broke) Place(c);

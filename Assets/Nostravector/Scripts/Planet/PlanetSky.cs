@@ -21,6 +21,11 @@ namespace Nostravector
         /// <summary>Degrees Celsius, for the display.</summary>
         public float Warmth { get; private set; }
 
+        /// <summary>Seconds that were slept away in this world. The sun is that much further on.</summary>
+        public static double Slept;
+        /// <summary>0 for the usual weather, 1 when a super blizzard hides everything.</summary>
+        public float Blizzard;
+
         Planet planet;
         Light sun;
         Atmosphere air;
@@ -49,7 +54,7 @@ namespace Nostravector
         /// <summary>Where the sun stands, in the planet's own axes.</summary>
         static double3 Sun()
         {
-            double hour = (DateTime.UtcNow.Ticks / (double)TimeSpan.TicksPerSecond % DaySeconds) / DaySeconds * 360.0;
+            double hour = ((DateTime.UtcNow.Ticks / (double)TimeSpan.TicksPerSecond + Slept) % DaySeconds) / DaySeconds * 360.0;
             return Terra.Direction(Tilt, 180.0 - hour);
         }
 
@@ -82,13 +87,24 @@ namespace Nostravector
             // Snow in the air shortens the view; wet lowlands are hazier than deserts.
             mist = Mathf.MoveTowards(mist, soil.snow > 0.5f && Day < 0.5f ? 1f : 0f, Time.deltaTime * 0.1f);
             float ground = player.y;
+            if (Blizzard > 0f)
+            {
+                var white = Color.Lerp(new Color(0.105f, 0.130f, 0.170f), new Color(0.62f, 0.68f, 0.76f), Day);
+                horizon = Color.Lerp(horizon, white, Blizzard);
+                zenith = Color.Lerp(zenith, white * 0.9f, Blizzard);
+                sun.intensity *= 1f - 0.75f * Blizzard;
+                moon *= 1f - Blizzard;
+            }
             air.towardStar = day ? toward : towardMoon;
             air.density = Mathf.Lerp(Mathf.Lerp(0.00019f, 0.00010f, soil.dry), 0.00042f, mist);
             air.seaLevel = ground - 6f;
             air.heightFalloff = 0.0016f;
-            air.clearDistance = 30f;
+            // In the whiteout a hand's breadth is a long way: at most some thirty metres.
+            if (Blizzard > 0f) air.density = Mathf.Lerp(air.density, 0.055f, Blizzard * Blizzard);
+            air.clearDistance = Mathf.Lerp(30f, 3.5f, Blizzard);
             air.mist = horizon;
-            air.mistTowardStar = day ? Color.Lerp(horizon * 1.25f, new Color(1.25f, 0.62f, 0.32f), dusk * 0.8f) : horizon * 1.5f;
+            if (Blizzard > 0f) air.mistTowardStar = horizon;
+            else air.mistTowardStar = day ? Color.Lerp(horizon * 1.25f, new Color(1.25f, 0.62f, 0.32f), dusk * 0.8f) : horizon * 1.5f;
 
             Shader.SetGlobalVector(DayId, new Vector4(Day, height, Mathf.InverseLerp(48f, 64f, latitude) * (1f - Day), Mathf.Lerp(0.30f, 0.85f, soil.green) * (1f - soil.dry * 0.6f)));
             Shader.SetGlobalVector(ZenithId, zenith);

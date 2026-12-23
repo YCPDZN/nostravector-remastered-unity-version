@@ -106,6 +106,17 @@ namespace Nostravector
         /// <summary>A free spot beside the door.</summary>
         public Vector3 Beside(float side) => at + Quaternion.Euler(0f, heading, 0f) * new Vector3(side * 2.1f, 0f, 0.3f);
 
+        /// <summary>Keeps somebody on foot out of it.</summary>
+        public Vector3 Around(Vector3 p, float room)
+        {
+            var d = p - at;
+            if (d.x * d.x + d.z * d.z > 12f || d.y > 1.9f || d.y < -2f) return p;
+            float a = heading * Mathf.Deg2Rad, s = Mathf.Sin(a), c = Mathf.Cos(a), x = d.x * c - d.z * s, z = d.x * s + d.z * c, wide = 1.3f + room, far = 2.25f + room;
+            if (Mathf.Abs(x) >= wide || Mathf.Abs(z) >= far) return p;
+            if (wide - Mathf.Abs(x) < far - Mathf.Abs(z)) x = x < 0f ? -wide : wide; else z = z < 0f ? -far : far;
+            return new Vector3(at.x + x * c + z * s, p.y, at.z - x * s + z * c);
+        }
+
         /// <param name="drive">x steers, y is the pedal.</param>
         public void Tick(Vector2 drive, bool fast, float dt)
         {

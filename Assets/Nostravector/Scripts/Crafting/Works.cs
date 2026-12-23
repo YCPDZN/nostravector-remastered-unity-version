@@ -57,6 +57,8 @@ namespace Nostravector
         public List<Site> sites = new List<Site>();
         public List<ParkedRover> rovers = new List<ParkedRover>();
         public List<Mined> mined = new List<Mined>();
+        /// <summary>Seconds that were slept away, by which the sun is further on.</summary>
+        public double slept;
 
         public bool IsMined(string id, DateTime utc)
         {

@@ -40,13 +40,17 @@ namespace Nostravector
             {
                 e.StopPropagation();
                 screen.focusController.IgnoreEvent(e);
+                bool left = e.direction == NavigationMoveEvent.Direction.Left, right = e.direction == NavigationMoveEvent.Direction.Right;
                 int step = e.direction == NavigationMoveEvent.Direction.Down || e.direction == NavigationMoveEvent.Direction.Next ? 1
                     : e.direction == NavigationMoveEvent.Direction.Up || e.direction == NavigationMoveEvent.Direction.Previous ? -1 : 0;
+                if (Sheet.Open) { Sheet.Move(step, left ? -1 : right ? 1 : 0); return; }
+                if (MapOpen) { MoveChip(left ? -1 : right ? 1 : step); return; }
                 if (step == 0 || choices.childCount == 0) return;
                 int index = choices.IndexOf(screen.focusController.focusedElement as VisualElement);
                 choices[(Mathf.Max(index, 0) + step + choices.childCount) % choices.childCount].Focus();
             }, TrickleDown.TrickleDown);
             FindSigns(root);
+            FindCamp(root);
             screen.schedule.Execute(() => screen.Focus());
         }
 

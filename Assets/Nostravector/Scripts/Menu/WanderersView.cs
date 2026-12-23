@@ -123,7 +123,8 @@ namespace Nostravector
             {
                 Text(list, $"Living in this world  \u00b7  {save.residents.Count} / {Residents.Most}", "group");
                 var now = DateTime.UtcNow;
-                foreach (var r in save.residents) Row(r, $"Level {Residents.Level(r, now)}  \u00b7  {Residents.Whereabouts(r, now)}").AddToClassList("person--resident");
+                var lives = new ResidentLives(save.residents);
+                foreach (var r in save.residents) Row(r, $"Level {Residents.Level(r, now)}  \u00b7  {lives.Words(r, now)}").AddToClassList("person--resident");
             }
             ListLines.Add(listBack);
             Preview(show != null && Everyone().FirstOrDefault(p => p.id == show.id) is Person known ? known : save.Playing);
@@ -168,7 +169,10 @@ namespace Nostravector
                 var now = DateTime.UtcNow;
                 Text(pageRoot, $"{r.alignment} {r.look.species}. Lives in this world and can never be played again.", "file__title");
                 facts.Add(("Level", Residents.Level(r, now).ToString()));
-                facts.Add(("Right now", Residents.Whereabouts(r, now)));
+                var lives = new ResidentLives(save.residents);
+                facts.Add(("Right now", lives.Words(r, now)));
+                var friends = lives.Friends(r, now);
+                facts.Add(("Friends", friends.Count > 0 ? string.Join(", ", friends.Select(f => Speech.Name(f.look.callsign))) : "Nobody yet"));
                 facts.Add(("In the world", Ago(Residents.Away(r, now))));
                 facts.Add(("From", Residents.Homeworld(r.look.species)));
                 facts.Add(("Personality", new Personality(r).Summary));
