@@ -33,6 +33,9 @@ A sci-fi game made in Unity: the Unity version of Nostravector Remastered.
 - Rovers to drive, and teleporters that all reach each other. One already stands by the station
 - The camp: a crafting table, a teleporter, James's warning, a shelter, five minutes of super blizzard, and the bed in which Am-Grek speaks. The story stops there
 - The map shows your wanderers, residents, homes and teleporters, on the whole Earth or nearby, with a list of who is where. Each layer can be switched off
+- Places: New London, New Paris, New Kingston, New Beijing, Harbin, New York, New Los Angeles and New Tokyo; the seven wonders (the Colosseum, the Taj Mahal, Petra, Christ the Redeemer, Machu Picchu, Chichén Itzá and the Great Wall) and the Pyramids of Giza; and camps under Everest, in the Rocky Mountains, in the Sahara and in the Gobi. Each has a teleporter. The Himalayas, the Rockies, the Sahara, the Gobi and the other great landscapes are named on the map and as you enter them
+- Animals: 60 kinds in herds, packs and flocks, each where it belongs, from penguins and polar bears to camels, llamas and pigeons. Wild ones keep their distance, tame ones can be stroked, and a dog that has been stroked comes along for a while
+- Other people: townsfolk in every city and at every wonder, and travellers on the road between them, of all species except the Oilkoumene. They have names and trades, know their own town, and tell you where to go next. They are not residents and are in no save
 - Residents build houses around the lantern with their name and whereabouts on a sign, make friends, and travel to 31 places on Earth, often together. Go there and you meet them
 - There are no enemies yet
 
@@ -54,6 +57,9 @@ A sci-fi game made in Unity: the Unity version of Nostravector Remastered.
 | `Scripts/Frontier`, `UI/Frontier.uxml` | The open world: camera, residents, James and the officer, compass and map |
 | `Scripts/Crafting`, `Resources/Crafting`, `UI/Craft.uss` | `Items.cs` has every item, recipe, material and set of armour; `Pieces.cs` what can be built; `Builder.cs` the rules of building; `OreField.cs` which ore lies where; `Settlement.cs` what stands in the world; `Pen.cs` draws all of it, so there are no model files |
 | `Scripts/Frontier/Camp.cs`, `CampStory.cs`, `Resources/Camp` | What the player does with it, and the story from the camp to the dream, with its voices |
+| `Scripts/World` | Cities, wonders and camps: `Sights.cs` lists them, `Mason.cs` builds them, `SightShow.cs` brings them into view. No model files |
+| `Scripts/Wildlife` | Animals: `Fauna.cs` says what lives where, `Bodies.cs` shapes them, `Gait.cs` moves them, `Wildlife.cs` decides which are about |
+| `Scripts/Folk`, `Resources/FolkLines.json` | Townsfolk and travellers: who they are, and their names, trades and lines |
 | `Scripts/Planet`, `Resources/Planet` | The planet: `Terra.cs` is the ground as a function, `Planet.cs` shows it, `PlanetLife.cs` plants it, `PlanetSky.cs` lights it, `Explorer.cs` moves a body over it |
 | `Scripts/Characters/Locomotion.cs` | Every movement, for every species |
 | `Editor/ProjectBuilder.cs` | Rebuilds materials, prefabs and scenes |

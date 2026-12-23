@@ -241,7 +241,7 @@ namespace Nostravector
                 (ResidentAgent.Doing.Wander, mind.Loves("exploring") || mind.Loves("flying") ? 5.4f : 3f),
                 (ResidentAgent.Doing.Idle, mind.Is("lazy") || mind.Is("calm") ? 3.3f : 1.5f),
                 (ResidentAgent.Doing.Mine, !digs ? 0f : mind.Loves("mining") ? 4f : 1.6f),
-                (ResidentAgent.Doing.Greet, 0.5f), (ResidentAgent.Doing.Cheer, 0.4f), (ResidentAgent.Doing.Dance, mind.Loves("dancing") ? 1.6f : 0.5f),
+                (ResidentAgent.Doing.Greet, 0.5f), (ResidentAgent.Doing.Cheer, 0.4f), (ResidentAgent.Doing.Dance, (mind.Loves("dancing") ? 1.6f : 0.5f) * (scattered ? 0.35f : 1f)),
                 (ResidentAgent.Doing.Visit, near ? friendly * (villain ? 1.6f : 1.2f) * (scattered ? 0.3f : 1f) : 0f),
                 (ResidentAgent.Doing.Follow, near && !villain ? friendly * (scattered ? 0.15f : 0.5f) : 0f)
             };

@@ -217,8 +217,7 @@ namespace Nostravector
             {
                 var words = folk.speech;
                 ui.Talk(talkingTo, line,
-                    ("Who are you?", () => Offer(words.Introduce(r, mind))),
-                    ("What do you do?", () => Offer(words.Work(r, mind))),
+                    ("Who are you?", () => Offer(words.Introduce(r, mind) + " " + words.Work(r, mind))),
                     ("What is this place like?", () => Offer(words.Here(r, mind))),
                     ("Where should I go next?", () => Offer(folk.Advice(talkingTo, save.station.seen, luck))),
                     ("Have you heard any news?", () => Offer(words.Say("news", r, mind))),
