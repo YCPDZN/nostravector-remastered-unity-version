@@ -17,6 +17,7 @@ namespace Nostravector
         static readonly int HairTint = Shader.PropertyToID("_HairTint");
         static readonly int Redacted = Shader.PropertyToID("_Redacted");
         static readonly int Dusk = Shader.PropertyToID("_Dusk");
+        static readonly int Wounded = Shader.PropertyToID("_Wound");
         static readonly int Bright = Shader.PropertyToID("_Bright");
         static readonly int Trailing = Shader.PropertyToID("_Drift");
         static readonly int Posed = Shader.PropertyToID("_Posed");
@@ -82,6 +83,14 @@ namespace Nostravector
             block ??= new MaterialPropertyBlock();
             cloth ??= new MaterialPropertyBlock();
             cloth.SetFloat(Dusk, dusk);
+            Send();
+        }
+
+        /// <summary>Blood on whatever they wear, around a spot in the scene. It has to be told again whenever they move. No radius for none.</summary>
+        public void Bleed(Vector3 where, float radius)
+        {
+            block ??= new MaterialPropertyBlock();
+            block.SetVector(Wounded, new Vector4(where.x, where.y, where.z, radius));
             Send();
         }
 

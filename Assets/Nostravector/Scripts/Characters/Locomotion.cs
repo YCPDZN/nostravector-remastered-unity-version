@@ -64,6 +64,8 @@ namespace Nostravector
         float leg = 0.9f, cycle, going, flying, floating, afloat, stroke, rising, lastYaw, bank, attackTime, sinceAttack = 9f;
         int attack = -1, combo;
         Vector3 lastPlace, drift;
+        /// <summary>How fast the deck under them goes, in metres a second. Capes and coats only trail behind what they walk themselves.</summary>
+        [NonSerialized] public Vector3 deckway;
 
         /// <summary>The fist or fists doing the work, for the streak behind them.</summary>
         public Vector3 Fist => Armed ? End : attack == 1 ? HandAt("Hand_L") : attack == 2 ? (HandAt("Hand_L") + HandAt("Hand_R")) * 0.5f : HandAt("Hand_R");
@@ -185,6 +187,7 @@ namespace Nostravector
 
             var speed = (ground - lastPlace) / Mathf.Max(dt, 0.001f);
             if (speed.sqrMagnitude > 90f * 90f) speed = Vector3.zero;   // moved, not walked
+            else speed -= deckway;
             lastPlace = ground;
             drift = Vector3.Lerp(drift, Vector3.ClampMagnitude(-speed * 0.055f + new Vector3(0f, speed.magnitude * 0.018f, 0f), 0.62f), 1f - Mathf.Exp(-dt * 5f));
             if (body != null) body.Drift(drift);

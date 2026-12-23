@@ -68,7 +68,7 @@ namespace Nostravector
             var station = new Site { id = Station, owner = Station, latitude = latitude, longitude = longitude, height = planet.Terra.At(Terra.Direction(latitude, longitude), 1f).height };
             station.pieces.Add(new Placed { kind = "teleporter", text = "Research station" });
             town.Adopt(station);
-            foreach (var s in Sights.All)
+            foreach (var s in Sights.All.Concat(Sights.Story))
             {
                 (latitude, longitude) = s.Place(s.padX, s.padZ);
                 var public_ = new Site { id = s.id, owner = Station, latitude = latitude, longitude = longitude, height = planet.Terra.At(Terra.Direction(latitude, longitude), 1f).height + (s.kind == SightKind.City ? 0.06f : 0f) };

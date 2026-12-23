@@ -104,7 +104,7 @@ namespace Nostravector
                 if (!Told.weathered) return Storm < 0.97f && !Sheltered ? "Get inside" : Sheltered ? "Wait out the storm with James" : "Get to shelter";
                 if (!Told.bedded) return "Speak to James Brown";
                 if (!Told.dreamt) return "Sleep in the bed";
-                return "Do not trust James Brown. Explore the seven continents";
+                return null;
             }
         }
 

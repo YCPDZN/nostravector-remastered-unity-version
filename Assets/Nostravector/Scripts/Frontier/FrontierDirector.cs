@@ -51,6 +51,7 @@ namespace Nostravector
         Party party;
         Camp camp;
         CampStory tale;
+        Escape escape;
         Soil soil;
         AudioSource effects, windSource;
         AudioClip swing, smash, splash;
@@ -203,8 +204,8 @@ namespace Nostravector
         {
             JamesMeeting.Stage.Meeting => "Find James Brown",
             JamesMeeting.Stage.Waiting => "Speak to James Brown",
-            JamesMeeting.Stage.Together => tale.Goal,
-            _ => null
+            JamesMeeting.Stage.Together => escape.Goal ?? tale.Goal,
+            _ => escape.Goal
         });
 
         // ------------------------------------------------------------ talking
@@ -300,14 +301,14 @@ namespace Nostravector
             if (bout.On && (story.Holds || leaving || jumping || tale.Storm > 0.3f)) bout.Stop("The bout is off");
             if (!leaving && !jumping && (planet.Ready || Time.timeSinceLevelLoad > 25f)) fade = Mathf.MoveTowards(fade, 0f, dt / 1.6f);
 
-            bool free = talkingTo == null && !leaving && !pause.Open && !pause.JustChanged && !story.Holds && !ui.MapOpen && !camp.SheetOpen && !chartOf.Open && !chartOf.JustChanged && !jumping && planet.Ready;
+            bool free = !escape.Mine && talkingTo == null && !leaving && !pause.Open && !pause.JustChanged && !story.Holds && !ui.MapOpen && !camp.SheetOpen && !chartOf.Open && !chartOf.JustChanged && !jumping && planet.Ready;
             touch?.Tick(free);
             foreach (var b in planning) b.element.EnableInClassList("is-on", camp.Building);
             if (touch != null) { command.element.EnableInClassList("is-on", !camp.Building && !bout.On); shield.element.EnableInClassList("is-on", bout.On); jump.Text = bout.On ? "DODGE" : "JUMP"; }
             if (Gamepad.current?.buttonEast.isPressed == true) rolledAt = Time.unscaledTime;
             var keys = Read();
             if (ui.Sheet.Writing) keys = default;
-            if (bout.On) { keys.map = keys.craft = keys.build = keys.use = keys.orders = keys.align = false; keys.order = keys.deed = 0; }
+            if (bout.On || escape.Chased) { keys.map = keys.craft = keys.build = keys.use = keys.orders = keys.align = false; keys.order = keys.deed = 0; }
             if (Gamepad.current?.startButton.wasPressedThisFrame == true && !pause.Open) { Cancel(); free = false; }
             if (touch != null && touch.Menu.Pressed) { Cancel(); free = false; }
             if (chartOf.Open) { if (keys.align && !chartOf.JustChanged) chartOf.Close(); keys = default; }
@@ -330,7 +331,11 @@ namespace Nostravector
             if (free && keys.swap != 0 && !camp.Building && !camp.Driving) camp.Swap(keys.swap);
             if (free) Build(keys);
             if (camp.Building) keys.attack = keys.use = false;
-            if (camp.Driving) Drive(keys, dt); else Explore(keys, dt);
+            var before = player.at;
+            if (escape.Mine) { }
+            else if (camp.Driving) Drive(keys, dt);
+            else Explore(keys, dt);
+            Border(before);
             planet.Tick(player.at, view.transform.position);
             soil = planet.SoilAt(player.at);
             sky.Tick(player.at, soil);
@@ -339,9 +344,11 @@ namespace Nostravector
             party.Tick(dt, camp.Driving, party.Storm);
             story.Tick(dt, free && !camp.Driving);
             party.Listen(bout, dt);
-            float wanted = story.Holds || tale.Speaking || pause.Open ? Behind : Open;
+            float wanted = escape.Quiet ? 0f : story.Holds || tale.Speaking || pause.Open ? Behind : Open;
             if (wanted != score && !leaving) AudioDirector.Instance?.FadeMusic(score = wanted, 1.6f);
             Live(dt, free);
+            escape.Tick(dt, free, sky.Day);
+            shake = Mathf.Max(shake, escape.TakeJolt());
             Aim();
 
             crowd.gameObject.SetActive(planet.AtHome || meeting != null);
@@ -356,14 +363,14 @@ namespace Nostravector
             pause.Tick();
             bool peace = free && !bout.On;
             var near = talkingTo == null && peace && !player.airborne && !camp.Driving && !camp.Building ? Nearest() : null;
-            string offer = peace && !camp.Building ? camp.Driving ? camp.Offer : story.Offer ?? tale.Offer : null, thing = peace && near == null && offer == null ? camp.Offer : null;
+            string offer = peace && !camp.Building ? camp.Driving ? camp.Offer : story.Offer ?? tale.Offer ?? escape.Offer : null, thing = peace && near == null && offer == null ? camp.Offer : null;
             var friend = peace && offer == null && near == null && thing == null && !camp.Driving && !camp.Building && !player.airborne && !player.swimming ? animals.Friend(player.at, player.heading) : null;
             var mate = peace && offer == null && near == null && thing == null && friend == null && !camp.Driving && !camp.Building && !player.airborne ? party.Facing(orbit) : null;
             ui.Prompt(offer ?? (near != null ? $"Talk to {Speech.Name(near.who.look.callsign)}" : friend != null ? $"Stroke the {Wildlife.Called(friend.kind)}" : thing ?? (mate != null ? $"Give {mate.file.First} orders" : null)));
             if (keys.use)
             {
                 if (camp.Driving) { if (offer != null) camp.Use(); }
-                else if (offer != null) { if (story.Offer != null) story.Use(); else tale.Use(); }
+                else if (offer != null) { if (story.Offer != null) story.Use(); else if (tale.Offer != null) tale.Use(); else escape.Use(); }
                 else if (near != null) StartTalking(near);
                 else if (thing != null) camp.Use();
                 else if (friend != null) ui.Gain(animals.Stroke(friend), true);
@@ -525,7 +532,8 @@ namespace Nostravector
         void Explore(Keys keys, float dt)
         {
             // In a bout the button that jumps rolls out of the way instead, and nobody flies off.
-            if (bout.On) { keys.dodge |= keys.jump; keys.jump = keys.hold = false; }
+            if (bout.On || escape.Chased) { keys.dodge |= keys.jump; keys.jump = keys.hold = false; }
+            if (escape.Chased) { keys.sprint = escape.Sprints(keys.sprint && keys.move.sqrMagnitude > 0.04f, dt); keys.dodge &= escape.Rolls; }
             float a = (orbit + aslant) * Mathf.Deg2Rad;
             var wish = new Wish
             {
@@ -602,10 +610,11 @@ namespace Nostravector
             {
                 var shot = held.Value;
                 // The story cuts from shot to shot.
-                bool cut = (shot.eye - eye).magnitude > 1.2f;
+                bool cut = (shot.eye - eye).magnitude > 1.2f || escape.Shot.HasValue;
                 eye = shot.eye;
                 focusAt = cut ? shot.focus : Vector3.Lerp(focusAt, shot.focus, 1f - Mathf.Exp(-dt * 5f));
-                view.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(focusAt - eye, Vector3.up));
+                float jolt = GameSettings.ReducedMotion ? 0f : shake * 1.4f;
+                view.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(focusAt - eye, Vector3.up) * Quaternion.Euler(Mathf.Sin(Time.time * 71f) * jolt, Mathf.Sin(Time.time * 57f) * jolt, escape.Roll));
                 view.fieldOfView = shot.angle;
                 placed = false;
                 return;
@@ -710,9 +719,9 @@ namespace Nostravector
                 else { goal = planet.TowardsHome(player.at); metres = (float)planet.FromHome(player.at); }
                 distance = metres < 1000f ? $"JAMES  {metres:0} m" : $"JAMES  {metres / 1000f:0.0} km";
             }
-            else if (tale.Mark.HasValue)
+            else if ((tale.Mark ?? escape.Mark).HasValue)
             {
-                var (there, name) = tale.Mark.Value;
+                var (there, name) = (tale.Mark ?? escape.Mark).Value;
                 goal = Angle(Flat(player.at), Flat(there));
                 float metres = (there - player.at).magnitude;
                 distance = metres < 1000f ? $"{name}  {metres:0} m" : $"{name}  {metres / 1000f:0.0} km";
@@ -736,7 +745,8 @@ namespace Nostravector
                 }
                 if (sight != null) Reached(sight);
                 else if (region != null) Reached(region);
-                if (tidings.Count > 0 && (tidingAt -= 0.5f) <= 0f) { var (small, big) = tidings.Dequeue(); ui.Notice(small, big.ToUpperInvariant(), 5f); tidingAt = 5.5f; }
+                if (escape.Quiet) tidingAt = 3f;
+                else if (tidings.Count > 0 && (tidingAt -= 0.5f) <= 0f) { var (small, big) = tidings.Dequeue(); ui.Notice(small, big.ToUpperInvariant(), 5f); tidingAt = 5.5f; }
                 else if (tidings.Count == 0) tidingAt = 0f;
                 if (ui.MapOpen) Chart();
                 Gather(false);

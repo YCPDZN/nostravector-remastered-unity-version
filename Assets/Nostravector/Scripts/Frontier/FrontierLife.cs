@@ -31,6 +31,20 @@ namespace Nostravector
             lives = new ResidentLives(save.residents);
             houses = new Neighbourhood(planet, camp.town, lives, save.residents);
             tale = CampStory.Begin(planet, story, ui, camp, player, save);
+            escape = Escape.Begin(planet, life, story, party, ui, camp, player, save, real, catalog, step, (clip, loud) => { effects.pitch = 1f; effects.PlayOneShot(clip, loud * GameSettings.Master * GameSettings.Effects); });
+            escape.Changed += () => Snapshot();
+            escape.Tell = (small, big) => tidings.Enqueue((small, big));
+            escape.Face = degrees => { orbit = degrees; tilt = 12f; placed = false; };
+            escape.Carry = (latitude, longitude) =>
+            {
+                planet.GoTo(latitude, longitude);
+                var there = planet.Stand(latitude, longitude);
+                camp.town.Look(there);
+                player.Put(there, player.heading);
+                placed = false;
+                pack.Jumped();
+                Gather(false);
+            };
             around = new NearMap(planet, camp.town.Sights);
             warp = Sounds.Warp();
             animals = Wildlife.Begin(planet, life, camp.town);
@@ -77,8 +91,25 @@ namespace Nostravector
             yield return new WaitForSeconds(2.5f);
             ui.Notice("A VOICE IN YOUR DREAM", "DO NOT TRUST JAMES BROWN", 6f);
             yield return new WaitForSeconds(7f);
-            ui.Notice("EVERY TELEPORTER ANSWERS NOW", "THE WORLD IS OPEN", 6f);
+            ui.Notice("JAMES IS UP ALREADY", "SPEAK TO JAMES BROWN", 6f);
         }
+
+        /// <summary>The ocean around Antarctica is too wide for a suit, and nobody has a ship yet: they get as far as the edge of the ice.</summary>
+        void Border(Vector3 before)
+        {
+            const double Edge = -61.4;
+            if (save.station.WorldOpen || save.station.roamer || escape.Mine || escape.Quiet || jumping || leaving) return;
+            double now = planet.PlaceOf(player.at).latitude;
+            if (now < Edge || now <= planet.PlaceOf(before).latitude) return;
+            player.at.x = before.x; player.at.z = before.z;
+            player.speed = Vector2.zero;
+            player.actor.ground.x = before.x; player.actor.ground.z = before.z;
+            if (camp.Driving) { camp.Rover.at.x = before.x; camp.Rover.at.z = before.z; camp.Rover.speed = 0f; }
+            if (Time.time < warnedAt) return;
+            warnedAt = Time.time + 9f;
+            ui.Notice("NOTHING BUT OCEAN FROM HERE", "ONLY A SHIP LEAVES ANTARCTICA", 5f);
+        }
+        float warnedAt;
 
         // ------------------------------------------------------------ every frame
 
@@ -318,6 +349,7 @@ namespace Nostravector
             foreach (var s in Sights.All) Add(s.name, s.kind == SightKind.City ? "city" : s.kind == SightKind.Wonder ? "wonder" : "camp", (s.latitude, s.longitude), $"{s.country}{(save.station.seen.Contains(Been + s.id) ? "  \u00b7  visited" : "")}");
             if (!close) foreach (var (name, latitude, longitude) in WorldPlaces.Landscapes) Add(name, "region", (latitude, longitude));
             if (close) foreach (var a in animals.Around) Add(a.kind.name, "animal", planet.PlaceOf(a.at));
+            foreach (var s in Sights.Story) if (s.id == "ferry" ? save.station.dreamt : save.station.landed) Add(s.name, "camp", (s.latitude, s.longitude), s.country);
             foreach (var r in save.works.rovers) Add("Rover", "home", (r.latitude, r.longitude));
 
             var reached = save.station.continents;

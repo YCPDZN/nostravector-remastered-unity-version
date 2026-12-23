@@ -259,3 +259,41 @@
     font-size: 17px;
     color: var(--silver);
 }
+
+/* ---------- the end of a chapter */
+.ending {
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 1.1s;
+}
+
+.ending.is-on {
+    opacity: 1;
+}
+
+.ending__small {
+    font-size: 26px;
+    letter-spacing: 46px;
+    color: var(--frost);
+    text-shadow: 0 0 14px rgba(4, 5, 10, 0.95);
+    -unity-font-definition: var(--regular);
+}
+
+.ending__big {
+    margin-top: 18px;
+    font-size: 84px;
+    letter-spacing: 26px;
+    -unity-text-align: middle-center;
+    white-space: normal;
+    color: var(--frost);
+    text-shadow: 0 0 24px rgba(4, 5, 10, 0.9);
+}
+
+.ending__note {
+    margin-top: 26px;
+    font-size: 21px;
+    color: var(--silver);
+    -unity-font-definition: var(--regular);
+}

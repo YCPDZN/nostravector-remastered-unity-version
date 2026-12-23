@@ -15,8 +15,12 @@ namespace Nostravector
         public bool table, linked, warned, sheltered, weathered;
         /// <summary>James made a bed; they lie in it; they heard Am-Grek out.</summary>
         public bool bedded, dreaming, dreamt;
+        /// <summary>The way out: James gave them his rover; they reached the ferry; he went over the side; they got aboard; they came round in Africa.</summary>
+        public bool rover, terminal, pushed, escaped, landed;
+        /// <summary>They were out in the world before there was a ferry to take, so nothing is closed behind them again.</summary>
+        public bool roamer;
         /// <summary>The chapter in Antarctica is over, and the teleporters reach the rest of the world.</summary>
-        public bool WorldOpen => dreamt;
+        public bool WorldOpen => landed || roamer && dreamt;
         /// <summary>Seconds of the super blizzard that are over.</summary>
         public float stormed;
         /// <summary>Continents they have set foot on.</summary>

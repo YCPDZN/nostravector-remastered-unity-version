@@ -58,6 +58,22 @@ namespace Nostravector
             return Terra.Direction(Tilt, 180.0 - hour);
         }
 
+        /// <summary>For a scene that needs its own light: what Slept has to be for the sun to stand so many degrees over a place, or as near to that as it comes.</summary>
+        public static double SleptFor(double3 d, double degrees, bool morning)
+        {
+            double keep = Slept, best = keep, least = double.MaxValue;
+            for (double s = 0.0; s < DaySeconds; s += 6.0)
+            {
+                Slept = keep + s;
+                double now = SunOver(d);
+                Slept += 6.0;
+                double off = math.abs(now - degrees) + (SunOver(d) > now == morning ? 0.0 : 25.0);
+                if (off < least) { least = off; best = keep + s; }
+            }
+            Slept = keep;
+            return best;
+        }
+
         /// <summary>How high the sun stands over a place, in degrees.</summary>
         public static double SunOver(double3 d) => math.degrees(math.asin(math.clamp(math.dot(d, Sun()), -1.0, 1.0)));
 

@@ -46,6 +46,9 @@ namespace Nostravector
         public Action<Companion> Shared, Threatened;
         public Action Charted;
 
+        /// <summary>What happens now is between the player and somebody else.</summary>
+        public bool Absent;
+
         public Hut Hut { get; private set; }
         /// <summary>The sheet that is open is this one.</summary>
         public bool Open => open && ui.Sheet.Open;
@@ -125,8 +128,8 @@ namespace Nostravector
             foreach (var c in imported)
             {
                 // Scenes are James's. The others step out of the picture.
-                bool shown = c.Shown && !story.Holds;
-                if (c.aboard || !c.sparring && !story.Holds) c.Tick(dt);
+                bool shown = c.Shown && !story.Holds && !Absent;
+                if (c.aboard || !c.sparring && !story.Holds && !Absent) c.Tick(dt);
                 shown &= c.Shown;
                 if (c.who.actor.gameObject.activeSelf != shown) c.who.actor.gameObject.SetActive(shown);
                 lamps[c].enabled = shown;

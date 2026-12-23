@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Unity.Collections;
 using Unity.Jobs;
@@ -77,7 +78,7 @@ namespace Nostravector
         {
             var s = new GameObject("Sights").AddComponent<SightShow>();
             s.planet = planet;
-            foreach (var sight in Sights.All) { var v = new SightView(sight); v.Place(planet); s.All.Add(v); }
+            foreach (var sight in Sights.All.Concat(Sights.Story)) { var v = new SightView(sight); v.Place(planet); s.All.Add(v); }
             planet.Moved += _ => { foreach (var v in s.All) v.Place(planet); s.lookAgain = 0f; };
             planet.Closing += () => { foreach (var v in s.All) if (v.heights.IsCreated) v.measuring.Complete(); };
             s.warm = Window(Mason.WarmWindow);
@@ -308,6 +309,13 @@ namespace Nostravector
                 if (v.Far(p.x, p.z, 40f)) continue;
                 var q = v.Local(p);
                 if (Sights.Covers(v.sight, new Vector2(q.x, q.z).magnitude) || v.Solids.Holds(q, room)) return true;
+                foreach (var c in v.sight.cuts)
+                {
+                    // Level ground along a line is a way somebody has to be able to use.
+                    if (c.way != 0) continue;
+                    Vector2 a = new Vector2(c.x0, c.z0), along = new Vector2(c.x1, c.z1) - a, p2 = new Vector2(q.x, q.z);
+                    if ((a + along * Mathf.Clamp01(Vector2.Dot(p2 - a, along) / along.sqrMagnitude) - p2).magnitude < c.reach) return true;
+                }
             }
             return false;
         }

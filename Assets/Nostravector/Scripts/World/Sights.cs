@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Unity.Mathematics;
 
 namespace Nostravector
@@ -161,23 +162,43 @@ namespace Nostravector
             new Sight { id = "gers", name = "The Ger Camp", kind = SightKind.Camp, country = "Asia \u00b7 the Gobi", latitude = 43.2, longitude = 104.6, flat = 26f, fall = 50f, padX = 11f, padZ = -11f, meetX = 19f, meetZ = -19f, note = "Felt tents, tea with salt, and dinosaurs under the sand.", build = Camps.Gobi }
         };
 
+        /// <summary>Where the way out of Antarctica begins and where it ends. Nobody lives there, so residents and strangers do not travel to them. See Harbours.cs.</summary>
+        public static readonly Sight[] Story =
+        {
+            new Sight
+            {
+                id = "ferry", name = "Ross Sea Ferry", kind = SightKind.Camp, country = "Antarctica \u00b7 the Ross Sea", latitude = -77.50571, longitude = 166.15415, flat = 34f, fall = 46f, level = 2.2f, padX = 22f, padZ = -24f, note = "The only ship that leaves this continent.", build = Harbours.Terminal,
+                // The shore as far as the second berth, the bay in front of it, and a lead through the pack ice.
+                cuts = new[]
+                {
+                    new Cut { x0 = 8f, z0 = -10f, x1 = 8f, z1 = 126f, reach = 12f, fall = 18f, level = 2.2f },
+                    Dig(-57f, -32f, -57f, 176f, 47f, -6f, 6f), Dig(-60f, 90f, -330f, 110f, 40f, -6f, 9f), Dig(-330f, 110f, -640f, 1500f, 44f, -6f, 9f)
+                }
+            },
+            new Sight
+            {
+                id = "harbour", name = "The Southern Harbour", kind = SightKind.Camp, country = "Africa \u00b7 the Indian Ocean", latitude = -6.8, longitude = 39.33438, flat = 118f, fall = 60f, level = 3.2f, padX = -101f, padZ = -14f, note = "One road, one crane that works, and a boat from the ice.", build = Harbours.Africa,
+                cuts = new[] { new Cut { x0 = 66f, z0 = 0f, x1 = -116f, z1 = 0f, reach = 20f, fall = 12f, level = 3.2f }, Dig(140f, -110f, 140f, 110f, 60f, -6f, 6f) }
+            }
+        };
+
         /// <summary>Whether the ground so many metres from the middle belongs to the place, so nothing grows or lies there.</summary>
         public static bool Covers(Sight s, double metres) => metres < s.flat * (s.wild || s.kind == SightKind.Camp ? 0.7f : 0.97f);
 
         public static bool Covers(double3 d)
         {
-            foreach (var s in All) if (math.dot(d, s.Direction) > 0.999996 && Covers(s, Planet.Between(d, s.Direction))) return true;
+            for (int i = 0; i < All.Length + Story.Length; i++) if ((i < All.Length ? All[i] : Story[i - All.Length]) is Sight s && math.dot(d, s.Direction) > 0.999996 && Covers(s, Planet.Between(d, s.Direction))) return true;
             return false;
         }
 
-        public static Sight Get(string id) => Array.Find(All, s => s.id == id);
+        public static Sight Get(string id) => Array.Find(All, s => s.id == id) ?? Array.Find(Story, s => s.id == id);
 
         /// <summary>Works out the shape of the ground around all of them. Needs to know how high the land is by itself.</summary>
         public static (Mould[] moulds, MouldGroup[] groups) Moulds(Func<double3, float> natural)
         {
             var moulds = new List<Mould>();
             var groups = new List<MouldGroup>();
-            foreach (var s in All)
+            foreach (var s in All.Concat(Story))
             {
                 if (float.IsNaN(s.level)) s.level = Mean(natural, s);
                 var d = s.Direction;

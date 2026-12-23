@@ -11,7 +11,7 @@ namespace Nostravector
     /// </summary>
     public class JamesMeeting : MonoBehaviour
     {
-        public enum Stage { Meeting, Talking, Waiting, Together }
+        public enum Stage { Meeting, Talking, Waiting, Together, Gone }
 
         /// <summary>Metres east and north of the station.</summary>
         public static readonly Vector2 Spot = new Vector2(214f, 318f);
@@ -37,7 +37,12 @@ namespace Nostravector
 
         public Stage Now { get; private set; }
         /// <summary>While this is set the story holds the camera: where it is, what it looks at, and its angle.</summary>
-        public (Vector3 eye, Vector3 focus, float angle)? Shot { get; private set; }
+        public (Vector3 eye, Vector3 focus, float angle)? Shot { get => own ?? Other?.Invoke(); private set => own = value; }
+        (Vector3 eye, Vector3 focus, float angle)? own;
+        /// <summary>The camera of whatever comes after this story. See Ferry/Escape.cs.</summary>
+        public Func<(Vector3 eye, Vector3 focus, float angle)?> Other;
+        /// <summary>Another scene moves James for the moment.</summary>
+        public bool Borrowed;
         public bool Holds => Shot.HasValue;
         public Explorer James { get; private set; }
         /// <summary>What he does once he travels with the player: follows, or carries out an order.</summary>
@@ -81,19 +86,19 @@ namespace Nostravector
             m.lamp.intensity = 2.6f;
             m.lamp.transform.SetParent(m.transform, false);
 
-            m.Now = progress.found ? Stage.Together : progress.sawMeeting ? Stage.Waiting : Stage.Meeting;
-            m.James.homebound = m.Now != Stage.Together;
+            m.Now = progress.pushed ? Stage.Gone : progress.found ? Stage.Together : progress.sawMeeting ? Stage.Waiting : Stage.Meeting;
+            m.James.homebound = m.Now < Stage.Together;
             if (m.Now == Stage.Meeting)
             {
                 m.PlaceAt(m.James, Spot + m.across * Beside, -m.across);
                 m.officer = m.Officer(catalog);
             }
             else if (m.Now == Stage.Waiting) m.PlaceAt(m.James, Spot + m.along * 24f, -m.along);
-            else m.Join();
-            if (m.Now != Stage.Together) m.Track();
+            else if (m.Now == Stage.Together) m.Join();
+            if (m.Now < Stage.Together) m.Track();
             planet.Moved += move =>
             {
-                if (m.Now == Stage.Together) m.Mate.Shift(move);
+                if (m.Now >= Stage.Together) m.Mate.Shift(move);
             };
             return m;
         }
@@ -150,6 +155,15 @@ namespace Nostravector
             }
         }
 
+        /// <summary>He is not coming back.</summary>
+        public void Leave()
+        {
+            Now = Stage.Gone;
+            Borrowed = false;
+            James.actor.gameObject.SetActive(false);
+            Mate.aboard = false;
+        }
+
         void Join()
         {
             Now = Stage.Together;
@@ -169,6 +183,8 @@ namespace Nostravector
 
         public void Tick(float dt, bool free)
         {
+            if (Now == Stage.Gone && James.actor.gameObject.activeSelf) James.actor.gameObject.SetActive(false);
+            if (Borrowed || Now == Stage.Gone) { lamp.enabled = false; pack.Tick(dt); return; }
             bool with = Now == Stage.Together;
             if (with && (Mate.aboard || Mate.Away)) Mate.Tick(dt);
             bool shown = with ? Mate.Shown : planet.AtHome;

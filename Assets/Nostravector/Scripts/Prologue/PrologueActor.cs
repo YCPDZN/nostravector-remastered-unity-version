@@ -21,6 +21,10 @@ namespace Nostravector
         public float walk;
         /// <summary>0 upright, 0.5 on their knees, 1 face down.</summary>
         public float collapse;
+        /// <summary>0 upright, 1 flat on their back with a hand on their side.</summary>
+        public float supine;
+        /// <summary>Presses the right hand to the left side, where it hurts, and lets the other arm hang.</summary>
+        public float clutch;
         /// <summary>0 standing, 1 down on one knee.</summary>
         public float kneel;
         /// <summary>Raises the right arm, for a lantern.</summary>
@@ -148,10 +152,29 @@ namespace Nostravector
             Turn(ForearmL, foreL, 30f * hug, 0f);
             Turn(ArmR, armR, -16f * hug, -10f * raise - 14f * fall);
             Turn(ForearmR, foreR, -30f * hug, 0f);
+            if (clutch > 0f)
+            {
+                float c0 = Mathf.SmoothStep(0f, 1f, clutch) * (1f - fall);
+                pose[ArmR] = Vector3.Lerp(pose[ArmR], new Vector3(-20f, -30f, 3f), c0); pose[ForearmR] = Vector3.Lerp(pose[ForearmR], new Vector3(-84f, -36f, 0f), c0);
+                pose[ArmL] = Vector3.Lerp(pose[ArmL], new Vector3(pose[ArmL].x * 0.5f + 2f, 0f, -9f), c0); pose[ForearmL] = Vector3.Lerp(pose[ForearmL], new Vector3(-16f, 0f, 0f), c0);
+            }
+            if (supine > 0f) Lie();
             if (Rigged) Express(beat, t);
             Move(dt);
             Settle();
             Hold();
+        }
+
+        /// <summary>On their back: one leg drawn up a little, the right hand pressed to the left side, the other where it fell.</summary>
+        void Lie()
+        {
+            float s = Mathf.SmoothStep(0f, 1f, supine), size = body != null ? body.Height / 1.85f : 1f, breath = Mathf.Sin(Time.time * 2.6f);
+            transform.SetPositionAndRotation(ground + new Vector3(0f, 0.15f * size * s, 0f), Quaternion.Euler(0f, yaw, 0f) * Quaternion.Euler(-88f * s, 0f, 0f));
+            void To(int bone, float x, float y, float z) => pose[bone] = Vector3.Lerp(pose[bone], new Vector3(x, y, z), s);
+            To(Hips, 0f, 0f, 0f); To(Chest, 3f + breath * 1.6f, 0f, 0f); To(Head_, 12f + headPitch, headYaw, 0f);
+            To(ThighL, -7f, 0f, 0f); To(ShinL, 8f, 0f, 0f); To(ThighR, -34f, 0f, 0f); To(ShinR, 62f, 0f, 0f);
+            To(ArmL, 8f, 0f, -34f); To(ForearmL, -14f, 0f, 0f);
+            To(ArmR, -16f, -26f, 4f); To(ForearmR, -92f, -34f, 0f);
         }
     }
 }

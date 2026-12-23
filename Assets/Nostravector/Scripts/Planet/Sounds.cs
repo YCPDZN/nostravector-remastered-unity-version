@@ -151,5 +151,74 @@ namespace Nostravector
 
         /// <summary>The suit's own warning.</summary>
         public static AudioClip Beep() => Make("Beep", 0.42f, (t, r) => (t < 0.14f || t > 0.2f && t < 0.34f ? 1f : 0f) * (Mathf.Sin(t * Mathf.PI * 2f * 988f) + 0.3f * Mathf.Sin(t * Mathf.PI * 2f * 1976f)));
+
+        // ------------------------------------------------------------ the ferry, and what follows
+
+        /// <summary>One beat of a heart: two dull strokes.</summary>
+        public static AudioClip Heart() => Make("Heart", 0.62f, (t, r) =>
+        {
+            float Stroke(float at, float hard) { float u = t - at; return u < 0f ? 0f : hard * Mathf.Sin(u * 2f * Mathf.PI * (46f + 26f * Mathf.Exp(-u * 26f))) * Mathf.Exp(-u * 15f) * Mathf.Clamp01(u * 160f); }
+            return Stroke(0f, 1f) + Stroke(0.21f, 0.62f);
+        });
+
+        /// <summary>Ears that ring.</summary>
+        public static AudioClip Ringing() => Make("Ringing", 3f, (t, r) => (Mathf.Sin(t * Mathf.PI * 2f * 3400f) + 0.45f * Mathf.Sin(t * Mathf.PI * 2f * 3407f) + 0.2f * Mathf.Sin(t * Mathf.PI * 2f * 5100f)) * 0.5f, true);
+
+        /// <summary>The suit's monitor when there is nothing left to count.</summary>
+        public static AudioClip Flatline() => Make("Flatline", 1f, (t, r) => Mathf.Sin(t * Mathf.PI * 2f * 880f) + 0.18f * Mathf.Sin(t * Mathf.PI * 2f * 1760f), true);
+
+        /// <summary>Breath that is forced out: a cough, or a gasp when it is slow.</summary>
+        public static AudioClip Gasp(bool cough)
+        {
+            float a = 0f, b = 0f, seconds = cough ? 0.42f : 0.75f;
+            return Make(cough ? "Cough" : "Gasp", seconds, (t, r) =>
+            {
+                float bell = cough ? Mathf.Clamp01(t * 90f) * Mathf.Exp(-t * 11f) + 0.45f * Mathf.Clamp01((t - 0.17f) * 70f) * Mathf.Exp(-Mathf.Max(0f, t - 0.17f) * 13f) : Mathf.Pow(Mathf.Sin(Mathf.Clamp01(t / seconds) * Mathf.PI), 1.6f);
+                a += (White(r) - a) * (cough ? 0.20f : 0.32f); b += (a - b) * 0.05f;
+                return ((a - b) + (cough ? 0.5f * b * Mathf.Sin(t * Mathf.PI * 2f * 118f) : 0f)) * bell;
+            });
+        }
+
+        /// <summary>A ship's horn, two notes at once.</summary>
+        public static AudioClip Horn() => Make("Horn", 2.6f, (t, r) =>
+        {
+            float bell = Mathf.Clamp01(t * 7f) * Mathf.Clamp01((2.6f - t) * 2.4f), sum = 0f;
+            foreach (float f in new[] { 98f, 123.5f }) for (int k = 1; k < 7; k++) sum += Mathf.Sin(t * Mathf.PI * 2f * f * k + k) / k;
+            return sum * bell;
+        });
+
+        /// <summary>The engine under the deck.</summary>
+        public static AudioClip Engine()
+        {
+            float low = 0f;
+            return Make("Engine", 2f, (t, r) =>
+            {
+                low += (White(r) - low) * 0.05f;
+                return Mathf.Sin(t * Mathf.PI * 2f * 34f) + 0.5f * Mathf.Sin(t * Mathf.PI * 2f * 68f + 1f) + 0.9f * low * (1f + 0.6f * Mathf.Sin(t * Mathf.PI * 2f * 8f));
+            }, true);
+        }
+
+        /// <summary>The sea along the side of something.</summary>
+        public static AudioClip Waves()
+        {
+            float a = 0f, b = 0f;
+            return Make("Waves", 6f, (t, r) =>
+            {
+                a += (White(r) - a) * 0.12f; b += (a - b) * 0.012f;
+                return (a - b) * (0.45f + 0.35f * Mathf.Sin(t * Mathf.PI * 2f / 3f) + 0.2f * Mathf.Sin(t * Mathf.PI * 2f / 2f + 1f));
+            }, true);
+        }
+
+        /// <summary>A long blade that turns over and over in the air.</summary>
+        public static AudioClip Whirl()
+        {
+            float a = 0f, b = 0f;
+            return Make("Whirl", 1f, (t, r) =>
+            {
+                float turn = Mathf.Pow(0.5f + 0.5f * Mathf.Sin(t * Mathf.PI * 2f * 5f), 2.2f);
+                a += (White(r) - a) * (0.08f + 0.30f * turn); b += (a - b) * 0.06f;
+                return (a - b) * (0.15f + turn);
+            }, true);
+        }
     }
 }

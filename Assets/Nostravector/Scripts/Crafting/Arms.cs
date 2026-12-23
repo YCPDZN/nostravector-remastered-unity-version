@@ -26,9 +26,12 @@ namespace Nostravector
 
         static (Grip, Matter) Known(Grip grip, string matter)
         {
-            var m = Array.Find(Items.Blades, b => b.id == matter);
+            var m = matter == Mascar.id ? Mascar : Array.Find(Items.Blades, b => b.id == matter);
             return m != null ? (grip, m) : (Grip.None, null);
         }
+
+        /// <summary>What Croxian Mascar's scythe is made of. Nobody can craft it.</summary>
+        public static readonly Matter Mascar = new Matter { id = "mascar", item = "", name = "Mascar", body = new Color(0.045f, 0.043f, 0.055f), edge = new Color(0.29f, 0.06f, 0.07f), glow = new Color(0.95f, 0.10f, 0.08f), guard = 60 };
 
         public static bool IsWeapon(string id) => Of(id).grip > Grip.Pick;
 
@@ -88,7 +91,7 @@ namespace Nostravector
             bool shines = m.glow.maxColorComponent > 0f, rough = m.id == "stone";
             if (rough) { body = Pen.Shade(m.body, 0.62f); light = Pen.Shade(m.body, 0.80f); }
             // The dark ones have a shaft to match.
-            var shaft = m.id == "carax" || m.id == "obsidian" ? Items.Hex(0x241C2C) : wood;
+            var shaft = m.id == "carax" || m.id == "obsidian" ? Items.Hex(0x241C2C) : m == Mascar ? Items.Hex(0x17161B) : wood;
             pen.At(Vector3.zero);
             switch (grip)
             {

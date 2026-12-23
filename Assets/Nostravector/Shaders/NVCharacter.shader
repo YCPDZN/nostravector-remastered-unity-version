@@ -24,6 +24,7 @@ Shader "Nostravector/Character"
         _Drift ("How far loose cloth trails (metres)", Vector) = (0, 0, 0, 0)
         [Toggle] _Posed ("Hide faces between limbs (turn on when the character moves)", Float) = 0
         _Redacted ("Redacted to an outline", Range(0, 1)) = 0
+        _Wound ("Where they bleed (xyz in the world, w metres it has spread)", Vector) = (0, 0, 0, 0)
         _Dusk ("How dark a villain's clothes have become", Range(0, 1)) = 0
     }
     SubShader
@@ -33,7 +34,7 @@ Shader "Nostravector/Character"
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         CBUFFER_START(UnityPerMaterial)
-            float4 _BaseMap_ST, _RefLum, _SkinRef, _Wind, _Drift;
+            float4 _BaseMap_ST, _RefLum, _SkinRef, _Wind, _Drift, _Wound;
             half4 _SkinTint, _ArmourTint, _TrimTint, _HairTint;
             float _BumpScale, _Glow, _Visor, _Posed, _Redacted, _Dusk;
         CBUFFER_END
@@ -114,6 +115,17 @@ Shader "Nostravector/Character"
                 // Clothes and armour go nearly black. Skin and hair stay as they are, and so does whatever shines.
                 col = lerp(col, half3(0.0037, 0.0040, 0.0056), _Dusk * 0.8 * (1.0 - saturate(max(m.r, m.a))));
 
+                half blood = 0;
+                if (_Wound.w > 0.0)
+                {
+                    // It runs down further than it climbs.
+                    float3 gap = i.ws - _Wound.xyz;
+                    gap.y *= gap.y < 0.0 ? 0.62 : 1.25;
+                    float ragged = sin(i.uv.x * 61.0 + sin(i.uv.y * 47.0) * 2.0) + sin(i.uv.y * 83.0 + i.uv.x * 29.0) + sin(i.ws.y * 90.0 + i.uv.x * 170.0) * 0.5;
+                    blood = smoothstep(1.0, 0.70, length(gap) / _Wound.w + ragged * 0.055);
+                    col = lerp(col, half3(0.085, 0.004, 0.005), blood * 0.95);
+                }
+
                 half3 nTS = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, i.uv), _BumpScale);
                 half side = IS_FRONT_VFACE(face, 1.0, -1.0);
                 half3 N = normalize(i.n) * side, T = i.t.xyz, B = cross(normalize(i.n), T) * i.t.w;
@@ -121,12 +133,12 @@ Shader "Nostravector/Character"
                 SurfaceData d = (SurfaceData)0;
                 d.albedo = saturate(col);
                 half flesh = m.r * (1.0 - _Visor);
-                d.metallic = s.r * (1.0 - flesh);
-                d.smoothness = lerp(s.a, min(s.a, 0.46), flesh);
+                d.metallic = s.r * (1.0 - flesh) * (1.0 - blood);
+                d.smoothness = lerp(lerp(s.a, min(s.a, 0.46), flesh), 0.70, blood);
                 d.normalTS = nTS;
                 d.occlusion = 1;
                 d.alpha = 1;
-                d.emission = lamp * s.b * _Glow;
+                d.emission = lamp * s.b * _Glow * (1.0 - blood);
 
                 InputData x = (InputData)0;
                 x.positionWS = i.ws;

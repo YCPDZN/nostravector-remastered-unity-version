@@ -318,6 +318,8 @@ namespace Nostravector
         public Works Works { get; private set; }
         /// <summary>The cities and wonders. Their walls are as solid as anybody’s.</summary>
         public SightShow Sights { get; private set; }
+        /// <summary>The ferry, wherever it is.</summary>
+        public Ship Ship { get; private set; }
 
         Planet planet;
         PlanetLife life;
@@ -332,6 +334,8 @@ namespace Nostravector
             var s = new GameObject("Settlement").AddComponent<Settlement>();
             s.planet = planet; s.life = life; s.Works = works;
             s.Sights = SightShow.Begin(planet);
+            s.Ship = Ship.Begin();
+            s.Ship.gameObject.SetActive(false);
             s.Sights.Stood += _ => life.Mow();
             foreach (var site in works.sites) s.Adopt(site);
             foreach (var r in works.rovers) s.Rovers.Add(Rover.Make(r, planet, life, s, s.transform));
@@ -470,14 +474,14 @@ namespace Nostravector
         /// <summary>The highest floor, roof or step at a spot that is not above the limit. Minus infinity for none.</summary>
         public float Top(float x, float z, float limit)
         {
-            float best = Sights.Top(x, z, limit);
+            float best = Mathf.Max(Sights.Top(x, z, limit), Ship.Top(x, z, limit));
             foreach (var v in near) if (!Far(v, x, z, 0f)) best = Mathf.Max(best, v.Top(x, z, limit));
             return best;
         }
 
         public Vector3 Around(Vector3 p, float room = 0.26f)
         {
-            p = Sights.Around(p, room, StepUp, Tall);
+            p = Ship.Around(Sights.Around(p, room, StepUp, Tall), room, StepUp, Tall);
             foreach (var v in near) if (!Far(v, p.x, p.z, room)) p = v.Around(p, room, StepUp, Tall);
             foreach (var r in Rovers) if (!r.Driven) p = r.Around(p, room);
             return p;
@@ -485,7 +489,7 @@ namespace Nostravector
 
         public float Ceiling(Vector3 p)
         {
-            float best = Sights.Ceiling(p);
+            float best = Mathf.Min(Sights.Ceiling(p), Ship.Ceiling(p));
             foreach (var v in near) if (!Far(v, p.x, p.z, 1f)) best = Mathf.Min(best, v.Ceiling(p));
             return best;
         }
@@ -511,7 +515,7 @@ namespace Nostravector
             for (int i = 1; i <= Steps; i++)
             {
                 var p = Vector3.Lerp(from, to, i / (float)Steps);
-                if (Sights.Holds(p, 0.14f)) return clear;
+                if (Sights.Holds(p, 0.14f) || Ship.Holds(p, 0.14f)) return clear;
                 clear = p;
             }
             return to;
