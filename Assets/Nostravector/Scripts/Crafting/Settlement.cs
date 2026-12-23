@@ -1,0 +1,518 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Nostravector
+{
+    /// <summary>One building site as it stands in the scene: its shapes, its solid blocks, and which cells are closed in.</summary>
+    public class SiteView
+    {
+        class Swinging { public Placed piece; public Transform leaf; public float open; }
+
+        public readonly Site site;
+        public readonly Transform root;
+        public Vector3 at;
+        public float turn;
+        /// <summary>How far its pieces reach from its middle.</summary>
+        public float reach { get; private set; }
+        public bool Drawn { get; private set; }
+
+        readonly List<Block> blocks = new List<Block>();
+        readonly Dictionary<(int, int), List<int>> buckets = new Dictionary<(int, int), List<int>>();
+        readonly HashSet<(int, int, int)> floors = new HashSet<(int, int, int)>(), covers = new HashSet<(int, int, int)>(), sides = new HashSet<(int, int, int)>();
+        readonly List<Swinging> doors = new List<Swinging>();
+        Vector3 right, forward;
+        bool stale = true;
+
+        public SiteView(Site site, Transform parent)
+        {
+            this.site = site;
+            root = new GameObject(site.owner.Length > 0 ? "House" : "Building").transform;
+            root.SetParent(parent, false);
+            Count();
+        }
+
+        public void Place(Planet planet)
+        {
+            at = planet.SceneOf(Terra.Direction(site.latitude, site.longitude) * (Terra.Radius + site.height));
+            Face(site.turn + planet.NorthIn(at));
+            root.SetPositionAndRotation(at, Quaternion.Euler(0f, turn, 0f));
+        }
+
+        public void Face(float degrees)
+        {
+            turn = degrees;
+            float a = turn * Mathf.Deg2Rad;
+            right = new Vector3(Mathf.Cos(a), 0f, -Mathf.Sin(a));
+            forward = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a));
+        }
+
+        public Vector3 Local(Vector3 scene) { var d = scene - at; return new Vector3(Vector3.Dot(d, right), d.y, Vector3.Dot(d, forward)); }
+        public Vector3 Scene(Vector3 local) => at + right * local.x + forward * local.z + new Vector3(0f, local.y, 0f);
+        public Vector3 Scene(Placed p) => Scene(new Vector3(p.x, p.y, p.z));
+
+        /// <summary>After pieces came or went.</summary>
+        public void Changed() { stale = true; Count(); }
+
+        static int Near(float v, float step) => Mathf.RoundToInt(v / step);
+        public static int Level(float y) => Mathf.FloorToInt(y / Pieces.Storey + 0.15f);
+
+        void Count()
+        {
+            blocks.Clear(); buckets.Clear(); floors.Clear(); covers.Clear(); sides.Clear();
+            reach = 2f;
+            foreach (var p in site.pieces)
+            {
+                int first = blocks.Count;
+                Pieces.Blocks(p, blocks);
+                for (int i = first; i < blocks.Count; i++)
+                {
+                    var b = blocks[i];
+                    for (int x = Mathf.FloorToInt((b.x0 - 1.6f) / 4f); x <= Mathf.FloorToInt((b.x1 + 1.6f) / 4f); x++)
+                        for (int z = Mathf.FloorToInt((b.z0 - 1.6f) / 4f); z <= Mathf.FloorToInt((b.z1 + 1.6f) / 4f); z++)
+                        {
+                            if (!buckets.TryGetValue((x, z), out var list)) buckets[(x, z)] = list = new List<int>();
+                            list.Add(i);
+                        }
+                }
+                reach = Mathf.Max(reach, new Vector2(p.x, p.z).magnitude + 3f);
+                var kind = Pieces.Get(p.kind);
+                if (kind == null) continue;
+                int level = Near(p.y, Pieces.Storey);
+                if (kind.snap == Snap.Cell && p.kind != "stairs")
+                {
+                    var cell = (Near(p.x, Pieces.Cell), Near(p.z, Pieces.Cell), level);
+                    floors.Add(cell);
+                    covers.Add((cell.Item1, cell.Item2, level - 1));
+                }
+                else if (kind.closes) sides.Add((Near(p.x, 1.5f), Near(p.z, 1.5f), level));
+            }
+        }
+
+        // ------------------------------------------------------------ solid
+
+        List<int> Bucket(Vector3 local) => buckets.TryGetValue((Mathf.FloorToInt(local.x / 4f), Mathf.FloorToInt(local.z / 4f)), out var list) ? list : null;
+
+        /// <summary>The highest thing to stand on that is not above the limit.</summary>
+        public float Top(float x, float z, float limit)
+        {
+            var p = Local(new Vector3(x, 0f, z));
+            float best = float.NegativeInfinity;
+            var near = Bucket(p);
+            if (near == null) return best;
+            foreach (int i in near)
+            {
+                var b = blocks[i];
+                if (p.x < b.x0 || p.x > b.x1 || p.z < b.z0 || p.z > b.z1) continue;
+                float top = b.TopAt(p.x, p.z) + at.y;
+                if (top <= limit && top > best) best = top;
+            }
+            return best;
+        }
+
+        /// <summary>Moves somebody out of the walls. Whatever reaches no higher than their step does not stop them.</summary>
+        public Vector3 Around(Vector3 scene, float room, float step, float tall)
+        {
+            var p = Local(scene);
+            var near = Bucket(p);
+            if (near == null) return scene;
+            bool moved = false;
+            for (int pass = 0; pass < 2; pass++)
+                foreach (int i in near)
+                {
+                    var b = blocks[i];
+                    if (b.y0 > p.y + tall) continue;
+                    float x0 = b.x0 - room, x1 = b.x1 + room, z0 = b.z0 - room, z1 = b.z1 + room;
+                    if (p.x <= x0 || p.x >= x1 || p.z <= z0 || p.z >= z1 || b.TopAt(p.x, p.z) <= p.y + step) continue;
+                    float w = p.x - x0, e = x1 - p.x, s = p.z - z0, n = z1 - p.z, least = Mathf.Min(Mathf.Min(w, e), Mathf.Min(s, n));
+                    if (least == w) p.x = x0; else if (least == e) p.x = x1; else if (least == s) p.z = z0; else p.z = z1;
+                    moved = true;
+                }
+            return moved ? Scene(p) : scene;
+        }
+
+        /// <summary>The lowest thing over somebody's head, in the scene.</summary>
+        public float Ceiling(Vector3 scene)
+        {
+            var p = Local(scene);
+            float best = float.PositiveInfinity;
+            var near = Bucket(p);
+            if (near == null) return best;
+            foreach (int i in near)
+            {
+                var b = blocks[i];
+                if (p.x > b.x0 - 0.15f && p.x < b.x1 + 0.15f && p.z > b.z0 - 0.15f && p.z < b.z1 + 0.15f && b.y0 > p.y + 0.9f) best = Mathf.Min(best, b.y0 + at.y);
+            }
+            return best;
+        }
+
+        public bool Holds(Vector3 scene, float room)
+        {
+            var p = Local(scene);
+            var near = Bucket(p);
+            if (near == null) return false;
+            foreach (int i in near)
+            {
+                var b = blocks[i];
+                if (p.x > b.x0 - room && p.x < b.x1 + room && p.z > b.z0 - room && p.z < b.z1 + room && p.y > b.y0 - room && p.y < b.TopAt(p.x, p.z) + room) return true;
+            }
+            return false;
+        }
+
+        // ------------------------------------------------------------ rooms
+
+        public bool HasFloor(int x, int z, int level) => floors.Contains((x, z, level));
+        public bool HasCover(int x, int z, int level) => covers.Contains((x, z, level));
+        /// <summary>Counted in half cells, so one of the two is odd.</summary>
+        public bool HasSide(int x, int z, int level) => sides.Contains((x, z, level));
+
+        /// <summary>
+        /// Whether somebody here is out of the weather: a floor and a roof on every cell of the room, and at most one open side.
+        /// </summary>
+        public bool Shelters(Vector3 scene)
+        {
+            var p = Local(scene);
+            int level = Level(p.y);
+            var first = (Near(p.x, Pieces.Cell), Near(p.z, Pieces.Cell));
+            if (!floors.Contains((first.Item1, first.Item2, level))) return false;
+            var seen = new HashSet<(int, int)> { first };
+            var next = new Stack<(int, int)>();
+            next.Push(first);
+            int open = 0;
+            while (next.Count > 0)
+            {
+                var (x, z) = next.Pop();
+                if (!covers.Contains((x, z, level)) || seen.Count > 160) return false;
+                foreach (var (dx, dz) in Ways)
+                {
+                    if (sides.Contains((x * 2 + dx, z * 2 + dz, level))) continue;
+                    var cell = (x + dx, z + dz);
+                    if (!floors.Contains((cell.Item1, cell.Item2, level)) || !covers.Contains((cell.Item1, cell.Item2, level))) { if (++open > 1) return false; continue; }
+                    if (seen.Add(cell)) next.Push(cell);
+                }
+            }
+            return true;
+        }
+
+        static readonly (int, int)[] Ways = { (1, 0), (-1, 0), (0, 1), (0, -1) };
+
+        /// <summary>A closed room anywhere in it: the middle of its floor, or null.</summary>
+        public Vector3? AnyShelter()
+        {
+            foreach (var (x, z, level) in floors)
+            {
+                var middle = Scene(new Vector3(x * Pieces.Cell, level * Pieces.Storey + 0.05f, z * Pieces.Cell));
+                if (Shelters(middle)) return middle;
+            }
+            return null;
+        }
+
+        // ------------------------------------------------------------ to look at
+
+        public void Show(bool on)
+        {
+            if (on == Drawn && !(on && stale)) return;
+            Drawn = on;
+            root.gameObject.SetActive(on);
+            if (!on || !stale) return;
+            stale = false;
+            Shown.Strip(root);
+            foreach (var d in doors) UnityEngine.Object.Destroy(d.leaf.gameObject);
+            doors.Clear();
+            var pen = new Pen();
+            foreach (var p in site.pieces)
+            {
+                Pieces.Draw(pen, p);
+                if (p.kind == "mannequin") Armoury.OnFigure(pen, p);
+                if (p.kind != "door") continue;
+                var leaf = new GameObject("Door").transform;
+                leaf.SetParent(root, false);
+                float a = p.turn * Mathf.Deg2Rad;
+                leaf.localPosition = new Vector3(p.x - Mathf.Cos(a) * 0.54f, p.y, p.z + Mathf.Sin(a) * 0.54f);
+                leaf.localRotation = Quaternion.Euler(0f, p.turn, 0f);
+                var own = new Pen();
+                Pieces.Leaf(own, Items.Wall(p.matter));
+                Shown.Under(leaf, own, "Leaf");
+                doors.Add(new Swinging { piece = p, leaf = leaf });
+            }
+            Shown.Under(root, pen, "Site");
+        }
+
+        /// <summary>Doors open to whoever comes near.</summary>
+        public void Swing(List<Vector3> people, float dt)
+        {
+            foreach (var d in doors)
+            {
+                var middle = Scene(new Vector3(d.piece.x, d.piece.y, d.piece.z));
+                bool wanted = false;
+                foreach (var p in people)
+                {
+                    var gap = p - middle;
+                    wanted |= gap.x * gap.x + gap.z * gap.z < 2.9f && Mathf.Abs(gap.y) < 1.4f;
+                }
+                float goal = wanted ? 1f : 0f;
+                if (d.open == goal) continue;
+                d.open = Mathf.MoveTowards(d.open, goal, dt / 0.35f);
+                d.leaf.localRotation = Quaternion.Euler(0f, d.piece.turn - 98f * Mathf.SmoothStep(0f, 1f, d.open), 0f);
+            }
+        }
+    }
+
+    /// <summary>Everything that was built in this world and is near enough to matter: the player's own sites, the houses of the residents, and the rovers.</summary>
+    public class Settlement : MonoBehaviour
+    {
+        const float Seen = 330f, StepUp = 0.55f, Tall = 1.65f;
+
+        public readonly List<SiteView> Sites = new List<SiteView>();
+        public readonly List<Rover> Rovers = new List<Rover>();
+        /// <summary>The feet of everybody about, for the doors. Filled again every frame.</summary>
+        public readonly List<Vector3> People = new List<Vector3>();
+        public Works Works { get; private set; }
+
+        Planet planet;
+        PlanetLife life;
+        readonly List<SiteView> near = new List<SiteView>();
+        readonly Light[] lamps = new Light[4];
+        readonly List<(Vector3 at, bool fire, float far)> fires = new List<(Vector3, bool, float)>();
+        float lookAgain;
+
+        public static Settlement Begin(Planet planet, PlanetLife life, Works works)
+        {
+            var s = new GameObject("Settlement").AddComponent<Settlement>();
+            s.planet = planet; s.life = life; s.Works = works;
+            foreach (var site in works.sites) s.Adopt(site);
+            foreach (var r in works.rovers) s.Rovers.Add(Rover.Make(r, planet, life, s, s.transform));
+            for (int i = 0; i < s.lamps.Length; i++)
+            {
+                s.lamps[i] = new GameObject("Lamp").AddComponent<Light>();
+                s.lamps[i].transform.SetParent(s.transform, false);
+                s.lamps[i].type = LightType.Point;
+                s.lamps[i].range = 9f;
+                s.lamps[i].enabled = false;
+            }
+            planet.Moved += move =>
+            {
+                foreach (var v in s.Sites) v.Place(planet);
+                foreach (var r in s.Rovers) r.Shift(move);
+                s.lookAgain = 0f;
+            };
+            return s;
+        }
+
+        /// <summary>Puts a site into the scene, a resident's house or one of the player's.</summary>
+        public SiteView Adopt(Site site)
+        {
+            var v = new SiteView(site, transform);
+            v.Place(planet);
+            v.root.gameObject.SetActive(false);
+            Sites.Add(v);
+            lookAgain = 0f;
+            return v;
+        }
+
+        /// <summary>Starts a new site of the player's own.</summary>
+        public SiteView Found(Vector3 at, float height, float turn)
+        {
+            var (latitude, longitude) = planet.PlaceOf(at);
+            // The middle lies on the vertical through that spot, at the height asked for.
+            var foot = planet.SceneOf(Terra.Direction(latitude, longitude) * Terra.Radius);
+            var site = new Site { id = Person.NewId(), latitude = latitude, longitude = longitude, height = height - foot.y, turn = turn - planet.NorthIn(at) };
+            Works.sites.Add(site);
+            return Adopt(site);
+        }
+
+        public void Abandon(SiteView v)
+        {
+            Works.sites.Remove(v.site);
+            Sites.Remove(v);
+            near.Remove(v);
+            Destroy(v.root.gameObject);
+        }
+
+        public Rover Park(Vector3 at, float heading)
+        {
+            var (latitude, longitude) = planet.PlaceOf(at);
+            var record = new ParkedRover { id = Person.NewId(), latitude = latitude, longitude = longitude, heading = heading - planet.NorthIn(at) };
+            Works.rovers.Add(record);
+            var rover = Rover.Make(record, planet, life, this, transform);
+            Rovers.Add(rover);
+            return rover;
+        }
+
+        public void Remove(Rover rover)
+        {
+            Works.rovers.Remove(rover.Record);
+            Rovers.Remove(rover);
+            Destroy(rover.gameObject);
+        }
+
+        public void Tick(Vector3 player, float dt)
+        {
+            if ((lookAgain -= dt) <= 0f)
+            {
+                lookAgain = 0.5f;
+                near.Clear();
+                foreach (var v in Sites)
+                {
+                    bool close = (v.at - player).magnitude < Seen + v.reach;
+                    v.Show(close);
+                    if (close) near.Add(v);
+                }
+                foreach (var r in Rovers) r.gameObject.SetActive((r.at - player).sqrMagnitude < 700f * 700f);
+                Kindle(player);
+            }
+            foreach (var v in near) if ((v.at - player).sqrMagnitude < 6400f + v.reach * v.reach) v.Swing(People, dt);
+            for (int i = 0; i < lamps.Length; i++)
+                if (lamps[i].enabled) lamps[i].intensity = (i < fires.Count && fires[i].fire ? 2.6f : 2.1f) * (1f + 0.06f * Mathf.Sin(Time.time * 11f + i * 2f) + 0.04f * Mathf.Sin(Time.time * 23f + i));
+        }
+
+        /// <summary>Redraws a site at once, so building feels immediate.</summary>
+        public void Redraw(SiteView v)
+        {
+            v.Changed();
+            v.Show(true);
+            if (!near.Contains(v)) near.Add(v);
+            lookAgain = 0f;
+        }
+
+        /// <summary>The four nearest lanterns and fires really shine.</summary>
+        void Kindle(Vector3 player)
+        {
+            fires.Clear();
+            foreach (var v in near)
+                foreach (var p in v.site.pieces)
+                {
+                    if (p.kind != "lantern" && p.kind != "furnace") continue;
+                    float a = p.turn * Mathf.Deg2Rad;
+                    bool fire = p.kind == "furnace";
+                    var at = v.Scene(new Vector3(p.x - (fire ? Mathf.Sin(a) * 0.7f : 0f), p.y + (fire ? 0.6f : 0.35f), p.z - (fire ? Mathf.Cos(a) * 0.7f : 0f)));
+                    fires.Add((at, fire, (at - player).sqrMagnitude));
+                }
+            fires.Sort((a, b) => a.far.CompareTo(b.far));
+            for (int i = 0; i < lamps.Length; i++)
+            {
+                lamps[i].enabled = i < fires.Count && fires[i].far < 70f * 70f;
+                if (!lamps[i].enabled) continue;
+                lamps[i].transform.position = fires[i].at;
+                lamps[i].color = fires[i].fire ? new Color(1f, 0.50f, 0.20f) : new Color(1f, 0.66f, 0.34f);
+            }
+        }
+
+        // ------------------------------------------------------------ solid
+
+        static bool Far(SiteView v, float x, float z, float more)
+        {
+            float dx = v.at.x - x, dz = v.at.z - z, r = v.reach + more;
+            return dx * dx + dz * dz > r * r;
+        }
+
+        /// <summary>The highest floor, roof or step at a spot that is not above the limit. Minus infinity for none.</summary>
+        public float Top(float x, float z, float limit)
+        {
+            float best = float.NegativeInfinity;
+            foreach (var v in near) if (!Far(v, x, z, 0f)) best = Mathf.Max(best, v.Top(x, z, limit));
+            return best;
+        }
+
+        public Vector3 Around(Vector3 p, float room = 0.26f)
+        {
+            foreach (var v in near) if (!Far(v, p.x, p.z, room)) p = v.Around(p, room, StepUp, Tall);
+            return p;
+        }
+
+        public float Ceiling(Vector3 p)
+        {
+            float best = float.PositiveInfinity;
+            foreach (var v in near) if (!Far(v, p.x, p.z, 1f)) best = Mathf.Min(best, v.Ceiling(p));
+            return best;
+        }
+
+        /// <summary>For the camera: how far it can back away before a wall is in between.</summary>
+        public Vector3 Clear(Vector3 from, Vector3 to)
+        {
+            const int Steps = 18;
+            var clear = from;
+            foreach (var v in near)
+            {
+                if (Far(v, from.x, from.z, 8f)) continue;
+                clear = from;
+                bool blocked = false;
+                for (int i = 1; i <= Steps && !blocked; i++)
+                {
+                    var p = Vector3.Lerp(from, to, i / (float)Steps);
+                    if (v.Holds(p, 0.14f)) blocked = true; else clear = p;
+                }
+                to = clear;
+            }
+            return to;
+        }
+
+        /// <summary>A roof is right over their head.</summary>
+        public bool Covered(Vector3 p) => Ceiling(p) < p.y + 5f;
+
+        /// <summary>Inside a closed room, where no storm gets in.</summary>
+        public SiteView ShelterAt(Vector3 p)
+        {
+            foreach (var v in near) if (!Far(v, p.x, p.z, 0f) && v.Shelters(p)) return v;
+            return null;
+        }
+
+        /// <summary>The site a new piece here would join.</summary>
+        public SiteView Joining(Vector3 p, float within)
+        {
+            SiteView best = null;
+            foreach (var v in near)
+            {
+                if (v.site.owner.Length > 0 || Far(v, p.x, p.z, within)) continue;
+                foreach (var piece in v.site.pieces)
+                {
+                    var gap = v.Scene(piece) - p;
+                    if (new Vector2(gap.x, gap.z).magnitude > within || Mathf.Abs(gap.y) > 14f) continue;
+                    within = new Vector2(gap.x, gap.z).magnitude;
+                    best = v;
+                }
+            }
+            return best;
+        }
+
+        /// <summary>The house of a resident that stands within so many metres.</summary>
+        public SiteView Neighbour(Vector3 p, float within)
+        {
+            foreach (var v in near) if (v.site.owner.Length > 0 && (v.at - p).magnitude < within + 3f) return v;
+            return null;
+        }
+
+        /// <summary>The nearest piece of furniture somebody could use.</summary>
+        public (SiteView site, Placed piece) Usable(Vector3 p, float heading)
+        {
+            (SiteView, Placed) best = default;
+            float a = heading * Mathf.Deg2Rad, nearest = 2.3f;
+            var ahead = p + new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * 0.6f;
+            foreach (var v in near)
+            {
+                if (v.site.owner.Length > 0 || Far(v, p.x, p.z, 3f)) continue;
+                foreach (var piece in v.site.pieces)
+                {
+                    if (piece.kind != "table" && piece.kind != "furnace" && piece.kind != "bed" && piece.kind != "chest" && piece.kind != "mannequin" && piece.kind != "sign" && piece.kind != "teleporter") continue;
+                    var gap = v.Scene(piece) - p;
+                    if (Mathf.Abs(gap.y) > 1.4f || new Vector2(gap.x, gap.z).magnitude > 2.3f) continue;
+                    gap = v.Scene(piece) - ahead;
+                    float d = new Vector2(gap.x, gap.z).magnitude;
+                    if (d < nearest) { nearest = d; best = (v, piece); }
+                }
+            }
+            return best;
+        }
+
+        public Rover NearestRover(Vector3 p, float within)
+        {
+            Rover best = null;
+            foreach (var r in Rovers)
+            {
+                float d = (r.at - p).magnitude;
+                if (d < within) { within = d; best = r; }
+            }
+            return best;
+        }
+    }
+}

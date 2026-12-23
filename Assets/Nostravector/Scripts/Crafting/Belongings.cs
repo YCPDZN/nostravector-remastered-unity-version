@@ -1,0 +1,146 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Nostravector
+{
+    /// <summary>So many of one thing.</summary>
+    [Serializable]
+    public class Stack
+    {
+        public string id = "";
+        public int count;
+    }
+
+    /// <summary>What one wanderer carries and wears. Kept in the save with the person.</summary>
+    [Serializable]
+    public class Belongings
+    {
+        public const float FullHeat = 100f;
+
+        public List<Stack> bag = new List<Stack>();
+        /// <summary>Helmet, chestplate, greaves, boots. Empty for none.</summary>
+        public List<string> worn = new List<string>();
+        /// <summary>What the suit has left against a storm, 0 to 100.</summary>
+        public float heat = FullHeat;
+
+        public int Count(string id) => Count(bag, id);
+        public void Add(string id, int count) => Add(bag, id, count);
+        public bool Take(string id, int count) => Take(bag, id, count);
+
+        public static int Count(List<Stack> from, string id)
+        {
+            foreach (var s in from) if (s.id == id) return s.count;
+            return 0;
+        }
+
+        public static void Add(List<Stack> to, string id, int count)
+        {
+            if (count <= 0) return;
+            var known = to.Find(s => s.id == id);
+            if (known != null) known.count += count;
+            else to.Add(new Stack { id = id, count = count });
+        }
+
+        /// <summary>All of them or nothing.</summary>
+        public static bool Take(List<Stack> from, string id, int count)
+        {
+            var known = from.Find(s => s.id == id);
+            if (known == null || known.count < count) return count <= 0;
+            if ((known.count -= count) == 0) from.Remove(known);
+            return true;
+        }
+
+        public bool Has(IEnumerable<(string item, int count)> needs) => needs.All(n => Count(n.item) >= n.count);
+
+        public bool Pay(IEnumerable<(string item, int count)> needs)
+        {
+            if (!Has(needs)) return false;
+            foreach (var (item, count) in needs) Take(item, count);
+            return true;
+        }
+
+        public string Missing(IEnumerable<(string item, int count)> needs) =>
+            Items.List(needs.Where(n => Count(n.item) < n.count).Select(n => (n.item, n.count - Count(n.item))));
+
+        // ------------------------------------------------------------ tools and armour
+
+        /// <summary>The best pickaxe in the bag is the one they use. 0 for bare hands.</summary>
+        public int Pick
+        {
+            get
+            {
+                for (int i = Items.Picks.Length - 1; i > 0; i--) if (Count(Items.Picks[i]) > 0) return i;
+                return 0;
+            }
+        }
+
+        public string Worn(int slot) => slot < worn.Count && !string.IsNullOrEmpty(worn[slot]) ? worn[slot] : null;
+
+        static void Put(List<string> on, int slot, string id)
+        {
+            while (on.Count < Items.Slots) on.Add("");
+            on[slot] = id ?? "";
+        }
+
+        /// <summary>From the bag onto the body. What was there goes into the bag.</summary>
+        public bool Wear(string id)
+        {
+            var (slot, matter) = Items.ArmourOf(id);
+            if (matter == null || !Take(id, 1)) return false;
+            Undress(slot);
+            Put(worn, slot, id);
+            return true;
+        }
+
+        public void Undress(int slot)
+        {
+            if (Worn(slot) == null) return;
+            Add(Worn(slot), 1);
+            Put(worn, slot, null);
+        }
+
+        /// <summary>Changes clothes with a mannequin.</summary>
+        public void Swap(List<string> figure)
+        {
+            for (int s = 0; s < Items.Slots; s++)
+            {
+                string mine = Worn(s), its = s < figure.Count ? figure[s] : null;
+                Put(worn, s, its);
+                Put(figure, s, mine);
+            }
+        }
+
+        /// <summary>How much of a storm the armour keeps out, 0 to 0.96.</summary>
+        public float Warmth
+        {
+            get
+            {
+                float sum = 0f;
+                for (int s = 0; s < Items.Slots; s++) sum += Items.ArmourOf(Worn(s)).matter?.warmth ?? 0f;
+                return Math.Min(sum, 0.96f);
+            }
+        }
+
+        public int Guard
+        {
+            get
+            {
+                float sum = 0f;
+                for (int s = 0; s < Items.Slots; s++) sum += (Items.ArmourOf(Worn(s)).matter?.guard ?? 0f) / Items.Slots;
+                return (int)Math.Round(sum);
+            }
+        }
+
+        /// <summary>The set they wear from head to foot, or null.</summary>
+        public Matter WholeSet
+        {
+            get
+            {
+                var first = Items.ArmourOf(Worn(0)).matter;
+                for (int s = 1; s < Items.Slots; s++) if (Items.ArmourOf(Worn(s)).matter != first) return null;
+                return first;
+            }
+        }
+    }
+}

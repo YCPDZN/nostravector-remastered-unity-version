@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Nostravector
@@ -24,6 +25,7 @@ namespace Nostravector
         public string location = "Landing ridge";
         public StationProgress station = new StationProgress();
         public Place place = new Place();
+        public Belongings belongings = new Belongings();
     }
 
     /// <summary>One who was sent into the world. They live there for good and can never be played again.</summary>
@@ -34,6 +36,8 @@ namespace Nostravector
         /// <summary>Who they are, in the player's own words. Empty is fine: everybody has a temperament.</summary>
         public string personality = "";
         public long sentAtUtcTicks;
+        /// <summary>The armour they had on when they were sent.</summary>
+        public List<string> worn = new List<string>();
     }
 
     /// <summary>

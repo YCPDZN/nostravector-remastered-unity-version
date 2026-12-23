@@ -30,12 +30,15 @@ namespace Nostravector
         public WandererLook look = new WandererLook();
         /// <summary>The fields above belong to the wanderer being played. The rest of the roster waits here.</summary>
         public string id = Person.NewId();
+        public Belongings belongings = new Belongings();
         public List<Wanderer> others = new List<Wanderer>();
         /// <summary>Wanderers who were sent into the world for good.</summary>
         public List<Resident> residents = new List<Resident>();
+        /// <summary>What was built in this world, by any of them.</summary>
+        public Works works = new Works();
         public DateTime SavedAt => new DateTime(savedAtUtcTicks, DateTimeKind.Utc).ToLocalTime();
 
-        public Wanderer Playing => new Wanderer { id = id, look = look, chapter = chapter, location = location, station = station, place = place };
+        public Wanderer Playing => new Wanderer { id = id, look = look, chapter = chapter, location = location, station = station, place = place, belongings = belongings };
         public int Wanderers => 1 + others.Count;
         /// <summary>Somebody always has to stay playable.</summary>
         public bool CanSend => others.Count > 0 && residents.Count < Residents.Most;
@@ -72,13 +75,17 @@ namespace Nostravector
                 id = who.id, look = who.look, chapter = who.chapter,
                 alignment = alignment, personality = personality, sentAtUtcTicks = DateTime.UtcNow.Ticks
             };
+            // They keep what they wear; the rest of the bag stays with whoever is played next.
+            var theirs = who.belongings ?? new Belongings();
+            resident.worn = new List<string>(theirs.worn);
+            foreach (var s in theirs.bag) belongings.Add(s.id, s.count);
             residents.Add(resident);
             return resident;
         }
 
         void Become(Wanderer w)
         {
-            id = w.id; look = w.look; chapter = w.chapter; location = w.location; station = w.station ?? new StationProgress(); place = w.place ?? new Place();
+            id = w.id; look = w.look; chapter = w.chapter; location = w.location; station = w.station ?? new StationProgress(); place = w.place ?? new Place(); belongings = w.belongings ?? new Belongings();
         }
     }
 
@@ -188,6 +195,6 @@ namespace Nostravector
 
         /// <summary>The scene a game goes on in.</summary>
         public static string SceneFor(ExpeditionSave save) =>
-            save == null || save.chapter < 1 ? "Prologue" : !save.station.left ? "Station" : "Antarctica";
+            save == null || save.chapter < 1 ? "Prologue" : !save.station.left || save.station.dreaming ? "Station" : "Antarctica";
     }
 }

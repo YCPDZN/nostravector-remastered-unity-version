@@ -120,6 +120,9 @@ namespace Nostravector
             return SceneOf(d * (Terra.Radius + Terra.At(d, 1f).height));
         }
 
+        /// <summary>The spot so many metres east and north of the station's lantern, wherever the player is.</summary>
+        public (double latitude, double longitude) HomePlace(float x, float z) => Terra.Place(math.normalize(home * Terra.Radius + homeEast * x + homeNorth * z));
+
         public (double latitude, double longitude) PlaceOf(Vector3 scene) => Terra.Place(DirectionAt(scene));
         public Soil SoilAt(Vector3 scene) => Terra.At(DirectionAt(scene), 1f);
 
