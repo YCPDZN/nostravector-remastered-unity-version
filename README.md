@@ -46,6 +46,8 @@ A sci-fi game made in Unity: the Unity version of Nostravector Remastered.
 - Animals: 60 kinds in herds, packs and flocks, each where it belongs, from penguins and polar bears to camels, llamas and pigeons. Wild ones keep their distance, tame ones can be stroked, and a dog that has been stroked comes along for a while
 - Other people: townsfolk in every city and at every wonder, and travellers on the road between them, four in ten of them Human, two Chompy, two Grek, one Erisian and one Taredesiban (`Stranger.Peoples`). They have names and trades, know their own town, and tell you where to go next. They are not residents and are in no save
 - Residents build houses around the lantern with their name and whereabouts on a sign, make friends, and travel to 31 places on Earth, often together. Go there and you meet them
+- The Nostraphone (P, d-pad down, or PHONE on a touch screen), in the open world. **Messages**: write whatever you like to your companions, your residents and the friends you have made. Everybody answers in their own way, tells you where they really are, and sometimes writes first. Companions take orders by text. To make a friend, ask "Can I have your number?" in a conversation. **NostraTube**: short cartoons that play in the phone, from penguins, pranksters, people with theories and your own residents, with likes, subscriptions and comments by fans, trolls, haters and bots
+- Your own NostraTube channel: choose one of twelve kinds of video, who is in it, and whether the title is honest or clickbait, and hit the mark in three takes. Better takes, company, new places and new ideas bring more views, which go on coming in while you play or are away. Answer trolls and haters kindly, clap back or hide them. 100, 1,000, 10,000 and 100,000 subscribers win a penguin and a parcel of materials
 - There are no enemies yet, only people to spar with
 
 ## Where things are
@@ -71,6 +73,7 @@ A sci-fi game made in Unity: the Unity version of Nostravector Remastered.
 | `Scripts/World` | Cities, wonders and camps: `Sights.cs` lists them, `Mason.cs` builds them, `SightShow.cs` brings them into view. No model files |
 | `Scripts/Wildlife` | Animals: `Fauna.cs` says what lives where, `Bodies.cs` shapes them, `Gait.cs` moves them, `Wildlife.cs` decides which are about |
 | `Scripts/Folk`, `Resources/FolkLines.json` | Townsfolk and travellers: who they are, and their names, trades and lines |
+| `Scripts/Phone`, `Scripts/Frontier/Calls.cs`, `Resources/PhoneLines.json`, `Resources/TubeLines.json`, `UI/Phone.uss` | The Nostraphone: `PhoneView.cs` is the phone and its messages, `PhoneTube.cs` the pages of NostraTube, `Texting.cs` finds out what a message is about, `Tube.cs` has videos, views and comments, `FilmReel.cs` and `FilmScenes.cs` draw the cartoons, `Handset.cs` is what the save keeps, and `Calls.cs` ties it to the world |
 | `Scripts/Planet`, `Resources/Planet` | The planet: `Terra.cs` is the ground as a function, `Planet.cs` shows it, `PlanetLife.cs` plants it, `PlanetSky.cs` lights it, `Explorer.cs` moves a body over it |
 | `Scripts/Characters/Locomotion.cs`, `Wielding.cs`, `Fighting.cs` | Every movement, for every species: how they carry and swing what they hold, roll and guard |
 | `Scripts/Combat`, `Scripts/Frontier/Swordplay.cs` | Sparring: `Bout.cs` has the rules and the opponent's judgement, `Foe.cs` who the opponent can be, `Swordplay.cs` the player's side |
@@ -97,6 +100,7 @@ A sci-fi game made in Unity: the Unity version of Nostravector Remastered.
 | Alignment chart | L | Start, then Alignment |
 | Share supplies with a companion, or intimidate them | 6, 7 | D-pad left, then the list |
 | Pause | Esc | Start |
+| Nostraphone, and put it away | P | D-pad down, B |
 | Map | M, then 1 to 4 for its layers and N for nearby | Select |
 
 ## Phones and tablets
@@ -137,6 +141,14 @@ A sci-fi game made in Unity: the Unity version of Nostravector Remastered.
 - Recordings go in `Resources/Companions` as `Voice_Order_1` to `6`, `Voice_Hero_1` to `5` and `Voice_Villain_1` to `5`. A missing one leaves the line as a subtitle. Thomas's ten combat lines have not been recorded yet, in the browser game either.
 - Combat lines come in this order: a fight begins, they win it, they are hurt, you are in trouble, you have won.
 - `Morals.cs` has the alignment chart and what each deed does to everybody who sees it, with the numbers of the browser game. `Scripts/Frontier/Conscience.cs` has the deeds. Each wanderer has their own alignment, and their companions' with it, as `standing` in the save. Companions see a deed from within 45 metres. From +34 or −34 somebody is a hero or a villain, and a companion at −34 uses their villain lines. A companion with `"unread": true` never moves.
+
+## Nostraphone
+
+- What people text is in `Resources/PhoneLines.json`. `text.<subject>.<trait>` is for residents and friends, `mate.<subject>` for any companion, and `<id>.<subject>` for one of them. The subjects, and the words that give them away, are at the top of `Texting.cs`; the first that fits counts. `{where}`, `{title}` and `{met}` are filled in.
+- Videos, titles and comments are in `Resources/TubeLines.json`. Each video plays one of the scenes in `FilmScenes.cs`, which are drawn line by line, so there are no video files.
+- Views follow from the clock, so a video goes on being watched while the game is closed. The save keeps the video, its three takes and what the player answered, not the numbers.
+- Everybody a player writes to is made up. Nothing is sent anywhere.
+- The phone stays away during a bout, the story's scenes and the chase. There is none in the research station.
 
 ## Human wardrobe
 

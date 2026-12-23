@@ -105,10 +105,13 @@ namespace Nostravector
                 "other" => Elsewhere[Random.Range(0, Elsewhere.Length)],
                 "res" => Finds[Random.Range(0, Finds.Length)],
                 "lv" => Residents.Level(who, DateTime.UtcNow).ToString(),
-                _ => ""
+                _ => Unknown(m.Groups[1].Value)
             });
             return Voice(char.ToUpperInvariant(line[0]) + line.Substring(1), mind);
         }
+
+        /// <summary>For gaps in a line that somebody else fills in later.</summary>
+        protected virtual string Unknown(string key) => "";
 
         /// <summary>Callsigns are kept in capitals, which reads like shouting in the middle of a sentence. Rich text tags in them are not markup.</summary>
         public static string Name(string callsign)

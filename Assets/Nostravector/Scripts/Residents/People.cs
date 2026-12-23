@@ -27,6 +27,7 @@ namespace Nostravector
         public Place place = new Place();
         public Belongings belongings = new Belongings();
         public Standing standing = new Standing();
+        public Handset phone = new Handset();
     }
 
     /// <summary>One who was sent into the world. They live there for good and can never be played again.</summary>

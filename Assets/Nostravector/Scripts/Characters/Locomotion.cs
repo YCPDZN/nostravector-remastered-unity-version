@@ -178,6 +178,7 @@ namespace Nostravector
             Shield(dt, onFoot);
             Strike(dt, ref lift);
             float spin = Perform(dt, onFoot, ref lift);
+            Call(dt);
             Smooth(dt);
 
             transform.SetPositionAndRotation(transform.position + new Vector3(0f, lift, 0f), transform.rotation * Quaternion.Euler(pitch, 0f, bank * (1f - afloat)));

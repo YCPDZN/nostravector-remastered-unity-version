@@ -1,0 +1,1109 @@
+{
+ "sets": [
+  {
+   "key": "text.hello.base",
+   "lines": [
+    "Hey {player}!",
+    "Oh, hello. New phone, who’s this? Joking. I know it’s you.",
+    "Hi {player}. Everything all right?"
+   ]
+  },
+  {
+   "key": "text.hello.hero",
+   "lines": [
+    "Hello {player}! Do you need anything?",
+    "Hi! Good to hear from you. Stay warm out there."
+   ]
+  },
+  {
+   "key": "text.hello.villain",
+   "lines": [
+    "What.",
+    "You have thirty seconds of my time, {player}."
+   ]
+  },
+  {
+   "key": "text.hello.shy",
+   "lines": [
+    "oh. hi. i typed this four times.",
+    "Hello! Sorry. Too many exclamation marks. Hello."
+   ]
+  },
+  {
+   "key": "text.hello.funny",
+   "lines": [
+    "You have reached the voicemail of someone much cooler. Beep.",
+    "Knock knock. No wait, you texted me."
+   ]
+  },
+  {
+   "key": "text.hello.grumpy",
+   "lines": [
+    "It’s you.",
+    "I was having such a quiet day."
+   ]
+  },
+  {
+   "key": "text.hello.cheerful",
+   "lines": [
+    "HIIIII {player}!!!",
+    "You texted! Best thing that’s happened all morning!"
+   ]
+  },
+  {
+   "key": "text.hello.charming",
+   "lines": [
+    "There you are. My screen just got brighter.",
+    "{player}. I was hoping it would be you."
+   ]
+  },
+  {
+   "key": "text.hello.proud",
+   "lines": [
+    "You may speak to me, {player}.",
+    "Yes, it’s really me."
+   ]
+  },
+  {
+   "key": "text.hello.lazy",
+   "lines": [
+    "hey. typing is a lot of work",
+    "hi. sending this lying down"
+   ]
+  },
+  {
+   "key": "text.hello.loyal",
+   "lines": [
+    "Here, {player}. Always.",
+    "Phone in hand. What do you need?"
+   ]
+  },
+  {
+   "key": "text.hello.dramatic",
+   "lines": [
+    "AT LAST. A sign from {player}!",
+    "I have waited an AGE for this message. Nine minutes."
+   ]
+  },
+  {
+   "key": "text.how.base",
+   "lines": [
+    "Can’t complain. Well, I can, but nobody listens. You?",
+    "Good, thanks. My visor fogs up when I type, otherwise fine.",
+    "Fine! Bit cold. Bit hungry. The usual."
+   ]
+  },
+  {
+   "key": "text.how.hero",
+   "lines": [
+    "All good here. More importantly, how are YOU?",
+    "Fine, thank you. I helped two people today and one of them said thanks."
+   ]
+  },
+  {
+   "key": "text.how.villain",
+   "lines": [
+    "Thriving. Unfortunately for everyone else.",
+    "Why? What have you heard?"
+   ]
+  },
+  {
+   "key": "text.how.grumpy",
+   "lines": [
+    "Terrible, thanks for asking.",
+    "My knees hurt, my boots leak and now my phone is making noises."
+   ]
+  },
+  {
+   "key": "text.how.cheerful",
+   "lines": [
+    "Amazing! I saw a cloud shaped like a slightly different cloud!",
+    "So good! Everything is so good!"
+   ]
+  },
+  {
+   "key": "text.how.shy",
+   "lines": [
+    "i’m ok. thank you for asking. nobody asks.",
+    "Good. Quiet. The good kind of quiet."
+   ]
+  },
+  {
+   "key": "text.how.lazy",
+   "lines": [
+    "I have been horizontal since breakfast. Never better.",
+    "Tired. From resting."
+   ]
+  },
+  {
+   "key": "text.how.dramatic",
+   "lines": [
+    "I have known joy, {player}, and I have known soup. Today there was soup.",
+    "I endure."
+   ]
+  },
+  {
+   "key": "text.doing.trip",
+   "lines": [
+    "On an adventure! I’m {where}.",
+    "Not much. Just casually {where}."
+   ]
+  },
+  {
+   "key": "text.where.base",
+   "lines": [
+    "Me? {where}.",
+    "{where}. Why, are you coming?",
+    "Right now: {where}."
+   ]
+  },
+  {
+   "key": "text.where.villain",
+   "lines": [
+    "{where}. Don’t follow me.",
+    "Officially I was never {where}."
+   ]
+  },
+  {
+   "key": "text.where.funny",
+   "lines": [
+    "I’m in the last place you’d look. {where}.",
+    "{where}. Send snacks."
+   ]
+  },
+  {
+   "key": "text.joke.base",
+   "lines": [
+    "Why did the penguin cross the ice? To get away from my singing.",
+    "I’d tell you a teleporter joke, but you’d have to be there. And there.",
+    "What do you call a Grek with a phone? You don’t. He never picks up.",
+    "My jetpack and I have broken up. It kept letting me down."
+   ]
+  },
+  {
+   "key": "text.joke.grumpy",
+   "lines": [
+    "No.",
+    "You want a joke? Look at the price of boots."
+   ]
+  },
+  {
+   "key": "text.joke.funny",
+   "lines": [
+    "Two snowmen in a field. One says: can you smell carrots?",
+    "I told my rover a joke once. It broke down.",
+    "How many Erisians does it take to change a lantern? None. They let it suffer."
+   ]
+  },
+  {
+   "key": "text.joke.dramatic",
+   "lines": [
+    "My LIFE is the joke, {player}.",
+    "A wanderer walks into a bar. It was a low bar. In the dark. There was a lot of blood. Not a joke, sorry."
+   ]
+  },
+  {
+   "key": "text.joke.shy",
+   "lines": [
+    "um. ok. what’s brown and sticky? a stick. sorry."
+   ]
+  },
+  {
+   "key": "text.thanks.base",
+   "lines": [
+    "Any time!",
+    "No problem at all.",
+    "You’re welcome. That will be four units. Joking. Three."
+   ]
+  },
+  {
+   "key": "text.thanks.villain",
+   "lines": [
+    "You owe me. I keep a list.",
+    "Gratitude. How sweet. How useful."
+   ]
+  },
+  {
+   "key": "text.thanks.shy",
+   "lines": [
+    "oh! you’re welcome. i’m going to think about this all day."
+   ]
+  },
+  {
+   "key": "text.bye.base",
+   "lines": [
+    "See you, {player}!",
+    "Bye! Mind the ice.",
+    "Talk later. My thumb is frozen anyway."
+   ]
+  },
+  {
+   "key": "text.bye.villain",
+   "lines": [
+    "Finally.",
+    "Go on, then. I’ll be watching."
+   ]
+  },
+  {
+   "key": "text.bye.lazy",
+   "lines": [
+    "bye. going back to sleep. never really left"
+   ]
+  },
+  {
+   "key": "text.bye.dramatic",
+   "lines": [
+    "Farewell, sweet {player}. Until the next notification."
+   ]
+  },
+  {
+   "key": "text.love.base",
+   "lines": [
+    "Aww. You too, you big softie.",
+    "That’s the nicest thing on this phone. The rest is adverts."
+   ]
+  },
+  {
+   "key": "text.love.villain",
+   "lines": [
+    "Disgusting. Say it again.",
+    "I’m taking a screenshot of that. For leverage."
+   ]
+  },
+  {
+   "key": "text.love.shy",
+   "lines": [
+    "AAAAA. sorry. i dropped the phone. thank you."
+   ]
+  },
+  {
+   "key": "text.love.charming",
+   "lines": [
+    "Careful, {player}. I might start believing you."
+   ]
+  },
+  {
+   "key": "text.love.grumpy",
+   "lines": [
+    "Hmph. Fine. You too. Tell nobody."
+   ]
+  },
+  {
+   "key": "text.insult.base",
+   "lines": [
+    "Rude! Who taught you to type?",
+    "I’m going to pretend autocorrect did that.",
+    "Wow. Okay. I’m telling everyone at the lantern."
+   ]
+  },
+  {
+   "key": "text.insult.hero",
+   "lines": [
+    "That’s not like you. Is everything all right?",
+    "I’ll let that one go. Drink some water, {player}."
+   ]
+  },
+  {
+   "key": "text.insult.villain",
+   "lines": [
+    "Finally, some honesty. I respect it.",
+    "Come and say that to my face. I’ll clear my afternoon."
+   ]
+  },
+  {
+   "key": "text.insult.shy",
+   "lines": [
+    "oh.",
+    "i’m going to go and look at some stones now."
+   ]
+  },
+  {
+   "key": "text.insult.proud",
+   "lines": [
+    "Jealousy, {player}. It doesn’t suit you.",
+    "I have been insulted by professionals. Four out of ten."
+   ]
+  },
+  {
+   "key": "text.insult.funny",
+   "lines": [
+    "Joke’s on you, I was already crying.",
+    "Could you put that in writing? Oh, you did. Lovely."
+   ]
+  },
+  {
+   "key": "text.sorry.base",
+   "lines": [
+    "It’s fine. Honestly. Bring biscuits.",
+    "Already forgotten. What were you sorry for?"
+   ]
+  },
+  {
+   "key": "text.sorry.villain",
+   "lines": [
+    "Apology noted. Forgiveness pending."
+   ]
+  },
+  {
+   "key": "text.video.base",
+   "lines": [
+    "I watched your last video twice! Once on purpose.",
+    "Am I in the next one? I have a good side. We just need to find it.",
+    "I’m subscribed! I haven’t watched anything, but I’m subscribed."
+   ]
+  },
+  {
+   "key": "text.video.villain",
+   "lines": [
+    "I pressed dislike. Then I took it back. Then I pressed it again.",
+    "Your channel is the only thing I laugh at. AT, not with."
+   ]
+  },
+  {
+   "key": "text.video.kind",
+   "lines": [
+    "Don’t read the comments, {player}. They don’t know you like we do.",
+    "I leave a nice comment under every one. That’s me, the one with the flowers."
+   ]
+  },
+  {
+   "key": "text.video.curious",
+   "lines": [
+    "How do you make the little pictures move? Is it very small people?"
+   ]
+  },
+  {
+   "key": "text.video.proud",
+   "lines": [
+    "When you make a video about me, call it Greatness."
+   ]
+  },
+  {
+   "key": "text.weather.base",
+   "lines": [
+    "Cold with a chance of colder.",
+    "The sky here is doing its thing. You know. Sky stuff.",
+    "My eyelashes froze together, so I can only assume: beautiful."
+   ]
+  },
+  {
+   "key": "text.food.base",
+   "lines": [
+    "I had something from a tin. The label had fallen off. I’m still thinking about it.",
+    "Yes please. Whatever it is, yes please.",
+    "Chompy recipe, Human kitchen, Grek portions. I can’t move."
+   ]
+  },
+  {
+   "key": "text.food.cooking",
+   "lines": [
+    "I’m perfecting a soup. It’s fighting back.",
+    "Never trust a thin stew, {player}. Write that down."
+   ]
+  },
+  {
+   "key": "text.help.base",
+   "lines": [
+    "What do you need? I’m not brave, but I’m available.",
+    "Is it an emergency or a ’hold the ladder’ sort of thing?"
+   ]
+  },
+  {
+   "key": "text.help.hero",
+   "lines": [
+    "On my way in spirit. Send me where you are.",
+    "Stay calm, stay warm, stay put. What’s wrong?"
+   ]
+  },
+  {
+   "key": "text.help.villain",
+   "lines": [
+    "Help costs extra on this number.",
+    "Have you tried not needing help?"
+   ]
+  },
+  {
+   "key": "text.meet.base",
+   "lines": [
+    "I’d love to. Look for me: {where}.",
+    "Come and find me! {where}. I’ll be the one waving."
+   ]
+  },
+  {
+   "key": "text.meet.villain",
+   "lines": [
+    "Come alone. {where}."
+   ]
+  },
+  {
+   "key": "text.meet.lazy",
+   "lines": [
+    "only if you come here. {where}. i am not moving"
+   ]
+  },
+  {
+   "key": "text.who.base",
+   "lines": [
+    "It’s {name}! Did you not save my number? I saved yours, with a little star.",
+    "{name}. We’ve met. I was the one with the face."
+   ]
+  },
+  {
+   "key": "text.yes.base",
+   "lines": [
+    "Great!",
+    "Knew it.",
+    "Good. Good good good."
+   ]
+  },
+  {
+   "key": "text.no.base",
+   "lines": [
+    "Fair enough.",
+    "Worth a try.",
+    "Your loss! Probably!"
+   ]
+  },
+  {
+   "key": "text.friends.base",
+   "lines": [
+    "You, a dog that isn’t mine, and whoever is standing nearest.",
+    "I have three. One of them owes me a hat.",
+    "You’re the only one who texts back."
+   ]
+  },
+  {
+   "key": "text.friends.shy",
+   "lines": [
+    "um. you?",
+    "is this a survey"
+   ]
+  },
+  {
+   "key": "text.friends.villain",
+   "lines": [
+    "Friends is a strong word. I have a list."
+   ]
+  },
+  {
+   "key": "text.other.base",
+   "lines": [
+    "Ha! Good one. Wait, was that a joke?",
+    "I read that three times and I agree with most of it.",
+    "My battery is at four percent, so I’ll just say: yes.",
+    "Sorry, I dropped the phone in the snow. Say that again?",
+    "Hmm. I’d have to ask someone cleverer."
+   ]
+  },
+  {
+   "key": "text.other.hero",
+   "lines": [
+    "I believe in you, whatever that meant.",
+    "You always know what to say, {player}. I don’t always know what it means."
+   ]
+  },
+  {
+   "key": "text.other.villain",
+   "lines": [
+    "Fascinating. Is there more, or may I go?",
+    "I’ve forwarded this to everyone I know."
+   ]
+  },
+  {
+   "key": "text.other.shy",
+   "lines": [
+    "ok!",
+    "i’m nodding. you can’t see it but i am."
+   ]
+  },
+  {
+   "key": "text.other.bold",
+   "lines": [
+    "Say less. I’m in.",
+    "Sounds dangerous. When do we start?"
+   ]
+  },
+  {
+   "key": "text.other.funny",
+   "lines": [
+    "That’s what the penguin said.",
+    "Printing this out and framing it."
+   ]
+  },
+  {
+   "key": "text.other.grumpy",
+   "lines": [
+    "And you needed to TEXT me that.",
+    "Do you know what a message costs these days?"
+   ]
+  },
+  {
+   "key": "text.other.sarcastic",
+   "lines": [
+    "Riveting. Put it in a video.",
+    "Wow. My whole life has led to this message."
+   ]
+  },
+  {
+   "key": "text.other.calm",
+   "lines": [
+    "Breathe in. Breathe out. Now read back what you wrote.",
+    "Hm. The stars don’t mind. Neither do I."
+   ]
+  },
+  {
+   "key": "text.other.curious",
+   "lines": [
+    "Interesting! What made you think of that? Start at the beginning.",
+    "I’ve written that down. I’m going to look it up."
+   ]
+  },
+  {
+   "key": "text.other.dramatic",
+   "lines": [
+    "THIS changes EVERYTHING.",
+    "I had to sit down. I was already sitting. I had to sit down FURTHER."
+   ]
+  },
+  {
+   "key": "text.other.lazy",
+   "lines": [
+    "mm",
+    "reading that took it out of me"
+   ]
+  },
+  {
+   "key": "text.other.proud",
+   "lines": [
+    "I was just about to say that. Better.",
+    "You’re welcome, whatever it was."
+   ]
+  },
+  {
+   "key": "text.out.base",
+   "lines": [
+    "Random question: do penguins have knees?",
+    "I found a really good rock. That’s all. That’s the message.",
+    "Do you ever wave at someone and then it’s a mannequin?",
+    "Whoever keeps moving my chair at the lantern, I WILL find you.",
+    "Forward this to seven wanderers or your jetpack will cough. I don’t make the rules.",
+    "I just saluted a seal. It felt right."
+   ]
+  },
+  {
+   "key": "text.out.hero",
+   "lines": [
+    "Just checking on you, {player}. No need to answer. But do.",
+    "I left a spare blanket by the lantern. Take it if you’re cold."
+   ]
+  },
+  {
+   "key": "text.out.villain",
+   "lines": [
+    "I know what you did. (I don’t. I send this to everybody. You’d be amazed.)",
+    "Thinking of taking over something small. A shed, perhaps. Interested?"
+   ]
+  },
+  {
+   "key": "text.out.shy",
+   "lines": [
+    "there were people at the lantern today. i waved at one. good day."
+   ]
+  },
+  {
+   "key": "text.out.funny",
+   "lines": [
+    "My jokes are now available by text. You cannot unsubscribe.",
+    "I replaced everyone’s coal with slightly bigger coal. Chaos."
+   ]
+  },
+  {
+   "key": "text.out.grumpy",
+   "lines": [
+    "SOMEBODY is playing music. Is it you. It had better not be you."
+   ]
+  },
+  {
+   "key": "text.out.cheerful",
+   "lines": [
+    "GUESS WHAT. It’s today! Happy today, {player}!"
+   ]
+  },
+  {
+   "key": "text.out.proud",
+   "lines": [
+    "I walked past a puddle and thought: who is THAT. It was me."
+   ]
+  },
+  {
+   "key": "text.out.lazy",
+   "lines": [
+    "is it possible to pull a muscle blinking? asking for me"
+   ]
+  },
+  {
+   "key": "text.out.dramatic",
+   "lines": [
+    "If I am not back by nightfall, tell them I was brave. I’m only getting coal. But tell them."
+   ]
+  },
+  {
+   "key": "text.trip.base",
+   "lines": [
+    "Greetings from {where}! Wish you were here. Or that I was there. It’s a long walk.",
+    "Made it to {where}! My feet have resigned.",
+    "{where} is even better than on NostraTube. It has a smell and everything."
+   ]
+  },
+  {
+   "key": "text.trip.villain",
+   "lines": [
+    "{where}. Overrated. I took a stone anyway."
+   ]
+  },
+  {
+   "key": "text.trip.exploring",
+   "lines": [
+    "I’m at {where}! I’ve already been lost twice! It’s PERFECT."
+   ]
+  },
+  {
+   "key": "text.posted.base",
+   "lines": [
+    "I saw “{title}”! I laughed so hard my visor fogged.",
+    "“{title}”?! You’re famous! Can I say I know you?",
+    "Watched “{title}” with everyone at the lantern. Even the quiet one clapped."
+   ]
+  },
+  {
+   "key": "text.posted.villain",
+   "lines": [
+    "“{title}”. I’ve seen better. I’ve also watched it six times. Unrelated.",
+    "I left a comment under “{title}”. You’ll know which one."
+   ]
+  },
+  {
+   "key": "text.posted.kind",
+   "lines": [
+    "“{title}” was lovely. Ignore the trolls, they’re just cold."
+   ]
+  },
+  {
+   "key": "text.posted.grumpy",
+   "lines": [
+    "“{title}”. Four minutes I’m not getting back. Liked it. Shut up."
+   ]
+  },
+  {
+   "key": "text.posted.proud",
+   "lines": [
+    "“{title}” was good. It would have been great with me in it."
+   ]
+  },
+  {
+   "key": "text.posted.shy",
+   "lines": [
+    "i liked “{title}”. i commented and then deleted it. it said nice."
+   ]
+  },
+  {
+   "key": "text.starred.base",
+   "lines": [
+    "I’M IN “{title}”!!! I’ve sent it to everyone I’ve ever met!",
+    "Is that what my voice sounds like? In “{title}”? Has it ALWAYS?"
+   ]
+  },
+  {
+   "key": "text.number.base",
+   "lines": [
+    "Sure, here. Don’t call before noon.",
+    "My number? Of course! Text me, I’m terrible at calling.",
+    "All right. But if you send me chain letters I’m blocking you."
+   ]
+  },
+  {
+   "key": "text.number.villain",
+   "lines": [
+    "Fine. This number does not exist and neither do I."
+   ]
+  },
+  {
+   "key": "text.first.base",
+   "lines": [
+    "Hi {player}, it’s {name}! We met in {met}. Saved you as “the one with the jetpack”.",
+    "Testing, testing. Is this {player}? It’s {name}, from {met}."
+   ]
+  },
+  {
+   "key": "james.hello",
+   "lines": [
+    "{player}. Everything all right?",
+    "Oh, it works. Hello there.",
+    "Bloody hell, these buttons are small. Hello."
+   ]
+  },
+  {
+   "key": "james.how",
+   "lines": [
+    "Right as rain. Colder than rain. But right.",
+    "I’ve had worse winters. Not many, mind.",
+    "Better for hearing from you."
+   ]
+  },
+  {
+   "key": "james.where",
+   "lines": [
+    "Not far. You’ll see the lamp.",
+    "Look for the bloke with the lantern who’s freezing his fingers off typing this."
+   ]
+  },
+  {
+   "key": "james.doing",
+   "lines": [
+    "This and that. Mostly keeping you alive.",
+    "Fixing something. Then fixing what I did to it."
+   ]
+  },
+  {
+   "key": "james.joke",
+   "lines": [
+    "A man walks into a blizzard. That’s it. That’s my life.",
+    "Why don’t I trust ice? It cracks under pressure."
+   ]
+  },
+  {
+   "key": "james.thanks",
+   "lines": [
+    "Don’t mention it.",
+    "That’s what I’m here for, isn’t it."
+   ]
+  },
+  {
+   "key": "james.bye",
+   "lines": [
+    "Mind how you go.",
+    "Keep your visor clear, explorer."
+   ]
+  },
+  {
+   "key": "james.love",
+   "lines": [
+    "Steady on.",
+    "You’re all right, you know that? Now put the phone away and watch your footing."
+   ]
+  },
+  {
+   "key": "james.insult",
+   "lines": [
+    "I dragged you across the ice, you know. On my back. Just saying.",
+    "Charming. Next time I’ll leave you in the drift."
+   ]
+  },
+  {
+   "key": "james.sorry",
+   "lines": [
+    "Water under the bridge. Frozen, but under it."
+   ]
+  },
+  {
+   "key": "james.video",
+   "lines": [
+    "Is that the one with the penguins? I only watch it for the penguins.",
+    "I don’t want to be on it. I mean it. No faces.",
+    "A bloke fell off a jetpack for four minutes. I watched it twice."
+   ]
+  },
+  {
+   "key": "james.food",
+   "lines": [
+    "Beans. It’s always beans.",
+    "I’ve a tin with your name on it. Well, it says PEACHES. Same thing."
+   ]
+  },
+  {
+   "key": "james.weather",
+   "lines": [
+    "It’ll turn. It always does out here.",
+    "Cold, white and trying to kill us. So, normal."
+   ]
+  },
+  {
+   "key": "james.help",
+   "lines": [
+    "Stay where you are. Tell me what you can see.",
+    "What have you done now?"
+   ]
+  },
+  {
+   "key": "james.no",
+   "lines": [
+    "Suit yourself.",
+    "Fair enough."
+   ]
+  },
+  {
+   "key": "james.yes",
+   "lines": [
+    "Good lad. Or lass. Or whatever suits.",
+    "Right then."
+   ]
+  },
+  {
+   "key": "james.who",
+   "lines": [
+    "It’s James. Who else has this number?"
+   ]
+  },
+  {
+   "key": "james.other",
+   "lines": [
+    "If you say so.",
+    "I’ll take your word for it.",
+    "You’re the explorer. I just carry the lamp.",
+    "Hm. Best not put that in writing."
+   ]
+  },
+  {
+   "key": "james.out",
+   "lines": [
+    "You’ve gone quiet. Still got all your fingers?",
+    "Found another tin of beans. Best day this week.",
+    "Somebody keeps sending me chain letters. I’ve forwarded them to you.",
+    "Kettle’s on, if we can find a kettle."
+   ]
+  },
+  {
+   "key": "james.posted",
+   "lines": [
+    "Saw your “{title}”. Nobody died. That’s a good video in my book.",
+    "“{title}”. Right. I’ve questions, but I liked it."
+   ]
+  },
+  {
+   "key": "james.starred",
+   "lines": [
+    "You put me in “{title}”. I did say no faces."
+   ]
+  },
+  {
+   "key": "orion-thomas.hello",
+   "lines": [
+    "Wanderer. Thomas here, reporting.",
+    "Hello! This phone is better than anything we had at Dover."
+   ]
+  },
+  {
+   "key": "orion-thomas.how",
+   "lines": [
+    "Fit for duty, wanderer. And you?",
+    "Well enough. I slept four hours. The Commander would call that a holiday."
+   ]
+  },
+  {
+   "key": "orion-thomas.where",
+   "lines": [
+    "Holding position. You’ll find me where you left me, unless you gave me orders."
+   ]
+  },
+  {
+   "key": "orion-thomas.doing",
+   "lines": [
+    "Cleaning my kit. It was clean. It is now cleaner.",
+    "Keeping watch. Somebody has to while you’re on your phone."
+   ]
+  },
+  {
+   "key": "orion-thomas.joke",
+   "lines": [
+    "I only know one. The Commander told it at Normandy. It takes forty minutes.",
+    "What’s the difference between an officer and a compass? The compass knows where it’s going. Don’t tell him I said that."
+   ]
+  },
+  {
+   "key": "orion-thomas.thanks",
+   "lines": [
+    "Just doing my part, wanderer.",
+    "No thanks needed."
+   ]
+  },
+  {
+   "key": "orion-thomas.bye",
+   "lines": [
+    "Stay sharp, wanderer.",
+    "Signing off. Is that how you do it? Signing off."
+   ]
+  },
+  {
+   "key": "orion-thomas.love",
+   "lines": [
+    "I... thank you, wanderer. That means more than you know.",
+    "We look after each other. That’s how we got through the shelters."
+   ]
+  },
+  {
+   "key": "orion-thomas.insult",
+   "lines": [
+    "Permission to be offended?",
+    "Sergeants have called me worse before breakfast."
+   ]
+  },
+  {
+   "key": "orion-thomas.sorry",
+   "lines": [
+    "Forgotten, wanderer. We’ve all had long days."
+   ]
+  },
+  {
+   "key": "orion-thomas.video",
+   "lines": [
+    "In the shelters we had one film and a sheet to show it on. You have a whole library, and people use it to fall over.",
+    "I subscribed. Then the machine told me to subscribe. I don’t think it knows."
+   ]
+  },
+  {
+   "key": "orion-thomas.food",
+   "lines": [
+    "Rations. I traded my biscuits for your biscuits. It’s a long story."
+   ]
+  },
+  {
+   "key": "orion-thomas.weather",
+   "lines": [
+    "Clear enough to see trouble coming. That’s all I ask."
+   ]
+  },
+  {
+   "key": "orion-thomas.help",
+   "lines": [
+    "On my feet already. Where?",
+    "Hold fast, wanderer. Tell me what you see."
+   ]
+  },
+  {
+   "key": "orion-thomas.no",
+   "lines": [
+    "Understood."
+   ]
+  },
+  {
+   "key": "orion-thomas.yes",
+   "lines": [
+    "Understood, wanderer.",
+    "Good. Moving."
+   ]
+  },
+  {
+   "key": "orion-thomas.who",
+   "lines": [
+    "Thomas Hawthorne, wanderer. The Apprentice. We’re travelling together."
+   ]
+  },
+  {
+   "key": "orion-thomas.other",
+   "lines": [
+    "Noted, wanderer.",
+    "I’ll think on that during my watch.",
+    "The Commander had a saying about that. I’ve forgotten it, but he had one."
+   ]
+  },
+  {
+   "key": "orion-thomas.out",
+   "lines": [
+    "All quiet here. Thought you’d want to know.",
+    "Do penguins count as civilians? Asking before I say anything stern to one.",
+    "I tried to send you a picture of the sky. I sent you a picture of my thumb."
+   ]
+  },
+  {
+   "key": "orion-thomas.posted",
+   "lines": [
+    "“{title}” made me laugh, wanderer. I’d forgotten what that was like at this hour.",
+    "I showed “{title}” to nobody, because I’m alone, but I would have."
+   ]
+  },
+  {
+   "key": "orion-thomas.starred",
+   "lines": [
+    "Am I really in “{title}”? I should have polished my boots."
+   ]
+  },
+  {
+   "key": "mate.hello",
+   "lines": [
+    "Hello, {player}."
+   ]
+  },
+  {
+   "key": "mate.how",
+   "lines": [
+    "Still standing."
+   ]
+  },
+  {
+   "key": "mate.where",
+   "lines": [
+    "Not far from you."
+   ]
+  },
+  {
+   "key": "mate.other",
+   "lines": [
+    "Understood.",
+    "I hear you."
+   ]
+  },
+  {
+   "key": "mate.out",
+   "lines": [
+    "All quiet here."
+   ]
+  },
+  {
+   "key": "mate.posted",
+   "lines": [
+    "I saw “{title}”. Not bad."
+   ]
+  },
+  {
+   "key": "service.first",
+   "lines": [
+    "Welcome to your new Nostraphone! You have: 1 wanderer, 0 bars of dignity and unlimited texts.",
+    "NostraTube is already installed. You can’t remove it. We tried.",
+    "Text HELP for help. Text STOP to stop these messages. (It won’t.)"
+   ]
+  },
+  {
+   "key": "service.stop",
+   "lines": [
+    "You have unsubscribed from STOP. You will now receive more messages.",
+    "STOP is not a word our system recognises. Did you mean MORE?"
+   ]
+  },
+  {
+   "key": "service.help",
+   "lines": [
+    "Try switching the ice off and on again.",
+    "For orders by text, write to a companion: “follow me”, “go and dig”, “build a house”. For friends, ask people you meet for their number.",
+    "To get famous, open NostraTube and press the big button. To stay famous, don’t read the comments."
+   ]
+  },
+  {
+   "key": "service.other",
+   "lines": [
+    "Your message is important to us. It has been placed under the coffee machine.",
+    "You are number 4,118 in the queue. You are also the only one in the queue.",
+    "Thank you! Your call may be recorded and danced to."
+   ]
+  },
+  {
+   "key": "service.out",
+   "lines": [
+    "You have used 0% of your dignity allowance this month. Post a video to use more.",
+    "Your Nostraphone has been updated. Everything has moved slightly to the left.",
+    "CONGRATULATIONS! You are our 1,000,000th wanderer! Your prize is this message.",
+    "Weather warning: weather."
+   ]
+  }
+ ],
+ "pairs": []
+}

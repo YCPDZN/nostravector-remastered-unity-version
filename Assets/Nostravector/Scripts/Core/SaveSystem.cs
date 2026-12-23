@@ -35,6 +35,8 @@ namespace Nostravector
         public Belongings belongings = new Belongings();
         /// <summary>Good or evil, and what their companions became beside them.</summary>
         public Standing standing = new Standing();
+        /// <summary>Their messages, their friends and their NostraTube channel.</summary>
+        public Handset phone = new Handset();
         public List<Wanderer> others = new List<Wanderer>();
         /// <summary>Wanderers who were sent into the world for good.</summary>
         public List<Resident> residents = new List<Resident>();
@@ -44,7 +46,7 @@ namespace Nostravector
         public Works works = new Works();
         public DateTime SavedAt => new DateTime(savedAtUtcTicks, DateTimeKind.Utc).ToLocalTime();
 
-        public Wanderer Playing => new Wanderer { id = id, look = look, chapter = chapter, location = location, station = station, place = place, belongings = belongings, standing = standing };
+        public Wanderer Playing => new Wanderer { id = id, look = look, chapter = chapter, location = location, station = station, place = place, belongings = belongings, standing = standing, phone = phone };
         public int Wanderers => 1 + others.Count;
         /// <summary>Somebody always has to stay playable.</summary>
         public bool CanSend => others.Count > 0 && residents.Count < Residents.Most;
@@ -93,7 +95,7 @@ namespace Nostravector
 
         void Become(Wanderer w)
         {
-            id = w.id; look = w.look; chapter = w.chapter; location = w.location; station = w.station ?? new StationProgress(); place = w.place ?? new Place(); belongings = w.belongings ?? new Belongings(); standing = w.standing ?? new Standing();
+            id = w.id; look = w.look; chapter = w.chapter; location = w.location; station = w.station ?? new StationProgress(); place = w.place ?? new Place(); belongings = w.belongings ?? new Belongings(); standing = w.standing ?? new Standing(); phone = w.phone ?? new Handset();
         }
     }
 

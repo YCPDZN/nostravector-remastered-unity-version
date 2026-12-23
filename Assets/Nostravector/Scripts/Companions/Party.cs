@@ -238,6 +238,16 @@ namespace Nostravector
             else Tell($"Everyone: {Orders[(int)order].label.ToLowerInvariant()}");
         }
 
+        /// <summary>An order that came by text. They do the same as if it was spoken, and answer in writing.</summary>
+        /// <returns>What they write back.</returns>
+        public string Texted(Companion one, Order order)
+        {
+            if (Storm && order != Order.Follow) return "Not in this storm. Everybody stays together.";
+            if (order == Order.Build && !Plan()) return "There\u2019s no room for a house where you are. Find me some flat, open ground.";
+            one.Take(order);
+            return one.file.Answer(order).text;
+        }
+
         public bool Storm { get; set; }
 
         /// <summary>The station, or the player's own teleporter when that is nearer. Two never stand on the same spot.</summary>

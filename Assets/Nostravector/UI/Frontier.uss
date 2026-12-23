@@ -491,6 +491,10 @@
     color: var(--silver);
 }
 
+.keys .hints__text {
+    margin-right: 18px;
+}
+
 .tank {
     border-width: 1px;
     border-color: rgba(4, 5, 10, 0.6);

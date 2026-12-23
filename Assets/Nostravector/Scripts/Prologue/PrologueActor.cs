@@ -163,6 +163,7 @@ namespace Nostravector
             Move(dt);
             Settle();
             Hold();
+            HoldPhone();
         }
 
         /// <summary>On their back: one leg drawn up a little, the right hand pressed to the left side, the other where it fell.</summary>

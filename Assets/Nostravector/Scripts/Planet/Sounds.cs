@@ -61,6 +61,15 @@ namespace Nostravector
             });
         }
 
+        /// <summary>A phone in a pocket: it buzzes twice, with a small bell above.</summary>
+        public static AudioClip Buzz() => Make("Buzz", 0.62f, (t, r) =>
+        {
+            float beat = Mathf.Repeat(t, 0.26f), on = t < 0.52f && beat < 0.15f ? Mathf.Sin(beat / 0.15f * Mathf.PI) : 0f;
+            float motor = Mathf.Sign(Mathf.Sin(t * Mathf.PI * 2f * 156f)) * 0.35f + Mathf.Sin(t * Mathf.PI * 2f * 312f) * 0.3f + White(r) * 0.04f;
+            float bell = (Mathf.Sin(t * Mathf.PI * 2f * 1318f) + Mathf.Sin(t * Mathf.PI * 2f * 1976f) * 0.5f) * Mathf.Exp(-t * 9f);
+            return motor * on * 0.6f + bell * 0.5f;
+        });
+
         /// <summary>Two blades, or a blade and a shaft.</summary>
         public static AudioClip Clash()
         {

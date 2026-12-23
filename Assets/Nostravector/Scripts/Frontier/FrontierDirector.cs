@@ -37,7 +37,7 @@ namespace Nostravector
         FrontierView ui;
         PauseMenu pause;
         TouchPad touch;                 // null without a touch screen
-        TouchPad.Button jump, attack, chart, bag, build, swap, shield, command;
+        TouchPad.Button jump, attack, chart, bag, build, swap, shield, command, ringer;
         TouchPad.Button[] planning = Array.Empty<TouchPad.Button>();
         ResidentCrowd crowd;
         Folk folk;
@@ -113,7 +113,7 @@ namespace Nostravector
             Mobile.Fit(GetComponent<UIDocument>(), true);
             var root = GetComponent<UIDocument>().rootVisualElement;
             ui = new FrontierView(root, save.residents.Count);
-            pause = new PauseMenu(root, Snapshot, ui.Refocus, () => { if (!leaving) StartCoroutine(Leave()); }, () => OpenChart());
+            pause = new PauseMenu(root, Snapshot, ui.Refocus, () => { if (!leaving) StartCoroutine(Leave()); }, () => OpenChart(), () => OpenPhone());
             ui.Cancelled += Cancel;
             if (Mobile.On)
             {
@@ -126,6 +126,7 @@ namespace Nostravector
                 swap = touch.Add("SWAP", "pad__swap");
                 shield = touch.Add("GUARD", "pad__guard");
                 command = touch.Add("ORDERS", "pad__orders");
+                ringer = touch.Add("PHONE", "pad__phone");
                 planning = new[] { touch.Add("PIECE", "pad__plan"), touch.Add("MATERIAL", "pad__plan"), touch.Add("TURN", "pad__plan"), touch.Add("REMOVE", "pad__plan") };
                 foreach (var (button, style) in planning.Zip(new[] { "piece", "matter", "turn", "away" }, (b, n) => (b, n))) button.element.AddToClassList("pad__plan--" + style);
             }
@@ -135,6 +136,7 @@ namespace Nostravector
             party = new Party(planet, life, player, ui, save, story, catalog);
             Settle(from, heading, rich);
             BeginConscience(root);
+            BeginCalls(root);
             Aim();
 
             hut = new GameObject("Research Station").transform;
@@ -242,6 +244,7 @@ namespace Nostravector
                 choices.Add(("Where do you live?", () => Offer(OfHouse(r, mind))));
                 choices.Add(("Where have you been?", () => Offer(OfTravels(r, mind))));
             }
+            if (Unlisted) choices.Add(("Can I have your number?", AskNumber));
             choices.Add(("Care to spar?", Challenge));
             // One good and one evil way to treat them, once.
             if (Undecided)
@@ -266,8 +269,10 @@ namespace Nostravector
             if (story.Holds || leaving || jumping) return;
             // On a gamepad the button that goes back in a menu is the one that rolls away in the open.
             // The interface may hear of it some frames later, or when it is let go.
-            if (Rolled && !ui.MapOpen && !camp.SheetOpen && !camp.Building && !camp.Driving && talkingTo == null && !pause.Open) return;
-            if (chartOf.Open) chartOf.Close();
+            if (Rolled && !ui.MapOpen && !camp.SheetOpen && !camp.Building && !camp.Driving && talkingTo == null && !pause.Open && !mobile.Open) return;
+            if (mobile.Open) mobile.Back();
+            else if (mobile.JustChanged) { }
+            else if (chartOf.Open) chartOf.Close();
             else if (chartOf.JustChanged) { }
             else if (ui.MapOpen) ui.Map(false, "");
             else if (camp.Cancel()) { }
@@ -280,7 +285,7 @@ namespace Nostravector
         struct Keys
         {
             public Vector2 move, turn;
-            public bool sprint, stroll, jump, hold, use, attack, map, craft, build, rotate, remove, orders, align;
+            public bool sprint, stroll, jump, hold, use, attack, map, craft, build, rotate, remove, orders, align, phone;
             /// <summary>One of the orders by its number, from 1. 0 for none.</summary>
             public int order;
             /// <summary>1 to share with a companion, -1 to threaten them.</summary>
@@ -301,18 +306,20 @@ namespace Nostravector
             if (bout.On && (story.Holds || leaving || jumping || tale.Storm > 0.3f)) bout.Stop("The bout is off");
             if (!leaving && !jumping && (planet.Ready || Time.timeSinceLevelLoad > 25f)) fade = Mathf.MoveTowards(fade, 0f, dt / 1.6f);
 
-            bool free = !escape.Mine && talkingTo == null && !leaving && !pause.Open && !pause.JustChanged && !story.Holds && !ui.MapOpen && !camp.SheetOpen && !chartOf.Open && !chartOf.JustChanged && !jumping && planet.Ready;
+            bool free = !escape.Mine && talkingTo == null && !leaving && !pause.Open && !pause.JustChanged && !story.Holds && !ui.MapOpen && !camp.SheetOpen && !chartOf.Open && !chartOf.JustChanged && !mobile.Open && !mobile.JustChanged && !jumping && planet.Ready;
             touch?.Tick(free);
             foreach (var b in planning) b.element.EnableInClassList("is-on", camp.Building);
-            if (touch != null) { command.element.EnableInClassList("is-on", !camp.Building && !bout.On); shield.element.EnableInClassList("is-on", bout.On); jump.Text = bout.On ? "DODGE" : "JUMP"; }
+            if (touch != null) { command.element.EnableInClassList("is-on", !camp.Building && !bout.On); ringer.element.EnableInClassList("is-on", !camp.Building && !bout.On); shield.element.EnableInClassList("is-on", bout.On); jump.Text = bout.On ? "DODGE" : "JUMP"; Badge(); }
             if (Gamepad.current?.buttonEast.isPressed == true) rolledAt = Time.unscaledTime;
             var keys = Read();
             if (ui.Sheet.Writing) keys = default;
-            if (bout.On || escape.Chased) { keys.map = keys.craft = keys.build = keys.use = keys.orders = keys.align = false; keys.order = keys.deed = 0; }
+            if (bout.On || escape.Chased) { keys.map = keys.craft = keys.build = keys.use = keys.orders = keys.align = keys.phone = false; keys.order = keys.deed = 0; }
             if (Gamepad.current?.startButton.wasPressedThisFrame == true && !pause.Open) { Cancel(); free = false; }
             if (touch != null && touch.Menu.Pressed) { Cancel(); free = false; }
             if (chartOf.Open) { if (keys.align && !chartOf.JustChanged) chartOf.Close(); keys = default; }
+            if (mobile.Open) { if (keys.phone && !mobile.JustChanged && !mobile.Writing) mobile.Close(); keys = default; }
             chartOf.Tick(even);
+            if (keys.phone && (free || party.Open) && !camp.Building) { OpenPhone(); free = false; }
             if (keys.align && (free || party.Open) && !chartOf.JustChanged) { OpenChart(); free = false; }
             if (keys.deed != 0 && (free || party.Open) && !camp.Building) QuickDeed(keys.deed > 0);
             if (keys.map && !pause.Open && talkingTo == null && !story.Holds && !leaving && !jumping && !camp.SheetOpen) ToggleMap();
@@ -344,7 +351,7 @@ namespace Nostravector
             party.Tick(dt, camp.Driving, party.Storm);
             story.Tick(dt, free && !camp.Driving);
             party.Listen(bout, dt);
-            float wanted = escape.Quiet ? 0f : story.Holds || tale.Speaking || pause.Open ? Behind : Open;
+            float wanted = escape.Quiet ? 0f : story.Holds || tale.Speaking || pause.Open || mobile.Loud ? Behind : Open;
             if (wanted != score && !leaving) AudioDirector.Instance?.FadeMusic(score = wanted, 1.6f);
             Live(dt, free);
             escape.Tick(dt, free, sky.Day);
@@ -362,6 +369,7 @@ namespace Nostravector
             folk.Tick(player.at, dt);
             pause.Tick();
             bool peace = free && !bout.On;
+            Ring(even, peace);
             var near = talkingTo == null && peace && !player.airborne && !camp.Driving && !camp.Building ? Nearest() : null;
             string offer = peace && !camp.Building ? camp.Driving ? camp.Offer : story.Offer ?? tale.Offer ?? escape.Offer : null, thing = peace && near == null && offer == null ? camp.Offer : null;
             var friend = peace && offer == null && near == null && thing == null && !camp.Driving && !camp.Building && !player.airborne && !player.swimming ? animals.Friend(player.at, player.heading) : null;
@@ -443,6 +451,7 @@ namespace Nostravector
                 k.matter = keys.tKey.wasPressedThisFrame ? 1 : 0;
                 k.orders = keys.gKey.wasPressedThisFrame;
                 k.align = keys.lKey.wasPressedThisFrame;
+                k.phone = keys.pKey.wasPressedThisFrame;
                 if (!ui.MapOpen) k.deed = (keys.digit6Key.wasPressedThisFrame ? 1 : 0) - (keys.digit7Key.wasPressedThisFrame ? 1 : 0);
                 k.order = keys.digit1Key.wasPressedThisFrame ? 1 : keys.digit2Key.wasPressedThisFrame ? 2 : keys.digit3Key.wasPressedThisFrame ? 3 : keys.digit4Key.wasPressedThisFrame ? 4 : keys.digit5Key.wasPressedThisFrame ? 5 : 0;
                 k.piece = (keys.digit2Key.wasPressedThisFrame ? 1 : 0) - (keys.digit1Key.wasPressedThisFrame ? 1 : 0);
@@ -499,6 +508,7 @@ namespace Nostravector
                     k.craft |= pad.dpad.up.wasPressedThisFrame;
                     k.build |= pad.dpad.right.wasPressedThisFrame;
                     k.orders |= pad.dpad.left.wasPressedThisFrame;
+                    k.phone |= !mobile.Open && pad.dpad.down.wasPressedThisFrame;
                     if (pad.leftShoulder.wasPressedThisFrame) k.swap = 1;
                 }
             }
@@ -519,6 +529,7 @@ namespace Nostravector
                 k.craft |= bag.Pressed;
                 k.build |= build.Pressed;
                 k.orders |= command.Pressed;
+                k.phone |= ringer.Pressed;
                 if (swap.Pressed) k.swap = 1;
                 if (planning[0].Pressed) k.piece = 1;
                 if (planning[1].Pressed) k.matter = 1;
@@ -545,7 +556,7 @@ namespace Nostravector
             blowWish = keys.attack ? 0.30f : blowWish - dt;
             if (blowWish > 0f && !bout.On && !player.swimming && !player.actor.Attacking) camp.Ready();
             // Nobody talks to people past a blade.
-            player.actor.Wield(talkingTo != null || story.Holds ? null : camp.InHand);
+            player.actor.Wield(talkingTo != null || story.Holds || mobile.Open ? null : camp.InHand);
             Fence(keys, ref wish, dt);
             player.Tick(wish, dt);
             if (!wish.face.HasValue && wish.way.sqrMagnitude < 0.01f && !player.airborne && !player.swimming)

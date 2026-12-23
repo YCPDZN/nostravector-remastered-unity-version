@@ -67,6 +67,8 @@ namespace Nostravector
                 screen.Query(className: name).ForEach(e => { e.style.left = -left; e.style.right = -right; });
             foreach (string name in new[] { "dialog", "pause" })
                 root.Query(className: name).ForEach(e => { e.style.paddingLeft = left; e.style.paddingRight = right; });
+            // As far from the edge as in Touch.uss.
+            root.Query(className: "phone").ForEach(e => e.style.right = 20f + right);
         }
 
         /// <summary>Where the rows of a long view go. A phone is too low to show them all, so there they scroll.</summary>
