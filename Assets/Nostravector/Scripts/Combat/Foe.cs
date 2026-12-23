@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Nostravector
 {
     /// <summary>
-    /// Whoever spars with the player. James, residents and strangers are moved in different ways; this is all that a bout has to know
+    /// Whoever spars with the player. Companions, residents and strangers are moved in different ways; this is all that a bout has to know
     /// about any of them.
     /// </summary>
     public abstract class Foe
@@ -67,24 +67,26 @@ namespace Nostravector
         }
     }
 
-    /// <summary>James Brown, who was a soldier once. He takes a sword of whatever the player fights with.</summary>
-    public class FoeJames : Foe
+    /// <summary>James, or somebody who was imported. They take a sword of whatever the player fights with.</summary>
+    public class FoeCompanion : Foe
     {
-        readonly JamesMeeting story;
+        readonly Companion friend;
+        readonly Func<bool> here;
 
-        public FoeJames(JamesMeeting story, string against)
+        public FoeCompanion(Companion friend, string against, Func<bool> here)
         {
-            this.story = story;
-            name = "James Brown";
-            level = 30;
+            this.friend = friend; this.here = here;
+            name = friend.file.name;
+            level = friend.file.level;
             wit = 0.06f;
             weapon = Arms.Id(Grip.Sword, Arms.Of(against).matter ?? Array.Find(Items.Blades, m => m.id == "metal"));
-            story.Sparring = true;
+            friend.sparring = true;
+            Body.kneel = 0f;
             Body.Wield(weapon);
         }
 
-        public override PrologueActor Body => story.James.actor;
-        public override bool Here => story.Now == JamesMeeting.Stage.Together && !story.Aboard && !story.Holds;
+        public override PrologueActor Body => friend.who.actor;
+        public override bool Here => friend.Shown && here();
 
         public override void Go(Vector2 speed, bool dashing, float face, float dt)
         {
@@ -95,12 +97,12 @@ namespace Nostravector
                 wish.sprint = speed.magnitude > Explorer.Run;
                 wish.way = Vector2.ClampMagnitude(speed / (wish.sprint ? Explorer.Sprint : Explorer.Run), 1f);
             }
-            story.James.Tick(wish, dt);
+            friend.who.Tick(wish, dt);
         }
 
         public override void End(bool? won)
         {
-            story.Sparring = false;
+            friend.sparring = false;
             Body.Calm();
             Body.kneel = Body.cheer = 0f;
             Body.Wield(null);

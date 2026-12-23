@@ -69,6 +69,8 @@ namespace Nostravector
         }
 
         bool Ready => Told.found;
+        /// <summary>The suit or the narrator has something to say, or is saying it.</summary>
+        public bool Speaking => speaking != null || radio.Count > 0;
         /// <summary>From the moment the shelter stands until the storm has blown over.</summary>
         public bool Blowing => Told.sheltered && !Told.weathered;
 

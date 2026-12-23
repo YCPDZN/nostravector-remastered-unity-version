@@ -41,6 +41,7 @@
         <ui:VisualElement name="wanderersView" class="view view--people" picking-mode="Ignore" />
         <ui:VisualElement name="personView" class="view view--person" picking-mode="Ignore" />
         <ui:VisualElement name="mindView" class="view view--person" picking-mode="Ignore" />
+        <ui:VisualElement name="importView" class="view view--person" picking-mode="Ignore" />
 
         <ui:VisualElement name="slotsView" class="view view--slots" picking-mode="Ignore" />
 

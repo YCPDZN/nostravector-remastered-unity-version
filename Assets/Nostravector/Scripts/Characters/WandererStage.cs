@@ -28,14 +28,25 @@ namespace Nostravector
             yaw = targetYaw = horizonYaw;
             if (star != null) starLevel = star.intensity;
             if (rim != null) rimLevel = rim.intensity;
-            Show(SaveSystem.Load()?.look ?? new WandererLook());
+            var save = SaveSystem.Load();
+            Show(save?.look ?? new WandererLook(), Morals.Dusk(save?.standing?.at ?? 0f));
         }
 
-        public void Show(WandererLook look)
+        /// <param name="dusk">How dark their deeds have made their clothes, 0 to 1.</param>
+        public void Show(WandererLook look, float dusk = 0f)
         {
             var entry = catalog[look.species];
             Stand(entry.BodyFor(look));
+            current.WearCape(true);
             current.Apply(look, entry);
+            current.Darken(dusk);
+        }
+
+        /// <summary>Somebody from another game, dressed as they are there.</summary>
+        public void ShowGuest(WandererLook look, float dusk = 0f)
+        {
+            Show(look, dusk);
+            current.WearCape(false);
         }
 
         /// <summary>Somebody from the Nostrapedia takes the spot, as a black outline while their file is classified.</summary>

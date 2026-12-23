@@ -191,6 +191,7 @@ namespace Nostravector
             ambientSky = RenderSettings.ambientSkyColor; ambientEquator = RenderSettings.ambientEquatorColor; ambientGround = RenderSettings.ambientGroundColor;
 
             player = PrologueActor.Cast("Wanderer", save?.look ?? new WandererLook(), catalog, transform);
+            player.Body.Darken(Morals.Dusk(save?.standing?.at ?? 0f));
             james = PrologueActor.Cast("James Brown", PrologueDirector.JamesLook(catalog), catalog, transform);
             james.walk = player.walk = 0f;
             dream.SetActive(false);

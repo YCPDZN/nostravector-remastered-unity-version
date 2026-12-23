@@ -56,6 +56,12 @@ namespace Nostravector
 
         public bool On => stage != Stage.None;
         public bool Fighting => stage == Stage.Fight;
+        public bool Over => stage == Stage.Over;
+        /// <summary>Once it is over: the player won.</summary>
+        public bool Won => won;
+        /// <summary>How much health the player and the other one have left, 0 to 1.</summary>
+        public float Mine => me.Left;
+        public float Theirs => them.Left;
         /// <summary>The camera and the player keep their eyes on the other one.</summary>
         public bool Locked { get; private set; }
         /// <summary>How fast time passes: slower for the blink of an eye when something lands.</summary>

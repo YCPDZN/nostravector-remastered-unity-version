@@ -37,7 +37,7 @@ namespace Nostravector
         FrontierView ui;
         PauseMenu pause;
         TouchPad touch;                 // null without a touch screen
-        TouchPad.Button jump, attack, chart, bag, build, swap, shield;
+        TouchPad.Button jump, attack, chart, bag, build, swap, shield, command;
         TouchPad.Button[] planning = Array.Empty<TouchPad.Button>();
         ResidentCrowd crowd;
         Folk folk;
@@ -48,6 +48,7 @@ namespace Nostravector
         Jetpack pack;
         Footprints prints;
         JamesMeeting story;
+        Party party;
         Camp camp;
         CampStory tale;
         Soil soil;
@@ -108,7 +109,7 @@ namespace Nostravector
             Mobile.Fit(GetComponent<UIDocument>(), true);
             var root = GetComponent<UIDocument>().rootVisualElement;
             ui = new FrontierView(root, save.residents.Count);
-            pause = new PauseMenu(root, Snapshot, ui.Refocus, () => { if (!leaving) StartCoroutine(Leave()); });
+            pause = new PauseMenu(root, Snapshot, ui.Refocus, () => { if (!leaving) StartCoroutine(Leave()); }, () => OpenChart());
             ui.Cancelled += Cancel;
             if (Mobile.On)
             {
@@ -120,13 +121,16 @@ namespace Nostravector
                 build = touch.Add("BUILD", "pad__build");
                 swap = touch.Add("SWAP", "pad__swap");
                 shield = touch.Add("GUARD", "pad__guard");
+                command = touch.Add("ORDERS", "pad__orders");
                 planning = new[] { touch.Add("PIECE", "pad__plan"), touch.Add("MATERIAL", "pad__plan"), touch.Add("TURN", "pad__plan"), touch.Add("REMOVE", "pad__plan") };
                 foreach (var (button, style) in planning.Zip(new[] { "piece", "matter", "turn", "away" }, (b, n) => (b, n))) button.element.AddToClassList("pad__plan--" + style);
             }
             crowd.Said += (agent, text) => ui.Log(agent, text);
             story = JamesMeeting.Begin(planet, life, catalog, ui, save.station, player);
             story.Changed += () => Snapshot();
+            party = new Party(planet, life, player, ui, save, story, catalog);
             Settle(from, heading, rich);
+            BeginConscience(root);
             Aim();
 
             hut = new GameObject("Research Station").transform;
@@ -215,28 +219,34 @@ namespace Nostravector
         void Offer(string line)
         {
             var (r, mind) = (talkingTo.who, talkingTo.mind);
+            var choices = new System.Collections.Generic.List<(string, Action)>();
             if (r is Stranger)
             {
                 var words = folk.speech;
-                ui.Talk(talkingTo, line,
-                    ("Who are you?", () => Offer(words.Introduce(r, mind) + " " + words.Work(r, mind))),
-                    ("What is this place like?", () => Offer(words.Here(r, mind))),
-                    ("Where should I go next?", () => Offer(folk.Advice(talkingTo, save.station.seen, luck))),
-                    ("Have you heard any news?", () => Offer(words.Say("news", r, mind))),
-                    ("Any advice?", () => Offer(words.Say("tip", r, mind))),
-                    ("Care to spar?", Challenge),
-                    ("Goodbye.", StopTalking));
-                return;
+                choices.Add(("Who are you?", () => Offer(words.Introduce(r, mind) + " " + words.Work(r, mind))));
+                choices.Add(("What is this place like?", () => Offer(words.Here(r, mind))));
+                choices.Add(("Where should I go next?", () => Offer(folk.Advice(talkingTo, save.station.seen, luck))));
+                choices.Add(("Have you heard any news?", () => Offer(words.Say("news", r, mind))));
+                choices.Add(("Any advice?", () => Offer(words.Say("tip", r, mind))));
             }
-            ui.Talk(talkingTo, line,
-                ("What are you up to?", () => Offer(speech.Say("doing", r, mind))),
-                ("Tell me about yourself.", () => Offer(speech.Introduce(r, mind))),
-                ("What is this place like?", () => Offer(speech.About(planet.AtHome && UnityEngine.Random.value < 0.6f ? "place.antarctica" : "place.any", r, mind))),
-                ("Who are your friends?", () => Offer(OfFriends(r, mind))),
-                ("Where do you live?", () => Offer(OfHouse(r, mind))),
-                ("Where have you been?", () => Offer(OfTravels(r, mind))),
-                ("Care to spar?", Challenge),
-                ("Goodbye.", StopTalking));
+            else
+            {
+                choices.Add(("What are you up to?", () => Offer(speech.Say("doing", r, mind))));
+                choices.Add(("Tell me about yourself.", () => Offer(speech.Introduce(r, mind))));
+                choices.Add(("What is this place like?", () => Offer(speech.About(planet.AtHome && UnityEngine.Random.value < 0.6f ? "place.antarctica" : "place.any", r, mind))));
+                choices.Add(("Who are your friends?", () => Offer(OfFriends(r, mind))));
+                choices.Add(("Where do you live?", () => Offer(OfHouse(r, mind))));
+                choices.Add(("Where have you been?", () => Offer(OfTravels(r, mind))));
+            }
+            choices.Add(("Care to spar?", Challenge));
+            // One good and one evil way to treat them, once.
+            if (Undecided)
+            {
+                choices.Add(("You look cold. Take some of my supplies.", GiveThem));
+                choices.Add(("Hand over what you carry.", RobThem));
+            }
+            choices.Add(("Goodbye.", StopTalking));
+            ui.Talk(talkingTo, line, choices.ToArray());
         }
 
         void StopTalking()
@@ -253,7 +263,9 @@ namespace Nostravector
             // On a gamepad the button that goes back in a menu is the one that rolls away in the open.
             // The interface may hear of it some frames later, or when it is let go.
             if (Rolled && !ui.MapOpen && !camp.SheetOpen && !camp.Building && !camp.Driving && talkingTo == null && !pause.Open) return;
-            if (ui.MapOpen) ui.Map(false, "");
+            if (chartOf.Open) chartOf.Close();
+            else if (chartOf.JustChanged) { }
+            else if (ui.MapOpen) ui.Map(false, "");
             else if (camp.Cancel()) { }
             else if (talkingTo != null) StopTalking();
             else if (!pause.JustChanged) pause.Show();
@@ -264,7 +276,11 @@ namespace Nostravector
         struct Keys
         {
             public Vector2 move, turn;
-            public bool sprint, stroll, jump, hold, use, attack, map, craft, build, rotate, remove;
+            public bool sprint, stroll, jump, hold, use, attack, map, craft, build, rotate, remove, orders, align;
+            /// <summary>One of the orders by its number, from 1. 0 for none.</summary>
+            public int order;
+            /// <summary>1 to share with a companion, -1 to threaten them.</summary>
+            public int deed;
             /// <summary>The attack button is down, which holds a blow back; and the rest of what a fight takes.</summary>
             public bool draw, guard, dodge, look;
             /// <summary>The next piece or material, or the one before.</summary>
@@ -281,18 +297,24 @@ namespace Nostravector
             if (bout.On && (story.Holds || leaving || jumping || tale.Storm > 0.3f)) bout.Stop("The bout is off");
             if (!leaving && !jumping && (planet.Ready || Time.timeSinceLevelLoad > 25f)) fade = Mathf.MoveTowards(fade, 0f, dt / 1.6f);
 
-            bool free = talkingTo == null && !leaving && !pause.Open && !pause.JustChanged && !story.Holds && !ui.MapOpen && !camp.SheetOpen && !jumping && planet.Ready;
+            bool free = talkingTo == null && !leaving && !pause.Open && !pause.JustChanged && !story.Holds && !ui.MapOpen && !camp.SheetOpen && !chartOf.Open && !chartOf.JustChanged && !jumping && planet.Ready;
             touch?.Tick(free);
             foreach (var b in planning) b.element.EnableInClassList("is-on", camp.Building);
-            if (touch != null) { shield.element.EnableInClassList("is-on", bout.On); jump.Text = bout.On ? "DODGE" : "JUMP"; }
+            if (touch != null) { command.element.EnableInClassList("is-on", !camp.Building && !bout.On); shield.element.EnableInClassList("is-on", bout.On); jump.Text = bout.On ? "DODGE" : "JUMP"; }
             if (Gamepad.current?.buttonEast.isPressed == true) rolledAt = Time.unscaledTime;
             var keys = Read();
             if (ui.Sheet.Writing) keys = default;
-            if (bout.On) keys.map = keys.craft = keys.build = keys.use = false;
+            if (bout.On) { keys.map = keys.craft = keys.build = keys.use = keys.orders = keys.align = false; keys.order = keys.deed = 0; }
             if (Gamepad.current?.startButton.wasPressedThisFrame == true && !pause.Open) { Cancel(); free = false; }
             if (touch != null && touch.Menu.Pressed) { Cancel(); free = false; }
+            if (chartOf.Open) { if (keys.align && !chartOf.JustChanged) chartOf.Close(); keys = default; }
+            chartOf.Tick(even);
+            if (keys.align && (free || party.Open) && !chartOf.JustChanged) { OpenChart(); free = false; }
+            if (keys.deed != 0 && (free || party.Open) && !camp.Building) QuickDeed(keys.deed > 0);
             if (keys.map && !pause.Open && talkingTo == null && !story.Holds && !leaving && !jumping && !camp.SheetOpen) ToggleMap();
             if (keys.craft && (free || camp.SheetOpen)) { camp.Toggle(); free = false; }
+            else if (keys.orders && (free || party.Open) && !camp.Building) { party.Toggle(); free = false; }
+            else if (keys.order > 0 && (free || party.Open) && !camp.Building) party.Quick((Order)(keys.order - 1));
             Hold(free && !Mobile.On);
             if (free)
             {
@@ -310,8 +332,10 @@ namespace Nostravector
             soil = planet.SoilAt(player.at);
             sky.Tick(player.at, soil);
             life.Tick(dt, player.at);
-            story.Aboard = camp.Driving;
+            party.Storm = tale.Storm > 0.3f;
+            party.Tick(dt, camp.Driving, party.Storm);
             story.Tick(dt, free && !camp.Driving);
+            party.Listen(bout, dt);
             Live(dt, free);
             Aim();
 
@@ -329,8 +353,8 @@ namespace Nostravector
             var near = talkingTo == null && peace && !player.airborne && !camp.Driving && !camp.Building ? Nearest() : null;
             string offer = peace && !camp.Building ? camp.Driving ? camp.Offer : story.Offer ?? tale.Offer : null, thing = peace && near == null && offer == null ? camp.Offer : null;
             var friend = peace && offer == null && near == null && thing == null && !camp.Driving && !camp.Building && !player.airborne && !player.swimming ? animals.Friend(player.at, player.heading) : null;
-            bool match = peace && offer == null && near == null && thing == null && friend == null && !camp.Driving && !camp.Building && SeesJames;
-            ui.Prompt(offer ?? (near != null ? $"Talk to {Speech.Name(near.who.look.callsign)}" : friend != null ? $"Stroke the {Wildlife.Called(friend.kind)}" : thing ?? (match ? "Spar with James Brown" : null)));
+            var mate = peace && offer == null && near == null && thing == null && friend == null && !camp.Driving && !camp.Building && !player.airborne ? party.Facing(orbit) : null;
+            ui.Prompt(offer ?? (near != null ? $"Talk to {Speech.Name(near.who.look.callsign)}" : friend != null ? $"Stroke the {Wildlife.Called(friend.kind)}" : thing ?? (mate != null ? $"Give {mate.file.First} orders" : null)));
             if (keys.use)
             {
                 if (camp.Driving) { if (offer != null) camp.Use(); }
@@ -338,7 +362,7 @@ namespace Nostravector
                 else if (near != null) StartTalking(near);
                 else if (thing != null) camp.Use();
                 else if (friend != null) ui.Gain(animals.Stroke(friend), true);
-                else if (match) Spar(new FoeJames(story, camp.InHand));
+                else if (mate != null) party.Toggle(mate);
             }
             ui.Plan(camp.Building && talkingTo == null && !camp.SheetOpen && !ui.MapOpen && !story.Holds ? camp.builder : null);
 
@@ -353,6 +377,7 @@ namespace Nostravector
                 a.actor.gameObject.SetActive(a == talkingTo || way.x * way.x + way.z * way.z > 0.8f && !InTheWay(a.actor.ground));
             }
             if (story.James.actor.gameObject.activeSelf) story.James.actor.Body.gameObject.SetActive(story.Holds || (story.James.actor.ground + new Vector3(0f, 1.2f, 0f) - eye).sqrMagnitude > 1.7f && !InTheWay(story.James.actor.ground));
+            foreach (var c in party.Imported) if (c.Shown) c.who.actor.Body.gameObject.SetActive((c.who.actor.ground + new Vector3(0f, 1.2f, 0f) - eye).sqrMagnitude > 1.7f && !InTheWay(c.who.actor.ground));
             // With their back against a wall the camera is right behind their eyes.
             if (!camp.Driving && !story.Holds) player.actor.Body.gameObject.SetActive((player.actor.ground + new Vector3(0f, 1.35f, 0f) - eye).sqrMagnitude > 0.65f);
             else if (story.Holds) player.actor.Body.gameObject.SetActive(true);
@@ -404,6 +429,10 @@ namespace Nostravector
                 k.draw = keys.fKey.isPressed;
                 k.dodge = keys.vKey.wasPressedThisFrame;
                 k.matter = keys.tKey.wasPressedThisFrame ? 1 : 0;
+                k.orders = keys.gKey.wasPressedThisFrame;
+                k.align = keys.lKey.wasPressedThisFrame;
+                if (!ui.MapOpen) k.deed = (keys.digit6Key.wasPressedThisFrame ? 1 : 0) - (keys.digit7Key.wasPressedThisFrame ? 1 : 0);
+                k.order = keys.digit1Key.wasPressedThisFrame ? 1 : keys.digit2Key.wasPressedThisFrame ? 2 : keys.digit3Key.wasPressedThisFrame ? 3 : keys.digit4Key.wasPressedThisFrame ? 4 : keys.digit5Key.wasPressedThisFrame ? 5 : 0;
                 k.piece = (keys.digit2Key.wasPressedThisFrame ? 1 : 0) - (keys.digit1Key.wasPressedThisFrame ? 1 : 0);
                 if (ui.MapOpen)
                 {
@@ -457,6 +486,7 @@ namespace Nostravector
                 {
                     k.craft |= pad.dpad.up.wasPressedThisFrame;
                     k.build |= pad.dpad.right.wasPressedThisFrame;
+                    k.orders |= pad.dpad.left.wasPressedThisFrame;
                     if (pad.leftShoulder.wasPressedThisFrame) k.swap = 1;
                 }
             }
@@ -476,6 +506,7 @@ namespace Nostravector
                 k.map |= chart.Pressed || ui.MapTapped;
                 k.craft |= bag.Pressed;
                 k.build |= build.Pressed;
+                k.orders |= command.Pressed;
                 if (swap.Pressed) k.swap = 1;
                 if (planning[0].Pressed) k.piece = 1;
                 if (planning[1].Pressed) k.matter = 1;
@@ -515,8 +546,9 @@ namespace Nostravector
             if (Strikes()) { effects.pitch = UnityEngine.Random.Range(0.9f, 1.15f); effects.PlayOneShot(swing, 0.5f * loud); }
             if (body.Struck && !bout.On)
             {
-                animals.Struck(player.at, player.heading, camp.ArmReach);
+                var animal = animals.Struck(player.at, player.heading, camp.ArmReach);
                 if (camp.Struck()) { effects.PlayOneShot(smash, 0.8f * loud); shake = 0.7f; }
+                else if (animal != null) Hit(animal);
                 shake = Mathf.Max(shake, 0.18f);
             }
             if (body.Stepped)

@@ -18,19 +18,23 @@ A sci-fi game made in Unity: the Unity version of Nostravector Remastered.
 - The main menu has its own theme (`Audio/Theme_Menu.mp3`). The rest of the game keeps the ambience (`Audio/Music_Menu.wav`), and the two fade into each other
 - The character you create takes the astronaut's place on the main menu
 - The prologue plays when a new character sets out: the Milky Way, Earth and Antarctica, then the wanderer's collapse and James Brown's rescue. It ends on the Chapter I card and leads into the research station. Space, Enter or a click moves on a line; Esc skips the current part
-- The Nostrapedia: 24 files in six sections, each with its character standing on the ridge. All of them are open for now; they can be redacted until their chapters are reached
+- The Nostrapedia: 24 files in six sections, each with its character standing on the ridge. They are redacted until their chapters are reached: bars instead of words, and a black outline on the ridge. In Chapter I that is all of them
 - **Wanderers**: a save can hold many wanderers, each with their own story. Send one into the world and they become a *resident*: they live on by themselves, gain levels and can never be played again
+- **Import a character**, under **Wanderers**: brings young Thomas Hawthorne over from ORION, in the model he has there, as a companion. Choosing him again lets him go. *The Project BC characters are coming in a later update*
 - Three save slots, as in the browser game: **Save game**, **Load game** and **Delete a save** on the main menu, and in the pause menu (Esc) in the research station and on the ice. A save puts you back exactly where you stood. The game also keeps itself up to date for **Continue**
 - The research station: the wanderer comes round in a bunk, talks to James Brown, looks at five things and sleeps. In the dream the leader of their own species speaks: Darius Ancin, Vishara, Hak, Am-Grek, Timpur IV or Tyrotaronus. When they wake James is gone and the hatch is open. E uses things, dragging looks around, Esc leaves and keeps your progress
 - Antarctica: once you have gone out through the hatch, **Continue** puts you on the ice beside a lantern, where the residents spend their time. They walk, mine, talk, race, dance, spar and argue, and you can talk to them. WASD or the left stick walks, Shift runs, dragging or the right stick looks around, E or the bottom gamepad button talks, Esc leaves
 - The whole Earth: Antarctica is one end of a planet 1,000 km around with the real continents, seas and climates. It can be crossed on foot, by jetpack and swimming, with a 40-minute day. The map (M) shows where you are and how many of the seven continents you have reached
 - Finding James: his tracks lead from the station to a meeting with Silas Brennan, an armoured officer of Terra Imperia. Speak to him afterwards and he comes along
+- Give orders: every companion takes them, James and Thomas alike. Press G (d-pad left, or ORDERS on a phone), or walk up to one of them and press E. Mine, Explore, Meet me back at base, Wander around, Follow me, or Build a house near me; keys 1 to 5 give the first five straight away. Orders go to one of them or to everyone, and each answers in their own voice. What they dig up goes into your bag. *Characters such as Javek will be added in a later update*
+- Combat lines: companions speak when a bout begins, when they are hit, when they win one, when you are in trouble and when you win. Heroes and villains have different ones, and which a companion uses follows their alignment. James has a single set in Chapter I
+- Alignment, as in Knights of the Old Republic: you and your companions start neutral, and what you do moves you between Awakened Villain (−100) and Enlightened Hero (+100). Sharing supplies, giving to somebody who is cold and leaving lights are good deeds; intimidating, robbing and hitting harmless animals are evil ones. Heroic companions approve of good deeds and villainous ones of evil deeds. If they approve they move towards your side, if not they move away from it. Clothes darken on the way down. Press L for the chart, or choose Alignment in the pause menu or the orders. Nobody can read James
 - Moving: walk (Ctrl), run, sprint (Shift), jump (Space), jetpack (hold Space), swim, and a three-hit attack (click or F) that breaks stones. The same moves work for all six species
 - Crafting: hit rocks, bushes, trees, ore and supply crates, open the bag (C) and make tools, furniture, armour, a teleporter or a rover. Most things need a crafting table or a furnace in reach
 - Ore: coal, iron, frost crystal, obsidian, lapis, gold, emerald, ruby, sapphire, diamond, sunstone, lunar ore and bedrock, each in the parts of the Earth that suit it, and each needing a good enough pickaxe. What is mined comes back after some hours. Carax ore makes the best of everything, but it is only found on Carax, which cannot be reached yet
 - Weapons: swords, battle axes, spears, naginatas and scythes of stone, metal, gems, sunstone, lunar ore and Carax ore. What you choose is in your right hand, whatever your species, and the pickaxe comes out by itself for ore. Axes fell trees faster. Residents carry their own, and so do some travellers
 - Fighting: three quick blows, a heavy one (hold the button), a guard, a roll (V with a direction) and a hop back (V without). The moves work anywhere, for all six species
-- Sparring: look at James and press E, or ask anybody else in a conversation. Both sides have health and stamina, and the camera stays on your opponent. Raise your guard just before a blow lands and it is parried, which leaves them open. Strike just before it lands and you go straight through them (a flash counter). The difficulty of the save decides how short those moments are and how well others fight. Armour takes part of every blow. Nobody is hurt, and nothing of a bout is saved. Walk away to end it
+- Sparring: choose "Care to spar?" at the end of a companion's orders, or ask anybody else in a conversation. Both sides have health and stamina, and the camera stays on your opponent. Raise your guard just before a blow lands and it is parried, which leaves them open. Strike just before it lands and you go straight through them (a flash counter). The difficulty of the save decides how short those moments are and how well others fight. Armour takes part of every blow. Nobody is hurt, and nothing of a bout is saved. Walk away to end it
 - Building (B): floors, walls, doors, windows, roofs, stairs, pillars and railings of wood, stone, metal, solar, lunar, obsidian or bedrock, as many storeys as you like. Beds, chests, mannequins, signs and lanterns stand wherever there is room
 - Eleven sets of armour in four pieces, which keep out the cold. A mannequin holds a set and swaps it with yours
 - Rovers to drive, and teleporters that all reach each other. One already stands by the station. The cities, the wonders and the camps in the wild answer only after the dream that ends the chapter in Antarctica (`StationProgress.WorldOpen`)
@@ -58,6 +62,7 @@ A sci-fi game made in Unity: the Unity version of Nostravector Remastered.
 | `Scripts/Residents`, `Resources/ResidentLines.json` | Residents: who they are, what they do and everything they say |
 | `Scripts/Station`, `Art/Station`, `Audio/Station`, `UI/Station.uxml` | The research station and the dream |
 | `Scripts/Frontier`, `UI/Frontier.uxml` | The open world: camera, residents, James and the officer, compass and map |
+| `Scripts/Companions`, `Resources/CompanionLines.json`, `Resources/Companions` | Companions: `Companion.cs` carries out orders, `Party.cs` gives them and does the talking, `Hut.cs` is the house they build, `Morals.cs` and `AlignmentView.cs` are the alignment chart. The lines and recordings are the browser game's |
 | `Scripts/Crafting`, `Resources/Crafting`, `UI/Craft.uss` | `Items.cs` has every item, recipe, material and set of armour; `Pieces.cs` what can be built; `Builder.cs` the rules of building; `OreField.cs` which ore lies where; `Settlement.cs` what stands in the world; `Arms.cs` the weapons and who carries which; `Pen.cs` draws all of it, so there are no model files |
 | `Scripts/Frontier/Camp.cs`, `CampStory.cs`, `Resources/Camp` | What the player does with it, and the story from the camp to the dream, with its voices |
 | `Scripts/World` | Cities, wonders and camps: `Sights.cs` lists them, `Mason.cs` builds them, `SightShow.cs` brings them into view. No model files |
@@ -76,6 +81,7 @@ A sci-fi game made in Unity: the Unity version of Nostravector Remastered.
 | --- | --- | --- |
 | Bag, crafting, armour | C, I or Tab | D-pad up |
 | Build, and stop building | B | D-pad right, D-pad left |
+| Give orders | G, E beside a companion, or 1 to 5 | D-pad left |
 | Change what you hold | Q or the wheel | Left shoulder |
 | Strike, or hold back for a heavy blow | Click or F | X or right trigger |
 | Guard | Hold the right mouse button | Hold the left trigger |
@@ -85,6 +91,8 @@ A sci-fi game made in Unity: the Unity version of Nostravector Remastered.
 | Other piece | Wheel, or 1 and 2 | D-pad up and down |
 | Other material, turn, take down | T, R, X | D-pad right, left shoulder, left trigger |
 | Use, talk, get into or out of the rover | E | Y |
+| Alignment chart | L | Start, then Alignment |
+| Share supplies with a companion, or intimidate them | 6, 7 | D-pad left, then the list |
 | Pause | Esc | Start |
 | Map | M, then 1 to 4 for its layers and N for nearby | Select |
 
@@ -119,6 +127,14 @@ A sci-fi game made in Unity: the Unity version of Nostravector Remastered.
 - The lines come from the browser game. Swearing, and lines about empires, guilds, bases and space flight, are left out because those are not in this version.
 - Every playable body has the same 15 bones (the Oilkoumene also have a tail), so a movement written once in `Locomotion.cs` works for everybody. Models of the story cast that are not playable keep the older, stiffer rig.
 
+## Companions
+
+- `Resources/CompanionLines.json` holds every companion of the browser game with their answers to the six orders and their combat lines, five for heroes and five for villains, word for word. Only those with `"here": true` are in this game so far: James and Thomas.
+- **Still to come:** companions such as Javek, and the Project BC characters (Josiah Richards, Peter Chambers, Gareth Williams and Kevin Murderhorn). Their lines are in the file already. Each needs a body in `CompanionFile.Look`, a `voice`, and `"here": true`.
+- Recordings go in `Resources/Companions` as `Voice_Order_1` to `6`, `Voice_Hero_1` to `5` and `Voice_Villain_1` to `5`. A missing one leaves the line as a subtitle. Thomas's ten combat lines have not been recorded yet, in the browser game either.
+- Combat lines come in this order: a fight begins, they win it, they are hurt, you are in trouble, you have won.
+- `Morals.cs` has the alignment chart and what each deed does to everybody who sees it, with the numbers of the browser game. `Scripts/Frontier/Conscience.cs` has the deeds. Each wanderer has their own alignment, and their companions' with it, as `standing` in the save. Companions see a deed from within 45 metres. From +34 or −34 somebody is a hero or a villain, and a companion at −34 uses their villain lines. A companion with `"unread": true` never moves.
+
 ## Human wardrobe
 
 - `maleWardrobe` and `femaleWardrobe` in `Data/Species.json` list the armour, faces and hair, in menu order. The first of each is the default. Run **Tools > Nostravector > Rebuild species** after a change.
@@ -132,8 +148,8 @@ A sci-fi game made in Unity: the Unity version of Nostravector Remastered.
 
 ## Nostrapedia
 
-- Every file is open while **Declassify All** is ticked on `Data/Nostrapedia.asset`, in builds too. Untick it to redact them by chapter.
-- With it unticked, a file opens when `chapter` in the save reaches the file's own `chapter`. To open them, set `save.chapter` and call `SaveSystem.Write(save)` when a chapter begins.
+- The files are redacted by chapter. Tick **Declassify All** on `Data/Nostrapedia.asset` to open every one of them, in builds too.
+- A file opens when `chapter` in the save reaches the file's own `chapter`. To open them, set `save.chapter` and call `SaveSystem.Write(save)` when a chapter begins.
 - To add or change a file, edit `Data/Nostrapedia.json`, then run **Tools > Nostravector > Rebuild Nostrapedia**. A new character needs `Name.fbx`, `Name_BaseColor.jpg` and `Name_Surface.png` in `Art/Cast`, with bones named Chest, Head, Arm_L and Arm_R.
 - Silas Brennan has no model of his own. `"helmet": true` in his file puts Croxian's armour from `Art/Human` in his colours under a closed helmet. The colours and the helmet are in `Scripts/Frontier/JamesMeeting.cs`, so he looks the same on the ice.
 - Vishara, Nyrexia, Alexia, Am-Grek, Timpur IV, Khazglar, Charon and Kizna have only the five bones they breathe and look around with. The three sisters share one model and differ only in `_BaseColor.jpg`. Kizna is Charon's model, slimmer (0.84 wide, 0.9 deep), with her own paint from Nostra Tactics 2.

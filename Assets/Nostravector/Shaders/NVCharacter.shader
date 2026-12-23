@@ -24,6 +24,7 @@ Shader "Nostravector/Character"
         _Drift ("How far loose cloth trails (metres)", Vector) = (0, 0, 0, 0)
         [Toggle] _Posed ("Hide faces between limbs (turn on when the character moves)", Float) = 0
         _Redacted ("Redacted to an outline", Range(0, 1)) = 0
+        _Dusk ("How dark a villain's clothes have become", Range(0, 1)) = 0
     }
     SubShader
     {
@@ -34,7 +35,7 @@ Shader "Nostravector/Character"
         CBUFFER_START(UnityPerMaterial)
             float4 _BaseMap_ST, _RefLum, _SkinRef, _Wind, _Drift;
             half4 _SkinTint, _ArmourTint, _TrimTint, _HairTint;
-            float _BumpScale, _Glow, _Visor, _Posed, _Redacted;
+            float _BumpScale, _Glow, _Visor, _Posed, _Redacted, _Dusk;
         CBUFFER_END
         // A hand modelled against a thigh is joined to it. At rest that is invisible; once the arm swings the join would stretch into a sheet.
         float4 Unweld(float4 cs, half weld) { return _Posed * weld > 0.5 ? float4(0, 0, -2, 1) : cs; }
@@ -109,6 +110,9 @@ Shader "Nostravector/Character"
                 col = Paint(col, _ArmourTint, _RefLum.y, m.g, 0.06);
                 col = Paint(col, _TrimTint, _RefLum.z, m.b, 0.04);
                 col = Paint(col, _HairTint, _RefLum.w, m.a, 0.10);
+                half3 lamp = col;
+                // Clothes and armour go nearly black. Skin and hair stay as they are, and so does whatever shines.
+                col = lerp(col, half3(0.0037, 0.0040, 0.0056), _Dusk * 0.8 * (1.0 - saturate(max(m.r, m.a))));
 
                 half3 nTS = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, i.uv), _BumpScale);
                 half side = IS_FRONT_VFACE(face, 1.0, -1.0);
@@ -122,7 +126,7 @@ Shader "Nostravector/Character"
                 d.normalTS = nTS;
                 d.occlusion = 1;
                 d.alpha = 1;
-                d.emission = col * s.b * _Glow;
+                d.emission = lamp * s.b * _Glow;
 
                 InputData x = (InputData)0;
                 x.positionWS = i.ws;

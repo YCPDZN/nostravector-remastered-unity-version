@@ -22,7 +22,8 @@ namespace Nostravector
         public bool JustChanged => Time.frameCount - changedAt < 3;
 
         /// <param name="current">Writes the game as it is now and hands it over. Null when there is nothing to save.</param>
-        public PauseMenu(VisualElement root, Func<ExpeditionSave> current, Action resumed, Action leave)
+        /// <param name="chart">Opens the alignment chart, where there is one.</param>
+        public PauseMenu(VisualElement root, Func<ExpeditionSave> current, Action resumed, Action leave, Action chart = null)
         {
             this.resumed = resumed;
             // The style sheets may sit on the screen beside this rather than on the root above it.
@@ -35,6 +36,7 @@ namespace Nostravector
             title.AddToClassList("view__title");
             list.Add(title);
             Add("RESUME", Close);
+            if (chart != null) Add("ALIGNMENT", () => { Close(); chart(); });
             Add("SAVE GAME", () => ShowSlots(SlotMode.Save));
             Add("LOAD GAME", () => ShowSlots(SlotMode.Load));
             Add("DELETE A SAVE", () => ShowSlots(SlotMode.Delete));

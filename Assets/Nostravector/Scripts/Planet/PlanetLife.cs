@@ -205,6 +205,27 @@ namespace Nostravector
             return p;
         }
 
+        /// <summary>The nearest tree or loose stone somebody could break, how thick it is, and whether it is a tree. Null for none.</summary>
+        public (Vector3 foot, float girth, bool tree)? Nearest(Vector3 p, float within, bool trees, bool stones, System.Func<Vector3, bool> wanted)
+        {
+            (Vector3, float, bool)? best = null;
+            foreach (var c in cells.Values)
+            {
+                if (!c.ready || c.layer == 2) continue;
+                foreach (var r in c.rooted)
+                {
+                    bool stone = Stone(r.kind), tree = r.kind >= (int)Plant.Pine && r.kind < (int)Plant.Cactus;
+                    if (!(stone && stones && r.size > 0.35f || tree && trees)) continue;
+                    var foot = Foot(c, r);
+                    float far = new Vector2(foot.x - p.x, foot.z - p.z).magnitude;
+                    if (far >= within || foot.y < Planet.SeaLevel(foot.x, foot.z) || !wanted(foot)) continue;
+                    within = far;
+                    best = (foot, stone && r.size < 0.55f ? 0.2f : Girth(r), tree);
+                }
+            }
+            return best;
+        }
+
         /// <summary>
         /// A blow at whatever stands there. Stones break at once, bushes give cloth, a tree takes three blows, or fewer with an axe. What it yields goes into
         /// the list. True when something was hit.

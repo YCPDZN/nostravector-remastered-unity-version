@@ -35,7 +35,7 @@ namespace Nostravector
         public TextField Words { get; }
         /// <summary>The menu does these.</summary>
         public Action<Person> Opened, Played, Edited, Sending, Sent, Minded;
-        public Action Created, Back;
+        public Action Created, Imports, Back;
 
         static readonly string[] Alignments = { "Hero", "Neutral", "Villain" };
         static readonly string[] AlignmentNotes =
@@ -104,7 +104,7 @@ namespace Nostravector
         public static string Summary(ExpeditionSave save)
         {
             int away = save.residents.Count;
-            string text = save.Wanderers == 1 ? "Change how you look, or make another wanderer." : $"{save.Wanderers} wanderers to play as.";
+            string text = save.Wanderers == 1 ? "Change how you look, make another wanderer, or import a character." : $"{save.Wanderers} wanderers to play as.";
             return away == 0 ? text : $"{text} {away} {(away == 1 ? "resident lives" : "residents live")} in this world.";
         }
 
@@ -117,6 +117,9 @@ namespace Nostravector
             ListLines.Clear();
             var add = Item(list, "NEW WANDERER", save.Wanderers >= Residents.MostWanderers ? "This save is full." : "Somebody else to play, in the same world. They start their own story.", () => { if (save.Wanderers < Residents.MostWanderers) Created(); });
             ListLines.Add(add);
+            int guests = save.party.Count;
+            ListLines.Add(Item(list, "IMPORT A CHARACTER", guests == 0 ? "Bring Thomas Hawthorne over from Orion. The Project BC characters are coming in a later update."
+                : $"{string.Join(", ", save.party.Select(c => CompanionFile.Get(c.id)?.name))} {(guests == 1 ? "is" : "are")} in your party. The Project BC characters are coming in a later update.", () => Imports()));
             foreach (var w in new[] { save.Playing }.Concat(save.others))
                 Row(w, w.id == save.id ? "Playing now" : w.chapter > 0 ? $"Chapter {w.chapter}" : "Not started");
             if (save.residents.Count > 0)
@@ -151,7 +154,7 @@ namespace Nostravector
         public void Preview(Person person)
         {
             Current = person;
-            stage.Show(person.look);
+            stage.Show(person.look, Morals.Dusk((person as Wanderer)?.standing?.at ?? 0f));
             changed();
         }
 
@@ -231,7 +234,7 @@ namespace Nostravector
             string name = Speech.Name(Current.look.callsign);
             mindTitle.text = resident != null ? "PERSONALITY" : "SEND INTO THE WORLD";
             mindNote.text = $"Describe {name} in your own words, or {(Mobile.On ? "tap" : "click")} some ideas. Put a catchphrase in quotes.";
-            alignment = resident?.alignment ?? Alignment.Neutral;
+            alignment = resident?.alignment ?? (Current as Wanderer)?.standing?.Side ?? Alignment.Neutral;
             Words.SetValueWithoutNotify(resident?.personality ?? "");
             mindConfirm.label = resident != null ? "SAVE" : $"SEND {Current.look.callsign}";
             mindConfirm.detail = resident != null ? "They change from now on." : "For good. They can never be played again.";

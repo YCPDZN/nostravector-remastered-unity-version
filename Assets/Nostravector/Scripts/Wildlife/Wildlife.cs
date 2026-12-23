@@ -585,7 +585,8 @@ namespace Nostravector
 
         /// <summary>The player swung at something. Nothing is hurt, but everything near runs.</summary>
         /// <param name="further">Metres that a weapon adds to the arm.</param>
-        public bool Struck(Vector3 at, float heading, float further = 0f)
+        /// <returns>What it hit, or null.</returns>
+        public Kind Struck(Vector3 at, float heading, float further = 0f)
         {
             float a = heading * Mathf.Deg2Rad;
             var ahead = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a));
@@ -595,9 +596,9 @@ namespace Nostravector
                     if (c.Flying || Flat(c.at, at + ahead * (1.1f + further)) > 1.3f + further * 0.5f + c.kind.room * 0.7f || Mathf.Abs(c.at.y - at.y) > 2.5f) continue;
                     foreach (var o in h.all) if (Flat(o.at, at) < 14f) { o.afraid = 4f; if (o.mood == Creature.Mood.Follows) o.mood = Creature.Mood.Watches; }
                     Alarm(h, at, 2.5f);
-                    return true;
+                    return h.kind;
                 }
-            return false;
+            return null;
         }
 
         static bool Friendly(Kind k) => k.temper == Temper.Tame || k.temper == Temper.Calm && k.shy <= 5f && k.moves == Moves.Walks;

@@ -947,6 +947,19 @@
     right: 384px;
 }
 
+/* Under the menu button, where the building keys take over while building. */
+.pad__orders {
+    top: 78px;
+    right: 16px;
+    width: 104px;
+    height: 54px;
+    display: none;
+}
+
+.pad__orders.is-on {
+    display: flex;
+}
+
 /* While building, above the thumb: what the keys do on a computer. */
 .pad__plan {
     right: 16px;
@@ -1053,6 +1066,76 @@
 }
 
 .touch .duel__word {
-    bottom: 110px;
+    bottom: 160px;
     font-size: 24px;
+}
+
+.touch .speech.speech--duel {
+    left: 50%;
+    right: auto;
+    bottom: 58px;
+    width: 520px;
+    margin-left: -260px;
+    padding: 6px 16px 9px 16px;
+}
+
+.touch .speech--duel > .speech__who {
+    font-size: 13px;
+}
+
+.touch .speech--duel > .speech__line {
+    margin-top: 1px;
+    font-size: 18px;
+}
+
+/* ---------- the alignment chart */
+.touch .align__page {
+    left: 60px;
+    right: 60px;
+    top: 26px;
+    bottom: 12px;
+}
+
+.touch .align__title {
+    margin-bottom: 10px;
+    font-size: 24px;
+}
+
+.touch .align__body,
+.touch .align__large,
+.touch .align__chart,
+.touch .align__names,
+.touch .align__figure {
+    height: 400px;
+}
+
+.touch .align__figure {
+    width: 326px;
+}
+
+.touch .align__names {
+    width: 150px;
+    font-size: 14px;
+}
+
+.touch .align__rank {
+    font-size: 27px;
+}
+
+.touch .align__side {
+    height: 400px;
+    margin-left: 34px;
+}
+
+.touch .align__cards {
+    margin-top: 14px;
+}
+
+.touch .align__mini {
+    height: 72px;
+}
+
+.touch .align__note {
+    margin: 10px 0 4px 0;
+    font-size: 15px;
 }

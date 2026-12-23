@@ -23,9 +23,13 @@ namespace Nostravector
 
         // ------------------------------------------------------------ asking for a bout
 
-        /// <summary>James stands close by and the camera looks at him.</summary>
-        bool SeesJames => story.Close && !player.airborne && !player.swimming && tale.Storm < 0.3f
-            && Mathf.Abs(Mathf.DeltaAngle(orbit, Angle(Flat(player.at), Flat(story.James.at)))) < 32f;
+        /// <summary>With a companion, from the sheet with their orders.</summary>
+        void SparWith(Companion who)
+        {
+            if (!who.Close || player.airborne || player.swimming || tale.Storm > 0.3f) { ui.Gain("Not here", false); return; }
+            who.Take(Order.Follow);
+            Spar(new FoeCompanion(who, camp.InHand, () => !story.Holds && !camp.Driving));
+        }
 
         /// <summary>From a conversation: they agree, and step back.</summary>
         void Challenge()
@@ -43,8 +47,8 @@ namespace Nostravector
         void Spar(Foe foe)
         {
             blowWish = dodgeWish = 0f;
-            story.Watching = !(foe is FoeJames);
             bout.Begin(foe);
+            party.Watching = true;
         }
 
         // ------------------------------------------------------------ every frame
@@ -52,7 +56,7 @@ namespace Nostravector
         /// <summary>Turns the camera to whoever they fight.</summary>
         void Watch(Keys keys, float dt)
         {
-            story.Watching &= bout.On;
+            if (!bout.On) party.Watching = false;
             if (bout.On && keys.look) bout.Toggle();
             float before = aslant;
             aslant = Mathf.Lerp(aslant, bout.Locked ? 25f : 0f, 1f - Mathf.Exp(-dt * 4f));

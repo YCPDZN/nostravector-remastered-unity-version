@@ -16,12 +16,14 @@ namespace Nostravector
         static readonly int TrimTint = Shader.PropertyToID("_TrimTint");
         static readonly int HairTint = Shader.PropertyToID("_HairTint");
         static readonly int Redacted = Shader.PropertyToID("_Redacted");
+        static readonly int Dusk = Shader.PropertyToID("_Dusk");
         static readonly int Bright = Shader.PropertyToID("_Bright");
         static readonly int Trailing = Shader.PropertyToID("_Drift");
         static readonly int Posed = Shader.PropertyToID("_Posed");
         MaterialPropertyBlock block, cloth;
         MeshRenderer face, hair;
         bool? painted;
+        float dusk;
 
         public float Height => height;
         public bool HasBeard => beard != null;
@@ -36,6 +38,9 @@ namespace Nostravector
             if (cape != null) idle.Carry(cape.transform);
             if (neck != null) idle.CarryOnHead(neck);
         }
+
+        /// <summary>Takes the cape off, for people who never had one, or puts it back on.</summary>
+        public void WearCape(bool on) { if (cape != null) cape.gameObject.SetActive(on); }
 
         public void Apply(WandererLook look, SpeciesEntry entry)
         {
@@ -66,6 +71,17 @@ namespace Nostravector
             block.SetColor(ArmourTint, armour);
             block.SetColor(TrimTint, trim);
             cloth?.SetColor(TrimTint, armour);
+            Send();
+        }
+
+        /// <summary>The clothes of somebody who turns to evil: 0 as they were made, 1 nearly black.</summary>
+        public void Darken(float how)
+        {
+            if (Mathf.Approximately(how, dusk)) return;
+            dusk = how;
+            block ??= new MaterialPropertyBlock();
+            cloth ??= new MaterialPropertyBlock();
+            cloth.SetFloat(Dusk, dusk);
             Send();
         }
 
@@ -139,7 +155,10 @@ namespace Nostravector
 
         void Send()
         {
-            Wear(body); Wear(beard); Wear(shaven); Wear(face); Wear(hair);
+            block.SetFloat(Dusk, 0f);
+            Wear(face); Wear(hair);
+            block.SetFloat(Dusk, dusk);
+            Wear(body); Wear(beard); Wear(shaven);
             if (cape != null) cape.SetPropertyBlock(cloth);
         }
 

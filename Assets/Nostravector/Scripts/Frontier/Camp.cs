@@ -90,6 +90,13 @@ namespace Nostravector
             Changed?.Invoke();
         }
 
+        /// <summary>Companions put up a piece of a house.</summary>
+        public void Raised()
+        {
+            Sounded?.Invoke(built, 0.6f);
+            Changed?.Invoke();
+        }
+
         void Name(SiteView site, Placed piece)
         {
             builder.Close();

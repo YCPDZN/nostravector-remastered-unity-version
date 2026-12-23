@@ -1,0 +1,402 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+using Random = UnityEngine.Random;
+
+namespace Nostravector
+{
+    /// <summary>
+    /// Everybody who travels with the player: James once he was found, and whoever was imported on the main menu. Gives them orders,
+    /// speaks for them, and decides who says something in a fight. Another companion only needs an entry in CompanionLines.json and
+    /// a body; everything here then works for them too.
+    /// </summary>
+    public class Party
+    {
+        public const string Later = "Characters such as Javek will be added in a later update.";
+        /// <summary>The browser game keeps its companions from talking all the time in the same way.</summary>
+        const float Between = 6f, Again = 14f, Minute = 60f, Real = 12f;
+
+        static readonly (string label, string about)[] Orders =
+        {
+            ("Mine", "Breaks open crates, ore, stones and trees around you. All of it goes into your bag."),
+            ("Explore", "Looks around the country and brings back what lies about."),
+            ("Meet me back at base", "Waits at the station, or at your nearest teleporter when that is closer."),
+            ("Wander around", "Stays in this area and stretches their legs."),
+            ("Follow me", "Walks beside you, and keeps up when you fly, swim or take a teleporter."),
+            ("Build a house near me", "Puts up a room with a doorway and a roof, in wood or stone out of your bag. What is missing they dig up.")
+        };
+
+        readonly Planet planet;
+        readonly PlanetLife life;
+        readonly Explorer player;
+        readonly FrontierView ui;
+        readonly ExpeditionSave save;
+        readonly JamesMeeting story;
+        readonly Transform root;
+        readonly AudioSource voice;
+        readonly List<Companion> imported = new List<Companion>();
+        readonly Dictionary<Companion, Light> lamps = new Dictionary<Companion, Light>();
+        readonly Dictionary<(Companion, string), float> said = new Dictionary<(Companion, string), float>();
+        Camp camp;
+        Func<bool> busy;                // the suit or the narrator is speaking
+        Action<Companion> spar;
+        Action<Vector3> struck;
+        /// <summary>A kindness to one of them, a threat, and a look at the alignment chart.</summary>
+        public Action<Companion> Shared, Threatened;
+        public Action Charted;
+
+        public Hut Hut { get; private set; }
+        /// <summary>The sheet that is open is this one.</summary>
+        public bool Open => open && ui.Sheet.Open;
+        bool open;
+        /// <summary>Whom the number keys talk to. Null for everybody.</summary>
+        Companion chosen;
+        int tab;
+
+        public Party(Planet planet, PlanetLife life, Explorer player, FrontierView ui, ExpeditionSave save, JamesMeeting story, SpeciesCatalog catalog)
+        {
+            this.planet = planet; this.life = life; this.player = player; this.ui = ui; this.save = save; this.story = story;
+            root = new GameObject("Companions").transform;
+            voice = root.gameObject.AddComponent<AudioSource>();
+            voice.playOnAwake = false;
+            story.Mate = new Companion(CompanionFile.Get("james"), story.James, story.Pack, planet, life, player, this);
+            foreach (var comrade in save.party)
+            {
+                var file = CompanionFile.Get(comrade.id);
+                var look = file?.Look(catalog);
+                if (look == null) continue;
+                var actor = PrologueActor.Cast(file.name, look, catalog, root);
+                actor.Body.WearCape(false);         // nobody has one in the game they come from
+                var who = new Companion(file, new Explorer(actor, planet, life), Jetpack.Wear(actor, look.species), planet, life, player, this)
+                {
+                    bond = () => save.standing.Known(file.id), side = imported.Count % 2 == 0 ? -1f - imported.Count * 0.5f : 1.5f + imported.Count * 0.5f
+                };
+                imported.Add(who);
+                var lamp = new GameObject(file.First + "'s Lamp").AddComponent<Light>();
+                lamp.type = LightType.Point;
+                lamp.color = new Color(1f, 0.62f, 0.32f);
+                lamp.range = 8f;
+                lamp.intensity = 1.8f;
+                lamp.transform.SetParent(root, false);
+                lamps[who] = lamp;
+            }
+            planet.Moved += move => { foreach (var c in imported) c.Shift(move); Hut?.Shift(move); };
+        }
+
+        /// <summary>Once there are walls, floors and ore.</summary>
+        public void Settle(Camp camp, Func<bool> busy, Action<Companion> spar, Action<Vector3> struck)
+        {
+            this.camp = camp; this.busy = busy; this.spar = spar; this.struck = struck;
+            foreach (var c in imported)
+            {
+                c.who.town = camp.town;
+                c.who.ore = camp.ore;
+                c.who.Put(player.at + Quaternion.Euler(0f, player.heading, 0f) * new Vector3(1.8f * c.side, 0f, 0.4f), player.heading);
+            }
+        }
+
+        /// <summary>Those who are with the player now. James only counts once he has come along.</summary>
+        public IEnumerable<Companion> All
+        {
+            get
+            {
+                if (story.Now == JamesMeeting.Stage.Together) yield return story.Mate;
+                foreach (var c in imported) yield return c;
+            }
+        }
+        public IEnumerable<Companion> Imported => imported;
+
+        // ------------------------------------------------------------ every frame
+
+        /// <param name="driving">The player sits in the rover. Whoever follows sits beside them.</param>
+        /// <param name="storm">Nobody goes off on their own in that.</param>
+        public void Tick(float dt, bool driving, bool storm)
+        {
+            foreach (var c in All)
+            {
+                if (storm && !c.Follows)
+                {
+                    c.Take(Order.Follow);
+                    Tell($"{c.file.name} comes back to you before the storm");
+                }
+                c.aboard = driving && c.Follows;
+            }
+            foreach (var c in imported)
+            {
+                // Scenes are James's. The others step out of the picture.
+                bool shown = c.Shown && !story.Holds;
+                if (c.aboard || !c.sparring && !story.Holds) c.Tick(dt);
+                shown &= c.Shown;
+                if (c.who.actor.gameObject.activeSelf != shown) c.who.actor.gameObject.SetActive(shown);
+                lamps[c].enabled = shown;
+                if (!shown) continue;
+                c.pack.Tick(dt);
+                lamps[c].transform.position = c.who.actor.ground + Quaternion.Euler(0f, c.who.heading, 0f) * new Vector3(-0.45f, 1.05f, 0.5f);
+            }
+            if (!ui.Sheet.Open) open = false;
+            Talk(dt);
+        }
+
+        public bool Watching { set { foreach (var c in All) c.watching = value && !c.sparring; } }
+
+        /// <summary>Whoever stands close by where the camera looks.</summary>
+        public Companion Facing(float view)
+        {
+            Companion best = null;
+            float nearest = 32f;
+            foreach (var c in All)
+            {
+                if (!c.Close || c == story.Mate && !story.Close) continue;
+                var way = c.who.at - player.at;
+                float off = Mathf.Abs(Mathf.DeltaAngle(view, Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg));
+                if (off < nearest) { nearest = off; best = c; }
+            }
+            return best;
+        }
+
+        /// <summary>Whoever was spoken to last if they stand here, or else the closest.</summary>
+        public Companion Beside => chosen != null && chosen.Close ? chosen : All.Where(c => c.Close).OrderBy(c => (c.who.at - player.at).sqrMagnitude).FirstOrDefault();
+
+        // ------------------------------------------------------------ orders
+
+        /// <summary>The button. Opens the sheet, or closes it.</summary>
+        public void Toggle(Companion who = null)
+        {
+            if (Open) { ui.CloseSheet(); return; }
+            var here = All.ToList();
+            if (here.Count == 0) { ui.Gain("Nobody is with you yet. Find James Brown first", false); return; }
+            tab = who != null ? here.IndexOf(who) : chosen != null && here.Contains(chosen) ? here.IndexOf(chosen) : here.Count > 1 ? here.Count : 0;
+            Show(tab);
+        }
+
+        void Show(int which)
+        {
+            var here = All.ToList();
+            tab = Mathf.Clamp(which, 0, here.Count > 1 ? here.Count : 0);
+            chosen = tab < here.Count ? here[tab] : null;
+            var names = here.Select(c => c.file.First).ToList();
+            if (here.Count > 1) names.Add("Everyone");
+            var page = new CraftPage { title = "GIVE ORDERS", tabs = names.ToArray(), tab = tab, turn = Show };
+            page.foot = chosen != null ? $"{chosen.file.name} is {chosen.Doing}.   {Moral(chosen)}" : string.Join("   ", here.Select(c => $"{c.file.First}: {c.Doing}."));
+            page.rows.Add(new CraftRow { heading = true, label = chosen != null ? chosen.file.name.ToUpperInvariant() : "EVERYONE" });
+            for (int i = 0; i < Orders.Length; i++)
+            {
+                var order = (Order)i;
+                bool now = chosen != null ? chosen.Now == order : here.All(c => c.Now == order);
+                page.rows.Add(new CraftRow
+                {
+                    label = Orders[i].label, note = now ? "now" : Mobile.On || i > 4 ? "" : (i + 1).ToString(), about = Orders[i].about,
+                    chosen = () => { ui.CloseSheet(); Give(chosen, order); }
+                });
+            }
+            if (chosen != null && chosen.Close)
+            {
+                var rival = chosen;
+                page.rows.Add(new CraftRow { label = "Care to spar?", about = "A friendly bout. Nobody is hurt.", chosen = () => { ui.CloseSheet(); spar(rival); } });
+                page.rows.Add(new CraftRow { label = "Share your supplies", note = Mobile.On ? "" : "6", about = "Two pieces of cloth or coal, or some wood, to keep warm. A good deed: +4.", chosen = () => { ui.CloseSheet(); Shared(rival); } });
+                page.rows.Add(new CraftRow { label = "Intimidate", note = Mobile.On ? "" : "7", about = "Remind them who gives the orders. An evil deed: \u22124.", chosen = () => { ui.CloseSheet(); Threatened(rival); } });
+            }
+            page.rows.Add(new CraftRow { label = "Alignment", note = Mobile.On ? "" : "L", about = "Where you stand between hero and villain, and what your companions have become beside you.", chosen = () => Charted() });
+            page.rows.Add(new CraftRow { heading = true, label = "IN A LATER UPDATE" });
+            page.rows.Add(new CraftRow { label = "More companions", note = "later", dim = true, about = Later, chosen = () => ui.Gain(Later, false) });
+            open = true;
+            ui.Sheet.Show(page);
+            open = true;
+        }
+
+        string Moral(Companion who)
+        {
+            var bond = save.standing.Known(who.file.id) ?? new Bond();
+            string rank = who.file.unread ? "unknown" : $"{Morals.Rank(bond.at).ToLowerInvariant()} ({Morals.Number(bond.at)})";
+            return $"Alignment: {rank}.   Influence: {bond.influence:0}.";
+        }
+
+        /// <summary>The number keys: to whoever was spoken to last, or to everybody.</summary>
+        public void Quick(Order order)
+        {
+            var here = All.ToList();
+            if (here.Count == 0) return;
+            if (Open) ui.CloseSheet();
+            Give(chosen != null && here.Contains(chosen) ? chosen : here.Count == 1 ? here[0] : null, order);
+        }
+
+        public void Give(Companion one, Order order)
+        {
+            if (Storm && order != Order.Follow) { ui.Gain("Everybody stays together in this storm", false); return; }
+            var told = one != null ? new List<Companion> { one } : All.ToList();
+            if (order == Order.Build && !Plan()) return;
+            foreach (var c in told) c.Take(order);
+            if (one != null)
+            {
+                var (text, recording) = one.file.Answer(order);
+                Say(one, text, recording);
+            }
+            else Tell($"Everyone: {Orders[(int)order].label.ToLowerInvariant()}");
+        }
+
+        public bool Storm { get; set; }
+
+        /// <summary>The station, or the player's own teleporter when that is nearer. Two never stand on the same spot.</summary>
+        public (double latitude, double longitude, float height) BaseFor(Companion who)
+        {
+            int place = Math.Max(0, All.ToList().IndexOf(who));
+            var (latitude, longitude) = planet.HomePlace(8.5f - place * 1.7f, -13.5f + place * 0.5f);
+            var d = Terra.Direction(latitude, longitude);
+            var self = planet.DirectionAt(who.who.at);
+            double nearest = Planet.Between(self, d);
+            var best = (latitude, longitude, planet.Terra.At(d, 1f).height);
+            foreach (var (site, pad) in save.works.Teleporters)
+            {
+                double far = Planet.Between(self, Terra.Direction(site.latitude, site.longitude));
+                if (far >= nearest) continue;
+                nearest = far;
+                var view = camp.town.Sites.Find(v => v.site == site);
+                var spot = view != null ? view.PlaceOf(new Placed { x = pad.x + 2.2f + place * 1.2f, y = pad.y, z = pad.z }) : (site.latitude, site.longitude);
+                best = (spot.Item1, spot.Item2, site.height + pad.y);
+            }
+            return best;
+        }
+
+        // ------------------------------------------------------------ what they bring and build
+
+        public void Bring(Companion who, List<(string item, int count)> things)
+        {
+            foreach (var (item, count) in things)
+            {
+                save.belongings.Add(item, count);
+                ui.Gain($"{who.file.First}: +{count} {Items.Name(item).ToLowerInvariant()}  \u00b7  {save.belongings.Count(item)}");
+            }
+        }
+
+        public void Struck(Vector3 at) => struck?.Invoke(at);
+        public void Tell(string text, bool good = true) => ui.Gain(text, good);
+
+        /// <summary>True when this was not said for a minute.</summary>
+        public bool Once(Companion who, string what)
+        {
+            if (said.TryGetValue((who, what), out float when) && Time.time - when < Minute) return false;
+            said[(who, what)] = Time.time;
+            return true;
+        }
+
+        /// <summary>Somebody else is at this tree, stone or lump of ore already.</summary>
+        public bool Busy(Companion who, Vector3 at) => All.Any(c => c != who && c.Target is Vector3 theirs && (theirs - at).sqrMagnitude < 0.5f);
+
+        /// <summary>The house they have not finished, if it is near, or a new one. False when there is no room for one.</summary>
+        bool Plan()
+        {
+            if (player.swimming || player.airborne && player.Above > 8f) { ui.Gain("There is nowhere to build a house here", false); return false; }
+            bool known = Hut != null && !Hut.Done && (Hut.At - player.at).magnitude < 120f;
+            if (!known)
+            {
+                var hut = Hut.Near(player.at, player.heading, planet, life, camp.town, camp.ore, save.belongings);
+                if (hut == null) { ui.Gain("No flat, open ground for a house near here", false); return false; }
+                Hut = hut;
+            }
+            ui.Gain($"{(known ? "Back to work on the" : "A")} {Hut.matter} house, {(Hut.At - player.at).magnitude:0} m from you");
+            return true;
+        }
+
+        public void PutUp(Companion who, Placed piece)
+        {
+            Hut.Put(piece);
+            Hut.Release(who);
+            camp.Raised();
+            if (Hut.Done) Finished();
+        }
+
+        public void RanOut(Companion who, string of)
+        {
+            Tell($"{who.file.First} finds no more {of} near the house. Tell them to build again once you have some", false);
+            who.Take(Order.Follow);
+        }
+
+        public void Finished()
+        {
+            bool built = Hut != null;
+            Hut = null;
+            foreach (var c in All) if (c.Now == Order.Build) c.Take(Order.Follow);
+            if (built) ui.Notice("YOUR COMPANIONS BUILT YOU A HOUSE", "A ROOF OVER YOUR HEAD", 4.5f);
+        }
+
+        // ------------------------------------------------------------ talking
+
+        Companion speaker;
+        string words;
+        float spoken, length, rate, sinceLine = 99f;
+
+        void Say(Companion who, string text, string recording)
+        {
+            sinceLine = 0f;
+            if (busy() || story.Holds) { ui.Gain($"{who.file.First}: {text}"); return; }
+            var clip = who.file.voice.Length > 0 ? Resources.Load<AudioClip>(recording) : null;
+            length = clip != null ? clip.length : text.Length * 0.055f + 1.2f;
+            rate = Mathf.Clamp(length * 0.8f / text.Length, 0.012f, 0.055f);
+            voice.Stop();
+            if (clip != null) { voice.clip = clip; voice.volume = GameSettings.Master; voice.Play(); }
+            speaker = who;
+            words = text;
+            spoken = 0f;
+            ui.Speak(who.file.name.ToUpperInvariant(), who.Nature == Alignment.Villain);
+        }
+
+        void Talk(float dt)
+        {
+            sinceLine += dt;
+            if (speaker == null) return;
+            if (busy() || story.Holds) { voice.Stop(); speaker = null; return; }        // the box is theirs now
+            spoken += Time.unscaledDeltaTime;
+            ui.Type(words, (int)(spoken / rate));
+            if (spoken < length + 0.8f) return;
+            speaker = null;
+            ui.Hush();
+        }
+
+        // ------------------------------------------------------------ in a fight
+
+        bool fighting, over, low, hurt;
+        float since, began = -99f, cheered = -99f;
+        readonly Dictionary<Companion, float> lastLine = new Dictionary<Companion, float>();
+
+        /// <summary>
+        /// Watches a bout and lets somebody say the line for each of its moments. Whoever fights the player speaks of themselves; whoever
+        /// watches is on the player's side.
+        /// </summary>
+        public void Listen(Bout bout, float dt)
+        {
+            if (!bout.On) { fighting = false; return; }
+            if (!fighting) { fighting = true; over = low = hurt = false; since = 0f; }
+            var rival = All.FirstOrDefault(c => c.sparring);
+            since += dt;
+            // An opening line at most once a minute, whoever it comes from.
+            if (since - dt < 0.4f && since >= 0.4f && Time.time - began > Minute && Utter(Moment.Begins, rival ?? Watcher())) began = Time.time;
+            if (bout.Over && !over)
+            {
+                over = true;
+                if (rival != null) { if (!bout.Won) Utter(Moment.Fells, rival, true); }
+                else if (bout.Won && since > Real && Time.time - cheered > Minute && Utter(Moment.Won, Watcher(), true)) cheered = Time.time;
+                return;
+            }
+            if (!bout.Fighting) return;
+            if (rival != null) { if (!hurt && bout.Theirs < 0.6f) hurt = Utter(Moment.Hurt, rival); }
+            else if (!low && bout.Mine < 0.3f) low = Utter(Moment.Trouble, Watcher(), true);
+        }
+
+        Companion Watcher()
+        {
+            var near = All.Where(c => c.Near && !c.sparring).ToList();
+            return near.Count == 0 ? null : near.OrderBy(c => lastLine.TryGetValue(c, out float when) ? when : Random.value - 9999f).First();
+        }
+
+        /// <param name="pressing">It cannot wait for the pause between two lines, only for the line itself.</param>
+        bool Utter(Moment moment, Companion who, bool pressing = false)
+        {
+            if (who == null || speaker != null || !pressing && (sinceLine < Between || lastLine.TryGetValue(who, out float when) && Time.time - when < Again)) return false;
+            lastLine[who] = Time.time;
+            var (text, recording) = who.file.Says(moment, who.Nature);
+            Say(who, text, recording);
+            return true;
+        }
+    }
+}

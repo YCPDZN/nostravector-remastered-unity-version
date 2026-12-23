@@ -34,6 +34,11 @@ namespace Nostravector
             around = new NearMap(planet, camp.town.Sights);
             warp = Sounds.Warp();
             animals = Wildlife.Begin(planet, life, camp.town);
+            party.Settle(camp, () => tale.Speaking, SparWith, at =>
+            {
+                float near = 1f - Mathf.Clamp01((at - player.at).magnitude / 45f);
+                if (near > 0f) effects.PlayOneShot(smash, 0.45f * near * near * GameSettings.Master * GameSettings.Effects);
+            });
 
             bout = new Bout(planet, player, ui, save.belongings, () => camp.InHand, (clip, loud) => effects.PlayOneShot(clip, loud * GameSettings.Master * GameSettings.Effects));
 
@@ -44,6 +49,7 @@ namespace Nostravector
             if (rover != null) player.Put(rover.Beside(1f), heading);
 
             camp.Changed += () => Snapshot();
+            camp.Made += PutUp;
             camp.Sounded += (clip, loud) => effects.PlayOneShot(clip, loud * GameSettings.Master * GameSettings.Effects);
             camp.Travel += (latitude, longitude, height) => { if (!jumping) StartCoroutine(Jump(latitude, longitude, height)); };
             camp.Sleep += Sleep;
@@ -114,6 +120,7 @@ namespace Nostravector
         IEnumerable<Vector3> Everybody()
         {
             if (story.James.actor.gameObject.activeSelf) yield return story.James.at;
+            foreach (var c in party.Imported) if (c.Shown) yield return c.who.at;
             foreach (var a in crowd.Around) yield return a.actor.ground;
             foreach (var a in folk.crowd.Around) yield return a.actor.ground;
         }
@@ -292,6 +299,8 @@ namespace Nostravector
                 string where = out_ && place.roaming ? $"In {WorldPlaces.Continent(at.Item1, at.Item2)}, {WorldPlaces.Degrees(at.Item1, at.Item2)}" : w.station != null && w.station.left ? "By the research station" : w.chapter > 0 ? "In the research station" : "Has not landed yet";
                 if (w.chapter > 0) Add(Speech.Name(w.look.callsign), "wanderer", at, where);
             }
+            foreach (var c in party.All)
+                if (!c.Follows) Add(c.file.name, "wanderer", planet.PlaceOf(c.who.at), char.ToUpperInvariant(c.Doing[0]) + c.Doing.Substring(1));
             foreach (var r in save.residents)
             {
                 var stop = lives.Now(r, now);

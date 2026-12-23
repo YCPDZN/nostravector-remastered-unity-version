@@ -24,7 +24,7 @@ namespace Nostravector
 
         static bool introPlayed;
 
-        VisualElement screen, mainView, settingsPanel, creatorPanel, creditsView, filesPanel, pagePanel, peoplePanel, personPanel, mindPanel, slotsPanel, dialog, fader, wordmark, division, hints;
+        VisualElement screen, mainView, settingsPanel, creatorPanel, creditsView, filesPanel, pagePanel, peoplePanel, personPanel, mindPanel, importPanel, slotsPanel, dialog, fader, wordmark, division, hints;
         VectorEmblem emblem;
         SelectionMarker marker;
         Label detail, dialogTitle, dialogText;
@@ -33,6 +33,7 @@ namespace Nostravector
         CreatorView creator;
         NostrapediaView files;
         WanderersView people;
+        ImportView imports;
         SlotsView slots;
 
         readonly List<VisualElement> mainLines = new List<VisualElement>();
@@ -67,6 +68,7 @@ namespace Nostravector
             personPanel = root.Q("personView");
             mindPanel = root.Q("mindView");
             slotsPanel = root.Q("slotsView");
+            importPanel = root.Q("importView");
             dialog = root.Q("dialog");
             fader = root.Q("fader");
             wordmark = root.Q("wordmark");
@@ -111,6 +113,7 @@ namespace Nostravector
             people = new WanderersView(peoplePanel, personPanel, mindPanel, stage, () => menuCamera.SubjectHeight = stage.Height, Watch)
             {
                 Created = () => OpenCreator(Draft.NewWanderer),
+                Imports = OpenImports,
                 Opened = _ => OpenPerson(Cue.Confirm),
                 Edited = _ => OpenCreator(Draft.Existing),
                 Played = PlayAs,
@@ -119,6 +122,7 @@ namespace Nostravector
                 Minded = person => { if (locked) return; SaveSystem.Write(save); OpenPerson(Cue.Confirm); },
                 Back = Back
             };
+            imports = new ImportView(importPanel, stage, () => menuCamera.SubjectHeight = stage.Height, Watch, Back) { Changed = () => { SaveSystem.Write(save); }, Refreshed = () => { if (selected != null) Tell(selected); } };
             screen.RegisterCallback<PointerDownEvent>(StartTurning);
             screen.RegisterCallback<PointerMoveEvent>(e => { if (screen.HasPointerCapture(e.pointerId)) stage.Turn(-e.deltaPosition.x * 0.35f); });
             screen.RegisterCallback<PointerUpEvent>(e => { if (screen.HasPointerCapture(e.pointerId)) screen.ReleasePointer(e.pointerId); });
@@ -141,7 +145,7 @@ namespace Nostravector
             screen.RegisterCallback<NavigationMoveEvent>(OnMove, TrickleDown.TrickleDown);
             screen.RegisterCallback<NavigationCancelEvent>(OnCancel, TrickleDown.TrickleDown);
 
-            foreach (var panel in new[] { settingsPanel, creatorPanel, creditsView, filesPanel, pagePanel, peoplePanel, personPanel, mindPanel, slotsPanel })
+            foreach (var panel in new[] { settingsPanel, creatorPanel, creditsView, filesPanel, pagePanel, peoplePanel, personPanel, mindPanel, importPanel, slotsPanel })
             {
                 panel.AddToClassList("is-away");
                 panel.AddToClassList("is-gone");
@@ -309,6 +313,12 @@ namespace Nostravector
                 if (!Mobile.Touching) people.Reveal(line);
                 if (line is PersonItem somebody && somebody.Person != people.Current) people.Preview(somebody.Person);
             }
+            Tell(line);
+        }
+
+        /// <summary>What the line under everything says about the one that is selected.</summary>
+        void Tell(VisualElement line)
+        {
             detail.text = line switch
             {
                 MenuItem when dialogLines.Contains(line) => "",
@@ -358,7 +368,7 @@ namespace Nostravector
         }
 
         /// <summary>Views with somebody on show, who can be turned round.</summary>
-        bool OnShow => view == creatorPanel || view == filesPanel || view == pagePanel || view == peoplePanel || view == personPanel || view == mindPanel;
+        bool OnShow => view == creatorPanel || view == filesPanel || view == pagePanel || view == peoplePanel || view == personPanel || view == mindPanel || view == importPanel;
 
         void StartTurning(PointerDownEvent e)
         {
@@ -419,7 +429,7 @@ namespace Nostravector
             view.RemoveFromClassList("is-away");
             lines = view == settingsPanel ? settings.Lines : view == creatorPanel ? creator.Lines : view == creditsView ? creditLines
                 : view == filesPanel ? files.Lines : view == pagePanel ? files.PageLines
-                : view == peoplePanel ? people.ListLines : view == personPanel ? people.PageLines : view == mindPanel ? people.MindLines : view == slotsPanel ? slots.Lines : mainLines;
+                : view == peoplePanel ? people.ListLines : view == personPanel ? people.PageLines : view == mindPanel ? people.MindLines : view == importPanel ? imports.Lines : view == slotsPanel ? slots.Lines : mainLines;
             markerY = float.NaN;
             markerVelocity = 0f;
             pulse = 0f;
@@ -437,7 +447,7 @@ namespace Nostravector
             GameSettings.Save();
             if (view == pagePanel) { Show(filesPanel, MenuShot.File, Cue.Back); return; }
             if (view == mindPanel || (view == creatorPanel && beforeCreator == personPanel)) { people.Preview(people.Current); OpenPerson(Cue.Back); return; }
-            if (view == personPanel || (view == creatorPanel && beforeCreator == peoplePanel)) { OpenPeople(people.Current, Cue.Back); return; }
+            if (view == personPanel || view == importPanel || (view == creatorPanel && beforeCreator == peoplePanel)) { OpenPeople(people.Current, Cue.Back); return; }
             if (view == creatorPanel || view == filesPanel || view == peoplePanel) ShowSavedWanderer();
             if (view == slotsPanel)
             {
@@ -501,6 +511,14 @@ namespace Nostravector
             people.Begin(save, show);
             stage.Face(-22f);
             Show(peoplePanel, MenuShot.File, cue);
+        }
+
+        void OpenImports()
+        {
+            if (locked) return;
+            imports.Begin(save);
+            stage.Face(-22f);
+            Show(importPanel, MenuShot.File, Cue.Confirm);
         }
 
         void OpenPerson(Cue cue)
@@ -609,7 +627,7 @@ namespace Nostravector
 
         void ShowSavedWanderer()
         {
-            stage.Show(save?.look ?? new WandererLook());
+            stage.Show(save?.look ?? new WandererLook(), Morals.Dusk(save?.standing?.at ?? 0f));
             stage.FaceHorizon();
             menuCamera.SubjectHeight = stage.Height;
         }

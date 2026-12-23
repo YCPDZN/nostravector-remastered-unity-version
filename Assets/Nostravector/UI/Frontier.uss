@@ -610,7 +610,7 @@
     position: absolute;
     left: 50%;
     translate: -50% 0;
-    bottom: 250px;
+    bottom: 330px;
     padding: 4px 14px 6px 30px;
     background-color: rgba(4, 5, 10, 0.42);
     font-size: 34px;
@@ -628,6 +628,26 @@
     opacity: 1;
 }
 
+/* What a companion calls out in a bout sits above your own bars, and is small enough to fight behind. */
+.speech.speech--duel {
+    min-height: 0;
+    bottom: 178px;
+    width: 940px;
+    margin-left: -470px;
+    padding: 11px 24px 14px 24px;
+    background-color: rgba(4, 5, 10, 0.5);
+}
+
+.speech--duel > .speech__who {
+    font-size: 15px;
+    letter-spacing: 8px;
+}
+
+.speech--duel > .speech__line {
+    margin-top: 3px;
+    font-size: 25px;
+}
+
 .flare {
     position: absolute;
     left: 0;
@@ -636,4 +656,175 @@
     bottom: 0;
     background-color: rgb(236, 243, 255);
     opacity: 0;
+}
+
+/* ---------- the alignment chart */
+.align {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(4, 5, 10, 0.93);
+    color: var(--silver);
+    -unity-font-definition: var(--light);
+}
+
+.align__page {
+    position: absolute;
+    left: 190px;
+    right: 190px;
+    top: 74px;
+    bottom: 40px;
+}
+
+.align__title {
+    margin-bottom: 22px;
+    font-size: 30px;
+    letter-spacing: 27px;
+    color: var(--frost);
+}
+
+.align__body {
+    height: 700px;
+    flex-shrink: 0;
+    flex-direction: row;
+}
+
+.align__large {
+    flex-direction: row;
+    height: 700px;
+}
+
+.align__chart {
+    height: 700px;
+}
+
+.align__names {
+    width: 176px;
+    height: 700px;
+    margin-left: 16px;
+    padding: 10px 0;
+    justify-content: space-between;
+    font-size: 15px;
+    letter-spacing: 6px;
+    white-space: normal;
+}
+
+.align__hero { color: rgb(127, 227, 255); }
+.align__grey { color: rgb(154, 160, 168); }
+.align__villain { color: rgb(255, 122, 110); }
+
+.align__figure {
+    width: 571px;
+    height: 700px;
+    border-width: 1px;
+    border-color: rgba(127, 137, 156, 0.22);
+    background-size: cover;
+}
+
+.align__side {
+    flex-grow: 1;
+    flex-basis: 0;
+    margin-left: 56px;
+}
+
+.align__name {
+    font-size: 19px;
+    letter-spacing: 7px;
+    color: var(--slate);
+}
+
+.align__rank {
+    margin-top: 6px;
+    font-size: 36px;
+    letter-spacing: 12px;
+    -unity-font-definition: var(--regular);
+}
+
+.align__number {
+    margin-top: 2px;
+    font-size: 22px;
+    color: var(--silver);
+}
+
+.align__trust {
+    margin-top: 14px;
+}
+
+.align__small {
+    margin-bottom: 7px;
+    font-size: 14px;
+    letter-spacing: 8px;
+    color: var(--slate);
+}
+
+.align__track {
+    width: 300px;
+    height: 6px;
+    background-color: rgba(230, 233, 240, 0.14);
+}
+
+.align__left {
+    height: 6px;
+    background-color: rgb(207, 214, 230);
+}
+
+.align__cards {
+    margin-top: 26px;
+}
+
+.align__card {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 12px;
+    padding: 12px 18px;
+    border-width: 1px;
+    border-color: rgba(230, 233, 240, 0.12);
+    background-color: rgba(10, 14, 20, 0.5);
+    font-size: 19px;
+    letter-spacing: 5px;
+    color: var(--silver);
+}
+
+.align__card.is-chosen {
+    border-color: rgba(230, 233, 240, 0.65);
+    background-color: rgba(30, 38, 50, 0.6);
+    color: var(--frost);
+}
+
+.align__mini {
+    height: 92px;
+    margin-right: 18px;
+}
+
+.align__about {
+    flex-grow: 1;
+}
+
+.align__state {
+    margin: 5px 0 9px 0;
+    font-size: 15px;
+    letter-spacing: 6px;
+    -unity-font-definition: var(--regular);
+}
+
+.align__none {
+    margin-top: 6px;
+    font-size: 19px;
+    color: var(--slate);
+}
+
+.align__note {
+    margin: 22px 0 14px 0;
+    font-size: 18px;
+    white-space: normal;
+    color: var(--slate);
+}
+
+.align__question {
+    position: absolute;
+    -unity-text-align: middle-center;
+    color: rgb(11, 15, 21);
+    -unity-font-definition: var(--regular);
 }

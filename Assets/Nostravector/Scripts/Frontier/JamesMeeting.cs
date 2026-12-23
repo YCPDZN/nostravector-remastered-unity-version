@@ -40,12 +40,9 @@ namespace Nostravector
         public (Vector3 eye, Vector3 focus, float angle)? Shot { get; private set; }
         public bool Holds => Shot.HasValue;
         public Explorer James { get; private set; }
-        /// <summary>He sits in the rover beside the player.</summary>
-        public bool Aboard;
-        /// <summary>He has a bout with the player, and Foe.cs moves him.</summary>
-        public bool Sparring;
-        /// <summary>The player has a bout with somebody else, and he stays where he is and watches.</summary>
-        public bool Watching;
+        /// <summary>What he does once he travels with the player: follows, or carries out an order.</summary>
+        public Companion Mate;
+        public Jetpack Pack => pack;
         /// <summary>Walls and roofs. He walks around the first and does not fly under the second.</summary>
         public Settlement town;
         public event Action Changed;
@@ -96,7 +93,7 @@ namespace Nostravector
             if (m.Now != Stage.Together) m.Track();
             planet.Moved += move =>
             {
-                if (m.Now == Stage.Together) m.James.Shift(move);
+                if (m.Now == Stage.Together) m.Mate.Shift(move);
             };
             return m;
         }
@@ -172,8 +169,9 @@ namespace Nostravector
 
         public void Tick(float dt, bool free)
         {
-            bool shown = (Now == Stage.Together || planet.AtHome) && !Aboard;
-            if (Aboard) James.at = player.at;
+            bool with = Now == Stage.Together;
+            if (with && (Mate.aboard || Mate.Away)) Mate.Tick(dt);
+            bool shown = with ? Mate.Shown : planet.AtHome;
             if (James.actor.gameObject.activeSelf != shown) James.actor.gameObject.SetActive(shown);
             if (tracks != null) tracks.gameObject.SetActive(planet.AtHome);
             if (officer != null) officer.gameObject.SetActive(planet.AtHome);
@@ -182,7 +180,7 @@ namespace Nostravector
 
             if (Now == Stage.Meeting && playing == null && free && !player.airborne && Near(player.at, new Vector3(Spot.x, 0f, Spot.y)) < Notices) playing = StartCoroutine(Meet());
             if (Now == Stage.Meeting || Now == Stage.Waiting || Now == Stage.Talking && playing == null) Idle(dt);
-            if (Now == Stage.Together && playing == null && !Sparring) { if (Watching && Near(player.at, James.at) < 18f) StandBack(dt); else Follow(dt); }
+            if (with && playing == null && !Mate.sparring) Mate.Tick(dt);
             pack.Tick(dt);
             lamp.transform.position = James.actor.ground + Quaternion.Euler(0f, James.heading, 0f) * new Vector3(0.45f, 1.05f, 0.5f);
         }
@@ -207,62 +205,6 @@ namespace Nostravector
             if (officer == null) return;
             Breathe(officer, speaking && !jamesSpeaks, 2f);
             officer.Pose(dt);
-        }
-
-        /// <summary>Out of the way of a bout, with his eyes on it.</summary>
-        void StandBack(float dt)
-        {
-            var away = new Vector2(James.at.x - player.at.x, James.at.z - player.at.z);
-            var wish = new Wish { face = Mathf.Atan2(-away.x, -away.y) * Mathf.Rad2Deg };
-            if (away.magnitude < (James.Pace > 0.3f ? 7f : 5.5f)) wish.way = (away.sqrMagnitude > 0.01f ? away.normalized : Vector2.right) * 0.6f;
-            James.actor.headPitch = James.actor.headYaw = 0f;
-            James.Tick(wish, dt);
-        }
-
-        void Follow(float dt)
-        {
-            // Beside the player rather than behind, where he would stand in front of the camera.
-            bool inside = town != null && town.Covered(player.at);
-            var beside = player.at + Quaternion.Euler(0f, player.heading, 0f) * new Vector3(inside ? 1.35f : 2.1f, 0f, inside ? 0.3f : 0.5f);
-            if (town != null)
-            {
-                var up = new Vector3(0f, 1f, 0f);
-                beside = town.Clear(player.at + up, beside + up) - up;
-            }
-            var gap = beside - James.at;
-            float far = new Vector2(gap.x, gap.z).magnitude;
-            if (far > 170f || Mathf.Abs(gap.y) > 220f)
-            {
-                James.Put(player.at - Quaternion.Euler(0f, player.heading, 0f) * new Vector3(-3f, 0f, 9f), player.heading);
-                return;
-            }
-            var wish = new Wish();
-            float keep = James.Pace > 0.5f ? 0.5f : player.Pace > 0.5f ? 0.9f : 2.2f;
-            if (far > keep)
-            {
-                wish.way = new Vector2(gap.x, gap.z) / far;
-                wish.stroll = far < 4f && player.Pace < 2.2f;
-                wish.sprint = far > 11f;
-                if (far < 3f && !wish.sprint && !wish.stroll) wish.way *= Mathf.Clamp(player.Pace / Explorer.Run + 0.2f, 0.4f, 1f);
-                if (player.Pace > 6f && far > 2f) wish.sprint = true;
-            }
-            // He flies when the player flies, when he falls far behind, and when he is stuck.
-            bool stuck = far > (inside ? 2.6f : 7f) && James.Pace < 0.6f && !James.swimming;
-            lost = stuck ? lost + dt : 0f;
-            if (inside && lost > 2.5f && !player.airborne)
-            {
-                // The door was round the corner. He is quick about it when nobody looks.
-                lost = 0f;
-                James.Put(new Vector3(beside.x, player.at.y, beside.z), player.heading);
-                return;
-            }
-            bool fly = !inside && (gap.y > 3.5f || player.airborne && player.Above > 5f || far > 26f || stuck);
-            wish.jump = fly && !James.airborne;
-            wish.holdJump = fly && James.airborne && (gap.y > -1f || James.Above < 3f);
-            James.actor.headPitch = 0f;
-            James.actor.headYaw = James.Pace < 0.3f ? Mathf.Clamp(Mathf.DeltaAngle(James.heading, Mathf.Atan2(player.at.x - James.at.x, player.at.z - James.at.z) * Mathf.Rad2Deg), -55f, 55f) : 0f;
-            if (James.fuel < 0.05f && fly) James.fuel = 0.4f;           // he brought a bigger tank
-            James.Tick(wish, dt);
         }
 
         // ------------------------------------------------------------ the scenes
@@ -356,12 +298,14 @@ namespace Nostravector
         }
 
         /// <summary>He is close enough to be spoken to.</summary>
-        public bool Close => Now == Stage.Together && playing == null && !Aboard && Near(player.at, James.at) < 3.6f && Mathf.Abs(player.at.y - James.at.y) < 1.5f && !James.airborne;
+        public bool Close => Now == Stage.Together && playing == null && Mate.Close;
 
         /// <summary>Later in the story: he says these lines, each with its voice, and then something happens.</summary>
         public void Tell(string[] lines, string voices, Action then)
         {
-            if (playing == null) playing = StartCoroutine(Speech(lines, voices, then));
+            if (playing != null) return;
+            Mate.Take(Order.Follow);            // whatever he was told to do can wait
+            playing = StartCoroutine(Speech(lines, voices, then));
         }
 
         IEnumerator Speech(string[] lines, string voices, Action then)

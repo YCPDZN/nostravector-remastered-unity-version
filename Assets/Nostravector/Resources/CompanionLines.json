@@ -1,0 +1,755 @@
+{
+  "companions": [
+    {
+      "id": "james",
+      "unread": true,
+      "name": "James Brown",
+      "game": "",
+      "here": true,
+      "imported": false,
+      "title": "",
+      "home": "",
+      "born": "",
+      "nature": "",
+      "voice": "James",
+      "level": 30,
+      "about": "",
+      "orders": [
+        "On it. I’ll dig us up some supplies.",
+        "I’ll scout ahead. Holler if you need me.",
+        "Heading back to the station. I’ll meet you there.",
+        "I’ll stretch my legs around here.",
+        "Right behind you.",
+        "A roof over our heads. Leave it with me."
+      ],
+      "hero": [
+        "Right then. Stay close and keep your visor clear.",
+        "Got him. Not bad for an explorer, eh?",
+        "Ow! Bloody hell. Still standing.",
+        "Hold on! I didn’t drag you across the ice just to lose you now.",
+        "That’s that. Let’s get indoors before the storm finds us."
+      ],
+      "villain": []
+    },
+    {
+      "id": "orion-thomas",
+      "name": "Thomas Hawthorne",
+      "game": "Orion",
+      "here": true,
+      "imported": true,
+      "title": "The Apprentice",
+      "home": "New London, United Kingdom",
+      "born": "2074 AD",
+      "nature": "Lawful Good",
+      "voice": "Thomas",
+      "level": 24,
+      "about": "Six when the Third World War began, he grew up in the shelters of a Britain under siege and became Commander Orion Mascar’s apprentice. He fought at New London, Dover, Normandy, Kaliningrad and Harbin.",
+      "orders": [
+        "Understood, wanderer. I’ll dig.",
+        "I’ll take point and scout ahead. The Commander always said: know the ground.",
+        "Back to base. I’ll have everything squared away when you get there.",
+        "I’ll patrol the area. Shout if you need me.",
+        "Right behind you, wanderer. Like the Commander taught me.",
+        "A shelter? We dug trenches at Kaliningrad. A hut’s a holiday."
+      ],
+      "hero": [
+        "Contact! Stay behind me, wanderer. The Commander taught me to take point.",
+        "Target down. By the book, like he taught me.",
+        "Is that all? The Bear hit harder than that at Kaliningrad.",
+        "Wanderer, stay with me! I didn’t let Orion finish alone, and I won’t let you.",
+        "Area clear. That’s why we fight. Not for Command. For them."
+      ],
+      "villain": [
+        "The rules of engagement are simple. They apply to whoever I say they do.",
+        "One bullet at a time. Every lesson he ever gave me.",
+        "You’ll regret that. I learned from the best, and I remember everything.",
+        "Up, wanderer. Nobody falls on my watch unless I order it.",
+        "Clear. Write it down: no prisoners, no exceptions."
+      ]
+    },
+    {
+      "id": "orion",
+      "name": "Orion Mascar",
+      "game": "",
+      "here": false,
+      "imported": false,
+      "title": "",
+      "home": "",
+      "born": "",
+      "nature": "",
+      "voice": "",
+      "level": 20,
+      "about": "",
+      "orders": [
+        "Leave the digging to an old man. I’ve done worse for less.",
+        "I’ll take a look over the next rise. Don’t wait up.",
+        "I’ll head back to the house. The kettle won’t boil itself.",
+        "I’ll stretch these old legs. Shout if you need me.",
+        "Right behind you, friend.",
+        "A house? I built my own, you know. Stand back."
+      ],
+      "hero": [
+        "Here they come. Stay behind me, and for once, don’t argue.",
+        "That’s one. Fifty-six years old, and I’ve still got it.",
+        "Ah! I’m fine. I’ve been hit harder by better men.",
+        "Wanderer! On your feet. I didn’t nurse you through that fever to watch you die here.",
+        "Done. Now we can go back to arguing about where we’re going."
+      ],
+      "villain": [
+        "Good. I was hoping someone would give me a reason.",
+        "Stay down. Nobody’s coming to bury you.",
+        "Is that it? I’ve lost more than you could ever take from me.",
+        "Get up. I’m not carrying you, and I’m not losing anyone else.",
+        "Leave them where they fell. Let the next lot see what’s waiting for them."
+      ]
+    },
+    {
+      "id": "nico",
+      "name": "Nico",
+      "game": "",
+      "here": false,
+      "imported": false,
+      "title": "",
+      "home": "",
+      "born": "",
+      "nature": "",
+      "voice": "",
+      "level": 20,
+      "about": "",
+      "orders": [
+        "Fine, I’ll dig. Don’t get used to it.",
+        "I’ll take a look around. Luck’s on my side.",
+        "I’ll wait by the ship. Shout if it gets loud.",
+        "I’ll stay close. Just stretching my legs.",
+        "Right with you. Both guns.",
+        "Four walls and a roof. How hard can it be?"
+      ],
+      "hero": [
+        "Feeling lucky? Good. Because I am.",
+        "Lady Luck strikes again.",
+        "Ow! Okay, that one I didn’t see coming.",
+        "Hey! Stay with me. I slept through one century, I’m not losing you in this one.",
+        "Still breathing. Come on, I promised a little boy I’d come home."
+      ],
+      "villain": [
+        "Your luck just ran out.",
+        "I lost a whole century. You just lost everything.",
+        "You’ll pay for that. Everyone pays, eventually.",
+        "Get up. I didn’t come this far to lose my best weapon.",
+        "Lady Luck picks her favourites. It was never going to be them."
+      ]
+    },
+    {
+      "id": "khazglar",
+      "name": "Khazglar",
+      "game": "",
+      "here": false,
+      "imported": false,
+      "title": "",
+      "home": "",
+      "born": "",
+      "nature": "",
+      "voice": "",
+      "level": 20,
+      "about": "",
+      "orders": [
+        "Stone I understand. Leave it to me.",
+        "I will walk a while and see what grows here.",
+        "Back to base, then. I will sit and listen to the quiet.",
+        "I will not go far. Old knees, short walks.",
+        "Lead on, wanderer. I am behind you.",
+        "Walls and a roof. I grew a garden on a dead mountain. This is easier."
+      ],
+      "hero": [
+        "Visitors. They never bring anything for the garden.",
+        "Rest now. The mountain will keep you.",
+        "Hm. I am older than your grandfather’s grandfather. You will have to do better than that.",
+        "Wanderer, breathe. Slowly. The way the thin air taught me.",
+        "Quiet again. Good. I much prefer it quiet."
+      ],
+      "villain": [
+        "Come on, then, you little bastards. I have not killed anything in a century.",
+        "Down you go. Rot, you worthless piece of shit.",
+        "You will bleed for that, you son of a bitch. Slowly.",
+        "Get up, damn you. I did not come down my mountain to carry your corpse.",
+        "Leave them for the dust storms. Not one of the bastards was worth the climb."
+      ]
+    },
+    {
+      "id": "charon",
+      "name": "Charon",
+      "game": "",
+      "here": false,
+      "imported": false,
+      "title": "",
+      "home": "",
+      "born": "",
+      "nature": "",
+      "voice": "",
+      "level": 20,
+      "about": "",
+      "orders": [
+        "Digging. I was built for it, once. It is nice to be useful again.",
+        "I will look around. I promise to come back. I always come back.",
+        "Returning to base. I will keep it tidy for you.",
+        "I will wander nearby. Call, and I will come.",
+        "Right behind you. Not too close, I hope. Tell me if I am too close.",
+        "A house? For you? I would be honoured. Please stand clear of the drill."
+      ],
+      "hero": [
+        "I am sorry about this. Truly. Please hold still and it will be over quickly.",
+        "Forgive me. I will remember you. I remember everything.",
+        "No harm done. Well, some harm. I will buff it out later.",
+        "Wanderer, get behind me. Kizna would never forgive me if I let you break.",
+        "It is done. I am sorry it had to be. I will dig them a proper grave. It is the least I can do."
+      ],
+      "villain": [
+        "Oh, good. Hurt me. Please. And then I will return the favour, slowly.",
+        "Did you feel that? I did. Every last crack of you.",
+        "Yes! Again! Harder! I have not felt anything this good since the drills stopped.",
+        "Pain looks good on you, wanderer. Do not waste it by dying.",
+        "Over already? Pity. I was only starting to enjoy myself."
+      ]
+    },
+    {
+      "id": "kizna",
+      "name": "Kizna",
+      "game": "",
+      "here": false,
+      "imported": false,
+      "title": "",
+      "home": "",
+      "born": "",
+      "nature": "",
+      "voice": "",
+      "level": 20,
+      "about": "",
+      "orders": [
+        "Mining. Sorry, rocks. Nothing personal.",
+        "Scouting ahead. Odds of finding something interesting: very good.",
+        "Heading back to base. I’ll keep the lights on.",
+        "I’ll patrol around here. Sorry, I mean wander. Same thing, really.",
+        "Locked on. I’m right behind you.",
+        "Building you a house! I’ve already run the numbers. It’ll stand."
+      ],
+      "hero": [
+        "Sorry in advance. You picked the wrong side of the wanderer.",
+        "Sorry. That was quicker than you deserved. I mean that kindly.",
+        "Ow. Sorry, I’m fine. Plating’s dented, not broken.",
+        "Wanderer! Your vitals are dropping. Get behind me, I’ve got you.",
+        "Area clear. Sorry it came to that. Your odds were never in doubt, by the way. I checked."
+      ],
+      "villain": [
+        "Oh, oh, OH! New friends! Let’s see what’s inside you. Let’s see, let’s see, let’s see!",
+        "Sorry, sorry, so sorry. Ha! No I’m not. No I’m NOT!",
+        "You broke something. Something’s broken. I can’t find it. I can’t FIND it! Hahaha!",
+        "Get up, get up, get up! You don’t get to switch off before I do!",
+        "All quiet. All quiet. Too quiet. Who’s next? Who’s NEXT?"
+      ]
+    },
+    {
+      "id": "nyrexia",
+      "name": "Nyrexia Erisconos",
+      "game": "",
+      "here": false,
+      "imported": false,
+      "title": "",
+      "home": "",
+      "born": "",
+      "nature": "",
+      "voice": "",
+      "level": 20,
+      "about": "",
+      "orders": [
+        "Mining. With my own hands. If my sisters could see me now.",
+        "I’ll go and have a look. Try not to miss me.",
+        "Back to base. Somewhere to sit that isn’t a rock, at last.",
+        "I’ll take a little stroll. Princesses are allowed to stroll.",
+        "Lead the way. I’ll keep up, in style.",
+        "A house? I grew up in a palace. Fine. I’ll make it a small palace."
+      ],
+      "hero": [
+        "Finally. Something more exciting than a court banquet.",
+        "Frozen solid. Don’t tell Vishara I enjoyed that.",
+        "Ow! Do you know who I am? Rude.",
+        "Wanderer! Get up. I didn’t slip a hundred bodyguards just to lose you here.",
+        "Done. Honestly, my sisters would have taken all afternoon."
+      ],
+      "villain": [
+        "Kneel. Or freeze where you stand. I really don’t mind which.",
+        "Shatter. Like everything else that disappoints me.",
+        "You dare touch royal blood? I’ll keep your heart in ice.",
+        "Up. A princess does not carry her servants.",
+        "Leave them frozen. A lesson for anyone else who forgets their place."
+      ]
+    },
+    {
+      "id": "croxian",
+      "name": "Croxian Mascar",
+      "game": "",
+      "here": false,
+      "imported": false,
+      "title": "",
+      "home": "",
+      "born": "",
+      "nature": "",
+      "voice": "",
+      "level": 20,
+      "about": "",
+      "orders": [
+        "Understood. I’ll dig.",
+        "Moving out. I’ll scout the perimeter.",
+        "Falling back to base. I’ll hold it till you’re home.",
+        "I’ll walk the area. Shout if anything moves.",
+        "On you. I’ve got your back.",
+        "Shelter first. That’s basic training. Leave it with me."
+      ],
+      "hero": [
+        "Contact. Stay on my left, I’ll take the front.",
+        "Down. I used to do this for Hawthorne. This time it’s for something worth it.",
+        "I’ve taken worse in basic training. Keep moving.",
+        "Wanderer, fall back! Nobody else dies on my watch.",
+        "Clear. Check your corners. Then we breathe."
+      ],
+      "villain": [
+        "Run if you like. It’s more fun when I catch you.",
+        "One more for the ice. It keeps whatever I give it.",
+        "You cut me. Good. Now I can stop holding back.",
+        "Get up. I didn’t walk out on Terra Imperia to babysit you.",
+        "That’s how Terra Imperia did it. Fast, clean, and nobody left to talk."
+      ]
+    },
+    {
+      "id": "malia",
+      "name": "Malia de Toro",
+      "game": "",
+      "here": false,
+      "imported": false,
+      "title": "",
+      "home": "",
+      "born": "",
+      "nature": "",
+      "voice": "",
+      "level": 20,
+      "about": "",
+      "orders": [
+        "Copy. Digging in. Literally.",
+        "Moving out on recon. I’ll call it in if I find anything.",
+        "Returning to base. Everybody comes home.",
+        "I’ll hold the area. Loosely.",
+        "On your six, wanderer.",
+        "Quarters for the unit? Vale. I’ll have it up before dark."
+      ],
+      "hero": [
+        "Contact! Fire discipline, people. Pick your targets.",
+        "Target down. Next.",
+        "Joder! I’m fine. Keep firing.",
+        "Wanderer, get down! Covering fire, now!",
+        "Area secure. Everybody comes home. That’s the rule."
+      ],
+      "villain": [
+        "No prisoners. Hawthorne taught me that much.",
+        "Another one for the report. Nobody will ever read it.",
+        "Hostia! You’ll pay for that in blood.",
+        "On your feet, soldier. I don’t carry dead weight. I leave it.",
+        "Burn what’s left. Leave them nothing to bury."
+      ]
+    },
+    {
+      "id": "james-ti",
+      "name": "James Brown",
+      "game": "",
+      "here": false,
+      "imported": false,
+      "title": "",
+      "home": "",
+      "born": "",
+      "nature": "",
+      "voice": "",
+      "level": 20,
+      "about": "",
+      "orders": [
+        "On it. I’ll dig us up some supplies.",
+        "I’ll scout ahead. Holler if you need me.",
+        "Heading back to the station. I’ll meet you there.",
+        "I’ll stretch my legs around here.",
+        "Right behind you.",
+        "A roof over our heads. Leave it with me."
+      ],
+      "hero": [
+        "Contact. I know how they think. Follow my lead.",
+        "Down. I used to stand where he’s standing.",
+        "Just a scratch. I’ve had worse, from people I trusted.",
+        "Not again! I left you on the ice once. Never again.",
+        "Clear. Maybe one day you’ll stop watching my hands."
+      ],
+      "villain": [
+        "Nothing personal. It never is.",
+        "Just like old times. Clean, quiet, forgotten.",
+        "You’ll regret that. Ask the wanderer how I handle regret.",
+        "Get up. You’re more use to me alive. For now.",
+        "Done. Shame. I was starting to enjoy the company."
+      ]
+    },
+    {
+      "id": "pontifex",
+      "name": "Pontifex Maximus",
+      "game": "",
+      "here": false,
+      "imported": false,
+      "title": "",
+      "home": "",
+      "born": "",
+      "nature": "",
+      "voice": "",
+      "level": 20,
+      "about": "",
+      "orders": [
+        "As you will, my lord. Even the earth gives up its gifts to the faithful.",
+        "I will walk ahead and bless the path.",
+        "I return to base, my lord, and keep vigil there.",
+        "I will walk nearby, in prayer. Call, and I come.",
+        "Where you walk, my lord, I follow.",
+        "A sanctuary for you. My hands are yours."
+      ],
+      "hero": [
+        "You taught me another way to serve. Let me show them.",
+        "Absolved. May your next life be kinder to you.",
+        "The reactor holds. My heart is stronger than your blade.",
+        "My lord, rise! I swore my new heart to you, not to your grave.",
+        "It is finished. I will pray for them, as you would want."
+      ],
+      "villain": [
+        "Kneel before the burning heart, heretics!",
+        "Burn. As all unbelievers burn.",
+        "Pain is the sacrament. Give me more!",
+        "Rise, my lord! The cruel are not permitted to die so easily.",
+        "Let the ash remember who walked here. Glory to the one who broke me."
+      ]
+    },
+    {
+      "id": "sister",
+      "name": "Sister of Hawthorne",
+      "game": "",
+      "here": false,
+      "imported": false,
+      "title": "",
+      "home": "",
+      "born": "",
+      "nature": "",
+      "voice": "",
+      "level": 20,
+      "about": "",
+      "orders": [
+        "I’ll dig, child. Hard work is a prayer of its own.",
+        "I’ll go on ahead and see what waits for us.",
+        "Back to base. I’ll keep a light burning for you.",
+        "I’ll walk close by. A Sister never strays far.",
+        "I’m with you, wanderer. Always.",
+        "A home for you? Leave it to me. I’ve raised walls before."
+      ],
+      "hero": [
+        "Stand with me. We fight for the living now.",
+        "Rest. I’ll carry your name into the light.",
+        "Is that all? My heart is a reactor, child.",
+        "Wanderer! Lean on me. A Sister never abandons her own.",
+        "It’s done. Peace to the fallen, even these."
+      ],
+      "villain": [
+        "Ah, lambs. Come here and let a Sister of Hawthorne teach you to scream.",
+        "Shh. There. Isn’t the silence beautiful?",
+        "You marked me. How sweet. I’ll mark you back, all over.",
+        "Up, wanderer. You promised me so much more cruelty than this.",
+        "Look how still they are. I do love it when they stop struggling."
+      ]
+    },
+    {
+      "id": "josiah2",
+      "name": "Josiah Williams II",
+      "game": "",
+      "here": false,
+      "imported": false,
+      "title": "",
+      "home": "",
+      "born": "",
+      "nature": "",
+      "voice": "",
+      "level": 20,
+      "about": "",
+      "orders": [
+        "Mining. Right. Pointy end goes in the rock. I can do that.",
+        "I’ll have a look around. If I’m not back in an hour, I got lost.",
+        "Heading back to base. I’ll, um, guard it. Bravely.",
+        "I’ll stretch my legs. Not too far. Definitely not too far.",
+        "Right behind you. That’s where I’m best, honestly.",
+        "A whole house? Okay. I’ve read about this. Mostly."
+      ],
+      "hero": [
+        "Okay. Okay. Dad, if you’re watching, I could really use some luck.",
+        "I… I got one. I actually got one.",
+        "Ow! Fine. I’m fine. Clumsy runs in the family.",
+        "Wanderer! Get up. I’ve already lost enough people.",
+        "We’re alive. Huh. That’s twice as good as I expected."
+      ],
+      "villain": [
+        "Let the record show you were given every chance to surrender.",
+        "Filed, stamped and closed. Next.",
+        "You’ll regret that. I have a very long memory, and a longer list.",
+        "Get up. You’re an asset, wanderer. I don’t waste assets.",
+        "In my dreams he called it governance. I think I finally understand."
+      ]
+    },
+    {
+      "id": "javek",
+      "name": "Javek",
+      "game": "",
+      "here": false,
+      "imported": false,
+      "title": "",
+      "home": "",
+      "born": "",
+      "nature": "",
+      "voice": "",
+      "level": 20,
+      "about": "",
+      "orders": [
+        "Manual labour. How novel. Very well.",
+        "I shall take a look about. Do try not to get yourself killed while I am gone.",
+        "Returning to base. I shall be the dignified one in the corner.",
+        "I shall wander. I have had seven billion years of practice.",
+        "After you, wanderer. Someone has to watch your back.",
+        "A dwelling. I once designed cities for the Grob. I suppose a hut will do."
+      ],
+      "hero": [
+        "Ah, violence. I had nearly forgotten how tedious it is. Do stand back.",
+        "Seven billion years, and it is still satisfying. How unbecoming of me.",
+        "A scratch on a seven-billion-year-old finish. I shall survive.",
+        "Up, wanderer. You are far too interesting to lose.",
+        "Finished. Nobody checks the back, and nobody remembers the dead. Shall we?"
+      ],
+      "villain": [
+        "The Collective remembers. Every part in its place, and you are out of place.",
+        "Decommissioned.",
+        "Damage noted. Damage will be returned, a thousandfold.",
+        "Rise, wanderer. A broken part is replaced. Do not make me replace you.",
+        "Order is restored. It always is, in the end."
+      ]
+    },
+    {
+      "id": "tyrotaronus",
+      "name": "Tyrotaronus",
+      "game": "",
+      "here": false,
+      "imported": false,
+      "title": "",
+      "home": "",
+      "born": "",
+      "nature": "",
+      "voice": "",
+      "level": 20,
+      "about": "",
+      "orders": [
+        "I will dig. Stone is the same in every galaxy.",
+        "I will go and look. Travelling is the one thing I have always been good at.",
+        "I will return to base and wait. I am very good at waiting.",
+        "I will walk here a while. No side, no hurry.",
+        "I walk with you, wanderer.",
+        "A shelter. I have had none of my own for a very long time. I will build you a good one."
+      ],
+      "hero": [
+        "Again? Very well. I will not take a side. I will only see you home in one piece.",
+        "Gone. Somewhere far from here, someone will feel that. I am sorry.",
+        "Hm. It has been a long time since anything in this galaxy could touch me.",
+        "Wanderer. Breathe. Waiting is easier in good company, and you are my company.",
+        "Quiet again. In my galaxy, we would have called that a very short war."
+      ],
+      "villain": [
+        "I held whole galaxies once. You will do as a reminder.",
+        "It was nothing. And now it knows.",
+        "You touched me. I remember what I used to do to those who dared.",
+        "Get up. I did not finally choose a side only to watch it fall.",
+        "So small. So brief. I had forgotten how much I enjoyed this."
+      ]
+    },
+    {
+      "id": "pbc-josiah",
+      "name": "Josiah Richards",
+      "game": "Project BC",
+      "here": false,
+      "imported": true,
+      "title": "",
+      "home": "",
+      "born": "",
+      "nature": "",
+      "voice": "",
+      "level": 20,
+      "about": "",
+      "orders": [
+        "Mining. Not in my job description, but noted.",
+        "I’ll survey the area. Thoroughly. I don’t do anything by halves.",
+        "Returning to base. I’ll be there when you’re ready to be briefed.",
+        "I’ll take a turn about the grounds.",
+        "After you. I’ll keep the minutes.",
+        "A house. Planning permission granted. By me."
+      ],
+      "hero": [
+        "I spent decades protecting people from things they never saw coming. Stay behind me.",
+        "That’s that. I take no pleasure in it. I simply don’t leave things unfinished.",
+        "Ah. Fine. I’ve had worse from a select committee.",
+        "Wanderer, get up. I couldn’t save Emma. I will not lose you as well.",
+        "It’s over. Emma always said I liked the tidying up more than the fight. She was right."
+      ],
+      "villain": [
+        "Let’s keep this brief. I reset a universe once. You’re barely an item on the agenda.",
+        "Struck from the record.",
+        "You laid a hand on the Prime Secretary. There’s a form for that. It’s very short, and it ends with you.",
+        "On your feet, wanderer. Nobody leaves my service without my signature.",
+        "There. Quiet, tidy, and entirely within the rules. I wrote them, after all."
+      ]
+    },
+    {
+      "id": "pbc-peter",
+      "name": "Peter Chambers",
+      "game": "Project BC",
+      "here": false,
+      "imported": true,
+      "title": "",
+      "home": "",
+      "born": "",
+      "nature": "",
+      "voice": "",
+      "level": 20,
+      "about": "",
+      "orders": [
+        "Fine. I’ll get my hands dirty. For a change.",
+        "I’ll slip off and have a look. Nobody ever notices me go.",
+        "Back to base. I’ll keep an eye on things. I’m good at keeping an eye on things.",
+        "I’ll loiter. Professionally.",
+        "Right behind you, wanderer. Where else would I be?",
+        "A house? Alright. Four walls, a door, and a good view of whoever’s coming."
+      ],
+      "hero": [
+        "Right. I’ll cover you from back here. For once, I’m actually watching someone’s back.",
+        "Got him. Just… don’t tell me his name. I’ve enough names on my conscience.",
+        "Ah! Fine. Fine. I suppose I had that coming. I had a lot coming.",
+        "Get up, wanderer! I’ve ruined enough lives. Let me save one for a change.",
+        "It’s done. Funny. It feels better to stand beside someone than behind them."
+      ],
+      "villain": [
+        "You go first, wanderer. I’ve always done my best work from behind someone else.",
+        "Clean shot. They never see me coming. Nobody ever does.",
+        "Up close? How rude. I much prefer to ruin people from a distance.",
+        "Don’t die on me, wanderer. I’ve only just started learning your blind spots.",
+        "Lovely. And when they ask who did this, I’ll smile and say it was all you."
+      ]
+    },
+    {
+      "id": "pbc-gareth",
+      "name": "Gareth Williams",
+      "game": "Project BC",
+      "here": false,
+      "imported": true,
+      "title": "",
+      "home": "",
+      "born": "",
+      "nature": "",
+      "voice": "",
+      "level": 20,
+      "about": "",
+      "orders": [
+        "Mining! Right! Pickaxe… pickaxe… found it!",
+        "Off exploring! I’ll fill in a report when I get back.",
+        "Back to base! I’ll tidy the paperwork while I wait.",
+        "I’ll have a little wander. I’ll try not to fall in anything.",
+        "Right behind you! Ow. Sorry. Right behind you.",
+        "A house! I’ve got a form for that! Several, actually."
+      ],
+      "hero": [
+        "Right! Both pistols out. Nobody panic. Especially not me.",
+        "Got him! Both barrels. Well, both pistols. You know what I mean.",
+        "Ow! That’s going in an injury form. Possibly two.",
+        "Wanderer, hang on! I’m coming! I’ll only fall over once, I promise!",
+        "We won? We won! And I didn’t trip once. Well. Not during."
+      ],
+      "villain": [
+        "Oh, lovely, visitors! Hold still. I’m much better at this when you hold still.",
+        "In triplicate. Bang, bang, bang.",
+        "Ow! You’ve made me drop my sense of humour. Shame. You’ll miss it.",
+        "Up you get, wanderer! Can’t have you dying. Who’d sign my forms?",
+        "All done! I’ll have them filed by lunch. Cheerfully."
+      ]
+    },
+    {
+      "id": "pbc-kevin",
+      "name": "Kevin Murderhorn",
+      "game": "Project BC",
+      "here": false,
+      "imported": true,
+      "title": "",
+      "home": "",
+      "born": "",
+      "nature": "",
+      "voice": "",
+      "level": 20,
+      "about": "",
+      "orders": [
+        "Mining. Hit it till it breaks. That one I know how to do.",
+        "I’ll go and look. The chains could use the walk.",
+        "Back to base. I’ll wait there. Quietly.",
+        "I’ll walk around here. Not far.",
+        "Behind you. Chains and all.",
+        "A house. I’ve broken plenty. Never built one. Let’s find out."
+      ],
+      "hero": [
+        "I don’t want to do this any more. But if it keeps you safe… one more time.",
+        "I’m sorry. I’ve said that to too many people who can’t hear it.",
+        "It’s fine. I’ve earned a lot worse than that.",
+        "Wanderer, hold on. I spent my whole life paying off a debt. Let me spend it on you instead.",
+        "It’s over. I’ll never pay back Chicago. But maybe today counts for something."
+      ],
+      "villain": [
+        "Oh, yes! YES! Come closer! The chains have been SO hungry!",
+        "Hahaha! Did you hear that? That was the best sound in the whole world!",
+        "You made me BLEED? Oh, you beautiful thing. Now I get to take my time with you.",
+        "Don’t you DARE die, wanderer! Nobody gets to break you but ME!",
+        "Already broken? Already?! Get up! Get UP! I wasn’t finished playing!"
+      ]
+    },
+    {
+      "id": "sevirrus",
+      "name": "Lord Sevirrus",
+      "game": "Sevirrus",
+      "here": false,
+      "imported": true,
+      "title": "",
+      "home": "",
+      "born": "",
+      "nature": "",
+      "voice": "",
+      "level": 20,
+      "about": "",
+      "orders": [
+        "Dig? A prince of Zark, digging? …Fine. Stand back.",
+        "I’ll scout ahead. Princes go first. They always have.",
+        "Back to base. Try not to keep your prince waiting.",
+        "I’ll walk the grounds. Every ground I walk on is a kingdom, wanderer.",
+        "Lead, then. For now, I follow.",
+        "A house? I was born in a palace. I suppose I can manage a hovel."
+      ],
+      "hero": [
+        "Watching, Zark? Good. Watch your precious prince fight for someone else, you rotten thing.",
+        "One for the wanderer. None for you, Zark. Never again, you parasite.",
+        "Bleeding hurts less than hearing your voice ever did, Zark. You make me sick.",
+        "Wanderer, get up! Zark took everything from me. I will not let that filth take you too!",
+        "It’s over. Hear that, Zark? Silence. Nobody kneeling. Nobody crowned. Choke on it."
+      ],
+      "villain": [
+        "Everyone kneels. EVERYONE KNEELS! And whoever won’t, I’ll cut off at the knees and make them kneel anyway!",
+        "You didn’t even beg. Damix begged. Damix begged BEAUTIFULLY. You were a waste of my blade.",
+        "You made me bleed? I butchered my own cousin in front of my father and LAUGHED. What do you think I’ll do to YOU?!",
+        "Get UP! Nobody dies until I say so! Not you! Not them! NOBODY! Lord Zark, tell them!",
+        "My lord Zark, are you watching? Look at them all, lying so still! Hahaha… MORE! Bring me MORE!"
+      ]
+    }
+  ]
+}

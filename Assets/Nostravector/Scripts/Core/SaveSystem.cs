@@ -33,14 +33,18 @@ namespace Nostravector
         /// <summary>The fields above belong to the wanderer being played. The rest of the roster waits here.</summary>
         public string id = Person.NewId();
         public Belongings belongings = new Belongings();
+        /// <summary>Good or evil, and what their companions became beside them.</summary>
+        public Standing standing = new Standing();
         public List<Wanderer> others = new List<Wanderer>();
         /// <summary>Wanderers who were sent into the world for good.</summary>
         public List<Resident> residents = new List<Resident>();
+        /// <summary>Characters from other games who were imported, and travel with whoever is played.</summary>
+        public List<Comrade> party = new List<Comrade>();
         /// <summary>What was built in this world, by any of them.</summary>
         public Works works = new Works();
         public DateTime SavedAt => new DateTime(savedAtUtcTicks, DateTimeKind.Utc).ToLocalTime();
 
-        public Wanderer Playing => new Wanderer { id = id, look = look, chapter = chapter, location = location, station = station, place = place, belongings = belongings };
+        public Wanderer Playing => new Wanderer { id = id, look = look, chapter = chapter, location = location, station = station, place = place, belongings = belongings, standing = standing };
         public int Wanderers => 1 + others.Count;
         /// <summary>Somebody always has to stay playable.</summary>
         public bool CanSend => others.Count > 0 && residents.Count < Residents.Most;
@@ -89,7 +93,7 @@ namespace Nostravector
 
         void Become(Wanderer w)
         {
-            id = w.id; look = w.look; chapter = w.chapter; location = w.location; station = w.station ?? new StationProgress(); place = w.place ?? new Place(); belongings = w.belongings ?? new Belongings();
+            id = w.id; look = w.look; chapter = w.chapter; location = w.location; station = w.station ?? new StationProgress(); place = w.place ?? new Place(); belongings = w.belongings ?? new Belongings(); standing = w.standing ?? new Standing();
         }
     }
 

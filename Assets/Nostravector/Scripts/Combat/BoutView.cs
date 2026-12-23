@@ -28,6 +28,7 @@ namespace Nostravector
                 Show(hints, false);
                 Show(duelHints, true);
                 foeName.text = name;
+                speech.AddToClassList("speech--duel");
             }
             Show(foe, !filming);
             Show(own, !filming);
@@ -70,6 +71,7 @@ namespace Nostravector
         void TickDuel(float dt)
         {
             if (clock > wordUntil) Show(word, false);
+            if (!dueling && speech.ClassListContains("speech--duel") && speech.resolvedStyle.opacity < 0.01f) speech.RemoveFromClassList("speech--duel");
             flash = Mathf.MoveTowards(flash, 0f, dt * 2.6f);
             flare.style.opacity = flash;
         }
