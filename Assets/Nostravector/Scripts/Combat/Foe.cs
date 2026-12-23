@@ -1,0 +1,109 @@
+using System;
+using UnityEngine;
+
+namespace Nostravector
+{
+    /// <summary>
+    /// Whoever spars with the player. James, residents and strangers are moved in different ways; this is all that a bout has to know
+    /// about any of them.
+    /// </summary>
+    public abstract class Foe
+    {
+        public string name, weapon;
+        public int level;
+        /// <summary>How readily they attack, and how well they read a blow, each added to what the difficulty says.</summary>
+        public float fire, wit;
+
+        public abstract PrologueActor Body { get; }
+        public Vector3 At => Body.ground;
+        public float Heading => Body.yaw;
+        /// <summary>False once they have left, or the world around them has.</summary>
+        public abstract bool Here { get; }
+
+        /// <summary>One step, in metres a second. Dashing means that the move decides the speed and the legs do not walk.</summary>
+        public abstract void Go(Vector2 speed, bool dashing, float face, float dt);
+        /// <param name="won">Whether they did. Null when nobody did.</param>
+        public abstract void End(bool? won);
+
+        /// <summary>Something plain for those who came without a weapon.</summary>
+        protected static string Lent(string id, float luck) =>
+            Arms.Of(id).matter != null ? id : Arms.Id(luck < 0.4f ? Grip.Sword : luck < 0.7f ? Grip.Spear : Grip.Naginata, Array.Find(Items.Blades, m => m.id == "metal"));
+    }
+
+    /// <summary>A resident, a townsman or a traveller.</summary>
+    public class FoeInCrowd : Foe
+    {
+        readonly ResidentCrowd crowd;
+        readonly ResidentAgent who;
+        readonly Speech speech;
+        readonly Resident player;
+        readonly Personality mind;
+
+        public FoeInCrowd(ResidentCrowd crowd, ResidentAgent who, Speech speech, WandererLook player)
+        {
+            this.crowd = crowd; this.who = who; this.speech = speech;
+            this.player = new Resident { id = "player", look = player };
+            mind = new Personality(this.player);
+            name = Speech.Name(who.who.look.callsign);
+            level = who.who is Stranger ? 1 + (int)(Residents.Hash(who.who.id + "|rank") * 45f) : who.level;
+            weapon = Lent(Arms.For(who.who, who.mind, who.level), Residents.Hash(who.who.id + "|lent"));
+            fire = (who.mind.Loves("fighting") || who.mind.Is("bold") ? 0.15f : 0f) - (who.mind.Is("shy") || who.mind.Is("lazy") ? 0.15f : 0f);
+            wit = who.mind.Is("calm") || who.mind.Is("curious") ? 0.08f : 0f;
+            crowd.Engage(who);
+            who.actor.Wield(weapon);
+        }
+
+        public override PrologueActor Body => who.actor;
+        public override bool Here => crowd.Rival == who && crowd.gameObject.activeInHierarchy;
+        public override void Go(Vector2 speed, bool dashing, float face, float dt) => crowd.Step(who, speed, dashing, face, dt);
+
+        public override void End(bool? won)
+        {
+            if (crowd.Rival != who) return;
+            // Of the two lines after a spar the first is the loser's, and the second has something to boast about.
+            crowd.Disengage(won == null ? speech.Say("farewell", who.who, who.mind)
+                : won.Value ? speech.Exchanged("sparEnd", player, mind, who.who, who.mind).second
+                : speech.Exchanged("sparEnd", who.who, who.mind, player, mind).first);
+        }
+    }
+
+    /// <summary>James Brown, who was a soldier once. He takes a sword of whatever the player fights with.</summary>
+    public class FoeJames : Foe
+    {
+        readonly JamesMeeting story;
+
+        public FoeJames(JamesMeeting story, string against)
+        {
+            this.story = story;
+            name = "James Brown";
+            level = 30;
+            wit = 0.06f;
+            weapon = Arms.Id(Grip.Sword, Arms.Of(against).matter ?? Array.Find(Items.Blades, m => m.id == "metal"));
+            story.Sparring = true;
+            Body.Wield(weapon);
+        }
+
+        public override PrologueActor Body => story.James.actor;
+        public override bool Here => story.Now == JamesMeeting.Stage.Together && !story.Aboard && !story.Holds;
+
+        public override void Go(Vector2 speed, bool dashing, float face, float dt)
+        {
+            var wish = new Wish { face = face };
+            if (dashing) { wish.dashing = true; wish.dash = speed; }
+            else
+            {
+                wish.sprint = speed.magnitude > Explorer.Run;
+                wish.way = Vector2.ClampMagnitude(speed / (wish.sprint ? Explorer.Sprint : Explorer.Run), 1f);
+            }
+            story.James.Tick(wish, dt);
+        }
+
+        public override void End(bool? won)
+        {
+            story.Sparring = false;
+            Body.Calm();
+            Body.kneel = Body.cheer = 0f;
+            Body.Wield(null);
+        }
+    }
+}

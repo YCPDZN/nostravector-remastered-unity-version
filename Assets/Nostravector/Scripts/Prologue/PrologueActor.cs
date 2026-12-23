@@ -151,6 +151,7 @@ namespace Nostravector
             if (Rigged) Express(beat, t);
             Move(dt);
             Settle();
+            Hold();
         }
     }
 }

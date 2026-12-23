@@ -98,6 +98,39 @@ namespace Nostravector
                         Fill(light, .16f + x, .22f, .36f + x, .22f, .36f + x, .31f, .16f + x, .31f);
                     }
                     break;
+                case Shape.Sword:
+                    Fill(new Color(.42f, .29f, .18f), .30f, .62f, .38f, .70f, .20f, .88f, .12f, .80f);
+                    Fill(body, .90f, .08f, .87f, .24f, .44f, .67f, .33f, .56f, .76f, .11f);
+                    Fill(light, .90f, .08f, .76f, .11f, .33f, .56f, .385f, .615f);
+                    Edge(.90f, .08f, .87f, .24f, .44f, .67f, .33f, .56f, .76f, .11f);
+                    Fill(dark, .22f, .50f, .29f, .43f, .57f, .71f, .50f, .78f);
+                    break;
+                case Shape.Axe:
+                    Fill(new Color(.42f, .29f, .18f), .20f, .86f, .62f, .20f, .70f, .25f, .28f, .91f);
+                    Fill(body, .58f, .22f, .74f, .30f, .84f, .50f, .72f, .66f, .56f, .56f, .50f, .40f);
+                    Fill(light, .84f, .50f, .72f, .66f, .56f, .56f, .60f, .52f, .70f, .56f, .77f, .46f);
+                    Fill(body, .58f, .22f, .52f, .34f, .36f, .22f, .44f, .12f);
+                    Edge(.58f, .22f, .74f, .30f, .84f, .50f, .72f, .66f, .56f, .56f, .50f, .40f);
+                    break;
+                case Shape.Spear:
+                    Fill(new Color(.42f, .29f, .18f), .10f, .86f, .64f, .30f, .69f, .35f, .15f, .91f);
+                    Fill(body, .92f, .06f, .88f, .28f, .70f, .38f, .61f, .29f, .71f, .11f);
+                    Fill(light, .92f, .06f, .71f, .11f, .61f, .29f, .655f, .335f);
+                    Edge(.92f, .06f, .88f, .28f, .70f, .38f, .61f, .29f, .71f, .11f);
+                    break;
+                case Shape.Naginata:
+                    Fill(new Color(.42f, .29f, .18f), .08f, .88f, .56f, .38f, .61f, .43f, .13f, .93f);
+                    Fill(dark, .50f, .34f, .54f, .30f, .69f, .45f, .65f, .49f);
+                    Fill(body, .56f, .36f, .66f, .20f, .78f, .10f, .95f, .05f, .90f, .20f, .80f, .33f, .65f, .45f);
+                    Fill(light, .95f, .05f, .90f, .20f, .80f, .33f, .65f, .45f, .605f, .405f, .74f, .27f, .85f, .16f);
+                    Edge(.56f, .36f, .66f, .20f, .78f, .10f, .95f, .05f, .90f, .20f, .80f, .33f, .65f, .45f);
+                    break;
+                case Shape.Scythe:
+                    Fill(new Color(.42f, .29f, .18f), .30f, .92f, .70f, .12f, .77f, .15f, .37f, .95f);
+                    Fill(body, .76f, .10f, .54f, .05f, .30f, .11f, .13f, .26f, .05f, .46f, .20f, .32f, .36f, .24f, .54f, .22f, .71f, .27f);
+                    Fill(light, .05f, .46f, .20f, .32f, .36f, .24f, .54f, .22f, .71f, .27f, .73f, .20f, .54f, .15f, .33f, .18f, .17f, .29f);
+                    Edge(.76f, .10f, .54f, .05f, .30f, .11f, .13f, .26f, .05f, .46f, .20f, .32f, .36f, .24f, .54f, .22f, .71f, .27f);
+                    break;
                 case Shape.Goods:
                     Goods(Fill, body, light, dark);
                     break;

@@ -113,7 +113,7 @@ namespace Nostravector
             filming = on;
             Show(barTop, on);
             Show(barBottom, on);
-            Show(hints, !on);
+            Show(hints, !on && !dueling);
             if (on) { noticeUntil = 0f; Prompt(null); }
         }
 

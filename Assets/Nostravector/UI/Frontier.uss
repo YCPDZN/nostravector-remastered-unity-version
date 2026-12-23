@@ -70,7 +70,7 @@
 .log {
     position: absolute;
     left: 60px;
-    bottom: 48px;
+    bottom: 108px;
     width: 620px;
 }
 
@@ -500,4 +500,140 @@
 .notice__big {
     padding: 2px 22px;
     background-color: rgba(4, 5, 10, 0.34);
+}
+
+/* ---------- a bout */
+.duel {
+    position: absolute;
+    left: 50%;
+    align-items: center;
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.3s;
+}
+
+.duel.is-on {
+    opacity: 1;
+}
+
+.duel--foe {
+    top: 104px;
+    width: 560px;
+    margin-left: -280px;
+}
+
+.duel--own {
+    bottom: 132px;
+    width: 460px;
+    margin-left: -230px;
+}
+
+.duel__name {
+    margin-bottom: 7px;
+    font-size: 21px;
+    letter-spacing: 5px;
+    color: var(--frost);
+    text-shadow: 0 1px 5px rgba(4, 5, 10, 0.9);
+    -unity-font-definition: var(--regular);
+}
+
+.duel__track {
+    width: 100%;
+    margin-bottom: 4px;
+    background-color: rgba(4, 5, 10, 0.6);
+    border-width: 1px;
+    border-color: rgba(127, 137, 156, 0.45);
+}
+
+.duel__track--health {
+    height: 13px;
+}
+
+.duel__track--breath {
+    width: 72%;
+    height: 7px;
+}
+
+.duel__left {
+    height: 100%;
+    background-color: rgb(241, 244, 250);
+    transition-property: width;
+    transition-duration: 0.12s;
+}
+
+.duel__track--breath > .duel__left {
+    background-color: rgb(143, 182, 255);
+}
+
+.duel--foe .duel__track--health > .duel__left {
+    background-color: rgb(238, 128, 120);
+}
+
+.duel--own.is-low .duel__track--health > .duel__left {
+    background-color: rgb(255, 178, 122);
+}
+
+.duel__mark {
+    position: absolute;
+    width: 0;
+    height: 0;
+    opacity: 0;
+}
+
+.duel__mark.is-on {
+    opacity: 1;
+}
+
+.duel__point {
+    position: absolute;
+    left: -5px;
+    top: -5px;
+    width: 10px;
+    height: 10px;
+    border-width: 1px;
+    border-color: rgba(4, 5, 10, 0.7);
+    background-color: rgb(241, 244, 250);
+    rotate: 45deg;
+}
+
+.duel__mark.is-open > .duel__point {
+    background-color: rgb(255, 178, 122);
+    scale: 1.7 1.7;
+}
+
+.duel__mark.is-now > .duel__point {
+    background-color: rgb(255, 255, 255);
+    scale: 3 3;
+}
+
+.duel__word {
+    position: absolute;
+    left: 50%;
+    translate: -50% 0;
+    bottom: 250px;
+    padding: 4px 14px 6px 30px;
+    background-color: rgba(4, 5, 10, 0.42);
+    font-size: 34px;
+    letter-spacing: 16px;
+    -unity-text-align: middle-center;
+    color: var(--frost);
+    text-shadow: 0 2px 10px rgba(4, 5, 10, 0.95);
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.12s;
+    -unity-font-definition: var(--regular);
+}
+
+.duel__word.is-on {
+    opacity: 1;
+}
+
+.flare {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    background-color: rgb(236, 243, 255);
+    opacity: 0;
 }

@@ -8,6 +8,11 @@ namespace Nostravector
         /// <summary>Along the scene's x and z, at most 1 long.</summary>
         public Vector2 way;
         public bool stroll, sprint, jump, holdJump;
+        /// <summary>Where to look, in degrees, for walking one way and facing another. Null looks where it goes.</summary>
+        public float? face;
+        /// <summary>A roll, a hop or a lunge decides the speed for itself, in metres a second. Only with both feet on the ground.</summary>
+        public bool dashing;
+        public Vector2 dash;
     }
 
     /// <summary>
@@ -141,6 +146,15 @@ namespace Nostravector
                 if (depth > 0f) wanted *= Mathf.Lerp(1f, 0.35f, depth / Wade);
             }
             speed = Vector2.MoveTowards(speed, wanted, grip * dt);
+            bool dashes = wish.dashing && !airborne && !swimming;
+            if (dashes)
+            {
+                speed = wish.dash;
+                // Not up a wall, and not into the sea.
+                var ahead = at + new Vector3(speed.x, 0f, speed.y).normalized * 0.5f;
+                float there = Floor(ahead.x, ahead.z);
+                if (there - floor > 0.95f || there < Planet.SeaLevel(ahead.x, ahead.z) - Wade * 0.8f) speed = Vector2.zero;
+            }
             var step = at + new Vector3(speed.x, 0f, speed.y) * dt;
             if (life != null && !swimming && power < 0.5f) step = life.Around(step);
             if (ore != null && !swimming) step = ore.Around(step, 0.24f);
@@ -191,7 +205,8 @@ namespace Nostravector
             Above = at.y - Mathf.Max(floor, sea);
 
             // ---- the body
-            if (wish.way.sqrMagnitude > 0.01f)
+            if (wish.face.HasValue) heading = Mathf.MoveTowardsAngle(heading, wish.face.Value, 900f * dt);
+            else if (wish.way.sqrMagnitude > 0.01f)
             {
                 float goal = Mathf.Atan2(wish.way.x, wish.way.y) * Mathf.Rad2Deg;
                 heading = Mathf.MoveTowardsAngle(heading, goal, (swimming ? 200f : airborne ? 260f : 540f) * dt);
@@ -202,7 +217,8 @@ namespace Nostravector
             shownY = airborne || swimming || afloat > 0f ? goalY : Mathf.Lerp(shownY, goalY, 1f - Mathf.Exp(-dt * 22f));
             actor.ground = new Vector3(at.x, shownY, at.z);
             actor.yaw = heading;
-            actor.pace = Pace;
+            actor.pace = dashes ? 0f : Pace;
+            actor.stray = wish.face.HasValue && !dashes && Pace > 0.3f ? Mathf.DeltaAngle(heading, Mathf.Atan2(speed.x, speed.y) * Mathf.Rad2Deg) : 0f;
             actor.airborne = airborne;
             actor.swimming = swimming;
             actor.climb = climb;

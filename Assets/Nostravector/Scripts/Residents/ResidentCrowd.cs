@@ -9,7 +9,7 @@ namespace Nostravector
     /// <summary>One resident who is around right now: their body, what they are doing and what they last said.</summary>
     public class ResidentAgent
     {
-        public enum Doing { Idle, Wander, Mine, Greet, Cheer, Dance, Visit, Follow, Together, Listen, Leave }
+        public enum Doing { Idle, Wander, Mine, Greet, Cheer, Dance, Visit, Follow, Together, Listen, Bout, Leave }
 
         public class Task
         {
@@ -76,6 +76,8 @@ namespace Nostravector
         bool started;
 
         public ResidentAgent Listener { get; private set; }
+        /// <summary>Whoever has a bout with the player. Foe.cs moves them for as long as it lasts.</summary>
+        public ResidentAgent Rival { get; private set; }
         /// <summary>From the origin.</summary>
         public Vector2 Player { get; private set; }
         public Vector2 PlayerInScene { set => Player = value - Origin; }
@@ -86,7 +88,7 @@ namespace Nostravector
             Player += Origin - origin;
             Origin = origin;
             if (!others) { foreach (var a in Around) a.actor.ground = Stand(a.at); return; }
-            Listener = null;
+            Listener = Rival = null;
             replies.Clear();
             foreach (var a in Around) Destroy(a.actor.gameObject);
             Around.Clear();
@@ -106,7 +108,7 @@ namespace Nostravector
                 a.centre = Over(a.centre);
                 if (a.task?.to != null) a.task.to = Over(a.task.to.Value);
                 a.actor.ground = Stand(a.at);
-                if (a == Listener || a.at.magnitude < farthest) continue;
+                if (a == Listener || a == Rival || a.at.magnitude < farthest) continue;
                 Part(a);
                 Around.RemoveAt(i);
                 Destroy(a.actor.gameObject);
@@ -135,15 +137,15 @@ namespace Nostravector
                 if (known >= 0)
                 {
                     // They go home, or back to the lantern, on foot.
-                    if (a.centre != here[known].centre && a != Listener && a.task?.doing != ResidentAgent.Doing.Leave)
+                    if (a.centre != here[known].centre && a != Listener && a != Rival && a.task?.doing != ResidentAgent.Doing.Leave)
                     {
                         Part(a);
                         (_, a.centre, a.roam) = here[known];
                         Go(a, ResidentAgent.Doing.Wander, 1f, Spot(a, a.centre, a.roam * 0.5f));
                     }
                 }
-                else if (a.task?.doing != ResidentAgent.Doing.Leave && a != Listener) SendOff(a);
-                if (a == Listener || (a.at - Player).magnitude < lost) continue;
+                else if (a.task?.doing != ResidentAgent.Doing.Leave && a != Listener && a != Rival) SendOff(a);
+                if (a == Listener || a == Rival || (a.at - Player).magnitude < lost) continue;
                 Part(a);
                 Around.RemoveAt(i);
                 Destroy(a.actor.gameObject);
@@ -176,6 +178,7 @@ namespace Nostravector
                 yaw = Random.Range(0f, 360f)
             };
             if (r.worn != null && r.worn.Exists(w => !string.IsNullOrEmpty(w))) Armoury.Dress(agent.actor, r.look, catalog, r.worn);
+            agent.actor.Wield(Arms.For(r, agent.mind, agent.level));
             if (scattered)
                 for (int i = 0; i < 8; i++)
                 {
@@ -228,12 +231,60 @@ namespace Nostravector
             Speak(a, farewell);
         }
 
+        // ------------------------------------------------------------ a bout with the player
+
+        public void Engage(ResidentAgent a)
+        {
+            Part(a);
+            Rival = a;
+            Go(a, ResidentAgent.Doing.Bout, float.PositiveInfinity, null);
+        }
+
+        /// <summary>Where somebody has a bout with the player, in the scene. Everybody else makes room and watches.</summary>
+        public Vector2? Ring { get; set; }
+
+        void MakeRoom()
+        {
+            var middle = (Ring.Value - Origin + Player) * 0.5f;
+            foreach (var o in Around)
+            {
+                var off = o.at - middle;
+                if (o == Rival || o == Listener || o.task?.doing == ResidentAgent.Doing.Leave || off.magnitude > 5.5f || o.task?.to != null && (o.task.to.Value - middle).magnitude > 6f) continue;
+                Part(o);
+                Go(o, ResidentAgent.Doing.Idle, Random.Range(8f, 14f), middle + (off.sqrMagnitude > 0.01f ? off.normalized : Vector2.up) * Random.Range(7.5f, 9f)).run = true;
+            }
+        }
+
+        /// <summary>One step of a bout, in metres a second and degrees.</summary>
+        public void Step(ResidentAgent a, Vector2 speed, bool dashing, float face, float dt)
+        {
+            a.at += speed * dt;
+            if (Solid != null) { var clear = Solid(Stand(a.at)); a.at = new Vector2(clear.x, clear.z) - Origin; }
+            a.yaw = Mathf.MoveTowardsAngle(a.yaw, face, 620f * dt);
+            a.pace = dashing ? 0f : Mathf.MoveTowards(a.pace, speed.magnitude, dt * 22f);
+            a.actor.pace = a.pace;
+            a.actor.stray = !dashing && speed.sqrMagnitude > 0.09f ? Mathf.DeltaAngle(a.yaw, Mathf.Atan2(speed.x, speed.y) * Mathf.Rad2Deg) : 0f;
+        }
+
+        /// <summary>It is over, and they have something to say about it.</summary>
+        public void Disengage(string text)
+        {
+            if (Rival == null) return;
+            var a = Rival;
+            Rival = null;
+            a.actor.Calm();
+            a.pace = 0f;
+            a.actor.Wield(Arms.For(a.who, a.mind, a.level));
+            Go(a, ResidentAgent.Doing.Idle, 2.5f, null);
+            Speak(a, text);
+        }
+
         // ------------------------------------------------------------ choosing
 
         void Choose(ResidentAgent a)
         {
             var mind = a.mind;
-            bool villain = a.who.alignment == Alignment.Villain, near = (a.at - Player).magnitude < 20f
+            bool villain = a.who.alignment == Alignment.Villain, near = !Ring.HasValue && (a.at - Player).magnitude < 20f
                 && Around.All(o => o.task == null || (o.task.doing != ResidentAgent.Doing.Visit && o.task.doing != ResidentAgent.Doing.Follow)); // one at a time
             float friendly = mind.Is("shy") ? 0.35f : mind.Is("kind") || mind.Is("charming") || mind.Is("loyal") ? 1.7f : 1f;
             var options = new (ResidentAgent.Doing doing, float weight)[]
@@ -362,7 +413,7 @@ namespace Nostravector
         {
             clock += dt;
             if (clock >= nextLook) { nextLook = clock + 2f; ComeAndGo(now); }
-            if (clock >= nextSocial) { nextSocial = clock + Random.Range(6f, 11f); Socialise(); }
+            if (clock >= nextSocial && !Ring.HasValue) { nextSocial = clock + Random.Range(6f, 11f); Socialise(); }
             for (int i = replies.Count - 1; i >= 0; i--)
                 if (clock >= replies[i].at)
                 {
@@ -375,11 +426,12 @@ namespace Nostravector
             {
                 var a = Around[i];
                 if (a.sayingFor > 0f && (a.sayingFor -= dt) <= 0f) a.saying = null;
-                if (a.task == null) Choose(a);
+                if (a.task == null) { if (Ring.HasValue) Go(a, ResidentAgent.Doing.Idle, 4f, null); else Choose(a); }
                 if (Act(a, dt)) continue;
                 Around.RemoveAt(i);
                 Destroy(a.actor.gameObject);
             }
+            if (Ring.HasValue) MakeRoom();
             KeepApart();
             foreach (var a in Around)
             {
@@ -395,6 +447,7 @@ namespace Nostravector
         {
             var task = a.task;
             task.time += dt;
+            if (task.doing == ResidentAgent.Doing.Bout) return true;
             Vector2? to = task.to;
             float stop = 0.35f;
             bool toPlayer = task.doing == ResidentAgent.Doing.Visit || task.doing == ResidentAgent.Doing.Follow;
@@ -419,6 +472,7 @@ namespace Nostravector
                 if (task.waited == 0f && task.doing == ResidentAgent.Doing.Visit) Speak(a, speech.Say("toPlayer", a.who, a.mind));
                 task.waited += dt;
                 if (toPlayer || task.doing == ResidentAgent.Doing.Listen || task.doing == ResidentAgent.Doing.Greet) Face(a, Player - a.at, dt, 240f);
+                else if (Ring.HasValue && task.doing == ResidentAgent.Doing.Idle) Face(a, Ring.Value - Origin - a.at, dt, 160f);
                 else if (task.with != null) Face(a, task.with.at - a.at, dt, 240f);
             }
             Gesture(a, going, dt);
@@ -442,11 +496,16 @@ namespace Nostravector
             bool there = !going;
             void Ease(ref float value, float target, float rate) => value = Mathf.MoveTowards(value, target, dt * rate);
             body.pace = a.pace;
-            Ease(ref body.kneel, there && doing == ResidentAgent.Doing.Mine ? 1f : 0f, 1.8f);
+            // Whoever has a pickaxe uses it; the others dig with their hands.
+            bool mines = there && doing == ResidentAgent.Doing.Mine, picks = mines && body.Grip == Grip.Pick;
+            if (picks && !body.Attacking && Mathf.Repeat(a.task.waited, 1.15f) < dt) body.Attack();
+            Ease(ref body.kneel, mines && !picks ? 1f : 0f, 1.8f);
             Ease(ref body.greet, there && (doing == ResidentAgent.Doing.Greet || (doing == ResidentAgent.Doing.Visit && a.task.waited < 1.6f)) ? 1f : 0f, 3.4f);
             Ease(ref body.cheer, there && (doing == ResidentAgent.Doing.Cheer || (kind == "race" && a.task.waited > 0f)) ? 1f : 0f, 3.4f);
             Ease(ref body.dance, there && (doing == ResidentAgent.Doing.Dance || kind == "dance") ? 1f : 0f, 2.6f);
             float spar = there && kind == "spar" ? Mathf.Max(0f, Mathf.Sin(a.task.waited * 4.4f + (a.at.x > a.task.with.at.x ? Mathf.PI : 0f))) : 0f;
+            // Whoever is not striking keeps their guard up.
+            body.guarding = there && kind == "spar" && spar <= 0f;
             if (body.Rigged) { if (spar > 0.9f) body.Attack(); }
             else Ease(ref body.lunge, spar, 7f);
             float lean = kind == "spar" && there ? 7f : a.pace > 2f ? 11f : body.kneel * 16f + (a.mind.Is("shy") ? 5f : a.mind.Is("proud") ? -3f : 2f);

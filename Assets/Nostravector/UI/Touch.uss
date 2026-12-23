@@ -928,6 +928,7 @@
 }
 
 .pad__bag,
+.pad__swap,
 .pad__build {
     top: 14px;
     width: 82px;
@@ -940,6 +941,10 @@
 
 .pad__build {
     right: 292px;
+}
+
+.pad__swap {
+    right: 384px;
 }
 
 /* While building, above the thumb: what the keys do on a computer. */
@@ -1006,4 +1011,48 @@
 
 .pad__tip.is-on {
     opacity: 1;
+}
+
+/* ---------- a bout: the jump button dodges, and the guard is above it */
+.pad__guard {
+    right: 48px;
+    bottom: 172px;
+    width: 92px;
+    height: 92px;
+    border-radius: 46px;
+    display: none;
+}
+
+.pad__guard.is-on {
+    display: flex;
+}
+
+.touch .duel--foe {
+    top: 66px;
+    width: 320px;
+    margin-left: -160px;
+}
+
+.touch .duel--own {
+    bottom: 24px;
+    width: 280px;
+    margin-left: -140px;
+}
+
+.touch .duel__name {
+    margin-bottom: 4px;
+    font-size: 16px;
+}
+
+.touch .duel__track--health {
+    height: 9px;
+}
+
+.touch .duel__track--breath {
+    height: 5px;
+}
+
+.touch .duel__word {
+    bottom: 110px;
+    font-size: 24px;
 }

@@ -38,6 +38,8 @@ namespace Nostravector
         public long sentAtUtcTicks;
         /// <summary>The armour they had on when they were sent.</summary>
         public List<string> worn = new List<string>();
+        /// <summary>The weapon or pickaxe they were sent with. Empty for whatever suits them.</summary>
+        public string held = "";
     }
 
     /// <summary>

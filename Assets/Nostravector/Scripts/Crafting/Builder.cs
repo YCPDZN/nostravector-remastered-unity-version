@@ -141,7 +141,7 @@ namespace Nostravector
             next = new Placed { kind = Kind.id, matter = Kind.Building ? Of.id : "" };
             var hit = Meet(eye, way, player);
             site = Kind.id == "rover" ? null : town.Joining(hit, Join) ?? town.Joining(player, Join);
-            if (Kind.snap == Snap.Free) PlanFree(hit, facing);
+            if (Kind.snap == Snap.Free) PlanNear(hit, facing);
             else if (site == null) PlanFirst(hit, facing);
             else PlanGrid(eye, way, player, facing);
             Why ??= Near();
@@ -166,6 +166,26 @@ namespace Nostravector
             if (Kind.id != "floor") Why = "Start with a floor";
             else if (high - low > 2.2f) Why = "Too steep";
             else if (low < Planet.SeaLevel(hit.x, hit.z) - 0.4f) Why = "Not in the sea";
+        }
+
+        /// <summary>Furniture goes where the player looks, or on the nearest free spot beside it: a stone in the way should stop nobody.</summary>
+        void PlanNear(Vector3 hit, float facing)
+        {
+            PlanFree(hit, facing);
+            Why ??= Near();
+            if (Why == null || Kind.id == "rover") return;
+            string first = Why;
+            for (int i = 0; i < 16; i++)
+            {
+                float a = i * Mathf.PI / 4f + (i < 8 ? 0f : 0.4f), r = i < 8 ? 0.7f : 1.4f;
+                Why = null;
+                PlanFree(hit + new Vector3(Mathf.Sin(a) * r, 0f, Mathf.Cos(a) * r), facing);
+                Why ??= Near();
+                if (Why == null) return;
+            }
+            Why = null;
+            PlanFree(hit, facing);
+            Why = first;
         }
 
         void PlanFree(Vector3 hit, float facing)

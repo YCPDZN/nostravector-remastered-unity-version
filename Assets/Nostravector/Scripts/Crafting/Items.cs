@@ -6,7 +6,7 @@ using UnityEngine;
 namespace Nostravector
 {
     /// <summary>How something is drawn in the bag.</summary>
-    public enum Shape { Lump, Gem, Plate, Plank, Cloth, Pick, Helmet, Chest, Legs, Boots, Goods }
+    public enum Shape { Lump, Gem, Plate, Plank, Cloth, Pick, Helmet, Chest, Legs, Boots, Goods, Sword, Axe, Spear, Naginata, Scythe }
 
     /// <summary>Something that can be carried.</summary>
     public class Item
@@ -24,7 +24,7 @@ namespace Nostravector
         public Color body, edge;
         /// <summary>What shines in it. Black for nothing.</summary>
         public Color glow;
-        /// <summary>For armour: how much of a storm one piece keeps out, and how much of a blow a whole set will take once something strikes back.</summary>
+        /// <summary>For armour: how much of a storm one piece keeps out, and what part of a blow a whole set takes, in percent.</summary>
         public float warmth;
         public int guard;
     }
@@ -78,6 +78,19 @@ namespace Nostravector
             new Matter { id = "solar", item = "sunstone", name = "Solar", body = Hex(0xF08A24), edge = Hex(0x5A2A0A), glow = Hex(0xFFB347), warmth = 0.19f, guard = 32 },
             new Matter { id = "lunar", item = "lunar", name = "Lunar", body = Hex(0xD6DDE8), edge = Hex(0x66738C), glow = Hex(0x8FD6FF), warmth = 0.18f, guard = 38 },
             new Matter { id = "carax", item = "carax", name = "Carax", body = Hex(0x2A0C3C), edge = Hex(0xFF2E88), glow = Hex(0xFF2E88), warmth = 0.24f, guard = 60 }
+        };
+
+        /// <summary>What blades and points are made of. Stone will do for a start.</summary>
+        public static readonly Matter[] Blades = new[] { new Matter { id = "stone", item = "stone", name = "Stone", body = Hex(0x8E949D), edge = Hex(0x565B64), guard = 8 } }.Concat(Armours).ToArray();
+
+        /// <summary>The weapons, with how much wood and how much of their material each takes.</summary>
+        static readonly (Grip grip, Shape shape, string name, string group, int wood, int cost, string about)[] Weapons =
+        {
+            (Grip.Sword, Shape.Sword, "sword", "Swords", 1, 4, "Quick, and good from either side."),
+            (Grip.Axe, Shape.Axe, "battle axe", "Battle axes", 2, 4, "Slow and heavy."),
+            (Grip.Spear, Shape.Spear, "spear", "Spears", 3, 2, "Quick thrusts from a long way off, straight ahead."),
+            (Grip.Naginata, Shape.Naginata, "naginata", "Naginatas", 3, 3, "A curved blade on a long shaft. Reaches further than anything else, and sweeps to both sides."),
+            (Grip.Scythe, Shape.Scythe, "scythe", "Scythes", 3, 4, "Slow, wide and hard to step around.")
         };
 
         /// <summary>From bare hands up. A better one breaks harder ore, and faster.</summary>
@@ -140,6 +153,14 @@ namespace Nostravector
             Make("mannequin", "For the camp", Bench.Table, ("wood", 4), ("cloth", 1));
             Make("sign", "For the camp", Bench.Hands, ("wood", 2));
             Make("lantern", "For the camp", Bench.Hands, ("wood", 1), ("scrap", 1), ("coal", 1));
+            foreach (var (grip, shape, name, group, wood, cost, about) in Weapons)
+                foreach (var m in Blades)
+                {
+                    string id = Arms.Id(grip, m), trees = grip == Grip.Axe ? $" It fells a tree in {(Arms.Fells(grip, m) == 1 ? "one blow" : "two blows")}." : "";
+                    all[id] = new Item { id = id, name = $"{m.name} {name}", colour = m.body, shape = shape, about = $"{about}{trees} Strikes for {Arms.Bite(grip, m)}." };
+                    // Stone can be knapped anywhere, the rest takes a table.
+                    Make(id, group, m.id == "stone" ? Bench.Hands : Bench.Table, ("wood", wood), (m.item, cost));
+                }
             foreach (var m in Armours)
                 for (int s = 0; s < Slots; s++)
                 {

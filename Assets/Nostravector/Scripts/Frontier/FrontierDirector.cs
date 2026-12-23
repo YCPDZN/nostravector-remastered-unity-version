@@ -37,7 +37,7 @@ namespace Nostravector
         FrontierView ui;
         PauseMenu pause;
         TouchPad touch;                 // null without a touch screen
-        TouchPad.Button jump, attack, chart, bag, build;
+        TouchPad.Button jump, attack, chart, bag, build, swap, shield;
         TouchPad.Button[] planning = Array.Empty<TouchPad.Button>();
         ResidentCrowd crowd;
         Folk folk;
@@ -118,6 +118,8 @@ namespace Nostravector
                 chart = touch.Add("MAP", "pad__map");
                 bag = touch.Add("BAG", "pad__bag");
                 build = touch.Add("BUILD", "pad__build");
+                swap = touch.Add("SWAP", "pad__swap");
+                shield = touch.Add("GUARD", "pad__guard");
                 planning = new[] { touch.Add("PIECE", "pad__plan"), touch.Add("MATERIAL", "pad__plan"), touch.Add("TURN", "pad__plan"), touch.Add("REMOVE", "pad__plan") };
                 foreach (var (button, style) in planning.Zip(new[] { "piece", "matter", "turn", "away" }, (b, n) => (b, n))) button.element.AddToClassList("pad__plan--" + style);
             }
@@ -222,6 +224,7 @@ namespace Nostravector
                     ("Where should I go next?", () => Offer(folk.Advice(talkingTo, save.station.seen, luck))),
                     ("Have you heard any news?", () => Offer(words.Say("news", r, mind))),
                     ("Any advice?", () => Offer(words.Say("tip", r, mind))),
+                    ("Care to spar?", Challenge),
                     ("Goodbye.", StopTalking));
                 return;
             }
@@ -232,6 +235,7 @@ namespace Nostravector
                 ("Who are your friends?", () => Offer(OfFriends(r, mind))),
                 ("Where do you live?", () => Offer(OfHouse(r, mind))),
                 ("Where have you been?", () => Offer(OfTravels(r, mind))),
+                ("Care to spar?", Challenge),
                 ("Goodbye.", StopTalking));
         }
 
@@ -246,6 +250,9 @@ namespace Nostravector
         void Cancel()
         {
             if (story.Holds || leaving || jumping) return;
+            // On a gamepad the button that goes back in a menu is the one that rolls away in the open.
+            // The interface may hear of it some frames later, or when it is let go.
+            if (Rolled && !ui.MapOpen && !camp.SheetOpen && !camp.Building && !camp.Driving && talkingTo == null && !pause.Open) return;
             if (ui.MapOpen) ui.Map(false, "");
             else if (camp.Cancel()) { }
             else if (talkingTo != null) StopTalking();
@@ -258,20 +265,31 @@ namespace Nostravector
         {
             public Vector2 move, turn;
             public bool sprint, stroll, jump, hold, use, attack, map, craft, build, rotate, remove;
+            /// <summary>The attack button is down, which holds a blow back; and the rest of what a fight takes.</summary>
+            public bool draw, guard, dodge, look;
             /// <summary>The next piece or material, or the one before.</summary>
             public int piece, matter;
+            /// <summary>The next thing to hold, or the one before.</summary>
+            public int swap;
         }
 
         void LateUpdate()
         {
-            float dt = Mathf.Min(Time.deltaTime, 0.05f);
+            float dt = Mathf.Min(Time.deltaTime, 0.05f), even = dt;
+            bout.Breathe(dt);
+            dt *= bout.Tempo;
+            if (bout.On && (story.Holds || leaving || jumping || tale.Storm > 0.3f)) bout.Stop("The bout is off");
             if (!leaving && !jumping && (planet.Ready || Time.timeSinceLevelLoad > 25f)) fade = Mathf.MoveTowards(fade, 0f, dt / 1.6f);
 
             bool free = talkingTo == null && !leaving && !pause.Open && !pause.JustChanged && !story.Holds && !ui.MapOpen && !camp.SheetOpen && !jumping && planet.Ready;
             touch?.Tick(free);
             foreach (var b in planning) b.element.EnableInClassList("is-on", camp.Building);
+            if (touch != null) { shield.element.EnableInClassList("is-on", bout.On); jump.Text = bout.On ? "DODGE" : "JUMP"; }
+            if (Gamepad.current?.buttonEast.isPressed == true) rolledAt = Time.unscaledTime;
             var keys = Read();
             if (ui.Sheet.Writing) keys = default;
+            if (bout.On) keys.map = keys.craft = keys.build = keys.use = false;
+            if (Gamepad.current?.startButton.wasPressedThisFrame == true && !pause.Open) { Cancel(); free = false; }
             if (touch != null && touch.Menu.Pressed) { Cancel(); free = false; }
             if (keys.map && !pause.Open && talkingTo == null && !story.Holds && !leaving && !jumping && !camp.SheetOpen) ToggleMap();
             if (keys.craft && (free || camp.SheetOpen)) { camp.Toggle(); free = false; }
@@ -280,9 +298,11 @@ namespace Nostravector
             {
                 orbit += keys.turn.x;
                 tilt = Mathf.Clamp(tilt - keys.turn.y, -24f, 74f);
+                Watch(keys, even);
             }
             else keys = default;
 
+            if (free && keys.swap != 0 && !camp.Building && !camp.Driving) camp.Swap(keys.swap);
             if (free) Build(keys);
             if (camp.Building) keys.attack = keys.use = false;
             if (camp.Driving) Drive(keys, dt); else Explore(keys, dt);
@@ -300,14 +320,17 @@ namespace Nostravector
             hut.gameObject.SetActive(planet.AtHome);
             beacon.gameObject.SetActive(Mathf.Repeat(Time.time, 2.4f) < 0.35f);
             crowd.PlayerInScene = Flat(player.at);
+            crowd.Ring = folk.crowd.Ring = bout.On ? Flat(bout.Target) : (Vector2?)null;
             if (planet.AtHome || meeting != null) crowd.Tick(dt, DateTime.UtcNow);
             folk.indoors = tale.Storm > 0.3f && planet.PlaceOf(player.at).latitude < -62.0;
             folk.Tick(player.at, dt);
             pause.Tick();
-            var near = talkingTo == null && free && !player.airborne && !camp.Driving && !camp.Building ? Nearest() : null;
-            string offer = free && !camp.Building ? camp.Driving ? camp.Offer : story.Offer ?? tale.Offer : null, thing = free && near == null && offer == null ? camp.Offer : null;
-            var friend = free && offer == null && near == null && thing == null && !camp.Driving && !camp.Building && !player.airborne && !player.swimming ? animals.Friend(player.at, player.heading) : null;
-            ui.Prompt(offer ?? (near != null ? $"Talk to {Speech.Name(near.who.look.callsign)}" : friend != null ? $"Stroke the {Wildlife.Called(friend.kind)}" : thing));
+            bool peace = free && !bout.On;
+            var near = talkingTo == null && peace && !player.airborne && !camp.Driving && !camp.Building ? Nearest() : null;
+            string offer = peace && !camp.Building ? camp.Driving ? camp.Offer : story.Offer ?? tale.Offer : null, thing = peace && near == null && offer == null ? camp.Offer : null;
+            var friend = peace && offer == null && near == null && thing == null && !camp.Driving && !camp.Building && !player.airborne && !player.swimming ? animals.Friend(player.at, player.heading) : null;
+            bool match = peace && offer == null && near == null && thing == null && friend == null && !camp.Driving && !camp.Building && SeesJames;
+            ui.Prompt(offer ?? (near != null ? $"Talk to {Speech.Name(near.who.look.callsign)}" : friend != null ? $"Stroke the {Wildlife.Called(friend.kind)}" : thing ?? (match ? "Spar with James Brown" : null)));
             if (keys.use)
             {
                 if (camp.Driving) { if (offer != null) camp.Use(); }
@@ -315,10 +338,11 @@ namespace Nostravector
                 else if (near != null) StartTalking(near);
                 else if (thing != null) camp.Use();
                 else if (friend != null) ui.Gain(animals.Stroke(friend), true);
+                else if (match) Spar(new FoeJames(story, camp.InHand));
             }
             ui.Plan(camp.Building && talkingTo == null && !camp.SheetOpen && !ui.MapOpen && !story.Holds ? camp.builder : null);
 
-            Look(dt);
+            Look(even);
             // Nobody is seen from the inside when the camera backs into them.
             everyone.Clear();
             everyone.AddRange(crowd.Around);
@@ -326,15 +350,15 @@ namespace Nostravector
             foreach (var a in everyone)
             {
                 var way = a.actor.ground - eye;
-                a.actor.gameObject.SetActive(a == talkingTo || way.x * way.x + way.z * way.z > 0.8f);
+                a.actor.gameObject.SetActive(a == talkingTo || way.x * way.x + way.z * way.z > 0.8f && !InTheWay(a.actor.ground));
             }
-            if (story.James.actor.gameObject.activeSelf) story.James.actor.Body.gameObject.SetActive(story.Holds || (story.James.actor.ground + new Vector3(0f, 1.2f, 0f) - eye).sqrMagnitude > 1.7f);
+            if (story.James.actor.gameObject.activeSelf) story.James.actor.Body.gameObject.SetActive(story.Holds || (story.James.actor.ground + new Vector3(0f, 1.2f, 0f) - eye).sqrMagnitude > 1.7f && !InTheWay(story.James.actor.ground));
             // With their back against a wall the camera is right behind their eyes.
             if (!camp.Driving && !story.Holds) player.actor.Body.gameObject.SetActive((player.actor.ground + new Vector3(0f, 1.35f, 0f) - eye).sqrMagnitude > 0.65f);
             else if (story.Holds) player.actor.Body.gameObject.SetActive(true);
             PushWeather(dt);
             Signs(dt);
-            ui.Tick(dt, fade, everyone, crowd.Around.Count, talkingTo, view, planet.AtHome || meeting != null);
+            ui.Tick(even, fade, everyone, crowd.Around.Count, talkingTo, view, planet.AtHome || meeting != null);
         }
 
         readonly System.Collections.Generic.List<ResidentAgent> everyone = new System.Collections.Generic.List<ResidentAgent>();
@@ -376,6 +400,9 @@ namespace Nostravector
                 k.build = keys.bKey.wasPressedThisFrame;
                 k.rotate = keys.rKey.wasPressedThisFrame;
                 k.remove = keys.xKey.wasPressedThisFrame;
+                k.swap = keys.qKey.wasPressedThisFrame ? 1 : 0;
+                k.draw = keys.fKey.isPressed;
+                k.dodge = keys.vKey.wasPressedThisFrame;
                 k.matter = keys.tKey.wasPressedThisFrame ? 1 : 0;
                 k.piece = (keys.digit2Key.wasPressedThisFrame ? 1 : 0) - (keys.digit1Key.wasPressedThisFrame ? 1 : 0);
                 if (ui.MapOpen)
@@ -394,8 +421,11 @@ namespace Nostravector
             {
                 k.turn += mouse.delta.ReadValue() * MouseTurn;
                 k.attack |= mouse.leftButton.wasPressedThisFrame;
+                k.draw |= mouse.leftButton.isPressed;
+                k.guard |= mouse.rightButton.isPressed;
+                k.look |= mouse.middleButton.wasPressedThisFrame;
                 float wheel = mouse.scroll.y.ReadValue();
-                if (Mathf.Abs(wheel) > 0.01f) k.piece = wheel < 0f ? 1 : -1;
+                if (Mathf.Abs(wheel) > 0.01f) k.piece = k.swap = wheel < 0f ? 1 : -1;
             }
             var pad = Gamepad.current;
             if (pad != null)
@@ -409,6 +439,10 @@ namespace Nostravector
                 k.hold |= pad.buttonSouth.isPressed;
                 k.use |= pad.buttonNorth.wasPressedThisFrame;
                 k.attack |= pad.buttonWest.wasPressedThisFrame || pad.rightTrigger.wasPressedThisFrame;
+                k.draw |= pad.buttonWest.isPressed || pad.rightTrigger.isPressed;
+                k.guard |= !camp.Building && pad.leftTrigger.isPressed;
+                k.dodge |= pad.buttonEast.wasPressedThisFrame;
+                k.look |= pad.rightStickButton.wasPressedThisFrame;
                 k.map |= pad.selectButton.wasPressedThisFrame;
                 if (camp.Building)
                 {
@@ -423,6 +457,7 @@ namespace Nostravector
                 {
                     k.craft |= pad.dpad.up.wasPressedThisFrame;
                     k.build |= pad.dpad.right.wasPressedThisFrame;
+                    if (pad.leftShoulder.wasPressedThisFrame) k.swap = 1;
                 }
             }
             if (touch != null)
@@ -436,9 +471,12 @@ namespace Nostravector
                 k.hold |= jump.Held;
                 k.use |= touch.Use.Pressed;
                 k.attack |= attack.Pressed;
+                k.draw |= attack.Held;
+                k.guard |= shield.Held;
                 k.map |= chart.Pressed || ui.MapTapped;
                 k.craft |= bag.Pressed;
                 k.build |= build.Pressed;
+                if (swap.Pressed) k.swap = 1;
                 if (planning[0].Pressed) k.piece = 1;
                 if (planning[1].Pressed) k.matter = 1;
                 k.rotate |= planning[2].Pressed;
@@ -450,7 +488,9 @@ namespace Nostravector
 
         void Explore(Keys keys, float dt)
         {
-            float a = orbit * Mathf.Deg2Rad;
+            // In a bout the button that jumps rolls out of the way instead, and nobody flies off.
+            if (bout.On) { keys.dodge |= keys.jump; keys.jump = keys.hold = false; }
+            float a = (orbit + aslant) * Mathf.Deg2Rad;
             var wish = new Wish
             {
                 way = new Vector2(keys.move.x * Mathf.Cos(a) + keys.move.y * Mathf.Sin(a), keys.move.y * Mathf.Cos(a) - keys.move.x * Mathf.Sin(a)),
@@ -458,8 +498,13 @@ namespace Nostravector
             };
             if (player.actor.Attacking && !player.airborne) wish.way *= 0.25f;
             if (planet.AtHome) player.at = OutsideHut(player.at);
+            blowWish = keys.attack ? 0.30f : blowWish - dt;
+            if (blowWish > 0f && !bout.On && !player.swimming && !player.actor.Attacking) camp.Ready();
+            // Nobody talks to people past a blade.
+            player.actor.Wield(talkingTo != null || story.Holds ? null : camp.InHand);
+            Fence(keys, ref wish, dt);
             player.Tick(wish, dt);
-            if (wish.way.sqrMagnitude < 0.01f && !player.airborne && !player.swimming)
+            if (!wish.face.HasValue && wish.way.sqrMagnitude < 0.01f && !player.airborne && !player.swimming)
             {
                 float goal = keys.attack || player.actor.Attacking ? orbit : talkingTo != null ? Angle(Flat(player.at), Flat(talkingTo.actor.ground)) : player.heading;
                 player.heading = Mathf.MoveTowardsAngle(player.heading, goal, (talkingTo != null ? 240f : 720f) * dt);
@@ -467,10 +512,10 @@ namespace Nostravector
 
             var body = player.actor;
             float loud = GameSettings.Master * GameSettings.Effects;
-            if (keys.attack && !player.swimming && body.Attack()) { effects.pitch = UnityEngine.Random.Range(0.9f, 1.15f); effects.PlayOneShot(swing, 0.5f * loud); }
-            if (body.Struck)
+            if (Strikes()) { effects.pitch = UnityEngine.Random.Range(0.9f, 1.15f); effects.PlayOneShot(swing, 0.5f * loud); }
+            if (body.Struck && !bout.On)
             {
-                animals.Struck(player.at, player.heading);
+                animals.Struck(player.at, player.heading, camp.ArmReach);
                 if (camp.Struck()) { effects.PlayOneShot(smash, 0.8f * loud); shake = 0.7f; }
                 shake = Mathf.Max(shake, 0.18f);
             }
@@ -485,6 +530,8 @@ namespace Nostravector
             if (player.Landed) { effects.PlayOneShot(step, 0.5f * loud); shake = Mathf.Max(shake, body.squash * 0.6f); }
             if (player.Splashed) { effects.PlayOneShot(splash, 0.6f * loud); }
             pack.Tick(dt);
+            bout.Tick(dt, view);
+            shake = Mathf.Max(shake, bout.TakeJolt());
         }
 
         static float Angle(Vector2 from, Vector2 to) => Mathf.Atan2(to.x - from.x, to.y - from.y) * Mathf.Rad2Deg;
@@ -550,10 +597,11 @@ namespace Nostravector
             else
             {
                 focus = player.actor.ground + new Vector3(0f, (player.swimming ? 0.55f : 1.42f) * size, 0f);
-                reach = Mathf.Lerp(reach, (player.airborne && player.actor.thrust > 0f ? 5.6f : 4.4f) * size + fast * 2.4f, 1f - Mathf.Exp(-dt * 3f));
+                shoulder = Mathf.Lerp(shoulder, bout.Locked ? 0.72f : 0.35f, 1f - Mathf.Exp(-dt * 4f));
+                reach = Mathf.Lerp(reach, (player.airborne && player.actor.thrust > 0f ? 5.6f : bout.On ? 4.9f : 4.4f) * size + fast * 2.4f, 1f - Mathf.Exp(-dt * 3f));
                 var turn = Quaternion.Euler(tilt, orbit, 0f);
-                wanted = focus - turn * new Vector3(-0.35f * size, 0f, reach);
-                focus += turn * new Vector3(0.35f * size, 0f, 0f);
+                wanted = focus - turn * new Vector3(-shoulder * size, 0f, reach);
+                focus += turn * new Vector3(shoulder * size, 0f, 0f);
                 blend = 1f - Mathf.Exp(-dt * 26f);
                 angle = Mathf.Lerp(50f, 66f, fast);
             }

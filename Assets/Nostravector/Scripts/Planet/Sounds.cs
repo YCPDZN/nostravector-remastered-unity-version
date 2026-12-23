@@ -61,6 +61,52 @@ namespace Nostravector
             });
         }
 
+        /// <summary>Two blades, or a blade and a shaft.</summary>
+        public static AudioClip Clash()
+        {
+            float a = 0f;
+            return Make("Clash", 0.42f, (t, r) =>
+            {
+                a += (White(r) - a) * 0.6f;
+                float ring = 0f;
+                foreach (float f in new[] { 1240f, 2075f, 3310f, 4480f }) ring += Mathf.Sin(t * Mathf.PI * 2f * f) * Mathf.Exp(-t * (9f + f * 0.004f));
+                return ring * 0.4f + a * Mathf.Exp(-t * 60f) * 1.4f;
+            });
+        }
+
+        /// <summary>A blow knocked aside at the right moment.</summary>
+        public static AudioClip Parry() => Make("Parry", 0.95f, (t, r) =>
+        {
+            float ring = 0f;
+            foreach (float f in new[] { 1660f, 2490f, 3735f, 5210f }) ring += Mathf.Sin(t * Mathf.PI * 2f * f * (1f + 0.002f * Mathf.Sin(t * 40f))) * Mathf.Exp(-t * (3.2f + f * 0.0008f));
+            return ring + White(r) * Mathf.Exp(-t * 90f) * 2f;
+        });
+
+        /// <summary>A blow that got through.</summary>
+        public static AudioClip Thud()
+        {
+            float a = 0f;
+            return Make("Thud", 0.30f, (t, r) =>
+            {
+                a += (White(r) - a) * 0.18f;
+                return Mathf.Sin(t * Mathf.PI * 2f * 88f * Mathf.Exp(-t * 5f)) * Mathf.Exp(-t * 15f) + a * Mathf.Exp(-t * 24f) * 1.8f;
+            });
+        }
+
+        /// <summary>The flash counter: the air is cut, and then it rings.</summary>
+        public static AudioClip Flash()
+        {
+            float a = 0f, b = 0f;
+            return Make("Flash", 1.3f, (t, r) =>
+            {
+                a += (White(r) - a) * 0.75f;
+                b += (a - b) * 0.25f;
+                float ring = 0f;
+                foreach (float f in new[] { 880f, 1318f, 2637f, 3951f }) ring += Mathf.Sin(t * Mathf.PI * 2f * f);
+                return (a - b) * Mathf.Exp(-t * 16f) * 2.2f + ring * 0.3f * Mathf.Min(1f, t * 14f) * Mathf.Exp(-t * 3.4f);
+            });
+        }
+
         public static AudioClip Splash()
         {
             float a = 0f, b = 0f;

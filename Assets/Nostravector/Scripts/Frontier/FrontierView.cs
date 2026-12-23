@@ -51,6 +51,7 @@ namespace Nostravector
             }, TrickleDown.TrickleDown);
             FindSigns(root);
             FindCamp(root);
+            FindDuel(root);
             screen.schedule.Execute(() => screen.Focus());
         }
 
@@ -91,7 +92,7 @@ namespace Nostravector
         {
             choices.Clear();
             Show(talk, false);
-            Show(hints, true);
+            Show(hints, !dueling);
             screen.Focus();
         }
 
@@ -114,6 +115,7 @@ namespace Nostravector
         {
             clock += dt;
             TickSigns();
+            TickDuel(dt);
             fader.style.opacity = fade;
             while (entries.Count > 0 && entries[0].until < clock) Drop();
             foreach (var (line, until) in entries) line.style.opacity = Mathf.Clamp01((until - clock) / 2f);
@@ -133,7 +135,7 @@ namespace Nostravector
             if (!shown.TryGetValue(a, out var tag)) shown[a] = tag = Make(a);
             var head = a.actor.Head.position + Vector3.up * 0.42f;
             float away = (head - view.transform.position).magnitude;
-            bool ahead = view.WorldToViewportPoint(head).z > 0.2f && talking == null && a.actor.gameObject.activeSelf && screen.panel != null;
+            bool ahead = view.WorldToViewportPoint(head).z > 0.2f && talking == null && !dueling && a.actor.gameObject.activeSelf && screen.panel != null;
             tag.root.style.display = ahead ? DisplayStyle.Flex : DisplayStyle.None;
             if (!ahead) return;
             var spot = RuntimePanelUtils.CameraTransformWorldToPanel(screen.panel, head, view);

@@ -14,7 +14,7 @@ A sci-fi game made in Unity: the Unity version of Nostravector Remastered.
 - **New Game** opens character creation, including the difficulty: Narrative, Easy, Normal, Hard, Brutal or Hell. It can be changed later under **Wanderers**
 - Character creation: Human, Erisian, Chompy, Grek, Taredesiban and Oilkoumene, each as male, female or non-binary, with skin tone and armour colours, and a beard that can be switched off for male and non-binary characters of the bearded species and for bearded human faces
 - Human armour, face and hair are chosen separately. Men start in Hawthorne's armour and can switch to Young Thomas's, Darius's, Croxian's, Orion's, Young Orion's, James's jacket or the space suit, with nine faces and eight hair styles. Orion (young, with the eyepatch and old) and Hawthorne can be clean-shaven. Women have Talina's, Inés's and Malia's armour or the space suit, with three faces and five hair styles. Skin, hair, armour and trim colours apply to all of them
-- Every species wears a cape, dyed to match the trim colour. James's jacket goes without. The Erisian cape is cut to fit Humans, Chompy, Grek and Oilkoumene; Taredesibans wear the one on their own model
+- Every species wears a cape, dyed to match the trim colour. James's jacket goes without. In the Nostrapedia Thomas Hawthorne wears a black one; `cape` in `Data/Nostrapedia.json` is its colour. The Erisian cape is cut to fit Humans, Chompy, Grek and Oilkoumene; Taredesibans wear the one on their own model
 - The main menu has its own theme (`Audio/Theme_Menu.mp3`). The rest of the game keeps the ambience (`Audio/Music_Menu.wav`), and the two fade into each other
 - The character you create takes the astronaut's place on the main menu
 - The prologue plays when a new character sets out: the Milky Way, Earth and Antarctica, then the wanderer's collapse and James Brown's rescue. It ends on the Chapter I card and leads into the research station. Space, Enter or a click moves on a line; Esc skips the current part
@@ -28,16 +28,19 @@ A sci-fi game made in Unity: the Unity version of Nostravector Remastered.
 - Moving: walk (Ctrl), run, sprint (Shift), jump (Space), jetpack (hold Space), swim, and a three-hit attack (click or F) that breaks stones. The same moves work for all six species
 - Crafting: hit rocks, bushes, trees, ore and supply crates, open the bag (C) and make tools, furniture, armour, a teleporter or a rover. Most things need a crafting table or a furnace in reach
 - Ore: coal, iron, frost crystal, obsidian, lapis, gold, emerald, ruby, sapphire, diamond, sunstone, lunar ore and bedrock, each in the parts of the Earth that suit it, and each needing a good enough pickaxe. What is mined comes back after some hours. Carax ore makes the best of everything, but it is only found on Carax, which cannot be reached yet
+- Weapons: swords, battle axes, spears, naginatas and scythes of stone, metal, gems, sunstone, lunar ore and Carax ore. What you choose is in your right hand, whatever your species, and the pickaxe comes out by itself for ore. Axes fell trees faster. Residents carry their own, and so do some travellers
+- Fighting: three quick blows, a heavy one (hold the button), a guard, a roll (V with a direction) and a hop back (V without). The moves work anywhere, for all six species
+- Sparring: look at James and press E, or ask anybody else in a conversation. Both sides have health and stamina, and the camera stays on your opponent. Raise your guard just before a blow lands and it is parried, which leaves them open. Strike just before it lands and you go straight through them (a flash counter). The difficulty of the save decides how short those moments are and how well others fight. Armour takes part of every blow. Nobody is hurt, and nothing of a bout is saved. Walk away to end it
 - Building (B): floors, walls, doors, windows, roofs, stairs, pillars and railings of wood, stone, metal, solar, lunar, obsidian or bedrock, as many storeys as you like. Beds, chests, mannequins, signs and lanterns stand wherever there is room
 - Eleven sets of armour in four pieces, which keep out the cold. A mannequin holds a set and swaps it with yours
-- Rovers to drive, and teleporters that all reach each other. One already stands by the station
+- Rovers to drive, and teleporters that all reach each other. One already stands by the station. The cities, the wonders and the camps in the wild answer only after the dream that ends the chapter in Antarctica (`StationProgress.WorldOpen`)
 - The camp: a crafting table, a teleporter, James's warning, a shelter, five minutes of super blizzard, and the bed in which Am-Grek speaks. The story stops there
 - The map shows your wanderers, residents, homes and teleporters, on the whole Earth or nearby, with a list of who is where. Each layer can be switched off
 - Places: New London, New Paris, New Kingston, New Beijing, Harbin, New York, New Los Angeles and New Tokyo; the seven wonders (the Colosseum, the Taj Mahal, Petra, Christ the Redeemer, Machu Picchu, Chichén Itzá and the Great Wall) and the Pyramids of Giza; and camps under Everest, in the Rocky Mountains, in the Sahara and in the Gobi. Each has a teleporter. The Himalayas, the Rockies, the Sahara, the Gobi and the other great landscapes are named on the map and as you enter them
 - Animals: 60 kinds in herds, packs and flocks, each where it belongs, from penguins and polar bears to camels, llamas and pigeons. Wild ones keep their distance, tame ones can be stroked, and a dog that has been stroked comes along for a while
 - Other people: townsfolk in every city and at every wonder, and travellers on the road between them, of all species except the Oilkoumene. They have names and trades, know their own town, and tell you where to go next. They are not residents and are in no save
 - Residents build houses around the lantern with their name and whereabouts on a sign, make friends, and travel to 31 places on Earth, often together. Go there and you meet them
-- There are no enemies yet
+- There are no enemies yet, only people to spar with
 
 ## Where things are
 
@@ -55,13 +58,14 @@ A sci-fi game made in Unity: the Unity version of Nostravector Remastered.
 | `Scripts/Residents`, `Resources/ResidentLines.json` | Residents: who they are, what they do and everything they say |
 | `Scripts/Station`, `Art/Station`, `Audio/Station`, `UI/Station.uxml` | The research station and the dream |
 | `Scripts/Frontier`, `UI/Frontier.uxml` | The open world: camera, residents, James and the officer, compass and map |
-| `Scripts/Crafting`, `Resources/Crafting`, `UI/Craft.uss` | `Items.cs` has every item, recipe, material and set of armour; `Pieces.cs` what can be built; `Builder.cs` the rules of building; `OreField.cs` which ore lies where; `Settlement.cs` what stands in the world; `Pen.cs` draws all of it, so there are no model files |
+| `Scripts/Crafting`, `Resources/Crafting`, `UI/Craft.uss` | `Items.cs` has every item, recipe, material and set of armour; `Pieces.cs` what can be built; `Builder.cs` the rules of building; `OreField.cs` which ore lies where; `Settlement.cs` what stands in the world; `Arms.cs` the weapons and who carries which; `Pen.cs` draws all of it, so there are no model files |
 | `Scripts/Frontier/Camp.cs`, `CampStory.cs`, `Resources/Camp` | What the player does with it, and the story from the camp to the dream, with its voices |
 | `Scripts/World` | Cities, wonders and camps: `Sights.cs` lists them, `Mason.cs` builds them, `SightShow.cs` brings them into view. No model files |
 | `Scripts/Wildlife` | Animals: `Fauna.cs` says what lives where, `Bodies.cs` shapes them, `Gait.cs` moves them, `Wildlife.cs` decides which are about |
 | `Scripts/Folk`, `Resources/FolkLines.json` | Townsfolk and travellers: who they are, and their names, trades and lines |
 | `Scripts/Planet`, `Resources/Planet` | The planet: `Terra.cs` is the ground as a function, `Planet.cs` shows it, `PlanetLife.cs` plants it, `PlanetSky.cs` lights it, `Explorer.cs` moves a body over it |
-| `Scripts/Characters/Locomotion.cs` | Every movement, for every species |
+| `Scripts/Characters/Locomotion.cs`, `Wielding.cs`, `Fighting.cs` | Every movement, for every species: how they carry and swing what they hold, roll and guard |
+| `Scripts/Combat`, `Scripts/Frontier/Swordplay.cs` | Sparring: `Bout.cs` has the rules and the opponent's judgement, `Foe.cs` who the opponent can be, `Swordplay.cs` the player's side |
 | `Editor/ProjectBuilder.cs` | Rebuilds materials, prefabs and scenes |
 
 **Tools > Nostravector > Rebuild scenes** regenerates all four scenes and overwrites changes made to them by hand.
@@ -72,16 +76,22 @@ A sci-fi game made in Unity: the Unity version of Nostravector Remastered.
 | --- | --- | --- |
 | Bag, crafting, armour | C, I or Tab | D-pad up |
 | Build, and stop building | B | D-pad right, D-pad left |
+| Change what you hold | Q or the wheel | Left shoulder |
+| Strike, or hold back for a heavy blow | Click or F | X or right trigger |
+| Guard | Hold the right mouse button | Hold the left trigger |
+| Dodge | V, or Space in a bout | B |
+| Look away from an opponent, and back | Middle mouse button | Press the right stick |
 | Place | Click or F | X or right trigger |
 | Other piece | Wheel, or 1 and 2 | D-pad up and down |
 | Other material, turn, take down | T, R, X | D-pad right, left shoulder, left trigger |
 | Use, talk, get into or out of the rover | E | Y |
+| Pause | Esc | Start |
 | Map | M, then 1 to 4 for its layers and N for nearby | Select |
 
 ## Phones and tablets
 
 - Android and iOS, landscape only. Switch platform under **File > Build Profiles** and build as usual. Set your own **Player > Identification > bundle identifier** before publishing; it is still the one from Unity's template.
-- The left thumb walks: a stick appears wherever it lands, a light push strolls and pushing past the ring sprints. The right thumb looks around. JUMP (hold to fly) and ATTACK can be dragged on from to look around at the same time. What E does on a keyboard is a button that appears when there is something to do. A tap moves a line on.
+- The left thumb walks: a stick appears wherever it lands, a light push strolls and pushing past the ring sprints. The right thumb looks around. JUMP (hold to fly) and ATTACK can be dragged on from to look around at the same time. In a bout JUMP becomes DODGE and a GUARD button appears. What E does on a keyboard is a button that appears when there is something to do. A tap moves a line on.
 - To try it without a phone, open **Window > General > Device Simulator** and press Play. It has one finger only; walking and looking at the same time needs a real device.
 - `Scripts/Core/Mobile.cs` decides what counts as a phone, how large the interface is and what stays clear of the camera cut-out. `Scripts/Core/TouchPad.cs` is the stick and the buttons. `UI/Touch.uss` is the phone layout: a new screen has to include it, call `Mobile.Fit` before building its views, and put long lists in `Mobile.Rows`.
 - The game is saved when it leaves the screen, because a phone may close it.

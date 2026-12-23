@@ -87,7 +87,6 @@ namespace Nostravector
                     place[j * Wide + i] = (float3)(d * (Terra.Radius + s.height) - centre);
                 }
 
-            double face = Terra.Radius * math.PI_DBL * 0.5;
             double2 start = new double2(tile.x, tile.y) * tile.Size;
             start -= math.floor(start / 512.0) * 512.0;
             double middle = Terra.Place(tile.Direction(0.5, 0.5)).longitude;

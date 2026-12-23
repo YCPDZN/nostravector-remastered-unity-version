@@ -42,6 +42,10 @@ namespace Nostravector
         public Explorer James { get; private set; }
         /// <summary>He sits in the rover beside the player.</summary>
         public bool Aboard;
+        /// <summary>He has a bout with the player, and Foe.cs moves him.</summary>
+        public bool Sparring;
+        /// <summary>The player has a bout with somebody else, and he stays where he is and watches.</summary>
+        public bool Watching;
         /// <summary>Walls and roofs. He walks around the first and does not fly under the second.</summary>
         public Settlement town;
         public event Action Changed;
@@ -178,7 +182,7 @@ namespace Nostravector
 
             if (Now == Stage.Meeting && playing == null && free && !player.airborne && Near(player.at, new Vector3(Spot.x, 0f, Spot.y)) < Notices) playing = StartCoroutine(Meet());
             if (Now == Stage.Meeting || Now == Stage.Waiting || Now == Stage.Talking && playing == null) Idle(dt);
-            if (Now == Stage.Together && playing == null) Follow(dt);
+            if (Now == Stage.Together && playing == null && !Sparring) { if (Watching && Near(player.at, James.at) < 18f) StandBack(dt); else Follow(dt); }
             pack.Tick(dt);
             lamp.transform.position = James.actor.ground + Quaternion.Euler(0f, James.heading, 0f) * new Vector3(0.45f, 1.05f, 0.5f);
         }
@@ -203,6 +207,16 @@ namespace Nostravector
             if (officer == null) return;
             Breathe(officer, speaking && !jamesSpeaks, 2f);
             officer.Pose(dt);
+        }
+
+        /// <summary>Out of the way of a bout, with his eyes on it.</summary>
+        void StandBack(float dt)
+        {
+            var away = new Vector2(James.at.x - player.at.x, James.at.z - player.at.z);
+            var wish = new Wish { face = Mathf.Atan2(-away.x, -away.y) * Mathf.Rad2Deg };
+            if (away.magnitude < (James.Pace > 0.3f ? 7f : 5.5f)) wish.way = (away.sqrMagnitude > 0.01f ? away.normalized : Vector2.right) * 0.6f;
+            James.actor.headPitch = James.actor.headYaw = 0f;
+            James.Tick(wish, dt);
         }
 
         void Follow(float dt)

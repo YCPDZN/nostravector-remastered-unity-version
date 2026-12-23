@@ -19,6 +19,8 @@ namespace Nostravector
             /// <summary>In this frame.</summary>
             public bool Pressed { get; internal set; }
             public bool Held { get; internal set; }
+            /// <summary>What it says.</summary>
+            public string Text { set { if (element is Label label) label.text = value; } }
         }
 
         class Finger

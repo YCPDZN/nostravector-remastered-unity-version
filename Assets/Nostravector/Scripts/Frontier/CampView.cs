@@ -36,7 +36,7 @@ namespace Nostravector
         public void CloseSheet()
         {
             Sheet.Close();
-            Show(hints, true);
+            Show(hints, !dueling);
             screen.Focus();
         }
 
@@ -45,7 +45,7 @@ namespace Nostravector
         {
             bool on = builder != null;
             Show(plan, on);
-            if (on || plan.ClassListContains("was-on")) Show(hints, !on && !filming && !MapOpen);
+            if (on || plan.ClassListContains("was-on")) Show(hints, !on && !filming && !MapOpen && !dueling);
             plan.EnableInClassList("was-on", on);
             if (!on) return;
             planTitle.text = builder.Title;
@@ -60,7 +60,7 @@ namespace Nostravector
         /// <param name="storm">What the line under it says; null hides everything once the suit is warm.</param>
         public void Heat(float left, string storm)
         {
-            Show(heatBox, !filming && !MapOpen && (storm != null || left < 99f));
+            Show(heatBox, !filming && !MapOpen && !dueling && (storm != null || left < 99f));
             heat.style.width = Length.Percent(left);
             heatBox.EnableInClassList("is-low", left < 30f);
             heatText.text = left < 30f ? "SUIT HEAT CRITICAL" : "SUIT HEAT";
