@@ -1,10 +1,9 @@
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace Nostravector
 {
-    /// <summary>The compass, the sign that says where you are, the fuel gauge, what people of the story say, and the map of the world.</summary>
+    /// <summary>The compass, the sign that says where you are, the fuel gauge and what people of the story say. The map is in MapView.cs.</summary>
     public partial class FrontierView
     {
         const float Seen = 75f;
@@ -13,7 +12,6 @@ namespace Nostravector
         VisualElement marks, goal, tank, fuel, notice, speech, skip, barTop, barBottom, atlas, sheet, corner, compass;
         Label place, where, goalText, noticeSmall, noticeBig, who, line, atlasNote, goalMark;
         readonly Label[] winds = new Label[8];
-        readonly Dictionary<string, VisualElement> dots = new Dictionary<string, VisualElement>();
         float noticeUntil, tankUntil;
         bool filming;
 
@@ -35,7 +33,8 @@ namespace Nostravector
             goalMark.AddToClassList("compass__mark");
             goalMark.AddToClassList("compass__mark--goal");
             marks.Add(goalMark);
-            sheet.style.backgroundImage = new StyleBackground(Resources.Load<Texture2D>("Planet/Planet_Chart"));
+            earth = new StyleBackground(Resources.Load<Texture2D>("Planet/Planet_Chart"));
+            FindMap(root);
         }
 
         public void Sign(string name, string details)
@@ -123,33 +122,6 @@ namespace Nostravector
             if (clock > noticeUntil) Show(notice, false);
             float shown = filming || MapOpen ? 0f : 1f;
             corner.style.opacity = compass.style.opacity = log.style.opacity = tags.style.opacity = shown;
-        }
-
-        // ------------------------------------------------------------ the map
-
-        public void Map(bool open, string note)
-        {
-            MapOpen = open;
-            Show(atlas, open);
-            Show(hints, !open);
-            atlasNote.text = note;
-        }
-
-        public void Dot(string name, string style, double latitude, double longitude, bool on)
-        {
-            if (!dots.TryGetValue(name, out var dot))
-            {
-                dots[name] = dot = new VisualElement { pickingMode = PickingMode.Ignore };
-                dot.AddToClassList("atlas__dot");
-                if (style.Length > 0) dot.AddToClassList("atlas__dot--" + style);
-                var label = new Label(name) { pickingMode = PickingMode.Ignore };
-                label.AddToClassList("atlas__name");
-                dot.Add(label);
-                sheet.Add(dot);
-            }
-            dot.style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
-            dot.style.left = Length.Percent((float)(longitude / 360.0 + 0.5) * 100f);
-            dot.style.top = Length.Percent((float)(0.5 - latitude / 180.0) * 100f);
         }
     }
 }

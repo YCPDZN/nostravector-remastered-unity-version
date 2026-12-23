@@ -17,11 +17,14 @@ namespace Nostravector
     public class Explorer
     {
         public const float Stroll = 1.7f, Run = 4.7f, Sprint = 9.2f, Jet = 17f, JetSprint = 27f, SwimPace = 1.5f, SwimSprint = 2.7f;
-        const float Gravity = 15f, Spring = 6.1f, Wade = 1.28f;
+        const float Gravity = 15f, Spring = 6.1f, Wade = 1.28f, StepUp = 0.55f, Tall = 1.9f;
 
         public readonly PrologueActor actor;
         readonly Planet planet;
         readonly PlanetLife life;
+        /// <summary>Walls and floors, and boulders with something in them. Null until there are any.</summary>
+        public Settlement town;
+        public OreField ore;
 
         /// <summary>The feet. While swimming, the surface above them.</summary>
         public Vector3 at;
@@ -38,9 +41,14 @@ namespace Nostravector
 
         /// <summary>Somebody who stays by the station: their place is in the station's frame even while the player is far away.</summary>
         public bool homebound;
-        float Floor(float x, float z) => homebound ? planet.HomeHeight(x, z) : planet.Height(x, z);
+        /// <summary>The ground, or whatever was built on it that is not over their head.</summary>
+        float Floor(float x, float z)
+        {
+            float ground = homebound ? planet.HomeHeight(x, z) : planet.Height(x, z);
+            return town == null ? ground : Mathf.Max(ground, town.Top(x, z, Mathf.Max(at.y, was, ground) + StepUp));
+        }
 
-        float aloft, afloat, shownY, power, sinceGround;
+        float aloft, afloat, shownY, power, sinceGround, was = float.NegativeInfinity;
 
         public Explorer(PrologueActor actor, Planet planet, PlanetLife life)
         {
@@ -53,6 +61,8 @@ namespace Nostravector
 
         public void Put(Vector3 where, float yaw)
         {
+            at = where;
+            was = float.NegativeInfinity;
             float floor = Floor(where.x, where.z), sea = Planet.SeaLevel(where.x, where.z);
             swimming = floor < sea - Wade;
             afloat = swimming ? 1f : 0f;
@@ -72,12 +82,14 @@ namespace Nostravector
             var before = at;
             at = move(at);
             shownY += at.y - before.y;
+            was = float.NegativeInfinity;
             actor.ground = move(actor.ground);
         }
 
         public void Tick(Wish wish, float dt)
         {
             Landed = Splashed = Jumped = false;
+            was = at.y;                     // nobody falls through a floor between two frames
             float sea = Planet.SeaLevel(at.x, at.z), floor = Floor(at.x, at.z);
 
             // ---- up and down
@@ -131,6 +143,8 @@ namespace Nostravector
             speed = Vector2.MoveTowards(speed, wanted, grip * dt);
             var step = at + new Vector3(speed.x, 0f, speed.y) * dt;
             if (life != null && !swimming && power < 0.5f) step = life.Around(step);
+            if (ore != null && !swimming) step = ore.Around(step, 0.24f);
+            if (town != null) step = town.Around(step);
             at.x = step.x; at.z = step.z;
             floor = Floor(at.x, at.z);
             sea = Planet.SeaLevel(at.x, at.z);
@@ -139,6 +153,11 @@ namespace Nostravector
             if (airborne)
             {
                 at.y += climb * dt;
+                if (town != null && climb > 0f)
+                {
+                    float over = town.Ceiling(new Vector3(at.x, was, at.z)) - Tall;
+                    if (at.y > over && over > was - 0.4f) { at.y = Mathf.Max(over, floor); climb = 0f; }
+                }
                 if (floor < sea - Wade && at.y < sea - Wade * 0.6f && climb < 0f)
                 {
                     airborne = false;

@@ -32,6 +32,9 @@ namespace Nostravector
 
         [ReadOnly] NativeArray<short> relief;
         [ReadOnly] NativeArray<byte> green, dry, snow;
+        /// <summary>What towns, rivers and hills do to the ground. The groups come first, so most of the planet is asked only a few numbers.</summary>
+        [ReadOnly] NativeArray<Mould> moulds;
+        [ReadOnly] NativeArray<MouldGroup> groups;
         double3 home;
 
         public static double3 Direction(double latitude, double longitude)
@@ -58,19 +61,32 @@ namespace Nostravector
                 green = new NativeArray<byte>(n, Allocator.Persistent, NativeArrayOptions.UninitializedMemory),
                 dry = new NativeArray<byte>(n, Allocator.Persistent, NativeArrayOptions.UninitializedMemory),
                 snow = new NativeArray<byte>(n, Allocator.Persistent, NativeArrayOptions.UninitializedMemory),
-                home = Direction(HomeLatitude, HomeLongitude)
+                home = Direction(HomeLatitude, HomeLongitude),
+                moulds = new NativeArray<Mould>(0, Allocator.Persistent),
+                groups = new NativeArray<MouldGroup>(0, Allocator.Persistent)
             };
             t.relief.Reinterpret<byte>(2).CopyFrom(new ArraySegment<byte>(bytes, 8, n * 2).ToArray());
             NativeArray<byte>.Copy(bytes, 8 + n * 2, t.green, 0, n);
             NativeArray<byte>.Copy(bytes, 8 + n * 3, t.dry, 0, n);
             NativeArray<byte>.Copy(bytes, 8 + n * 4, t.snow, 0, n);
+            t.Shape();
             return t;
         }
 
         public void Dispose()
         {
             if (!relief.IsCreated) return;
-            relief.Dispose(); green.Dispose(); dry.Dispose(); snow.Dispose();
+            relief.Dispose(); green.Dispose(); dry.Dispose(); snow.Dispose(); moulds.Dispose(); groups.Dispose();
+        }
+
+        /// <summary>Once the land is known: how the places on it change it.</summary>
+        void Shape()
+        {
+            var bare = this;
+            var (shapes, places) = Sights.Moulds(d => bare.At(d, 1f).height);
+            moulds.Dispose(); groups.Dispose();
+            moulds = new NativeArray<Mould>(shapes, Allocator.Persistent);
+            groups = new NativeArray<MouldGroup>(places, Allocator.Persistent);
         }
 
         // ------------------------------------------------------------ noise
@@ -190,6 +206,11 @@ namespace Nostravector
             float b = Relief(at), latitude = (float)math.degrees(math.asin(math.clamp(d.y, -1.0, 1.0)));
             float3 c = Climate(at);
 
+            // The map is too kind to the Gobi: it is a desert of gravel with dunes in it.
+            float east = math.fmod((float)math.degrees(math.atan2(d.x, -d.z)) - 104f, 360f) / 7.5f, up = (latitude - 43.2f) / 2.7f;
+            float gobi = 1f - math.smoothstep(0.55f, 1.15f, east * east + up * up + Noise(m / 9000.0) * 0.3f);
+            c.y = math.lerp(c.y, 0.70f, gobi); c.x *= 1f - 0.8f * gobi; c.z *= 1f - gobi;
+
             float land = math.smoothstep(-3f, 9f, b), high = math.smoothstep(75f, 380f, b), region = math.saturate(Noise(m / 8800.0) * 0.9f + 0.5f);
             float h = b + Hills(m, 860f, 5, spacing) * math.lerp(5f, 24f, region) * math.lerp(0.30f, 1f, land) * (1f - 0.35f * high);
             float crest = Ridges(m, 2700f, 7, spacing);
@@ -223,6 +244,24 @@ namespace Nostravector
             {
                 float near = 1f - math.smoothstep(26f, 160f, away);
                 h = math.lerp(h, HomeLevel + Noise(m / 17.0) * 0.30f + Noise(m / 5.0) * 0.07f, near);
+            }
+            for (int g = 0; g < groups.Length; g++)
+            {
+                var group = groups[g];
+                double3 gap = d - group.middle;
+                if (math.lengthsq(gap) * (Radius * Radius) > group.reach * group.reach) continue;
+                for (int i = group.first; i < group.first + group.count; i++)
+                {
+                    var mould = moulds[i];
+                    double3 along = mould.b - mould.a;
+                    double t = math.saturate(math.dot(d - mould.a, along) / math.max(math.lengthsq(along), 1e-18));
+                    float off = (float)(math.length(d - mould.a - along * t) * Radius);
+                    float held = 1f - math.smoothstep(mould.reach, mould.reach + mould.fall, off);
+                    if (held <= 0f) continue;
+                    float to = math.lerp(h, mould.level, held);
+                    h = mould.way == 0 ? to : mould.way == 1 ? math.min(h, to) : math.max(h, to);
+                    if (mould.way == 0) { sand *= 1f - held; white *= 1f - held * math.step(white, 0.6f); }
+                }
             }
             return new Soil { height = h, green = c.x, dry = c.y, snow = white, sand = sand };
         }

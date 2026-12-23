@@ -100,6 +100,28 @@ namespace Nostravector
             }
         };
 
+        // Am-Grek's warning. The first lines are for everybody.
+        static readonly string[] Warning =
+        {
+            "Wanderer. Do not be afraid. Archamus has let my voice reach you here, beneath the ice, where no one else can listen.",
+            "Do not trust James Brown.",
+            "Did you see who he was speaking to, out on the ice? The soldier in black, trimmed in cyan."
+        };
+        static readonly string[] WarningToHumans =
+        {
+            "That armour was forged for your Federation of Sol. Those colours were not. They are radical humans.",
+            "They gather in secret beneath a new banner: an empire of Earth that answers to no federation, and bows to no other people.",
+            "Their master still stands at the right hand of your Federation\u2019s ruler. He smiles at that man in the daylight, and despises him in the dark.",
+            "If James Brown walks with them, then every step you take beside him is a step towards their banner. Watch him. Say nothing. Now wake."
+        };
+        static readonly string[] WarningToOthers =
+        {
+            "That armour was forged for the humans\u2019 Federation of Sol. Those colours were not. They are radical humans.",
+            "They gather in secret beneath a new banner: an empire of Earth that would see every people beyond it kneel, yours among them.",
+            "Their master still stands at the right hand of the human Federation\u2019s ruler. He smiles at that man in the daylight, and despises him in the dark.",
+            "You are not human, wanderer, and they will never forget it. If James Brown walks with them, every step beside him is a step towards their banner. Watch him. Say nothing. Now wake."
+        };
+
         // What stands on the floor: x from and to, z from and to.
         static readonly Vector4[] Solid =
         {
@@ -173,8 +195,8 @@ namespace Nostravector
             james.walk = player.walk = 0f;
             dream.SetActive(false);
             AudioDirector.Instance?.FadeMusic(0.22f, 3f);
-            if (save != null && save.location != "Research station") { save.location = "Research station"; Keep(); }
-            StartCoroutine(progress.woke ? Resume() : ComeRound());
+            if (save != null && !progress.dreaming && save.location != "Research station") { save.location = "Research station"; Keep(); }
+            StartCoroutine(progress.dreaming ? Warned() : progress.woke ? Resume() : ComeRound());
         }
 
         AudioSource Source(bool loop)
@@ -336,49 +358,12 @@ namespace Nostravector
             ui.Drift(true);
             yield return new WaitForSeconds(1.7f);
 
-            // The dream. It is already there behind the black, so whatever the graphics card still has to prepare never shows.
             int species = (int)(save?.look.species ?? Species.Human);
-            room.SetActive(false);
-            player.gameObject.SetActive(false);
-            james.gameObject.SetActive(false);
-            dream.SetActive(true);
-            RenderSettings.ambientSkyColor = new Color(0.115f, 0.100f, 0.200f);
-            RenderSettings.ambientEquatorColor = new Color(0.060f, 0.056f, 0.110f);
-            RenderSettings.ambientGroundColor = new Color(0.018f, 0.016f, 0.034f);
-            windTo = 0f;
-            WandererBody leader = species < leaders.Length && leaders[species] != null ? Instantiate(leaders[species], dream.transform) : null;
-            if (leader != null) leader.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
-            float height = leader != null ? leader.Height : 2f;
-            var centre = dream.transform.position;
-            dreamTime = 0f;
-            Film(t =>
-            {
-                dreamTime = t;
-                float away = Mathf.Lerp(4.6f, 3.0f, Mathf.SmoothStep(0f, 1f, t / 16f)) * Mathf.Max(1f, height / 2.2f);
-                // They face the camera, which stands on the side they look towards.
-                var from = centre + new Vector3(Mathf.Sin(t * 0.12f) * 0.35f, 1.5f + Mathf.Sin(t * 0.3f) * 0.04f, away);
-                view.transform.SetPositionAndRotation(from, Quaternion.LookRotation(centre + new Vector3(0f, height * 0.73f, 0f) - from, Vector3.up));
-                view.fieldOfView = 42f;
-                if (leader != null) leader.transform.localPosition = new Vector3(0f, Mathf.Sin(t * 1.1f) * 0.025f, 0f);
-                ring.localRotation = Quaternion.Euler(0f, t * 17f, 0f);
-                outerRing.localRotation = Quaternion.Euler(0f, -t * 10f, 0f);
-            });
-            yield return new WaitForSeconds(1.3f);
-            ui.Drift(false);
-            yield return new WaitForSeconds(1.2f);
-            shotTime = 0f;
-            FadeTo(0f, 2.6f);
-            yield return new WaitForSeconds(1.9f);
-            string speaker = species == (int)Species.Oilkoumene ? "????" : "???";
             var lines = Dreams[(Species)species];
-            for (int i = 0; i < lines.Length; i++) yield return Say(speaker, lines[i], Clip(dreamVoices, species * 5 + i), true);
-            ui.Hush();
-            FadeTo(1f, 2.4f);
-            yield return new WaitForSeconds(2.7f);
+            yield return Vision(species, species == (int)Species.Oilkoumene ? "????" : "???", lines, i => Clip(dreamVoices, species * 5 + i));
 
             // Awake, and alone
             shot = null;
-            if (leader != null) Destroy(leader.gameObject);
             dream.SetActive(false);
             room.SetActive(true);
             RenderSettings.ambientSkyColor = ambientSky; RenderSettings.ambientEquatorColor = ambientEquator; RenderSettings.ambientGroundColor = ambientGround;
@@ -403,6 +388,69 @@ namespace Nostravector
             AudioDirector.Instance?.Play(Cue.Confirm);
             ui.Notice("James Brown is gone", "FIND JAMES BROWN", 3.4f);
         }
+
+        /// <summary>One of the leaders in the dream, from the black before it to the black after it. The room is still away when it ends.</summary>
+        IEnumerator Vision(int who, string speaker, string[] lines, Func<int, AudioClip> voiced)
+        {
+            // It is already there behind the black, so whatever the graphics card still has to prepare never shows.
+            room.SetActive(false);
+            player.gameObject.SetActive(false);
+            james.gameObject.SetActive(false);
+            dream.SetActive(true);
+            RenderSettings.ambientSkyColor = new Color(0.115f, 0.100f, 0.200f);
+            RenderSettings.ambientEquatorColor = new Color(0.060f, 0.056f, 0.110f);
+            RenderSettings.ambientGroundColor = new Color(0.018f, 0.016f, 0.034f);
+            windTo = 0f;
+            WandererBody leader = who < leaders.Length && leaders[who] != null ? Instantiate(leaders[who], dream.transform) : null;
+            if (leader != null) leader.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            float height = leader != null ? leader.Height : 2f;
+            var centre = dream.transform.position;
+            dreamTime = 0f;
+            Film(t =>
+            {
+                dreamTime = t;
+                float away = Mathf.Lerp(4.6f, 3.0f, Mathf.SmoothStep(0f, 1f, t / 16f)) * Mathf.Max(1f, height / 2.2f);
+                // They face the camera, which stands on the side they look towards.
+                var from = centre + new Vector3(Mathf.Sin(t * 0.12f) * 0.35f, 1.5f + Mathf.Sin(t * 0.3f) * 0.04f, away);
+                view.transform.SetPositionAndRotation(from, Quaternion.LookRotation(centre + new Vector3(0f, height * 0.73f, 0f) - from, Vector3.up));
+                view.fieldOfView = 42f;
+                if (leader != null) leader.transform.localPosition = new Vector3(0f, Mathf.Sin(t * 1.1f) * 0.025f, 0f);
+                ring.localRotation = Quaternion.Euler(0f, t * 17f, 0f);
+                outerRing.localRotation = Quaternion.Euler(0f, -t * 10f, 0f);
+            });
+            yield return new WaitForSeconds(1.3f);
+            ui.Drift(false);
+            yield return new WaitForSeconds(1.2f);
+            shotTime = 0f;
+            FadeTo(0f, 2.6f);
+            yield return new WaitForSeconds(1.9f);
+            for (int i = 0; i < lines.Length; i++) yield return Say(speaker, lines[i], voiced(i), true);
+            ui.Hush();
+            FadeTo(1f, 2.4f);
+            yield return new WaitForSeconds(2.7f);
+            if (leader != null) Destroy(leader.gameObject);
+        }
+
+        /// <summary>Later, in the bed James made. Whoever they are, it is Am-Grek who speaks. Afterwards they wake where they lay.</summary>
+        IEnumerator Warned()
+        {
+            busy = true;
+            fade = fadeTo = 1f;
+            lids = lidsTo = 0f;
+            ui.Drift(true);
+            bool human = (save?.look.species ?? Species.Human) == Species.Human;
+            var lines = new List<string>(Warning);
+            lines.AddRange(human ? WarningToHumans : WarningToOthers);
+            var voices = new AudioClip[lines.Count];
+            for (int i = 0; i < voices.Length; i++) voices[i] = Resources.Load<AudioClip>($"Camp/Grek_{i + 1}{(human || i < Warning.Length ? "" : "_Other")}");
+            yield return Vision((int)Species.Grek, "????", lines.ToArray(), i => voices[i]);
+            progress.dreaming = false;
+            progress.dreamt = JustDreamt = true;
+            yield return Leave(worldScene);
+        }
+
+        /// <summary>True until the open world has welcomed them back from that dream.</summary>
+        public static bool JustDreamt;
 
         IEnumerator Leave(string scene)
         {

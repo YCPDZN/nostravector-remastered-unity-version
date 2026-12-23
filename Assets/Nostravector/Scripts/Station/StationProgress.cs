@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Nostravector
 {
-    /// <summary>How far one wanderer has come in the research station. Kept in the save.</summary>
+    /// <summary>How far one wanderer has come in the story. Kept in the save.</summary>
     [Serializable]
     public class StationProgress
     {
@@ -11,6 +11,12 @@ namespace Nostravector
         public bool woke, talked, slept, left;
         /// <summary>Out on the ice: they watched James meet the officer; they spoke to him and he came along.</summary>
         public bool sawMeeting, found;
+        /// <summary>The camp: a crafting table stands, a teleporter stands, James spoke of the storm, a shelter stands, the storm has blown over.</summary>
+        public bool table, linked, warned, sheltered, weathered;
+        /// <summary>James made a bed; they lie in it; they heard Am-Grek out.</summary>
+        public bool bedded, dreaming, dreamt;
+        /// <summary>Seconds of the super blizzard that are over.</summary>
+        public float stormed;
         /// <summary>Continents they have set foot on.</summary>
         public List<string> continents = new List<string>();
         /// <summary>What they have looked at.</summary>

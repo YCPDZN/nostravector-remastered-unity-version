@@ -1,0 +1,82 @@
+using System;
+using System.Collections.Generic;
+
+namespace Nostravector
+{
+    /// <summary>One piece of a building, or something that stands in it. Metres from the middle of its site.</summary>
+    [Serializable]
+    public class Placed
+    {
+        /// <summary>A name from the list in Pieces, and the material for the ones that come in several.</summary>
+        public string kind = "", matter = "";
+        public float x, y, z, turn;
+        /// <summary>What a sign says, or what a teleporter is called.</summary>
+        public string text = "";
+        /// <summary>What a chest holds.</summary>
+        public List<Stack> holds = new List<Stack>();
+        /// <summary>What a mannequin wears.</summary>
+        public List<string> worn = new List<string>();
+    }
+
+    /// <summary>A place somebody builds on: a grid of three metres laid flat on the planet.</summary>
+    [Serializable]
+    public class Site
+    {
+        public string id = "";
+        /// <summary>The resident whose house it is. Empty for the player's own.</summary>
+        public string owner = "";
+        public double latitude, longitude;
+        /// <summary>Metres above the sea, and degrees from north.</summary>
+        public float height, turn;
+        public List<Placed> pieces = new List<Placed>();
+    }
+
+    [Serializable]
+    public class ParkedRover
+    {
+        public string id = "";
+        public double latitude, longitude;
+        /// <summary>Degrees from north.</summary>
+        public float heading;
+    }
+
+    /// <summary>Ore that was taken, until it is there again.</summary>
+    [Serializable]
+    public class Mined
+    {
+        public string id = "";
+        public long untilUtcTicks;
+    }
+
+    /// <summary>Everything that was made or used up in this world. All wanderers of a save share it.</summary>
+    [Serializable]
+    public class Works
+    {
+        const int MostMined = 1500;
+
+        public List<Site> sites = new List<Site>();
+        public List<ParkedRover> rovers = new List<ParkedRover>();
+        public List<Mined> mined = new List<Mined>();
+        /// <summary>Seconds that were slept away, by which the sun is further on.</summary>
+        public double slept;
+
+        public bool IsMined(string id, DateTime utc)
+        {
+            foreach (var m in mined) if (m.id == id) return m.untilUtcTicks > utc.Ticks;
+            return false;
+        }
+
+        public void Mine(string id, DateTime utc, TimeSpan rest)
+        {
+            mined.RemoveAll(m => m.id == id || m.untilUtcTicks <= utc.Ticks);
+            if (mined.Count >= MostMined) mined.RemoveAt(0);
+            mined.Add(new Mined { id = id, untilUtcTicks = (utc + rest).Ticks });
+        }
+
+        /// <summary>Every teleporter in the world, with the site it stands on.</summary>
+        public IEnumerable<(Site site, Placed pad)> Teleporters
+        {
+            get { foreach (var s in sites) foreach (var p in s.pieces) if (p.kind == "teleporter") yield return (s, p); }
+        }
+    }
+}

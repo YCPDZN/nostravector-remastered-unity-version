@@ -45,6 +45,11 @@ namespace Nostravector
         /// <summary>True for the frame in which a foot lands.</summary>
         public bool Stepped { get; private set; }
         public Transform Head => joints["Head"].bone;
+        /// <summary>One of the bones by its name, or null for bodies that do without it.</summary>
+        public Transform Bone(string name) => joints.TryGetValue(name, out var j) ? j.bone : null;
+
+        /// <summary>Stands as it was modelled, so things can be fitted to it. The next Pose takes over again.</summary>
+        public void AtRest() { foreach (var j in joints.Values) j.bone.localRotation = j.rest; }
 
         public Vector3 Palm
         {

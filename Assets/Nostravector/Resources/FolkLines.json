@@ -1,0 +1,1274 @@
+{
+ "sets": [
+  {
+   "key": "folk.toPlayer.base",
+   "lines": [
+    "Hello there. New around here?",
+    "You look like you’ve come a long way.",
+    "Good day, traveller.",
+    "Is that a jetpack? Mind the washing lines.",
+    "Nice suit. Is it warm?"
+   ]
+  },
+  {
+   "key": "folk.toPlayer.human",
+   "lines": [
+    "All right? You look lost. Everybody does at first.",
+    "Hi. You’re one of those wanderers, aren’t you?"
+   ]
+  },
+  {
+   "key": "folk.toPlayer.chompy",
+   "lines": [
+    "Greetings. The Emperor’s peace upon you.",
+    "Stand up straight, wanderer. There. Hello."
+   ]
+  },
+  {
+   "key": "folk.toPlayer.erisian",
+   "lines": [
+    "You walk loudly. I heard you three streets ago.",
+    "Good day. Is it always this warm here?"
+   ]
+  },
+  {
+   "key": "folk.toPlayer.grek",
+   "lines": [
+    "Peace of Archamus, little one.",
+    "Sit a moment. Nobody ever sits."
+   ]
+  },
+  {
+   "key": "folk.toPlayer.taredesiban",
+   "lines": [
+    "Well met, wanderer. I’ve come from the far side of the galaxy, so don’t tell me your feet hurt.",
+    "Archamus’s light on your road."
+   ]
+  },
+  {
+   "key": "folk.greet.base",
+   "lines": [
+    "Good to be here.",
+    "There we are. {place}.",
+    "What a day to be out.",
+    "Lovely. {place} at last."
+   ]
+  },
+  {
+   "key": "folk.bye.base",
+   "lines": [
+    "I should be off.",
+    "Until next time.",
+    "My feet are telling me to go home."
+   ]
+  },
+  {
+   "key": "folk.farewell.base",
+   "lines": [
+    "Safe travels.",
+    "Mind how you go.",
+    "Come back and tell me how it went.",
+    "Good luck out there."
+   ]
+  },
+  {
+   "key": "folk.farewell.chompy",
+   "lines": [
+    "The Emperor watch your back.",
+    "Carry on, wanderer."
+   ]
+  },
+  {
+   "key": "folk.farewell.erisian",
+   "lines": [
+    "Go quietly.",
+    "May your roads stay cold."
+   ]
+  },
+  {
+   "key": "folk.farewell.grek",
+   "lines": [
+    "Archamus walk with you.",
+    "Go slowly. You’ll see more."
+   ]
+  },
+  {
+   "key": "folk.farewell.taredesiban",
+   "lines": [
+    "Light on your road.",
+    "The Republic thanks you for your time."
+   ]
+  },
+  {
+   "key": "folk.follow.base",
+   "lines": [
+    "Going my way? I’ll walk with you a bit.",
+    "Mind some company?",
+    "I was going that way anyway."
+   ]
+  },
+  {
+   "key": "folk.ding.base",
+   "lines": [
+    "I feel like I’ve learnt something today."
+   ]
+  },
+  {
+   "key": "folk.intro.base",
+   "lines": [
+    "I’m {name}. I’m {work}, from {home}.",
+    "{name}. Born on {home}, and now I’m {work}. Funny how that goes.",
+    "They call me {name}. {species}, from {home}. I’m {work}."
+   ]
+  },
+  {
+   "key": "folk.muse.base",
+   "lines": [
+    "I only came for a week. That was four years ago.",
+    "Where did I leave my gloves?",
+    "Somebody should write all this down.",
+    "The stars look different from {home}.",
+    "I had the strangest dream about a garden with seven gates.",
+    "One more cup of tea and then I’ll go.",
+    "Have you seen how the birds go quiet before a storm?",
+    "My mother says I should write more often.",
+    "It’s a big planet. It only looks small from orbit."
+   ]
+  },
+  {
+   "key": "folk.gather.base",
+   "lines": [
+    "Come over here a minute, everyone!",
+    "Group picture! Squeeze in!"
+   ]
+  },
+  {
+   "key": "folk.news.base",
+   "lines": [
+    "They say somebody went missing near the station in Antarctica. In that cold, too.",
+    "The residents down in Antarctica are building houses now, with name signs and everything. Then they go travelling, and you meet them on top of a pyramid.",
+    "A storm is coming up in the south, they say. A big one. I’d want a roof over my head.",
+    "They’ve put a teleporter in every city. My grandmother still takes the airship. She says she likes to arrive all in one piece.",
+    "Terra Imperia says it only wants order. They always say that first.",
+    "A miner showed me a stone of carax ore once. It’s not from Earth. I’ve never seen a price like it.",
+    "The Third World War is thirty years behind us, and they still find shells in the fields round Harbin.",
+    "Somebody saw dolphins leaping off the coast this morning. Eleven of them!",
+    "I heard a man in black and crimson was asking questions. I didn’t like his boots.",
+    "They opened the seven wonders again, all of them. My neighbour has seen six. He tells everybody."
+   ]
+  },
+  {
+   "key": "folk.tip.base",
+   "lines": [
+    "You can stroke a dog, you know. Do it once and you’ve got a friend for the afternoon.",
+    "Walk slowly when you see animals. Run and they’re gone before you’ve got your camera out.",
+    "Diamonds lie deep and far from anywhere. Take a good pick, and something to eat.",
+    "A teleporter of your own is worth every bit of metal in it. You stop counting the kilometres.",
+    "If you’re cold, get behind a wall and light a lantern. A roof is even better.",
+    "Your map can show more than you think. Animals, homes, teleporters: switch things on and off until you like it.",
+    "A rover climbs better than it looks. Just don’t try the sea with it.",
+    "Look up at night, wherever you are. It costs nothing."
+   ]
+  },
+  {
+   "key": "folk.go.base",
+   "lines": [
+    "Have you been to [where]? Go. Don’t let anybody talk you out of it.",
+    "If I could go anywhere tomorrow, it’d be [where].",
+    "[where]. That’s what I’d see next, if I were you. There’s a teleporter.",
+    "Everybody should stand in [where] once.",
+    "Ask me again when you’ve seen [where]."
+   ]
+  },
+  {
+   "key": "folk.gone.base",
+   "lines": [
+    "You’ve been everywhere already? Then it’s you who should be telling me stories.",
+    "I’ve run out of places to send you. Start again from the first one. They change, you know."
+   ]
+  },
+  {
+   "key": "at.london",
+   "lines": [
+    "The whole Federation is run from that building with the clock. Some days you can tell.",
+    "Big Ben is only the bell. The tower is called Elizabeth. People will correct you.",
+    "Take a turn on the big wheel. You can see all the way to the wall.",
+    "The Thames is clean enough to swim in these days. I still wouldn’t.",
+    "It isn’t raining. That’s how you know something’s wrong."
+   ]
+  },
+  {
+   "key": "at.paris",
+   "lines": [
+    "They forged the tower again after the war, rivet by rivet. My aunt held the ladder.",
+    "The airships steer by the light on the tower. Stand under it at night and you feel like a lighthouse keeper.",
+    "You can’t get a bad cup of coffee here. I’ve tried.",
+    "Walk down to the Seine in the evening. That’s all the plan you need.",
+    "The pigeons here have seen three republics and an empire. They’re not impressed by you."
+   ]
+  },
+  {
+   "key": "at.kingston",
+   "lines": [
+    "Listen. Somebody’s always playing something in New Kingston.",
+    "The best coffee on Earth grows up there in the Blue Mountains. Don’t argue with me about it.",
+    "The sea breeze comes in at ten and goes home at six. We call it the Doctor.",
+    "Mind the goats. They were here first, and they know it.",
+    "Port Royal went into the sea in one afternoon, in 1692. We still leave the harbour a little respect."
+   ]
+  },
+  {
+   "key": "at.beijing",
+   "lines": [
+    "Stand in the middle of the axis and look north. Emperors saw exactly this.",
+    "There are nine thousand rooms in the Forbidden City. I’ve cleaned twelve of them.",
+    "Climb the hill behind the palace. They built it from the earth they dug out of the moat.",
+    "The lanterns come on all at once. Wait for it. It’s worth being late for dinner.",
+    "You need three days for New Beijing. You’ve got an hour? Then start walking."
+   ]
+  },
+  {
+   "key": "at.harbin",
+   "lines": [
+    "The last battle of the war was fought right here, in front of Saint Sophia. You can still find the holes, if you look low.",
+    "In winter we saw the river into blocks and build a city out of it. In spring it swims away.",
+    "You don’t know cold until you’ve waited for a tram in Harbin.",
+    "Russian domes, Chinese kitchens and neon over everything. There’s nowhere like it.",
+    "My father was in the square when the guns stopped. He said the quiet was louder."
+   ]
+  },
+  {
+   "key": "at.newyork",
+   "lines": [
+    "She’s been standing in the harbour since 1886, and she’s never once sat down.",
+    "Two rivers, one island, and nobody on it will walk slowly.",
+    "Don’t look up in the middle of the pavement. That’s how we know you’re not from here.",
+    "They rebuilt it taller. They always rebuild it taller.",
+    "You want quiet? Go to the park. You want pigeons? Also the park."
+   ]
+  },
+  {
+   "key": "at.losangeles",
+   "lines": [
+    "It’s always about to be somebody’s big day in New Los Angeles.",
+    "The sign on the hill used to say more. Nobody misses it.",
+    "I came to be in pictures. Now I sell sunglasses. I’m very good at it.",
+    "The sun goes down into the sea right there. People clap. I’m not joking.",
+    "Nobody walks here. You’re doing something quite special."
+   ]
+  },
+  {
+   "key": "at.tokyo",
+   "lines": [
+    "Stand at the crossing when the lights change. It’s like being in a river.",
+    "There’s a shrine behind that tower. A hundred steps and you can’t hear the city at all.",
+    "The last tube is at midnight. After that it’s noodles until morning.",
+    "The big screens talk all night. I dream in advertisements.",
+    "On a clear day you can see Fuji. On every other day you know it’s there."
+   ]
+  },
+  {
+   "key": "at.colosseum",
+   "lines": [
+    "Fifty thousand people, and they could all be out in ten minutes. Try that in a modern stadium.",
+    "They flooded it once and had a sea battle. Indoors!",
+    "The cats own it now. They’re better tenants than the emperors.",
+    "Put your hand on the stone. Nearly two thousand years. It’s warm, isn’t it?"
+   ]
+  },
+  {
+   "key": "at.taj",
+   "lines": [
+    "He built it for his wife. She’d asked him to remember her. I think he managed.",
+    "It’s pink in the morning, white at noon and gold by moonlight. I’ve stayed up to check.",
+    "The four towers lean outwards a little. If they ever fall, they’ll fall away from her.",
+    "Twenty thousand people worked on it for twenty years. You can still find their marks."
+   ]
+  },
+  {
+   "key": "at.petra",
+   "lines": [
+    "You come through the crack in the rock, and there it is. Nobody’s ever ready.",
+    "They carved it from the top down. You can’t drop a stone upwards.",
+    "They call it the Treasury, and people shot at the urn for years to get the gold out. It’s solid rock.",
+    "The Nabataeans knew where every drop of water went. That was the real treasure."
+   ]
+  },
+  {
+   "key": "at.rio",
+   "lines": [
+    "He’s been holding his arms out since 1931. Mine hurt just looking at him.",
+    "Lightning hits him a few times a year. He doesn’t seem to mind.",
+    "On a cloudy morning only his head and hands stick out. It’s like he’s swimming.",
+    "Look down there. The sea, the sugar loaf, the city. I forget to breathe up here."
+   ]
+  },
+  {
+   "key": "at.machupicchu",
+   "lines": [
+    "Not a drop of mortar in these walls. You couldn’t get a knife between the stones.",
+    "The Spanish looked for it for years, and it was up here the whole time.",
+    "The llamas mow the lawn. They’re on the payroll, more or less.",
+    "Take it slowly. The air is thin, and the steps are not."
+   ]
+  },
+  {
+   "key": "at.chichen",
+   "lines": [
+    "There are 365 steps, one for every day. I counted 364 and had to start again.",
+    "Clap your hands in front of the stairs. The pyramid answers like a quetzal bird.",
+    "Twice a year a serpent of shadow comes down those steps. They worked that out without a computer.",
+    "The ball game was serious. You didn’t want to be the captain on the wrong day."
+   ]
+  },
+  {
+   "key": "at.greatwall",
+   "lines": [
+    "No, you can’t see it from the Moon. I’ve been. I looked.",
+    "They mixed sticky rice into the mortar. That’s why it’s still here.",
+    "It goes up, and then it goes down, and then it goes up. That’s the Great Wall. It’s wonderful.",
+    "They used to send word along it with smoke, faster than any horse."
+   ]
+  },
+  {
+   "key": "at.giza",
+   "lines": [
+    "There were seven wonders once, long ago. This is the only one still standing.",
+    "Cleopatra lived closer to the first Moon landing than to the building of that pyramid. Think about it.",
+    "The Sphinx lost his nose long ago. Everybody has a theory. So does my camel.",
+    "Two million blocks. And I complain about carrying shopping.",
+    "They were already ancient when the ancient Greeks came to look at them."
+   ]
+  },
+  {
+   "key": "at.everest",
+   "lines": [
+    "The top is still a long way up. This is where you find out if you mean it.",
+    "The prayer flags are blue, white, red, green and yellow. The wind does the praying.",
+    "Breathe out all the way. People forget that part.",
+    "The yaks carry everything and complain about nothing. I’m trying to learn from them."
+   ]
+  },
+  {
+   "key": "at.rockies",
+   "lines": [
+    "Last fire before the passes. Sit down, get warm.",
+    "If you see a grizzly, don’t run. If it sees you first, still don’t run.",
+    "The bighorns stand on rock you couldn’t put a cup on.",
+    "Listen to that. No engines. Just wind and trees."
+   ]
+  },
+  {
+   "key": "at.oasis",
+   "lines": [
+    "The only water for four days’ walk. We don’t waste it, and we don’t refuse it either.",
+    "At night the desert gives back all the heat at once. Bring a blanket.",
+    "The dunes move. My grandfather’s village is under that one.",
+    "Never ask a camel for directions. It knows, but it won’t say."
+   ]
+  },
+  {
+   "key": "at.gers",
+   "lines": [
+    "Step over the threshold, never on it. There. You’re a guest now.",
+    "Salt in the tea, yes. Drink. You’ll want another by the second sip.",
+    "They dig dragons out of the sand here. The scientists call them something else.",
+    "A ger goes up in an hour and comes down in half of one. Try that with your houses."
+   ]
+  },
+  {
+   "key": "land.The Himalayas",
+   "lines": [
+    "Every one of those has killed somebody. And they’re still beautiful.",
+    "They’re still growing, you know. A finger’s width every couple of years.",
+    "There’s a cat up here the colour of snow. If you see it, it saw you an hour ago."
+   ]
+  },
+  {
+   "key": "land.The Rocky Mountains",
+   "lines": [
+    "Cross before the snow or wait until spring. That’s all the advice there is.",
+    "This whole range used to be the bottom of a sea. Look at the stones.",
+    "Bears down by the river, sheep up on the cliffs, and me in between."
+   ]
+  },
+  {
+   "key": "land.The Sahara",
+   "lines": [
+    "It was green here once. There are paintings of hippos on the rocks.",
+    "Walk early, walk late, and sleep at noon like a sensible animal.",
+    "Follow the stars. The dunes will lie to you."
+   ]
+  },
+  {
+   "key": "land.The Gobi",
+   "lines": [
+    "It snows here, too. On the dunes. Nobody believes me.",
+    "A camel with two humps isn’t showing off. It’s packed properly.",
+    "They found the first dinosaur eggs here. I found a boot."
+   ]
+  },
+  {
+   "key": "land.The Andes",
+   "lines": [
+    "The condors don’t beat their wings for an hour at a time. Show-offs.",
+    "Everything here is up."
+   ]
+  },
+  {
+   "key": "land.The Alps",
+   "lines": [
+    "There’s an ibex on that ledge. No, there’s no path. He doesn’t need one.",
+    "Listen for the bells and you’ll find cheese."
+   ]
+  },
+  {
+   "key": "land.The Amazon",
+   "lines": [
+    "It rains because the trees make it rain. They’ve got that sorted out.",
+    "Don’t sit on that. It’s not a log."
+   ]
+  },
+  {
+   "key": "land.The Serengeti",
+   "lines": [
+    "When the herds move, the ground hums.",
+    "The lions sleep twenty hours a day. It’s the other four you plan around."
+   ]
+  },
+  {
+   "key": "land.The Outback",
+   "lines": [
+    "Nearest neighbour is two days that way. Lovely fellow. Talks too much.",
+    "If it hops, it won’t hurt you. Well. Mostly."
+   ]
+  },
+  {
+   "key": "land.The Great Plains",
+   "lines": [
+    "The bison are back. My great-grandmother would have cried.",
+    "You can watch your dog run away for three days out here."
+   ]
+  },
+  {
+   "key": "land.The Arabian Desert",
+   "lines": [
+    "The incense road ran right past here. You can still smell it, if you want to.",
+    "Bring twice the water you think you need. Then bring some for me."
+   ]
+  },
+  {
+   "key": "land.The Congo Basin",
+   "lines": [
+    "The forest hears you long before you hear it.",
+    "It’s so green in here that I dream in green."
+   ]
+  },
+  {
+   "key": "land.The Kalahari",
+   "lines": [
+    "They call it a desert, and then it rains for a week and everything flowers.",
+    "The red comes off your boots after about a year."
+   ]
+  },
+  {
+   "key": "land.Patagonia",
+   "lines": [
+    "The wind here has an opinion about your hat.",
+    "This is the end of the road. The next stop is the ice."
+   ]
+  },
+  {
+   "key": "land.Siberia",
+   "lines": [
+    "The trees go on for a week. Then there are more trees.",
+    "Cold? This is the nice part of the year."
+   ]
+  },
+  {
+   "key": "land.Greenland",
+   "lines": [
+    "Named by a man who wanted company.",
+    "The ice talks at night. Mostly it groans."
+   ]
+  },
+  {
+   "key": "land.Antarctica",
+   "lines": [
+    "There’s a station, out there in the white. They leave a lantern on.",
+    "The penguins aren’t afraid of anybody. It’s us who should learn manners.",
+    "No sun for weeks, and then no night for weeks. My clock has given up."
+   ]
+  },
+  {
+   "key": "land.any",
+   "lines": [
+    "No walls, no roofs. This is what I came for.",
+    "I’ve been walking since dawn, and I haven’t met a soul. Until you.",
+    "Nice quiet country, this. Good for the feet.",
+    "There’s a teleporter in every city, and I still prefer walking.",
+    "I sleep where I stop and I stop where it’s pretty."
+   ]
+  },
+  {
+   "key": "jobs.human",
+   "lines": [
+    "a dockhand",
+    "a field medic",
+    "a shuttle mechanic",
+    "a hydroponics farmer",
+    "a schoolteacher",
+    "a cartographer",
+    "a cook",
+    "a radio operator",
+    "a mining surveyor",
+    "a carpenter"
+   ]
+  },
+  {
+   "key": "work.a dockhand",
+   "lines": [
+    "Boxes in, boxes out. You learn a lot about people from their boxes."
+   ]
+  },
+  {
+   "key": "work.a field medic",
+   "lines": [
+    "Drink water, wear a hat, and show me that hand. No? Suit yourself."
+   ]
+  },
+  {
+   "key": "work.a shuttle mechanic",
+   "lines": [
+    "Any engine will tell you what’s wrong with it. You just have to stop talking."
+   ]
+  },
+  {
+   "key": "work.a hydroponics farmer",
+   "lines": [
+    "I grow tomatoes for ships. They’ve never seen the sun, and they taste of home."
+   ]
+  },
+  {
+   "key": "work.a schoolteacher",
+   "lines": [
+    "I teach the little ones where everybody came from. It takes the whole year now."
+   ]
+  },
+  {
+   "key": "work.a cartographer",
+   "lines": [
+    "I draw maps. Yes, still. The satellites miss the good bits."
+   ]
+  },
+  {
+   "key": "work.a cook",
+   "lines": [
+    "Come by later. There’s soup. There’s always soup."
+   ]
+  },
+  {
+   "key": "work.a radio operator",
+   "lines": [
+    "I hear the whole planet talking. Mostly it’s about the weather."
+   ]
+  },
+  {
+   "key": "work.a mining surveyor",
+   "lines": [
+    "Show me your boots and I’ll tell you what’s under your feet."
+   ]
+  },
+  {
+   "key": "work.a carpenter",
+   "lines": [
+    "I was a soldier first. Now I make chairs. Chairs are better."
+   ]
+  },
+  {
+   "key": "jobs.chompy",
+   "lines": [
+    "an imperial courier",
+    "a navy gunner on leave",
+    "a tea merchant",
+    "a palace archivist",
+    "a shipwright",
+    "a court musician",
+    "a customs officer",
+    "a jungle guide",
+    "a retired legionnaire"
+   ]
+  },
+  {
+   "key": "work.an imperial courier",
+   "lines": [
+    "I can’t tell you what’s in the bag. I can tell you it’s heavy."
+   ]
+  },
+  {
+   "key": "work.a navy gunner on leave",
+   "lines": [
+    "Nine days of leave, and I’ve spent two in queues."
+   ]
+  },
+  {
+   "key": "work.a tea merchant",
+   "lines": [
+    "Purple leaf from Aridaxx. Smell that. No, you have to pay to smell it twice."
+   ]
+  },
+  {
+   "key": "work.a palace archivist",
+   "lines": [
+    "I have filed three hundred years of decrees. The Emperor’s grandfather had awful handwriting."
+   ]
+  },
+  {
+   "key": "work.a shipwright",
+   "lines": [
+    "Your human ships are brave little things. I say that with love."
+   ]
+  },
+  {
+   "key": "work.a court musician",
+   "lines": [
+    "I played for the Emperor once. He tapped one finger. I’ve been famous ever since."
+   ]
+  },
+  {
+   "key": "work.a customs officer",
+   "lines": [
+    "Anything to declare? Force of habit, sorry."
+   ]
+  },
+  {
+   "key": "work.a jungle guide",
+   "lines": [
+    "On Aridaxx the plants bite first. This is a holiday."
+   ]
+  },
+  {
+   "key": "work.a retired legionnaire",
+   "lines": [
+    "Two hundred years in the legion. My knees remember every one."
+   ]
+  },
+  {
+   "key": "jobs.erisian",
+   "lines": [
+    "a wandering merchant",
+    "a bodyguard between contracts",
+    "an ice sculptor",
+    "a house steward",
+    "a star cartographer",
+    "a silent duellist",
+    "a frost farmer",
+    "a scribe"
+   ]
+  },
+  {
+   "key": "work.a wandering merchant",
+   "lines": [
+    "I carry things no factory on Earth can make. Look, but keep your gloves on."
+   ]
+  },
+  {
+   "key": "work.a bodyguard between contracts",
+   "lines": [
+    "I’m not guarding anybody today. It feels like a missing tooth."
+   ]
+  },
+  {
+   "key": "work.an ice sculptor",
+   "lines": [
+    "On Eris my work lasts forever. Here it lasts until lunch. I find that interesting."
+   ]
+  },
+  {
+   "key": "work.a house steward",
+   "lines": [
+    "I ran a house of four hundred rooms. Now I have one bag. I recommend it."
+   ]
+  },
+  {
+   "key": "work.a star cartographer",
+   "lines": [
+    "I map the stars nobody’s named yet. I name them after people who were kind to me."
+   ]
+  },
+  {
+   "key": "work.a silent duellist",
+   "lines": [
+    "...",
+    "I don’t talk about it. That’s rather the point."
+   ]
+  },
+  {
+   "key": "work.a frost farmer",
+   "lines": [
+    "We grow glassberries under the ice. They ring when they’re ripe."
+   ]
+  },
+  {
+   "key": "work.a scribe",
+   "lines": [
+    "I write letters for the great houses. All of them say the same thing, very beautifully."
+   ]
+  },
+  {
+   "key": "jobs.grek",
+   "lines": [
+    "a gardener of the Wards",
+    "a river warden",
+    "a priest of Archamus",
+    "a transport pilot",
+    "a beekeeper",
+    "a cybernetics tinkerer",
+    "a stonemason",
+    "a lorekeeper"
+   ]
+  },
+  {
+   "key": "work.a gardener of the Wards",
+   "lines": [
+    "Your soil is so young. I want to take it home and look after it."
+   ]
+  },
+  {
+   "key": "work.a river warden",
+   "lines": [
+    "A river is a slow animal. You don’t own it. You walk it."
+   ]
+  },
+  {
+   "key": "work.a priest of Archamus",
+   "lines": [
+    "Archamus asks for patience. I ask him for a chair."
+   ]
+  },
+  {
+   "key": "work.a transport pilot",
+   "lines": [
+    "I fly big, slow ships. Nobody writes songs about them. They all eat, though."
+   ]
+  },
+  {
+   "key": "work.a beekeeper",
+   "lines": [
+    "Bees are the best of your planet. Tell nobody I said so in front of the whales."
+   ]
+  },
+  {
+   "key": "work.a cybernetics tinkerer",
+   "lines": [
+    "This hand? I made it. The other one’s jealous."
+   ]
+  },
+  {
+   "key": "work.a stonemason",
+   "lines": [
+    "Whoever laid these stones knew what they were doing. I’d have shaken their hand."
+   ]
+  },
+  {
+   "key": "work.a lorekeeper",
+   "lines": [
+    "Every story here has a story under it. I’m only on the first layer."
+   ]
+  },
+  {
+   "key": "jobs.taredesiban",
+   "lines": [
+    "an armour engraver",
+    "a senate clerk",
+    "a starship navigator",
+    "a scholar of Archamus",
+    "a herald of the Republic",
+    "a smith’s apprentice",
+    "an ambassador’s aide",
+    "a lute player"
+   ]
+  },
+  {
+   "key": "work.an armour engraver",
+   "lines": [
+    "My grandmother cut the first line on this plate. I’ll cut the last one, one day."
+   ]
+  },
+  {
+   "key": "work.a senate clerk",
+   "lines": [
+    "The senate debates for eleven hours and votes for one minute. I write down all of it."
+   ]
+  },
+  {
+   "key": "work.a starship navigator",
+   "lines": [
+    "From Timpur Prime to here you see nothing for half a year. Then you see everything."
+   ]
+  },
+  {
+   "key": "work.a scholar of Archamus",
+   "lines": [
+    "Twelve billion years of questions. We’ve answered nearly forty."
+   ]
+  },
+  {
+   "key": "work.a herald of the Republic",
+   "lines": [
+    "I announce people. You, for example, would be easy. The wanderer!"
+   ]
+  },
+  {
+   "key": "work.a smith’s apprentice",
+   "lines": [
+    "I’ve been an apprentice for sixty years. My master says I’m doing quite well."
+   ]
+  },
+  {
+   "key": "work.an ambassador’s aide",
+   "lines": [
+    "I carry the ambassador’s hat. It has its own room."
+   ]
+  },
+  {
+   "key": "work.a lute player",
+   "lines": [
+    "Fourteen strings, and one of them is always wrong. It keeps you honest."
+   ]
+  },
+  {
+   "key": "jobs.road",
+   "lines": [
+    "a pilgrim",
+    "a trader on the road",
+    "a naturalist",
+    "a map maker",
+    "a prospector",
+    "a storyteller",
+    "a painter",
+    "a courier on foot"
+   ]
+  },
+  {
+   "key": "work.a pilgrim",
+   "lines": [
+    "I’m walking round the world. I’ve done a third of it. The wet parts are difficult."
+   ]
+  },
+  {
+   "key": "work.a trader on the road",
+   "lines": [
+    "Pots, needles, batteries. What the teleporters are too grand to carry."
+   ]
+  },
+  {
+   "key": "work.a naturalist",
+   "lines": [
+    "Shh. Behind you. No, it’s gone. You’re very loud, you know."
+   ]
+  },
+  {
+   "key": "work.a map maker",
+   "lines": [
+    "Would you hold the end of this tape a moment? Thank you. A hundred metres exactly."
+   ]
+  },
+  {
+   "key": "work.a prospector",
+   "lines": [
+    "There’s ruby in ground like this. Or there isn’t. That’s the whole profession."
+   ]
+  },
+  {
+   "key": "work.a storyteller",
+   "lines": [
+    "I trade stories. You go first."
+   ]
+  },
+  {
+   "key": "work.a painter",
+   "lines": [
+    "Stand still. No, really. You’re blocking the light beautifully."
+   ]
+  },
+  {
+   "key": "work.a courier on foot",
+   "lines": [
+    "Everything goes by teleporter now, except the letters that matter."
+   ]
+  },
+  {
+   "key": "names.human.male",
+   "lines": [
+    "Amir",
+    "Bao",
+    "Callum",
+    "Dario",
+    "Emeka",
+    "Felix",
+    "Hiro",
+    "Isaac",
+    "Jonah",
+    "Kofi",
+    "Luca",
+    "Mateo",
+    "Nikolai",
+    "Omar",
+    "Rafael",
+    "Tomas"
+   ]
+  },
+  {
+   "key": "names.human.female",
+   "lines": [
+    "Aisha",
+    "Bea",
+    "Chiara",
+    "Dana",
+    "Elif",
+    "Freya",
+    "Hana",
+    "Ines",
+    "Jun",
+    "Kezia",
+    "Lena",
+    "Mira",
+    "Noor",
+    "Priya",
+    "Sofia",
+    "Yara"
+   ]
+  },
+  {
+   "key": "names.human.nb",
+   "lines": [
+    "Ash",
+    "Kai",
+    "Robin",
+    "Sasha",
+    "Rowan",
+    "Quinn",
+    "Sky",
+    "Ellis"
+   ]
+  },
+  {
+   "key": "names.human.last",
+   "lines": [
+    "Adeyemi",
+    "Brennan",
+    "Castillo",
+    "Dubois",
+    "Eriksen",
+    "Fong",
+    "Haddad",
+    "Ivanova",
+    "Kowalski",
+    "Mendes",
+    "Nakamura",
+    "Okafor",
+    "Patel",
+    "Reyes",
+    "Sato",
+    "Varga",
+    "Whitlock",
+    "Zhou"
+   ]
+  },
+  {
+   "key": "names.chompy.a",
+   "lines": [
+    "Arix",
+    "Dam",
+    "Han",
+    "Jak",
+    "Kor",
+    "Tix",
+    "Rax",
+    "Vel",
+    "Zar",
+    "Mox",
+    "Brix",
+    "Quil"
+   ]
+  },
+  {
+   "key": "names.chompy.b",
+   "lines": [
+    "al",
+    "ix",
+    "a",
+    "ar",
+    "os",
+    "en",
+    "ira",
+    "ak",
+    "ul"
+   ]
+  },
+  {
+   "key": "names.chompy.last",
+   "lines": [
+    "Varnok",
+    "Tazzit",
+    "Krill",
+    "Moxar",
+    "Duvak",
+    "Zhorrax",
+    "Kaltrix",
+    "Venmok",
+    "Oxxabar",
+    "Thrask"
+   ]
+  },
+  {
+   "key": "names.erisian.a",
+   "lines": [
+    "Vis",
+    "Nyr",
+    "Ae",
+    "Sel",
+    "Ily",
+    "Cae",
+    "Ser",
+    "Lis",
+    "Ori",
+    "Thal",
+    "Myr",
+    "Eva"
+   ]
+  },
+  {
+   "key": "names.erisian.b",
+   "lines": [
+    "hara",
+    "exia",
+    "ira",
+    "ane",
+    "ion",
+    "eth",
+    "ara",
+    "eon",
+    "iel",
+    "is"
+   ]
+  },
+  {
+   "key": "names.erisian.last",
+   "lines": [
+    "Valtheon",
+    "Semaris",
+    "Ilvanne",
+    "Corvessa",
+    "Duskaran",
+    "Aurelune",
+    "Merivane",
+    "Tessalor"
+   ]
+  },
+  {
+   "key": "names.grek.a",
+   "lines": [
+    "Am",
+    "Ur",
+    "Tor",
+    "Gor",
+    "Brak",
+    "Dun",
+    "Ka",
+    "Mor",
+    "Hul",
+    "Vor",
+    "Gesh",
+    "Thu"
+   ]
+  },
+  {
+   "key": "names.grek.b",
+   "lines": [
+    "-Grath",
+    "-Bok",
+    "-Mun",
+    "-Dar",
+    "-Gesh",
+    "-Hul",
+    "-Rok",
+    "-Tam",
+    "-Varn",
+    "-Kesh"
+   ]
+  },
+  {
+   "key": "names.taredesiban.a",
+   "lines": [
+    "Tal",
+    "Ser",
+    "Ithe",
+    "Var",
+    "Elo",
+    "Qua",
+    "Mir",
+    "Sae",
+    "Ores",
+    "Lyth",
+    "Ane",
+    "Coris"
+   ]
+  },
+  {
+   "key": "names.taredesiban.b",
+   "lines": [
+    "desan",
+    "ivar",
+    "orin",
+    "elis",
+    "aran",
+    "ithe",
+    "umen",
+    "avel",
+    "iss"
+   ]
+  },
+  {
+   "key": "names.taredesiban.last",
+   "lines": [
+    "Quessar",
+    "Ilvaren",
+    "Taldeth",
+    "Morvane",
+    "Seradiel",
+    "Vossarin",
+    "Elumeth",
+    "Arcalis"
+   ]
+  }
+ ],
+ "pairs": [
+  {
+   "kind": "chat",
+   "first": "Have you eaten?",
+   "second": "Twice. But go on."
+  },
+  {
+   "kind": "chat",
+   "first": "Did you hear about the storm in the south?",
+   "second": "I heard. I’m staying where the soup is."
+  },
+  {
+   "kind": "chat",
+   "first": "Your people really live for centuries?",
+   "second": "Yours really don’t? That explains the hurry."
+  },
+  {
+   "kind": "chat",
+   "first": "Was it always this busy here?",
+   "second": "You should have seen it before the war."
+  },
+  {
+   "kind": "chat",
+   "first": "I’m thinking of going home to {home}.",
+   "second": "You say that every autumn, {b}."
+  },
+  {
+   "kind": "chat",
+   "first": "What do you call that animal?",
+   "second": "Whatever it wants, {b}. Look at its teeth."
+  },
+  {
+   "kind": "chat",
+   "first": "Do you still take the airship?",
+   "second": "I like to arrive knowing where I’ve been."
+  },
+  {
+   "kind": "chat",
+   "first": "I found a diamond once.",
+   "second": "You found a piece of glass, {b}. I was there."
+  },
+  {
+   "kind": "chat",
+   "first": "Somebody was asking for you.",
+   "second": "Black and crimson? Then you haven’t seen me."
+  },
+  {
+   "kind": "chat",
+   "first": "They say the residents built a whole street on the ice.",
+   "second": "With signs on the doors. I’ve seen it. It’s sweet."
+  },
+  {
+   "kind": "walk",
+   "first": "Shall we walk a bit?",
+   "second": "Slowly. I’m not from a running planet."
+  },
+  {
+   "kind": "walk",
+   "first": "Come on, I’ll show you something.",
+   "second": "If it’s that shop again, {b}, I’m going home."
+  },
+  {
+   "kind": "walk",
+   "first": "Which way?",
+   "second": "The long way."
+  },
+  {
+   "kind": "dance",
+   "first": "Do you hear that? Somebody’s playing.",
+   "second": "Then why are we standing still?"
+  },
+  {
+   "kind": "dance",
+   "first": "Show me how they dance on {home}.",
+   "second": "First you have to forget your feet."
+  },
+  {
+   "kind": "race",
+   "first": "Bet you can’t beat me to that corner.",
+   "second": "I was born beating you to that corner."
+  },
+  {
+   "kind": "race",
+   "first": "Last one there buys the tea!",
+   "second": "I haven’t got any money. So I’d better win."
+  },
+  {
+   "kind": "raceEnd",
+   "first": "You started early!",
+   "second": "I started when I started."
+  },
+  {
+   "kind": "raceEnd",
+   "first": "Tea?",
+   "second": "Tea."
+  },
+  {
+   "kind": "spar",
+   "first": "Keep your guard up.",
+   "second": "It’s up. It’s been up for years."
+  },
+  {
+   "kind": "spar",
+   "first": "Just for practice, all right?",
+   "second": "That’s what you said last time."
+  },
+  {
+   "kind": "sparEnd",
+   "first": "Good. Again tomorrow?",
+   "second": "Give my shoulder a week."
+  },
+  {
+   "kind": "sparEnd",
+   "first": "You’re getting quicker.",
+   "second": "You’re getting older."
+  },
+  {
+   "kind": "argue",
+   "first": "That’s not how it happened.",
+   "second": "It’s exactly how it happened. I was the one holding the ladder."
+  },
+  {
+   "kind": "argue",
+   "first": "You owe me for the tea.",
+   "second": "I paid for the tea. You owe me for the cake."
+  }
+ ]
+}

@@ -92,7 +92,7 @@ namespace Nostravector
 
         // ------------------------------------------------------------ between the ball and the scene
 
-        static double3 North(double3 d)
+        public static double3 North(double3 d)
         {
             var axis = new double3(0.0, 1.0, 0.0);
             var n = axis - d * math.dot(axis, d);
@@ -119,6 +119,9 @@ namespace Nostravector
             var d = Terra.Direction(latitude, longitude);
             return SceneOf(d * (Terra.Radius + Terra.At(d, 1f).height));
         }
+
+        /// <summary>The spot so many metres east and north of the station's lantern, wherever the player is.</summary>
+        public (double latitude, double longitude) HomePlace(float x, float z) => Terra.Place(math.normalize(home * Terra.Radius + homeEast * x + homeNorth * z));
 
         public (double latitude, double longitude) PlaceOf(Vector3 scene) => Terra.Place(DirectionAt(scene));
         public Soil SoilAt(Vector3 scene) => Terra.At(DirectionAt(scene), 1f);

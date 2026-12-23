@@ -1276,6 +1276,151 @@
     "Come on, let’s all stand together a minute.",
     "Group picture! Squeeze in!"
    ]
+  },
+  {
+   "key": "friends.base",
+   "lines": [
+    "{b} and I are friends. We look out for each other.",
+    "{b}, mostly. We met by the lantern and never stopped talking.",
+    "If you want to know who I trust, it’s {b}.",
+    "I get on with {b}. You should talk to them some time."
+   ]
+  },
+  {
+   "key": "friends.shy",
+   "lines": [
+    "{b} is... My friend, I think. I hope.",
+    "Only {b}, really. That’s plenty for me."
+   ]
+  },
+  {
+   "key": "friends.villain",
+   "lines": [
+    "{b} is useful to me. Some would call that friendship.",
+    "{b}. Don’t tell them I said so."
+   ]
+  },
+  {
+   "key": "friends.grumpy",
+   "lines": [
+    "{b} puts up with me. I put up with {b}."
+   ]
+  },
+  {
+   "key": "friends.cheerful",
+   "lines": [
+    "{b}! The best person on this whole planet!"
+   ]
+  },
+  {
+   "key": "friendless.base",
+   "lines": [
+    "Nobody yet. These things take time.",
+    "I’m still getting to know everyone here."
+   ]
+  },
+  {
+   "key": "friendless.villain",
+   "lines": [
+    "Friends? I have acquaintances. And debts."
+   ]
+  },
+  {
+   "key": "friendless.shy",
+   "lines": [
+    "Not yet. I’m working up to it."
+   ]
+  },
+  {
+   "key": "house.base",
+   "lines": [
+    "I built it myself, piece by piece. My name is on the sign.",
+    "Mine is the one with my name on the sign. Come by any time.",
+    "There’s a bed, a table and a lantern. What more do you need?"
+   ]
+  },
+  {
+   "key": "house.villain",
+   "lines": [
+    "You may look at my house. From a distance.",
+    "Obsidian walls. Ask yourself why."
+   ]
+  },
+  {
+   "key": "house.building",
+   "lines": [
+    "I love it. One wall at a time, just how I drew it.",
+    "Everyone said it would fall over. It hasn’t."
+   ]
+  },
+  {
+   "key": "house.proud",
+   "lines": [
+    "Finest house on the ice. Go and see for yourself."
+   ]
+  },
+  {
+   "key": "housing.base",
+   "lines": [
+    "I’m still building it. A piece here, a piece there.",
+    "It’s half finished. Don’t lean on anything.",
+    "I have the plans in my head and a pile of stone. It’s a start."
+   ]
+  },
+  {
+   "key": "bunk.base",
+   "lines": [
+    "All the plots were taken, so I have a bunk in the station. It’s warm.",
+    "No house. A bunk, a blanket and good neighbours."
+   ]
+  },
+  {
+   "key": "travel.base",
+   "lines": [
+    "I was in [where] not long ago. I’d go back tomorrow.",
+    "You should see [where]. The pictures don’t do it justice.",
+    "My boots still have dust from [where] in them.",
+    "I crossed half the planet to see [where]. Worth every step."
+   ]
+  },
+  {
+   "key": "travel.villain",
+   "lines": [
+    "[where] was dull. The people more so."
+   ]
+  },
+  {
+   "key": "travel.lazy",
+   "lines": [
+    "I saw [where]. Then I had a nap there."
+   ]
+  },
+  {
+   "key": "travel.exploring",
+   "lines": [
+    "[where] was only the start. I want to see all of it."
+   ]
+  },
+  {
+   "key": "stay.base",
+   "lines": [
+    "Nowhere yet. But there’s a whole planet out there.",
+    "I’ve only just settled in. Give me time."
+   ]
+  },
+  {
+   "key": "there.base",
+   "lines": [
+    "We walked half the planet to get here. Look at it!",
+    "I’ve wanted to see [where] for years.",
+    "A bit of quiet, a new sky. That’s why I came to [where]."
+   ]
+  },
+  {
+   "key": "there.villain",
+   "lines": [
+    "[where]. It will do."
+   ]
   }
  ],
  "pairs": [
@@ -1388,6 +1533,16 @@
    "kind": "argue",
    "first": "Keep walking, {b}.",
    "second": "Make me."
+  },
+  {
+   "kind": "chat",
+   "first": "Have you seen my house yet, {b}?",
+   "second": "I have. The sign is crooked. I like it."
+  },
+  {
+   "kind": "chat",
+   "first": "Come travelling with me, {b}.",
+   "second": "Give me five minutes to find my boots."
   }
  ]
 }

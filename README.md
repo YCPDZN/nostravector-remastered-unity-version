@@ -26,7 +26,18 @@ A sci-fi game made in Unity: the Unity version of Nostravector Remastered.
 - The whole Earth: Antarctica is one end of a planet 1,000 km around with the real continents, seas and climates. It can be crossed on foot, by jetpack and swimming, with a 40-minute day. The map (M) shows where you are and how many of the seven continents you have reached
 - Finding James: his tracks lead from the station to a meeting with Silas Brennan, an armoured officer of Terra Imperia. Speak to him afterwards and he comes along
 - Moving: walk (Ctrl), run, sprint (Shift), jump (Space), jetpack (hold Space), swim, and a three-hit attack (click or F) that breaks stones. The same moves work for all six species
-- There are no enemies or mining yet, and the story stops once James has joined you
+- Crafting: hit rocks, bushes, trees, ore and supply crates, open the bag (C) and make tools, furniture, armour, a teleporter or a rover. Most things need a crafting table or a furnace in reach
+- Ore: coal, iron, frost crystal, obsidian, lapis, gold, emerald, ruby, sapphire, diamond, sunstone, lunar ore and bedrock, each in the parts of the Earth that suit it, and each needing a good enough pickaxe. What is mined comes back after some hours. Carax ore makes the best of everything, but it is only found on Carax, which cannot be reached yet
+- Building (B): floors, walls, doors, windows, roofs, stairs, pillars and railings of wood, stone, metal, solar, lunar, obsidian or bedrock, as many storeys as you like. Beds, chests, mannequins, signs and lanterns stand wherever there is room
+- Eleven sets of armour in four pieces, which keep out the cold. A mannequin holds a set and swaps it with yours
+- Rovers to drive, and teleporters that all reach each other. One already stands by the station
+- The camp: a crafting table, a teleporter, James's warning, a shelter, five minutes of super blizzard, and the bed in which Am-Grek speaks. The story stops there
+- The map shows your wanderers, residents, homes and teleporters, on the whole Earth or nearby, with a list of who is where. Each layer can be switched off
+- Places: New London, New Paris, New Kingston, New Beijing, Harbin, New York, New Los Angeles and New Tokyo; the seven wonders (the Colosseum, the Taj Mahal, Petra, Christ the Redeemer, Machu Picchu, Chichén Itzá and the Great Wall) and the Pyramids of Giza; and camps under Everest, in the Rocky Mountains, in the Sahara and in the Gobi. Each has a teleporter. The Himalayas, the Rockies, the Sahara, the Gobi and the other great landscapes are named on the map and as you enter them
+- Animals: 60 kinds in herds, packs and flocks, each where it belongs, from penguins and polar bears to camels, llamas and pigeons. Wild ones keep their distance, tame ones can be stroked, and a dog that has been stroked comes along for a while
+- Other people: townsfolk in every city and at every wonder, and travellers on the road between them, of all species except the Oilkoumene. They have names and trades, know their own town, and tell you where to go next. They are not residents and are in no save
+- Residents build houses around the lantern with their name and whereabouts on a sign, make friends, and travel to 31 places on Earth, often together. Go there and you meet them
+- There are no enemies yet
 
 ## Where things are
 
@@ -44,11 +55,28 @@ A sci-fi game made in Unity: the Unity version of Nostravector Remastered.
 | `Scripts/Residents`, `Resources/ResidentLines.json` | Residents: who they are, what they do and everything they say |
 | `Scripts/Station`, `Art/Station`, `Audio/Station`, `UI/Station.uxml` | The research station and the dream |
 | `Scripts/Frontier`, `UI/Frontier.uxml` | The open world: camera, residents, James and the officer, compass and map |
+| `Scripts/Crafting`, `Resources/Crafting`, `UI/Craft.uss` | `Items.cs` has every item, recipe, material and set of armour; `Pieces.cs` what can be built; `Builder.cs` the rules of building; `OreField.cs` which ore lies where; `Settlement.cs` what stands in the world; `Pen.cs` draws all of it, so there are no model files |
+| `Scripts/Frontier/Camp.cs`, `CampStory.cs`, `Resources/Camp` | What the player does with it, and the story from the camp to the dream, with its voices |
+| `Scripts/World` | Cities, wonders and camps: `Sights.cs` lists them, `Mason.cs` builds them, `SightShow.cs` brings them into view. No model files |
+| `Scripts/Wildlife` | Animals: `Fauna.cs` says what lives where, `Bodies.cs` shapes them, `Gait.cs` moves them, `Wildlife.cs` decides which are about |
+| `Scripts/Folk`, `Resources/FolkLines.json` | Townsfolk and travellers: who they are, and their names, trades and lines |
 | `Scripts/Planet`, `Resources/Planet` | The planet: `Terra.cs` is the ground as a function, `Planet.cs` shows it, `PlanetLife.cs` plants it, `PlanetSky.cs` lights it, `Explorer.cs` moves a body over it |
 | `Scripts/Characters/Locomotion.cs` | Every movement, for every species |
 | `Editor/ProjectBuilder.cs` | Rebuilds materials, prefabs and scenes |
 
 **Tools > Nostravector > Rebuild scenes** regenerates all four scenes and overwrites changes made to them by hand.
+
+## Controls on the ice
+
+| | Keyboard and mouse | Gamepad |
+| --- | --- | --- |
+| Bag, crafting, armour | C, I or Tab | D-pad up |
+| Build, and stop building | B | D-pad right, D-pad left |
+| Place | Click or F | X or right trigger |
+| Other piece | Wheel, or 1 and 2 | D-pad up and down |
+| Other material, turn, take down | T, R, X | D-pad right, left shoulder, left trigger |
+| Use, talk, get into or out of the rover | E | Y |
+| Map | M, then 1 to 4 for its layers and N for nearby | Select |
 
 ## Phones and tablets
 
@@ -76,7 +104,7 @@ A sci-fi game made in Unity: the Unity version of Nostravector Remastered.
 ## Residents
 
 - `Scenes/Antarctica.unity` is built the first time the project opens without it. Commit it, and `ProjectSettings/EditorBuildSettings.asset`, afterwards. **Tools > Nostravector > Rebuild Antarctica** makes it again.
-- Residents gain a level every 30 minutes of real time, up to 110, and are in Antarctica about 80% of the time, in turns of four minutes. The rules are in `Scripts/Residents/People.cs`. Up to six are shown at once, or three on the lowest quality.
+- Residents gain a level every 30 minutes of real time, up to 110. Where they are, whom they like and what they have built follows from the clock and who they are, so it goes on while the game is closed and nothing of it is saved. The rules are in `Scripts/Residents/ResidentLives.cs`: journeys of 40 minutes, about half of their time; a house of up to 80 residents, a piece every 40 seconds, larger from level 25 and 60. `Neighbourhood.cs` puts the houses up. Up to six are shown at once, or three on the lowest quality.
 - Personalities are read from the player's own words by `Personality.cs`. To teach it a trait, add its words there and lines for it in `ResidentLines.json`.
 - The lines come from the browser game. Swearing, and lines about empires, guilds, bases and space flight, are left out because those are not in this version.
 - Every playable body has the same 15 bones (the Oilkoumene also have a tail), so a movement written once in `Locomotion.cs` works for everybody. Models of the story cast that are not playable keep the older, stiffer rig.
@@ -90,7 +118,7 @@ A sci-fi game made in Unity: the Unity version of Nostravector Remastered.
 
 ## Difficulty
 
-`Scripts/Core/Difficulty.cs` holds the browser game's multipliers. Nothing in the game deals damage yet; when something does, pass the raw number through `Difficulties.DamageTaken`, `DamageDealt`, `Exposure`, `AirUsed` or `Experience`.
+`Scripts/Core/Difficulty.cs` holds the browser game's multipliers. `Exposure` sets how fast the super blizzard takes the suit's heat. Nothing deals damage yet; when something does, pass the raw number through `Difficulties.DamageTaken`, `DamageDealt`, `Exposure`, `AirUsed` or `Experience`.
 
 ## Nostrapedia
 

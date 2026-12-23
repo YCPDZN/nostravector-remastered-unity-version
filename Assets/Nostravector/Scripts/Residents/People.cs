@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Nostravector
@@ -24,6 +25,7 @@ namespace Nostravector
         public string location = "Landing ridge";
         public StationProgress station = new StationProgress();
         public Place place = new Place();
+        public Belongings belongings = new Belongings();
     }
 
     /// <summary>One who was sent into the world. They live there for good and can never be played again.</summary>
@@ -34,33 +36,24 @@ namespace Nostravector
         /// <summary>Who they are, in the player's own words. Empty is fine: everybody has a temperament.</summary>
         public string personality = "";
         public long sentAtUtcTicks;
+        /// <summary>The armour they had on when they were sent.</summary>
+        public List<string> worn = new List<string>();
     }
 
     /// <summary>
-    /// How residents live while nobody is looking. Everything is worked out from the clock and their id,
-    /// so the menu and the world always agree and nothing has to run in the background.
+    /// What everybody knows about residents. How they spend their time while nobody is looking is in ResidentLives.
     /// </summary>
     public static class Residents
     {
         public const int Most = 500, MostWanderers = 500, TopLevel = 110;
         public const string Antarctica = "Antarctica";
-        const double SlotMinutes = 4, LevelMinutes = 30, SettlingMinutes = 15;
+        const double LevelMinutes = 30;
 
         /// <summary>They gain about a level every half hour, whether or not the game is running.</summary>
         public static int Level(Resident r, DateTime utc) =>
             Math.Min(TopLevel, 1 + (int)(Math.Max(0, Away(r, utc).TotalMinutes) / LevelMinutes));
 
         public static TimeSpan Away(Resident r, DateTime utc) => utc - new DateTime(r.sentAtUtcTicks, DateTimeKind.Utc);
-
-        /// <summary>They come and go every few minutes, like people logging in and out. Somebody who was just sent stays around for a while.</summary>
-        public static bool IsHere(Resident r, string place, DateTime utc)
-        {
-            if (Math.Abs(Away(r, utc).TotalMinutes) < SettlingMinutes) return true;
-            long slot = (long)(utc.Ticks / TimeSpan.TicksPerMinute / SlotMinutes);
-            return Hash($"{r.id}|{slot}|{place}") < 0.8f;
-        }
-
-        public static string Whereabouts(Resident r, DateTime utc) => IsHere(r, Antarctica, utc) ? "In Antarctica" : "Elsewhere on Earth";
 
         public static string Homeworld(Species species) => species switch
         {
