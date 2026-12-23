@@ -28,7 +28,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _BumpMap:
-        m_Texture: {fileID: 0}
+        m_Texture: {fileID: 2800000, guid: 0e87f02a4ef34e56bb58366265d0e056, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MaskMap:
@@ -48,6 +48,7 @@ Material:
     - _Visor: 0
     m_Colors:
     - _ArmourTint: {r: 1, g: 1, b: 1, a: 0}
+    - _Drift: {r: 0, g: 0, b: 0, a: 0}
     - _HairTint: {r: 1, g: 1, b: 1, a: 0}
     - _RefLum: {r: 0.2, g: 0.2, b: 0.2, a: 0.05}
     - _SkinRef: {r: 0, g: 0, b: 0, a: 0}

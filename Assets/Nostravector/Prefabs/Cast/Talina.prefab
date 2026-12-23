@@ -88,7 +88,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1385629761997772725}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f2397d01549f4a8498e856ba9ca18e83, type: 3}
   m_Name: 
@@ -117,6 +117,8 @@ MonoBehaviour:
   shaven: {fileID: 0}
   cape: {fileID: 0}
   neck: {fileID: 0}
+  helmet: {fileID: 0}
+  visor: {fileID: 0}
 --- !u!4 &6778171158037801568 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4749945195691180164, guid: 1401b3229ad8a5b244641630ae3311fd, type: 3}
