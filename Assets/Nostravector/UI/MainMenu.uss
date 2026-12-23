@@ -556,7 +556,7 @@
 
 .files {
     margin-top: 14px;
-    height: 324px;
+    height: 378px;
 }
 
 .file-item {

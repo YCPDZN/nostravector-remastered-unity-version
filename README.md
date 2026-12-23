@@ -17,13 +17,13 @@ A sci-fi game made in Unity: the Unity version of Nostravector Remastered.
 - Every species wears a cape, dyed to match the trim colour. James's jacket goes without. The Erisian cape is cut to fit Humans, Chompy, Grek and Oilkoumene; Taredesibans wear the one on their own model
 - The character you create takes the astronaut's place on the main menu
 - The prologue plays when a new character sets out: the Milky Way, Earth and Antarctica, then the wanderer's collapse and James Brown's rescue. It ends on the Chapter I card and leads into the research station. Space, Enter or a click moves on a line; Esc skips the current part
-- The Nostrapedia: 20 files in six sections, each with its character standing on the ridge. All of them are open for now; they can be redacted until their chapters are reached
+- The Nostrapedia: 24 files in six sections, each with its character standing on the ridge. All of them are open for now; they can be redacted until their chapters are reached
 - **Wanderers**: a save can hold many wanderers, each with their own story. Send one into the world and they become a *resident*: they live on by themselves, gain levels and can never be played again
 - Three save slots, as in the browser game: **Save game**, **Load game** and **Delete a save** on the main menu, and in the pause menu (Esc) in the research station and on the ice. A save puts you back exactly where you stood. The game also keeps itself up to date for **Continue**
 - The research station: the wanderer comes round in a bunk, talks to James Brown, looks at five things and sleeps. In the dream the leader of their own species speaks: Darius Ancin, Vishara, Hak, Am-Grek, Timpur IV or Tyrotaronus. When they wake James is gone and the hatch is open. E uses things, dragging looks around, Esc leaves and keeps your progress
 - Antarctica: once you have gone out through the hatch, **Continue** puts you on the ice beside a lantern, where the residents spend their time. They walk, mine, talk, race, dance, spar and argue, and you can talk to them. WASD or the left stick walks, Shift runs, dragging or the right stick looks around, E or the bottom gamepad button talks, Esc leaves
 - The whole Earth: Antarctica is one end of a planet 1,000 km around with the real continents, seas and climates. It can be crossed on foot, by jetpack and swimming, with a 40-minute day. The map (M) shows where you are and how many of the seven continents you have reached
-- Finding James: his tracks lead from the station to a meeting with an armoured officer. Speak to him afterwards and he comes along
+- Finding James: his tracks lead from the station to a meeting with Silas Brennan, an armoured officer of Terra Imperia. Speak to him afterwards and he comes along
 - Moving: walk (Ctrl), run, sprint (Shift), jump (Space), jetpack (hold Space), swim, and a three-hit attack (click or F) that breaks stones. The same moves work for all six species
 - There are no enemies or mining yet, and the story stops once James has joined you
 
@@ -96,4 +96,6 @@ A sci-fi game made in Unity: the Unity version of Nostravector Remastered.
 - Every file is open while **Declassify All** is ticked on `Data/Nostrapedia.asset`, in builds too. Untick it to redact them by chapter.
 - With it unticked, a file opens when `chapter` in the save reaches the file's own `chapter`. To open them, set `save.chapter` and call `SaveSystem.Write(save)` when a chapter begins.
 - To add or change a file, edit `Data/Nostrapedia.json`, then run **Tools > Nostravector > Rebuild Nostrapedia**. A new character needs `Name.fbx`, `Name_BaseColor.jpg` and `Name_Surface.png` in `Art/Cast`, with bones named Chest, Head, Arm_L and Arm_R.
-- Story characters have a full skeleton for animation. Turn on **Hide faces between limbs** (`_Posed`) on their material before moving their arms: their hands are modelled joined to their thighs.
+- Silas Brennan has no model of his own. `"helmet": true` in his file puts Croxian's armour from `Art/Human` in his colours under a closed helmet. The colours and the helmet are in `Scripts/Frontier/JamesMeeting.cs`, so he looks the same on the ice.
+- Vishara, Nyrexia, Alexia, Am-Grek, Timpur IV, Khazglar, Charon and Kizna have only the five bones they breathe and look around with. The three sisters share one model and differ only in `_BaseColor.jpg`. Kizna is Charon's model, slimmer (0.84 wide, 0.9 deep), with her own paint from Nostra Tactics 2.
+- The other story characters have a full skeleton for animation. Turn on **Hide faces between limbs** (`_Posed`) on their material before moving their arms: their hands are modelled joined to their thighs.

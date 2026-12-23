@@ -469,6 +469,143 @@
           "modelHeight": 2,
           "lookRange": 0.4,
           "wind": false
+        },
+        {
+          "id": "khazglar",
+          "name": "Khazglar",
+          "title": "The Hermit of Olympus Mons",
+          "chapter": 3,
+          "stance": "Gentle and solitary. Khazglar helps whoever climbs his mountain, but he has never once come down it to look for trouble.",
+          "facts": [
+            {
+              "label": "Species",
+              "value": "Martian"
+            },
+            {
+              "label": "Homeworld",
+              "value": "Mars"
+            },
+            {
+              "label": "Home",
+              "value": "A stone hut at the summit of Olympus Mons"
+            },
+            {
+              "label": "Trade",
+              "value": "Ships, engines and anything else that is broken"
+            },
+            {
+              "label": "Brother",
+              "value": "Khalmar"
+            },
+            {
+              "label": "Weapon",
+              "value": "A craftsman’s hammer"
+            },
+            {
+              "label": "Alignment",
+              "value": "Neutral Good"
+            }
+          ],
+          "text": [
+            "Khazglar is a Martian, one of a people most humans still do not believe exist. He lives alone at the top of Olympus Mons, the tallest mountain in Sol, where most travellers hear the wind and turn back before they find his door. He says it is quiet enough up there to hear what a damaged engine is trying to say.",
+            "Those who finish the climb find him patient, oddly funny and far better informed about the solar system than a hermit has any right to be. He will mend your ship and tell you exactly what you did wrong to it. He does not like crowds, cities or questions about his past.",
+            "He can also tell you why Mars is red. It had seas once, until Jacobus, a Hamadalian exile, ruled it for the Grob Robotic Collective and ruined it so thoroughly that the water never came back. Khazglar says you can still read it in the rock.",
+            "He does not like to fight. The hammer is there for the ones who mistake that for being unable to."
+          ],
+          "figure": "Khazglar",
+          "model": "Khazglar",
+          "height": 2.2,
+          "modelHeight": 2.2,
+          "lookRange": 0.5,
+          "wind": true
+        },
+        {
+          "id": "charon",
+          "name": "Charon",
+          "title": "The Robot of Charon",
+          "chapter": 3,
+          "stance": "Built for work, chooses kindness. Charon has no orders telling him to be good; he simply decided to be.",
+          "facts": [
+            {
+              "label": "Type",
+              "value": "Industrial humanoid robot"
+            },
+            {
+              "label": "Origin",
+              "value": "Charon, moon of Pluto"
+            },
+            {
+              "label": "Made for",
+              "value": "Heavy work and maintenance, Charon Station"
+            },
+            {
+              "label": "Sister",
+              "value": "Kizna"
+            },
+            {
+              "label": "Weapon",
+              "value": "Grinding cutters"
+            },
+            {
+              "label": "Alignment",
+              "value": "Neutral Good"
+            }
+          ],
+          "text": [
+            "Charon is a robot from Pluto’s largest moon, and he took the moon’s name as his own. He was built for heavy work at the cold edge of Sol: hauling ice, drilling rock, and keeping the station’s airlock and reactor running where no human could survive for long.",
+            "Who built him, and why they left, is a question he answers differently every time. His chassis is scratched and his paint is chipped, but every bolt is tight, and his dry sense of humour has survived a very long time alone.",
+            "When Hawthorne’s people came to drill under the ice, Charon dropped a small mountain on their drill. When they came back, he dropped another. He is fiercely protective of his sister, Kizna, and of anyone she decides to trust."
+          ],
+          "figure": "Charon",
+          "model": "Charon",
+          "height": 2.3,
+          "modelHeight": 2.3,
+          "lookRange": 0.8,
+          "wind": false
+        },
+        {
+          "id": "kizna",
+          "name": "Kizna",
+          "title": "Loyal guardian",
+          "chapter": 3,
+          "stance": "Duty with a heart. Once Kizna gives her loyalty, she keeps it, and she keeps you alive.",
+          "facts": [
+            {
+              "label": "Type",
+              "value": "Humanoid robot"
+            },
+            {
+              "label": "Origin",
+              "value": "Charon, moon of Pluto"
+            },
+            {
+              "label": "Brother",
+              "value": "Charon"
+            },
+            {
+              "label": "Serves",
+              "value": "You, the wanderer"
+            },
+            {
+              "label": "Weapon",
+              "value": "Precision cutters"
+            },
+            {
+              "label": "Alignment",
+              "value": "Lawful Good"
+            }
+          ],
+          "text": [
+            "Kizna is Charon’s sister, built alongside him on the moon of Pluto: lighter, quicker and more precise. Where Charon was made to lift, Kizna was made to watch over things.",
+            "The moon’s reactor needs them both until the next alignment, so the two of them cannot simply leave. Kizna has already decided that when they can, they will come and find you.",
+            "She will not explain why she chose you, only that she did, and that the choice is final. She warns you before you walk into danger, quietly corrects your maths, and apologises to the people she has to fight. Charon calls her the sensible one. Kizna has never argued with that."
+          ],
+          "figure": "Kizna",
+          "model": "Kizna",
+          "height": 2.15,
+          "modelHeight": 2.15,
+          "lookRange": 0.8,
+          "wind": false
         }
       ]
     },
@@ -518,6 +655,51 @@
           "height": 1.9,
           "modelHeight": 1.9,
           "lookRange": 0.9,
+          "wind": false
+        },
+        {
+          "id": "silas",
+          "name": "Silas Brennan",
+          "title": "Right hand of Thomas Hawthorne",
+          "chapter": 3,
+          "stance": "Loyal to Hawthorne before anything else. Silas does not ask why an order was given, only how soon it has to be done.",
+          "facts": [
+            {
+              "label": "Species",
+              "value": "Human"
+            },
+            {
+              "label": "Role",
+              "value": "Hawthorne’s right-hand man"
+            },
+            {
+              "label": "Mission",
+              "value": "Find the Wanderer, in Antarctica"
+            },
+            {
+              "label": "Answers to",
+              "value": "Thomas Hawthorne"
+            },
+            {
+              "label": "Allegiance",
+              "value": "Terra Imperia"
+            },
+            {
+              "label": "Alignment",
+              "value": "Lawful Evil"
+            }
+          ],
+          "text": [
+            "Silas Brennan is Thomas Hawthorne’s right-hand man. When the Grand Imperarch wants something done quietly, and done once, he sends Silas.",
+            "He was sent to Antarctica to find the Wanderer: you. He met James Brown out on the ice, in black armour and a closed helmet, and heard from him that somebody had survived the drop. Silas told him a survivor was never part of the arrangement. He did not say that a survivor was exactly what he had come for.",
+            "He left James with orders to keep you warm, and close. Terra Imperia would want a look at you."
+          ],
+          "figure": "SilasBrennan",
+          "model": "Croxian",
+          "helmet": true,
+          "height": 2.02,
+          "modelHeight": 1.85,
+          "lookRange": 0.6,
           "wind": false
         },
         {

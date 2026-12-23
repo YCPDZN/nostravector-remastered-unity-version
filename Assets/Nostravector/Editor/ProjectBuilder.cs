@@ -388,7 +388,7 @@ namespace Nostravector.EditorTools
             return Store(material, "Cape.mat");
         }
 
-        static WandererBody BuildFigure(string art, string prefabPath, Material skinMaterial, System.Func<Material> bareMaterial, float height, float scale, float lookRange, Mesh cape = null, float[] neck = null)
+        static WandererBody BuildFigure(string art, string prefabPath, Material skinMaterial, System.Func<Material> bareMaterial, float height, float scale, float lookRange, Mesh cape = null, float[] neck = null, bool helmet = false)
         {
             var instance = (GameObject)PrefabUtility.InstantiatePrefab(Load<GameObject>(art + ".fbx"));
             instance.name = Path.GetFileName(prefabPath);
@@ -432,6 +432,12 @@ namespace Nostravector.EditorTools
                 socket.localScale = Vector3.one * neck[7];
                 Set(wanderer, "neck", socket);
             }
+            if (helmet)
+            {
+                var worn = JamesMeeting.SilasHelmet(Bone("Head"), Quaternion.identity, scale);
+                Set(wanderer, "helmet", worn.Find("Helmet").GetComponent<MeshRenderer>());
+                Set(wanderer, "visor", worn.Find("Visor").GetComponent<MeshRenderer>());
+            }
 
             Directory.CreateDirectory(Path.GetDirectoryName(Root + prefabPath));
             var prefab = PrefabUtility.SaveAsPrefabAsset(instance, $"{Root}{prefabPath}.prefab");
@@ -466,7 +472,7 @@ namespace Nostravector.EditorTools
             public Nostrapedia.Fact[] facts;
             public string[] text;
             public float height, modelHeight, lookRange;
-            public bool wind;
+            public bool wind, helmet;
         }
 
         static CastFile ReadCast() => JsonUtility.FromJson<CastFile>(Load<TextAsset>("Data/Nostrapedia.json").text);
@@ -493,6 +499,7 @@ namespace Nostravector.EditorTools
         static WandererBody BuildCastBody(CastEntry entry)
         {
             if (string.IsNullOrEmpty(entry.model)) return null;
+            if (entry.helmet) return BuildHelmeted(entry);
             string art = "Art/Cast/" + entry.model;
             Material material;
             if (File.Exists(Root + art + ".fbx")) material = CastMaterial(entry, art);
@@ -502,6 +509,16 @@ namespace Nostravector.EditorTools
                 material = Load<Material>($"Settings/{entry.model}.mat");
             }
             return BuildFigure(art, "Prefabs/Cast/" + entry.figure, material, () => material, entry.height, entry.height / entry.modelHeight, entry.lookRange);
+        }
+
+        /// <summary>Silas Brennan: headless armour from the human wardrobe, in his colours, under a closed helmet. The same man as in JamesMeeting.cs.</summary>
+        static WandererBody BuildHelmeted(CastEntry entry)
+        {
+            var dyed = new Material(Load<Material>($"Settings/Human/{entry.model}.mat"));
+            dyed.SetColor("_ArmourTint", JamesMeeting.SilasArmour);
+            dyed.SetColor("_TrimTint", JamesMeeting.SilasEdge);
+            var material = Store(dyed, $"Cast/{entry.figure}.mat");
+            return BuildFigure("Art/Human/" + entry.model, "Prefabs/Cast/" + entry.figure, material, () => material, entry.height, entry.height / entry.modelHeight, entry.lookRange, helmet: true);
         }
 
         static Material CastMaterial(CastEntry entry, string art)
