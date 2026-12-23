@@ -8,13 +8,17 @@ namespace Nostravector
     public class Programme
     {
         public string file, title;
+        /// <summary>For a recording that is louder than the others of its station.</summary>
+        public float level = 1f;
     }
 
     public class RadioStation
     {
         /// <summary>What the save remembers it by.</summary>
         public string id;
-        public string name, owner;
+        public string name;
+        /// <summary>Who runs it, for the line above its name. Null for nobody in particular.</summary>
+        public string owner;
         /// <summary>One after the other, and then from the beginning.</summary>
         public Programme[] programmes;
         /// <summary>How loud it is beside the others.</summary>
@@ -29,7 +33,17 @@ namespace Nostravector
     {
         public static readonly RadioStation[] Stations =
         {
-            new RadioStation { id = "core", name = "Signals From the Core", owner = "HFOS Radio", programmes = new[] { new Programme { file = "Hawthorne", title = "PM Hawthorne" } } }
+            new RadioStation { id = "core", name = "Signals From the Core", owner = "HFOS Radio", programmes = new[] { new Programme { file = "Hawthorne", title = "PM Hawthorne" } } },
+            new RadioStation
+            {
+                id = "adnostra", name = "Ad Nostra Radio", level = 0.95f,
+                programmes = new[]
+                {
+                    new Programme { file = "AdNostra_1", title = "Episode 1: Finding God" },
+                    new Programme { file = "MrPolite", title = "MC Irie: Mr. Polite", level = 0.75f },
+                    new Programme { file = "LifeAfterDeath", title = "MC Irie: Life After Death", level = 0.67f }
+                }
+            }
         };
 
         const float Fade = 0.5f;
@@ -135,7 +149,7 @@ namespace Nostravector
             if (!inside && level <= 0f) { voice.Stop(); playing = null; return; }
             // A second of patience, for a computer that has nothing to play sound with.
             if (!voice.isPlaying && Time.unscaledTime - started > 1f) Follow();
-            voice.volume = level * playing.level * GameSettings.Master * GameSettings.Music;
+            voice.volume = level * playing.level * playing.programmes[at].level * GameSettings.Master * GameSettings.Music;
         }
     }
 }

@@ -237,7 +237,7 @@ namespace Nostravector
         public void Tune()
         {
             radio.Next();
-            if (radio.On) ui.Notice($"{radio.Station.owner}  \u00b7  {radio.Now.title}".ToUpperInvariant(), radio.Station.name.ToUpperInvariant(), 3.5f);
+            if (radio.On) ui.Notice((radio.Station.owner == null ? radio.Now.title : $"{radio.Station.owner}  \u00b7  {radio.Now.title}").ToUpperInvariant(), radio.Station.name.ToUpperInvariant(), 3.5f);
             else ui.Notice("RADIO", "OFF", 1.8f);
             Changed?.Invoke();
         }
