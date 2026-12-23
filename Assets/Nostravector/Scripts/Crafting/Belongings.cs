@@ -21,6 +21,8 @@ namespace Nostravector
         public List<Stack> bag = new List<Stack>();
         /// <summary>Helmet, chestplate, greaves, boots. Empty for none.</summary>
         public List<string> worn = new List<string>();
+        /// <summary>What they chose to hold: a weapon, or "hands" for nothing. Empty for the best pickaxe in the bag.</summary>
+        public string held = "";
         /// <summary>What the suit has left against a storm, 0 to 100.</summary>
         public float heat = FullHeat;
 
@@ -75,6 +77,28 @@ namespace Nostravector
             }
         }
 
+        public const string Hands = "hands";
+
+        /// <summary>The best pickaxe, or null.</summary>
+        public string BestPick => Items.Picks[Pick];
+
+        /// <summary>What is in their right hand, or null for nothing.</summary>
+        public string InHand => held == Hands ? null : Arms.IsWeapon(held) && Count(held) > 0 ? held : BestPick;
+
+        /// <summary>Takes something out of the bag and into the hand. Any pickaxe means the best one.</summary>
+        public void Hold(string id) => held = id == null ? Hands : Arms.IsWeapon(id) ? id : "";
+
+        /// <summary>The next thing in the bag that can be held, with empty hands at the end.</summary>
+        public void HoldNext(int by)
+        {
+            var choice = new List<string>();
+            if (BestPick != null) choice.Add(BestPick);
+            foreach (var s in bag) if (Arms.IsWeapon(s.id)) choice.Add(s.id);
+            choice.Add(null);
+            int now = Math.Max(0, choice.IndexOf(InHand));
+            Hold(choice[(now + by + choice.Count) % choice.Count]);
+        }
+
         public string Worn(int slot) => slot < worn.Count && !string.IsNullOrEmpty(worn[slot]) ? worn[slot] : null;
 
         static void Put(List<string> on, int slot, string id)
@@ -122,6 +146,7 @@ namespace Nostravector
             }
         }
 
+        /// <summary>What part of a blow the armour takes, in percent.</summary>
         public int Guard
         {
             get

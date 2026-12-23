@@ -67,6 +67,8 @@ namespace Nostravector
                 for (int i = 0; i < 3; i++) life.looked[i] = Vector3.one * 1e6f;
                 for (int i = 0; i < life.chips.Count; i++) { var c = life.chips[i]; c.at = move(c.at); life.chips[i] = c; }
             };
+            // The planet may go first, and it takes the land with it that these are still reading.
+            planet.Closing += () => { foreach (var c in life.working) c.handle.Complete(); };
             return life;
         }
 
@@ -204,10 +206,10 @@ namespace Nostravector
         }
 
         /// <summary>
-        /// A blow at whatever stands there. Stones break at once, bushes give cloth, a tree takes three blows. What it yields goes into
+        /// A blow at whatever stands there. Stones break at once, bushes give cloth, a tree takes three blows, or fewer with an axe. What it yields goes into
         /// the list. True when something was hit.
         /// </summary>
-        public bool Smash(Vector3 at, float reach, List<(string item, int count)> found)
+        public bool Smash(Vector3 at, float reach, List<(string item, int count)> found, int fells = 3)
         {
             bool any = false;
             foreach (var c in cells.Values)
@@ -236,7 +238,7 @@ namespace Nostravector
                             blows = (foot - chopping).sqrMagnitude < 0.04f ? blows + 1 : 1;
                             chopping = foot;
                             Burst(foot + new Vector3(0f, 0.9f, 0f), 0.35f, 5);
-                            if (blows < 3) continue;
+                            if (blows < fells) continue;
                             blows = 0;
                             Burst(foot + new Vector3(0f, 1.6f, 0f), 0.8f, 24);
                             if (r.kind == (int)Plant.Cactus) found.Add(("cloth", 2)); else found.Add(("wood", Mathf.Clamp(Mathf.RoundToInt(4f + r.size * 4f), 5, 12)));

@@ -47,7 +47,8 @@ namespace Nostravector.EditorTools
             // The story characters came in without the Editor. Put them together if one is new, or if this version of Unity reads their models differently.
             var files = AssetDatabase.LoadAssetAtPath<Nostrapedia>(Root + "Data/Nostrapedia.asset");
             int whole = files == null ? -1 : files.sections.Sum(s => s.entries.Count(e => e.body != null && e.body.IsWhole));
-            if (whole != ReadCast().sections.Sum(s => s.entries.Count(e => !string.IsNullOrEmpty(e.model)))) RebuildCast();
+            var cast = ReadCast().sections.SelectMany(s => s.entries).ToArray();
+            if (whole != cast.Count(e => !string.IsNullOrEmpty(e.model)) || cast.Any(e => !string.IsNullOrEmpty(e.cape) && !files.sections.SelectMany(s => s.entries).First(f => f.id == e.id).body.HasCape)) RebuildCast();
 
             // The same goes for the capes and the human wardrobe.
             var bodies = AssetDatabase.LoadAssetAtPath<SpeciesCatalog>(Root + "Data/SpeciesCatalog.asset").entries.SelectMany(e => new[] { e.male, e.female }).Where(b => b != null);
@@ -82,6 +83,7 @@ namespace Nostravector.EditorTools
         static void RebuildCast()
         {
             ConfigureImports("Art/Cast/");
+            ConfigureImports("Art/Cape/");
             BuildCast();
             AssetDatabase.SaveAssets();
         }
@@ -391,7 +393,7 @@ namespace Nostravector.EditorTools
             return Store(material, "Cape.mat");
         }
 
-        static WandererBody BuildFigure(string art, string prefabPath, Material skinMaterial, System.Func<Material> bareMaterial, float height, float scale, float lookRange, Mesh cape = null, float[] neck = null, bool helmet = false)
+        static WandererBody BuildFigure(string art, string prefabPath, Material skinMaterial, System.Func<Material> bareMaterial, float height, float scale, float lookRange, Mesh cape = null, float[] neck = null, bool helmet = false, Material cloth = null)
         {
             var instance = (GameObject)PrefabUtility.InstantiatePrefab(Load<GameObject>(art + ".fbx"));
             instance.name = Path.GetFileName(prefabPath);
@@ -423,7 +425,7 @@ namespace Nostravector.EditorTools
             Set(wanderer, "shaven", bare);
             if (cape != null)
             {
-                var worn = Render("Cape", cape, CapeMaterial(), Vector3.zero, Vector3.one);
+                var worn = Render("Cape", cape, cloth != null ? cloth : CapeMaterial(), Vector3.zero, Vector3.one);
                 worn.transform.SetParent(instance.transform, false);
                 Set(wanderer, "cape", worn.GetComponent<MeshRenderer>());
             }
@@ -471,6 +473,8 @@ namespace Nostravector.EditorTools
         class CastEntry
         {
             public string id, name, title, stance, figure, model;
+            /// <summary>The colour of their cape. Only for models that Cape.fbx has one for; empty for none.</summary>
+            public string cape;
             public int chapter;
             public Nostrapedia.Fact[] facts;
             public string[] text;
@@ -511,7 +515,16 @@ namespace Nostravector.EditorTools
                 art = "Art/Character/" + entry.model;
                 material = Load<Material>($"Settings/{entry.model}.mat");
             }
-            return BuildFigure(art, "Prefabs/Cast/" + entry.figure, material, () => material, entry.height, entry.height / entry.modelHeight, entry.lookRange);
+            bool caped = !string.IsNullOrEmpty(entry.cape);
+            return BuildFigure(art, "Prefabs/Cast/" + entry.figure, material, () => material, entry.height, entry.height / entry.modelHeight, entry.lookRange,
+                caped ? CapeFor(entry.model) : null, cloth: caped ? DyedCape(entry) : null);
+        }
+
+        static Material DyedCape(CastEntry entry)
+        {
+            var dyed = new Material(CapeMaterial());
+            dyed.SetColor("_TrimTint", Hex(entry.cape));
+            return Store(dyed, $"Cast/{entry.figure}_Cape.mat");
         }
 
         /// <summary>Silas Brennan: headless armour from the human wardrobe, in his colours, under a closed helmet. The same man as in JamesMeeting.cs.</summary>

@@ -1,0 +1,137 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace Nostravector
+{
+    /// <summary>
+    /// How the player fights: blows that may be asked for a moment early, dodging, guarding, and the camera that keeps an opponent in
+    /// view. The moves work anywhere; only a bout costs breath. Its rules are in Combat/Bout.cs.
+    /// </summary>
+    public partial class FrontierDirector
+    {
+        Bout bout;
+        /// <summary>Seconds for which a blow or a dodge is still wanted that could not be begun at once.</summary>
+        float blowWish, dodgeWish;
+        float shoulder = 0.35f;
+        /// <summary>Degrees by which the camera looks past an opponent, so they stand beside the player in the picture and not behind.</summary>
+        float aslant;
+        Vector2 dodging;
+
+        float rolledAt = -1f;
+        /// <summary>The gamepad's button for rolling is down, or was a moment ago.</summary>
+        bool Rolled => Gamepad.current?.buttonEast.isPressed == true || Time.unscaledTime - rolledAt < 0.25f;
+
+        // ------------------------------------------------------------ asking for a bout
+
+        /// <summary>James stands close by and the camera looks at him.</summary>
+        bool SeesJames => story.Close && !player.airborne && !player.swimming && tale.Storm < 0.3f
+            && Mathf.Abs(Mathf.DeltaAngle(orbit, Angle(Flat(player.at), Flat(story.James.at)))) < 32f;
+
+        /// <summary>From a conversation: they agree, and step back.</summary>
+        void Challenge()
+        {
+            var who = talkingTo;
+            if (player.swimming || tale.Storm > 0.3f) { ui.Gain("Not here", false); return; }
+            var me = new Resident { id = "player", look = save.look };
+            string line = SpeechOf(who).Exchanged("spar", me, new Personality(me), who.who, who.mind).second;
+            talkingTo = null;
+            ui.StopTalking();
+            CrowdOf(who).Dismiss(line);
+            Spar(new FoeInCrowd(CrowdOf(who), who, SpeechOf(who), save.look));
+        }
+
+        void Spar(Foe foe)
+        {
+            blowWish = dodgeWish = 0f;
+            story.Watching = !(foe is FoeJames);
+            bout.Begin(foe);
+        }
+
+        // ------------------------------------------------------------ every frame
+
+        /// <summary>Turns the camera to whoever they fight.</summary>
+        void Watch(Keys keys, float dt)
+        {
+            story.Watching &= bout.On;
+            if (bout.On && keys.look) bout.Toggle();
+            float before = aslant;
+            aslant = Mathf.Lerp(aslant, bout.Locked ? 25f : 0f, 1f - Mathf.Exp(-dt * 4f));
+            if (!bout.Locked) { orbit += before - aslant; return; }
+            orbit = Mathf.LerpAngle(orbit, Angle(Flat(player.at), Flat(bout.Target)) - aslant, 1f - Mathf.Exp(-dt * 8f));
+            tilt = Mathf.Lerp(tilt, 19f, 1f - Mathf.Exp(-dt * 5f));
+        }
+
+        /// <summary>Everything about this frame's movement that has to do with fighting.</summary>
+        void Fence(Keys keys, ref Wish wish, float dt)
+        {
+            var body = player.actor;
+            bool duel = bout.On, feet = !player.airborne && !player.swimming, able = !duel || bout.Able;
+            bool locked = duel && bout.Locked;
+            float towards = locked ? Angle(Flat(player.at), Flat(bout.Target)) : orbit + aslant;
+            var way = keys.move.sqrMagnitude > 0.04f && wish.way.sqrMagnitude > 0f ? wish.way.normalized : Vector2.zero;
+            body.holding = keys.draw && able;
+            body.guarding = keys.guard && feet && able && !camp.Building;
+            if (!feet) { dodgeWish = 0f; return; }
+            if (bout.Down) wish.way = Vector2.zero;
+
+            dodgeWish = keys.dodge && !camp.Building ? 0.22f : dodgeWish - dt;
+            if (dodgeWish > 0f && able && body.Nimble)
+            {
+                bool roll = way != Vector2.zero;
+                if (body.Dodge(roll))
+                {
+                    dodging = roll ? way : -Ahead(locked ? towards : player.heading);
+                    dodgeWish = blowWish = 0f;
+                    bout.Spend(roll ? Bout.RollCost : Bout.HopCost);
+                    effects.pitch = 0.8f;
+                    effects.PlayOneShot(swing, 0.22f * GameSettings.Master * GameSettings.Effects);
+                }
+            }
+
+            bool running = wish.sprint && way != Vector2.zero && !body.guarding && !body.Attacking && able;
+            if (duel)
+            {
+                wish.sprint = running;
+                if (running) bout.Spend(16f * dt);
+                else wish.way *= body.guarding ? 0.40f : 0.76f;
+            }
+            else if (body.guarding) { wish.sprint = false; wish.way *= 0.40f; }
+
+            if (body.Dodging) { Dash(ref wish, dodging * body.Rush); if (body.Rolling) wish.face = Direction(dodging); else if (locked) wish.face = towards; return; }
+            if (bout.Leap is Vector2 leap) { Dash(ref wish, leap); wish.face = Direction(leap); return; }
+            if (body.Shaken) { Dash(ref wish, duel ? bout.Back * body.Rush : Vector2.zero); return; }
+            if (locked && !running && !bout.Down) wish.face = towards;
+            else if (body.guarding || body.Charging) wish.face = towards;
+            // A blow carries them forward, but not past whoever it is meant for, and not into a rock they only want to break.
+            float rush = body.Rush;
+            if (rush <= 0f || !duel && way == Vector2.zero) return;
+            if (locked && (Flat(bout.Target) - Flat(player.at)).magnitude < 1.15f) return;
+            Dash(ref wish, Ahead(locked ? towards : player.heading) * rush);
+        }
+
+        /// <summary>True when a new blow was begun.</summary>
+        bool Strikes()
+        {
+            if (blowWish <= 0f || player.swimming) return false;
+            bool duel = bout.On;
+            if (duel && bout.TryFlash()) { blowWish = 0f; return false; }
+            if (duel && !bout.Able || !player.actor.Attack()) return false;
+            blowWish = 0f;
+            if (duel) bout.Spend(Bout.Cost(player.actor.Grip));
+            return true;
+        }
+
+        /// <summary>Somebody with no part in the bout stands between the camera and the player.</summary>
+        bool InTheWay(Vector3 at)
+        {
+            if (!bout.On || (at - bout.Target).sqrMagnitude < 0.01f) return false;
+            Vector2 line = Flat(player.at) - Flat(eye), off = Flat(at) - Flat(eye);
+            float along = Vector2.Dot(off, line.normalized);
+            return along > -0.5f && along < line.magnitude + 0.3f && Mathf.Abs(off.x * line.normalized.y - off.y * line.normalized.x) < 1.2f;
+        }
+
+        static void Dash(ref Wish wish, Vector2 speed) { wish.dashing = true; wish.dash = speed; }
+        static Vector2 Ahead(float heading) => new Vector2(Mathf.Sin(heading * Mathf.Deg2Rad), Mathf.Cos(heading * Mathf.Deg2Rad));
+        static float Direction(Vector2 way) => Mathf.Atan2(way.x, way.y) * Mathf.Rad2Deg;
+    }
+}

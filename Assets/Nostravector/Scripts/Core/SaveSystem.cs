@@ -80,6 +80,8 @@ namespace Nostravector
             // They keep what they wear; the rest of the bag stays with whoever is played next.
             var theirs = who.belongings ?? new Belongings();
             resident.worn = new List<string>(theirs.worn);
+            string held = theirs.InHand;
+            if (held != null && theirs.Take(held, 1)) resident.held = held;
             foreach (var s in theirs.bag) belongings.Add(s.id, s.count);
             residents.Add(resident);
             return resident;

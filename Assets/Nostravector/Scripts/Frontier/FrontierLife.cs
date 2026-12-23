@@ -35,6 +35,8 @@ namespace Nostravector
             warp = Sounds.Warp();
             animals = Wildlife.Begin(planet, life, camp.town);
 
+            bout = new Bout(planet, player, ui, save.belongings, () => camp.InHand, (clip, loud) => effects.PlayOneShot(clip, loud * GameSettings.Master * GameSettings.Effects));
+
             // Only now are there walls and floors to stand on.
             camp.town.Look(from);
             player.Put(from, heading);
@@ -68,6 +70,8 @@ namespace Nostravector
             save.belongings.heat = Belongings.FullHeat;
             yield return new WaitForSeconds(2.5f);
             ui.Notice("A VOICE IN YOUR DREAM", "DO NOT TRUST JAMES BROWN", 6f);
+            yield return new WaitForSeconds(7f);
+            ui.Notice("EVERY TELEPORTER ANSWERS NOW", "THE WORLD IS OPEN", 6f);
         }
 
         // ------------------------------------------------------------ every frame

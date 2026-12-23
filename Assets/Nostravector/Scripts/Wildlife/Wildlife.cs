@@ -584,14 +584,15 @@ namespace Nostravector
         // ------------------------------------------------------------ people
 
         /// <summary>The player swung at something. Nothing is hurt, but everything near runs.</summary>
-        public bool Struck(Vector3 at, float heading)
+        /// <param name="further">Metres that a weapon adds to the arm.</param>
+        public bool Struck(Vector3 at, float heading, float further = 0f)
         {
             float a = heading * Mathf.Deg2Rad;
             var ahead = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a));
             foreach (var h in herds)
                 foreach (var c in h.all)
                 {
-                    if (c.Flying || Flat(c.at, at + ahead * 1.1f) > 1.3f + c.kind.room * 0.7f || Mathf.Abs(c.at.y - at.y) > 2.5f) continue;
+                    if (c.Flying || Flat(c.at, at + ahead * (1.1f + further)) > 1.3f + further * 0.5f + c.kind.room * 0.7f || Mathf.Abs(c.at.y - at.y) > 2.5f) continue;
                     foreach (var o in h.all) if (Flat(o.at, at) < 14f) { o.afraid = 4f; if (o.mood == Creature.Mood.Follows) o.mood = Creature.Mood.Watches; }
                     Alarm(h, at, 2.5f);
                     return true;

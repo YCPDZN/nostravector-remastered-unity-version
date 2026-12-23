@@ -5,7 +5,7 @@ namespace Nostravector
 {
     /// <summary>
     /// How everybody gets around: walking, running and sprinting from one set of step curves that follow the ground speed,
-    /// jumping, the jetpack, swimming and a three-hit combination. Angles are in degrees about the character's own axes, so one
+    /// jumping, the jetpack, swimming and a three-hit combination. Rolling and guarding are in Fighting.cs. Angles are in degrees about the character's own axes, so one
     /// set of numbers serves all six species; stride length follows their legs.
     /// </summary>
     public partial class PrologueActor
@@ -66,7 +66,7 @@ namespace Nostravector
         Vector3 lastPlace, drift;
 
         /// <summary>The fist or fists doing the work, for the streak behind them.</summary>
-        public Vector3 Fist => attack == 1 ? HandAt("Hand_L") : attack == 2 ? (HandAt("Hand_L") + HandAt("Hand_R")) * 0.5f : HandAt("Hand_R");
+        public Vector3 Fist => Armed ? End : attack == 1 ? HandAt("Hand_L") : attack == 2 ? (HandAt("Hand_L") + HandAt("Hand_R")) * 0.5f : HandAt("Hand_R");
         Vector3 HandAt(string name) => joints.TryGetValue(name, out var j) ? j.bone.position + (j.bone.position - j.bone.parent.position).normalized * 0.1f : transform.position;
 
         void Measure()
@@ -91,10 +91,14 @@ namespace Nostravector
         /// <summary>Starts the next blow of the combination: right, left, and then both hands from above.</summary>
         public bool Attack()
         {
-            if (attack >= 0 && attackTime < 0.62f) return false;
-            combo = sinceAttack < 0.45f || attack >= 0 ? (combo + 1) % 3 : 0;
+            if (attack >= 0 && attackTime < 0.56f || !Recovered) return false;
+            // Out of a roll they come up with the backhand.
+            combo = stunt == Stunt.Roll ? 1 : sinceAttack < 0.45f || attack >= 0 ? (combo + 1) % 3 : 0;
+            stunt = Stunt.None;
             attack = combo;
-            attackTime = 0f;
+            attackTime = charge = delay = 0f;
+            flash = false;
+            Blows++;
             return true;
         }
 
@@ -168,10 +172,15 @@ namespace Nostravector
                 pose[ArmL] += new Vector3(12f, 0f, -26f) * s;
                 pose[ArmR] += new Vector3(12f, 0f, 26f) * s;
             }
+            Bear(dt);
+            Shield(dt, onFoot);
             Strike(dt, ref lift);
+            float spin = Perform(dt, onFoot, ref lift);
+            Smooth(dt);
 
             transform.SetPositionAndRotation(transform.position + new Vector3(0f, lift, 0f), transform.rotation * Quaternion.Euler(pitch, 0f, bank * (1f - afloat)));
-            standing = Mathf.Max(going, Mathf.Max(squash > 0f ? 1f : 0f, attack >= 0 ? 1f : 0f)) * onFoot;
+            if (spin > 0f) Tumble(spin);
+            standing = Mathf.Max(Mathf.Max(going, guard), squash > 0f || attack >= 0 || stunt != Stunt.None ? 1f : 0f) * onFoot;
             planted = onFoot * (1f - Mathf.Max(kneel, collapse));
 
             var speed = (ground - lastPlace) / Mathf.Max(dt, 0.001f);
@@ -193,9 +202,12 @@ namespace Nostravector
             float small = Mathf.Lerp(Mathf.Lerp(0.55f, 1f, Mathf.InverseLerp(0.2f, 1.7f, pace)), 1f, run);
             float stride = Mathf.Lerp(Mathf.Lerp(Walking.stride * small, Running.stride, run), Sprinting.stride, sprint) * size;
             float before = cycle;
-            if (onFoot > 0f) cycle = Mathf.Repeat(cycle + dt * pace / stride, 1f);
+            // Sideways the hips turn along with the way they go; further round than that the stride runs backwards.
+            float off = Mathf.DeltaAngle(0f, stray), side_ = Mathf.Abs(off) > 100f ? Mathf.DeltaAngle(180f, off) : off;
+            if (onFoot > 0f) cycle = Mathf.Repeat(cycle + dt * pace / stride * (Mathf.Abs(off) > 100f ? -1f : 1f), 1f);
+            aside = Mathf.Lerp(aside, side_ * 0.78f, 1f - Mathf.Exp(-dt * 10f));
             if (going <= 0f) return 0f;
-            Stepped = onFoot > 0.5f && pace > 0.3f && ((before < 0.5f && cycle >= 0.5f) || cycle < before);
+            Stepped = onFoot > 0.5f && pace > 0.3f && before < 0.5f != cycle < 0.5f;
 
             Clear();
             for (int side = 0; side < 2; side++)
@@ -213,6 +225,13 @@ namespace Nostravector
             Lay(Chest, lean * 0.65f, across * twist, Mathf.Sin(cycle * Mathf.PI * 2f) * -2f);
             Lay(Head_, -lean * 0.75f + headPitch, -across * twist * 0.5f + headYaw);
             Blend(going * onFoot);
+            if (Mathf.Abs(aside) > 0.1f)
+            {
+                float w = going * onFoot;
+                pose[Hips].y += aside * w;
+                pose[Chest].y -= aside * 0.86f * w;
+                pose[Head_].y -= aside * 0.14f * w;
+            }
             float mid = Mix(a.mid, b.mid, c.mid);
             return Mix(a.hop, b.hop, c.hop) * size * (0.5f - 0.5f * Mathf.Cos((cycle - mid) * Mathf.PI * 4f)) * going * onFoot;
         }
@@ -286,22 +305,29 @@ namespace Nostravector
             sinceAttack += dt;
             if (attack < 0) return;
             float before = attackTime;
-            attackTime += dt / Lengths[attack];
-            const float Hit = 0.40f;
+            attackTime += dt * haste / Lasts(grip, attack);
+            // Held back with the arm drawn, for as long as they like or up to a point.
+            if (before < Drawn && attackTime >= Drawn && (delay > 0f || holding && grip != Grip.Pick && charge < LongestCharge))
+            {
+                attackTime = Drawn - 0.0001f;
+                delay -= dt;
+                charge += dt;
+            }
             Struck = before < Hit && attackTime >= Hit;
-            if (attackTime >= 1f) { attack = -1; sinceAttack = 0f; return; }
+            if (attackTime >= 1f) { attack = -1; sinceAttack = 0f; flash = false; return; }
             float u = attackTime;
             float ready = Mathf.SmoothStep(0f, 1f, Mathf.Min(u / 0.20f, 1f)), swing = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.24f, Hit, u)), done = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.66f, 1f, u));
             float W(float a, float b) => Mathf.Lerp(a, b, swing);
             Clear();
-            if (attack == 2)
+            if (grip != Grip.None) lift += Blow(swing, u, Hit, done);
+            else if (attack == 2)
             {
                 Lay(Hips, W(-6f, 14f)); Lay(Chest, W(-16f, 34f)); Lay(Head_, W(6f, -20f));
                 Lay(ArmL, W(-150f, -52f), 0f, W(-10f, 2f)); Lay(ArmR, W(-150f, -52f), 0f, W(10f, -2f));
                 Lay(ForearmL, W(-46f, -8f)); Lay(ForearmR, W(-46f, -8f));
                 Lay(ThighL, W(-6f, -44f)); Lay(ShinL, W(10f, 52f)); Lay(FootL, W(0f, -10f));
                 Lay(ThighR, W(6f, -8f)); Lay(ShinR, W(10f, 56f)); Lay(FootR, W(8f, -10f));
-                lift += 0.16f * Mathf.Sin(Mathf.Clamp01(u / Hit) * Mathf.PI) * (1f - done);
+                lift += 0.16f * Mathf.Sin(Mathf.InverseLerp(Drawn, Hit + 0.04f, u) * Mathf.PI) * (1f - done);
             }
             else
             {
@@ -319,6 +345,7 @@ namespace Nostravector
             Blend(w, Hips, ThighL);
             Blend(legs, ThighL, ArmL);
             Blend(w, ArmL, Count);
+            striking = w;
         }
 
         // ------------------------------------------------------------ onto the bones
@@ -331,7 +358,9 @@ namespace Nostravector
                 float t = Time.time * 1.9f - i * 0.8f, lively = 0.6f + going + floating;
                 Set(tail[i], new Vector3(Mathf.Sin(t * 0.7f) * 3f - going * 5f, Mathf.Sin(t) * 9f * lively + Mathf.Sin(cycle * Mathf.PI * 2f - i * 0.7f) * 8f * going, 0f));
             }
-            if (pace < 0f || !Rigged || planted <= 0f) return;
+            if (pace < 0f || !Rigged) return;
+            if (stunt == Stunt.Roll) { transform.position += new Vector3(0f, ground.y - Lying(), 0f); return; }
+            if (planted <= 0f) return;
 
             // Bring the lowest heel or toe down onto the ground, keeping the bounce of the stride.
             float hop = transform.position.y - ground.y;

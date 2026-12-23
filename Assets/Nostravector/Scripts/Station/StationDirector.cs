@@ -452,6 +452,9 @@ namespace Nostravector
         /// <summary>True until the open world has welcomed them back from that dream.</summary>
         public static bool JustDreamt;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => JustDreamt = false;
+
         IEnumerator Leave(string scene)
         {
             busy = leaving = true;

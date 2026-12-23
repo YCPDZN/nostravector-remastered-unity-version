@@ -107,6 +107,8 @@ namespace Nostravector
         {
             block ??= new MaterialPropertyBlock();
             block.SetFloat(Redacted, on ? 1f : 0f);
+            cloth ??= new MaterialPropertyBlock();
+            cloth.SetFloat(Redacted, on ? 1f : 0f);
             Send();
             if (visor != null) visor.enabled = !on;
             if (helmet == null) return;

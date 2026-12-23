@@ -12,7 +12,7 @@ namespace Nostravector
     /// </summary>
     public class Camp
     {
-        static readonly string[] Tabs = { "Bag", "Make", "Armour", "Build" };
+        static readonly string[] Tabs = { "Bag", "Make", "Armour", "Weapons", "Build" };
         /// <summary>The teleporter that has always stood by the station, metres east and north of the lantern.</summary>
         static readonly Vector2 StationPad = new Vector2(-9.5f, -19.5f);
         public const string Station = "station";
@@ -42,6 +42,14 @@ namespace Nostravector
         (SiteView site, Placed piece) near;
         Rover beside;
         int tab, chestTab;
+        /// <summary>A crafting table waits in the bag and none stands anywhere yet.</summary>
+        bool unset;
+        /// <summary>Building was opened for one thing only.</summary>
+        bool once;
+        /// <summary>Seconds that the pickaxe stays out after it hit ore.</summary>
+        float mining;
+        /// <summary>When something may be put down. The press that opened building is not the one that places.</summary>
+        float placeable;
 
         Belongings Bag => save.belongings;
         public bool SheetOpen => ui.Sheet.Open;
@@ -73,6 +81,7 @@ namespace Nostravector
         void Built(Placed piece, SiteView site, bool up)
         {
             Sounded?.Invoke(built, up ? 0.7f : 0.45f);
+            if (up && once) builder.Close();
             if (up)
             {
                 Made?.Invoke(piece.kind);
@@ -110,14 +119,14 @@ namespace Nostravector
                         "table" => "Craft", "furnace" => "Use the furnace", "bed" => "Sleep", "chest" => "Open the chest", "mannequin" => "Mannequin",
                         "sign" => "Write on the sign", _ => "Teleport"
                     };
-                return beside != null ? "Drive the rover" : null;
+                return beside != null ? "Drive the rover" : unset ? "Set up the crafting table" : null;
             }
         }
 
         public void Use()
         {
             if (Driving) { Leave(); return; }
-            if (near.piece == null) { if (beside != null) Enter(beside); return; }
+            if (near.piece == null) { if (beside != null) Enter(beside); else if (unset) SetUp(Pieces.Get("table")); return; }
             var (site, piece) = near;
             switch (piece.kind)
             {
@@ -141,6 +150,38 @@ namespace Nostravector
             bool can = free && !Driving && !Building && !player.airborne && !player.swimming;
             near = can ? town.Usable(player.at, player.heading) : default;
             beside = can && near.piece == null ? town.NearestRover(player.at, 3.1f) : null;
+            unset = can && Waiting;
+            mining -= dt;
+        }
+
+        // ------------------------------------------------------------ in the hand
+
+        /// <summary>What the player's right hand holds just now. The pickaxe comes out by itself for ore.</summary>
+        public string InHand => mining > 0f && Bag.BestPick != null ? Bag.BestPick : Bag.InHand;
+        /// <summary>How much further than a fist that reaches.</summary>
+        public float ArmReach => Arms.Reach(player.actor.Grip);
+
+        /// <summary>Right before a blow: picks up what it takes for whatever they stand in front of.</summary>
+        public void Ready()
+        {
+            if (Bag.BestPick != null && ore.Facing(player.at, player.heading) != null) mining = 2.6f;
+            else mining = 0f;
+        }
+
+        public void Swap(int by)
+        {
+            string before = Bag.InHand;
+            mining = 0f;
+            Bag.HoldNext(by);
+            if (Bag.InHand == before) { ui.Gain(before == null ? "There is nothing in your bag to hold" : $"Only the {Items.Name(before).ToLowerInvariant()} to hold", false); return; }
+            Taken();
+        }
+
+        void Taken()
+        {
+            ui.Gain(Bag.InHand == null ? "Empty hands" : $"In your hand: {Items.Name(Bag.InHand).ToLowerInvariant()}");
+            Sounded?.Invoke(built, 0.3f);
+            Changed?.Invoke();
         }
 
         /// <summary>A blow with whatever is in their hands. True when it hit something.</summary>
@@ -155,7 +196,8 @@ namespace Nostravector
                 return true;
             }
             found.Clear();
-            if (!life.Smash(ahead, 0.75f, found)) return false;
+            var (grip, matter) = Arms.Of(InHand);
+            if (!life.Smash(ahead, 0.75f + ArmReach * 0.6f, found, matter != null ? Arms.Fells(grip, matter) : 3)) return false;
             Pocket(found);
             return true;
         }
@@ -207,13 +249,26 @@ namespace Nostravector
 
         public void ToggleBuilding(PieceKind kind = null)
         {
+            once = false;
             if (Building && kind == null) { builder.Close(); return; }
             if (Driving) return;
             ui.CloseSheet();
-            builder.Open(kind);
+            placeable = Time.unscaledTime + 0.3f;
+            builder.Open(kind ?? (Waiting ? Pieces.Get("table") : null));
         }
 
-        public void Place() { if (!builder.Place()) ui.PlanSays(builder.Why); }
+        /// <summary>Puts one thing from the bag into the world and is done.</summary>
+        void SetUp(PieceKind kind)
+        {
+            if (Driving) { ui.Gain("Get out of the rover first", false); return; }
+            ToggleBuilding(kind);
+            once = true;
+            ui.Gain($"Look where it should go, then {(Mobile.On ? "tap ATTACK" : "click")}");
+        }
+
+        bool Waiting => Bag.Count("table") > 0 && !save.works.sites.Exists(s => s.pieces.Exists(p => p.kind == "table"));
+
+        public void Place() { if (Time.unscaledTime >= placeable && !builder.Place()) ui.PlanSays(builder.Why); }
         public void Dismantle() { string why = builder.Dismantle(); if (why != null) ui.PlanSays(why); }
 
         // ------------------------------------------------------------ the sheet
@@ -239,8 +294,9 @@ namespace Nostravector
             tab = which;
             var page = new CraftPage { title = Speech.Name(save.look.callsign).ToUpperInvariant(), tabs = Tabs, tab = which, turn = ShowTab };
             if (which == 0) FillBag(page);
-            else if (which == 1) FillRecipes(page, false);
-            else if (which == 2) { FillWorn(page); FillRecipes(page, true); }
+            else if (which == 1) FillRecipes(page, Sort.Things);
+            else if (which == 2) { FillWorn(page); FillRecipes(page, Sort.Armour); }
+            else if (which == 3) { FillHeld(page); FillRecipes(page, Sort.Weapons); }
             else FillPieces(page);
             ui.Sheet.Show(page);
         }
@@ -273,7 +329,13 @@ namespace Nostravector
                 else if (kind != null)
                 {
                     row.about += "\n\nChoose it to set it up.";
-                    row.chosen = () => ToggleBuilding(kind);
+                    row.chosen = () => SetUp(kind);
+                }
+                else if (Arms.Of(s.id).matter != null)
+                {
+                    if (Bag.InHand == s.id) row.note = "in your hand";
+                    row.about += "\n\nChoose it to hold it.";
+                    row.chosen = () => { Bag.Hold(s.id); mining = 0f; Taken(); ShowTab(0); };
                 }
                 page.rows.Add(row);
             }
@@ -286,14 +348,32 @@ namespace Nostravector
             return i;
         }
 
-        void FillRecipes(CraftPage page, bool armour)
+        enum Sort { Things, Armour, Weapons }
+        static Sort SortOf(string id) => Items.ArmourOf(id).matter != null ? Sort.Armour : Arms.IsWeapon(id) ? Sort.Weapons : Sort.Things;
+
+        /// <summary>What can be held, with the thing they hold now marked.</summary>
+        void FillHeld(CraftPage page)
+        {
+            page.foot = $"{(Mobile.On ? "Choose" : "Q or the wheel changes")} what you hold. For ore the pickaxe comes out by itself.";
+            page.rows.Add(new CraftRow { heading = true, label = "TO HOLD" });
+            void Row(string id, string label, string about) => page.rows.Add(new CraftRow
+            {
+                item = id, label = label, note = Bag.InHand == id ? "in your hand" : "", about = about + "\n\nChoose it to hold it.",
+                chosen = () => { Bag.Hold(id); mining = 0f; Taken(); ShowTab(3); }
+            });
+            if (Bag.BestPick != null) Row(Bag.BestPick, Items.Name(Bag.BestPick), Items.Get(Bag.BestPick).about);
+            foreach (var s in Bag.bag.OrderBy(s => Order(s.id))) if (Arms.IsWeapon(s.id)) Row(s.id, Items.Name(s.id), Items.Get(s.id).about);
+            Row(null, "Empty hands", $"Fists do for bushes, trees and loose stones, and strike for {Arms.Bite(Grip.None, null)} in a bout.");
+        }
+
+        void FillRecipes(CraftPage page, Sort sort)
         {
             bool table = At(Bench.Table), furnace = At(Bench.Furnace);
-            if (!armour) page.foot = table ? "The crafting table is in reach." : "Most things need a crafting table within a few steps. The table itself can be made anywhere.";
+            if (sort == Sort.Things) page.foot = table ? "The crafting table is in reach." : "Most things need a crafting table within a few steps. The table itself can be made anywhere.";
             string group = null;
             foreach (var r in Items.Recipes)
             {
-                if (Items.ArmourOf(r.makes).matter != null != armour) continue;
+                if (SortOf(r.makes) != sort) continue;
                 if (group != r.group) page.rows.Add(new CraftRow { heading = true, label = (group = r.group).ToUpperInvariant() });
                 bool bench = r.bench == Bench.Hands || (r.bench == Bench.Table ? table : furnace), paid = Bag.Has(r.needs);
                 var item = Items.Get(r.makes);
@@ -314,8 +394,10 @@ namespace Nostravector
             Bag.Add(r.makes, r.count);
             Sounded?.Invoke(built, 0.55f);
             ui.Gain($"+{r.count} {Items.Name(r.makes).ToLowerInvariant()}");
+            // A new weapon goes into the hand, and furniture straight to where it should stand.
+            if (Arms.IsWeapon(r.makes)) Bag.Hold(r.makes);
             Changed?.Invoke();
-            ShowTab(tab);
+            if (!Driving && Pieces.Get(r.makes) is PieceKind kind) SetUp(kind); else ShowTab(tab);
         }
 
         void FillWorn(CraftPage page)
@@ -333,7 +415,7 @@ namespace Nostravector
                 });
             }
             var set = Bag.WholeSet;
-            page.foot = $"Your armour keeps out {Bag.Warmth * 100f:0}% of a storm{(set != null ? $": a whole {set.name.ToLowerInvariant()} set" : "")}.";
+            page.foot = $"Your armour keeps out {Bag.Warmth * 100f:0}% of a storm and takes {Bag.Guard}% of a blow{(set != null ? $": a whole {set.name.ToLowerInvariant()} set" : "")}.";
         }
 
         void Worn()
@@ -423,14 +505,15 @@ namespace Nostravector
 
         void Pads(Placed here)
         {
-            var page = new CraftPage { title = "TELEPORTER", foot = "Every teleporter reaches every other one. The cities and the wonders have their own.", empty = "There is no other teleporter yet. Build one and it links up by itself." };
+            bool open = save.station.WorldOpen;
+            var page = new CraftPage { title = "TELEPORTER", foot = open ? "Every teleporter reaches every other one. The cities and the wonders have their own." : "Your own teleporters and the station's reach each other.", empty = "There is no other teleporter yet. Build one and it links up by itself." };
             var self = planet.DirectionAt(player.at);
             int Group(Site s) => s.owner.Length == 0 || s.id == Station ? 0 : 1 + (int)Sights.Get(s.id).kind;
             int group = -1;
             foreach (var v in town.Sites.Where(v => v.site.owner.Length == 0 || v.site.owner == Station).OrderBy(v => Group(v.site)))
                 foreach (var p in v.site.pieces)
                 {
-                    if (p.kind != "teleporter" || p == here) continue;
+                    if (p.kind != "teleporter" || p == here || !open && Group(v.site) > 0) continue;
                     if (group != Group(v.site)) page.rows.Add(new CraftRow { heading = true, label = PadGroups[group = Group(v.site)] });
                     var sight = group > 0 ? Sights.Get(v.site.id) : null;
                     var place = p;
@@ -444,6 +527,15 @@ namespace Nostravector
                         chosen = () => { ui.CloseSheet(); Sounded?.Invoke(beep, 0.5f); Travel?.Invoke(latitude, longitude, site.site.height + place.y); }
                     });
                 }
+            if (!open)
+            {
+                page.rows.Add(new CraftRow { heading = true, label = "THE REST OF THE WORLD" });
+                page.rows.Add(new CraftRow
+                {
+                    item = "teleporter", label = "Cities and wonders", note = "locked", dim = true, about = "None of them answers yet. Finish what has begun in Antarctica first.",
+                    chosen = () => ui.Gain("Locked until the chapter in Antarctica is finished", false)
+                });
+            }
             // The name of this one can be changed here, except the station's.
             var own = near.site;
             if (own != null && own.site.owner.Length == 0) page.rows.Add(new CraftRow { label = "Rename this one", note = here.text, about = "What the others call this place.", chosen = () => Name(own, here) });

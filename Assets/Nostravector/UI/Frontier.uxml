@@ -31,6 +31,27 @@
             </ui:VisualElement>
             <ui:Label name="stormText" class="heat__storm" picking-mode="Ignore" />
         </ui:VisualElement>
+        <ui:VisualElement name="foeMark" class="duel__mark" picking-mode="Ignore">
+            <ui:VisualElement class="duel__point" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="foe" class="duel duel--foe" picking-mode="Ignore">
+            <ui:Label name="foeName" class="duel__name" picking-mode="Ignore" />
+            <ui:VisualElement class="duel__track duel__track--health" picking-mode="Ignore">
+                <ui:VisualElement name="foeHealth" class="duel__left" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement class="duel__track duel__track--breath" picking-mode="Ignore">
+                <ui:VisualElement name="foeBreath" class="duel__left" picking-mode="Ignore" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="own" class="duel duel--own" picking-mode="Ignore">
+            <ui:VisualElement class="duel__track duel__track--health" picking-mode="Ignore">
+                <ui:VisualElement name="ownHealth" class="duel__left" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement class="duel__track duel__track--breath" picking-mode="Ignore">
+                <ui:VisualElement name="ownBreath" class="duel__left" picking-mode="Ignore" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:Label name="word" class="duel__word" picking-mode="Ignore" />
         <ui:VisualElement name="plan" class="plan" picking-mode="Ignore">
             <ui:Label name="planTitle" class="plan__title" picking-mode="Ignore" />
             <ui:Label name="planPrice" class="plan__price" picking-mode="Ignore" />
@@ -71,14 +92,30 @@
             <ui:Label class="hints__text" text="Jump, hold to fly" picking-mode="Ignore" />
             <ui:Label class="hints__key" text="CLICK" picking-mode="Ignore" />
             <ui:Label class="hints__text" text="Attack" picking-mode="Ignore" />
+            <ui:Label class="hints__key" text="V" picking-mode="Ignore" />
+            <ui:Label class="hints__text" text="Dodge" picking-mode="Ignore" />
+            <ui:Label class="hints__key" text="Q" picking-mode="Ignore" />
+            <ui:Label class="hints__text" text="Weapon" picking-mode="Ignore" />
             <ui:Label class="hints__key" text="C" picking-mode="Ignore" />
-            <ui:Label class="hints__text" text="Bag and crafting" picking-mode="Ignore" />
+            <ui:Label class="hints__text" text="Bag" picking-mode="Ignore" />
             <ui:Label class="hints__key" text="B" picking-mode="Ignore" />
             <ui:Label class="hints__text" text="Build" picking-mode="Ignore" />
             <ui:Label class="hints__key" text="M" picking-mode="Ignore" />
             <ui:Label class="hints__text" text="Map" picking-mode="Ignore" />
             <ui:Label class="hints__key" text="ESC" picking-mode="Ignore" />
             <ui:Label class="hints__text" text="Menu" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="duelHints" class="hints keys" picking-mode="Ignore">
+            <ui:Label class="hints__key" text="CLICK" picking-mode="Ignore" />
+            <ui:Label class="hints__text" text="Strike, hold for a heavy blow" picking-mode="Ignore" />
+            <ui:Label class="hints__key" text="RIGHT" picking-mode="Ignore" />
+            <ui:Label class="hints__text" text="Guard" picking-mode="Ignore" />
+            <ui:Label class="hints__key" text="SPACE" picking-mode="Ignore" />
+            <ui:Label class="hints__text" text="Dodge" picking-mode="Ignore" />
+            <ui:Label class="hints__key" text="Q" picking-mode="Ignore" />
+            <ui:Label class="hints__text" text="Weapon" picking-mode="Ignore" />
+            <ui:Label class="hints__key" text="MIDDLE" picking-mode="Ignore" />
+            <ui:Label class="hints__text" text="Look freely" picking-mode="Ignore" />
         </ui:VisualElement>
         <ui:VisualElement name="barTop" class="bar bar--top" picking-mode="Ignore" />
         <ui:VisualElement name="barBottom" class="bar bar--bottom" picking-mode="Ignore" />
@@ -121,6 +158,7 @@
             <ui:VisualElement name="atlasChips" class="atlas__chips" picking-mode="Ignore" />
             <ui:Label name="atlasNote" class="atlas__note" picking-mode="Ignore" />
         </ui:VisualElement>
+        <ui:VisualElement name="flare" class="flare" picking-mode="Ignore" />
         <ui:VisualElement name="fader" class="fader" picking-mode="Ignore" />
     </ui:VisualElement>
 </ui:UXML>

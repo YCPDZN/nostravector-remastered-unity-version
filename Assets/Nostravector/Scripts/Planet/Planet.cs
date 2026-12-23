@@ -37,6 +37,8 @@ namespace Nostravector
         public Quaternion Turned { get; private set; }
         /// <summary>Raised after the scene was laid against another place. Scene positions change by the given function.</summary>
         public event Action<Func<Vector3, Vector3>> Moved;
+        /// <summary>Raised just before the land is thrown away. Whoever has a job that still reads it must complete it now.</summary>
+        public event Action Closing;
         public bool AtHome { get; private set; } = true;
         /// <summary>False while the ground around the player is still being made.</summary>
         public bool Ready { get; private set; }
@@ -83,6 +85,7 @@ namespace Nostravector
 
         void OnDestroy()
         {
+            Closing?.Invoke();
             foreach (var p in working) { p.handle.Complete(); p.job.points.Dispose(); p.job.extent.Dispose(); }
             foreach (var p in pieces.Values) if (p.mesh != null) Destroy(p.mesh);
             foreach (var (_, mesh) in spare) Destroy(mesh);

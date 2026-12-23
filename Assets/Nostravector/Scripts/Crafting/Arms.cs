@@ -1,0 +1,239 @@
+using System;
+using UnityEngine;
+
+namespace Nostravector
+{
+    /// <summary>What somebody has in their right hand, for how they carry and swing it.</summary>
+    public enum Grip { None, Pick, Sword, Axe, Spear, Naginata, Scythe }
+
+    /// <summary>
+    /// Swords, battle axes, spears, naginatas, scythes and pickaxes: which item is which, how they look, and who carries what. Items.cs says what they are
+    /// made of; Wielding.cs puts them into a hand and swings them.
+    /// </summary>
+    public static class Arms
+    {
+        public static string Id(Grip grip, Matter of) => grip == Grip.Pick ? "pick." + of.id : $"weapon.{grip.ToString().ToLowerInvariant()}.{of.id}";
+
+        /// <summary>What an item is in a hand. No matter for anything that is not held.</summary>
+        public static (Grip grip, Matter matter) Of(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return (Grip.None, null);
+            var parts = id.Split('.');
+            if (parts.Length == 2 && parts[0] == "pick") return Known(Grip.Pick, parts[1]);
+            if (parts.Length == 3 && parts[0] == "weapon" && Enum.TryParse(parts[1], true, out Grip grip) && grip > Grip.Pick) return Known(grip, parts[2]);
+            return (Grip.None, null);
+        }
+
+        static (Grip, Matter) Known(Grip grip, string matter)
+        {
+            var m = Array.Find(Items.Blades, b => b.id == matter);
+            return m != null ? (grip, m) : (Grip.None, null);
+        }
+
+        public static bool IsWeapon(string id) => Of(id).grip > Grip.Pick;
+
+        /// <summary>What one plain blow takes from somebody who has a hundred. Bare fists do for a start.</summary>
+        public static int Bite(Grip grip, Matter m) => m == null ? 6 : Mathf.RoundToInt((5f + m.guard * 0.6f) * grip switch
+        {
+            Grip.Axe => 1.3f, Grip.Scythe => 1.25f, Grip.Naginata => 1.05f, Grip.Spear => 0.9f, Grip.Pick => 0.8f, _ => 1f
+        });
+
+        /// <summary>How much further than a fist it reaches, in metres.</summary>
+        public static float Reach(Grip grip) => grip switch { Grip.Naginata => 0.6f, Grip.Spear => 0.55f, Grip.Scythe => 0.45f, Grip.Sword => 0.3f, Grip.Axe => 0.2f, _ => 0f };
+
+        /// <summary>Degrees to either side of straight ahead that one blow covers.</summary>
+        public static float Sweep(Grip grip) => grip switch { Grip.Scythe => 95f, Grip.Naginata => 85f, Grip.Sword => 62f, Grip.Axe => 58f, Grip.Spear => 32f, _ => 45f };
+
+        /// <summary>Held with a hand at either end of the grip, for every blow.</summary>
+        public static bool Long(Grip grip) => grip >= Grip.Spear;
+
+        /// <summary>Blows it takes to fell a tree.</summary>
+        public static int Fells(Grip grip, Matter m) => grip != Grip.Axe ? 3 : m.guard < 20 ? 2 : 1;
+
+        /// <summary>From the fist to the end of it, in metres.</summary>
+        public static float Length(Grip grip) => grip switch { Grip.Naginata => 1.27f, Grip.Spear => 1.12f, Grip.Scythe => 1.0f, Grip.Sword => 0.92f, _ => 0.52f };
+
+        // ------------------------------------------------------------ who carries what
+
+        /// <summary>
+        /// What somebody who is not played has in their hand. Residents keep what they were sent with; otherwise it follows from who they
+        /// are and gets better with their level. Most townsfolk carry nothing.
+        /// </summary>
+        public static string For(Resident r, Personality mind, int level)
+        {
+            if (!string.IsNullOrEmpty(r.held)) return r.held;
+            float H(string key) => Residents.Hash($"{r.id}|{key}");
+            bool stranger = r is Stranger, road = r.id.StartsWith("road.");
+            if (stranger && H("armed") > (road ? 0.65f : 0.15f)) return null;
+            float g = H("arm");
+            var grip = mind.Loves("mining") || mind.job == "miner" ? Grip.Pick
+                : mind.Loves("fighting") ? g < 0.32f ? Grip.Sword : g < 0.58f ? Grip.Naginata : g < 0.80f ? Grip.Axe : Grip.Scythe
+                : mind.Loves("exploring") ? g < 0.45f ? Grip.Spear : g < 0.70f ? Grip.Naginata : Grip.Sword
+                : r.alignment == Alignment.Villain && g < 0.40f ? Grip.Scythe
+                : g < 0.28f ? Grip.Sword : g < 0.44f ? Grip.Axe : g < 0.60f ? Grip.Spear : g < 0.74f ? Grip.Naginata : g < 0.84f ? Grip.Scythe : Grip.Pick;
+            if (stranger) level = 1 + (int)(H("rank") * 45f);
+            string gem = r.alignment == Alignment.Hero ? "sapphire" : r.alignment == Alignment.Villain ? "ruby" : "emerald";
+            string of = level < 8 ? "stone" : level < 20 ? "metal" : level < 40 ? gem : level < 70 ? "diamond" : r.alignment == Alignment.Hero ? "solar" : r.alignment == Alignment.Villain ? "obsidian" : "lunar";
+            // Pickaxes come in fewer kinds.
+            if (grip == Grip.Pick) of = level < 8 ? "stone" : level < 40 ? "metal" : level < 70 ? "diamond" : "lunar";
+            return Id(grip, Array.Find(Items.Blades, b => b.id == of));
+        }
+
+        // ------------------------------------------------------------ how they look
+
+        /// <summary>The fist is at the origin, the end points along +z and the edge towards -y.</summary>
+        public static void Draw(Pen pen, Grip grip, Matter m)
+        {
+            Color wood = Items.Hex(0x6B4A2E), leather = Items.Hex(0x33241A), body = Pen.Shade(m.body, 0.92f), light = Pen.Shade(m.body, 1.1f);
+            bool shines = m.glow.maxColorComponent > 0f, rough = m.id == "stone";
+            if (rough) { body = Pen.Shade(m.body, 0.62f); light = Pen.Shade(m.body, 0.80f); }
+            // The dark ones have a shaft to match.
+            var shaft = m.id == "carax" || m.id == "obsidian" ? Items.Hex(0x241C2C) : wood;
+            pen.At(Vector3.zero);
+            switch (grip)
+            {
+                case Grip.Sword:
+                {
+                    float w = rough ? 0.044f : 0.034f, t = rough ? 0.015f : 0.0095f;
+                    pen.Paint(leather).Tube(new Vector3(0f, 0f, -0.105f), new Vector3(0f, 0f, 0.105f), 0.0155f, 0.0175f, 8);
+                    pen.Paint(m.edge);
+                    foreach (float z in new[] { -0.055f, 0f, 0.055f }) pen.Tube(new Vector3(0f, 0f, z - 0.005f), new Vector3(0f, 0f, z + 0.005f), 0.019f, 0.019f, 8);
+                    pen.Box(0f, 0f, -0.122f, 0.036f, 0.044f, 0.036f, 0.8f);
+                    // The guard sweeps towards the blade.
+                    foreach (float s in Both) Wedge(pen, new Vector3(0f, 0f, 0.118f), new Vector3(0f, s * 0.108f, 0.142f), 0.019f, 0.010f, 0.019f, 0.010f);
+                    Blade(pen, body, light, (0.125f, w * 0.92f, t), (0.24f, w, t), (0.72f, w * 0.80f, t * 0.85f), (0.92f, 0.001f, 0.001f));
+                    if (shines)
+                    {
+                        pen.Shine(m.glow).Box(0f, 0f, 0.44f, t * 2f + 0.004f, 0.007f, 0.50f);
+                        pen.Box(0f, 0f, 0.126f, 0.046f, 0.022f, 0.022f);
+                    }
+                    break;
+                }
+                case Grip.Axe:
+                    Haft(pen, shaft, leather, -0.30f, 0.52f);
+                    pen.Paint(m.edge).Box(0f, 0f, 0.44f, 0.050f, 0.066f, 0.115f);
+                    pen.Paint(body);
+                    Wedge(pen, new Vector3(0f, -0.030f, 0.44f), new Vector3(0f, -0.125f, 0.435f), 0.020f, 0.013f, 0.046f, 0.082f);
+                    pen.Paint(light);
+                    Wedge(pen, new Vector3(0f, -0.125f, 0.435f), new Vector3(0f, -0.198f, 0.425f), 0.013f, 0.0012f, 0.082f, 0.142f);
+                    pen.Paint(body);
+                    Wedge(pen, new Vector3(0f, 0.030f, 0.44f), new Vector3(0f, 0.125f, 0.425f), 0.020f, 0.002f, 0.034f, 0.004f);
+                    if (shines) { pen.Shine(m.glow).Box(0f, -0.085f, 0.437f, 0.036f, 0.010f, 0.10f); pen.Box(0f, 0f, 0.505f, 0.030f, 0.030f, 0.014f); }
+                    break;
+                case Grip.Spear:
+                    pen.Paint(shaft).Tube(new Vector3(0f, 0f, -0.90f), new Vector3(0f, 0f, 0.80f), 0.0145f, 0.0145f, 8);
+                    pen.Paint(leather).Tube(new Vector3(0f, 0f, -0.12f), new Vector3(0f, 0f, 0.12f), 0.0180f, 0.0180f, 8);
+                    pen.Paint(m.edge).Tube(new Vector3(0f, 0f, -0.93f), new Vector3(0f, 0f, -0.86f), 0.006f, 0.019f, 8).Tube(new Vector3(0f, 0f, 0.74f), new Vector3(0f, 0f, 0.84f), 0.020f, 0.025f, 8);
+                    Blade(pen, body, light, (0.82f, 0.014f, 0.012f), (0.90f, rough ? 0.056f : 0.048f, 0.014f), (1.02f, 0.030f, 0.010f), (1.12f, 0.001f, 0.001f));
+                    if (shines) { pen.Shine(m.glow).Box(0f, 0f, 0.94f, 0.033f, 0.009f, 0.12f); pen.Tube(new Vector3(0f, 0f, 0.775f), new Vector3(0f, 0f, 0.795f), 0.027f, 0.027f, 8); }
+                    break;
+                case Grip.Naginata:
+                {
+                    pen.Paint(shaft).Tube(new Vector3(0f, 0f, -0.88f), new Vector3(0f, 0f, 0.66f), 0.0150f, 0.0150f, 8);
+                    pen.Paint(leather).Tube(new Vector3(0f, 0f, -0.14f), new Vector3(0f, 0f, 0.14f), 0.0182f, 0.0182f, 8).Tube(new Vector3(0f, 0f, 0.30f), new Vector3(0f, 0f, 0.44f), 0.0178f, 0.0178f, 8);
+                    pen.Paint(m.edge).Tube(new Vector3(0f, 0f, -0.92f), new Vector3(0f, 0f, -0.85f), 0.010f, 0.020f, 8).Tube(new Vector3(0f, 0f, 0.56f), new Vector3(0f, 0f, 0.655f), 0.0185f, 0.0210f, 8);
+                    pen.Tube(new Vector3(0f, 0f, 0.652f), new Vector3(0f, 0f, 0.668f), 0.040f, 0.040f, 12);
+                    // The back of the blade bends away from the edge.
+                    float t = rough ? 0.013f : 0.0095f;
+                    Curve(pen, body, light, new Vector2(0.018f, 0.665f), new Vector2(-0.022f, 0.665f), t, (0.021f, 0.84f, -0.031f, 0.84f, t), (0.032f, 0.99f, -0.028f, 1.01f, t * 0.9f), (0.060f, 1.13f, 0.004f, 1.17f, t * 0.7f), (0.106f, 1.268f, 0.105f, 1.270f, 0.0008f));
+                    if (shines)
+                    {
+                        pen.Shine(m.glow).Box(0f, 0.002f, 0.83f, t * 2f + 0.004f, 0.007f, 0.27f);
+                        pen.Tube(new Vector3(0f, 0f, 0.600f), new Vector3(0f, 0f, 0.614f), 0.0225f, 0.0225f, 8);
+                    }
+                    break;
+                }
+                case Grip.Scythe:
+                {
+                    pen.Paint(shaft).Tube(new Vector3(0f, 0f, -0.66f), new Vector3(0f, 0f, 0.93f), 0.0185f, 0.0165f, 8);
+                    pen.Paint(leather).Tube(new Vector3(0f, 0f, -0.12f), new Vector3(0f, 0f, 0.12f), 0.0212f, 0.0208f, 8).Tube(new Vector3(0f, 0f, 0.27f), new Vector3(0f, 0f, 0.42f), 0.0205f, 0.0202f, 8);
+                    pen.Paint(m.edge).Tube(new Vector3(0f, 0f, -0.70f), new Vector3(0f, 0f, -0.62f), 0.012f, 0.0235f, 8).Box(0f, 0f, 0.935f, 0.048f, 0.060f, 0.095f);
+                    // The spine runs outside, the edge inside, back towards whoever holds it.
+                    float t = rough ? 0.015f : 0.011f;
+                    Curve(pen, body, light, new Vector2(-0.020f, 0.985f), new Vector2(-0.020f, 0.890f), t, (-0.170f, 1.010f, -0.165f, 0.918f, t), (-0.330f, 0.980f, -0.310f, 0.892f, t * 0.9f), (-0.480f, 0.890f, -0.446f, 0.822f, t * 0.7f), (-0.615f, 0.730f, -0.613f, 0.729f, 0.0008f));
+                    pen.Paint(body);
+                    Wedge(pen, new Vector3(0f, 0.028f, 0.94f), new Vector3(0f, 0.115f, 0.985f), 0.016f, 0.002f, 0.028f, 0.004f);
+                    if (shines)
+                    {
+                        pen.Shine(m.glow);
+                        var spine = new[] { new Vector3(0f, -0.05f, 0.956f), new Vector3(0f, -0.170f, 0.976f), new Vector3(0f, -0.322f, 0.946f), new Vector3(0f, -0.455f, 0.866f) };
+                        for (int i = 0; i + 1 < spine.Length; i++) pen.Tube(spine[i], spine[i + 1], t + 0.0025f, t * (i == 2 ? 0.8f : 1f) + 0.0025f, 6);
+                    }
+                    break;
+                }
+                case Grip.Pick:
+                    Haft(pen, shaft, leather, -0.30f, 0.50f);
+                    pen.Paint(m.edge).Box(0f, 0f, 0.45f, 0.052f, 0.070f, 0.075f);
+                    foreach (float s in Both)
+                    {
+                        Vector3 a = new Vector3(0f, s * 0.030f, 0.452f), b = new Vector3(0f, s * 0.165f, 0.428f), c = new Vector3(0f, s * 0.290f, 0.352f);
+                        pen.Paint(body);
+                        Wedge(pen, a, b, 0.021f, 0.017f, 0.026f, 0.021f);
+                        pen.Paint(light);
+                        // One end is a point, the other a chisel.
+                        Wedge(pen, b, c, s < 0f ? 0.017f : 0.024f, s < 0f ? 0.002f : 0.026f, 0.021f, 0.003f);
+                        if (shines) pen.Shine(m.glow).Box(0f, s * 0.10f, 0.441f, 0.043f, 0.05f, 0.010f);
+                    }
+                    break;
+            }
+        }
+
+        static readonly float[] Both = { -1f, 1f };
+
+        static void Haft(Pen pen, Color wood, Color leather, float from, float to)
+        {
+            pen.Paint(wood).Tube(new Vector3(0f, 0f, from), new Vector3(0f, 0f, to), 0.0190f, 0.0165f, 8);
+            pen.Paint(leather).Tube(new Vector3(0f, 0f, -0.10f), new Vector3(0f, 0f, 0.09f), 0.0215f, 0.0205f, 8).Tube(new Vector3(0f, 0f, from - 0.01f), new Vector3(0f, 0f, from + 0.03f), 0.0235f, 0.0225f, 8);
+        }
+
+        /// <summary>A bar that changes its thickness on the way. The first two numbers are half its width across, the others half of it along the shaft.</summary>
+        static void Wedge(Pen pen, Vector3 from, Vector3 to, float x0, float x1, float z0, float z1) =>
+            pen.Block(from + new Vector3(-x0, 0f, -z0), from + new Vector3(-x0, 0f, z0), from + new Vector3(x0, 0f, z0), from + new Vector3(x0, 0f, -z0),
+                to + new Vector3(-x1, 0f, -z1), to + new Vector3(-x1, 0f, z1), to + new Vector3(x1, 0f, z1), to + new Vector3(x1, 0f, -z1));
+
+        /// <summary>
+        /// A blade with one edge that bends. Every step says where its back and its edge are, across and along the shaft, and half how thick
+        /// the back is.
+        /// </summary>
+        static void Curve(Pen pen, Color body, Color light, Vector2 back, Vector2 edge, float thick, params (float by, float bz, float ey, float ez, float thick)[] steps)
+        {
+            void Face(Color colour, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 out_)
+            {
+                pen.Paint(colour);
+                if (Vector3.Dot(Vector3.Cross(c - a, d - b), out_) < 0f) pen.Quad(d, c, b, a); else pen.Quad(a, b, c, d);
+            }
+            foreach (var s in steps)
+            {
+                Vector2 back1 = new Vector2(s.by, s.bz), edge1 = new Vector2(s.ey, s.ez), away = back + back1 - edge - edge1;
+                Vector2 ground0 = Vector2.Lerp(edge, back, 0.42f), ground1 = Vector2.Lerp(edge1, back1, 0.42f);
+                Vector3 At(Vector2 p, float x) => new Vector3(x, p.x, p.y);
+                foreach (float side in Both)
+                {
+                    var out_ = new Vector3(side, 0f, 0f);
+                    // Ground bright towards the edge.
+                    Face(body, At(back, side * thick), At(back1, side * s.thick), At(ground1, side * s.thick), At(ground0, side * thick), out_);
+                    Face(light, At(ground0, side * thick), At(ground1, side * s.thick), At(edge1, 0f), At(edge, 0f), out_);
+                }
+                Face(body, At(back, -thick), At(back1, -s.thick), At(back1, s.thick), At(back, thick), At(away, 0f));
+                (back, edge, thick) = (back1, edge1, s.thick);
+            }
+        }
+
+        /// <summary>Four faces that meet in a ridge on both sides. Each step is how far out it is, half its width and half its thickness.</summary>
+        static void Blade(Pen pen, Color body, Color light, params (float z, float wide, float thick)[] steps)
+        {
+            Vector3 Rim((float z, float wide, float thick) s, int i) => new Vector3(i == 0 ? s.thick : i == 2 ? -s.thick : 0f, i == 1 ? s.wide : i == 3 ? -s.wide : 0f, s.z);
+            for (int k = 0; k + 1 < steps.Length; k++)
+                for (int i = 0; i < 4; i++)
+                {
+                    int j = (i + 1) % 4;
+                    Vector3 a = Rim(steps[k], i), b = Rim(steps[k + 1], i), c = Rim(steps[k + 1], j), d = Rim(steps[k], j);
+                    // The two faces towards the edge are ground brighter.
+                    pen.Paint(i >= 2 ? light : body);
+                    var out_ = (a + b + c + d) * 0.25f;
+                    out_.z = 0f;
+                    if (Vector3.Dot(Vector3.Cross(c - a, d - b), out_) < 0f) pen.Quad(d, c, b, a); else pen.Quad(a, b, c, d);
+                }
+        }
+    }
+}

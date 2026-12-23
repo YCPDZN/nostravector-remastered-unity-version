@@ -68,7 +68,8 @@ namespace Nostravector
             likes = Find(LikeWords, text);
             styles = Find(StyleWords, text);
             var quoted = Regex.Match(words ?? "", "[\"\u201c\u201d]([^\"\u201c\u201d]{2,60})[\"\u201c\u201d]");
-            catchphrase = quoted.Success ? quoted.Groups[1].Value.Trim() : null;
+            // Quotation marks with nothing but spaces or full stops between them say nothing.
+            catchphrase = quoted.Success && quoted.Groups[1].Value.Trim(' ', '.', '!', '?').Length > 0 ? quoted.Groups[1].Value.Trim() : null;
             (job, jobName) = Pick(Jobs, "job");
 
             if (catchphrase == null && traits.Length == 0 && H("cq") < 0.4f) catchphrase = Pick(Catchphrases, "cq2");

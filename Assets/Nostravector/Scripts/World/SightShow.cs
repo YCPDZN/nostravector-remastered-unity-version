@@ -79,6 +79,7 @@ namespace Nostravector
             s.planet = planet;
             foreach (var sight in Sights.All) { var v = new SightView(sight); v.Place(planet); s.All.Add(v); }
             planet.Moved += _ => { foreach (var v in s.All) v.Place(planet); s.lookAgain = 0f; };
+            planet.Closing += () => { foreach (var v in s.All) if (v.heights.IsCreated) v.measuring.Complete(); };
             s.warm = Window(Mason.WarmWindow);
             s.cool = Window(Mason.CoolWindow);
             return s;

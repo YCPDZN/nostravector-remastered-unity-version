@@ -95,7 +95,7 @@ namespace Nostravector
             get
             {
                 if (!Ready) return null;
-                if (!Told.table) return "Gather wood, stone and scrap, and build a crafting table";
+                if (!Told.table) return Suit.Count("table") > 0 ? "Set up the crafting table you made" : "Gather wood, stone and scrap, and make a crafting table";
                 if (!Told.linked) return "Build a teleporter";
                 if (!Told.warned) return "Speak to James Brown";
                 if (!Told.sheltered) return "Build a shelter: a floor, walls and a roof";
@@ -194,7 +194,7 @@ namespace Nostravector
         {
             Speak(dt);
             if (!Ready) { Storm = 0f; return; }
-            if (!hinted && free && !Told.table) { hinted = true; ui.Notice("MAKE A CAMP", "BREAK OPEN THE SUPPLY CRATES AROUND THE STATION", 7f); }
+            if (!hinted && free && !Told.table && Suit.Count("table") == 0) { hinted = true; ui.Notice("MAKE A CAMP", "BREAK OPEN THE SUPPLY CRATES AROUND THE STATION", 7f); }
 
             if ((look -= dt) <= 0f)
             {
