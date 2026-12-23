@@ -130,6 +130,8 @@ namespace Nostravector
         /// <summary>Eight corners: four below and the four above them, each clockwise from above, starting at the left and near one.</summary>
         public Pen Block(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 e, Vector3 f, Vector3 g, Vector3 h)
         {
+            // Mirrored ones would be inside out.
+            if (Vector3.Dot(b - a, Vector3.Cross(e - a, d - a)) > 0f) (a, b, c, d, e, f, g, h) = (b, a, d, c, f, e, h, g);
             Quad(e, f, g, h);           // top
             Quad(d, c, b, a);           // bottom
             Quad(a, b, f, e);
