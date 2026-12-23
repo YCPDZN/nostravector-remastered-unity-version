@@ -785,12 +785,13 @@
 }
 
 .touch .plan {
-    left: 330px;
-    right: 330px;
-    top: 74px;
+    left: 50%;
+    right: auto;
+    top: 134px;
     bottom: auto;
-    width: auto;
-    margin-left: 0;
+    width: 400px;
+    margin-left: -200px;
+    padding: 6px 0 2px 0;
 }
 
 .touch .plan__keys {

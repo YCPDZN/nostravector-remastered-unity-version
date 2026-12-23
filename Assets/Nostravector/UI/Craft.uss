@@ -55,6 +55,11 @@
     color: var(--frost);
 }
 
+.craft__close {
+    margin-left: 46px;
+    color: var(--silver);
+}
+
 .craft__body {
     flex-grow: 1;
     flex-shrink: 1;
@@ -222,7 +227,9 @@
     bottom: 48px;
     width: 980px;
     margin-left: -490px;
+    padding: 12px 0 4px 0;
     align-items: center;
+    background-color: rgba(4, 5, 10, 0.62);
     opacity: 0;
 }
 
@@ -233,7 +240,6 @@
 .plan__title {
     font-size: 27px;
     color: var(--frost);
-    text-shadow: 0 1px 6px rgba(4, 5, 10, 0.9);
 }
 
 .plan__price,
@@ -241,7 +247,6 @@
     margin-top: 2px;
     font-size: 19px;
     color: var(--silver);
-    text-shadow: 0 1px 6px rgba(4, 5, 10, 0.9);
 }
 
 .plan__why {
@@ -255,7 +260,6 @@
     flex-direction: row;
     align-items: center;
     font-size: 17px;
-    background-color: rgba(4, 5, 10, 0.62);
 }
 
 /* ---------- the cold */

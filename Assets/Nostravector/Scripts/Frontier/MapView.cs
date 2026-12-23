@@ -147,12 +147,14 @@ namespace Nostravector
                 text.text = names.Count <= 2 ? string.Join(", ", names) : $"{names.Count} {(style == "wanderer" ? "wanderers" : style == "home" ? "homes" : style == "pad" ? "teleporters" : "residents")}";
                 bool left = at.x > 0.80f;
                 text.EnableInClassList("atlas__name--left", left);
-                float width = text.text.Length * 9f + 24f;
-                var box = new Rect(at.x * wide + (left ? -width : 12f), at.y * high - 11f, width, 19f);
+                float width = text.text.Length * (Mobile.On ? 7.7f : 8.5f) + 16f;
+                text.style.width = width;
+                var box = new Rect(at.x * wide + (left ? -width - 10f : 10f), at.y * high - 11f, width, 21f);
+                float line = at.y > 0.82f ? -22f : 22f;      // away from the edge
                 int tries = 0;
-                while (tries < 7 && taken.Exists(r => r.Overlaps(box))) { box.y += 19f; tries++; }
+                while (tries < 7 && taken.Exists(r => r.Overlaps(box))) { box.y += line; tries++; }
                 taken.Add(box);
-                text.style.translate = tries > 0 && style != "pad" ? new Translate(0f, tries * 19f) : new StyleTranslate(StyleKeyword.Null);
+                text.style.translate = tries > 0 ? new Translate(0f, tries * line) : new StyleTranslate(StyleKeyword.Null);
             }
             List(spots);
         }

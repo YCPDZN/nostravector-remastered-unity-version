@@ -411,21 +411,7 @@
 
 .atlas__dot--pad {
     border-radius: 2px;
-    rotate: 45deg;
     background-color: rgb(79, 220, 255);
-}
-
-.atlas__dot--pad > .atlas__name {
-    rotate: -45deg;
-    left: 9px;
-    top: 0;
-    transform-origin: 0 50%;
-}
-
-.atlas__name--left {
-    left: auto;
-    right: 20px;
-    -unity-text-align: upper-right;
 }
 
 .atlas__dot--you {
@@ -438,12 +424,19 @@
 
 .atlas__name {
     position: absolute;
-    left: 20px;
+    left: 16px;
     top: -6px;
-    width: 300px;
+    padding: 0 6px;
     font-size: 17px;
     color: var(--frost);
-    text-shadow: 0 0 6px rgba(4, 5, 10, 1);
+    background-color: rgba(4, 5, 10, 0.55);
+}
+
+/* Near the right edge the name goes to the other side. */
+.atlas__name--left {
+    left: auto;
+    right: 16px;
+    -unity-text-align: upper-right;
 }
 
 /* Snow and sand in daylight are bright, so everything that lies over the world has a shade under it. */

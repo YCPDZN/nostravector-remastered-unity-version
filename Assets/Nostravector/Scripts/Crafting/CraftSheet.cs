@@ -42,6 +42,8 @@ namespace Nostravector
         float ready;
         int focused;
 
+        /// <summary>The word in the corner that closes it, for fingers and mice.</summary>
+        public event Action Closing;
         public bool Open { get; private set; }
         public bool Writing { get; private set; }
 
@@ -52,6 +54,11 @@ namespace Nostravector
             rows.verticalScrollerVisibility = rows.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
             rows.focusable = false;
             title = root.Q<Label>("craftTitle"); foot = root.Q<Label>("craftFoot"); name = root.Q<Label>("craftName"); note = root.Q<Label>("craftNote"); about = root.Q<Label>("craftAbout"); ask = root.Q<Label>("craftAsk");
+            var away = new Label("Close");
+            away.AddToClassList("craft__tab");
+            away.AddToClassList("craft__close");
+            away.RegisterCallback<ClickEvent>(_ => Closing?.Invoke());
+            tabs.parent.Add(away);
             icon = new ItemIcon();
             icon.AddToClassList("icon--big");
             details.Insert(0, icon);

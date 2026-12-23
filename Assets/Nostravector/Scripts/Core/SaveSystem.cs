@@ -14,6 +14,8 @@ namespace Nostravector
         /// <summary>Set once they are far from the station; x and z only mean something near it.</summary>
         public bool roaming;
         public double latitude, longitude;
+        /// <summary>Metres above the ground, for somebody on a floor.</summary>
+        public float high;
     }
 
     [Serializable]

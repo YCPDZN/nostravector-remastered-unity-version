@@ -16,6 +16,7 @@ namespace Nostravector
         void FindCamp(VisualElement root)
         {
             Sheet = new CraftSheet(root);
+            Sheet.Closing += CloseSheet;
             plan = root.Q("plan"); heatBox = root.Q("heatBox"); heat = root.Q("heat");
             planTitle = root.Q<Label>("planTitle"); planPrice = root.Q<Label>("planPrice"); planWhy = root.Q<Label>("planWhy");
             heatText = root.Q<Label>("heatText"); stormText = root.Q<Label>("stormText");

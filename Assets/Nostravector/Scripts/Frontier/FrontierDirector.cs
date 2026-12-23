@@ -79,6 +79,7 @@ namespace Nostravector
             planet = new GameObject("Earth").AddComponent<Planet>();
             planet.Begin(far ? kept.latitude : Terra.HomeLatitude, far ? kept.longitude : Terra.HomeLongitude);
             if (far) from = planet.Stand(kept.latitude, kept.longitude);
+            from.y = planet.Height(from.x, from.z) + (kept?.high ?? 0f);
             life = PlanetLife.Begin(planet);
             sky = PlanetSky.Begin(planet, moon, air);
             planet.Moved += Shift;
@@ -148,7 +149,7 @@ namespace Nostravector
             if (!real) return null;
             var (latitude, longitude) = planet.PlaceOf(player.at);
             if (camp.Driving) camp.Rover.Note();
-            save.place = new Place { scene = Here, x = player.at.x, z = player.at.z, heading = player.heading, orbit = orbit, roaming = !planet.AtHome, latitude = latitude, longitude = longitude };
+            save.place = new Place { scene = Here, x = player.at.x, z = player.at.z, heading = player.heading, orbit = orbit, roaming = !planet.AtHome, latitude = latitude, longitude = longitude, high = Mathf.Max(0f, player.at.y - planet.Height(player.at.x, player.at.z)) };
             if (continent != null) save.location = continent;
             SaveSystem.Write(save);
             return save;
