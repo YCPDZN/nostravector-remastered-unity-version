@@ -96,7 +96,7 @@
             <ui:Label class="hints__key" text="V" picking-mode="Ignore" />
             <ui:Label class="hints__text" text="Dodge" picking-mode="Ignore" />
             <ui:Label class="hints__key" text="Q" picking-mode="Ignore" />
-            <ui:Label class="hints__text" text="Weapon" picking-mode="Ignore" />
+            <ui:Label name="swapHint" class="hints__text" text="Weapon" picking-mode="Ignore" />
             <ui:Label class="hints__key" text="C" picking-mode="Ignore" />
             <ui:Label class="hints__text" text="Bag" picking-mode="Ignore" />
             <ui:Label class="hints__key" text="B" picking-mode="Ignore" />

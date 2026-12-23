@@ -161,6 +161,17 @@ namespace Nostravector
         /// <summary>The suit's own warning.</summary>
         public static AudioClip Beep() => Make("Beep", 0.42f, (t, r) => (t < 0.14f || t > 0.2f && t < 0.34f ? 1f : 0f) * (Mathf.Sin(t * Mathf.PI * 2f * 988f) + 0.3f * Mathf.Sin(t * Mathf.PI * 2f * 1976f)));
 
+        /// <summary>Between two stations: a hiss, and a whistle that slides through it.</summary>
+        public static AudioClip Tuning()
+        {
+            float a = 0f;
+            return Make("Tuning", 0.5f, (t, r) =>
+            {
+                a += (White(r) - a) * 0.5f;
+                return (a * 0.9f + 0.2f * Mathf.Sin(Mathf.PI * 2f * (2100f * t - 1700f * t * t))) * Mathf.Clamp01(t * 60f) * Mathf.Clamp01((0.5f - t) * 7f);
+            });
+        }
+
         // ------------------------------------------------------------ the ferry, and what follows
 
         /// <summary>One beat of a heart: two dull strokes.</summary>

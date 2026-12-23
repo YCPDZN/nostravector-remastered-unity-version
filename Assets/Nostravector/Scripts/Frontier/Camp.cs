@@ -20,6 +20,7 @@ namespace Nostravector
         public readonly Settlement town;
         public readonly OreField ore;
         public readonly Builder builder;
+        public readonly Radio radio;
         public Rover Rover { get; private set; }
 
         /// <summary>To a place on the planet, with the height above the ground for one on an upper floor.</summary>
@@ -62,6 +63,7 @@ namespace Nostravector
             town = Settlement.Begin(planet, life, save.works);
             ore = OreField.Begin(planet, life, save.works);
             builder = new Builder(planet, life, town, ore, save.belongings);
+            radio = Radio.Begin(save.works);
             player.town = town;
             player.ore = ore;
             var (latitude, longitude) = planet.HomePlace(StationPad.x, StationPad.y);
@@ -226,6 +228,18 @@ namespace Nostravector
             beside = null;
             rover.Enter();
             player.actor.gameObject.SetActive(false);
+            radio.Enter();
+            string turn = Mobile.On ? "tap RADIO" : "Q";
+            ui.Gain(radio.On ? $"On the radio: {radio.Station.name}  \u00b7  {turn} to change it" : $"The radio is off  \u00b7  {turn} to switch it on");
+        }
+
+        /// <summary>The next station on the radio, or silence.</summary>
+        public void Tune()
+        {
+            radio.Next();
+            if (radio.On) ui.Notice($"{radio.Station.owner}  \u00b7  {radio.Now.title}".ToUpperInvariant(), radio.Station.name.ToUpperInvariant(), 3.5f);
+            else ui.Notice("RADIO", "OFF", 1.8f);
+            Changed?.Invoke();
         }
 
         public void Leave()
@@ -233,6 +247,7 @@ namespace Nostravector
             var rover = Rover;
             Rover = null;
             rover.Exit();
+            radio.Exit();
             Vector3 left = rover.Beside(-1f), right = rover.Beside(1f), clear = town.Around(life.Around(left));
             player.actor.gameObject.SetActive(true);
             player.Put((clear - left).sqrMagnitude < 0.2f ? left : right, rover.heading);

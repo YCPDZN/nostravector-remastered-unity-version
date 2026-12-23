@@ -59,6 +59,8 @@ namespace Nostravector
         public List<Mined> mined = new List<Mined>();
         /// <summary>Seconds that were slept away, by which the sun is further on.</summary>
         public double slept;
+        /// <summary>The station the rovers' radio is set to. Empty for switched off.</summary>
+        public string radio = "core";
 
         public bool IsMined(string id, DateTime utc)
         {

@@ -335,6 +335,7 @@ namespace Nostravector
 
         // ------------------------------------------------------------ talking
 
+        public bool Speaking => speaker != null;
         Companion speaker;
         string words;
         float spoken, length, rate, sinceLine = 99f;

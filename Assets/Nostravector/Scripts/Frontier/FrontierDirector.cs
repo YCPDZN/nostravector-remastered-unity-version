@@ -296,6 +296,8 @@ namespace Nostravector
             public int piece, matter;
             /// <summary>The next thing to hold, or the one before.</summary>
             public int swap;
+            /// <summary>The next station on the rover's radio. The same buttons as for the thing to hold, without the wheel.</summary>
+            public bool tune;
         }
 
         void LateUpdate()
@@ -309,7 +311,7 @@ namespace Nostravector
             bool free = !escape.Mine && talkingTo == null && !leaving && !pause.Open && !pause.JustChanged && !story.Holds && !ui.MapOpen && !camp.SheetOpen && !chartOf.Open && !chartOf.JustChanged && !mobile.Open && !mobile.JustChanged && !jumping && planet.Ready;
             touch?.Tick(free);
             foreach (var b in planning) b.element.EnableInClassList("is-on", camp.Building);
-            if (touch != null) { command.element.EnableInClassList("is-on", !camp.Building && !bout.On); ringer.element.EnableInClassList("is-on", !camp.Building && !bout.On); shield.element.EnableInClassList("is-on", bout.On); jump.Text = bout.On ? "DODGE" : "JUMP"; Badge(); }
+            if (touch != null) { command.element.EnableInClassList("is-on", !camp.Building && !bout.On); ringer.element.EnableInClassList("is-on", !camp.Building && !bout.On); shield.element.EnableInClassList("is-on", bout.On); jump.Text = bout.On ? "DODGE" : "JUMP"; swap.Text = camp.Driving ? "RADIO" : "SWAP"; Badge(); }
             if (Gamepad.current?.buttonEast.isPressed == true) rolledAt = Time.unscaledTime;
             var keys = Read();
             if (ui.Sheet.Writing) keys = default;
@@ -336,6 +338,7 @@ namespace Nostravector
             else keys = default;
 
             if (free && keys.swap != 0 && !camp.Building && !camp.Driving) camp.Swap(keys.swap);
+            if (free && keys.tune && camp.Driving) camp.Tune();
             if (free) Build(keys);
             if (camp.Building) keys.attack = keys.use = false;
             var before = player.at;
@@ -351,7 +354,10 @@ namespace Nostravector
             party.Tick(dt, camp.Driving, party.Storm);
             story.Tick(dt, free && !camp.Driving);
             party.Listen(bout, dt);
-            float wanted = escape.Quiet ? 0f : story.Holds || tale.Speaking || pause.Open || mobile.Loud ? Behind : Open;
+            camp.radio.still = pause.Open;
+            camp.radio.hush = escape.Quiet || leaving || jumping ? 0f : story.Holds || tale.Speaking || party.Speaking || mobile.Loud ? 0.3f : 1f;
+            // The score makes room for the radio.
+            float wanted = escape.Quiet || camp.radio.On ? 0f : story.Holds || tale.Speaking || pause.Open || mobile.Loud ? Behind : Open;
             if (wanted != score && !leaving) AudioDirector.Instance?.FadeMusic(score = wanted, 1.6f);
             Live(dt, free);
             escape.Tick(dt, free, sky.Day);
@@ -385,6 +391,8 @@ namespace Nostravector
                 else if (mate != null) party.Toggle(mate);
             }
             ui.Plan(camp.Building && talkingTo == null && !camp.SheetOpen && !ui.MapOpen && !story.Holds ? camp.builder : null);
+
+            ui.Seated(camp.Driving);
 
             Look(even);
             // Nobody is seen from the inside when the camera backs into them.
@@ -445,7 +453,8 @@ namespace Nostravector
                 k.build = keys.bKey.wasPressedThisFrame;
                 k.rotate = keys.rKey.wasPressedThisFrame;
                 k.remove = keys.xKey.wasPressedThisFrame;
-                k.swap = keys.qKey.wasPressedThisFrame ? 1 : 0;
+                k.tune = keys.qKey.wasPressedThisFrame;
+                k.swap = k.tune ? 1 : 0;
                 k.draw = keys.fKey.isPressed;
                 k.dodge = keys.vKey.wasPressedThisFrame;
                 k.matter = keys.tKey.wasPressedThisFrame ? 1 : 0;
@@ -509,7 +518,7 @@ namespace Nostravector
                     k.build |= pad.dpad.right.wasPressedThisFrame;
                     k.orders |= pad.dpad.left.wasPressedThisFrame;
                     k.phone |= !mobile.Open && pad.dpad.down.wasPressedThisFrame;
-                    if (pad.leftShoulder.wasPressedThisFrame) k.swap = 1;
+                    if (pad.leftShoulder.wasPressedThisFrame) { k.swap = 1; k.tune = true; }
                 }
             }
             if (touch != null)
@@ -530,7 +539,7 @@ namespace Nostravector
                 k.build |= build.Pressed;
                 k.orders |= command.Pressed;
                 k.phone |= ringer.Pressed;
-                if (swap.Pressed) k.swap = 1;
+                if (swap.Pressed) { k.swap = 1; k.tune = true; }
                 if (planning[0].Pressed) k.piece = 1;
                 if (planning[1].Pressed) k.matter = 1;
                 k.rotate |= planning[2].Pressed;

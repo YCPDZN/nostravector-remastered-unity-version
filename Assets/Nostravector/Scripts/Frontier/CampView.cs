@@ -7,7 +7,7 @@ namespace Nostravector
     public partial class FrontierView
     {
         VisualElement plan, heatBox, heat;
-        Label planTitle, planPrice, planWhy, heatText, stormText;
+        Label planTitle, planPrice, planWhy, heatText, stormText, swapHint;
         string whyNow;
         float whyUntil;
 
@@ -19,7 +19,7 @@ namespace Nostravector
             Sheet.Closing += CloseSheet;
             plan = root.Q("plan"); heatBox = root.Q("heatBox"); heat = root.Q("heat");
             planTitle = root.Q<Label>("planTitle"); planPrice = root.Q<Label>("planPrice"); planWhy = root.Q<Label>("planWhy");
-            heatText = root.Q<Label>("heatText"); stormText = root.Q<Label>("stormText");
+            heatText = root.Q<Label>("heatText"); stormText = root.Q<Label>("stormText"); swapHint = root.Q<Label>("swapHint");
         }
 
         /// <summary>A line in the corner that nobody says: "+3 wood".</summary>
@@ -32,6 +32,9 @@ namespace Nostravector
             entries.Add((line, clock + 7f));
             while (entries.Count > LogLines) Drop();
         }
+
+        /// <summary>In a rover the key that changes weapons turns the radio.</summary>
+        public void Seated(bool driving) => swapHint.text = driving ? "Radio" : "Weapon";
 
         public void CloseSheet()
         {
