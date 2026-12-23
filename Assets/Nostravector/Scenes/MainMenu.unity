@@ -1995,13 +1995,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5e87bed98a72e7147b3ad6f6c362d53b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Nostravector.AudioDirector
-  music: {fileID: 8300000, guid: 4e24819cebe8f9c41aec834f7c90a3c2, type: 3}
+  music: {fileID: 8300000, guid: 382f8d63358747ebaee8dd8e81f114fd, type: 3}
   hover: {fileID: 8300000, guid: 80d4453ba2e0ca749a80fb8e82535825, type: 3}
   confirm: {fileID: 8300000, guid: 0964cd1e82a7242449d78e087c6b2506, type: 3}
   back: {fileID: 8300000, guid: 5cf5e91d2b7637a45a8c78017e9556f1, type: 3}
   adjust: {fileID: 8300000, guid: a040b7b77279e544da738f70eaddc1cc, type: 3}
   launch: {fileID: 8300000, guid: 441a22a523012cc47952a78b614be8da, type: 3}
-  musicLevel: 0.62
+  musicLevel: 0.86
 --- !u!4 &1195280602
 Transform:
   m_ObjectHideFlags: 0
