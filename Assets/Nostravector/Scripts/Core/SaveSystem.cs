@@ -143,8 +143,7 @@ namespace Nostravector
             {
                 string temp = path + ".tmp";
                 File.WriteAllText(temp, JsonUtility.ToJson(save, true));
-                if (File.Exists(path)) File.Delete(path);
-                File.Move(temp, path);
+                Swap(temp, path);
                 return true;
             }
             catch (Exception e)
@@ -152,6 +151,17 @@ namespace Nostravector
                 Debug.LogError($"Expedition save could not be written: {e.Message}");
                 return false;
             }
+        }
+
+        /// <summary>In one step, so there is a whole file at every moment, also when the game is killed in the middle of it.</summary>
+        static void Swap(string temp, string path)
+        {
+            if (File.Exists(path))
+            {
+                try { File.Replace(temp, path, null); return; }
+                catch (Exception) when (File.Exists(temp)) { File.Delete(path); }      // not every disk can do that
+            }
+            File.Move(temp, path);
         }
 
         // ------------------------------------------------------------ the three slots

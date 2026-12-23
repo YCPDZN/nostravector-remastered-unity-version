@@ -222,6 +222,7 @@ namespace Nostravector
         /// <param name="again">He has introduced himself before.</param>
         IEnumerator Arrival(bool again)
         {
+            if (camp.Building) camp.ToggleBuilding();
             party.Absent = Quiet = true;
             sail = 0f;
             crox ??= new Croxian(catalog, planet, life, town, transform) { Hit = Hurt, Sound = sound };

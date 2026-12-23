@@ -94,6 +94,7 @@ namespace Nostravector
             Driven = false;
             speed = 0f;
             motor.Stop();
+            lamp.enabled = false;
             Note();
         }
 

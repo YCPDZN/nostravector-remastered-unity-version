@@ -610,6 +610,9 @@ namespace Nostravector
             return p;
         }
 
+        /// <summary>With a wall right behind it the camera has no room to back away and sits on the very spot it looks at. Then it keeps to the other way.</summary>
+        static Quaternion Towards(Vector3 way, Quaternion other) => way.sqrMagnitude > 1e-6f ? Quaternion.LookRotation(way, Vector3.up) : other;
+
         void Look(float dt)
         {
             float blend;
@@ -625,7 +628,7 @@ namespace Nostravector
                 eye = shot.eye;
                 focusAt = cut ? shot.focus : Vector3.Lerp(focusAt, shot.focus, 1f - Mathf.Exp(-dt * 5f));
                 float jolt = GameSettings.ReducedMotion ? 0f : shake * 1.4f;
-                view.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(focusAt - eye, Vector3.up) * Quaternion.Euler(Mathf.Sin(Time.time * 71f) * jolt, Mathf.Sin(Time.time * 57f) * jolt, escape.Roll));
+                view.transform.SetPositionAndRotation(eye, Towards(focusAt - eye, view.transform.rotation) * Quaternion.Euler(Mathf.Sin(Time.time * 71f) * jolt, Mathf.Sin(Time.time * 57f) * jolt, escape.Roll));
                 view.fieldOfView = shot.angle;
                 placed = false;
                 return;
@@ -676,7 +679,7 @@ namespace Nostravector
             }
             else focusAt = Vector3.Lerp(focusAt, focus, blend);
             eye = Vector3.Lerp(eye, wanted, blend);
-            var towards = Quaternion.LookRotation(focusAt - eye, Vector3.up);
+            var towards = Towards(focusAt - eye, talkingTo != null ? view.transform.rotation : Quaternion.Euler(tilt, orbit, 0f));
             if (shake > 0f) towards *= Quaternion.Euler(Mathf.Sin(Time.time * 71f) * shake, Mathf.Sin(Time.time * 57f) * shake, 0f);
             view.transform.SetPositionAndRotation(eye, placed && talkingTo != null ? Quaternion.Slerp(view.transform.rotation, towards, blend) : towards);
             view.fieldOfView = Mathf.Lerp(view.fieldOfView, angle, placed ? 1f - Mathf.Exp(-dt * 6f) : 1f);

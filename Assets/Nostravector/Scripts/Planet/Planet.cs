@@ -187,8 +187,9 @@ namespace Nostravector
             {
                 bool back = away < HomeReach - 60f;
                 var d = back ? home : DirectionAt(player);
+                var ball = Ball(player);
                 Anchor(d, back ? North(home) : north, back);
-                player = back ? player : new Vector3(0f, player.y, 0f);
+                player = SceneOf(ball);
             }
 
             // The camera may be a few metres off after the move; the quadtree does not mind.

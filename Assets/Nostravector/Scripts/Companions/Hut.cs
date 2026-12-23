@@ -22,7 +22,9 @@ namespace Nostravector
         Vector3 at;
         SiteView site;
 
-        public bool Done => left.Count == 0;
+        /// <summary>The player took down everything that stood of it.</summary>
+        public bool Gone => site != null && !town.Sites.Contains(site);
+        public bool Done => Gone || left.Count == 0;
 
         Hut(Settlement town, Belongings bag, Vector3 at, float turn, string matter)
         {

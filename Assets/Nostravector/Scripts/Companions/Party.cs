@@ -327,7 +327,7 @@ namespace Nostravector
 
         public void Finished()
         {
-            bool built = Hut != null;
+            bool built = Hut != null && !Hut.Gone;
             Hut = null;
             foreach (var c in All) if (c.Now == Order.Build) c.Take(Order.Follow);
             if (built) ui.Notice("YOUR COMPANIONS BUILT YOU A HOUSE", "A ROOF OVER YOUR HEAD", 4.5f);
