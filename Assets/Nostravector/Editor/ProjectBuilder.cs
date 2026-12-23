@@ -166,13 +166,16 @@ namespace Nostravector.EditorTools
 
             Model("Art/Environment/Terrain.fbx", ModelImporterAnimationType.None);
 
-            var music = (AudioImporter)AssetImporter.GetAtPath(Root + "Audio/Music_Menu.wav");
-            var sample = music.defaultSampleSettings;
-            sample.loadType = AudioClipLoadType.Streaming;
-            sample.compressionFormat = AudioCompressionFormat.Vorbis;
-            sample.quality = 0.8f;
-            music.defaultSampleSettings = sample;
-            music.SaveAndReimport();
+            foreach (var file in new[] { "Theme_Menu.mp3", "Music_Menu.wav" })
+            {
+                var music = (AudioImporter)AssetImporter.GetAtPath(Root + "Audio/" + file);
+                var sample = music.defaultSampleSettings;
+                sample.loadType = AudioClipLoadType.Streaming;
+                sample.compressionFormat = AudioCompressionFormat.Vorbis;
+                sample.quality = 0.8f;
+                music.defaultSampleSettings = sample;
+                music.SaveAndReimport();
+            }
         }
 
         static void Texture(string path, System.Action<TextureImporter> configure)
@@ -607,6 +610,11 @@ namespace Nostravector.EditorTools
         {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var world = BuildWorld();
+
+            // The menu has its own theme. It is recorded quieter than the ambience the other scenes play.
+            var audio = Object.FindAnyObjectByType<AudioDirector>();
+            Set(audio, "music", Load<AudioClip>("Audio/Theme_Menu.mp3"));
+            Set(audio, "musicLevel", 0.86f);
 
             var rig = world.camera.gameObject.AddComponent<MenuCamera>();
             Set(rig, "shots", new[]
