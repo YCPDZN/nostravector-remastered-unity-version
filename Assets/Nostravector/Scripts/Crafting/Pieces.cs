@@ -241,7 +241,7 @@ namespace Nostravector
         /// <summary>The part of a door that swings, hung on its left edge.</summary>
         public static void Leaf(Pen pen, Matter m)
         {
-            pen.At(Vector3.zero).Seed(5);
+            pen.Seed(5);
             pen.Within(new Vector3(0.54f, 0f, 0f), 0f);
             Pane(pen, m, -0.53f, 0.53f, 0.02f, 2.22f, 0.07f);
             pen.Paint(m.edge).Box(0f, 0.5f, 0f, 1.04f, 0.1f, 0.1f).Box(0f, 1.75f, 0f, 1.04f, 0.1f, 0.1f);
