@@ -9,12 +9,14 @@ namespace Nostravector
         [SerializeField] Renderer body, beard, shaven;
         [SerializeField, Tooltip("Leave empty when the model already wears one.")] MeshRenderer cape;
         [SerializeField, Tooltip("Where a face and hair go. Leave empty when the model has its own head.")] Transform neck;
+        [SerializeField, Tooltip("A closed helmet and its lit visor, for people from the story who never take theirs off.")] Renderer helmet, visor;
 
         static readonly int SkinTint = Shader.PropertyToID("_SkinTint");
         static readonly int ArmourTint = Shader.PropertyToID("_ArmourTint");
         static readonly int TrimTint = Shader.PropertyToID("_TrimTint");
         static readonly int HairTint = Shader.PropertyToID("_HairTint");
         static readonly int Redacted = Shader.PropertyToID("_Redacted");
+        static readonly int Bright = Shader.PropertyToID("_Bright");
         static readonly int Trailing = Shader.PropertyToID("_Drift");
         static readonly int Posed = Shader.PropertyToID("_Posed");
         MaterialPropertyBlock block, cloth;
@@ -106,6 +108,12 @@ namespace Nostravector
             block ??= new MaterialPropertyBlock();
             block.SetFloat(Redacted, on ? 1f : 0f);
             Send();
+            if (visor != null) visor.enabled = !on;
+            if (helmet == null) return;
+            // Helmets have a simpler material, without an outline. At no brightness it is black.
+            MaterialPropertyBlock shell = null;
+            if (on) { shell = new MaterialPropertyBlock(); shell.SetFloat(Bright, 0f); }
+            helmet.SetPropertyBlock(shell);
         }
 
         /// <summary>For characters that move their limbs: hides the skin that joins their hands to their thighs.</summary>

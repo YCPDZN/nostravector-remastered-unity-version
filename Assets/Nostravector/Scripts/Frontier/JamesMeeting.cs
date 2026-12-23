@@ -6,8 +6,8 @@ using UnityEngine.InputSystem;
 namespace Nostravector
 {
     /// <summary>
-    /// James Brown left while the wanderer slept. His tracks lead out over the ice to a meeting with an armoured officer that nobody
-    /// was supposed to see. Words and voices are from the browser game. Afterwards he can be spoken to, and comes along.
+    /// James Brown left while the wanderer slept. His tracks lead out over the ice to a meeting with Silas Brennan, Hawthorne's right
+    /// hand, that nobody was supposed to see. Words and voices are from the browser game. Afterwards he can be spoken to, and comes along.
     /// </summary>
     public class JamesMeeting : MonoBehaviour
     {
@@ -16,6 +16,8 @@ namespace Nostravector
         /// <summary>Metres east and north of the station.</summary>
         public static readonly Vector2 Spot = new Vector2(214f, 318f);
         const float Notices = 17f, Beside = 1.05f;
+        /// <summary>Silas Brennan's armour and its edge. He wears the same in the Nostrapedia.</summary>
+        public static readonly Color SilasArmour = new Color(0.030f, 0.034f, 0.045f), SilasEdge = new Color(0.10f, 0.70f, 0.95f);
 
         static readonly (bool james, string text)[] Lines =
         {
@@ -93,19 +95,27 @@ namespace Nostravector
 
         void PlaceAt(Explorer who, Vector2 at, Vector2 facing) => who.Put(new Vector3(at.x, 0f, at.y), Mathf.Atan2(facing.x, facing.y) * Mathf.Rad2Deg);
 
-        /// <summary>Black armour with a cold blue edge, and a helmet that shows nothing.</summary>
+        /// <summary>Silas Brennan's helmet, closed, on somebody's head. Size is how much larger than the model they stand.</summary>
+        public static Transform SilasHelmet(Transform head, Quaternion facing, float size = 1f)
+        {
+            var helmet = new GameObject("Helmet").transform;
+            helmet.SetPositionAndRotation(head.position + facing * new Vector3(0f, 0.125f, 0.012f) * size, facing);
+            helmet.localScale = Vector3.one * size;
+            Jetpack.Gear("Helmet", helmet, "Gear");
+            Jetpack.Gear("Visor", helmet, "Visor");
+            helmet.SetParent(head, true);
+            return helmet;
+        }
+
+        /// <summary>Silas Brennan: black armour with a cold blue edge, and a helmet that shows nothing. The player does not know his name yet, so nothing on screen gives it.</summary>
         PrologueActor Officer(SpeciesCatalog catalog)
         {
             var outfits = catalog[Species.Human].maleWardrobe.outfits;
-            var look = new WandererLook { callsign = "OFFICER", species = Species.Human, outfit = Mathf.Max(0, Array.FindIndex(outfits, o => o.name == "Croxian")) };
-            var who = PrologueActor.Cast("Officer", look, catalog, transform);
-            who.Body.Dye(new Color(0.030f, 0.034f, 0.045f), new Color(0.10f, 0.70f, 0.95f));
+            var look = new WandererLook { callsign = "SILAS", species = Species.Human, outfit = Mathf.Max(0, Array.FindIndex(outfits, o => o.name == "Croxian")) };
+            var who = PrologueActor.Cast("Silas Brennan", look, catalog, transform);
+            who.Body.Dye(SilasArmour, SilasEdge);
             who.Body.Bareheaded();
-            var helmet = new GameObject("Helmet").transform;
-            helmet.SetPositionAndRotation(who.Head.position + who.transform.rotation * new Vector3(0f, 0.125f, 0.012f), who.transform.rotation);
-            Jetpack.Gear("Helmet", helmet, "Gear");
-            Jetpack.Gear("Visor", helmet, "Visor");
-            helmet.SetParent(who.Head, true);
+            SilasHelmet(who.Head, who.transform.rotation);
             who.transform.localScale = Vector3.one * 1.09f;
             who.pace = 0f;
             who.terrain = planet.HomeHeight;
