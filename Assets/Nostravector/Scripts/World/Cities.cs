@@ -359,8 +359,8 @@ namespace Nostravector
             m.Wheel(-258f, -70f, 90f, 13f, Hex(0xE7E3D8), Hex(0xFF5F8A));
 
             // The sign on the hill
-            m.Go(92f, 318f); string word = "HOLLYWOOD";
-            for (int i = 0; i < word.Length; i++) { float x = 54f + i * 10.4f, z = 292f + Mathf.Sin(i * 1.3f) * 1.6f; m.Go(x, z); m.pen.Paint(Hex(0xF4F2EC)); m.pen.Write(word[i].ToString(), new Vector3(0f, 5.5f, 0f), 9.6f); m.pen.Paint(Hex(0x8E8A80)); m.pen.Box(0f, 4.2f, 0.7f, 5f, 8f, 0.12f); }
+            string word = "HOLLYWOOD";
+            for (int i = 0; i < word.Length; i++) { float x = 54f + i * 10.4f, z = 292f + Mathf.Sin(i * 1.3f) * 1.6f; m.Go(x, z, 0f, m.Rise(x, z)); m.pen.Paint(Hex(0xF4F2EC)); m.pen.Write(word[i].ToString(), new Vector3(0f, 5.5f, 0f), 9.6f); m.pen.Paint(Hex(0x8E8A80)); m.pen.Box(0f, 4.2f, 0.7f, 5f, 8f, 0.12f); }
             // The observatory
             m.Go(-22f, 172f).Keep(46f, 30f); m.Paint(Hex(0xF0EADB)).Box(0f, -0.4f, 0f, 38f, 6.6f, 11f); m.Windows(0f, 0.8f, 0f, 38f, 4.8f, 11f, 4.8f, 4f, Hex(0x39434D), 0.5f, 0.3f, 0.7f);
             foreach (var (x, r) in new[] { (0f, 7f), (-19f, 4.2f), (19f, 4.2f) }) { m.Paint(Hex(0xF0EADB)).Column(x, -0.4f, 0f, r, r + 2.4f, r, 20); m.Paint(Hex(0x4E8C7A)); m.pen.Dome(new Vector3(x, r + 2f, 0f), new Vector3(r, r * 0.95f, r), 0f, 1f, 22, 6); }

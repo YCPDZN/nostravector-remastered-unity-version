@@ -39,16 +39,19 @@ namespace Nostravector
         const double Settling = 15, BuildAfter = 2, SecondsPerPiece = 40;
         const int MostFriends = 5;
 
-        public static readonly Landmark[] Landmarks =
+        /// <summary>The cities and wonders, and the wild places in between.</summary>
+        public static readonly Landmark[] Landmarks = Sights.All.Select(s =>
         {
-            new Landmark("the Great Pyramid", 29.98, 31.05), new Landmark("the edge of the Sahara", 27.0, 13.0), new Landmark("the Serengeti", -2.4, 34.8), new Landmark("Kilimanjaro", -3.2, 37.2),
-            new Landmark("Table Mountain", -33.6, 19.0), new Landmark("Paris", 48.8, 2.4), new Landmark("London", 51.6, -0.6), new Landmark("the Alps", 46.5, 9.0), new Landmark("Rome", 42.1, 12.9),
-            new Landmark("the Sami country", 67.5, 22.0), new Landmark("the Himalayas", 28.36, 86.2), new Landmark("the Taj Mahal", 27.2, 78.0), new Landmark("the Great Wall", 40.6, 116.0),
-            new Landmark("Mount Fuji", 35.6, 138.5), new Landmark("the Mongolian steppe", 46.5, 103.0), new Landmark("Lake Baikal", 52.5, 106.0), new Landmark("the Mekong", 15.0, 104.5), new Landmark("Uluru", -25.3, 131.0),
-            new Landmark("the Blue Mountains", -33.4, 149.8), new Landmark("the Amazon", -4.0, -62.0), new Landmark("Machu Picchu", -13.2, -72.3), new Landmark("the Atacama", -23.2, -68.5), new Landmark("Patagonia", -48.0, -71.0),
-            new Landmark("the Grand Canyon", 36.1, -112.1), new Landmark("the Great Plains", 41.0, -100.0), new Landmark("the Rocky Mountains", 51.0, -116.0), new Landmark("New York", 41.4, -74.6), new Landmark("the Yucat\u00e1n", 20.2, -89.0),
+            var (latitude, longitude) = s.Place(s.meetX, s.meetZ);
+            return new Landmark(s.name.StartsWith("The ") ? "the " + s.name.Substring(4) : s.name, latitude, longitude);
+        }).Concat(new[]
+        {
+            new Landmark("the Serengeti", -2.4, 34.8), new Landmark("Kilimanjaro", -3.2, 37.2), new Landmark("Table Mountain", -33.6, 19.0), new Landmark("the Alps", 46.5, 9.0),
+            new Landmark("the Sami country", 67.5, 22.0), new Landmark("Mount Fuji", 35.6, 138.5), new Landmark("the Mongolian steppe", 46.5, 103.0), new Landmark("Lake Baikal", 52.5, 106.0),
+            new Landmark("the Mekong", 15.0, 104.5), new Landmark("Uluru", -25.3, 131.0), new Landmark("the Blue Mountains", -33.4, 149.8), new Landmark("the Amazon", -4.0, -62.0),
+            new Landmark("the Atacama", -23.2, -68.5), new Landmark("Patagonia", -48.0, -71.0), new Landmark("the Grand Canyon", 36.1, -112.1), new Landmark("the Great Plains", 41.0, -100.0),
             new Landmark("Alaska", 64.5, -150.0), new Landmark("the Greenland ice", 70.0, -42.0), new Landmark("the South Pole", -89.6, 0.0)
-        };
+        }).ToArray();
 
         readonly IReadOnlyList<Resident> everyone;
         readonly Dictionary<string, Personality> minds = new Dictionary<string, Personality>();

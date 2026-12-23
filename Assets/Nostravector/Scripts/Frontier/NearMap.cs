@@ -21,9 +21,11 @@ namespace Nostravector
 
         public Texture2D Picture { get; } = new Texture2D(Side, Side, TextureFormat.RGBA32, false) { name = "Nearby", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
 
-        public NearMap(Planet planet)
+        readonly SightShow sights;
+
+        public NearMap(Planet planet, SightShow sights)
         {
-            this.planet = planet;
+            this.planet = planet; this.sights = sights;
             planet.Moved += move => { middle = move(middle); north = planet.NorthIn(middle); };
         }
 
@@ -52,7 +54,7 @@ namespace Nostravector
                     float slope = row == 0 ? 0f : soil.height - above[x];
                     above[x] = soil.height;
                     // Texture rows count from the bottom; this starts in the north.
-                    pixels[(Side - 1 - row) * Side + x] = Colour(soil, slope);
+                    pixels[(Side - 1 - row) * Side + x] = sights.Chart(p) ?? Colour(soil, slope);
                 }
             Picture.SetPixels32(pixels);
             Picture.Apply(false);

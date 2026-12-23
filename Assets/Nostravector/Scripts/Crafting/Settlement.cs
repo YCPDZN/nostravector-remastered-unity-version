@@ -316,18 +316,23 @@ namespace Nostravector
         /// <summary>The feet of everybody about, for the doors. Filled again every frame.</summary>
         public readonly List<Vector3> People = new List<Vector3>();
         public Works Works { get; private set; }
+        /// <summary>The cities and wonders. Their walls are as solid as anybody’s.</summary>
+        public SightShow Sights { get; private set; }
 
         Planet planet;
         PlanetLife life;
         readonly List<SiteView> near = new List<SiteView>();
         readonly Light[] lamps = new Light[4];
-        readonly List<(Vector3 at, bool fire, float far)> fires = new List<(Vector3, bool, float)>();
+        readonly List<(Vector3 at, bool fire, float far, Color colour)> fires = new List<(Vector3, bool, float, Color)>();
+        readonly List<(Vector3 at, Color colour, float far)> lit = new List<(Vector3, Color, float)>();
         float lookAgain;
 
         public static Settlement Begin(Planet planet, PlanetLife life, Works works)
         {
             var s = new GameObject("Settlement").AddComponent<Settlement>();
             s.planet = planet; s.life = life; s.Works = works;
+            s.Sights = SightShow.Begin(planet);
+            s.Sights.Stood += _ => life.Mow();
             foreach (var site in works.sites) s.Adopt(site);
             foreach (var r in works.rovers) s.Rovers.Add(Rover.Make(r, planet, life, s, s.transform));
             for (int i = 0; i < s.lamps.Length; i++)
@@ -396,7 +401,7 @@ namespace Nostravector
         }
 
         /// <summary>Looks again at once, after a jump.</summary>
-        public void Look(Vector3 player) { lookAgain = 0f; Tick(player, 0f); }
+        public void Look(Vector3 player) { Sights.Now(player); lookAgain = 0f; Tick(player, 0f); }
 
         public void Tick(Vector3 player, float dt)
         {
@@ -439,15 +444,18 @@ namespace Nostravector
                     float a = p.turn * Mathf.Deg2Rad;
                     bool fire = p.kind == "furnace";
                     var at = v.Scene(new Vector3(p.x - (fire ? Mathf.Sin(a) * 0.7f : 0f), p.y + (fire ? 0.6f : 0.35f), p.z - (fire ? Mathf.Cos(a) * 0.7f : 0f)));
-                    fires.Add((at, fire, (at - player).sqrMagnitude));
+                    fires.Add((at, fire, (at - player).sqrMagnitude, fire ? new Color(1f, 0.50f, 0.20f) : new Color(1f, 0.66f, 0.34f)));
                 }
+            lit.Clear();
+            Sights.Lamps(player, 40f, lit);
+            foreach (var (at, colour, far) in lit) fires.Add((at, false, far, colour));
             fires.Sort((a, b) => a.far.CompareTo(b.far));
             for (int i = 0; i < lamps.Length; i++)
             {
                 lamps[i].enabled = i < fires.Count && fires[i].far < 70f * 70f;
                 if (!lamps[i].enabled) continue;
                 lamps[i].transform.position = fires[i].at;
-                lamps[i].color = fires[i].fire ? new Color(1f, 0.50f, 0.20f) : new Color(1f, 0.66f, 0.34f);
+                lamps[i].color = fires[i].colour;
             }
         }
 
@@ -462,13 +470,14 @@ namespace Nostravector
         /// <summary>The highest floor, roof or step at a spot that is not above the limit. Minus infinity for none.</summary>
         public float Top(float x, float z, float limit)
         {
-            float best = float.NegativeInfinity;
+            float best = Sights.Top(x, z, limit);
             foreach (var v in near) if (!Far(v, x, z, 0f)) best = Mathf.Max(best, v.Top(x, z, limit));
             return best;
         }
 
         public Vector3 Around(Vector3 p, float room = 0.26f)
         {
+            p = Sights.Around(p, room, StepUp, Tall);
             foreach (var v in near) if (!Far(v, p.x, p.z, room)) p = v.Around(p, room, StepUp, Tall);
             foreach (var r in Rovers) if (!r.Driven) p = r.Around(p, room);
             return p;
@@ -476,7 +485,7 @@ namespace Nostravector
 
         public float Ceiling(Vector3 p)
         {
-            float best = float.PositiveInfinity;
+            float best = Sights.Ceiling(p);
             foreach (var v in near) if (!Far(v, p.x, p.z, 1f)) best = Mathf.Min(best, v.Ceiling(p));
             return best;
         }
@@ -498,11 +507,19 @@ namespace Nostravector
                 }
                 to = clear;
             }
+            clear = from;
+            for (int i = 1; i <= Steps; i++)
+            {
+                var p = Vector3.Lerp(from, to, i / (float)Steps);
+                if (Sights.Holds(p, 0.14f)) return clear;
+                clear = p;
+            }
             return to;
         }
 
         public bool Built(Vector3 p)
         {
+            if (Sights.Built(p)) return true;
             foreach (var v in Sites) if (!Far(v, p.x, p.z, 0f) && Mathf.Abs(v.at.y - p.y) < 60f && v.Covers(p)) return true;
             return false;
         }

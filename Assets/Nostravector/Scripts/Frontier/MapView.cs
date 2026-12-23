@@ -9,7 +9,7 @@ namespace Nostravector
     /// <summary>Somebody or something on the map.</summary>
     public class MapSpot
     {
-        /// <summary>you, wanderer, resident, home, pad, or empty for the station.</summary>
+        /// <summary>you, wanderer, resident, home, pad, city, wonder, camp, region, animal, or empty for the station.</summary>
         public string name, style = "";
         public double latitude, longitude;
         /// <summary>For the list beside the map: where that is, in words. Null leaves them out of the list.</summary>
@@ -18,12 +18,19 @@ namespace Nostravector
 
     /// <summary>
     /// The map. It shows the whole Earth or the country around the player, and the player decides who is on it: their wanderers, the
-    /// residents, homes and teleporters. People who stand close together share a dot.
+    /// residents, homes, teleporters, the cities and wonders, and the animals nearby. Whatever stands close together shares a dot.
     /// </summary>
     public partial class FrontierView
     {
-        public static readonly string[] Layers = { "Wanderers", "Residents", "Homes", "Teleporters" };
-        static readonly string[] Styles = { "wanderer", "resident", "home", "pad" };
+        public static readonly string[] Layers = { "Wanderers", "Residents", "Homes", "Teleporters", "Places", "Animals" };
+        /// <summary>What each kind of dot belongs to, and what many of them are called.</summary>
+        static readonly Dictionary<string, (int layer, string many)> Styles = new Dictionary<string, (int, string)>
+        {
+            ["wanderer"] = (0, "wanderers"), ["resident"] = (1, "residents"), ["home"] = (2, "homes"), ["pad"] = (3, "teleporters"),
+            ["city"] = (4, "cities"), ["wonder"] = (4, "wonders"), ["camp"] = (4, "camps"), ["region"] = (4, ""), ["animal"] = (5, "animals")
+        };
+        static readonly string[] Before = { "you", "", "wanderer", "city", "wonder", "camp", "resident", "pad", "home", "animal", "region" };
+        static readonly float[] Aside = { 0f, 18f, -18f, 34f, -34f, 50f, -50f };
         const int ListMost = 80;
 
         /// <summary>Raised when a layer was switched or the map changed between Earth and nearby.</summary>
@@ -117,7 +124,7 @@ namespace Nostravector
             {
                 var spot = place(s.latitude, s.longitude);
                 if (!spot.HasValue) continue;
-                bool alone = s.style == "you" || s.style == "";
+                bool alone = s.style == "you" || s.style == "" || s.style == "region";
                 int known = alone ? -1 : groups.FindIndex(g => g.style == s.style && Mathf.Abs(g.at.x - spot.Value.x) * wide < 15f && Mathf.Abs(g.at.y - spot.Value.y) * high < 15f);
                 if (known >= 0) groups[known].names.Add(s.name); else groups.Add((spot.Value, s.style, new List<string> { s.name }));
             }
@@ -131,8 +138,10 @@ namespace Nostravector
                 sheet.Add(pin);
                 pins.Add(pin);
             }
-            // Names that would lie on top of each other move down a line.
-            var taken = new List<Rect>();
+            // Every name looks for room beside its dot, the player's first and the landscapes' last.
+            groups = groups.OrderBy(g => Array.IndexOf(Before, g.style)).ToList();
+            var taken = groups.Where(g => g.style != "region").Select(g => new Rect(g.at.x * wide - 7f, g.at.y * high - 7f, 14f, 14f)).ToList();
+            var sides = new Vector2[5];
             for (int i = 0; i < pins.Count; i++)
             {
                 pins[i].style.display = i < groups.Count ? DisplayStyle.Flex : DisplayStyle.None;
@@ -144,25 +153,53 @@ namespace Nostravector
                 pins[i].style.left = Length.Percent(at.x * 100f);
                 pins[i].style.top = Length.Percent(at.y * 100f);
                 var text = (Label)pins[i][0];
-                text.text = names.Count <= 2 ? string.Join(", ", names) : $"{names.Count} {(style == "wanderer" ? "wanderers" : style == "home" ? "homes" : style == "pad" ? "teleporters" : "residents")}";
-                bool left = at.x > 0.80f;
-                text.EnableInClassList("atlas__name--left", left);
-                float width = text.text.Length * (Mobile.On ? 7.7f : 8.5f) + 16f;
+                text.text = names.Count <= 2 ? string.Join(", ", names) : style == "animal" && names.TrueForAll(n => n == names[0]) ? $"{names[0]} \u00d7 {names.Count}" : $"{names.Count} {Styles[style].many}";
+                float width = text.text.Length * (Mobile.On ? 7.7f : 8.5f) + 16f, x = at.x * wide, y = at.y * high;
                 text.style.width = width;
-                var box = new Rect(at.x * wide + (left ? -width - 10f : 10f), at.y * high - 11f, width, 21f);
-                float line = at.y > 0.82f ? -22f : 22f;      // away from the edge
-                int tries = 0;
-                while (tries < 7 && taken.Exists(r => r.Overlaps(box))) { box.y += line; tries++; }
+                Rect box = default;
+                bool Fits(Vector2 off)
+                {
+                    box = new Rect(x + off.x, y + off.y, width, 21f);
+                    var tried = box;
+                    return box.x >= 0f && box.xMax <= wide && box.y >= 0f && box.yMax <= high && !taken.Exists(r => r.Overlaps(tried));
+                }
+                Vector2 spot = new Vector2(-width * 0.5f, -10f);
+                bool free;
+                if (style == "region")
+                {
+                    int side = Array.FindIndex(Aside, up => Fits(spot + new Vector2(0f, up)));
+                    free = side >= 0;
+                    if (free) spot.y += Aside[side];
+                }
+                else
+                {
+                    sides[0] = new Vector2(10f, -11f); sides[1] = new Vector2(-width - 10f, -11f); sides[2] = new Vector2(-width * 0.5f, 10f); sides[3] = new Vector2(-width * 0.5f, -32f); sides[4] = new Vector2(8f, 7f);
+                    int side = Array.FindIndex(sides, Fits);
+                    free = side >= 0;
+                    if (free) spot = sides[side];
+                    else if (Styles.TryGetValue(style, out var kind) && kind.layer > 2) { }      // the list still names it
+                    else
+                    {
+                        // People are never left without a name: it moves away line by line.
+                        spot = x > wide * 0.8f ? sides[1] : sides[0];
+                        float line = y > high * 0.82f ? -22f : 22f;
+                        for (int tries = 0; tries < 7 && !(free = Fits(spot)); tries++) spot.y += line;
+                        free = true;
+                    }
+                }
+                text.style.display = free ? DisplayStyle.Flex : DisplayStyle.None;
+                if (!free) continue;
                 taken.Add(box);
-                text.style.translate = tries > 0 ? new Translate(0f, tries * line) : new StyleTranslate(StyleKeyword.Null);
+                // Inside the dot everything counts from its corner.
+                text.style.left = spot.x + 5f;
+                text.style.top = spot.y + 5f;
             }
             List(spots);
         }
 
         static bool Wanted(string style)
         {
-            int i = Array.IndexOf(Styles, style);
-            return i < 0 || LayerOn(i);
+            return !Styles.TryGetValue(style, out var kind) || LayerOn(kind.layer);
         }
 
         /// <summary>Who is where, in words. Rebuilt only when something changed, so it can be scrolled in peace.</summary>
@@ -180,6 +217,9 @@ namespace Nostravector
             foreach (var s in spots) if (s.style == "you") text.Add(($"{s.name}\n<color=#7F899C>{s.where}</color>", false));
             Add("YOUR WANDERERS", "wanderer");
             Add("RESIDENTS", "resident");
+            Add("CITIES", "city");
+            Add("WONDERS", "wonder");
+            Add("IN THE WILD", "camp");
             string all = string.Join("|", text.Select(t => t.line));
             if (all == listed) return;
             listed = all;

@@ -30,7 +30,7 @@ namespace Nostravector
             lives = new ResidentLives(save.residents);
             houses = new Neighbourhood(planet, camp.town, lives, save.residents);
             tale = CampStory.Begin(planet, story, ui, camp, player, save);
-            around = new NearMap(planet);
+            around = new NearMap(planet, camp.town.Sights);
             warp = Sounds.Warp();
 
             // Only now are there walls and floors to stand on.
@@ -93,6 +93,7 @@ namespace Nostravector
         void Live(float dt, bool free)
         {
             camp.Tick(dt, free, Everybody());
+            camp.town.Sights.Tick(player.at, sky.Day, dt);
             bool nearHut = planet.AtHome && (Flat(player.at) - Flat(Hut)).magnitude < 9.5f;
             tale.Tick(dt, free, nearHut);
             if (planet.AtHome && (houseAt -= dt) <= 0f) { houseAt = 0.2f; houses.Tick(DateTime.UtcNow); }
@@ -103,6 +104,35 @@ namespace Nostravector
         {
             if (story.James.actor.gameObject.activeSelf) yield return story.James.at;
             foreach (var a in crowd.Around) yield return a.actor.ground;
+        }
+
+        // ------------------------------------------------------------ places
+
+        /// <summary>What stands before the name of a place among the things the player has seen.</summary>
+        public const string Been = "at.";
+        /// <summary>News that waits its turn, when a jump brings the player to a new continent and a wonder at once.</summary>
+        readonly Queue<(string small, string big)> tidings = new Queue<(string, string)>();
+        float tidingAt;
+
+        /// <summary>The first time somebody comes to a city, a wonder or a camp.</summary>
+        void Reached(Sight sight)
+        {
+            if (!First(sight.id)) return;
+            int seen = 0, all = 0;
+            // Seven were chosen in our time. The pyramids are the only one left of the seven before them.
+            if (sight.id == "giza") { tidings.Enqueue(("THE LAST WONDER OF THE ANCIENT WORLD", sight.name)); return; }
+            foreach (var s in Sights.All) if (s.kind == sight.kind && s.id != "giza") { all++; if (save.station.seen.Contains(Been + s.id)) seen++; }
+            tidings.Enqueue((sight.kind == SightKind.Camp ? "YOU HAVE REACHED" : $"{(sight.kind == SightKind.City ? "CITY" : "WONDER")} {seen} OF {all}", sight.name));
+        }
+
+        /// <summary>The same for a mountain range or a desert.</summary>
+        void Reached(string region) { if (!player.airborne && First(region)) tidings.Enqueue(("YOU HAVE REACHED", region)); }
+
+        bool First(string place)
+        {
+            if (save.station.seen.Contains(Been + place)) return false;
+            save.station.seen.Add(Been + place);
+            return true;
         }
 
         // ------------------------------------------------------------ residents
@@ -138,7 +168,7 @@ namespace Nostravector
             if (others && talkingTo != null) StopTalking();
             crowd.MoveTo(meeting != null ? Flat(planet.Stand(meeting.latitude, meeting.longitude)) : Vector2.zero, others);
             speech.place = meeting != null ? WorldPlaces.Continent(meeting.latitude, meeting.longitude) : Residents.Antarctica;
-            if (others && meeting != null) ui.Notice("YOU HAVE REACHED", meeting.name.ToUpperInvariant(), 5f);
+            if (others && meeting != null && camp.town.Sights.At(player.at, 60f) == null) ui.Notice("YOU HAVE REACHED", meeting.name.ToUpperInvariant(), 5f);
         }
 
         string OfFriends(Resident r, Personality mind)
@@ -264,6 +294,8 @@ namespace Nostravector
                 if (s.pieces.Exists(p => p.kind == "floor")) Add("Your building", "home", (s.latitude, s.longitude));
                 foreach (var p in s.pieces) if (p.kind == "teleporter") Add(p.text, "pad", (s.latitude, s.longitude));
             }
+            foreach (var s in Sights.All) Add(s.name, s.kind == SightKind.City ? "city" : s.kind == SightKind.Wonder ? "wonder" : "camp", (s.latitude, s.longitude), $"{s.country}{(save.station.seen.Contains(Been + s.id) ? "  \u00b7  visited" : "")}");
+            if (!close) foreach (var (name, latitude, longitude) in WorldPlaces.Landscapes) Add(name, "region", (latitude, longitude));
             foreach (var r in save.works.rovers) Add("Rover", "home", (r.latitude, r.longitude));
 
             var reached = save.station.continents;

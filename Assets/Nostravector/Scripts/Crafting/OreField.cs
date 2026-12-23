@@ -162,7 +162,7 @@ namespace Nostravector
                 var d = tile.Direction(u, v);
                 var s = planet.Terra.At(d, 1f);
                 double home = math.length(d - Terra.Direction(Terra.HomeLatitude, Terra.HomeLongitude)) * Terra.Radius;
-                if (s.height < 0.9f || home < 190.0) continue;
+                if (s.height < 0.9f || home < 190.0 || Sights.Covers(d)) continue;
                 var (latitude, longitude) = Terra.Place(d);
                 Weigh(s, latitude, longitude, home, weights);
                 float all = 0f;

@@ -13,11 +13,12 @@ namespace Nostravector
         /// <summary>One mesh for everything solid and one for each colour of light. Clear them with Strip.</summary>
         public static void Under(Transform parent, Pen pen, string name, bool shadows = true)
         {
-            if (!pen.solid.Empty) Piece(parent, pen.solid.Make(name), Resources.Load<Material>("Planet/Gear"), name, shadows);
-            foreach (var pair in pen.glows) if (!pair.Value.Empty) Piece(parent, pair.Value.Make(name + " light"), Lamp(pair.Key), name + " light", false);
+            if (!pen.solid.Empty) Mesh(parent, pen.solid.Make(name), Resources.Load<Material>("Planet/Gear"), name, shadows);
+            foreach (var pair in pen.glows) if (!pair.Value.Empty) Mesh(parent, pair.Value.Make(name + " light"), Lamp(pair.Key), name + " light", false);
         }
 
-        static void Piece(Transform parent, Mesh mesh, Material material, string name, bool shadows)
+        /// <summary>One mesh that goes when its object goes.</summary>
+        public static GameObject Mesh(Transform parent, UnityEngine.Mesh mesh, Material material, string name, bool shadows)
         {
             var o = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer)) { layer = parent.gameObject.layer };
             o.transform.SetParent(parent, false);
@@ -28,6 +29,7 @@ namespace Nostravector
             view.lightProbeUsage = LightProbeUsage.Off;
             view.reflectionProbeUsage = ReflectionProbeUsage.Off;
             o.AddComponent<Drawn>();
+            return o;
         }
 
         /// <summary>The material of a lamp in one colour, shared by everything that shines in it.</summary>

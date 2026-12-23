@@ -299,6 +299,8 @@ namespace Nostravector
                 if (Flat(at) < 20f) return "This is where everybody meets. Build a little further out";
                 if (Flat(at - new Vector3(5f, 0f, -20f)) < 12f) return "Too close to the station";
             }
+            var sight = town.Sights.At(at);
+            if (sight != null && town.Sights.Built(at, 2.5f)) return $"{sight.sight.name} is built already. Go a little further out";
             if (town.Neighbour(at, 7f) != null) return "Too close to somebody\u2019s house";
             float room = Kind.snap == Snap.Free ? 0.4f : 1.4f;
             if (Kind.snap != Snap.Edge && Kind.snap != Snap.Corner && next.y < 1f)

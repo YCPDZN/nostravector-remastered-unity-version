@@ -60,6 +60,13 @@ namespace Nostravector
             var station = new Site { id = Station, owner = Station, latitude = latitude, longitude = longitude, height = planet.Terra.At(Terra.Direction(latitude, longitude), 1f).height };
             station.pieces.Add(new Placed { kind = "teleporter", text = "Research station" });
             town.Adopt(station);
+            foreach (var s in Sights.All)
+            {
+                (latitude, longitude) = s.Place(s.padX, s.padZ);
+                var public_ = new Site { id = s.id, owner = Station, latitude = latitude, longitude = longitude, height = planet.Terra.At(Terra.Direction(latitude, longitude), 1f).height + (s.kind == SightKind.City ? 0.06f : 0f) };
+                public_.pieces.Add(new Placed { kind = "teleporter", text = s.name });
+                town.Adopt(public_);
+            }
             builder.Built += Built;
         }
 
@@ -412,14 +419,20 @@ namespace Nostravector
             ui.Sheet.Show(page);
         }
 
+        static readonly string[] PadGroups = { "THE STATION AND YOUR OWN", "CITIES", "WONDERS OF THE WORLD", "OUT IN THE WILD" };
+
         void Pads(Placed here)
         {
-            var page = new CraftPage { title = "TELEPORTER", foot = "Every teleporter reaches every other one.", empty = "There is no other teleporter yet. Build one and it links up by itself." };
+            var page = new CraftPage { title = "TELEPORTER", foot = "Every teleporter reaches every other one. The cities and the wonders have their own.", empty = "There is no other teleporter yet. Build one and it links up by itself." };
             var self = planet.DirectionAt(player.at);
-            foreach (var v in town.Sites)
+            int Group(Site s) => s.owner.Length == 0 || s.id == Station ? 0 : 1 + (int)Sights.Get(s.id).kind;
+            int group = -1;
+            foreach (var v in town.Sites.Where(v => v.site.owner.Length == 0 || v.site.owner == Station).OrderBy(v => Group(v.site)))
                 foreach (var p in v.site.pieces)
                 {
-                    if (p.kind != "teleporter" || p == here || v.site.owner.Length > 0 && v.site.owner != Station) continue;
+                    if (p.kind != "teleporter" || p == here) continue;
+                    if (group != Group(v.site)) page.rows.Add(new CraftRow { heading = true, label = PadGroups[group = Group(v.site)] });
+                    var sight = group > 0 ? Sights.Get(v.site.id) : null;
                     var place = p;
                     var site = v;
                     var (latitude, longitude) = v.PlaceOf(p);
@@ -427,7 +440,7 @@ namespace Nostravector
                     page.rows.Add(new CraftRow
                     {
                         item = "teleporter", label = p.text.Length > 0 ? p.text : "Teleporter", note = metres < 1000 ? $"{metres:0} m" : $"{metres / 1000:0.0} km",
-                        about = $"{WorldPlaces.Continent(latitude, longitude)}\n{WorldPlaces.Degrees(latitude, longitude)}",
+                        about = sight != null ? $"{sight.country}\n\n{sight.note}\n\n{(save.station.seen.Contains(FrontierDirector.Been + sight.id) ? "You have been there." : "You have not been there yet.")}" : $"{WorldPlaces.Continent(latitude, longitude)}\n{WorldPlaces.Degrees(latitude, longitude)}",
                         chosen = () => { ui.CloseSheet(); Sounded?.Invoke(beep, 0.5f); Travel?.Invoke(latitude, longitude, site.site.height + place.y); }
                     });
                 }

@@ -350,7 +350,9 @@ namespace Nostravector
                     if (keys.digit2Key.wasPressedThisFrame) ui.Toggle(1);
                     if (keys.digit3Key.wasPressedThisFrame) ui.Toggle(2);
                     if (keys.digit4Key.wasPressedThisFrame) ui.Toggle(3);
-                    if (keys.nKey.wasPressedThisFrame) ui.Toggle(4);
+                    if (keys.digit5Key.wasPressedThisFrame) ui.Toggle(4);
+                    if (keys.digit6Key.wasPressedThisFrame) ui.Toggle(5);
+                    if (keys.nKey.wasPressedThisFrame) ui.Toggle(FrontierView.Layers.Length);
                 }
             }
             var mouse = Mouse.current;
@@ -603,14 +605,19 @@ namespace Nostravector
                 signAt = 0.5f;
                 var (latitude, longitude) = planet.PlaceOf(player.at);
                 bool wet = player.swimming || soil.height < -1.5f;
-                string land = WorldPlaces.Continent(latitude, longitude), name = wet ? WorldPlaces.Sea(latitude, longitude) : land;
-                ui.Sign(name, $"{WorldPlaces.Degrees(latitude, longitude)}     {Mathf.Max(soil.height, 0f) + player.Above:0} m     {sky.Warmth:0} \u00b0C");
+                string land = WorldPlaces.Continent(latitude, longitude), name = wet ? WorldPlaces.Sea(latitude, longitude) : land, region = wet ? null : WorldPlaces.Region(latitude, longitude);
+                var sight = camp.town.Sights.At(player.at)?.sight;
+                ui.Sign(sight != null ? sight.name : region ?? name, $"{WorldPlaces.Degrees(latitude, longitude)}     {Mathf.Max(soil.height, 0f) + player.Above:0} m     {sky.Warmth:0} \u00b0C");
                 continent = name;
                 if (!wet && !player.airborne && !save.station.continents.Contains(land))
                 {
                     save.station.continents.Add(land);
-                    if (land != Here) { ui.Notice($"CONTINENT {save.station.continents.Count} OF 7", land.ToUpperInvariant(), 5f); Snapshot(); }
+                    if (land != Here) { tidings.Enqueue(($"CONTINENT {save.station.continents.Count} OF 7", land)); Snapshot(); }
                 }
+                if (sight != null) Reached(sight);
+                else if (region != null) Reached(region);
+                if (tidings.Count > 0 && (tidingAt -= 0.5f) <= 0f) { var (small, big) = tidings.Dequeue(); ui.Notice(small, big.ToUpperInvariant(), 5f); tidingAt = 5.5f; }
+                else if (tidings.Count == 0) tidingAt = 0f;
                 if (ui.MapOpen) Chart();
                 Gather(false);
             }

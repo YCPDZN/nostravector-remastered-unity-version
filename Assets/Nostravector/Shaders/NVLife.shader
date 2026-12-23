@@ -6,6 +6,8 @@ Shader "Nostravector/Life"
         _Snow ("Snow lying on top", Range(0, 1)) = 0
         _Bend ("How far the wind bends it", Range(0, 1)) = 0.12
         _Bright ("Brightness", Range(0, 3)) = 1
+        // Plants differ a little from spot to spot. What moves or was built must not, or it would flicker on its way.
+        _Vary ("Differs from place to place", Range(0, 1)) = 1
     }
     SubShader
     {
@@ -14,7 +16,7 @@ Shader "Nostravector/Life"
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         CBUFFER_START(UnityPerMaterial)
-            float _Snow, _Bend, _Bright;
+            float _Snow, _Bend, _Bright, _Vary;
         CBUFFER_END
         float3 Blown(float3 ws, float amount)
         {
@@ -39,7 +41,7 @@ Shader "Nostravector/Life"
             #include "NVPrologue.hlsl"
             #include "NVWorld.hlsl"
             struct A { float4 pos : POSITION; float3 n : NORMAL; half4 c : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
-            struct V { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float3 n : TEXCOORD1; half4 c : COLOR; };
+            struct V { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float3 n : TEXCOORD1; float3 grain : TEXCOORD2; half4 c : COLOR; };
             V vert(A i)
             {
                 UNITY_SETUP_INSTANCE_ID(i);
@@ -49,16 +51,17 @@ Shader "Nostravector/Life"
                 o.cs = TransformWorldToHClip(o.ws);
                 o.n = TransformObjectToWorldNormal(i.n);
                 float vary = NVHash(floor(root * 3.1));
-                o.c = half4(pow(max(i.c.rgb, 0.0), 2.2) * _Bright * lerp(float3(0.78, 0.84, 0.80), float3(1.24, 1.12, 0.96), vary), i.c.a);
+                o.c = half4(pow(max(i.c.rgb, 0.0), 2.2) * _Bright * lerp(1.0, lerp(float3(0.78, 0.84, 0.80), float3(1.24, 1.12, 0.96), vary), _Vary), i.c.a);
+                o.grain = lerp(i.pos.xyz, o.ws, step(0.5, _Vary));
                 return o;
             }
             half4 frag(V i, FRONT_FACE_TYPE face : FRONT_FACE_SEMANTIC) : SV_Target
             {
                 float3 N = normalize(i.n) * IS_FRONT_VFACE(face, 1.0, -1.0);
                 #ifdef NV_PHONE
-                float speck = NVTileFar(i.ws.xz * 9.0 + i.ws.y * float2(5.3, -7.1)).y;
+                float speck = NVTileFar(i.grain.xz * 9.0 + i.grain.y * float2(5.3, -7.1)).y;
                 #else
-                float speck = NVNoise(i.ws * 9.0);
+                float speck = NVNoise(i.grain * 9.0);
                 #endif
                 half3 albedo = i.c.rgb * (0.78 + 0.44 * speck);
                 albedo = lerp(albedo, half3(0.80, 0.86, 0.94), _Snow * smoothstep(0.25, 0.62, N.y + (speck - 0.5) * 0.5));

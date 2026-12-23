@@ -414,6 +414,42 @@
     background-color: rgb(79, 220, 255);
 }
 
+.atlas__dot--city {
+    border-radius: 2px;
+    background-color: rgb(240, 240, 236);
+}
+
+.atlas__dot--wonder {
+    background-color: rgb(255, 178, 122);
+}
+
+.atlas__dot--camp {
+    border-radius: 2px;
+    background-color: rgb(148, 196, 140);
+}
+
+.atlas__dot--animal {
+    width: 10px;
+    height: 10px;
+    margin-left: -5px;
+    margin-top: -5px;
+    background-color: rgb(214, 160, 118);
+}
+
+/* A landscape has a name and no dot. */
+.atlas__dot--region {
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.atlas__dot--region .atlas__name {
+    font-size: 15px;
+    -unity-font-style: italic;
+    -unity-text-align: upper-center;
+    color: rgb(173, 184, 206);
+    background-color: rgba(4, 5, 10, 0.45);
+}
+
 .atlas__dot--you {
     width: 20px;
     height: 20px;
@@ -424,19 +460,12 @@
 
 .atlas__name {
     position: absolute;
-    left: 16px;
-    top: -6px;
     padding: 0 6px;
     font-size: 17px;
+    white-space: nowrap;
+    -unity-text-align: upper-center;
     color: var(--frost);
     background-color: rgba(4, 5, 10, 0.55);
-}
-
-/* Near the right edge the name goes to the other side. */
-.atlas__name--left {
-    left: auto;
-    right: 16px;
-    -unity-text-align: upper-right;
 }
 
 /* Snow and sand in daylight are bright, so everything that lies over the world has a shade under it. */

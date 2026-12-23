@@ -180,6 +180,27 @@ namespace Nostravector
         }
     }
 
+    /// <summary>Measures the land on a square grid around a place, against its level.</summary>
+    [BurstCompile(FloatPrecision.High, FloatMode.Strict)]
+    public struct LandJob : IJob
+    {
+        [ReadOnly] public Terra terra;
+        public double3 up, east, north;
+        public float level, step;
+        public int side;
+        [WriteOnly] public NativeArray<float> heights;
+
+        public void Execute()
+        {
+            for (int j = 0; j < side; j++)
+                for (int i = 0; i < side; i++)
+                {
+                    double x = (i - (side - 1) * 0.5) * step, z = (j - (side - 1) * 0.5) * step;
+                    heights[j * side + i] = (float)(terra.At(math.normalize(up * Terra.Radius + east * x + north * z), step).height - level - (x * x + z * z) / (2.0 * Terra.Radius));
+                }
+        }
+    }
+
     /// <summary>Decides what stands on one cell: trees on large cells, stones and bushes on smaller ones, grass on the smallest.</summary>
     [BurstCompile(FloatPrecision.High, FloatMode.Strict)]
     public struct LifeJob : IJob

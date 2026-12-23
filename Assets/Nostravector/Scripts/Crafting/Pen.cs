@@ -32,6 +32,13 @@ namespace Nostravector
         /// <summary>By the colour they shine in.</summary>
         public readonly Dictionary<Color32, Layer> glows = new Dictionary<Color32, Layer>();
 
+        /// <summary>Lets go of everything drawn so far.</summary>
+        public void Clear()
+        {
+            foreach (var l in new List<Layer>(glows.Values) { solid }) { l.points.Clear(); l.points.TrimExcess(); l.normals.Clear(); l.normals.TrimExcess(); l.colours.Clear(); l.colours.TrimExcess(); l.triangles.Clear(); l.triangles.TrimExcess(); }
+            glows.Clear();
+        }
+
         Layer into;
         Color32 colour = new Color32(255, 255, 255, 0);
         Vector3 origin, right = Vector3.right, up = Vector3.up, forward = Vector3.forward;

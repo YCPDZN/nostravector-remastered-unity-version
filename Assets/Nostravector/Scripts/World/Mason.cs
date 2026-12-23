@@ -48,6 +48,47 @@ namespace Nostravector
             return Mathf.Lerp(Mathf.Lerp(heights[k], heights[k + 1], u - i), Mathf.Lerp(heights[k + side], heights[k + side + 1], u - i), v - j);
         };
 
+        // ------------------------------------------------------------ one of the sights
+
+        /// <summary>How many heights along one side of the grid that is measured before a place is built.</summary>
+        public const int Side = 121;
+        static bool Even(Sight s) => !s.wild && s.kind != SightKind.Camp;
+        /// <summary>Metres between them.</summary>
+        public static float Step(Sight s) => Even(s) ? 6f : 4f;
+
+        /// <summary>Builds a place on the land that was measured around it. Can take a quarter of a second.</summary>
+        public static Mason For(Sight s, bool plain, float[] heights)
+        {
+            var land = Land(heights, Side, Step(s));
+            var m = new Mason(Array.IndexOf(Sights.All, s) * 31 + 7, plain, Even(s) ? null : land) { land = land };
+            s.build(m);
+            m.haunts.RemoveAll(h => m.solids.Holds(new Vector3(h.at.x, m.Ground(h.at.x, h.at.y) + 0.7f, h.at.y), 0.4f));
+            for (int i = 0; i < m.loops.Count; i++) m.loops[i] = (m.Clear(m.loops[i].way), m.loops[i].pace);
+            return m;
+        }
+
+        /// <summary>Moves a round trip a little aside or higher until no tower stands in its way.</summary>
+        Vector3[] Clear(Vector3[] way)
+        {
+            float round = SightShow.Round(way);
+            foreach (float up in new[] { 0f, 5f, 10f, 16f, 24f, 34f, 46f, 60f, 80f, 110f, 150f })
+                foreach (var (x, z) in new[] { (0f, 0f), (7f, 0f), (-7f, 0f), (0f, 7f), (0f, -7f), (14f, 0f), (-14f, 0f), (0f, 14f), (0f, -14f) })
+                {
+                    var moved = Array.ConvertAll(way, p => p + new Vector3(x, up, z));
+                    bool clear = true;
+                    for (float t = 0f; t < round && clear; t += 2f) clear = !solids.Holds(SightShow.Along(moved, t), 2.8f);
+                    if (clear) return moved;
+                }
+            return way;
+        }
+
+        Func<float, float, float> land;
+        /// <summary>How far the land outside a town rises above its streets.</summary>
+        public float Rise(float x, float z) => land != null ? land(x, z) - Ground(x, z) : 0f;
+
+        /// <summary>Once it hangs in the scene, the shapes themselves are no longer needed.</summary>
+        public void Forget() { pen.Clear(); wheels.Clear(); }
+
         public float Luck() => (float)luck.NextDouble();
         public float Luck(float from, float to) => from + (to - from) * Luck();
         public T Pick<T>(params T[] some) => some[luck.Next(some.Length)];
