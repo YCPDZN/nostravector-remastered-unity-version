@@ -100,7 +100,7 @@ namespace Nostravector
             new Sight
             {
                 id = "paris", name = "New Paris", kind = SightKind.City, country = "Europe \u00b7 France", latitude = 48.857, longitude = 2.352, flat = 215f, level = 3.4f, cuts = And(River(14f, Seine), Heap(60, 150, 60, 150, 17f, 21f, 42f)), padX = 14f, padZ = -14f, meetX = 4f, meetZ = -8f,
-                note = "Eiffel\u2019s tower was forged again in 2190. Its beacon still guides the airships up the Seine.", build = Cities.Paris
+                note = "Eiffel\u2019s tower was forged again after the war. Its beacon still guides the airships up the Seine.", build = Cities.Paris
             },
             new Sight
             {

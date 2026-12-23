@@ -62,9 +62,18 @@ namespace Nostravector
             var land = Land(heights, Side, Step(s));
             var m = new Mason(Array.IndexOf(Sights.All, s) * 31 + 7, plain, Even(s) ? null : land) { land = land };
             s.build(m);
-            m.haunts.RemoveAll(h => m.solids.Holds(new Vector3(h.at.x, m.Ground(h.at.x, h.at.y) + 0.7f, h.at.y), 0.4f));
+            m.haunts.RemoveAll(h => !m.Roomy(h.at, h.roam));
             for (int i = 0; i < m.loops.Count; i++) m.loops[i] = (m.Clear(m.loops[i].way), m.loops[i].pace);
             return m;
+        }
+
+        /// <summary>Whether people can stand at a haunt and in most of what lies round it.</summary>
+        bool Roomy(Vector2 at, float roam)
+        {
+            bool Stands(float x, float z) => !solids.Holds(new Vector3(x, Ground(x, z) + 0.7f, z), 0.4f);
+            int free = 0;
+            for (int i = 0; i < 12; i++) if (Stands(at.x + Mathf.Cos(i * 2.4f) * roam * Mathf.Sqrt(i / 11f), at.y + Mathf.Sin(i * 2.4f) * roam * Mathf.Sqrt(i / 11f))) free++;
+            return Stands(at.x, at.y) && free >= 5;
         }
 
         /// <summary>Moves a round trip a little aside or higher until no tower stands in its way.</summary>

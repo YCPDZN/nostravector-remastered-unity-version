@@ -20,17 +20,25 @@ namespace Nostravector
         static readonly string[] Finds = { "ice", "stone", "scrap metal", "frost crystal" };
         static readonly string[] Elsewhere = { "Malana", "Aridaxx", "Eris", "Mars", "the Moon" };
 
-        readonly Dictionary<string, string[]> sets;
+        protected readonly Dictionary<string, string[]> sets;
         readonly ILookup<string, Exchange> pairs;
         readonly string player;
         /// <summary>Where the conversation takes place: Antarctica, or wherever they met.</summary>
         public string place;
 
-        public Speech(string json, string player, string place)
+        /// <param name="more">More lines in the same form. Where both have talks for two, these are taken.</param>
+        public Speech(string json, string player, string place, string more = null)
         {
             var pack = JsonUtility.FromJson<Pack>(json);
             sets = pack.sets.ToDictionary(s => s.key, s => s.lines);
-            pairs = pack.pairs.ToLookup(p => p.kind);
+            var both = pack.pairs;
+            if (more != null)
+            {
+                var own = JsonUtility.FromJson<Pack>(more);
+                foreach (var s in own.sets) sets[s.key] = s.lines;
+                both = own.pairs.Concat(both.Where(p => own.pairs.All(o => o.kind != p.kind))).ToArray();
+            }
+            pairs = both.ToLookup(p => p.kind);
             this.player = player;
             this.place = place;
         }
@@ -38,12 +46,12 @@ namespace Nostravector
         /// <summary>A line that names a place: "I have been to {where}."</summary>
         public string Of(string kind, string where, Resident who, Personality mind, string other = null)
         {
-            string line = Say(kind, who, mind, other)?.Replace("[where]", where);
+            string line = Say(kind, who, mind, other)?.Replace("[where]", where).Replace("[WHERE]", where.ToUpperInvariant());
             return string.IsNullOrEmpty(line) ? line : char.ToUpperInvariant(line[0]) + line.Substring(1);
         }
 
         /// <summary>A line of one kind, such as greet, bye or doing: by temperament, then alignment, then whatever suits anybody.</summary>
-        public string Say(string kind, Resident who, Personality mind, string other = null)
+        public virtual string Say(string kind, Resident who, Personality mind, string other = null)
         {
             var own = mind.traits.Concat(mind.likes).Where(k => sets.ContainsKey($"{kind}.{k}")).ToArray();
             string side = $"{kind}.{who.alignment.ToString().ToLowerInvariant()}", anyone = kind + ".base";
@@ -54,7 +62,7 @@ namespace Nostravector
         }
 
         /// <summary>Whatever is on their mind: their old job, what they love, their people, the ice.</summary>
-        public string Muse(Resident who, Personality mind)
+        public virtual string Muse(Resident who, Personality mind)
         {
             float r = Random.value;
             if (r < 0.40f) return Say("muse", who, mind);
@@ -68,7 +76,7 @@ namespace Nostravector
         public string About(string key, Resident who, Personality mind) => Finish(Pick(key), who, mind);
 
         /// <summary>Who they are, where they come from, what they did and what they love.</summary>
-        public string Introduce(Resident who, Personality mind) =>
+        public virtual string Introduce(Resident who, Personality mind) =>
             $"{Say("intro", who, mind)} I was {mind.jobName} before all this. {Finish(Pick("likes." + mind.likes[0]), who, mind)}";
 
         /// <summary>Two people, back and forth.</summary>
@@ -79,9 +87,9 @@ namespace Nostravector
             return (Finish(e.first, a, mindA, b.look.callsign), Finish(e.second, b, mindB, a.look.callsign));
         }
 
-        string Pick(string key) => sets.TryGetValue(key, out var lines) ? lines[Random.Range(0, lines.Length)] : null;
+        protected string Pick(string key) => sets.TryGetValue(key, out var lines) ? lines[Random.Range(0, lines.Length)] : null;
 
-        string Finish(string line, Resident who, Personality mind, string other = null)
+        protected string Finish(string line, Resident who, Personality mind, string other = null)
         {
             if (line == null) return null;
             // Worlds are something you stand on, but Antarctica is somewhere you are in.

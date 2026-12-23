@@ -70,7 +70,7 @@ namespace Nostravector
             int kept = opening ? 0 : Mathf.Max(0, choices.IndexOf(screen.focusController.focusedElement as VisualElement));
             talkWho.text = Speech.Name(who.who.look.callsign);
             talkWho.style.color = Residents.Colour(who.who.alignment);
-            talkAbout.text = $"Level {who.level}  \u00b7  {who.who.look.species}  \u00b7  {who.who.alignment}";
+            talkAbout.text = who.who is Stranger s ? $"{s.Role}  \u00b7  {s.look.species}" : $"Level {who.level}  \u00b7  {who.who.look.species}  \u00b7  {who.who.alignment}";
             talkLine.text = line;
             choices.Clear();
             foreach (var (text, chosen) in options)
@@ -110,7 +110,7 @@ namespace Nostravector
             entries.RemoveAt(0);
         }
 
-        public void Tick(float dt, float fade, List<ResidentAgent> around, ResidentAgent talking, Camera view, bool home)
+        public void Tick(float dt, float fade, List<ResidentAgent> around, int ours, ResidentAgent talking, Camera view, bool home)
         {
             clock += dt;
             TickSigns();
@@ -119,8 +119,8 @@ namespace Nostravector
             foreach (var (line, until) in entries) line.style.opacity = Mathf.Clamp01((until - clock) / 2f);
             count.text = !home ? ""
                 : residents == 0 ? "Nobody lives here yet. Send a wanderer into the world from Wanderers, on the main menu."
-                : around.Count == 0 ? "Everybody is elsewhere on Earth. They come and go every few minutes."
-                : around.Count == 1 ? "1 resident nearby" : $"{around.Count} residents nearby";
+                : ours == 0 ? "Everybody is elsewhere on Earth. They come and go every few minutes."
+                : ours == 1 ? "1 resident nearby" : $"{ours} residents nearby";
 
             foreach (var a in around) Place(a, talking, view);
             gone.Clear();
@@ -142,7 +142,7 @@ namespace Nostravector
             tag.root.style.opacity = Mathf.Clamp01((36f - away) / 10f);
             tag.bubble.text = a.saying ?? "";
             tag.bubble.style.display = a.saying != null && away < 24f ? DisplayStyle.Flex : DisplayStyle.None;
-            tag.about.text = $"Level {a.level}  \u00b7  {a.who.look.species}";
+            tag.about.text = a.who is Stranger s ? $"{s.Role}  \u00b7  {s.look.species}" : $"Level {a.level}  \u00b7  {a.who.look.species}";
             tag.about.style.display = away < 14f ? DisplayStyle.Flex : DisplayStyle.None;
         }
 

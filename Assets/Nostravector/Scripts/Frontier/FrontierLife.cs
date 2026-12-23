@@ -53,6 +53,9 @@ namespace Nostravector
             crowd.Solid = p => camp.town.Around(p);
             crowd.PlayerInScene = Flat(player.at);
             crowd.Begin(catalog, (x, z) => { float h = planet.Height(x, z); return Mathf.Max(h, camp.town.Top(x, z, h + 0.6f)); }, speech, rich ? 6 : 3);
+            folk = new Folk(planet, camp.town, catalog, crowd, (x, z) => { float h = planet.Height(x, z); return Mathf.Max(h, camp.town.Top(x, z, h + 0.6f)); });
+            // The chat in the corner is for what the player can hear.
+            folk.crowd.Said += (agent, text) => { if ((agent.at - folk.crowd.Player).magnitude < 12f) ui.Log(agent, text); };
             Gather(false);
             if (StationDirector.JustDreamt) StartCoroutine(Woken());
         }
@@ -108,6 +111,7 @@ namespace Nostravector
         {
             if (story.James.actor.gameObject.activeSelf) yield return story.James.at;
             foreach (var a in crowd.Around) yield return a.actor.ground;
+            foreach (var a in folk.crowd.Around) yield return a.actor.ground;
         }
 
         // ------------------------------------------------------------ places

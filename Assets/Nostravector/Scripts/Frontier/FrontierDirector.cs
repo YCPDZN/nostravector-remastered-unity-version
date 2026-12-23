@@ -40,6 +40,7 @@ namespace Nostravector
         TouchPad.Button jump, attack, chart, bag, build;
         TouchPad.Button[] planning = Array.Empty<TouchPad.Button>();
         ResidentCrowd crowd;
+        Folk folk;
         Planet planet;
         PlanetSky sky;
         PlanetLife life;
@@ -185,6 +186,7 @@ namespace Nostravector
             eye = move(eye);
             focusAt = move(focusAt);
             view.transform.position = move(view.transform.position);
+            folk.Shift(move);
             Gather(true);
         }
 
@@ -201,13 +203,29 @@ namespace Nostravector
         void StartTalking(ResidentAgent who)
         {
             talkingTo = who;
-            crowd.Attend(who);
-            Offer(speech.Say("toPlayer", who.who, who.mind));
+            CrowdOf(who).Attend(who);
+            Offer(SpeechOf(who).Say("toPlayer", who.who, who.mind));
         }
+
+        ResidentCrowd CrowdOf(ResidentAgent who) => who.who is Stranger ? folk.crowd : crowd;
+        Speech SpeechOf(ResidentAgent who) => who.who is Stranger ? folk.speech : speech;
 
         void Offer(string line)
         {
             var (r, mind) = (talkingTo.who, talkingTo.mind);
+            if (r is Stranger)
+            {
+                var words = folk.speech;
+                ui.Talk(talkingTo, line,
+                    ("Who are you?", () => Offer(words.Introduce(r, mind))),
+                    ("What do you do?", () => Offer(words.Work(r, mind))),
+                    ("What is this place like?", () => Offer(words.Here(r, mind))),
+                    ("Where should I go next?", () => Offer(folk.Advice(talkingTo, save.station.seen, luck))),
+                    ("Have you heard any news?", () => Offer(words.Say("news", r, mind))),
+                    ("Any advice?", () => Offer(words.Say("tip", r, mind))),
+                    ("Goodbye.", StopTalking));
+                return;
+            }
             ui.Talk(talkingTo, line,
                 ("What are you up to?", () => Offer(speech.Say("doing", r, mind))),
                 ("Tell me about yourself.", () => Offer(speech.Introduce(r, mind))),
@@ -223,7 +241,7 @@ namespace Nostravector
             var who = talkingTo;
             talkingTo = null;
             ui.StopTalking();
-            crowd.Dismiss(speech.Say("farewell", who.who, who.mind));
+            CrowdOf(who).Dismiss(SpeechOf(who).Say("farewell", who.who, who.mind));
         }
 
         void Cancel()
@@ -284,8 +302,10 @@ namespace Nostravector
             beacon.gameObject.SetActive(Mathf.Repeat(Time.time, 2.4f) < 0.35f);
             crowd.PlayerInScene = Flat(player.at);
             if (planet.AtHome || meeting != null) crowd.Tick(dt, DateTime.UtcNow);
+            folk.indoors = tale.Storm > 0.3f && planet.PlaceOf(player.at).latitude < -62.0;
+            folk.Tick(player.at, dt);
             pause.Tick();
-            var near = crowd.gameObject.activeSelf && talkingTo == null && free && !player.airborne && !camp.Driving && !camp.Building ? crowd.Nearest(TalkDistance) : null;
+            var near = talkingTo == null && free && !player.airborne && !camp.Driving && !camp.Building ? Nearest() : null;
             string offer = free && !camp.Building ? camp.Driving ? camp.Offer : story.Offer ?? tale.Offer : null, thing = free && near == null && offer == null ? camp.Offer : null;
             var friend = free && offer == null && near == null && thing == null && !camp.Driving && !camp.Building && !player.airborne && !player.swimming ? animals.Friend(player.at, player.heading) : null;
             ui.Prompt(offer ?? (near != null ? $"Talk to {Speech.Name(near.who.look.callsign)}" : friend != null ? $"Stroke the {Wildlife.Called(friend.kind)}" : thing));
@@ -301,7 +321,10 @@ namespace Nostravector
 
             Look(dt);
             // Nobody is seen from the inside when the camera backs into them.
-            foreach (var a in crowd.Around)
+            everyone.Clear();
+            everyone.AddRange(crowd.Around);
+            everyone.AddRange(folk.crowd.Around);
+            foreach (var a in everyone)
             {
                 var way = a.actor.ground - eye;
                 a.actor.gameObject.SetActive(a == talkingTo || way.x * way.x + way.z * way.z > 0.8f);
@@ -312,7 +335,17 @@ namespace Nostravector
             else if (story.Holds) player.actor.Body.gameObject.SetActive(true);
             PushWeather(dt);
             Signs(dt);
-            ui.Tick(dt, fade, crowd.Around, talkingTo, view, planet.AtHome || meeting != null);
+            ui.Tick(dt, fade, everyone, crowd.Around.Count, talkingTo, view, planet.AtHome || meeting != null);
+        }
+
+        readonly System.Collections.Generic.List<ResidentAgent> everyone = new System.Collections.Generic.List<ResidentAgent>();
+        readonly System.Random luck = new System.Random();
+
+        /// <summary>The nearest person to talk to, resident or not.</summary>
+        ResidentAgent Nearest()
+        {
+            var ours = crowd.gameObject.activeSelf ? crowd.Nearest(TalkDistance) : null;
+            return folk.crowd.Nearest(ours != null ? (ours.at - crowd.Player).magnitude : TalkDistance) ?? ours;
         }
 
         /// <summary>The mouse turns the camera while walking and is a pointer in every menu.</summary>
