@@ -263,6 +263,78 @@ MonoBehaviour:
       - Nyrexia Erisconos is a princess of the Erisian Empire and a sister of Alexia Erisconos and of Vishara Erisconos herself, the Matriarch of Eris.
       - Where her sisters are patient and unreadable in the Erisian way, Nyrexia is curious and impatient, and far too interested in the rest of the galaxy for a princess of the oldest court in the solar system. She has slipped her bodyguards more times than the great houses like to admit.
       - She travels with you partly out of loyalty, partly out of curiosity, and partly, she admits, because it annoys her family.
+    - id: khazglar
+      name: Khazglar
+      title: The Hermit of Olympus Mons
+      chapter: 3
+      body: {fileID: 8925287129694017613, guid: b9c00233718d6f54d806fa64827c2b12, type: 3}
+      stance: Gentle and solitary. Khazglar helps whoever climbs his mountain, but he has never once come down it to look for trouble.
+      facts:
+      - label: Species
+        value: Martian
+      - label: Homeworld
+        value: Mars
+      - label: Home
+        value: A stone hut at the summit of Olympus Mons
+      - label: Trade
+        value: Ships, engines and anything else that is broken
+      - label: Brother
+        value: Khalmar
+      - label: Weapon
+        value: "A craftsman\u2019s hammer"
+      - label: Alignment
+        value: Neutral Good
+      text:
+      - Khazglar is a Martian, one of a people most humans still do not believe exist. He lives alone at the top of Olympus Mons, the tallest mountain in Sol, where most travellers hear the wind and turn back before they find his door. He says it is quiet enough up there to hear what a damaged engine is trying to say.
+      - Those who finish the climb find him patient, oddly funny and far better informed about the solar system than a hermit has any right to be. He will mend your ship and tell you exactly what you did wrong to it. He does not like crowds, cities or questions about his past.
+      - He can also tell you why Mars is red. It had seas once, until Jacobus, a Hamadalian exile, ruled it for the Grob Robotic Collective and ruined it so thoroughly that the water never came back. Khazglar says you can still read it in the rock.
+      - He does not like to fight. The hammer is there for the ones who mistake that for being unable to.
+    - id: charon
+      name: Charon
+      title: The Robot of Charon
+      chapter: 3
+      body: {fileID: 5993037671639164779, guid: ef5b1b2f0c89604498999cfa8a0f2302, type: 3}
+      stance: Built for work, chooses kindness. Charon has no orders telling him to be good; he simply decided to be.
+      facts:
+      - label: Type
+        value: Industrial humanoid robot
+      - label: Origin
+        value: Charon, moon of Pluto
+      - label: Made for
+        value: Heavy work and maintenance, Charon Station
+      - label: Sister
+        value: Kizna
+      - label: Weapon
+        value: Grinding cutters
+      - label: Alignment
+        value: Neutral Good
+      text:
+      - "Charon is a robot from Pluto\u2019s largest moon, and he took the moon\u2019s name as his own. He was built for heavy work at the cold edge of Sol: hauling ice, drilling rock, and keeping the station\u2019s airlock and reactor running where no human could survive for long."
+      - Who built him, and why they left, is a question he answers differently every time. His chassis is scratched and his paint is chipped, but every bolt is tight, and his dry sense of humour has survived a very long time alone.
+      - "When Hawthorne\u2019s people came to drill under the ice, Charon dropped a small mountain on their drill. When they came back, he dropped another. He is fiercely protective of his sister, Kizna, and of anyone she decides to trust."
+    - id: kizna
+      name: Kizna
+      title: Loyal guardian
+      chapter: 3
+      body: {fileID: 6682763721777684636, guid: 8e2beb37e663e3f4581042f750aa006e, type: 3}
+      stance: Duty with a heart. Once Kizna gives her loyalty, she keeps it, and she keeps you alive.
+      facts:
+      - label: Type
+        value: Humanoid robot
+      - label: Origin
+        value: Charon, moon of Pluto
+      - label: Brother
+        value: Charon
+      - label: Serves
+        value: You, the wanderer
+      - label: Weapon
+        value: Precision cutters
+      - label: Alignment
+        value: Lawful Good
+      text:
+      - "Kizna is Charon\u2019s sister, built alongside him on the moon of Pluto: lighter, quicker and more precise. Where Charon was made to lift, Kizna was made to watch over things."
+      - "The moon\u2019s reactor needs them both until the next alignment, so the two of them cannot simply leave. Kizna has already decided that when they can, they will come and find you."
+      - She will not explain why she chose you, only that she did, and that the choice is final. She warns you before you walk into danger, quietly corrects your maths, and apologises to the people she has to fight. Charon calls her the sensible one. Kizna has never argued with that.
   - title: Terra Imperia
     secret: 0
     entries:
@@ -289,6 +361,29 @@ MonoBehaviour:
       - Thomas Hawthorne is the Grand Imperarch of Terra Imperia. For years he was also the Head of Government of the Human Federation of Sol, running its day-to-day affairs from the seat beside President Darius Ancin.
       - 'He despises Darius. To Hawthorne the President is a speech-maker who mistakes kindness for leadership, and the Federation a soft republic that will not survive the galaxy it has just met. Terra Imperia was his answer: an army and an order loyal to him rather than to any vote.'
       - When Darius finally took the government back, Hawthorne did not go quietly. He took Terra Imperia with him.
+    - id: silas
+      name: Silas Brennan
+      title: Right hand of Thomas Hawthorne
+      chapter: 3
+      body: {fileID: 3019097111443849337, guid: 213fbc34df90c0a42bea50bb6ad408a7, type: 3}
+      stance: Loyal to Hawthorne before anything else. Silas does not ask why an order was given, only how soon it has to be done.
+      facts:
+      - label: Species
+        value: Human
+      - label: Role
+        value: "Hawthorne\u2019s right-hand man"
+      - label: Mission
+        value: Find the Wanderer, in Antarctica
+      - label: Answers to
+        value: Thomas Hawthorne
+      - label: Allegiance
+        value: Terra Imperia
+      - label: Alignment
+        value: Lawful Evil
+      text:
+      - "Silas Brennan is Thomas Hawthorne\u2019s right-hand man. When the Grand Imperarch wants something done quietly, and done once, he sends Silas."
+      - 'He was sent to Antarctica to find the Wanderer: you. He met James Brown out on the ice, in black armour and a closed helmet, and heard from him that somebody had survived the drop. Silas told him a survivor was never part of the arrangement. He did not say that a survivor was exactly what he had come for.'
+      - He left James with orders to keep you warm, and close. Terra Imperia would want a look at you.
     - id: james
       name: James Brown
       title: Pontifex Maximus of Terra Imperia
