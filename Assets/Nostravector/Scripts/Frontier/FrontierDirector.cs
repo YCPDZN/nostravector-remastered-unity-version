@@ -287,13 +287,15 @@ namespace Nostravector
             pause.Tick();
             var near = crowd.gameObject.activeSelf && talkingTo == null && free && !player.airborne && !camp.Driving && !camp.Building ? crowd.Nearest(TalkDistance) : null;
             string offer = free && !camp.Building ? camp.Driving ? camp.Offer : story.Offer ?? tale.Offer : null, thing = free && near == null && offer == null ? camp.Offer : null;
-            ui.Prompt(offer ?? (near != null ? $"Talk to {Speech.Name(near.who.look.callsign)}" : thing));
+            var friend = free && offer == null && near == null && thing == null && !camp.Driving && !camp.Building && !player.airborne && !player.swimming ? animals.Friend(player.at, player.heading) : null;
+            ui.Prompt(offer ?? (near != null ? $"Talk to {Speech.Name(near.who.look.callsign)}" : friend != null ? $"Stroke the {Wildlife.Called(friend.kind)}" : thing));
             if (keys.use)
             {
                 if (camp.Driving) { if (offer != null) camp.Use(); }
                 else if (offer != null) { if (story.Offer != null) story.Use(); else tale.Use(); }
                 else if (near != null) StartTalking(near);
                 else if (thing != null) camp.Use();
+                else if (friend != null) ui.Gain(animals.Stroke(friend), true);
             }
             ui.Plan(camp.Building && talkingTo == null && !camp.SheetOpen && !ui.MapOpen && !story.Holds ? camp.builder : null);
 
@@ -436,6 +438,7 @@ namespace Nostravector
             if (keys.attack && !player.swimming && body.Attack()) { effects.pitch = UnityEngine.Random.Range(0.9f, 1.15f); effects.PlayOneShot(swing, 0.5f * loud); }
             if (body.Struck)
             {
+                animals.Struck(player.at, player.heading);
                 if (camp.Struck()) { effects.PlayOneShot(smash, 0.8f * loud); shake = 0.7f; }
                 shake = Mathf.Max(shake, 0.18f);
             }

@@ -17,6 +17,7 @@ namespace Nostravector
         ResidentLives lives;
         Neighbourhood houses;
         NearMap around;
+        Wildlife animals;
         Landmark meeting;               // the one the player stands at, with whoever travelled there
         AudioClip warp;
         float houseAt;
@@ -32,6 +33,7 @@ namespace Nostravector
             tale = CampStory.Begin(planet, story, ui, camp, player, save);
             around = new NearMap(planet, camp.town.Sights);
             warp = Sounds.Warp();
+            animals = Wildlife.Begin(planet, life, camp.town);
 
             // Only now are there walls and floors to stand on.
             camp.town.Look(from);
@@ -94,6 +96,8 @@ namespace Nostravector
         {
             camp.Tick(dt, free, Everybody());
             camp.town.Sights.Tick(player.at, sky.Day, dt);
+            // A rover or a jetpack frightens more than somebody on tiptoe.
+            animals.Tick(player.at, camp.Driving ? Mathf.Abs(camp.Rover.speed) + 3f : player.Pace, dt);
             bool nearHut = planet.AtHome && (Flat(player.at) - Flat(Hut)).magnitude < 9.5f;
             tale.Tick(dt, free, nearHut);
             if (planet.AtHome && (houseAt -= dt) <= 0f) { houseAt = 0.2f; houses.Tick(DateTime.UtcNow); }
@@ -296,6 +300,7 @@ namespace Nostravector
             }
             foreach (var s in Sights.All) Add(s.name, s.kind == SightKind.City ? "city" : s.kind == SightKind.Wonder ? "wonder" : "camp", (s.latitude, s.longitude), $"{s.country}{(save.station.seen.Contains(Been + s.id) ? "  \u00b7  visited" : "")}");
             if (!close) foreach (var (name, latitude, longitude) in WorldPlaces.Landscapes) Add(name, "region", (latitude, longitude));
+            if (close) foreach (var a in animals.Around) Add(a.kind.name, "animal", planet.PlaceOf(a.at));
             foreach (var r in save.works.rovers) Add("Rover", "home", (r.latitude, r.longitude));
 
             var reached = save.station.continents;
