@@ -671,102 +671,6 @@
           "wind": true
         },
         {
-          "id": "croxian",
-          "name": "Croxian Mascar",
-          "title": "Former soldier of Terra Imperia",
-          "chapter": 3,
-          "stance": "A good man who served a bad cause, and is trying to make up for it one decision at a time.",
-          "facts": [
-            {
-              "label": "Species",
-              "value": "Human"
-            },
-            {
-              "label": "Born",
-              "value": "2094 AD, Kaliningrad, Russia, Earth"
-            },
-            {
-              "label": "Raised",
-              "value": "England"
-            },
-            {
-              "label": "Father",
-              "value": "Orion Mascar"
-            },
-            {
-              "label": "Mother",
-              "value": "Talina Mascar"
-            },
-            {
-              "label": "Partner",
-              "value": "Malia de Toro"
-            },
-            {
-              "label": "Formerly",
-              "value": "A soldier of Terra Imperia"
-            },
-            {
-              "label": "Weapon",
-              "value": "Reaper Mascar, a scythe with four blades"
-            },
-            {
-              "label": "Alignment",
-              "value": "Neutral Good"
-            }
-          ],
-          "text": [
-            "Croxian Mascar was born in Kaliningrad, Russia, in 2094 AD, the son of Orion and Talina Mascar, and raised in England. He grew up in the rebuilt Britain after the Third World War and joined the army young, as his father had warned him not to.",
-            "He rose quickly as a soldier of Terra Imperia, and he was good at it. He is a former soldier now. He does not talk about why he left, or about what he saw before he did.",
-            "His girlfriend, Malia de Toro, is the one person he never lies to. His father is the one person he cannot bring himself to call."
-          ],
-          "figure": "Croxian",
-          "model": "Croxian",
-          "height": 1.85,
-          "modelHeight": 1.85,
-          "lookRange": 0.9,
-          "wind": true
-        },
-        {
-          "id": "malia",
-          "name": "Malia de Toro",
-          "title": "Terra Imperia",
-          "chapter": 3,
-          "stance": "Professional to the bone. Malia does her job, keeps her word, and keeps her opinions about her employer to herself.",
-          "facts": [
-            {
-              "label": "Species",
-              "value": "Human"
-            },
-            {
-              "label": "Born",
-              "value": "2096 AD, Spain"
-            },
-            {
-              "label": "Works for",
-              "value": "Terra Imperia"
-            },
-            {
-              "label": "Partner",
-              "value": "Croxian Mascar"
-            },
-            {
-              "label": "Alignment",
-              "value": "Lawful Neutral"
-            }
-          ],
-          "text": [
-            "Malia de Toro is a Spanish woman, born in 2096 AD, who also works for Terra Imperia. She is sharp, organised and very difficult to surprise, and she is considerably better at her job than most of the people who give her orders.",
-            "She met Croxian Mascar while they were both in Terra Imperia’s service, and they have been together ever since, even now that he has left and she has not.",
-            "Whether she stays out of loyalty, ambition or something she is not ready to say aloud is the question that hangs over everyone who travels with her."
-          ],
-          "figure": "Malia",
-          "model": "Malia",
-          "height": 1.75,
-          "modelHeight": 1.75,
-          "lookRange": 0.7,
-          "wind": false
-        },
-        {
           "id": "nyrexia",
           "name": "Nyrexia Erisconos",
           "title": "Princess of the Erisian Empire",
@@ -1126,6 +1030,100 @@
           "modelHeight": 2,
           "lookRange": 0.4,
           "wind": false
+        },
+        {
+          "id": "malia",
+          "name": "Malia de Toro",
+          "title": "General of Terra Imperia",
+          "chapter": 3,
+          "stance": "Professional to the bone. Malia follows orders well and questions them quietly.",
+          "facts": [
+            {
+              "label": "Species",
+              "value": "Human"
+            },
+            {
+              "label": "Born",
+              "value": "2096 AD, Spain"
+            },
+            {
+              "label": "Rank",
+              "value": "General"
+            },
+            {
+              "label": "Serves under",
+              "value": "Thomas Hawthorne"
+            },
+            {
+              "label": "Partner",
+              "value": "Croxian Mascar"
+            },
+            {
+              "label": "Alignment",
+              "value": "Lawful Neutral"
+            }
+          ],
+          "text": [
+            "Malia de Toro is a general under Thomas Hawthorne, one of the youngest Terra Imperia has ever had. She earned the rank through organisation rather than bravado: her campaigns run on time, and her soldiers come home.",
+            "She serves alongside Croxian Mascar, her partner, and the two are known across Terra Imperia as Hawthorne’s most reliable commanders."
+          ],
+          "figure": "Malia",
+          "model": "Malia",
+          "height": 1.75,
+          "modelHeight": 1.75,
+          "lookRange": 0.7,
+          "wind": false
+        },
+        {
+          "id": "croxian",
+          "name": "Croxian Mascar",
+          "title": "General of Terra Imperia",
+          "chapter": 2,
+          "stance": "Duty first. Croxian believes in his soldiers more than in the cause they fight for.",
+          "facts": [
+            {
+              "label": "Species",
+              "value": "Human"
+            },
+            {
+              "label": "Born",
+              "value": "2094 AD"
+            },
+            {
+              "label": "From",
+              "value": "United Kingdom"
+            },
+            {
+              "label": "Rank",
+              "value": "General"
+            },
+            {
+              "label": "Serves under",
+              "value": "Thomas Hawthorne"
+            },
+            {
+              "label": "Partner",
+              "value": "Malia de Toro"
+            },
+            {
+              "label": "Weapon",
+              "value": "Reaper Mascar, a scythe with four blades"
+            },
+            {
+              "label": "Alignment",
+              "value": "Lawful Neutral"
+            }
+          ],
+          "text": [
+            "Croxian Mascar is a general from the United Kingdom, under Thomas Hawthorne. He joined young and rose quickly through Terra Imperia’s ranks.",
+            "He commands alongside Malia de Toro. His soldiers would follow him anywhere."
+          ],
+          "figure": "Croxian",
+          "model": "Croxian",
+          "height": 1.85,
+          "modelHeight": 1.85,
+          "lookRange": 0.9,
+          "wind": true
         }
       ]
     },
