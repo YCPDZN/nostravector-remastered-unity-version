@@ -147,6 +147,7 @@ namespace Nostravector
             beacon.localPosition = new Vector3(3.4f, 8f, 0f);
 
             effects = Source(false);
+            kindle = Sounds.Kindle(true); quench = Sounds.Kindle(false); sweep = Sounds.Hum();
             swing = Sounds.Swing(); smash = Sounds.Smash(); splash = Sounds.Splash();
             windSource = Source(true);
             windSource.clip = wind;
@@ -567,6 +568,7 @@ namespace Nostravector
             if (blowWish > 0f && !bout.On && !player.swimming && !player.actor.Attacking) camp.Ready();
             // Nobody talks to people past a blade.
             player.actor.Wield(talkingTo != null || story.Holds || mobile.Open ? null : camp.InHand);
+            Hear();
             Fence(keys, ref wish, dt);
             player.Tick(wish, dt);
             if (!wish.face.HasValue && wish.way.sqrMagnitude < 0.01f && !player.airborne && !player.swimming)
@@ -577,7 +579,7 @@ namespace Nostravector
 
             var body = player.actor;
             float loud = GameSettings.Master * GameSettings.Effects;
-            if (Strikes()) { effects.pitch = UnityEngine.Random.Range(0.9f, 1.15f); effects.PlayOneShot(swing, 0.5f * loud); }
+            if (Strikes()) { effects.pitch = UnityEngine.Random.Range(0.9f, 1.15f); effects.PlayOneShot(body.Burning ? sweep : swing, 0.5f * loud); }
             if (body.Struck && !bout.On)
             {
                 bool lion = escape.Struck(camp.ArmReach);

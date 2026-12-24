@@ -67,7 +67,10 @@ namespace Nostravector
         }
     }
 
-    /// <summary>James, or somebody who was imported. They take a sword of whatever the player fights with, or their own, which strikes no harder than that.</summary>
+    /// <summary>
+    /// James, Orion, or somebody who was imported, with the weapon they carry. Among friends it strikes as hard as if it was made of whatever the
+    /// player fights with.
+    /// </summary>
     public class FoeCompanion : Foe
     {
         readonly Companion friend;
@@ -79,10 +82,11 @@ namespace Nostravector
             name = friend.file.name;
             level = friend.file.level;
             wit = 0.06f;
-            weapon = Arms.Id(Grip.Sword, Arms.Of(against).matter ?? Array.Find(Items.Blades, m => m.id == "metal"));
+            var grip = friend.Weapon != null ? Arms.Of(friend.Weapon).grip : Grip.Sword;
+            weapon = Arms.Id(grip, Arms.Of(against).matter ?? Array.Find(Items.Blades, m => m.id == "metal"));
             friend.sparring = true;
             Body.kneel = 0f;
-            Body.Wield(Arms.Own(friend.file.id) ?? weapon);
+            Body.Wield(friend.Weapon ?? weapon);
         }
 
         public override PrologueActor Body => friend.who.actor;

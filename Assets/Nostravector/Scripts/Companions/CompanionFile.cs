@@ -27,6 +27,8 @@ namespace Nostravector
         public string title = "", home = "", born = "", nature = "", about = "";
         /// <summary>What the names of their recordings in Resources/Companions begin with. Without a recording a line is only written.</summary>
         public string voice = "";
+        /// <summary>The weapon they bring along, as an item. They can trade it. Empty for none.</summary>
+        public string arms = "";
         /// <summary>For sparring.</summary>
         public int level = 20;
         public string[] orders = Array.Empty<string>();

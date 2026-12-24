@@ -89,6 +89,7 @@ namespace Nostravector
             string held = theirs.InHand;
             if (held != null && theirs.Take(held, 1)) resident.held = held;
             foreach (var s in theirs.bag) belongings.Add(s.id, s.count);
+            foreach (var l in theirs.lent) belongings.Add(l.weapon, 1);
             residents.Add(resident);
             return resident;
         }

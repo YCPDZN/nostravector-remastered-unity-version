@@ -161,6 +161,11 @@ namespace Nostravector
                     // Stone can be knapped anywhere, the rest takes a table.
                     Make(id, group, m.id == "stone" ? Bench.Hands : Bench.Table, ("wood", wood), (m.item, cost));
                 }
+            foreach (var (grip, m, name, about) in Arms.Named)
+            {
+                string id = Arms.Id(grip, m);
+                all[id] = new Item { id = id, name = name, colour = m.glow.maxColorComponent > 0f ? m.glow : m.body, shape = Weapons.First(w => w.grip == grip).shape, about = $"{about} Strikes for {Arms.Bite(grip, m)}. There is only one." };
+            }
             foreach (var m in Armours)
                 for (int s = 0; s < Slots; s++)
                 {

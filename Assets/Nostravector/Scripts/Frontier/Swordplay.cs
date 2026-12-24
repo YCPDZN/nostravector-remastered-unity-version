@@ -10,7 +10,18 @@ namespace Nostravector
     public partial class FrontierDirector
     {
         Bout bout;
-        AudioClip kindle;
+        AudioClip kindle, quench, sweep;
+        bool burns;
+
+        void Sing(AudioClip clip, float loud) { effects.pitch = 1f; effects.PlayOneShot(clip, loud * GameSettings.Master * GameSettings.Effects); }
+
+        /// <summary>An energy sword in the player's own hand is heard when it is lit and when it goes out.</summary>
+        void Hear()
+        {
+            if (player.actor.Burning == burns) return;
+            burns = !burns;
+            Sing(burns ? kindle : quench, 0.5f);
+        }
         /// <summary>Seconds for which a blow or a dodge is still wanted that could not be begun at once.</summary>
         float blowWish, dodgeWish;
         float shoulder = 0.35f;
@@ -30,7 +41,7 @@ namespace Nostravector
             if (!who.Close || player.airborne || player.swimming || tale.Storm > 0.3f) { ui.Gain("Not here", false); return; }
             who.Take(Order.Follow);
             Spar(new FoeCompanion(who, camp.InHand, () => !story.Holds && !camp.Driving));
-            if (Arms.Own(who.file.id) == Arms.Sabre) { effects.pitch = 1f; effects.PlayOneShot(kindle ??= Sounds.Kindle(true), 0.6f * GameSettings.Master * GameSettings.Effects); }
+            if (who.who.actor.Burning) Sing(kindle, 0.6f);
         }
 
         /// <summary>From a conversation: they agree, and step back.</summary>

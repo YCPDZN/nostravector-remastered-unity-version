@@ -12,6 +12,7 @@
       "born": "",
       "nature": "",
       "voice": "James",
+      "arms": "weapon.axe.ice",
       "level": 30,
       "about": "",
       "orders": [
@@ -42,6 +43,7 @@
       "born": "2074 AD",
       "nature": "Lawful Good",
       "voice": "Thomas",
+      "arms": "weapon.sword.service",
       "level": 24,
       "about": "Six when the Third World War began, he grew up in the shelters of a Britain under siege and became Commander Orion Mascar’s apprentice. He fought at New London, Dover, Normandy, Kaliningrad and Harbin.",
       "orders": [
@@ -78,6 +80,7 @@
       "born": "2069 AD",
       "nature": "Chaotic Good",
       "voice": "Orion",
+      "arms": "weapon.sword.thermal",
       "level": 14,
       "about": "He found you on the harbour road and sat by your bed for two weeks. Easy-going, generous and impossible to boss around: he will share his last ration with you and then argue with you about where you are going.",
       "orders": [
@@ -510,6 +513,7 @@
       "born": "7,000,000,000 BC",
       "nature": "True Neutral",
       "voice": "Javek",
+      "arms": "weapon.naginata.collective",
       "level": 50,
       "about": "He led the Grob Robotic Collective, ruled worlds from Steca to Eris, and lost all of it to Shakhak Chompjak. Half the galaxy would like his head on a spike. He is polite about it.",
       "orders": [

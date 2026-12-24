@@ -68,6 +68,8 @@ namespace Nostravector
             lit = Time.time;
         }
 
+        /// <summary>What they hold is an energy sword.</summary>
+        public bool Burning => beam != null;
         /// <summary>The colour of the streak behind a blow.</summary>
         public Color Wake => beam != null ? Arms.Thermal.glow : Color.white;
 

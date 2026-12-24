@@ -69,6 +69,8 @@ namespace Nostravector
             this.catalog = catalog;
             foreach (var comrade in save.party) Add(comrade.id);
             if (save.station.joined) Add("orion");
+            // Somebody who was let go gives back what was not theirs.
+            foreach (var l in save.belongings.lent.ToList()) if (CompanionFile.Get(l.who)?.imported != false && Mate(l.who) == null) save.belongings.Part(l.who);
             planet.Moved += move => { foreach (var c in imported) c.Shift(move); Hut?.Shift(move); };
         }
 
@@ -149,6 +151,9 @@ namespace Nostravector
                 }
                 c.aboard = driving && c.Follows;
             }
+            // Nobody stands through a scene with a weapon in their hand.
+            if (story.Holds || Absent) foreach (var c in All) if (!c.sparring) c.who.actor.Wield(null);
+            if (story.Now == JamesMeeting.Stage.Gone && !Absent && save.belongings.Part(story.Mate.file.id) is string left) ui.Gain($"James left your {Items.Name(left).ToLowerInvariant()} behind");
             foreach (var c in imported)
             {
                 // Scenes are James's. The others step out of the picture.
@@ -186,6 +191,60 @@ namespace Nostravector
         /// <summary>Whoever was spoken to last if they stand here, or else the closest.</summary>
         public Companion Beside => chosen != null && chosen.Close ? chosen : All.Where(c => c.Close).OrderBy(c => (c.who.at - player.at).sqrMagnitude).FirstOrDefault();
 
+        // ------------------------------------------------------------ weapons
+
+        /// <summary>After a trade, for the save.</summary>
+        public Action Traded;
+        Companion showing;
+        float showUntil;
+
+        public string WeaponOf(Companion who)
+        {
+            string weapon = save.belongings.LentTo(who.file.id) ?? who.file.arms;
+            return Arms.IsWeapon(weapon) ? weapon : null;
+        }
+
+        /// <summary>They draw when the wanderer does, and for a moment to look at what they were given.</summary>
+        public bool Drawn(Companion who) => player.actor.Grip > Grip.Pick || who == showing && Time.time < showUntil;
+
+        /// <summary>Everything in the bag that this one could carry instead.</summary>
+        void ShowTrade(Companion who)
+        {
+            string theirs = WeaponOf(who), first = who.file.First;
+            string what = theirs != null ? Items.Name(theirs).ToLowerInvariant() : "nothing";
+            var page = new CraftPage { title = "TRADE WEAPONS", foot = $"{who.file.name} carries: {what}." };
+            page.rows.Add(new CraftRow { heading = true, label = "YOU GET" });
+            page.rows.Add(new CraftRow { item = theirs, label = theirs != null ? Items.Name(theirs) : "Nothing", note = first + "\u2019s", about = theirs != null ? Items.Get(theirs).about : $"{first} has empty hands." });
+            page.rows.Add(new CraftRow { heading = true, label = "FOR ONE OF YOURS" });
+            var mine = save.belongings.bag.Where(s => Arms.IsWeapon(s.id) && s.id != theirs).ToList();
+            foreach (var s in mine)
+            {
+                string id = s.id;
+                page.rows.Add(new CraftRow
+                {
+                    item = id, label = Items.Name(id), note = save.belongings.InHand == id ? "in your hand" : s.count > 1 ? "\u00d7 " + s.count : "",
+                    about = $"{Items.Get(id).about}\n\nChoose it to give it to {first}" + (theirs != null ? $" for the {what}." : "."),
+                    chosen = () => Swap(who, id)
+                });
+            }
+            if (mine.Count == 0) page.rows.Add(new CraftRow { label = "Nothing to trade", dim = true, about = "You have no other weapon in your bag. A stone sword can be made anywhere, of wood and stone." });
+            page.rows.Add(new CraftRow { label = "Back to orders", chosen = () => Show(tab) });
+            ui.Sheet.Show(page);
+            open = true;
+        }
+
+        void Swap(Companion who, string given)
+        {
+            string theirs = WeaponOf(who);
+            ui.CloseSheet();
+            if (!who.Close || !save.belongings.Trade(who.file.id, who.file.arms, given)) { ui.Gain("Not now", false); return; }
+            showing = who;
+            showUntil = Time.time + 6f;
+            ui.Gain($"{who.file.First} takes the {Items.Name(given).ToLowerInvariant()}");
+            if (theirs != null) ui.Gain($"+1 {Items.Name(theirs).ToLowerInvariant()}");
+            Traded?.Invoke();
+        }
+
         // ------------------------------------------------------------ orders
 
         /// <summary>The button. Opens the sheet, or closes it.</summary>
@@ -221,6 +280,8 @@ namespace Nostravector
             if (chosen != null && chosen.Close)
             {
                 var rival = chosen;
+                string carries = WeaponOf(rival);
+                page.rows.Add(new CraftRow { item = carries, label = "Trade weapons", note = carries != null ? Items.Name(carries).ToLowerInvariant() : "empty hands", about = "Give them a weapon out of your bag for the one they carry. They fight with whatever you give them, and what they had is yours to hold.", chosen = () => ShowTrade(rival) });
                 page.rows.Add(new CraftRow { label = "Care to spar?", about = "A friendly bout. Nobody is hurt.", chosen = () => { ui.CloseSheet(); spar(rival); } });
                 page.rows.Add(new CraftRow { label = "Share your supplies", note = Mobile.On ? "" : "6", about = "Two pieces of cloth or coal, or some wood, to keep warm. A good deed: +4.", chosen = () => { ui.CloseSheet(); Shared(rival); } });
                 page.rows.Add(new CraftRow { label = "Intimidate", note = Mobile.On ? "" : "7", about = "Remind them who gives the orders. An evil deed: \u22124.", chosen = () => { ui.CloseSheet(); Threatened(rival); } });

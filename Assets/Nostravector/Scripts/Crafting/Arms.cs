@@ -26,19 +26,27 @@ namespace Nostravector
 
         static (Grip, Matter) Known(Grip grip, string matter)
         {
-            var m = matter == Mascar.id ? Mascar : matter == Thermal.id ? Thermal : Array.Find(Items.Blades, b => b.id == matter);
+            var m = matter == Mascar.id ? Mascar : Array.Find(Named, n => n.matter.id == matter).matter ?? Array.Find(Items.Blades, b => b.id == matter);
             return m != null ? (grip, m) : (Grip.None, null);
         }
 
         /// <summary>What Croxian Mascar's scythe is made of. Nobody can craft it.</summary>
         public static readonly Matter Mascar = new Matter { id = "mascar", item = "", name = "Mascar", body = new Color(0.045f, 0.043f, 0.055f), edge = new Color(0.29f, 0.06f, 0.07f), glow = new Color(0.95f, 0.10f, 0.08f), guard = 60 };
 
-        /// <summary>What Orion Mascar's sword is made of: a hilt, and light. Nobody can craft it either.</summary>
-        public static readonly Matter Thermal = new Matter { id = "thermal", item = "", name = "Thermal", body = new Color(0.23f, 0.25f, 0.28f), edge = new Color(0.43f, 0.46f, 0.51f), glow = new Color(0.20f, 0.58f, 1f), guard = 34 };
-        /// <summary>The energy sword he brought back from the war.</summary>
-        public static readonly string Sabre = Id(Grip.Sword, Thermal);
-        /// <summary>The weapon that somebody from the story never lends to anybody. Null for those who have none.</summary>
-        public static string Own(string who) => who == "orion" ? Sabre : null;
+        /// <summary>What Orion Mascar's sword is made of: a hilt, and light.</summary>
+        public static readonly Matter Thermal = new Matter { id = "thermal", item = "", name = "Thermal", body = new Color(0.23f, 0.25f, 0.28f), edge = new Color(0.43f, 0.46f, 0.51f), glow = new Color(0.20f, 0.58f, 1f), guard = 26 };
+
+        /// <summary>
+        /// Weapons there is only one of. Companions bring them along ("arms" in CompanionLines.json) and trade them; nobody can make one. In
+        /// any hand they are like all the others.
+        /// </summary>
+        public static readonly (Grip grip, Matter matter, string name, string about)[] Named =
+        {
+            (Grip.Sword, Thermal, "Energy sword", "Orion Mascar\u2019s. A blade of blue light on a dark hilt."),
+            (Grip.Axe, new Matter { id = "ice", item = "", name = "Ice", body = new Color(0.62f, 0.67f, 0.72f), edge = new Color(0.80f, 0.36f, 0.10f), guard = 12 }, "Ice axe", "James Brown\u2019s. Made for climbing, and good for more than that."),
+            (Grip.Sword, new Matter { id = "service", item = "", name = "Service", body = new Color(0.76f, 0.79f, 0.83f), edge = new Color(0.69f, 0.55f, 0.24f), guard = 14 }, "Service sabre", "Thomas Hawthorne\u2019s. British Command issue, with a brass guard."),
+            (Grip.Naginata, new Matter { id = "collective", item = "", name = "Collective", body = new Color(0.24f, 0.26f, 0.29f), edge = new Color(0.54f, 0.23f, 0.20f), glow = new Color(1f, 0.36f, 0.22f), guard = 22 }, "Collective glaive", "Javek\u2019s, from the days when the Grob Collective was his. He calls it a walking stick.")
+        };
 
         public static bool IsWeapon(string id) => Of(id).grip > Grip.Pick;
 

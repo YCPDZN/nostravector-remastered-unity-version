@@ -72,6 +72,8 @@ namespace Nostravector
         /// <summary>There to be seen and spoken to.</summary>
         public bool Shown => !Away && !aboard;
         public bool Follows => Now == Order.Follow;
+        /// <summary>The weapon they carry, their own or one they traded for. Null for none.</summary>
+        public string Weapon => party.WeaponOf(this);
         /// <summary>Close enough to be spoken to.</summary>
         public bool Close => Shown && !sparring && Far(player.at, who.at) < 3.6f && Mathf.Abs(player.at.y - who.at.y) < 1.5f && !who.airborne;
         /// <summary>Near enough to see what the player is doing and to be heard.</summary>
@@ -104,7 +106,6 @@ namespace Nostravector
             walked = 0f;
             shunned.Clear();
             anchor = who.at;
-            who.actor.Wield(null);
             who.actor.kneel = kneel = 0f;
             if (order == Order.Base) home = party.BaseFor(this);
             // Whoever is far away is quick about it when nobody looks.
@@ -135,6 +136,8 @@ namespace Nostravector
             kneel = 0f;
             who.actor.headPitch = who.actor.headYaw = 0f;
             if (led?.Invoke() is Wish lead) { who.Tick(lead, dt); return; }
+            // The pickaxe is for work. Otherwise it is their weapon, whenever the wanderer has one in hand.
+            if (Now != Order.Mine && Now != Order.Build) who.actor.Wield(party.Drawn(this) ? Weapon : null);
             if (Now != Order.Follow && Now != Order.Base && Far(who.at, player.at) > Behind) Return();
             switch (Now)
             {

@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
@@ -49,10 +50,9 @@ namespace Nostravector
         SightView farm;
         Lions lions;
         int left = Pride;
-        float strolled, clawed, cutIn;
-        int cuts;
-        bool fought, drawn;
-        AudioClip kindle, quench, sweep, sear, bell;
+        float strolled, clawed;
+        bool fought;
+        AudioClip kindle, quench, sweep, swing, sear, bell;
 
         Companion Friend => party.Mate("orion");
 
@@ -324,7 +324,7 @@ namespace Nostravector
 
         Lions Hungry()
         {
-            kindle ??= Sounds.Kindle(true); quench ??= Sounds.Kindle(false); sweep ??= Sounds.Hum(); sear ??= Sounds.Sear();
+            kindle ??= Sounds.Kindle(true); quench ??= Sounds.Kindle(false); sweep ??= Sounds.Hum(); swing ??= Sounds.Swing(); sear ??= Sounds.Sear();
             return new Lions(planet, town, farm, transform, left, sound) { Bites = Bitten };
         }
 
@@ -353,7 +353,7 @@ namespace Nostravector
             var (grip, matter) = Arms.Of(camp.InHand);
             float hurt = Difficulties.DamageDealt(8f + Arms.Bite(grip, matter) * (1f + 1.15f * player.actor.Charged) * (player.actor.Combo == 2 ? 1.35f : 1f));
             if (!(lions.Struck(player.at, player.heading, further, hurt) is Vector3 at)) return false;
-            sound(thud, 0.9f);
+            sound(player.actor.Burning ? sear : thud, 0.9f);
             life.Burst(at, 0.25f, 5);
             jolt = Mathf.Max(jolt, 0.5f);
             return true;
@@ -394,73 +394,102 @@ namespace Nostravector
             yield return Darken(0f, 0.8f);
         }
 
-        // ------------------------------------------------------------ Orion's energy sword
+        // ------------------------------------------------------------ those who came along
 
-        /// <summary>What one of his blows takes from a lion, and how close he gets for it.</summary>
-        const float Cut = 16f, Close_ = 2.1f;
+        /// <summary>How somebody who travels with the wanderer is getting on with the lions.</summary>
+        class Ally
+        {
+            public Companion who;
+            public int cuts;
+            public float next;
+            public bool drawn;
+        }
 
-        /// <summary>While there are lions he goes for the nearest of them, cuts once or twice, and steps back. Set as what leads him.</summary>
-        Wish? Covering()
+        readonly List<Ally> allies = new List<Ally>();
+
+        /// <summary>
+        /// While there are lions everybody goes for the nearest of them with the weapon they carry, strikes once or twice, and steps back.
+        /// Set as what leads them.
+        /// </summary>
+        Wish? Covering(Ally ally)
         {
             if (!fought || lions == null) return null;
-            var c = Friend.who;
+            var c = ally.who.who;
             var body = c.actor;
             if (c.airborne || c.swimming || (Flat(c.at) - Flat(player.at)).magnitude > 15f || !(lions.Nearest(c.at, 20f) is Vector3 lion)) return null;
-            if (!drawn) { drawn = true; cuts = 0; cutIn = 0.35f; sound(kindle, 0.7f); }
-            body.Wield(Arms.Sabre);
+            body.Wield(ally.who.Weapon);
+            if (!ally.drawn) { ally.drawn = true; ally.cuts = 0; ally.next = Random.Range(0.2f, 0.8f); if (body.Burning) sound(kindle, 0.7f); }
+            var (grip, matter) = Arms.Of(ally.who.Weapon);
+            float reach = Arms.Reach(grip), close = 1.8f + reach;
 
             // The blow of the last frame.
-            if (body.Struck && lions.Struck(c.at, c.heading, Arms.Reach(Grip.Sword), Cut * (body.Combo == 2 ? 1.35f : 1f)) is Vector3 hit)
+            if (body.Struck && lions.Struck(c.at, c.heading, reach, (6f + 0.48f * Arms.Bite(grip, matter)) * (body.Combo == 2 ? 1.35f : 1f)) is Vector3 hit)
             {
-                sound(sear, 0.7f);
+                sound(body.Burning ? sear : thud, 0.7f);
                 life.Burst(hit, 0.2f, 4);
-                if (!(lions.Nearest(c.at, 20f) is Vector3 next)) return new Wish();
-                lion = next;
+                if (!(lions.Nearest(c.at, 20f) is Vector3 other)) return new Wish();
+                lion = other;
             }
 
-            cutIn -= Time.deltaTime;
+            ally.next -= Time.deltaTime;
             var gap = Flat(lion) - Flat(c.at);
             float far = gap.magnitude, face = Look(c.at, lion);
             var way = far > 0.05f ? gap / far : Vector2.up;
             if (body.Attacking)
             {
-                if (cuts > 0 && far < Close_ + 0.9f && body.Attack()) { cuts--; sound(sweep, 0.5f); }
+                if (ally.cuts > 0 && far < close + 0.9f && body.Attack()) { ally.cuts--; sound(body.Burning ? sweep : swing, 0.5f); }
                 float rush = body.Rush;
                 return new Wish { face = face, dashing = rush > 0f && far > 1.5f, dash = way * rush };
             }
-            // Never through the wanderer.
-            var clear = Flat(c.at) - Flat(player.at);
-            var aside = clear.magnitude < 1.4f ? (clear.sqrMagnitude > 0.01f ? clear.normalized : Vector2.right) * (1.4f - clear.magnitude) * 1.6f : Vector2.zero;
-            if (cutIn > 0f)
+            // Never through the wanderer, or through each other.
+            var aside = Clear(c.at, player.at, 1.4f);
+            foreach (var a in allies) if (a != ally && a.who.Shown) aside += Clear(c.at, a.who.who.at, 1.2f);
+            if (ally.next > 0f)
             {
                 float keep = Mathf.Abs(far - 3.4f) < 0.4f ? 0f : Mathf.Clamp(far - 3.4f, -0.5f, 0.5f);
                 return new Wish { way = Vector2.ClampMagnitude(way * keep + aside, 1f), face = face };
             }
-            if (far > Close_) return new Wish { way = Vector2.ClampMagnitude(way + aside, 1f), sprint = far > 6f, face = far < 4f ? face : (float?)null };
+            if (far > close) return new Wish { way = Vector2.ClampMagnitude(way + aside, 1f), sprint = far > 6f, face = far < 4f ? face : (float?)null };
             if (Mathf.Abs(Mathf.DeltaAngle(c.heading, face)) < 25f && body.Attack())
             {
-                cuts = Random.Range(0, 2);
-                cutIn = Random.Range(1.9f, 2.8f);
-                sound(sweep, 0.5f);
+                ally.cuts = Random.Range(0, 2);
+                ally.next = Random.Range(1.9f, 2.8f);
+                sound(body.Burning ? sweep : swing, 0.5f);
             }
             return new Wish { face = face };
         }
 
-        void Cover()
+        /// <summary>A step away from somebody who is too close.</summary>
+        static Vector2 Clear(Vector3 me, Vector3 other, float room)
         {
-            if (!(Friend is Companion mate)) return;
-            mate.led ??= Covering;
-            // He finishes his blow before he puts it out.
-            if (!fought && !mate.who.actor.Attacking) Sheathe();
+            var off = Flat(me) - Flat(other);
+            float far = off.magnitude;
+            return far >= room ? Vector2.zero : (far > 0.1f ? off / far : Vector2.right) * (room - far) * 1.6f;
         }
 
-        void Sheathe()
+        void Cover()
         {
-            if (!drawn) return;
-            drawn = false;
-            cuts = 0;
-            Friend?.who.actor.Wield(null);
-            sound(quench, 0.5f);
+            foreach (var c in party.All)
+            {
+                if (allies.Exists(a => a.who == c)) continue;
+                var ally = new Ally { who = c };
+                allies.Add(ally);
+                c.led = () => Covering(ally);
+            }
+            if (!fought) Sheathe(false);
+        }
+
+        /// <param name="now">Otherwise they finish their blow first.</param>
+        void Sheathe(bool now = true)
+        {
+            foreach (var a in allies)
+            {
+                if (!a.drawn || !now && a.who.who.actor.Attacking) continue;
+                a.drawn = false;
+                a.cuts = 0;
+                // Companion.cs decides from here on whether they still show it.
+                if (a.who.who.actor.Burning && !party.Drawn(a.who)) sound(quench, 0.5f);
+            }
         }
 
         // ------------------------------------------------------------ at the door

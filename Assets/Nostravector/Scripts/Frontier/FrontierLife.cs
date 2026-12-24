@@ -64,6 +64,7 @@ namespace Nostravector
             if (rover != null) player.Put(rover.Beside(1f), heading);
 
             camp.Changed += () => Snapshot();
+            party.Traded = () => Snapshot();
             camp.Made += PutUp;
             camp.Sounded += (clip, loud) => effects.PlayOneShot(clip, loud * GameSettings.Master * GameSettings.Effects);
             camp.Travel += (latitude, longitude, height) => { if (!jumping) StartCoroutine(Jump(latitude, longitude, height)); };

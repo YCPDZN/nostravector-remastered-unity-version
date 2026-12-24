@@ -12,6 +12,13 @@ namespace Nostravector
         public int count;
     }
 
+    /// <summary>What a companion carries since they traded with the wanderer.</summary>
+    [Serializable]
+    public class Lent
+    {
+        public string who = "", weapon = "";
+    }
+
     /// <summary>What one wanderer carries and wears. Kept in the save with the person.</summary>
     [Serializable]
     public class Belongings
@@ -25,6 +32,9 @@ namespace Nostravector
         public string held = "";
         /// <summary>What the suit has left against a storm, 0 to 100.</summary>
         public float heat = FullHeat;
+
+        /// <summary>The weapons of companions who no longer carry their own.</summary>
+        public List<Lent> lent = new List<Lent>();
 
         public int Count(string id) => Count(bag, id);
         public void Add(string id, int count) => Add(bag, id, count);
@@ -97,6 +107,35 @@ namespace Nostravector
             choice.Add(null);
             int now = Math.Max(0, choice.IndexOf(InHand));
             Hold(choice[(now + by + choice.Count) % choice.Count]);
+        }
+
+        /// <summary>What a companion carries, or null while it is still their own.</summary>
+        public string LentTo(string who) => lent.Find(l => l.who == who)?.weapon;
+
+        /// <summary>One weapon out of the bag for the one that a companion carries. Whoever had the first in their hand holds the other now.</summary>
+        /// <param name="own">What the companion brought along. Null or empty for nothing.</param>
+        public bool Trade(string who, string own, string given)
+        {
+            string theirs = LentTo(who) ?? own;
+            if (given == theirs || !Arms.IsWeapon(given)) return false;
+            bool inHand = InHand == given;
+            if (!Take(given, 1)) return false;
+            lent.RemoveAll(l => l.who == who);
+            if (given != own) lent.Add(new Lent { who = who, weapon = given });
+            if (string.IsNullOrEmpty(theirs)) return true;
+            Add(theirs, 1);
+            if (inHand) Hold(theirs);
+            return true;
+        }
+
+        /// <summary>They have parted: what the wanderer gave them is back in the bag. Returns it, or null.</summary>
+        public string Part(string who)
+        {
+            string weapon = LentTo(who);
+            if (weapon == null) return null;
+            lent.RemoveAll(l => l.who == who);
+            Add(weapon, 1);
+            return weapon;
         }
 
         public string Worn(int slot) => slot < worn.Count && !string.IsNullOrEmpty(worn[slot]) ? worn[slot] : null;
