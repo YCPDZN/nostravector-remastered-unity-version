@@ -30,8 +30,8 @@ namespace Nostravector
             return m != null ? (grip, m) : (Grip.None, null);
         }
 
-        /// <summary>What Croxian Mascar's scythe is made of.</summary>
-        public static readonly Matter Mascar = new Matter { id = "mascar", item = "", name = "Mascar", body = new Color(0.045f, 0.043f, 0.055f), edge = new Color(0.29f, 0.06f, 0.07f), glow = new Color(0.95f, 0.10f, 0.08f), guard = 34 };
+        /// <summary>What Croxian Mascar's scythe is made of: slate, dark couplings and cyan light.</summary>
+        public static readonly Matter Mascar = new Matter { id = "mascar", item = "", name = "Mascar", body = new Color(0.28f, 0.32f, 0.41f), edge = new Color(0.125f, 0.13f, 0.18f), glow = new Color(0.31f, 0.94f, 0.97f), guard = 34 };
 
         /// <summary>What Orion Mascar's sword is made of: a hilt, and light.</summary>
         public static readonly Matter Thermal = new Matter { id = "thermal", item = "", name = "Thermal", body = new Color(0.23f, 0.25f, 0.28f), edge = new Color(0.43f, 0.46f, 0.51f), glow = new Color(0.20f, 0.58f, 1f), guard = 26 };
@@ -52,7 +52,7 @@ namespace Nostravector
             (Grip.Sword, new Matter { id = "service", item = "", name = "Service", body = new Color(0.76f, 0.79f, 0.83f), edge = new Color(0.69f, 0.55f, 0.24f), guard = 14 }, "Service sabre", "Thomas Hawthorne\u2019s. British Command issue, with a brass guard."),
             (Grip.Naginata, new Matter { id = "collective", item = "", name = "Collective", body = new Color(0.24f, 0.26f, 0.29f), edge = new Color(0.54f, 0.23f, 0.20f), glow = new Color(1f, 0.36f, 0.22f), guard = 22 }, "Collective glaive", "Javek\u2019s, from the days when the Grob Collective was his. He calls it a walking stick."),
             (Grip.Sword, new Matter { id = "luck", item = "", name = "Lucky", body = new Color(0.68f, 0.71f, 0.72f), edge = new Color(0.48f, 0.29f, 0.16f), guard = 13 }, "Lucky machete", "Nico Brown\u2019s, from the shed behind the farmhouse. The pistols stay in their holsters."),
-            (Grip.Scythe, Mascar, "Black scythe", "Croxian Mascar\u2019s. He does not talk about where he got it."),
+            (Grip.Scythe, Mascar, "Cyan scythe", "Croxian Mascar\u2019s. Four blades on one shaft, and an edge of cyan light in each."),
             (Grip.Sword, new Matter { id = "toledo", item = "", name = "Toledo", body = new Color(0.79f, 0.82f, 0.85f), edge = new Color(0.55f, 0.16f, 0.16f), guard = 16 }, "Toledo sword", "Malia de Toro\u2019s. Spanish steel, kept sharper than any order she was ever given."),
             (Grip.Axe, Hermit, "Craftsman\u2019s hammer", "Khazglar\u2019s. It has mended more engines than it has broken bones."),
             (Grip.Axe, Cutter, "Grinding cutter", "Charon\u2019s. Made for ice, rock and airlock doors."),
@@ -120,7 +120,7 @@ namespace Nostravector
             bool shines = m.glow.maxColorComponent > 0f, rough = m.id == "stone";
             if (rough) { body = Pen.Shade(m.body, 0.62f); light = Pen.Shade(m.body, 0.80f); }
             // The dark ones have a shaft to match.
-            var shaft = m.id == "carax" || m.id == "obsidian" ? Items.Hex(0x241C2C) : m == Mascar ? Items.Hex(0x17161B) : wood;
+            var shaft = m.id == "carax" || m.id == "obsidian" ? Items.Hex(0x241C2C) : wood;
             pen.At(Vector3.zero);
             switch (grip)
             {
@@ -204,6 +204,9 @@ namespace Nostravector
                     }
                     break;
                 }
+                case Grip.Scythe when m == Mascar:
+                    Fourfold(pen, m);
+                    break;
                 case Grip.Scythe:
                 {
                     pen.Paint(shaft).Tube(new Vector3(0f, 0f, -0.66f), new Vector3(0f, 0f, 0.93f), 0.0185f, 0.0165f, 8);
@@ -236,6 +239,48 @@ namespace Nostravector
                         if (shines) pen.Shine(m.glow).Box(0f, s * 0.10f, 0.441f, 0.043f, 0.05f, 0.010f);
                     }
                     break;
+            }
+        }
+
+        /// <summary>One blade of Croxian's scythe, as on his own model: its back, its edge, and both sides of the light in it, across and along the shaft.</summary>
+        static readonly (float by, float bz, float ey, float ez, float uy, float uz, float ly, float lz)[] Crescent =
+        {
+            (-0.106f, 0.050f, -0.087f, -0.022f, -0.095f, 0.009f, -0.089f, -0.011f),
+            (-0.221f, 0.054f, -0.190f, -0.027f, -0.202f, 0.007f, -0.194f, -0.015f),
+            (-0.337f, 0.035f, -0.301f, -0.047f, -0.316f, -0.012f, -0.306f, -0.034f),
+            (-0.449f, -0.013f, -0.416f, -0.082f, -0.430f, -0.054f, -0.422f, -0.072f),
+            (-0.552f, -0.096f, -0.531f, -0.139f, -0.540f, -0.121f, -0.535f, -0.133f),
+            (-0.598f, -0.152f, -0.587f, -0.176f, -0.592f, -0.166f, -0.589f, -0.173f)
+        };
+
+        /// <summary>Croxian's scythe: four blades one below the other, and a spike at the foot.</summary>
+        static void Fourfold(Pen pen, Matter m)
+        {
+            Color slate = m.body, bright = Pen.Shade(m.body, 1.12f);
+            pen.Paint(slate).Tube(new Vector3(0f, 0f, -0.80f), new Vector3(0f, 0f, 1.07f), 0.0175f, 0.0165f, 8).Tube(new Vector3(0f, 0f, -0.90f), new Vector3(0f, 0f, -0.80f), 0.0015f, 0.0175f, 8);
+            pen.Paint(m.edge).Tube(new Vector3(0f, 0f, 1.065f), new Vector3(0f, 0f, 1.095f), 0.0225f, 0.0200f, 8);
+            foreach (float z in new[] { -0.13f, -0.075f, 0.075f, 0.13f, 0.26f, 0.33f }) pen.Tube(new Vector3(0f, 0f, z - 0.010f), new Vector3(0f, 0f, z + 0.010f), 0.0212f, 0.0212f, 8);
+            pen.Shine(m.glow);
+            foreach (float s in Both) pen.Box(s * 0.0165f, 0f, -0.52f, 0.004f, 0.007f, 0.46f);
+            for (int i = 0; i < 4; i++)
+            {
+                float up = 1.025f - i * 0.153f, t = 0.0105f;
+                pen.Paint(m.edge).Box(0f, 0f, up, 0.048f, 0.054f, 0.054f);
+                Vector2 By(float y, float z) => new Vector2(y, up + z);
+                var steps = new (float, float, float, float, float)[Crescent.Length + 1];
+                for (int k = 0; k < Crescent.Length; k++) steps[k] = (Crescent[k].by, up + Crescent[k].bz, Crescent[k].ey, up + Crescent[k].ez, t * (1f - 0.08f * k));
+                steps[Crescent.Length] = (-0.641f, up - 0.218f, -0.641f + 0.001f, up - 0.2195f, 0.0008f);
+                Curve(pen, slate, bright, By(-0.020f, 0.027f), By(-0.020f, -0.024f), t, steps);
+                pen.Shine(m.glow);
+                for (int k = 0; k + 1 < Crescent.Length; k++)
+                    foreach (float s in Both)
+                    {
+                        // It lies on the ground part of the blade, which gets thinner towards the edge.
+                        var (a, b) = (Crescent[k], Crescent[k + 1]);
+                        float ta = t * (1f - 0.08f * k) + 0.0015f, tb = t * (1f - 0.08f * (k + 1)) + 0.0015f;
+                        Vector3 p = new Vector3(s * ta, a.uy, up + a.uz), q = new Vector3(s * tb, b.uy, up + b.uz), r = new Vector3(s * tb * 0.55f, b.ly, up + b.lz), o = new Vector3(s * ta * 0.55f, a.ly, up + a.lz);
+                        if (Vector3.Cross(r - p, o - q).x * s < 0f) pen.Quad(o, r, q, p); else pen.Quad(p, q, r, o);
+                    }
             }
         }
 

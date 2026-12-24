@@ -125,6 +125,16 @@ namespace Nostravector
                     Fill(light, .95f, .05f, .90f, .20f, .80f, .33f, .65f, .45f, .605f, .405f, .74f, .27f, .85f, .16f);
                     Edge(.56f, .36f, .66f, .20f, .78f, .10f, .95f, .05f, .90f, .20f, .80f, .33f, .65f, .45f);
                     break;
+                case Shape.Scythe when item.id == Arms.Id(Grip.Scythe, Arms.Mascar):
+                    Fill(body, .80f, .04f, .86f, .04f, .86f, .90f, .83f, .97f, .80f, .90f);
+                    for (int i = 0; i < 4; i++)
+                    {
+                        float y = i * .15f;
+                        Fill(body, .82f, .07f + y, .58f, .04f + y, .34f, .10f + y, .18f, .20f + y, .06f, .36f + y, .22f, .27f + y, .38f, .20f + y, .58f, .16f + y, .82f, .16f + y);
+                        Fill(Arms.Mascar.glow, .78f, .11f + y, .58f, .10f + y, .37f, .15f + y, .22f, .23f + y, .10f, .33f + y, .23f, .255f + y, .38f, .185f + y, .58f, .145f + y, .78f, .145f + y);
+                        Fill(dark, .78f, .06f + y, .88f, .06f + y, .88f, .16f + y, .78f, .16f + y);
+                    }
+                    break;
                 case Shape.Scythe:
                     Fill(new Color(.42f, .29f, .18f), .30f, .92f, .70f, .12f, .77f, .15f, .37f, .95f);
                     Fill(body, .76f, .10f, .54f, .05f, .30f, .11f, .13f, .26f, .05f, .46f, .20f, .32f, .36f, .24f, .54f, .22f, .71f, .27f);
