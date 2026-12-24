@@ -54,7 +54,7 @@ namespace Nostravector
     {
         public const int Most = 500, MostWanderers = 500, TopLevel = 110;
         public const string Antarctica = "Antarctica";
-        const double LevelMinutes = 30;
+        public const double LevelMinutes = 30;
 
         /// <summary>They gain about a level every half hour, whether or not the game is running.</summary>
         public static int Level(Resident r, DateTime utc) =>

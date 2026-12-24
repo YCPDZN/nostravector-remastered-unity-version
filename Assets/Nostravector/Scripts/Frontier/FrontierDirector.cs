@@ -162,7 +162,7 @@ namespace Nostravector
         /// <summary>For the save slots: the game with the wanderer standing where they stand now.</summary>
         ExpeditionSave Snapshot()
         {
-            if (!real) return null;
+            if (!real || pause?.Loading == true) return null;
             var (latitude, longitude) = planet.PlaceOf(player.at);
             if (camp.Driving) camp.Rover.Note();
             save.place = new Place { scene = Here, x = player.at.x, z = player.at.z, heading = player.heading, orbit = orbit, roaming = !planet.AtHome, latitude = latitude, longitude = longitude, high = Mathf.Max(0f, player.at.y - planet.Height(player.at.x, player.at.z)) };
@@ -343,8 +343,10 @@ namespace Nostravector
 
             if (free && keys.swap != 0 && !camp.Building && !camp.Driving) camp.Swap(keys.swap);
             if (free && keys.tune && camp.Driving) camp.Tune();
+            bool building = camp.Building;
             if (free) Build(keys);
-            if (camp.Building) keys.attack = keys.use = false;
+            // The press that puts the last piece up does nothing else, although the building may be over by now.
+            if (building || camp.Building) keys.attack = keys.use = false;
             var before = player.at;
             if (escape.Mine) { }
             else if (camp.Driving) Drive(keys, dt);

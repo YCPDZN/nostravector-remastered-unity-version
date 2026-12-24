@@ -20,6 +20,8 @@ namespace Nostravector
         public bool Open { get; private set; }
         /// <summary>The press that opened or closed it must not count twice.</summary>
         public bool JustChanged => Time.frameCount - changedAt < 3;
+        /// <summary>Another game has been loaded and its scene is on the way. From here on this one must not be written over it.</summary>
+        public bool Loading { get; private set; }
 
         /// <param name="current">Writes the game as it is now and hands it over. Null when there is nothing to save.</param>
         /// <param name="chart">Opens the alignment chart, where there is one.</param>
@@ -45,6 +47,7 @@ namespace Nostravector
             Add("MAIN MENU", () => { Close(); leave(); });
             slots = new SlotsView(slotsRoot, current, _ =>
             {
+                Loading = true;
                 Close();
                 SceneManager.LoadScene(SaveSystem.SceneFor(SaveSystem.Load()));
             }, ShowList);

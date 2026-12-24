@@ -259,7 +259,7 @@ namespace Nostravector
 
         void Keep()
         {
-            if (save == null || rehearsal) return;
+            if (save == null || rehearsal || pause?.Loading == true) return;
             if (!progress.left) save.place = new Place { scene = Here, x = at.x, z = at.y, heading = heading, orbit = orbit };
             SaveSystem.Write(save);
         }

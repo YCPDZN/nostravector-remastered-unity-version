@@ -49,7 +49,7 @@ namespace Nostravector
         readonly Queue<(string who, string text, string file)> radio = new Queue<(string, string, string)>();
         string speaking;
         float spoken, length, rate, look, homeHeat;
-        bool wasLow, wasInside, hinted;
+        bool wasLow, wasInside, hinted, held;
 
         StationProgress Told => save.station;
         Belongings Suit => save.belongings;
@@ -252,6 +252,14 @@ namespace Nostravector
         /// <summary>The suit and the narrator speak while the game goes on, one after the other. Scenes come first.</summary>
         void Speak(float dt)
         {
+            // The words stand still behind the pause menu, and the voice with them.
+            bool still = Time.timeScale == 0f;
+            if (still != held)
+            {
+                held = still;
+                if (held) voice.Pause(); else voice.UnPause();
+            }
+            if (held) return;
             if (james.Holds)
             {
                 // The rest of an interrupted line is lost, but nothing that has not begun.

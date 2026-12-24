@@ -213,14 +213,18 @@ namespace Nostravector
         /// <summary>How much of the house stands: a piece every forty seconds, and more storeys as they grow in level.</summary>
         public static List<Placed> House(Resident r, DateTime utc)
         {
-            double seconds = Residents.Away(r, utc).TotalSeconds - BuildAfter * 60.0;
-            int level = Residents.Level(r, utc);
-            var all = Plan(r, level >= 60 ? 3 : level >= 25 ? 2 : 1);
-            // What a new level adds is not there from one moment to the next either.
-            double core = Plan(r, 1).Count, more = level >= 25 ? (Residents.Away(r, utc).TotalMinutes - 24 * 30) * 60.0 / SecondsPerPiece : 0.0, most = level >= 60 ? (Residents.Away(r, utc).TotalMinutes - 59 * 30) * 60.0 / SecondsPerPiece : 0.0;
-            int second = level >= 25 ? Plan(r, 2).Count : (int)core;
-            int count = level >= 60 ? second + (int)Math.Max(0.0, most) : level >= 25 ? (int)(core + Math.Max(0.0, more)) : (int)Math.Max(0.0, seconds / SecondsPerPiece);
-            return all.Take(Math.Min(count, all.Count)).ToList();
+            double minutes = Residents.Away(r, utc).TotalMinutes, start = BuildAfter;
+            int count = 0;
+            foreach (var (size, level) in new[] { (1, 1), (2, 25), (3, 60) })
+            {
+                // Each part waits for its level, counted from the one they were sent with, and for the part before it.
+                start = Math.Max(start, Math.Max(0, level - Math.Max(1, r.level)) * Residents.LevelMinutes);
+                if (minutes <= start) break;
+                int whole = Plan(r, size).Count, up = (int)Math.Min(whole - count, (minutes - start) * 60.0 / SecondsPerPiece);
+                start += (whole - count) * SecondsPerPiece / 60.0;
+                count += up;
+            }
+            return Plan(r, 3).Take(count).ToList();
         }
 
         public static bool Finished(Resident r, DateTime utc) => House(r, utc).Count >= Plan(r, 1).Count;
