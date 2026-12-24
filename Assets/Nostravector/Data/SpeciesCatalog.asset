@@ -527,7 +527,7 @@ MonoBehaviour:
     - {r: 0.4117647, g: 0.38039216, b: 0.47058824, a: 1}
     - {r: 0.45490196, g: 0.5568628, b: 0.52156866, a: 1}
     hair:
-    - {r: 0.5568628, g: 0.60784316, b: 0.6745098, a: 1}
+    - {r: 0.49019608, g: 0.5294118, b: 0.5529412, a: 1}
     - {r: 0.078431375, g: 0.078431375, b: 0.078431375, a: 1}
     - {r: 0.22745098, g: 0.14117648, b: 0.09019608, a: 1}
     - {r: 0.41960785, g: 0.26666668, b: 0.13725491, a: 1}
@@ -537,7 +537,7 @@ MonoBehaviour:
     - {r: 0.49803922, g: 0.7647059, b: 1, a: 1}
     - {r: 0.78431374, g: 0.38039216, b: 0.62352943, a: 1}
     armour:
-    - {r: 0.83137256, g: 0.8666667, b: 0.8745098, a: 1}
+    - {r: 0.6784314, g: 0.69803923, b: 0.69411767, a: 1}
     - {r: 0.9098039, g: 0.92156863, b: 0.9411765, a: 1}
     - {r: 0.22745098, g: 0.24705882, b: 0.29411766, a: 1}
     - {r: 0.8509804, g: 0.46666667, b: 0.16862746, a: 1}
@@ -547,7 +547,7 @@ MonoBehaviour:
     - {r: 0.7882353, g: 0.63529414, b: 0.2901961, a: 1}
     - {r: 0.105882354, g: 0.12941177, b: 0.1882353, a: 1}
     trim:
-    - {r: 0.6745098, g: 1, b: 0.84313726, a: 1}
+    - {r: 0.627451, g: 0.9098039, b: 0.78039217, a: 1}
     - {r: 0.9098039, g: 0.92156863, b: 0.9411765, a: 1}
     - {r: 0.6627451, g: 0.8627451, b: 1, a: 1}
     - {r: 1, g: 0.47843137, b: 0.23921569, a: 1}
@@ -575,7 +575,7 @@ MonoBehaviour:
     lore:
     - The Hamadalians had an empire once. Its legions marched in ranks behind tall shields, its emperors ruled from the desert throne world of Hamadalia Prime, and twelve billion years ago Hamadalia IX took them to war beside Obsidnia of the Conqrix Empire.
     - Then the empire fell apart. One of its exiles, Jacobus, came to Mars when it still had seas, and ruled it for the Grob Robotic Collective until there was no water left. The red planet is what he left behind.
-    - His sons, Flandra and Flacario, lead the Hamadalians of Mars today. Theirs are a green-skinned, sharp-eared and stubborn people who wear the toga in peace and plate in war, waste nothing, and never leave a tap running.
+    - His sons, Flandra and Flacario, rule the Hamadalians of Mars today, and neither of them is kind. Theirs are a green-skinned, sharp-eared and stubborn people who wear the toga in peace and plate in war, waste nothing, and have learned to pay for every drop.
     hairLabel: 
     skin:
     - {r: 0.28627452, g: 0.3686275, b: 0.20784315, a: 1}
@@ -680,3 +680,111 @@ MonoBehaviour:
       hair: []
     leaders:
     - {fileID: 9012212659331048737, guid: b1343bc527afaeb4690ba8a4cb3d6b18, type: 3}
+  - species: 8
+    homeLabel: Homeworld
+    home: Haeca, until it went cold and dark
+    lore:
+    - The Grob are part flesh and part machine, and no two of them in the same places. Most are blue-skinned, the old families run to red, and all of them have long ears and longer memories. What breaks, they replace. Then they carry on.
+    - 'Obsidnia of the Conqrix Empire built the Grob Robotic Collective to hold his worlds together: servants that never tired, never questioned and never stopped. Eleven billion years ago the Collective overthrew him, and kept the empire for itself.'
+    - Its last leader, Javek, lost everything at Steca to Shakhak Chompjak, who went on to found the Chompy Empire. Half the galaxy still flinches when a Grob walks in. The ones who travel today are used to being watched, and they have had a great deal of practice at waiting.
+    hairLabel: Metal colour
+    skin:
+    - {r: 0.30588236, g: 0.38039216, b: 0.45490196, a: 1}
+    - {r: 0.5411765, g: 0.22745098, b: 0.20392157, a: 1}
+    - {r: 0.43529412, g: 0.5411765, b: 0.3529412, a: 1}
+    - {r: 0.5411765, g: 0.56078434, b: 0.59607846, a: 1}
+    - {r: 0.47843137, g: 0.41568628, b: 0.57254905, a: 1}
+    - {r: 0.6901961, g: 0.5411765, b: 0.3529412, a: 1}
+    - {r: 0.18431373, g: 0.2, b: 0.21960784, a: 1}
+    hair:
+    - {r: 0.2509804, g: 0.23921569, b: 0.21568628, a: 1}
+    - {r: 0.078431375, g: 0.078431375, b: 0.078431375, a: 1}
+    - {r: 0.78431374, g: 0.8, b: 0.83137256, a: 1}
+    - {r: 0.5411765, g: 0.3529412, b: 0.20392157, a: 1}
+    - {r: 0.7882353, g: 0.63529414, b: 0.2901961, a: 1}
+    - {r: 0.35686275, g: 0.41960785, b: 0.4862745, a: 1}
+    - {r: 0.49803922, g: 0.7647059, b: 1, a: 1}
+    - {r: 0.78431374, g: 0.38039216, b: 0.62352943, a: 1}
+    armour:
+    - {r: 0.16470589, g: 0.17254902, b: 0.20392157, a: 1}
+    - {r: 0.9098039, g: 0.92156863, b: 0.9411765, a: 1}
+    - {r: 0.8509804, g: 0.46666667, b: 0.16862746, a: 1}
+    - {r: 0.30980393, g: 0.5254902, b: 0.7764706, a: 1}
+    - {r: 0.69803923, g: 0.22745098, b: 0.22745098, a: 1}
+    - {r: 0.41960785, g: 0.47843137, b: 0.29411766, a: 1}
+    - {r: 0.7882353, g: 0.63529414, b: 0.2901961, a: 1}
+    - {r: 0.105882354, g: 0.12941177, b: 0.1882353, a: 1}
+    trim:
+    - {r: 0.29803923, g: 0.5568628, b: 0.40392157, a: 1}
+    - {r: 0.9098039, g: 0.92156863, b: 0.9411765, a: 1}
+    - {r: 0.6627451, g: 0.8627451, b: 1, a: 1}
+    - {r: 1, g: 0.47843137, b: 0.23921569, a: 1}
+    - {r: 1, g: 0.37254903, b: 0.2901961, a: 1}
+    - {r: 0.7882353, g: 0.63529414, b: 0.2901961, a: 1}
+    - {r: 0.6039216, g: 0.49019608, b: 1, a: 1}
+    - {r: 0.105882354, g: 0.12941177, b: 0.1882353, a: 1}
+    visor: []
+    dyedSkin: 0
+    male: {fileID: 5708780379464778248, guid: b39185fab5ed3ca4c9d98e176f139f83, type: 3}
+    female: {fileID: 0}
+    maleWardrobe:
+      outfits: []
+      faces: []
+      hair: []
+    femaleWardrobe:
+      outfits: []
+      faces: []
+      hair: []
+    leaders:
+    - {fileID: 2478697219242959986, guid: 8332ef1e8c784294897c80d8d2f2fb5f, type: 3}
+  - species: 9
+    homeLabel: Homeworld
+    home: Steca, a world of blue plains and red rivers
+    lore:
+    - "The Conqrix come from Steca, close to Aridaxx, where the plains are blue and the rivers run red. They were tribes first. Gor\u2019er\u2019garen\u2019dur led them with a great hammer and a cannon on his shoulder, and his brother Trigor\u2019garen\u2019dur and the crystal-crowned Alenia fought beside him."
+    - 'Then Obsidnia, the Vector of Destruction, came down and took the planet from them. He made an empire of the tribes, and for more than a billion years nothing in the sky was larger. They still wear what that empire wore: dark plate edged in brass, smokestacks on the back and violet fire in the pipes.'
+    - His own machines, the Grob, broke the Conqrix Empire eleven billion years ago. Its emperor sits in a cell on Steca now, with a view of what he used to own. No Conqrix has ever shown an outsider what is under the helmet, and most have stopped being asked.
+    hairLabel: Edging colour
+    skin: []
+    hair:
+    - {r: 0.50980395, g: 0.43137255, b: 0.35686275, a: 1}
+    - {r: 0.078431375, g: 0.078431375, b: 0.078431375, a: 1}
+    - {r: 0.78431374, g: 0.8, b: 0.83137256, a: 1}
+    - {r: 0.7882353, g: 0.63529414, b: 0.2901961, a: 1}
+    - {r: 0.6117647, g: 0.2901961, b: 0.14901961, a: 1}
+    - {r: 0.35686275, g: 0.41960785, b: 0.4862745, a: 1}
+    - {r: 0.49803922, g: 0.7647059, b: 1, a: 1}
+    - {r: 0.78431374, g: 0.38039216, b: 0.62352943, a: 1}
+    armour:
+    - {r: 0.25882354, g: 0.22352941, b: 0.19607843, a: 1}
+    - {r: 0.9098039, g: 0.92156863, b: 0.9411765, a: 1}
+    - {r: 0.22745098, g: 0.24705882, b: 0.29411766, a: 1}
+    - {r: 0.8509804, g: 0.46666667, b: 0.16862746, a: 1}
+    - {r: 0.30980393, g: 0.5254902, b: 0.7764706, a: 1}
+    - {r: 0.69803923, g: 0.22745098, b: 0.22745098, a: 1}
+    - {r: 0.41960785, g: 0.47843137, b: 0.29411766, a: 1}
+    - {r: 0.7882353, g: 0.63529414, b: 0.2901961, a: 1}
+    - {r: 0.105882354, g: 0.12941177, b: 0.1882353, a: 1}
+    trim:
+    - {r: 0.46666667, g: 0.2784314, b: 0.5058824, a: 1}
+    - {r: 0.9098039, g: 0.92156863, b: 0.9411765, a: 1}
+    - {r: 0.6627451, g: 0.8627451, b: 1, a: 1}
+    - {r: 1, g: 0.47843137, b: 0.23921569, a: 1}
+    - {r: 1, g: 0.37254903, b: 0.2901961, a: 1}
+    - {r: 0.49803922, g: 0.8784314, b: 0.627451, a: 1}
+    - {r: 0.7882353, g: 0.63529414, b: 0.2901961, a: 1}
+    - {r: 0.105882354, g: 0.12941177, b: 0.1882353, a: 1}
+    visor: []
+    dyedSkin: 0
+    male: {fileID: 2301272182483888245, guid: 588bac78df64cf84d922e1bc0d33398e, type: 3}
+    female: {fileID: 0}
+    maleWardrobe:
+      outfits: []
+      faces: []
+      hair: []
+    femaleWardrobe:
+      outfits: []
+      faces: []
+      hair: []
+    leaders:
+    - {fileID: 5646834268645996651, guid: 258280824da705544a94e0f9b263dde2, type: 3}

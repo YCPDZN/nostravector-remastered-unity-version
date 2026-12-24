@@ -76,6 +76,7 @@ namespace Nostravector
 
         public WandererBody BodyFor(WandererLook look)
         {
+            if (look.leader && leaders.Length > 0 && leaders[0] != null) return leaders[0];
             var wardrobe = WardrobeFor(look);
             if (!wardrobe.IsEmpty) return Wardrobe.Pick(wardrobe.outfits, look.outfit).body;
             return UsesSecond(look) ? female : male;

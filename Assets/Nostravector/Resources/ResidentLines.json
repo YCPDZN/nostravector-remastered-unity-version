@@ -1208,7 +1208,7 @@
    "lines": [
     "Mars had seas. We don’t like to talk about it.",
     "Never leave a tap running near me.",
-    "Flandra says stand straight. Flacario says sit down. I crouch.",
+    "Flandra has a rule for this. Flacario has a price for it.",
     "A toga is practical. You’re just jealous of the legs.",
     "All this ice and nobody drinks it. Madness.",
     "I’ve counted the water here. There’s a lot of water here.",
@@ -1235,6 +1235,40 @@
     "Horns up. Always horns up.",
     "We don’t burn everything. Some things we save for later.",
     "Homesick. I miss the lava."
+   ]
+  },
+  {
+   "key": "species.grob",
+   "lines": [
+    "My left arm is colder than the rest of me. It says so itself.",
+    "Seven years without a service. I feel fine. I rattle.",
+    "People see the ears first. Then the arm. Then the door.",
+    "Is this ice conductive? Asking for my knee.",
+    "I replaced my thumb this morning. The old one says hello.",
+    "Javek waited longer than this for a kettle.",
+    "No, I will not open that jar. Well. All right.",
+    "The Collective is gone. The filing system survived.",
+    "I don’t get cold. Parts of me get cold.",
+    "Oil in the joints, soup in the rest. Never the other way round.",
+    "Somebody asked which half of me is in charge. We are still discussing it.",
+    "Red ones come from old families. They’ll tell you. They’ll all tell you."
+   ]
+  },
+  {
+   "key": "species.conqrix",
+   "lines": [
+    "Steam pressure good. Morale acceptable.",
+    "On Steca the rivers are red. This water looks unwell.",
+    "No, I will not take the helmet off.",
+    "I walked in through the door. Then I walked in through the wall beside it.",
+    "The stacks need sweeping. Don’t stand behind me.",
+    "My grandmother’s hammer was bigger than this station.",
+    "Everything here is so small. And so loud when I step on it.",
+    "Purple means it is working. If it goes out, run.",
+    "He built the Grob, you know. We don’t bring it up at dinner.",
+    "I keep warm. I keep everybody warm. I am a boiler.",
+    "Someone put a hat on my chimney. It’s a good hat.",
+    "Brass needs polish. Polish needs brass. That is philosophy."
    ]
   },
   {

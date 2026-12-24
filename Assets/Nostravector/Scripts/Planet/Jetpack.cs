@@ -33,12 +33,13 @@ namespace Nostravector
             var j = who.gameObject.AddComponent<Jetpack>();
             j.who = who;
             // How far each kind of back is from the spine.
-            float back = species == Species.Grek ? 0.255f : species == Species.Hamadalian ? 0.235f : species == Species.Erisian || species == Species.Oilkoumene ? 0.175f : 0.225f;
-            j.size = species == Species.Oilkoumene ? 1.2f : species == Species.Human ? 0.94f : 1.05f;
+            float back = species == Species.Grek ? 0.255f : species == Species.Hamadalian || species == Species.Grob ? 0.235f : species == Species.Conqrix ? 0.44f : species == Species.Erisian || species == Species.Oilkoumene ? 0.175f : 0.225f;
+            j.size = species == Species.Oilkoumene ? 1.2f : species == Species.Conqrix ? 1.35f : species == Species.Human ? 0.94f : 1.05f;
             j.pack = new GameObject("Jetpack").transform;
             j.pack.SetPositionAndRotation(who.Back.position + who.transform.rotation * new Vector3(0f, 0.20f * j.size, -back), who.transform.rotation);
             j.winged = who.Winged;
-            if (!j.winged)
+            // The Conqrix carry a furnace on their backs already.
+            if (!j.winged && species != Species.Conqrix)
             {
                 Gear("Pack", j.pack, "Gear");
                 Gear("Pack_Light", j.pack, "GearLight");

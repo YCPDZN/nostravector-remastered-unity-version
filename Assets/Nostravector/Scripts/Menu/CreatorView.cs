@@ -338,7 +338,7 @@ namespace Nostravector
             Visible(outfitRow, dresses);
             Visible(faceRow, bareHeaded);
             Visible(styleRow, bareHeaded);
-            Visible(skinRow, !helmeted);
+            Visible(skinRow, !helmeted && entry.skin.Length > 0);
             Visible(hairRow, hasHair && entry.hair.Length > 0 && (!grekMaleBody || (canGrow && Draft.beard)));
             Visible(visorRow, helmeted);
             hairRow.Label = grekMaleBody ? "Beard colour" : entry.hairLabel;

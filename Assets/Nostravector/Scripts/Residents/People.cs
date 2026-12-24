@@ -68,6 +68,8 @@ namespace Nostravector
             Species.Oilkoumene => "Tamez Prime",
             Species.Hamadalian => "Mars",
             Species.Minotaurus => "Mintropolis",
+            Species.Grob => "Haeca",
+            Species.Conqrix => "Steca",
             _ => "Earth"
         };
 

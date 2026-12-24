@@ -1,0 +1,75 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Obsidnia
+  m_Shader: {fileID: 4800000, guid: b30392b1074c4ce418540cc5dcc4d8cb, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 2800000, guid: d3c64cc248787914fb114c4cf8e43d20, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _BumpMap:
+        m_Texture: {fileID: 2800000, guid: f3a6efe3f2d481b449e076b2f6359d5c, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MaskMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _SurfaceMap:
+        m_Texture: {fileID: 2800000, guid: e44b9ae3866d1524181aaafeb38cb236, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _BumpScale: 1.1
+    - _Dusk: 0
+    - _Glow: 3
+    - _Posed: 0
+    - _Redacted: 0
+    - _Visor: 0
+    m_Colors:
+    - _ArmourTint: {r: 1, g: 1, b: 1, a: 0}
+    - _Drift: {r: 0, g: 0, b: 0, a: 0}
+    - _EyeA: {r: 0, g: 0, b: 0, a: 0}
+    - _EyeB: {r: 0, g: 0, b: 0, a: 0}
+    - _EyeC: {r: 0, g: 0, b: 0, a: 0}
+    - _EyeD: {r: 0, g: 0, b: 0, a: 0}
+    - _EyeLow: {r: 0, g: 0, b: 0, a: 0}
+    - _EyeUp: {r: 0, g: 0, b: 0, a: 0}
+    - _FaceDepth: {r: 0, g: 0, b: 0, a: 0}
+    - _FacePose: {r: 0, g: 0, b: 0, a: 0}
+    - _FaceX: {r: 0, g: 0, b: 0, a: 0}
+    - _FaceY: {r: 0, g: 0, b: 0, a: 0}
+    - _FaceZ: {r: 0, g: 0, b: 0, a: 0}
+    - _HairTint: {r: 1, g: 1, b: 1, a: 0}
+    - _Jaw: {r: 0, g: 1, b: 0, a: 0}
+    - _Lid: {r: 0, g: 0, b: 0, a: 0}
+    - _Mouth: {r: 0, g: 0, b: 1, a: 0}
+    - _RefLum: {r: 0.2, g: 0.2, b: 0.2, a: 0.05}
+    - _SkinRef: {r: 0, g: 0, b: 0, a: 0}
+    - _SkinTint: {r: 1, g: 1, b: 1, a: 0}
+    - _TrimTint: {r: 1, g: 1, b: 1, a: 0}
+    - _Wind: {r: 0, g: 0, b: 0, a: 0}
+    - _Wound: {r: 0, g: 0, b: 0, a: 0}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

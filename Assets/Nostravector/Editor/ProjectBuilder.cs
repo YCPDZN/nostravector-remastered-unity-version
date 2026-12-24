@@ -401,9 +401,14 @@ namespace Nostravector.EditorTools
                 () => CharacterMaterial(data, art + "_Bare", data.model + "_Bare"), data.height, 1f, species.lookRange, CapeFor(data.model));
         }
 
-        /// <summary>The Erisian cape, cut to fit one body. Null for the Erisians, Taredesibans and Hamadalians, who are modelled wearing theirs, and for the Minotaurus, who have wings.</summary>
-        static Mesh CapeFor(string model) =>
-            Load<GameObject>("Art/Cape/Cape.fbx").GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(f => f.name == model)?.sharedMesh;
+        /// <summary>The Erisian cape, cut to fit one body. Null for the Erisians, Taredesibans, Hamadalians and Grob, who are modelled in capes and coats of their own, for the Minotaurus, who have wings, and for the Conqrix, who have chimneys.</summary>
+        static Mesh CapeFor(string model)
+        {
+            // Bodies that changed since have a cape in a file of their own.
+            string own = $"Art/Cape/Cape_{model}.fbx";
+            if (File.Exists(Root + own)) return Load<GameObject>(own).GetComponentInChildren<MeshFilter>(true).sharedMesh;
+            return Load<GameObject>("Art/Cape/Cape.fbx").GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(f => f.name == model)?.sharedMesh;
+        }
 
         static Material CapeMaterial()
         {
@@ -473,7 +478,7 @@ namespace Nostravector.EditorTools
             return prefab.GetComponent<WandererBody>();
         }
 
-        static readonly string[] Windy = { "Erisian", "Taredesiban", "ChompyFemale", "Hamadalian", "Minotaurus" };
+        static readonly string[] Windy = { "Erisian", "Taredesiban", "ChompyFemale", "Hamadalian", "Minotaurus", "Grob" };
 
         static Material CharacterMaterial(BodyData data, string art, string name)
         {

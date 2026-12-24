@@ -1028,6 +1028,147 @@
    ]
   },
   {
+   "key": "javek.hello",
+   "lines": [
+    "Good day, wanderer. I see they have given you a telephone. How brave of them.",
+    "Ah. You. How agreeable."
+   ]
+  },
+  {
+   "key": "javek.how",
+   "lines": [
+    "Functional. Which, at seven billion, one learns to call splendid.",
+    "The arm is stiff. The rest of me merely has opinions."
+   ]
+  },
+  {
+   "key": "javek.where",
+   "lines": [
+    "Where you left me. I have been left in worse places, by better people."
+   ]
+  },
+  {
+   "key": "javek.doing",
+   "lines": [
+    "Watching. One learns a great deal by standing at the back.",
+    "Oiling the elbow. Do not ask which."
+   ]
+  },
+  {
+   "key": "javek.joke",
+   "lines": [
+    "A king trusted his chancellor. I am told it is funnier if you know the chancellor.",
+    "How many Grob does it take to change a light bulb? One. The bulb is given notice first."
+   ]
+  },
+  {
+   "key": "javek.thanks",
+   "lines": [
+    "Do not mention it. Truly. People will talk.",
+    "You are most welcome."
+   ]
+  },
+  {
+   "key": "javek.bye",
+   "lines": [
+    "Until later. There is always a later. I have checked.",
+    "Good day, wanderer."
+   ]
+  },
+  {
+   "key": "javek.love",
+   "lines": [
+    "How very unexpected. I shall file it somewhere safe.",
+    "I had a heart replaced once. It appears they left a piece."
+   ]
+  },
+  {
+   "key": "javek.insult",
+   "lines": [
+    "I have been called worse by emperors. They had better grammar.",
+    "Noted. Alphabetically."
+   ]
+  },
+  {
+   "key": "javek.sorry",
+   "lines": [
+    "Forgiven. I have done far worse before breakfast."
+   ]
+  },
+  {
+   "key": "javek.video",
+   "lines": [
+    "I watched a penguin fall over for an hour. I once governed eleven systems.",
+    "They ask me to subscribe. I used to ask people to surrender. The tone is similar."
+   ]
+  },
+  {
+   "key": "javek.food",
+   "lines": [
+    "Soup for one half, oil for the other. One must never confuse the spoons."
+   ]
+  },
+  {
+   "key": "javek.weather",
+   "lines": [
+    "Cold. It gets into the joints, and I have rather a lot of joints."
+   ]
+  },
+  {
+   "key": "javek.help",
+   "lines": [
+    "Stay exactly where you are, and try to look unimportant. I am coming.",
+    "Naturally. Whom are we disappointing today?"
+   ]
+  },
+  {
+   "key": "javek.no",
+   "lines": [
+    "As you wish."
+   ]
+  },
+  {
+   "key": "javek.yes",
+   "lines": [
+    "Very good.",
+    "Sensible."
+   ]
+  },
+  {
+   "key": "javek.who",
+   "lines": [
+    "Javek. I once led the Grob Robotic Collective. Now I carry your firewood."
+   ]
+  },
+  {
+   "key": "javek.other",
+   "lines": [
+    "How fascinating. Do go on, or do not.",
+    "I knew a duke who used to say that. Used to.",
+    "I shall consider it. I have time."
+   ]
+  },
+  {
+   "key": "javek.out",
+   "lines": [
+    "Somebody here just checked over their shoulder. Nobody ever checks twice.",
+    "I have counted the snow. I will spare you the figure.",
+    "You left your lamp on. I turned it off. You are welcome."
+   ]
+  },
+  {
+   "key": "javek.posted",
+   "lines": [
+    "I have seen “{title}”. Empires have fallen for less. I laughed."
+   ]
+  },
+  {
+   "key": "javek.starred",
+   "lines": [
+    "I appear in “{title}”, I see. My good side is the metal one. Do remember that."
+   ]
+  },
+  {
    "key": "mate.hello",
    "lines": [
     "Hello, {player}."

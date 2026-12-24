@@ -23,9 +23,11 @@ namespace Nostravector
             Species.Chompy => new Fit { head = 0.142f, chest = 0.209f, kneecap = 0.146f, shin = 0.065f, toe = 0.189f, skull = new Vector3(0f, 0.180f, 0.012f) },
             Species.Grek => new Fit { head = 0.150f, chest = 0.242f, kneecap = 0.157f, shin = 0.070f, toe = 0.261f, skull = new Vector3(0f, 0.180f, 0.022f) },
             Species.Taredesiban => new Fit { head = 0.134f, chest = 0.262f, kneecap = 0.242f, shin = 0.107f, toe = 0.248f, skull = new Vector3(0f, 0.160f, 0.036f) },
-            Species.Oilkoumene => new Fit { head = 0.150f, chest = 0.513f, kneecap = 0.311f, shin = 0.150f, toe = 0.327f, skull = new Vector3(0f, 0.190f, 0.110f), beaked = true },
+            Species.Oilkoumene => new Fit { head = 0.175f, chest = 0.236f, kneecap = 0.165f, shin = 0.135f, toe = 0.290f, skull = new Vector3(0f, 0.200f, 0.080f), beaked = true },
             Species.Hamadalian => new Fit { head = 0.128f, chest = 0.205f, kneecap = 0.112f, shin = 0.062f, toe = 0.180f, skull = new Vector3(0f, 0.190f, 0.078f) },
             Species.Minotaurus => new Fit { head = 0.165f, chest = 0.700f, kneecap = 0.800f, shin = 0.640f, toe = 0.810f, skull = new Vector3(-0.028f, 0.185f, 0.170f), beaked = true },
+            Species.Grob => new Fit { head = 0.136f, chest = 0.232f, kneecap = 0.140f, shin = 0.075f, toe = 0.162f, skull = new Vector3(0f, 0.205f, 0.098f) },
+            Species.Conqrix => new Fit { head = 0.196f, chest = 0.405f, kneecap = 0.357f, shin = 0.280f, toe = 0.315f, skull = new Vector3(0f, 0.240f, 0.075f) },
             _ when suit => new Fit { head = 0.165f, chest = 0.301f, kneecap = 0.186f, shin = 0.124f, toe = 0.233f, skull = new Vector3(0f, 0.150f, 0.018f) },
             _ => new Fit { head = 0.132f, chest = 0.233f, kneecap = 0.158f, shin = 0.094f, toe = 0.203f, skull = new Vector3(0f, 0.170f, 0.012f) }
         };

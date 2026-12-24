@@ -46,6 +46,7 @@ namespace Nostravector
         /// <summary>Whoever is imported wears the model they have in their own game. Null for the others.</summary>
         public WandererLook Look(SpeciesCatalog catalog)
         {
+            if (id == "javek") return new WandererLook { callsign = name.ToUpperInvariant(), species = Species.Grob, leader = true };
             if (id != "orion-thomas") return null;
             var wardrobe = catalog[Species.Human].maleWardrobe;
             return new WandererLook

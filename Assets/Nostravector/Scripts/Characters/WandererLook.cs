@@ -2,7 +2,7 @@ using System;
 
 namespace Nostravector
 {
-    public enum Species { Human, Erisian, Chompy, Grek, Taredesiban, Oilkoumene, Hamadalian, Minotaurus }
+    public enum Species { Human, Erisian, Chompy, Grek, Taredesiban, Oilkoumene, Hamadalian, Minotaurus, Grob, Conqrix }
     public enum Gender { Male, Female, NonBinary }
 
     /// <summary>Everything chosen in the character creator. Colour fields index the species' palettes; 0 is the original.</summary>
@@ -17,6 +17,8 @@ namespace Nostravector
         public bool beard = true;
         /// <summary>What they wear and how their head looks, for species with a wardrobe.</summary>
         public int outfit, face, hairStyle;
+        /// <summary>Not one of their people but the one who leads them, in the body from the Nostrapedia. For Javek, who travels along.</summary>
+        public bool leader;
 
         public WandererLook Clone() => (WandererLook)MemberwiseClone();
     }

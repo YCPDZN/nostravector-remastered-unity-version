@@ -301,7 +301,7 @@
           "name": "Flandra",
           "title": "Leader of the Hamadalians of Mars",
           "chapter": 3,
-          "stance": "Blunt, scarred and slow to forgive. Flandra believes a debt is only paid by somebody who stays to pay it, and he has never left Mars.",
+          "stance": "Order, ranks and tribute. Flandra keeps every law on Mars, and he can afford to: he wrote them.",
           "facts": [
             {
               "label": "Species",
@@ -332,19 +332,23 @@
               "value": "Together with Flacario, as equals"
             },
             {
+              "label": "Enemy",
+              "value": "Khazglar, the hermit of Olympus Mons"
+            },
+            {
               "label": "Weapon",
               "value": "A legionary’s sword"
             },
             {
               "label": "Alignment",
-              "value": "Lawful Neutral"
+              "value": "Lawful Evil"
             }
           ],
           "text": [
-            "Flandra is a son of Jacobus, and there is no harder name to carry on Mars. When the Hamadalian Empire fell apart, Jacobus fled his homeland and came to a planet that still had seas. He ruled it for the Grob Robotic Collective, answering to its leader, Javek, and he ruled it so destructively that the water drained away and never came back. Everything red on Mars is his work.",
-            "Flandra does not deny any of it, and he lets nobody else deny it either. He leads the Hamadalians of Mars together with his brother Flacario, on the world their father ruined, because he thinks somebody from that family ought to be there when people come to ask about it.",
-            "The Hamadalians were an empire of legions once. Their emperors sat on Hamadalia Prime, a desert throne world with a single river running through it, and twelve billion years ago Hamadalia IX marched on Timpur under Obsidnia’s banner. Flandra still dresses for that empire: segmented plate, a soldier’s skirt and a torn crimson cape. The sword at his side is not for show, and his hand is rarely far from it.",
-            "Where his left eye used to be he wears a red lens on a strap. He has never said how he lost the eye. Flacario, when he is asked, says only that Flandra was standing in front of him at the time."
+            "Flandra is a son of Jacobus, and there is no harder name on Mars. When the Hamadalian Empire fell apart, Jacobus fled his homeland and came to a planet that still had seas. He ruled it for the Grob Robotic Collective, answering to its leader, Javek, and he ruled it so destructively that the water drained away and never came back. Everything red on Mars is his work.",
+            "Flandra does not deny any of it. He is proud of it: his father took a living world and held it until there was nothing left to hold, and Flandra calls that finishing a job. He rules the Hamadalians of Mars together with his brother Flacario, and he rules by the book. Water is issued by rank. A debt passes from parent to child. Both laws are his own, and he has never once broken either, or forgiven anybody who did.",
+            "The Hamadalians were an empire of legions once. Their emperors sat on Hamadalia Prime, a desert throne world with a single river running through it, and twelve billion years ago Hamadalia IX marched on Timpur under Obsidnia’s banner. Flandra dresses for that empire, in segmented plate and a torn crimson cape, and he means to have it back. Where his left eye used to be he wears a red lens on a strap. He has never said how he lost the eye. The Hamadalian who took it is not available for comment.",
+            "One man on Mars has never paid him anything. Khazglar, the hermit of Olympus Mons, tells every traveller who climbs up to him what Jacobus did, and mends their ships for nothing, which is against at least four of Flandra’s laws. Three times Flandra has sent soldiers up the mountain. Three times they have walked back down without their swords."
           ],
           "figure": "Flandra",
           "model": "Flandra",
@@ -358,7 +362,7 @@
           "name": "Flacario",
           "title": "Leader of the Hamadalians of Mars",
           "chapter": 3,
-          "stance": "Patient where his brother is blunt. Flacario would rather mend a thing than avenge it, and he counts every drop.",
+          "stance": "Himself first, his brother second, and there is no third. Flacario smiles, counts every drop, and sells it back to you.",
           "facts": [
             {
               "label": "Species",
@@ -389,19 +393,23 @@
               "value": "Together with Flandra, as equals"
             },
             {
-              "label": "Sworn to",
-              "value": "See water stand on Mars again"
+              "label": "Trade",
+              "value": "Water, by the drop"
+            },
+            {
+              "label": "Enemy",
+              "value": "Khazglar, the hermit of Olympus Mons"
             },
             {
               "label": "Alignment",
-              "value": "Neutral Good"
+              "value": "Neutral Evil"
             }
           ],
           "text": [
-            "Flacario is the other son of Jacobus, and leads the Hamadalians of Mars beside his brother Flandra. Neither gives an order without the other. Visitors who try to talk to one of them alone are politely asked to wait.",
-            "He wears blue, and on Mars everybody understands why: it is the colour the planet used to be. His father ruled its seas for the Grob Robotic Collective and destroyed them. Up on Olympus Mons, Khazglar can still read in the rock how it was done. Flacario has read it too, and has sworn in front of witnesses to see water stand on Mars again. Nobody has told him how. He has not asked whether it is possible.",
-            "The eagle of the old legions is worked into his collar. He has kept the empire’s drill and its discipline, and none of its appetite. Hamadalians who dream aloud of taking back Hamadalia Prime are heard out, thanked, and handed a shovel.",
-            "The two brothers disagree about nearly everything, loudly and in public, and have never once been seen to take different sides afterwards. Their father had a planet and no one he trusted. His sons, they like to say, have it the other way round."
+            "Flacario is the other son of Jacobus, and rules the Hamadalians of Mars beside his brother Flandra. Neither gives an order without the other. Visitors who try to talk to one of them alone are politely asked to wait. The polite one is Flacario, and he is the one to watch.",
+            "He wears blue, the colour the planet used to be, and lets people think that it is grief. It is a shop sign. What little water Jacobus left on Mars lies deep under the rock, Flacario owns the wells, and the price depends on how thirsty you look. He has sworn, in front of witnesses, to see water stand on Mars again. Nobody thought to ask him whose it would be.",
+            "Flandra has laws. Flacario has accounts. He will keep a promise for exactly as long as it pays him to, and he explains this beforehand, so that nobody can call him dishonest. The eagle of the old legions is worked into his collar. Hamadalians who dream aloud of taking back Hamadalia Prime are given a hearing, a loan, and, when they cannot repay it, a uniform.",
+            "He would pay well for Khazglar’s silence, and has offered. The old hermit can still read in the rock how the seas were lost, and he reads it aloud to anybody who asks. He sent the money back down Olympus Mons tied to a stone, so that it would arrive sooner. The two brothers disagree about nearly everything, loudly and in public. They have never disagreed about Khazglar."
           ],
           "figure": "Flacario",
           "model": "Flacario",
@@ -465,6 +473,67 @@
           "height": 2.52,
           "modelHeight": 2.52,
           "lookRange": 0.45,
+          "wind": true
+        },
+        {
+          "id": "javek",
+          "name": "Javek",
+          "title": "Last leader of the Grob Robotic Collective",
+          "chapter": 3,
+          "stance": "A machine-king who lost everything and kept his patience. Javek will fight beside you, and nobody, perhaps not even Javek, knows how long that will last.",
+          "facts": [
+            {
+              "label": "Species",
+              "value": "Grob, part machine and part flesh"
+            },
+            {
+              "label": "Born",
+              "value": "7,000,000,000 BC"
+            },
+            {
+              "label": "Mother",
+              "value": "Marissa"
+            },
+            {
+              "label": "Father",
+              "value": "Jaximus, the Destroyer of Haeca"
+            },
+            {
+              "label": "Grandfather",
+              "value": "Roximus, the Builder of Haeca"
+            },
+            {
+              "label": "Once",
+              "value": "Royal chancellor to Maraxos II, whom he overthrew"
+            },
+            {
+              "label": "Led",
+              "value": "The Grob Robotic Collective"
+            },
+            {
+              "label": "Defeated",
+              "value": "At Steca, by Shakhak Chompjak"
+            },
+            {
+              "label": "Status",
+              "value": "Fugitive"
+            },
+            {
+              "label": "Alignment",
+              "value": "True Neutral (formerly Lawful Evil)"
+            }
+          ],
+          "text": [
+            "Javek was born seven billion years before our era, the son of Marissa and of Jaximus, the Destroyer of Haeca, and the grandson of Roximus, who had built it. Both men served the Xyperion Communist Grob Republic, and both were killed by the kings of the house of Maragroxis. As a child he befriended a prince of that house, Maraxos II. He grew up to be his royal chancellor, the one adviser the king trusted above all others. Then he overthrew him.",
+            "He rose to lead the Grob Robotic Collective, the machines that had cast down their own maker, Obsidnia. Under him the Collective held worlds from Steca to Eris, and through a Hamadalian named Jacobus it held Mars as well. Javek ran it the way a machine runs: every part in its place, and every part replaceable.",
+            "At Steca, Shakhak Chompjak broke him. Javek was not destroyed. He went into hiding, and Chompy legend insists that he never stopped planning his return. Javek finds this very flattering, and says that mostly he read.",
+            "He was never entirely a machine. One arm is steel and the other is flesh, as if to remind himself of something, and beside the red optical sensor there is a green eye that misses even less. Why he would walk with a wanderer is a question he answers politely, and never the same way twice."
+          ],
+          "figure": "Javek",
+          "model": "Javek",
+          "height": 1.98,
+          "modelHeight": 1.98,
+          "lookRange": 0.6,
           "wind": true
         }
       ]
@@ -669,6 +738,10 @@
               "value": "Khalmar"
             },
             {
+              "label": "No friends of his",
+              "value": "Flandra and Flacario, the sons of Jacobus"
+            },
+            {
               "label": "Weapon",
               "value": "A craftsman’s hammer"
             },
@@ -681,6 +754,7 @@
             "Khazglar is a Martian, one of a people most humans still do not believe exist. He lives alone at the top of Olympus Mons, the tallest mountain in Sol, where most travellers hear the wind and turn back before they find his door. He says it is quiet enough up there to hear what a damaged engine is trying to say.",
             "Those who finish the climb find him patient, oddly funny and far better informed about the solar system than a hermit has any right to be. He will mend your ship and tell you exactly what you did wrong to it. He does not like crowds, cities or questions about his past.",
             "He can also tell you why Mars is red. It had seas once, until Jacobus, a Hamadalian exile, ruled it for the Grob Robotic Collective and ruined it so thoroughly that the water never came back. Khazglar says you can still read it in the rock.",
+            "Jacobus left two sons, and Khazglar is no friend of either. Flandra wants him to obey, Flacario wants him to keep quiet, and both of them want the mountain. He mends whatever they break, feeds whoever they have fined, and gives water away at the door for nothing. They have never forgiven him for the water.",
             "He does not like to fight. The hammer is there for the ones who mistake that for being unable to."
           ],
           "figure": "Khazglar",
@@ -1045,7 +1119,7 @@
             },
             {
               "label": "Brothers",
-              "value": "The other Oilkoumene Vectors · Horpmala, Demon King of the Minotaurus"
+              "value": "Obsidnia and the other Oilkoumene Vectors · Horpmala, Demon King of the Minotaurus"
             },
             {
               "label": "Once ruled",
@@ -1075,6 +1149,67 @@
           "height": 2.95,
           "modelHeight": 2.3,
           "lookRange": 0.9,
+          "wind": false
+        },
+        {
+          "id": "obsidnia",
+          "name": "Obsidnia",
+          "title": "Vector of Destruction",
+          "chapter": 4,
+          "stance": "Ruin for its own sake. Obsidnia builds only so that something can be broken later, and he has never kept a promise he could break instead.",
+          "facts": [
+            {
+              "label": "Origin",
+              "value": "The Big Bang · Cyrannus Galaxy, five galaxies from the Milky Way"
+            },
+            {
+              "label": "Father",
+              "value": "Lord Zark, the Prime Evil"
+            },
+            {
+              "label": "Grandfather",
+              "value": "The Prime Secretary"
+            },
+            {
+              "label": "Brothers",
+              "value": "The other Oilkoumene Vectors · Horpmala, Demon King of the Minotaurus"
+            },
+            {
+              "label": "Son",
+              "value": "Archamostra"
+            },
+            {
+              "label": "Empress",
+              "value": "Alenia"
+            },
+            {
+              "label": "Once ruled",
+              "value": "The Conqrix Empire, until 11 billion years ago"
+            },
+            {
+              "label": "Overthrown by",
+              "value": "The Grob Robotic Collective, which he built"
+            },
+            {
+              "label": "Now",
+              "value": "In a prison cell on Steca"
+            },
+            {
+              "label": "Alignment",
+              "value": "Chaotic Evil"
+            }
+          ],
+          "text": [
+            "Obsidnia emerged from the Big Bang in the Cyrannus Galaxy, a son of Lord Zark and the Vector of Destruction. He took the body of an Oilkoumene, and he was his father’s right hand: the only Vector Zark is said to trust.",
+            "He came to Steca, a world of blue plains cut by red rivers, and took it from the Conqrix Tribes who lived there. Then he led them. For more than a billion years he ruled the Conqrix Empire with Alenia beside him, and the Minotaurus and the Hamadalians answered when he called. Twelve billion years ago Taredesiba I marched against him and very nearly lost, until he called on Archamus and the light answered. Obsidnia fled through a rift, and the Taredesibans have worshipped Archamus ever since.",
+            "To hold it all he built the Grob Robotic Collective: machine servants that never tired, never questioned and never stopped. Eleven billion years ago they overthrew him. The Vector of Destruction was cast down by his own creations, and his empire became theirs.",
+            "He is back on Steca, though not as he would have liked. He sits in chains in a cell on a rock above the plains, with bars in the window and a view of the ruins of his own citadel. Who turned the key is not something that anybody who knows will say. The Conqrix dream of him there. He says that he can wait, and that chains rust."
+          ],
+          "figure": "Obsidnia",
+          "model": "Obsidnia",
+          "height": 2.95,
+          "modelHeight": 2.3,
+          "lookRange": 0.7,
           "wind": false
         }
       ]

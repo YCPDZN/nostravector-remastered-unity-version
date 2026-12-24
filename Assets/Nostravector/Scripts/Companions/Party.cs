@@ -13,7 +13,7 @@ namespace Nostravector
     /// </summary>
     public class Party
     {
-        public const string Later = "Characters such as Javek will be added in a later update.";
+        public const string Later = "More companions from the browser game will be added in a later update.";
         /// <summary>The browser game keeps its companions from talking all the time in the same way.</summary>
         const float Between = 6f, Again = 14f, Minute = 60f, Real = 12f;
 

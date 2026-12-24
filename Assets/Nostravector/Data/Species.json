@@ -1131,7 +1131,7 @@
     "#748e85"
    ],
    "hair": [
-    "#8e9bac",
+    "#7d878d",
     "#141414",
     "#3a2417",
     "#6b4423",
@@ -1142,7 +1142,7 @@
     "#c8619f"
    ],
    "armour": [
-    "#d4dddf",
+    "#adb2b1",
     "#e8ebf0",
     "#3a3f4b",
     "#d9772b",
@@ -1153,7 +1153,7 @@
     "#1b2130"
    ],
    "trim": [
-    "#acffd7",
+    "#a0e8c7",
     "#e8ebf0",
     "#a9dcff",
     "#ff7a3d",
@@ -1168,10 +1168,10 @@
     "model": "Oilkoumene",
     "height": 2.3,
     "reference": [
-     0.03832,
-     0.2377,
-     0.18991,
-     0.03125
+     0.05418,
+     0.43655,
+     0.69567,
+     0.23752
     ],
     "beard": false
    },
@@ -1189,7 +1189,7 @@
    "lore": [
     "The Hamadalians had an empire once. Its legions marched in ranks behind tall shields, its emperors ruled from the desert throne world of Hamadalia Prime, and twelve billion years ago Hamadalia IX took them to war beside Obsidnia of the Conqrix Empire.",
     "Then the empire fell apart. One of its exiles, Jacobus, came to Mars when it still had seas, and ruled it for the Grob Robotic Collective until there was no water left. The red planet is what he left behind.",
-    "His sons, Flandra and Flacario, lead the Hamadalians of Mars today. Theirs are a green-skinned, sharp-eared and stubborn people who wear the toga in peace and plate in war, waste nothing, and never leave a tap running."
+    "His sons, Flandra and Flacario, rule the Hamadalians of Mars today, and neither of them is kind. Theirs are a green-skinned, sharp-eared and stubborn people who wear the toga in peace and plate in war, waste nothing, and have learned to pay for every drop."
    ],
    "hairLabel": "",
    "lookRange": 0.75,
@@ -1306,6 +1306,143 @@
      0.05855,
      0.19317,
      0.05383
+    ],
+    "beard": false
+   },
+   "female": {
+    "model": "",
+    "height": 0,
+    "reference": [],
+    "beard": false
+   }
+  },
+  {
+   "id": "Grob",
+   "home": "Haeca, until it went cold and dark",
+   "homeLabel": "Homeworld",
+   "lore": [
+    "The Grob are part flesh and part machine, and no two of them in the same places. Most are blue-skinned, the old families run to red, and all of them have long ears and longer memories. What breaks, they replace. Then they carry on.",
+    "Obsidnia of the Conqrix Empire built the Grob Robotic Collective to hold his worlds together: servants that never tired, never questioned and never stopped. Eleven billion years ago the Collective overthrew him, and kept the empire for itself.",
+    "Its last leader, Javek, lost everything at Steca to Shakhak Chompjak, who went on to found the Chompy Empire. Half the galaxy still flinches when a Grob walks in. The ones who travel today are used to being watched, and they have had a great deal of practice at waiting."
+   ],
+   "hairLabel": "Metal colour",
+   "lookRange": 0.6,
+   "leaders": [
+    "Javek"
+   ],
+   "skin": [
+    "#4e6174",
+    "#8a3a34",
+    "#6f8a5a",
+    "#8a8f98",
+    "#7a6a92",
+    "#b08a5a",
+    "#2f3338"
+   ],
+   "hair": [
+    "#403d37",
+    "#141414",
+    "#c8ccd4",
+    "#8a5a34",
+    "#c9a24a",
+    "#5b6b7c",
+    "#7fc3ff",
+    "#c8619f"
+   ],
+   "armour": [
+    "#2a2c34",
+    "#e8ebf0",
+    "#d9772b",
+    "#4f86c6",
+    "#b23a3a",
+    "#6b7a4b",
+    "#c9a24a",
+    "#1b2130"
+   ],
+   "trim": [
+    "#4c8e67",
+    "#e8ebf0",
+    "#a9dcff",
+    "#ff7a3d",
+    "#ff5f4a",
+    "#c9a24a",
+    "#9a7dff",
+    "#1b2130"
+   ],
+   "visor": [],
+   "male": {
+    "model": "Grob",
+    "height": 1.95,
+    "reference": [
+     0.11481,
+     0.0257,
+     0.2185,
+     0.04739
+    ],
+    "beard": false
+   },
+   "female": {
+    "model": "",
+    "height": 0,
+    "reference": [],
+    "beard": false
+   }
+  },
+  {
+   "id": "Conqrix",
+   "home": "Steca, a world of blue plains and red rivers",
+   "homeLabel": "Homeworld",
+   "lore": [
+    "The Conqrix come from Steca, close to Aridaxx, where the plains are blue and the rivers run red. They were tribes first. Gor’er’garen’dur led them with a great hammer and a cannon on his shoulder, and his brother Trigor’garen’dur and the crystal-crowned Alenia fought beside him.",
+    "Then Obsidnia, the Vector of Destruction, came down and took the planet from them. He made an empire of the tribes, and for more than a billion years nothing in the sky was larger. They still wear what that empire wore: dark plate edged in brass, smokestacks on the back and violet fire in the pipes.",
+    "His own machines, the Grob, broke the Conqrix Empire eleven billion years ago. Its emperor sits in a cell on Steca now, with a view of what he used to own. No Conqrix has ever shown an outsider what is under the helmet, and most have stopped being asked."
+   ],
+   "hairLabel": "Edging colour",
+   "lookRange": 0.45,
+   "leaders": [
+    "Obsidnia"
+   ],
+   "skin": [],
+   "hair": [
+    "#826e5b",
+    "#141414",
+    "#c8ccd4",
+    "#c9a24a",
+    "#9c4a26",
+    "#5b6b7c",
+    "#7fc3ff",
+    "#c8619f"
+   ],
+   "armour": [
+    "#423932",
+    "#e8ebf0",
+    "#3a3f4b",
+    "#d9772b",
+    "#4f86c6",
+    "#b23a3a",
+    "#6b7a4b",
+    "#c9a24a",
+    "#1b2130"
+   ],
+   "trim": [
+    "#774781",
+    "#e8ebf0",
+    "#a9dcff",
+    "#ff7a3d",
+    "#ff5f4a",
+    "#7fe0a0",
+    "#c9a24a",
+    "#1b2130"
+   ],
+   "visor": [],
+   "male": {
+    "model": "Conqrix",
+    "height": 2.55,
+    "reference": [
+     0.05,
+     0.04336,
+     0.0998,
+     0.1669
     ],
     "beard": false
    },

@@ -101,11 +101,11 @@ namespace Nostravector
             // Flandra and Flacario, who take turns
             [Species.Hamadalian] = new[]
             {
-                "You dream of sand and you will wake in snow. Neither of them is water, little one.",
-                "Mars had seas when we were small. Our father ruled them. Then there was only Mars.",
-                "They will ask you what Jacobus did. Do not look away when you answer. We never have.",
-                "The man who carried you out of the storm has not told you everything. Watch what he does with his silences.",
-                "The empire is gone. The water is gone. We are still standing, and so are you. Wake up."
+                "You dream of sand and you will wake in snow. Mars owns you either way, little one.",
+                "There is water all around you out there, frozen solid, and nobody is charging for it. What a waste.",
+                "They will ask you what Jacobus did. Look them in the eye and tell them that he finished it. Then ask what they have ever finished.",
+                "The man who carried you out of the storm is hiding something from you. Find out what it is worth before you let him tell you.",
+                "There is a hermit on our mountain who would have you be kind. Do not listen to him. Stand up. Keep the ranks. Wake."
             },
             // Horpmala
             [Species.Minotaurus] = new[]
@@ -115,6 +115,24 @@ namespace Nostravector
                 "A king came to break my walls. A god came after him, to wash them clean. Ask me which of them is still in Mintropolis.",
                 "The soft one who dragged you out of the storm wants something. They always do. Let him think you have not noticed.",
                 "Get up. The Scourge does not die lying down."
+            },
+            // Javek
+            [Species.Grob] = new[]
+            {
+                "Ah. There you are. Do not get up. You cannot, in any case.",
+                "I once led everybody like us. Every part in its place, and every part replaceable. It turned out that this included me.",
+                "Stand at the back, little one, and listen. You would be amazed at what people say in front of a machine.",
+                "The man who pulled you out of the storm has been very kind. I was a royal chancellor once. I know exactly what kindness is for.",
+                "Wake up now. You have seven billion years of bad example behind you. Do try to improve on it."
+            },
+            // Obsidnia, from his cell
+            [Species.Conqrix] = new[]
+            {
+                "So one of mine still dreams. Come closer. I cannot. They have seen to that.",
+                "This is Steca. The plains are blue, the rivers are red, and all of it was mine. Now I have four walls of it, and a window.",
+                "I built machines that never tired and never questioned. Remember what they did to me, the next time somebody offers you help.",
+                "The one who dragged you out of the snow wants something. I always did. Watch his hands when he answers you.",
+                "Chains rust. I do not. Wake up, little Conqrix, and grow strong. And when you are strong, remember the way to my door."
             }
         };
 
@@ -182,11 +200,20 @@ namespace Nostravector
         bool busy = true, talking, skip, leaving, rehearsal, snap = true;
         Color ambientSky, ambientEquator, ambientGround;
 
+        /// <summary>Tools > Nostravector > Preview a dream: whose it is. Nothing of it is saved.</summary>
+        public const string DreamPreview = "Nostravector.DreamPreview";
+
         void Start()
         {
             save = SaveSystem.Load();
             // Played on its own in the Editor it starts from the beginning and leaves the save alone.
             rehearsal = Application.isEditor && Time.time < 1f;
+            bool asleep = false;
+#if UNITY_EDITOR
+            int dreamer = UnityEditor.SessionState.GetInt(DreamPreview, -1);
+            UnityEditor.SessionState.EraseInt(DreamPreview);
+            if (rehearsal && dreamer >= 0) { asleep = true; save = new ExpeditionSave { look = new WandererLook { species = (Species)dreamer } }; }
+#endif
             progress = rehearsal || save == null ? new StationProgress() : save.station;
             Mobile.Fit(GetComponent<UIDocument>(), true);
             var root = GetComponent<UIDocument>().rootVisualElement;
@@ -212,12 +239,13 @@ namespace Nostravector
             player.Body.Darken(Morals.Dusk(save?.standing?.at ?? 0f));
             // The ceiling is low for somebody with wings, so they fold them and duck a little.
             if (player.Winged) { player.furled = 1f; player.transform.localScale = Vector3.one * 0.84f; reach = 3.1f; }
+            else if (player.Body.Height > 2.4f) { player.transform.localScale = Vector3.one * 0.86f; reach = 3.1f; }     // chimneys
             james = PrologueActor.Cast("James Brown", PrologueDirector.JamesLook(catalog), catalog, transform);
             james.walk = player.walk = 0f;
             dream.SetActive(false);
             AudioDirector.Instance?.FadeMusic(0.22f, 3f);
             if (save != null && !progress.dreaming && save.location != "Research station") { save.location = "Research station"; Keep(); }
-            StartCoroutine(progress.dreaming ? Warned() : progress.woke ? Resume() : ComeRound());
+            StartCoroutine(asleep ? Sleep() : progress.dreaming ? Warned() : progress.woke ? Resume() : ComeRound());
         }
 
         AudioSource Source(bool loop)
@@ -384,7 +412,7 @@ namespace Nostravector
             var known = catalog[(Species)species].leaders;
             var speakers = known != null && known.Length > 0 && known[0] != null ? known : new[] { Leader(species) };
             // Recordings of the first six belong to the scene. Later ones are found by their names, for example Resources/Dreams/Minotaurus_1.mp3.
-            yield return Vision(speakers, species == (int)Species.Oilkoumene ? "????" : "???", lines, i => Clip(dreamVoices, species * 5 + i) ?? Resources.Load<AudioClip>($"Dreams/{(Species)species}_{i + 1}"));
+            yield return Vision(speakers, species == (int)Species.Oilkoumene ? "????" : "???", lines, i => Clip(dreamVoices, species * 5 + i) ?? Resources.Load<AudioClip>($"Dreams/{(Species)species}_{i + 1}"), species == (int)Species.Conqrix);
 
             // Awake, and alone
             shot = null;
@@ -416,24 +444,29 @@ namespace Nostravector
         WandererBody Leader(int species) => species < leaders.Length ? leaders[species] : null;
 
         /// <summary>One of the leaders in the dream, or two of them side by side who take turns, from the black before it to the black after it. The room is still away when it ends.</summary>
-        IEnumerator Vision(WandererBody[] who, string speaker, string[] lines, Func<int, AudioClip> voiced)
+        /// <param name="jailed">The Conqrix see theirs where he is: in a cell on Steca.</param>
+        IEnumerator Vision(WandererBody[] who, string speaker, string[] lines, Func<int, AudioClip> voiced, bool jailed = false)
         {
             // It is already there behind the black, so whatever the graphics card still has to prepare never shows.
             room.SetActive(false);
             player.gameObject.SetActive(false);
             james.gameObject.SetActive(false);
             dream.SetActive(true);
+            var steca = jailed ? Steca.Raise(ring.GetComponent<Renderer>().sharedMaterial, dream.transform.Find("Floor").GetComponent<Renderer>().sharedMaterial, dream.transform.Find("Dream Motes")) : null;
+            var stage = steca != null ? steca.transform : dream.transform;
+            float far = view.farClipPlane;
+            if (steca != null) { dream.SetActive(false); view.farClipPlane = Steca.Far; }
             RenderSettings.ambientSkyColor = new Color(0.115f, 0.100f, 0.200f);
             RenderSettings.ambientEquatorColor = new Color(0.060f, 0.056f, 0.110f);
             RenderSettings.ambientGroundColor = new Color(0.018f, 0.016f, 0.034f);
-            windTo = 0f;
+            windTo = steca != null ? 0.10f : 0f;
             const float Apart = 0.86f;
             var there = new WandererBody[who.Length];
             float height = 0f, wide = (who.Length - 1) * Apart;
             for (int i = 0; i < who.Length; i++)
             {
                 if (who[i] == null) continue;
-                there[i] = Instantiate(who[i], dream.transform);
+                there[i] = Instantiate(who[i], stage);
                 // The first stands on the left of the picture. Two of them turn towards each other a little.
                 float side = who.Length > 1 ? 1f - 2f * i / (who.Length - 1) : 0f;
                 there[i].transform.SetLocalPositionAndRotation(new Vector3(side * wide, 0f, 0f), Quaternion.Euler(0f, side * -13f, 0f));
@@ -441,12 +474,14 @@ namespace Nostravector
             }
             if (height <= 0f) height = 2f;
             dreamed = there[0];
+            if (steca != null) steca.Hold(dreamed);
             float gaze = 0f;
-            var centre = dream.transform.position;
+            var centre = stage.position;
             dreamTime = 0f;
             Film(t =>
             {
                 dreamTime = t;
+                if (steca != null) { steca.Film(view, t, height); return; }
                 float away = Mathf.Lerp(4.6f, 3.0f, Mathf.SmoothStep(0f, 1f, t / 16f)) * Mathf.Max(1f, height / 2.2f) + 0.55f * wide;
                 // Whoever speaks draws the eye.
                 gaze = Mathf.Lerp(gaze, dreamed != null ? dreamed.transform.localPosition.x * 0.3f : 0f, 1f - Mathf.Exp(-1.6f * Time.deltaTime));
@@ -464,7 +499,7 @@ namespace Nostravector
             yield return new WaitForSeconds(1.2f);
             shotTime = 0f;
             FadeTo(0f, 2.6f);
-            yield return new WaitForSeconds(1.9f);
+            yield return new WaitForSeconds(steca != null ? Steca.Flight - 0.7f : 1.9f);
             for (int i = 0; i < lines.Length; i++)
             {
                 dreamed = there[i % there.Length];
@@ -474,6 +509,7 @@ namespace Nostravector
             FadeTo(1f, 2.4f);
             yield return new WaitForSeconds(2.7f);
             foreach (var leader in there) if (leader != null) Destroy(leader.gameObject);
+            if (steca != null) { Film(_ => { }); view.farClipPlane = far; Destroy(steca.gameObject); }
         }
 
         /// <summary>Later, in the bed James made. Whoever they are, it is Am-Grek who speaks. Afterwards they wake where they lay.</summary>
