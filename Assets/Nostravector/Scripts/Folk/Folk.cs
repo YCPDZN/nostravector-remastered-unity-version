@@ -93,6 +93,14 @@ namespace Nostravector
 
         void Townspeople(SightView v, Vector3 player, int day)
         {
+            if (v.sight.id == AdNostra.Id)
+                foreach (var l in Local.AdNostra)
+                {
+                    var stands = AdNostra.Scene(v, l.at.x, 0f, l.at.y);
+                    if (new Vector2(stands.x - player.x, stands.z - player.z).magnitude > Within) continue;
+                    if (!known.TryGetValue("local." + l.name, out var who)) known["local." + l.name] = who = l.Person(catalog);
+                    here.Add((who, new Vector2(stands.x, stands.z), l.roam));
+                }
             var haunts = v.mason.haunts;
             int turn = (int)(Residents.Hash(v.sight.id + day) * Stranger.Peoples.Length), number = 0;
             for (int i = 0; i < haunts.Count; i++)

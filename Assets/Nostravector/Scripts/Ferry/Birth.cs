@@ -410,7 +410,9 @@ namespace Nostravector
             Changed?.Invoke();
             whole = false;
             Film(false);
-            ui.Card("TO BE CONTINUED", "THE LION OF HARBIN", "Somewhere in town there is a man who does not know yet that he has a son.");
+            ui.Card("THE NEXT MORNING", "NICO\u2019S HUSBAND NEVER CAME HOME", "Somewhere in Ad-Nostra there is a man who does not know yet that he has a son.");
+            PlanetSky.Seconds = PlanetSky.SecondsFor(farm.sight.Direction, 14.0, true);
+            save.works.rested = PlanetSky.Seconds;
             o.gameObject.SetActive(false);
             Release();
             Mine = true;
@@ -425,7 +427,7 @@ namespace Nostravector
             Good?.Invoke(5, "Brought a child into the world");
             playing = null;
             yield return Darken(0f, 2f);
-            Tell?.Invoke("NICO\u2019S HUSBAND NEVER CAME HOME", "THE STORY GOES ON IN A LATER UPDATE");
+            Tell?.Invoke("LOOK FOR HIM IN AD-NOSTRA", "FIND DANIEL BROWN");
         }
 
         /// <summary>It builds up, and at its height she has to be told to push. Too early or too late, and it comes again.</summary>

@@ -8,7 +8,7 @@ namespace Nostravector
     /// <summary>
     /// From the deck of the ferry to the day the wanderer wakes at Orion's. The night after the pier and the day before the coast are new: the
     /// captain's words were written for this game; their recordings are Ship_1.mp3 and so on, and Coast_1.mp3 and so on, in Resources/Ferry.
-    /// The road out of the harbour, Orion and the narrator are from the browser game's second chapter.
+    /// The road out of Ad-Nostra, Orion and the narrator are from the browser game's second chapter.
     /// </summary>
     public partial class Escape
     {
@@ -242,7 +242,7 @@ namespace Nostravector
             blood.Clean();
             ui.Card("AT SEA", "SIXTEEN DAYS LATER");
             hum.Stop();
-            yield return Sea(-6.8, 40.02, 270f, 58f, false);
+            yield return Sea(harbour.sight.latitude, harbour.sight.longitude - 0.82, 90f, 58f, false);
             skipped = false;
             yield return For(2.4f, t => { Under(Time.deltaTime); Lay(0f); });
             ui.Card(null);
@@ -289,7 +289,7 @@ namespace Nostravector
                 See(0f, 0.42f, 0f, 0f, 0f);
                 Roll = 0f;
                 Shot = (ship.Scene(new Vector3(-19f + t * 0.5f, 9.5f + t * 0.45f, -50f)), ship.Scene(new Vector3(-2f, 17f, 70f)), 42f);
-                if (t > 2.6f && !titled) { titled = true; ui.Card("THE FERRY FROM THE SOUTH", "ARRIVING IN AFRICA"); }
+                if (t > 2.6f && !titled) { titled = true; ui.Card("THE FERRY FROM THE SOUTH", "ARRIVING IN SOUTH AFRICA"); }
                 Dark(Mathf.Max(0.34f * Part(t, 1.6f, 3f), Part(t, 7.8f, 9.4f)));
             });
             titled = false;
@@ -317,9 +317,14 @@ namespace Nostravector
             return o;
         }
 
-        // ------------------------------------------------------------ the road out of the harbour
+        // ------------------------------------------------------------ the road out of Ad-Nostra
 
-        Vector3 Road(float x, float y, float z) => Harbours.Scene(harbour, x, y, z);
+        /// <summary>A spot on the main road of Ad-Nostra: x to the south of it, z along it from the quay inland. The gate is at 88, and Orion's porch at 145.</summary>
+        Vector3 Road(float x, float y, float z) => AdNostra.Scene(harbour, z - Milestone, y, x);
+        /// <summary>The heading of somebody who looks along this way on the road.</summary>
+        float Along(float x, float z) => AdNostra.Heading(harbour, z, x);
+        /// <summary>From the browser game's middle, where Orion's house stands there, to the point from which the road is counted.</summary>
+        const float Milestone = 121f;
         static float Wob(float t, float seed) => Mathf.Sin(t * 1.31f + seed) * 0.5f + Mathf.Sin(t * 2.71f + seed * 2.3f) * 0.3f + Mathf.Sin(t * 5.9f + seed * 4.1f) * 0.2f;
         static float Peak(float t, float at, float wide) => Mathf.Max(0f, 1f - Mathf.Abs(t - at) / wide);
 
@@ -328,7 +333,7 @@ namespace Nostravector
             Dark(1f);
             Carry(harbour.sight.latitude, harbour.sight.longitude);
             PlanetSky.Seconds = PlanetSky.SecondsFor(harbour.sight.Direction, height, morning);
-            for (float t = 0f; t < 8f && !(planet.Ready && t > 0.5f); t += Time.unscaledDeltaTime) { Shot = (Road(2f, 2f, -4f), Road(0f, 1f, -8f), 40f); yield return null; }
+            for (float t = 0f; t < 8f && !(planet.Ready && t > 0.5f); t += Time.unscaledDeltaTime) { Shot = (Road(2f, 2f, 108f), Road(0f, 1f, 100f), 40f); yield return null; }
         }
 
         PrologueActor Orion()
@@ -348,12 +353,12 @@ namespace Nostravector
             var w = player.actor;
             Mine = walking = true;
             skipped = false;
-            ui.Card("CHAPTER II", "THE LION OF HARBIN", "AFRICA");
+            ui.Card("CHAPTER II", "THE LION OF HARBIN", "CAPE TOWN, SOUTH AFRICA");
             sound(thud, 0.7f);
             float card = Time.time;
             yield return Ashore_(52.0, false);
             const float Ground = 0.075f;
-            float ahead = Harbours.Heading(harbour, 0f, 1f), z0 = -7f;
+            float ahead = Along(0f, 1f), z0 = 97f;
             Vector3 feet = new Vector3(0f, Ground, z0);
             w.supine = w.collapse = 0f; w.pace = 0f;
             player.at = w.ground = Road(feet.x, feet.y, feet.z); w.yaw = player.heading = ahead;
@@ -363,7 +368,7 @@ namespace Nostravector
             var o = Orion();
             o.gameObject.SetActive(true);
             o.pace = 0f; o.kneel = 0f; o.hunch = 0f; o.headPitch = 0f; o.raise = 0f;
-            Vector3 his = new Vector3(1.4f, Ground, 25f);
+            Vector3 his = new Vector3(1.4f, Ground, z0 + 32f);
             while (Time.time - card < 3.6f && !Skipping()) yield return null;
             skipped = false;
             ui.Card(null);
@@ -469,11 +474,11 @@ namespace Nostravector
                             float run = Mathf.Min(6.5f, far * 3.2f + 1f);
                             o.pace = Mathf.MoveTowards(o.pace, run, dt * 16f);
                             his += new Vector3(gap.x, 0f, gap.z).normalized * (o.pace * dt);
-                            o.yaw = Harbours.Heading(harbour, gap.x, gap.z);
+                            o.yaw = Along(gap.x, gap.z);
                             if (o.Stepped) sound(step, 0.25f);
                         }
                         else if (t > 18.2f) { knelt = t; sound(thud, 0.5f); jolt = 0.25f; }
-                        else { o.pace = 0f; o.yaw = Harbours.Heading(harbour, 0f, -1f); }
+                        else { o.pace = 0f; o.yaw = Along(0f, -1f); }
                         cam = Road(feet.x + 0.62f + Wob(t, 41f) * 0.02f, 0.26f, feet.z + 1.35f); look = Road(feet.x + 1.05f, 0.62f, feet.z + 7f); roll = 62f; angle = 58f;
                     }
                     else
@@ -482,7 +487,7 @@ namespace Nostravector
                         o.pace = Mathf.MoveTowards(o.pace, 0f, dt * 20f);
                         o.kneel = k; o.hunch = 24f * k; o.lunge = 0.55f * k;
                         o.headPitch = 20f + (speaking ? Mathf.Sin(t * 6.4f) * 3f : 0f); o.headYaw = Mathf.Sin(t * 1.1f) * 3f;
-                        o.yaw = Mathf.MoveTowardsAngle(o.yaw, Harbours.Heading(harbour, feet.x - his.x, feet.z + 1.45f - his.z), 300f * dt);
+                        o.yaw = Mathf.MoveTowardsAngle(o.yaw, Along(feet.x - his.x, feet.z + 1.45f - his.z), 300f * dt);
                         // He shakes them.
                         w.sway = 0f; w.hunch = Mathf.Sin(t * 13f) * 2f * Peak(Mathf.Repeat(t - knelt, 5f), 1f, 0.7f);
                         var face = o.Head.position;
@@ -544,12 +549,12 @@ namespace Nostravector
             Dark(1f);
             skipped = false;
             sound(thud, 0.7f);
-            ui.Card("AFRICA", "2 WEEKS LATER");
+            ui.Card("SOUTH AFRICA", "2 WEEKS LATER");
             // The house on the edge of the town, at night.
             yield return Ashore_(-16.0, false);
             w.gameObject.SetActive(false);
             var o = Orion();
-            Vector3 bench = Road(5.6f, 0f, 90.6f);
+            Vector3 bench = Road(5.6f, 0f, 145.6f);
             o.gameObject.SetActive(true);
             o.pace = 0f; o.kneel = 0f;
             yield return For(2.6f);
@@ -565,9 +570,9 @@ namespace Nostravector
                     // Only what he carried them to can be seen, and not well.
                     shown = Mathf.MoveTowards(shown, i < 1 ? 1f : i < 5 ? 0.34f : 1f, Time.deltaTime * 0.35f);
                     Dark(shown);
-                    o.ground = bench; o.yaw = Harbours.Heading(harbour, -1f, -0.35f); o.headPitch = i == 4 ? 16f : 4f; o.headYaw = Mathf.Sin(t * 0.4f) * 8f;
+                    o.ground = bench; o.yaw = Along(-1f, -0.35f); o.headPitch = i == 4 ? 16f : 4f; o.headYaw = Mathf.Sin(t * 0.4f) * 8f;
                     o.Pose(Time.deltaTime);
-                    Shot = i < 3 ? (Road(-3.5f + t * 0.03f, 2.2f, 66f + t * 0.16f), Road(9f, 1.7f, 89f), 40f) : (Road(1.2f, 1.55f, 94.8f - t * 0.03f), o.Head.position, 34f);
+                    Shot = i < 3 ? (Road(-3.5f + t * 0.03f, 2.2f, 121f + t * 0.16f), Road(9f, 1.7f, 144f), 40f) : (Road(1.2f, 1.55f, 149.8f - t * 0.03f), o.Head.position, 34f);
                     if (!speaking && t > 0.2f) break;
                     yield return null;
                 }
@@ -582,12 +587,12 @@ namespace Nostravector
         IEnumerator Awake_()
         {
             // Late enough in the day for the sun to go down over what comes next.
-            yield return Ashore_(38.0, false);
+            yield return Ashore_(26.0, false);
             yield return new WaitForSeconds(0.9f);
             Release();
             var w = player.actor;
             w.gameObject.SetActive(true);
-            player.Put(Road(5.4f, 0.1f, 87.4f), Harbours.Heading(harbour, -0.45f, -1f));
+            player.Put(Road(5.4f, 0.1f, 142.4f), Along(-0.45f, -1f));
             Face?.Invoke(player.heading);
             sail = 0f;
             james.Leave();

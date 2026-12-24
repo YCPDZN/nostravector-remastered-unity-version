@@ -82,6 +82,7 @@ namespace Nostravector
             PlanetSky.Seconds = PlanetSky.Begun(save.works, kept != null);
             if (save.works.rested <= 0.0) save.works.rested = PlanetSky.Seconds;
             if (kept != null) { from = new Vector3(kept.x, 0f, kept.z); heading = kept.heading; orbit = kept.orbit; }
+            Resettle(kept);
             bool far = kept != null && kept.roaming;
 
             planet = new GameObject("Earth").AddComponent<Planet>();
@@ -160,6 +161,20 @@ namespace Nostravector
             if (story.Now == JamesMeeting.Stage.Meeting && kept == null) ui.Notice("JAMES BROWN IS GONE", "FIND JAMES BROWN", 6f);
         }
 
+        /// <summary>
+        /// Chapter II used to begin on the coast of Tanzania, and now begins at Cape Town. Whoever was saved near the old harbour or the old
+        /// farmhouse goes on from the same spot at the new one, and whoever had seen the one has seen the other.
+        /// </summary>
+        void Resettle(Place kept)
+        {
+            int old = save.station.seen.IndexOf(Been + "harbour");
+            if (old >= 0) { if (save.station.seen.Contains(Been + AdNostra.Id)) save.station.seen.RemoveAt(old); else save.station.seen[old] = Been + AdNostra.Id; }
+            if (kept == null || !kept.roaming || !save.station.landed || Math.Abs(kept.latitude + 6.87) > 0.4 || Math.Abs(kept.longitude - 39.38) > 0.4) return;
+            bool farm = Math.Abs(kept.latitude + 6.940388) < 0.05 && Math.Abs(kept.longitude - 39.43955) < 0.05;
+            (kept.latitude, kept.longitude) = farm ? (-33.9416, 18.4948 - 0.0091) : (-33.92072, 18.317 + 0.0626);
+            kept.high = 0f;
+        }
+
         /// <summary>For the save slots: the game with the wanderer standing where they stand now.</summary>
         ExpeditionSave Snapshot()
         {
@@ -231,7 +246,15 @@ namespace Nostravector
         {
             var (r, mind) = (talkingTo.who, talkingTo.mind);
             var choices = new System.Collections.Generic.List<(string, Action)>();
-            if (r is Stranger)
+            if (r is Stranger { local: Local local })
+            {
+                // They have their own words, and may know something.
+                foreach (string more in local.lines.Skip(1)) choices.Add(("Go on.", () => Offer(more)));
+                if (escape.Seeking) choices.Add((local.name == Local.Clerk && escape.Clued ? "Is Daniel Brown in your book?" : "Have you seen Daniel Brown?", () => Offer(escape.Ask(local))));
+                choices.Add(("What is this place like?", () => Offer(folk.speech.Here(r, mind))));
+                choices.Add(("Any advice?", () => Offer(folk.speech.About("folk.tip.base", r, mind))));
+            }
+            else if (r is Stranger)
             {
                 var words = folk.speech;
                 choices.Add(("Who are you?", () => Offer(words.Introduce(r, mind) + " " + words.Work(r, mind))));
@@ -249,10 +272,11 @@ namespace Nostravector
                 choices.Add(("Where do you live?", () => Offer(OfHouse(r, mind))));
                 choices.Add(("Where have you been?", () => Offer(OfTravels(r, mind))));
             }
-            if (Unlisted) choices.Add(("Can I have your number?", AskNumber));
-            choices.Add(("Care to spar?", Challenge));
+            bool named = r is Stranger { local: not null };
+            if (Unlisted && !named) choices.Add(("Can I have your number?", AskNumber));
+            if (!named) choices.Add(("Care to spar?", Challenge));
             // One good and one evil way to treat them, once.
-            if (Undecided)
+            if (Undecided && !named)
             {
                 choices.Add(("You look cold. Take some of my supplies.", GiveThem));
                 choices.Add(("Hand over what you carry.", RobThem));
@@ -272,7 +296,8 @@ namespace Nostravector
 
         void Cancel()
         {
-            if (story.Holds || leaving || jumping) return;
+            // A fist fight can be paused, although the story has the camera.
+            if (story.Holds && !escape.Brawling || leaving || jumping) return;
             // On a gamepad the button that goes back in a menu is the one that rolls away in the open.
             // The interface may hear of it some frames later, or when it is let go.
             if (Rolled && !ui.MapOpen && !camp.SheetOpen && !camp.Building && !camp.Driving && talkingTo == null && !pause.Open && !mobile.Open) return;
@@ -315,7 +340,7 @@ namespace Nostravector
             if (!leaving && !jumping && (planet.Ready || Time.timeSinceLevelLoad > 25f)) fade = Mathf.MoveTowards(fade, 0f, dt / 1.6f);
 
             bool free = !escape.Mine && talkingTo == null && !leaving && !pause.Open && !pause.JustChanged && !story.Holds && !ui.MapOpen && !camp.SheetOpen && !chartOf.Open && !chartOf.JustChanged && !mobile.Open && !mobile.JustChanged && !jumping && planet.Ready;
-            touch?.Tick(free);
+            touch?.Tick(free || escape.Brawling && !pause.Open && !pause.JustChanged);
             foreach (var b in planning) b.element.EnableInClassList("is-on", camp.Building);
             if (touch != null) Buttons();
             if (Gamepad.current?.buttonEast.isPressed == true) rolledAt = Time.unscaledTime;
@@ -334,7 +359,7 @@ namespace Nostravector
             if (keys.craft && (free || camp.SheetOpen)) { camp.Toggle(); free = false; }
             else if (keys.orders && (free || party.Open) && !camp.Building) { party.Toggle(); free = false; }
             else if (keys.order > 0 && (free || party.Asking) && !camp.Building) party.Quick((Order)(keys.order - 1));
-            Hold(free && !Mobile.On);
+            Hold((free || escape.Brawling && !pause.Open) && !Mobile.On);
             if (free)
             {
                 orbit += keys.turn.x;
@@ -433,6 +458,15 @@ namespace Nostravector
         {
             bool fight = Embattled, build_ = camp.Building, drives = camp.Driving;
             static void Show(TouchPad.Button button, bool on) => button.element.EnableInClassList("is-on", on);
+            if (escape.Brawling)
+            {
+                foreach (var b in new[] { chart, bag, command, ringer }) Show(b, false);
+                Show(build, escape.Raging);
+                foreach (var b in new[] { swap, shield, jump, attack }) Show(b, true);
+                attack.Text = "PUNCH"; jump.Text = "GRAB"; swap.Text = "UPPER"; shield.Text = "BLOCK"; build.Text = "RAGE";
+                return;
+            }
+            shield.Text = "GUARD";
             Show(chart, !fight); Show(bag, !fight); Show(build, !fight && !drives); Show(command, !fight && !build_); Show(ringer, !fight && !build_);
             Show(swap, !build_); Show(shield, fight); Show(jump, !drives); Show(attack, !drives);
             jump.Text = fight ? "DODGE" : "JUMP";

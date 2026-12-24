@@ -56,7 +56,7 @@ namespace Nostravector
         SpeciesCatalog catalog;
         Action<AudioClip, float> sound;
 
-        SightView ferry, harbour;
+        SightView ferry, harbour, london;
         Ship ship;
         Croxian crox;
         Brennan silas;
@@ -83,8 +83,9 @@ namespace Nostravector
             e.planet = planet; e.life = life; e.james = james; e.party = party; e.ui = ui; e.camp = camp; e.town = camp.town; e.player = player; e.save = save; e.real = real; e.catalog = catalog; e.step = step; e.sound = sound;
             e.ship = e.town.Ship;
             e.ferry = e.town.Sights.All.Find(v => v.sight.id == "ferry");
-            e.harbour = e.town.Sights.All.Find(v => v.sight.id == "harbour");
+            e.harbour = e.town.Sights.All.Find(v => v.sight.id == AdNostra.Id);
             e.farm = e.town.Sights.All.Find(v => v.sight.id == "farm");
+            e.london = e.town.Sights.All.Find(v => v.sight.id == "london");
             e.blood = Blood.Begin(p => Mathf.Max(e.planet.Height(p.x, p.z), Planet.SeaLevel(p.x, p.z), e.town.Top(p.x, p.z, p.y + 0.3f)));
             e.blood.transform.SetParent(e.transform, false);
             e.spray = Blood.Begin(p => Planet.SeaLevel(p.x, p.z) - 0.1f, true);
@@ -119,6 +120,7 @@ namespace Nostravector
             crox?.Shift(move);
             silas?.Shift(move);
             lions?.Shift(move);
+            brawl?.Shift(move);
             if (sailing) course = move(course);
             blood.transform.position = move(blood.transform.position);
         }
@@ -262,23 +264,26 @@ namespace Nostravector
         }
         float scoreLevel, scoreTo;
 
-        /// <summary>Where the ferry lies while nobody sails it: at the pier, on its way round to the second berth, or at the quay in Africa.</summary>
+        /// <summary>Where the ferry lies while nobody sails it: at the pier, on its way round to the second berth, or at the pier of Ad-Nostra.</summary>
         void Moor()
         {
             if (sailing) return;
-            var there = Told.escaped ? harbour : ferry;
+            // She plies between the two, and waits wherever the wanderer is.
+            bool cape = Told.escaped && (!Told.landed || Off(harbour) < Off(ferry));
+            var there = cape ? harbour : ferry;
             bool on = there.root != null && there.root.gameObject.activeSelf;
             if (ship.gameObject.activeSelf != on) ship.gameObject.SetActive(on);
             if (!on) return;
-            if (Told.escaped) { Lay(Harbours.Scene(harbour, 6f, Harbours.SouthernSea, -89.4f), Harbours.Heading(harbour, 1f, 0f)); ship.Tied = false; ship.pace = 0f; ship.swell = 0.08f; return; }
+            if (cape) { Lay(AdNostra.Scene(harbour, AdNostra.Berth.x, AdNostra.Berth.y, AdNostra.Berth.z), AdNostra.Heading(harbour, -1f, 0f)); ship.Tied = true; ship.pace = 0f; ship.swell = 0.08f; return; }
             var (x, z) = Round(sail);
             Lay(Pier(12f + x, Harbours.Sea, 44f + z), Harbours.Heading(ferry, 0f, 1f));
-            if (playing == null) ship.Tied = false;
+            if (playing == null) ship.Tied = Told.landed;
         }
 
         /// <summary>Nobody has to swim round to the shore: at the piers of the ferry they pull themselves up.</summary>
         void ClimbOut(float dt)
         {
+            if (player.swimming && !Mine && harbour.root != null && (harbour.at - player.at).sqrMagnitude < 90000f) { ClimbAshore(dt); return; }
             if (!player.swimming || Mine || ferry.root == null || (ferry.at - player.at).sqrMagnitude > 40000f) { reached = 0f; return; }
             var q = Harbours.Local(ferry, player.at);
             foreach (var (x0, x1, z1) in new[] { (-3.5f, 3.5f, 51f), (Harbours.Jetty - 2.5f, Harbours.Jetty + 2.5f, Harbours.JettyEnd) })
@@ -295,6 +300,24 @@ namespace Nostravector
             reached = 0f;
         }
         float reached;
+
+        /// <summary>The same at Ad-Nostra: its two piers and the quay.</summary>
+        void ClimbAshore(float dt)
+        {
+            var q = AdNostra.Local(harbour, player.at);
+            foreach (var (x0, x1, z0, z1, up) in new[] { (AdNostra.PierEnd, AdNostra.West, -AdNostra.PierSide, AdNostra.PierSide, AdNostra.Deck), (-232f, AdNostra.West, -31f, -25f, AdNostra.Deck), (AdNostra.West, AdNostra.West + 6f, -70f, 70f, 0.06f) })
+            {
+                float x = Mathf.Clamp(q.x, x0, x1), z = Mathf.Clamp(q.z, z0, z1);
+                if (new Vector2(q.x - x, q.z - z).magnitude > 1.8f) continue;
+                if ((reached += dt) < 0.7f) return;
+                reached = 0f;
+                player.Put(AdNostra.Scene(harbour, Mathf.Clamp(q.x, x0 + 0.7f, x1 - 0.7f), up, Mathf.Clamp(q.z, z0 + 0.7f, z1 - 0.7f)), player.heading);
+                player.actor.squash = 0.8f;
+                sound(splash, 0.35f);
+                return;
+            }
+            reached = 0f;
+        }
 
         /// <summary>Whoever stands on it goes along.</summary>
         void Lay(Vector3 where, float turn)
@@ -342,7 +365,7 @@ namespace Nostravector
         /// <summary>Whose lips move to a line. Null for the suit and the narrator.</summary>
         WandererBody FaceOf(string who)
         {
-            var actor = who == "JAMES BROWN" ? james.James.actor : who == "CROXIAN MASCAR" || who == "???" && introducing ? (crox != null ? crox.Body : null) : who == Captain ? captain : who == "???" || who == Mascar ? orion : who == Mother ? nico : null;
+            var actor = Extra(who) is PrologueActor extra && extra != null ? extra : who == "JAMES BROWN" ? james.James.actor : who == "CROXIAN MASCAR" || who == "???" && introducing ? (crox != null ? crox.Body : null) : who == Captain ? captain : who == "???" || who == Mascar ? orion : who == Mother ? nico : null;
             return actor != null ? actor.Body : null;
         }
 

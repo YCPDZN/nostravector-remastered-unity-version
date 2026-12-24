@@ -152,7 +152,8 @@ namespace Nostravector
             }
             foreach (var h in here.OrderBy(h => (h.centre - Player).sqrMagnitude))
             {
-                if (Around.Count >= most) break;
+                // There is always room for somebody the story needs.
+                if (Around.Count >= most && !(h.who is Stranger { local: Local needed } && needed.Needed)) continue;
                 if ((h.centre - Player).magnitude >= lost * 0.8f || Around.Any(a => a.who == h.who)) continue;
                 Arrive(h.who, h.centre, h.roam, now, started && !scattered);
                 // A body is a lot of work: one now, the next in a moment.
@@ -180,7 +181,7 @@ namespace Nostravector
                 yaw = Random.Range(0f, 360f)
             };
             if (r.worn != null && r.worn.Exists(w => !string.IsNullOrEmpty(w))) Armoury.Dress(agent.actor, r.look, catalog, r.worn);
-            agent.actor.Wield(Arms.For(r, agent.mind, agent.level));
+            if (r is Stranger { local: Local known }) known.Dress(agent.actor); else agent.actor.Wield(Arms.For(r, agent.mind, agent.level));
             if (scattered)
                 for (int i = 0; i < 8; i++)
                 {

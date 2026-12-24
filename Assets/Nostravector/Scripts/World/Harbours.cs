@@ -3,23 +3,23 @@ using UnityEngine;
 namespace Nostravector
 {
     /// <summary>
-    /// The two ends of the way out of Antarctica: the Ross Sea ferry terminal, with the pier of the browser game and a second berth
-    /// further along the shore, and the harbour in Africa with the road that leads away from it. In both of them z points away from
-    /// the station: out to sea at the terminal, inland at the harbour. x points north. <see cref="Scene"/> turns such a spot into the scene.
+    /// The Ross Sea ferry terminal, with the pier of the browser game and a second berth further along the shore. z points away from the
+    /// station, out to sea, and x points north. <see cref="Scene"/> turns such a spot into the scene. The other end of the crossing is in
+    /// AdNostra.cs.
     /// </summary>
     public static class Harbours
     {
         /// <summary>The planks of the pier, above the shore.</summary>
         public const float Deck = 0.35f;
-        /// <summary>The sea, below the shore of either place.</summary>
-        public const float Sea = -2.2f, SouthernSea = -3.2f;
+        /// <summary>The sea, below the shore.</summary>
+        public const float Sea = -2.2f;
         /// <summary>The second berth: how far north, and from where to where it runs out.</summary>
         public const float Jetty = 120f, JettyEnd = 40f;
 
-        /// <summary>From the frame of a harbour into the scene.</summary>
+        /// <summary>From the frame of the terminal into the scene.</summary>
         public static Vector3 Scene(SightView v, float x, float y, float z) => v.Scene(new Vector3(-z, y, x));
         public static Vector3 Local(SightView v, Vector3 scene) { var q = v.Local(scene); return new Vector3(q.z, q.y, -q.x); }
-        /// <summary>The heading in the scene of somebody who looks along this way in the frame of a harbour.</summary>
+        /// <summary>The heading in the scene of somebody who looks along this way in the frame of the terminal.</summary>
         public static float Heading(SightView v, float x, float z) => Mathf.Atan2(-z, x) * Mathf.Rad2Deg + v.turn;
 
         static readonly Color Plank = Mason.Hex(0x6E5A44), Post = Mason.Hex(0x3E3329), Red = Mason.Hex(0xB3202A), Rust = Mason.Hex(0x8A4B2C), Steel = Mason.Hex(0x4A525E), Snow = Mason.Hex(0xE4EDF6), Yellow = Mason.Hex(0xD9A020);
@@ -111,61 +111,9 @@ namespace Nostravector
             m.lamps.Add((new Vector3(p.x, y + 3.2f, p.y), new Color(1f, 0.78f, 0.5f)));
         }
 
-        // ------------------------------------------------------------ Africa
+        // ------------------------------------------------------------ what grows at the other end
 
-        public static void Africa(Mason m)
-        {
-            Set(m, 0f, 0f);
-            // The road, from the quay inland. Dust on both sides of it.
-            m.Paint(Mason.Hex(0xA98A5C)).Sheet(0f, 15f, 8.6f, 190f, 0.04f);
-            m.Paint(Mason.Hex(0x9A7650)).Sheet(0f, 15f, 5.4f, 190f, 0.07f);
-            m.Paint(Mason.Hex(0x86653F)); foreach (float x in new[] { -1.15f, 1.15f }) m.Sheet(x, 15f, 0.55f, 190f, 0.09f);
-            m.Keep(9f, 190f, 0f, 15f);
-
-            // The quay.
-            m.Paint(Mason.Hex(0x8F8A80)).Box(8f, -6f, -79f, 96f, 6.12f, 8f);
-            m.Paint(Yellow).Trim(8f, 0.12f, -82.7f, 96f, 0.10f, 0.35f);
-            for (float x = -34f; x < 54f; x += 11f) m.Paint(Mason.Hex(0x24282F)).Column(x, 0.1f, -81.6f, 0.24f, 0.6f, 0.30f, 9);
-            for (int i = 0; i < 10; i++) Container(m, Boxes[i * 3 % 4], 12f + i % 3 * 3.1f, 0.0f + (i / 6) * 2.6f, -56f - i % 6 / 3 * 7.4f, m.Luck(-3f, 3f));
-            Container(m, Boxes[2], -11f, 0f, -48f, 20f); Container(m, Boxes[1], -15f, 0f, -58f, -2f);
-            Set(m, 0f, 0f);
-            foreach (float x in new[] { -27f, 41f })
-            {
-                m.Paint(Yellow);
-                foreach (float s in new[] { -2.6f, 2.6f }) { m.Box(x + s, 0f, -75f, 0.8f, 21f, 0.8f); m.Box(x + s, 0f, -69f, 0.8f, 21f, 0.8f); m.Trim(x + s, 9.8f, -72f, 0.5f, 0.6f, 6f); }
-                m.Trim(x, 20.6f, -80f, 1.3f, 1.3f, 34f); m.Trim(x, 20.2f, -72f, 6f, 0.8f, 6.6f);
-                m.Paint(Mason.Hex(0x24282F)).Trim(x, 17.6f, -72f, 2.2f, 2.4f, 2.2f);
-                m.Bar(new Vector3(x, 20.6f, -90f), new Vector3(x, 9f, -90f), 0.05f);
-                m.Paint(Steel).Trim(x, 8.2f, -90f, 1.4f, 0.8f, 1.4f);
-            }
-
-            // Crates that fell off something, and the trees that saw it.
-            Crate(m, 6.2f, 0f, -3.0f, 1f, 17f); Crate(m, 7.4f, 0f, -3.6f, 1f, 52f); Crate(m, 6.7f, 1f, -3.2f, 0.8f, 30f); Crate(m, -6f, 0f, 4.6f, 1f, 11f); Crate(m, 30f, 0f, 5.2f, 1.1f, 33f);
-            Set(m, 0f, 0f);
-            foreach (var (x, z, s) in new[] { (-14f, 8f, 1f), (16f, -6f, 1.2f), (-22f, -18f, 0.9f), (24f, 20f, 1.1f), (-10f, 36f, 1.3f), (13f, 44f, 0.8f), (-30f, 4f, 1f), (30f, 62f, 1.2f), (-26f, 58f, 1f), (-19f, 92f, 1.2f), (34f, -30f, 1f) }) Acacia(m, x, z, s);
-
-            // The edge of the town, further up the road.
-            Color[] walls = { Mason.Hex(0xD8C3A0), Mason.Hex(0xC9A778), Mason.Hex(0xE3D6BF), Mason.Hex(0xB98F66) };
-            int n = 0;
-            foreach (var (x, z, w, d) in new[] { (-10f, 62f, 7f, 8f), (-11f, 76f, 8f, 7f), (11.5f, 74f, 7f, 7f), (12f, 88f, 9f, 8f), (-11f, 105f, 8f, 8f), (12f, 104f, 7f, 8f) })
-            {
-                m.Go(-z, x, x < 0f ? 0f : 180f);
-                m.Keep(w + 2f, d + 2f);
-                m.Paint(walls[n % 4]).Box(0f, 0f, 0f, w, 3.1f, d);
-                m.Paint(Pen.Shade(walls[n % 4], 0.86f)); foreach (float s in new[] { -1f, 1f }) { m.Trim(0f, 3.1f, s * (d * 0.5f - 0.12f), w, 0.45f, 0.24f); m.Trim(s * (w * 0.5f - 0.12f), 3.1f, 0f, 0.24f, 0.45f, d); }
-                for (float k = -w * 0.5f + 0.6f; k < w * 0.5f; k += 1.1f) m.Paint(Post).Trim(k, 2.72f, d * 0.5f + 0.2f, 0.13f, 0.13f, 0.5f);
-                m.Paint(n % 2 == 0 ? Mason.Hex(0x2F6F7F) : Mason.Hex(0x7A3B2A)).Trim(0.6f, 0f, d * 0.5f + 0.02f, 1.1f, 2.15f, 0.1f);
-                m.Paint(Mason.Hex(0x2A2622)); foreach (float k in new[] { -w * 0.3f, w * 0.34f }) m.Trim(k, 1.15f, d * 0.5f + 0.02f, 0.9f, 0.9f, 0.08f);
-                m.Paint(Pen.Shade(walls[(n + 1) % 4], 0.8f)).Trim(0f, 2.45f, d * 0.5f + 0.95f, w * 0.72f, 0.07f, 1.8f);
-                foreach (float s in new[] { -1f, 1f }) m.Paint(Post).Column(s * w * 0.34f, 0f, d * 0.5f + 1.75f, 0.07f, 2.45f, 0.06f, 6);
-                if (n == 3) m.Bench(-2.6f, d * 0.5f + 0.75f, 180f);
-                n++;
-            }
-            Set(m, 0f, 0f);
-            foreach (var (x, z) in new[] { (4.6f, -46f), (-4.6f, -18f), (4.6f, 26f), (-4.6f, 58f), (4.6f, 82f), (-4.6f, 100f) }) Light(m, x, 0f, z);
-            m.Haunt(6f, 66f, 6f); m.Haunt(-6f, 90f, 6f);
-        }
-
+        /// <summary>The flat trees of the Cape, for Ad-Nostra and the farm.</summary>
         internal static void Acacia(Mason m, float x, float z, float s)
         {
             float lean = m.Luck(-0.5f, 0.5f) * s;

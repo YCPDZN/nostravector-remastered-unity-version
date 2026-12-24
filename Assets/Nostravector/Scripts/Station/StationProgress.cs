@@ -21,6 +21,15 @@ namespace Nostravector
         public bool joined, called, farm, lions, inside, nico;
         /// <summary>Nico is in labour, and Orion does not leave her.</summary>
         public bool Bedside => inside && !nico;
+        /// <summary>
+        /// The hunt for Nico's husband: they came through the gate of Ad-Nostra; the harbour clerk sent them to the cantina; Daniel Brown went down;
+        /// the Federation took them to New London; they reported at Parliament; Thomas Hawthorne spoke to them; they were called for their trial.
+        /// </summary>
+        public bool town, clue, daniel, arrested, reported, hawthorne, summoned;
+        /// <summary>Whom they have asked about Daniel Brown, by name.</summary>
+        public List<string> asked = new List<string>();
+        /// <summary>It all came back to them where it happened, or in New London; and they swore to find Croxian Mascar.</summary>
+        public bool vision, vengeance;
         /// <summary>They were out in the world before there was a ferry to take, so nothing is closed behind them again.</summary>
         public bool roamer;
         /// <summary>The chapter in Antarctica is over, and the teleporters reach the rest of the world.</summary>

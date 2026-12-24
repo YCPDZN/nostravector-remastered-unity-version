@@ -53,6 +53,8 @@ namespace Nostravector
         public float meetX, meetZ;
         /// <summary>Its sides follow the land instead of lying on level ground.</summary>
         public bool wild;
+        /// <summary>Metres around the middle in which nothing grows or lies. 0 for a share of the level ground.</summary>
+        public float cleared;
         public Action<Mason> build;
         public double3 Direction => Terra.Direction(latitude, longitude);
 
@@ -67,7 +69,7 @@ namespace Nostravector
 
     /// <summary>
     /// All of those places. The cities, the wonders and what is said about them come from the browser game; New Los Angeles and Harbin
-    /// are built here for the first time. What they look like is in Cities.cs, Marvels.cs and Camps.cs.
+    /// are built here for the first time. What they look like is in Cities.cs, Marvels.cs, Camps.cs and AdNostra.cs.
     /// </summary>
     public static class Sights
     {
@@ -161,10 +163,23 @@ namespace Nostravector
             new Sight { id = "everest", name = "Everest Base Camp", kind = SightKind.Camp, country = "Asia \u00b7 the Himalayas", latitude = 28.36, longitude = 86.2, flat = 16f, fall = 40f, padX = 7f, padZ = -8f, meetX = -3f, meetZ = -24f, note = "Prayer flags, and the roof of the world above.", build = Camps.Everest },
             new Sight { id = "rockies", name = "Timberline Lodge", kind = SightKind.Camp, country = "North America \u00b7 the Rocky Mountains", latitude = 51.0, longitude = -116.0, flat = 20f, fall = 40f, padX = 8f, padZ = -9f, meetX = 0f, meetZ = -17f, note = "The last fire before the passes.", build = Camps.Rockies },
             new Sight { id = "oasis", name = "The Oasis", kind = SightKind.Camp, country = "Africa \u00b7 the Sahara", latitude = 27.0, longitude = 13.0, flat = 26f, fall = 50f, padX = 11f, padZ = -11f, meetX = 19f, meetZ = -19f, note = "The only water for four days\u2019 walk.", build = Camps.Sahara },
-            new Sight { id = "gers", name = "The Ger Camp", kind = SightKind.Camp, country = "Asia \u00b7 the Gobi", latitude = 43.2, longitude = 104.6, flat = 26f, fall = 50f, padX = 11f, padZ = -11f, meetX = 19f, meetZ = -19f, note = "Felt tents, tea with salt, and dinosaurs under the sand.", build = Camps.Gobi }
+            new Sight { id = "gers", name = "The Ger Camp", kind = SightKind.Camp, country = "Asia \u00b7 the Gobi", latitude = 43.2, longitude = 104.6, flat = 26f, fall = 50f, padX = 11f, padZ = -11f, meetX = 19f, meetZ = -19f, note = "Felt tents, tea with salt, and dinosaurs under the sand.", build = Camps.Gobi },
+
+            // The town of Chapter II. It stands last in this list so that every place before it keeps its number, and with it its houses.
+            new Sight
+            {
+                id = AdNostra.Id, name = "Ad-Nostra", kind = SightKind.City, country = "Africa \u00b7 Cape Town, South Africa", latitude = -33.92, longitude = 18.317, flat = 126f, fall = 74f, level = 2.2f, padX = 3f, padZ = 8.5f, meetX = 3f, meetZ = 1f, wild = true, cleared = 122f,
+                note = "The harbour town at the Cape. One street from the gate to the quay, and the ferry to the ice.", build = AdNostra.Build,
+                cuts = new[]
+                {
+                    // The road east as far as it is level, the water in front of the quay, and a deep way out for the ferry.
+                    new Cut { x0 = 90f, z0 = 0f, x1 = 176f, z1 = 0f, reach = 24f, fall = 34f, level = 2.2f },
+                    Dig(-141f, -150f, -141f, 150f, 56f, -6f, 6f), Dig(-190f, 6f, -900f, 40f, 46f, -9f, 30f)
+                }
+            }
         };
 
-        /// <summary>Where the way out of Antarctica begins and where it ends. Nobody lives there, so residents and strangers do not travel to them. See Harbours.cs.</summary>
+        /// <summary>Where the way out of Antarctica begins, and Nico's farm. Nobody lives there, so residents and strangers do not travel to them. See Harbours.cs and Farmhouse.cs.</summary>
         public static readonly Sight[] Story =
         {
             new Sight
@@ -179,14 +194,9 @@ namespace Nostravector
             },
             new Sight
             {
-                id = "harbour", name = "The Southern Harbour", kind = SightKind.Camp, country = "Africa \u00b7 the Indian Ocean", latitude = -6.8, longitude = 39.33438, flat = 118f, fall = 60f, level = 3.2f, padX = -101f, padZ = -14f, note = "One road, one crane that works, and a boat from the ice.", build = Harbours.Africa,
-                cuts = new[] { new Cut { x0 = 66f, z0 = 0f, x1 = -116f, z1 = 0f, reach = 20f, fall = 12f, level = 3.2f }, Dig(140f, -110f, 140f, 110f, 60f, -6f, 6f) }
-            },
-            new Sight
-            {
-                // South-east of the harbour, where the coast bends out: ten minutes on foot for them, one for a wanderer in a hurry.
-                id = "farm", name = "The Farmhouse", kind = SightKind.Camp, country = "Africa \u00b7 the Indian Ocean", latitude = -6.940388, longitude = 39.43955, flat = 26f, fall = 34f, padX = -18f, padZ = 5.5f, note = "East of town, past the dry riverbed. There is a lamp in the back room.", build = Farmhouse.Build,
-                cuts = Dry(3.5f, 8f, Farmhouse.Bed, 10.2f, 8.4f, 5.9f, 3.0f, 1.6f, 0.8f, 0.5f)
+                // East of Ad-Nostra, inland: ten minutes on foot for them, one for a wanderer in a hurry.
+                id = "farm", name = "The Farmhouse", kind = SightKind.Camp, country = "Africa \u00b7 the Cape, South Africa", latitude = -33.9416, longitude = 18.4948, flat = 26f, fall = 34f, padX = -18f, padZ = 5.5f, note = "East of town, past the dry riverbed. There is a lamp in the back room.", build = Farmhouse.Build,
+                cuts = Dry(3.5f, 8f, Farmhouse.Bed, 27f, 25.5f, 23.5f, 21f, 18f, 13f, 7f, 2.5f, 0.6f)
             }
         };
 
@@ -199,7 +209,7 @@ namespace Nostravector
         }
 
         /// <summary>Whether the ground so many metres from the middle belongs to the place, so nothing grows or lies there.</summary>
-        public static bool Covers(Sight s, double metres) => metres < s.flat * (s.wild || s.kind == SightKind.Camp ? 0.7f : 0.97f);
+        public static bool Covers(Sight s, double metres) => metres < (s.cleared > 0f ? s.cleared : s.flat * (s.wild || s.kind == SightKind.Camp ? 0.7f : 0.97f));
 
         public static bool Covers(double3 d)
         {

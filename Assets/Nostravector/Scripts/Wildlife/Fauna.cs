@@ -311,7 +311,7 @@ namespace Nostravector
         /// <summary>Who lives with the people of each place.</summary>
         public static string[] With(string sight) => sight switch
         {
-            "london" => new[] { "dog", "pigeon", "cat", "pigeon" }, "paris" => new[] { "pigeon", "blackcat", "dog", "pigeon" }, "kingston" => new[] { "goat", "dog", "gull" }, "beijing" => new[] { "cat", "pigeon", "dog" },
+            "london" => new[] { "dog", "pigeon", "cat", "pigeon" }, "paris" => new[] { "pigeon", "blackcat", "dog", "pigeon" }, "kingston" => new[] { "goat", "dog", "gull" }, "adnostra" => new[] { "gull", "dog", "goat", "cat" }, "beijing" => new[] { "cat", "pigeon", "dog" },
             "harbin" => new[] { "husky", "pigeon", "cat" }, "newyork" => new[] { "pigeon", "dog", "pigeon", "gull", "cat" }, "losangeles" => new[] { "dog", "gull", "dog", "cat" }, "tokyo" => new[] { "cat", "blackcat", "pigeon", "dog" },
             "colosseum" => new[] { "cat", "pigeon", "blackcat" }, "taj" => new[] { "pigeon", "cow" }, "petra" => new[] { "dromedary", "goat" }, "rio" => new[] { "macaw" }, "machupicchu" => new[] { "llama" }, "chichen" => new[] { "dog", "macaw" },
             "greatwall" => new[] { "dog" }, "giza" => new[] { "dromedary", "horse" }, "everest" => new[] { "yak" }, "rockies" => new[] { "husky", "horse" }, "oasis" => new[] { "dromedary", "goat" }, "gers" => new[] { "horse", "bactrian", "dog" },

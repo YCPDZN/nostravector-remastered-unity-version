@@ -34,6 +34,7 @@ namespace Nostravector
             escape = Escape.Begin(planet, life, story, party, ui, camp, player, save, real, catalog, step, (clip, loud) => { effects.pitch = 1f; effects.PlayOneShot(clip, loud * GameSettings.Master * GameSettings.Effects); });
             escape.Changed += () => Snapshot();
             escape.Good = Deed;
+            if (touch != null) escape.Thumbs = () => new Fists { move = Vector2.ClampMagnitude(touch.Move, 1f), punch = attack.Pressed, upper = swap.Pressed, grab = jump.Pressed, block = shield.Held, rage = build.Pressed };
             escape.Tell = (small, big) => tidings.Enqueue((small, big));
             escape.Face = degrees => { orbit = degrees; tilt = 12f; placed = false; };
             escape.Carry = (latitude, longitude) =>

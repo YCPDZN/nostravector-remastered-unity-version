@@ -12,6 +12,8 @@ namespace Nostravector
     {
         /// <summary>What they do, as in "a tea merchant".</summary>
         public string trade;
+        /// <summary>Somebody with a place in the story, who has their own words. Null for everybody else.</summary>
+        public Local local;
         /// <summary>The same for a name tag.</summary>
         public string Role
         {
@@ -81,6 +83,8 @@ namespace Nostravector
 
         public override string Say(string kind, Resident who, Personality mind, string other = null)
         {
+            // Whoever is known by name calls out what they always call out.
+            if (who is Stranger { local: Local known }) return kind == "farewell" || kind == "bye" ? Finish(Pick("folk.farewell.base"), who, mind, other) : known.lines[0];
             string own = "folk." + kind;
             if (!sets.ContainsKey(own + ".base")) return base.Say(kind, who, mind, other);
             string people = $"{own}.{who.look.species.ToString().ToLowerInvariant()}";
@@ -89,6 +93,7 @@ namespace Nostravector
 
         public override string Muse(Resident who, Personality mind)
         {
+            if (who is Stranger { local: Local known }) return known.lines[0];
             float r = UnityEngine.Random.value;
             if (r < 0.42f) return Here(who, mind);
             if (r < 0.60f) return Work(who, mind);

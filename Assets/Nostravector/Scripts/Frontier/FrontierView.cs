@@ -67,13 +67,18 @@ namespace Nostravector
             if (text != null) promptText.text = text;
         }
 
-        public void Talk(ResidentAgent who, string line, params (string text, Action chosen)[] options)
+        public void Talk(ResidentAgent who, string line, params (string text, Action chosen)[] options) =>
+            Ask(Speech.Name(who.who.look.callsign), Residents.Colour(who.who.alignment),
+                who.who is Stranger s ? $"{s.Role}  \u00b7  {s.look.species}" : $"Level {who.level}  \u00b7  {who.who.look.species}  \u00b7  {who.who.alignment}", line, options);
+
+        /// <summary>The same for somebody in a scene.</summary>
+        public void Ask(string name, Color colour, string about, string line, params (string text, Action chosen)[] options)
         {
             bool opening = choices.childCount == 0;
             int kept = opening ? 0 : Mathf.Max(0, choices.IndexOf(screen.focusController.focusedElement as VisualElement));
-            talkWho.text = Speech.Name(who.who.look.callsign);
-            talkWho.style.color = Residents.Colour(who.who.alignment);
-            talkAbout.text = who.who is Stranger s ? $"{s.Role}  \u00b7  {s.look.species}" : $"Level {who.level}  \u00b7  {who.who.look.species}  \u00b7  {who.who.alignment}";
+            talkWho.text = name;
+            talkWho.style.color = colour;
+            talkAbout.text = about;
             talkLine.text = line;
             choices.Clear();
             foreach (var (text, chosen) in options)

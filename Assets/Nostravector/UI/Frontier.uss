@@ -553,6 +553,7 @@
 
 .notice__small,
 .notice__big {
+    -unity-text-align: upper-center;
     padding: 2px 22px;
     background-color: rgba(4, 5, 10, 0.34);
 }
@@ -923,4 +924,135 @@
     -unity-text-align: middle-center;
     color: rgb(11, 15, 21);
     -unity-font-definition: var(--regular);
+}
+
+/* ---- the brawl in The Salt Lantern ---- */
+.brawl {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.3s;
+}
+
+.brawl.is-on {
+    opacity: 1;
+}
+
+.brawl__bars {
+    position: absolute;
+    top: 54px;
+    left: 50%;
+    width: 1180px;
+    margin-left: -590px;
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+.brawl__side {
+    width: 500px;
+}
+
+.brawl__side--right {
+    align-items: flex-end;
+}
+
+.brawl__name {
+    margin-bottom: 8px;
+    font-size: 24px;
+    letter-spacing: 6px;
+    color: var(--frost);
+    text-shadow: 0 1px 5px rgba(4, 5, 10, 0.9);
+    -unity-font-definition: var(--regular);
+}
+
+.brawl__versus {
+    margin-top: 22px;
+    font-size: 30px;
+    letter-spacing: 4px;
+    color: rgb(255, 178, 122);
+    text-shadow: 0 1px 6px rgba(4, 5, 10, 0.95);
+    -unity-font-definition: var(--regular);
+}
+
+.brawl__track {
+    width: 100%;
+    height: 18px;
+    background-color: rgba(4, 5, 10, 0.6);
+    border-width: 1px;
+    border-color: rgba(127, 137, 156, 0.45);
+}
+
+.brawl__track--right {
+    align-items: flex-end;
+}
+
+.brawl__track--rage {
+    width: 62%;
+    height: 9px;
+    margin-top: 5px;
+}
+
+.brawl__left {
+    height: 100%;
+    background-color: rgb(241, 244, 250);
+    transition-property: width;
+    transition-duration: 0.14s;
+}
+
+.brawl__left--foe {
+    background-color: rgb(238, 128, 120);
+}
+
+.brawl__track--rage > .brawl__left {
+    background-color: rgb(176, 92, 52);
+}
+
+.is-raging .brawl__track--rage > .brawl__left {
+    background-color: rgb(255, 126, 48);
+}
+
+.brawl__note {
+    margin-top: 3px;
+    font-size: 15px;
+    letter-spacing: 5px;
+    color: rgba(222, 226, 236, 0.75);
+    text-shadow: 0 1px 4px rgba(4, 5, 10, 0.9);
+}
+
+.is-raging .brawl__note {
+    color: rgb(255, 160, 84);
+}
+
+.brawl__combo {
+    position: absolute;
+    left: 78px;
+    top: 230px;
+    font-size: 34px;
+    letter-spacing: 5px;
+    color: rgb(255, 208, 138);
+    text-shadow: 0 2px 8px rgba(4, 5, 10, 0.95);
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.15s;
+    -unity-font-definition: var(--regular);
+}
+
+.brawl__combo.is-on {
+    opacity: 1;
+}
+
+.brawl__keys {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 42px;
+    font-size: 19px;
+    letter-spacing: 2px;
+    -unity-text-align: middle-center;
+    color: rgba(222, 226, 236, 0.82);
+    text-shadow: 0 1px 5px rgba(4, 5, 10, 0.95);
 }

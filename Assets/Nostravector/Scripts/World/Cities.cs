@@ -78,6 +78,7 @@ namespace Nostravector
             }
             m.Paint(dark).Box(41f, 44.6f, 1f, 8.6f, 3.4f, 8.6f, 0.72f); m.Paint(Hex(0xC9A24A)).Trim(41f, 48f, 1f, 5.4f, 2.4f, 5.4f); m.Paint(dark).Trim(41f, 50.4f, 1f, 6f, 8.4f, 6f, 0.03f);
             m.Haunt(20f, 14f, 9f);
+            Commons(m, stone, dark);
 
             // Westminster Bridge and the Eye beyond it
             m.Bridge(-27f, -48f, -33f, -112f, 9f, Hex(0x8E8F86), Hex(0x4E7A58));
@@ -128,6 +129,47 @@ namespace Nostravector
             m.Quarter(-200f, -205f, 200f, -118f, 22f, 5f, wet, (w, d) => { if (m.Luck() < 0.2f) m.Tower(w * 0.8f, d * 0.8f, m.Luck(28f, 54f), Glass, Steel); else m.House(w, d, m.Luck(8f, 15f), m.Pick(brick, Hex(0xBFB4A2), Hex(0x94563F)), White, dark, 2.2f); }, 0.85f);
             m.Quarter(-200f, -36f, 200f, 28f, 20f, 5f, wet, (w, d) => m.House(w, d, m.Luck(9f, 14f), m.Pick(Hex(0xDCD5C6), brick, Hex(0xCFC7B5)), White, dark, 2.4f));
             m.Loop(46f, 15f, -150f, -78f, 150f, -78f, 150f, 110f, -150f, 110f).Loop(34f, 12f, -190f, 34f, 190f, 34f, 190f, 112f, -190f, 112f);
+        }
+
+        /// <summary>Just outside the door of the Houses of Parliament, and which way it faces, in degrees.</summary>
+        public static readonly Vector2 Parliament = new Vector2(-70.75f, -47.8f);
+        public const float ParliamentFaces = 4f;
+
+        /// <summary>The way into the House of Commons: a porch with a pointed arch in the north front of the Palace. It throws no dice, so the rest of the city stays as it was.</summary>
+        static void Commons(Mason m, Color stone, Color dark)
+        {
+            const float X = 12.5f, Front = 6.5f;
+            Color pale = Pen.Shade(stone, 1.1f), oak = Hex(0x3E2616), gold = Hex(0xC9A24A);
+            m.Go(-84f, -58f, ParliamentFaces);
+            // The doorway, deep in shadow, and two leaves of oak in it.
+            m.Paint(Pen.Shade(dark, 0.45f)).Trim(X, 0f, Front + 0.12f, 3.5f, 5.0f, 0.24f);
+            m.Paint(oak); foreach (int s in new[] { -1, 1 }) m.Trim(X + s * 0.79f, 0.3f, Front + 0.34f, 1.5f, 3.5f, 0.14f);
+            m.Paint(gold); foreach (int s in new[] { -1, 1 }) { foreach (float y in new[] { 0.9f, 2.0f, 3.1f }) m.Trim(X + s * 0.79f, y, Front + 0.42f, 1.42f, 0.07f, 0.04f); m.pen.Dome(new Vector3(X + s * 0.16f, 1.45f, Front + 0.46f), Vector3.one * 0.07f, -1f, 1f, 8, 4); }
+            m.Shine(Mason.WarmWindow).Trim(X, 3.95f, Front + 0.36f, 2.9f, 0.5f, 0.06f);
+            // Piers, an arch over them, and a gable with pinnacles.
+            m.Paint(pale);
+            foreach (int s in new[] { -1, 1 })
+            {
+                m.Box(X + s * 2.3f, -0.5f, Front + 1.0f, 0.95f, 5.9f, 2.0f);
+                m.Trim(X + s * 2.3f, 0f, Front + 2.1f, 1.15f, 0.8f, 0.35f).Trim(X + s * 2.3f, 5.4f, Front + 1.0f, 1.1f, 0.35f, 2.2f).Trim(X + s * 2.3f, 5.7f, Front + 1.0f, 0.62f, 1.5f, 0.62f).Trim(X + s * 2.3f, 7.2f, Front + 1.0f, 0.62f, 1.7f, 0.62f, 0.04f);
+                for (int i = 0; i < 5; i++)
+                {
+                    float a = i / 5f, b = (i + 1) / 5f;
+                    m.Bar(new Vector3(X + s * 1.82f * (1f - a * a), 3.4f + 1.9f * a, Front + 1.75f), new Vector3(X + s * 1.82f * (1f - b * b), 3.4f + 1.9f * b, Front + 1.75f), 0.2f, 6);
+                }
+            }
+            m.Trim(X, 5.15f, Front + 1.0f, 3.8f, 0.95f, 1.9f);
+            m.Paint(Pen.Shade(dark, 1.1f)); m.Go(-84f, -58f, ParliamentFaces); m.Roof(X, 6.1f, Front + 1.0f, 4.0f, 2.0f, 1.5f, 0f);
+            m.Paint(Pen.Shade(stone, 0.92f)).Steps(X, 0f, Front + 2.4f, 4.6f, 0.3f, 0.9f, 180f, 2);
+            var board = m.Spot(X, Front + 2.02f);
+            m.Go(board.x, board.y, ParliamentFaces + 180f).Sign(0f, 5.24f, 0f, 3.5f, 0.72f, "HOUSES OF PARLIAMENT", Hex(0x1E2430), Hex(0xF1D9A8), 0.19f);
+            m.Go(-84f, -58f, ParliamentFaces);
+            foreach (int s in new[] { -1, 1 })
+            {
+                m.Paint(dark).Trim(X + s * 2.3f, 3.3f, Front + 2.12f, 0.1f, 0.7f, 0.1f); m.Shine(Mason.WarmWindow).Trim(X + s * 2.3f, 3.0f, Front + 2.25f, 0.24f, 0.42f, 0.24f, 0.7f);
+                var lamp = m.Spot(X + s * 2.3f, Front + 2.4f);
+                m.lamps.Add((new Vector3(lamp.x, 3.1f, lamp.y), new Color(1f, 0.78f, 0.5f)));
+            }
         }
 
         /// <summary>A pyramid of glass with an open top.</summary>

@@ -1319,3 +1319,47 @@
 .touch .record__take {
     margin-top: 14px;
 }
+
+/* ---------- the brawl in The Salt Lantern */
+.touch .brawl__bars {
+    top: 18px;
+    width: 600px;
+    margin-left: -300px;
+}
+
+.touch .brawl__side {
+    width: 250px;
+}
+
+.touch .brawl__name {
+    margin-bottom: 4px;
+    font-size: 15px;
+    letter-spacing: 3px;
+}
+
+.touch .brawl__versus {
+    margin-top: 10px;
+    font-size: 18px;
+}
+
+.touch .brawl__track {
+    height: 11px;
+}
+
+.touch .brawl__track--rage {
+    height: 6px;
+}
+
+.touch .brawl__note {
+    font-size: 11px;
+}
+
+.touch .brawl__combo {
+    left: 40px;
+    top: 96px;
+    font-size: 21px;
+}
+
+.touch .brawl__keys {
+    display: none;
+}

@@ -13,10 +13,10 @@ namespace Nostravector
         public const float West = 2f, East = 14f, Side = 3.8f, Floor = 0.12f, Between = 6.4f, DoorFrom = 1.0f, DoorTo = 2.1f;
         const float Wall = 0.24f, High = 3f, Lintel = 2.15f, Gap = 0.7f;
 
-        /// <summary>The middle of the riverbed, from the hills to the sea.</summary>
-        public static readonly Vector2[] Bed = { new Vector2(-270f, -30f), new Vector2(-232f, 22f), new Vector2(-200f, 60f), new Vector2(-162f, 92f), new Vector2(-125f, 125f), new Vector2(-98f, 155f), new Vector2(-75f, 185f), new Vector2(-50f, 222f) };
+        /// <summary>The middle of the riverbed, from the hills in the north-east round to the sea south of the town.</summary>
+        public static readonly Vector2[] Bed = { new Vector2(20f, 290f), new Vector2(-50f, 220f), new Vector2(-110f, 150f), new Vector2(-140f, 70f), new Vector2(-155f, -10f), new Vector2(-185f, -90f), new Vector2(-250f, -155f), new Vector2(-330f, -200f), new Vector2(-420f, -230f), new Vector2(-500f, -250f) };
         /// <summary>Where the way from the town crosses it.</summary>
-        static readonly Vector2 Crossing = new Vector2(-134f, 117f);
+        static readonly Vector2 Crossing = new Vector2(-150f, 16.7f);
 
         static readonly Color Lime = Mason.Hex(0xCBAA7C), Timber = Mason.Hex(0x5E4630), Dark = Mason.Hex(0x3A2B1E), Plank = Mason.Hex(0x7A5C3E), Tin = Mason.Hex(0x8C6A44), Iron = Mason.Hex(0x6F7A80), Pale = Mason.Hex(0xB79A6E), Claw = Mason.Hex(0x2C1D12);
 

@@ -97,7 +97,7 @@ namespace Nostravector
         /// <summary>One line, with something to see in every frame of it.</summary>
         IEnumerator Line(string who, string text, string file, Action<float> each)
         {
-            var line = StartCoroutine(Say(who, text, file, who == Caller || who == Behind));
+            var line = StartCoroutine(Say(who, text, file, who == Caller || who == Behind || who == Unknown));
             for (float t = 0f; t == 0f || speaking; t += Time.deltaTime) { each(t); yield return null; }
             yield return line;
         }
@@ -111,9 +111,9 @@ namespace Nostravector
         {
             get
             {
-                if (Told.nico) return "To be continued. Explore the seven continents";
+                if (Told.nico) return TownGoal;
                 bool far = Off(harbour) > 40000.0;
-                if (far) return Told.inside ? "Return to Nico\u2019s farmhouse in Africa" : "Return to the Southern Harbour in Africa";
+                if (far) return Told.inside ? "Return to Nico\u2019s farmhouse in South Africa" : "Return to Ad-Nostra in South Africa";
                 if (!Told.joined) return "Speak to Orion Mascar";
                 if (!Told.called) return "Take a walk with Orion";
                 if (!Told.farm) return "Hurry to the farmhouse east of town";
@@ -127,8 +127,9 @@ namespace Nostravector
         {
             get
             {
-                if (Told.nico || Told.joined && !Told.called || playing != null || Off(harbour) > 40000.0) return null;
-                if (!Told.joined) return (Road(5.6f, 0f, 90.6f), "ORION");
+                if (Told.nico) return TownMark;
+                if (Told.joined && !Told.called || playing != null || Off(harbour) > 40000.0) return null;
+                if (!Told.joined) return (Road(5.6f, 0f, 145.6f), "ORION");
                 if (!Told.inside) return (Farm(Told.lions ? 0f : -8f, 0f, 0f), "FARMHOUSE");
                 return !linen ? (Chest, "SHEETS") : !water ? (Stove, "KETTLE") : (Farm(11.2f, 0f, -2.4f), "NICO");
             }
@@ -139,7 +140,9 @@ namespace Nostravector
             get
             {
                 if (playing != null) return null;
-                if (!Told.joined) return Standing(harbour) && Near(Road(5.6f, 0f, 90.6f), 3f) ? "Speak to Orion" : null;
+                if (FerryOffer is string sails) return sails;
+                if (Told.nico && !(Standing(farm) && Off(farm) < There)) return TownOffer;
+                if (!Told.joined) return Standing(harbour) && Near(Road(5.6f, 0f, 145.6f), 3f) ? "Speak to Orion" : null;
                 if (!Told.lions || !Standing(farm)) return null;
                 if (Told.inside) return IndoorOffer;
                 var q = farm.Local(player.at);
@@ -151,7 +154,9 @@ namespace Nostravector
         void FarmUse()
         {
             if (FarmOffer == null) return;
-            if (!Told.joined) playing = StartCoroutine(Woken());
+            if (FerryOffer != null) playing = StartCoroutine(Crossover());
+            else if (Told.nico && !(Standing(farm) && Off(farm) < There)) TownUse();
+            else if (!Told.joined) playing = StartCoroutine(Woken());
             else if (!Told.inside) playing = StartCoroutine(Knock());
             else IndoorUse();
         }
@@ -169,9 +174,9 @@ namespace Nostravector
                 if (waits)
                 {
                     var o = Orion();
-                    var at = On(Road(5.6f, 0f, 90.6f));
+                    var at = On(Road(5.6f, 0f, 145.6f));
                     o.pace = 0f;
-                    Pose(o, Mascar, at, Near(at, 9f) ? Look(at, player.at) : Harbours.Heading(harbour, -1f, -0.35f));
+                    Pose(o, Mascar, at, Near(at, 9f) ? Look(at, player.at) : Along(-1f, -0.35f));
                 }
                 if (orion != null && !Told.Bedside && orion.gameObject.activeSelf != waits) orion.gameObject.SetActive(waits);
             }
@@ -183,6 +188,8 @@ namespace Nostravector
             if (Told.called && !Told.farm && Off(farm) < 55.0) { Told.farm = true; ui.Notice("LIONS IN THE YARD", "DRIVE THEM OFF", 4.5f); Changed?.Invoke(); }
             Prowl(dt);
             Indoors(dt);
+            Haunted(dt, free);
+            TownTick(dt, free);
         }
 
         // ------------------------------------------------------------ awake
@@ -195,7 +202,7 @@ namespace Nostravector
             var o = Orion();
             o.gameObject.SetActive(true);
             o.pace = 0f; o.kneel = 0f; o.hunch = 0f; o.lunge = 0f;
-            Vector3 his = On(Road(5.6f, 0f, 90.6f)), mine = On(Road(5.2f, 0.1f, 88.3f));
+            Vector3 his = On(Road(5.6f, 0f, 145.6f)), mine = On(Road(5.2f, 0.1f, 143.3f));
             var w = player.actor;
             w.Wield(null);
             for (int i = 0; i < Waking.Length && !skipped; i++)
@@ -205,7 +212,7 @@ namespace Nostravector
                 {
                     Pose(mine, Look(mine, his));
                     Pose(o, Mascar, his, Look(his, mine));
-                    if (n == 0 && t < 2.2f) Shot = (Road(0.6f, 1.9f, 85.6f + t * 0.1f), Vector3.Lerp(w.Head.position, o.Head.position, 0.6f), 38f);
+                    if (n == 0 && t < 2.2f) Shot = (Road(0.6f, 1.9f, 140.6f + t * 0.1f), Vector3.Lerp(w.Head.position, o.Head.position, 0.6f), 38f);
                     else if (n == 1) Close(o, 1.5f, 0.35f);
                     else if (n == 2) Over(o, w, -1f, 28f);
                     else Over(o, w, 1f);
