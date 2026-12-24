@@ -365,8 +365,9 @@ namespace Nostravector
             var (_, messages) = App(apps, "bubble", "Messages", "app--messages", () => Go(new Stop { page = Page.People }), true);
             var (_, videos) = App(apps, "tube", "NostraTube", "app--tube", () => Go(new Stop { page = Page.Tube }));
             App(apps, "camera", "Camera", "app--camera", () => Go(new Stop { page = Page.Create }));
-            var news = Box("home__news");
-            page.Add(news);
+            // On a small screen four cards are more than fit, so there they scroll.
+            VisualElement news = Mobile.On ? Scroll("home__news") : Box("home__news");
+            if (!Mobile.On) page.Add(news);
             string before = null;
             refresh = () =>
             {
