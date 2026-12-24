@@ -67,7 +67,7 @@ namespace Nostravector
         }
     }
 
-    /// <summary>James, or somebody who was imported. They take a sword of whatever the player fights with.</summary>
+    /// <summary>James, or somebody who was imported. They take a sword of whatever the player fights with, or their own, which strikes no harder than that.</summary>
     public class FoeCompanion : Foe
     {
         readonly Companion friend;
@@ -82,7 +82,7 @@ namespace Nostravector
             weapon = Arms.Id(Grip.Sword, Arms.Of(against).matter ?? Array.Find(Items.Blades, m => m.id == "metal"));
             friend.sparring = true;
             Body.kneel = 0f;
-            Body.Wield(weapon);
+            Body.Wield(Arms.Own(friend.file.id) ?? weapon);
         }
 
         public override PrologueActor Body => friend.who.actor;

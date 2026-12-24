@@ -49,11 +49,10 @@ namespace Nostravector
         SightView farm;
         Lions lions;
         int left = Pride;
-        float strolled, clawed, shotIn = 1.5f, flash;
-        bool fought;
-        Transform pistol;
-        Light muzzle;
-        AudioClip shot, bell;
+        float strolled, clawed, cutIn;
+        int cuts;
+        bool fought, drawn;
+        AudioClip kindle, quench, sweep, sear, bell;
 
         Companion Friend => party.Mate("orion");
 
@@ -159,8 +158,6 @@ namespace Nostravector
         void FarmTick(float dt, bool free)
         {
             if (save.chapter < 2) { save.chapter = 2; Changed?.Invoke(); }
-            flash = Mathf.MoveTowards(flash, 0f, dt * 9f);
-            if (muzzle != null) muzzle.intensity = 7f * flash;
 
             if (playing == null)
             {
@@ -296,7 +293,7 @@ namespace Nostravector
             double off = Off(farm);
             if (Told.called && !Told.lions && lions == null && Standing(farm) && off < 170.0) lions = Hungry();
             if (lions == null) return;
-            if (!Standing(farm) || off > 420.0) { lions.Remove(); lions = null; EndFight(); return; }
+            if (!Standing(farm) || off > 420.0) { lions.Remove(); lions = null; EndFight(); Sheathe(); return; }
 
             bool fights = Fights;
             lions.Tick(dt, fights ? player : null);
@@ -312,7 +309,7 @@ namespace Nostravector
                 ui.Duel(lions.Left == 1 ? "THE LAST LION" : "THE LIONS", lions.Fight, 1f, Mathf.Clamp01(health / 100f), 1f, Vector3.zero, false, false, false, null);
             }
             else if (fought) EndFight();
-            Cover(dt);
+            Cover();
 
             if (lions.Left == 0 && !Told.lions)
             {
@@ -327,7 +324,7 @@ namespace Nostravector
 
         Lions Hungry()
         {
-            shot ??= Sounds.Shot();
+            kindle ??= Sounds.Kindle(true); quench ??= Sounds.Kindle(false); sweep ??= Sounds.Hum(); sear ??= Sounds.Sear();
             return new Lions(planet, town, farm, transform, left, sound) { Bites = Bitten };
         }
 
@@ -338,7 +335,6 @@ namespace Nostravector
             hurt = heartRate = 0f;
             ui.Red = 0f;
             ui.EndDuel();
-            Lower();
         }
 
         void Bitten(float raw, Vector3 from)
@@ -390,6 +386,7 @@ namespace Nostravector
             ui.Letterbox(false);
             ui.Red = 0f;
             fought = false;
+            Sheathe();
             player.Put(On(Farm(-31f, 0.1f, 0f)), farm.turn + 90f);
             Face?.Invoke(player.heading);
             Friend?.who.Put(On(Farm(-33f, 0.1f, 1.8f)), farm.turn + 90f);
@@ -397,64 +394,73 @@ namespace Nostravector
             yield return Darken(0f, 0.8f);
         }
 
-        // ------------------------------------------------------------ Orion's pistol
+        // ------------------------------------------------------------ Orion's energy sword
 
-        /// <summary>While there are lions he keeps behind the wanderer and shoots over their shoulder. Set as what leads him.</summary>
+        /// <summary>What one of his blows takes from a lion, and how close he gets for it.</summary>
+        const float Cut = 16f, Close_ = 2.1f;
+
+        /// <summary>While there are lions he goes for the nearest of them, cuts once or twice, and steps back. Set as what leads him.</summary>
         Wish? Covering()
         {
             if (!fought || lions == null) return null;
             var c = Friend.who;
-            if (!(lions.Nearest(c.at, 40f) is Vector3 lion)) return null;
-            var off = Flat(player.at) - Flat(lion);
-            var spot = Flat(player.at) + (off.sqrMagnitude > 0.1f ? off.normalized : Vector2.left) * 4.2f;
-            var gap = spot - Flat(c.at);
-            if (gap.magnitude > 15f || c.airborne) return null;
-            bool there = gap.magnitude < 2.2f;
-            return new Wish { way = there ? Vector2.zero : gap.normalized, sprint = gap.magnitude > 7f, face = there ? Look(c.at, lion) : (float?)null };
+            var body = c.actor;
+            if (c.airborne || c.swimming || (Flat(c.at) - Flat(player.at)).magnitude > 15f || !(lions.Nearest(c.at, 20f) is Vector3 lion)) return null;
+            if (!drawn) { drawn = true; cuts = 0; cutIn = 0.35f; sound(kindle, 0.7f); }
+            body.Wield(Arms.Sabre);
+
+            // The blow of the last frame.
+            if (body.Struck && lions.Struck(c.at, c.heading, Arms.Reach(Grip.Sword), Cut * (body.Combo == 2 ? 1.35f : 1f)) is Vector3 hit)
+            {
+                sound(sear, 0.7f);
+                life.Burst(hit, 0.2f, 4);
+                if (!(lions.Nearest(c.at, 20f) is Vector3 next)) return new Wish();
+                lion = next;
+            }
+
+            cutIn -= Time.deltaTime;
+            var gap = Flat(lion) - Flat(c.at);
+            float far = gap.magnitude, face = Look(c.at, lion);
+            var way = far > 0.05f ? gap / far : Vector2.up;
+            if (body.Attacking)
+            {
+                if (cuts > 0 && far < Close_ + 0.9f && body.Attack()) { cuts--; sound(sweep, 0.5f); }
+                float rush = body.Rush;
+                return new Wish { face = face, dashing = rush > 0f && far > 1.5f, dash = way * rush };
+            }
+            // Never through the wanderer.
+            var clear = Flat(c.at) - Flat(player.at);
+            var aside = clear.magnitude < 1.4f ? (clear.sqrMagnitude > 0.01f ? clear.normalized : Vector2.right) * (1.4f - clear.magnitude) * 1.6f : Vector2.zero;
+            if (cutIn > 0f)
+            {
+                float keep = Mathf.Abs(far - 3.4f) < 0.4f ? 0f : Mathf.Clamp(far - 3.4f, -0.5f, 0.5f);
+                return new Wish { way = Vector2.ClampMagnitude(way * keep + aside, 1f), face = face };
+            }
+            if (far > Close_) return new Wish { way = Vector2.ClampMagnitude(way + aside, 1f), sprint = far > 6f, face = far < 4f ? face : (float?)null };
+            if (Mathf.Abs(Mathf.DeltaAngle(c.heading, face)) < 25f && body.Attack())
+            {
+                cuts = Random.Range(0, 2);
+                cutIn = Random.Range(1.9f, 2.8f);
+                sound(sweep, 0.5f);
+            }
+            return new Wish { face = face };
         }
 
-        void Cover(float dt)
+        void Cover()
         {
             if (!(Friend is Companion mate)) return;
             mate.led ??= Covering;
-            var c = mate.who;
-            var lion = fought && mate.Shown && !c.airborne && (c.at - player.at).magnitude < 16f ? lions.Nearest(c.at, 18f) : null;
-            if (lion == null) { Lower(dt); return; }
-            if (pistol == null)
-            {
-                pistol = Pistol("Orion's pistol");
-                muzzle = new GameObject("Muzzle").AddComponent<Light>();
-                muzzle.transform.SetParent(pistol, false);
-                muzzle.transform.localPosition = new Vector3(0f, 0.04f, 0.3f);
-                muzzle.type = LightType.Point; muzzle.range = 9f; muzzle.intensity = 0f; muzzle.color = new Color(1f, 0.78f, 0.45f);
-            }
-            pistol.gameObject.SetActive(true);
-            c.actor.raise = Mathf.MoveTowards(c.actor.raise, 1f, dt * 3.5f);
-            Hand(c.actor);
-            if ((shotIn -= dt) > 0f || c.Pace > 0.8f || c.actor.raise < 1f || Mathf.Abs(Mathf.DeltaAngle(c.heading, Look(c.at, lion.Value))) > 14f) return;
-            Vector3 from = c.at + new Vector3(0f, 1.45f, 0f), to = lion.Value + new Vector3(0f, 0.7f, 0f);
-            // Not through the house, and not through the wanderer.
-            var line = Flat(to) - Flat(from);
-            var me = Flat(player.at) - Flat(from);
-            float along = Vector2.Dot(me, line.normalized);
-            bool blocked = along > 0f && along < line.magnitude && Mathf.Abs(me.x * line.normalized.y - me.y * line.normalized.x) < 0.45f || (town.Clear(from, to) - to).magnitude > 1.2f;
-            if (blocked) { shotIn = 0.35f; return; }
-            shotIn = Random.Range(2.3f, 3.4f);
-            sound(shot, 0.8f);
-            flash = 1f;
-            if (lions.Shot(from, 18f, 17f) is Vector3 hit) life.Burst(hit, 0.2f, 4);
+            // He finishes his blow before he puts it out.
+            if (!fought && !mate.who.actor.Attacking) Sheathe();
         }
 
-        void Hand(PrologueActor who) => pistol.SetPositionAndRotation(who.Palm, Quaternion.Euler(0f, who.yaw, 0f) * Quaternion.Euler(-6f - 24f * flash, 0f, 0f));
-
-        void Lower(float dt = 9f)
+        void Sheathe()
         {
-            if (pistol == null || !pistol.gameObject.activeSelf || !(Friend is Companion mate)) return;
-            var who = mate.who.actor;
-            who.raise = Mathf.MoveTowards(who.raise, 0f, dt * 2.5f);
-            if (who.raise > 0.2f && mate.Shown) { Hand(who); return; }
-            who.raise = 0f;
-            pistol.gameObject.SetActive(false);
+            if (!drawn) return;
+            drawn = false;
+            cuts = 0;
+            Friend?.who.actor.Wield(null);
+            sound(quench, 0.5f);
         }
 
         // ------------------------------------------------------------ at the door
@@ -463,7 +469,7 @@ namespace Nostravector
         {
             party.Absent = Mine = true;
             skipped = false;
-            Lower();
+            Sheathe();
             Film(true);
             var o = Orion();
             var w = player.actor;

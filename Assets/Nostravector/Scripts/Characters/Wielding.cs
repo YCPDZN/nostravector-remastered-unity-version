@@ -12,6 +12,10 @@ namespace Nostravector
         Grip grip;
         string wielded;
         float armSize = 1f;
+        /// <summary>The part of an energy sword that is light, what it throws on everything around, and when it was lit.</summary>
+        Transform beam;
+        Light shine;
+        float lit;
         /// <summary>Which way it points, as the character sees it: while it is carried, and in the middle of a blow.</summary>
         Quaternion carried = Quaternion.identity, struck = Quaternion.identity, held = Quaternion.identity;
         float striking;
@@ -26,7 +30,8 @@ namespace Nostravector
             if (id == wielded) return;
             wielded = id;
             if (arm != null) Destroy(arm.gameObject);
-            arm = null;
+            arm = beam = null;
+            shine = null;
             grip = Grip.None;
             var (kind, matter) = Arms.Of(id);
             if (matter == null || !Rigged) return;
@@ -37,11 +42,34 @@ namespace Nostravector
             var pen = new Pen();
             Arms.Draw(pen, kind, matter);
             Shown.Under(arm, pen, "Arm");
+            if (matter == Arms.Thermal) Kindle(matter);
             // On the bone, so it is hidden together with the body.
             arm.SetParent(rig[HandR].bone, true);
             carried = Pointing(Rest());
             Hold();
         }
+
+        void Kindle(Matter of)
+        {
+            beam = new GameObject("Beam") { layer = gameObject.layer }.transform;
+            beam.SetParent(arm, false);
+            beam.localPosition = new Vector3(0f, 0f, Arms.Mouth);
+            beam.localScale = new Vector3(1f, 1f, 0.01f);
+            var pen = new Pen();
+            Arms.Light(pen, of);
+            Shown.Under(beam, pen, "Beam", false);
+            shine = new GameObject("Shine").AddComponent<Light>();
+            shine.transform.SetParent(arm, false);
+            shine.transform.localPosition = new Vector3(0f, 0f, Arms.Mouth + Arms.Beam * 0.5f);
+            shine.type = LightType.Point;
+            shine.range = 5f;
+            shine.color = of.glow;
+            shine.intensity = 0f;
+            lit = Time.time;
+        }
+
+        /// <summary>The colour of the streak behind a blow.</summary>
+        public Color Wake => beam != null ? Arms.Thermal.glow : Color.white;
 
         /// <summary>The end of what they hold, for the streak behind it.</summary>
         Vector3 End => arm.position + arm.forward * (Arms.Length(grip) * 0.82f * armSize);
@@ -178,6 +206,13 @@ namespace Nostravector
             if (arm.gameObject.activeSelf != out_) arm.gameObject.SetActive(out_);
             if (!out_) return;
             Transform hand = rig[HandR].bone, fore = rig[ForearmR].bone;
+            if (beam != null)
+            {
+                // It grows out of the hilt, and never burns quite evenly.
+                float grown = Mathf.SmoothStep(0.01f, 1f, (Time.time - lit) / 0.24f);
+                beam.localScale = new Vector3(1f, 1f, grown);
+                shine.intensity = grown * (2.4f + 0.25f * Mathf.Sin(Time.time * 37f));
+            }
             float ward = guard * (1f - striking);
             held = Quaternion.Slerp(ward > 0f ? Quaternion.Slerp(carried, Pointing(Ward), ward) : carried, struck, striking);
             arm.SetPositionAndRotation(hand.position + (hand.position - fore.position).normalized * (0.085f * armSize), transform.rotation * held);

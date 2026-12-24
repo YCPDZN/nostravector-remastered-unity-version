@@ -108,6 +108,9 @@ namespace Nostravector
             if (burn <= 0f && sound.isPlaying) sound.Stop();
             streak.transform.position = who.Fist;
             streak.emitting = who.Attacking;
+            var wake = who.Wake;
+            streak.startColor = wake;
+            streak.endColor = new Color(wake.r, wake.g, wake.b, 0f);
         }
 
         /// <summary>The scene was laid against another place: the streak must not stretch across it.</summary>

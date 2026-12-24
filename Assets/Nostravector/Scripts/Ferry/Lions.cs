@@ -202,14 +202,6 @@ namespace Nostravector
             return best != null ? Hit(best, at, hurt) : (Vector3?)null;
         }
 
-        /// <summary>A shot at the nearest one.</summary>
-        public Vector3? Shot(Vector3 from, float within, float hurt)
-        {
-            Lion best = null;
-            foreach (var l in all) if (l.does != Does.Flees && Far(l.body.at, from) < within) { within = Far(l.body.at, from); best = l; }
-            return best != null ? Hit(best, from, hurt) : (Vector3?)null;
-        }
-
         Vector3 Hit(Lion l, Vector3 from, float hurt)
         {
             var c = l.body;

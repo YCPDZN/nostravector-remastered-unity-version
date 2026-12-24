@@ -26,12 +26,19 @@ namespace Nostravector
 
         static (Grip, Matter) Known(Grip grip, string matter)
         {
-            var m = matter == Mascar.id ? Mascar : Array.Find(Items.Blades, b => b.id == matter);
+            var m = matter == Mascar.id ? Mascar : matter == Thermal.id ? Thermal : Array.Find(Items.Blades, b => b.id == matter);
             return m != null ? (grip, m) : (Grip.None, null);
         }
 
         /// <summary>What Croxian Mascar's scythe is made of. Nobody can craft it.</summary>
         public static readonly Matter Mascar = new Matter { id = "mascar", item = "", name = "Mascar", body = new Color(0.045f, 0.043f, 0.055f), edge = new Color(0.29f, 0.06f, 0.07f), glow = new Color(0.95f, 0.10f, 0.08f), guard = 60 };
+
+        /// <summary>What Orion Mascar's sword is made of: a hilt, and light. Nobody can craft it either.</summary>
+        public static readonly Matter Thermal = new Matter { id = "thermal", item = "", name = "Thermal", body = new Color(0.23f, 0.25f, 0.28f), edge = new Color(0.43f, 0.46f, 0.51f), glow = new Color(0.20f, 0.58f, 1f), guard = 34 };
+        /// <summary>The energy sword he brought back from the war.</summary>
+        public static readonly string Sabre = Id(Grip.Sword, Thermal);
+        /// <summary>The weapon that somebody from the story never lends to anybody. Null for those who have none.</summary>
+        public static string Own(string who) => who == "orion" ? Sabre : null;
 
         public static bool IsWeapon(string id) => Of(id).grip > Grip.Pick;
 
@@ -95,6 +102,9 @@ namespace Nostravector
             pen.At(Vector3.zero);
             switch (grip)
             {
+                case Grip.Sword when m == Thermal:
+                    Hilt(pen, m);
+                    break;
                 case Grip.Sword:
                 {
                     float w = rough ? 0.044f : 0.034f, t = rough ? 0.015f : 0.0095f;
@@ -178,6 +188,45 @@ namespace Nostravector
                         if (shines) pen.Shine(m.glow).Box(0f, s * 0.10f, 0.441f, 0.043f, 0.05f, 0.010f);
                     }
                     break;
+            }
+        }
+
+        /// <summary>Where the light begins, along the hilt, and how long it is.</summary>
+        public const float Mouth = 0.135f, Beam = 0.88f;
+
+        static void Hilt(Pen pen, Matter m)
+        {
+            Color dark = Items.Hex(0x15161A);
+            pen.Paint(dark).Tube(new Vector3(0f, 0f, -0.125f), new Vector3(0f, 0f, 0.095f), 0.0165f, 0.0180f, 10);
+            pen.Paint(m.body);
+            for (int i = 0; i < 5; i++) pen.Tube(new Vector3(0f, 0f, -0.092f + i * 0.038f), new Vector3(0f, 0f, -0.082f + i * 0.038f), 0.0205f, 0.0205f, 10);
+            pen.Paint(m.edge).Tube(new Vector3(0f, 0f, -0.150f), new Vector3(0f, 0f, -0.120f), 0.015f, 0.023f, 10);
+            // Two short arms reach towards the light and hold it.
+            pen.Paint(dark).Box(0f, 0f, 0.106f, 0.044f, 0.100f, 0.034f);
+            pen.Paint(m.body);
+            foreach (float s in Both) Wedge(pen, new Vector3(0f, s * 0.046f, 0.106f), new Vector3(0f, s * 0.066f, 0.165f), 0.015f, 0.007f, 0.016f, 0.010f);
+            pen.Paint(m.edge).Tube(new Vector3(0f, 0f, 0.118f), new Vector3(0f, 0f, 0.138f), 0.027f, 0.022f, 10);
+            pen.Shine(m.glow).Box(0f, 0f, 0.106f, 0.047f, 0.060f, 0.009f);
+        }
+
+        /// <summary>The blade of light from where it leaves the hilt: white inside, its own colour around that.</summary>
+        public static void Light(Pen pen, Matter m)
+        {
+            pen.At(Vector3.zero).Shine(m.glow);
+            Shaft(pen, 0.0105f, 0.024f, 0f, Beam);
+            pen.Shine(new Color(0.88f, 0.96f, 1f));
+            Shaft(pen, 0.0125f, 0.0105f, 0.01f, Beam - 0.05f);
+        }
+
+        /// <summary>Six sides that run to a point.</summary>
+        static void Shaft(Pen pen, float thick, float wide, float from, float to)
+        {
+            float neck = to - 0.11f;
+            Vector3 Rim(int i, float z, float k) { float a = i * Mathf.PI / 3f; return new Vector3(Mathf.Sin(a) * thick * k, Mathf.Cos(a) * wide * k, z); }
+            for (int i = 0; i < 6; i++)
+            {
+                pen.Quad(Rim(i, from, 1f), Rim(i, neck, 1f), Rim(i + 1, neck, 1f), Rim(i + 1, from, 1f));
+                pen.Triangle(Rim(i, neck, 1f), new Vector3(0f, 0f, to), Rim(i + 1, neck, 1f));
             }
         }
 

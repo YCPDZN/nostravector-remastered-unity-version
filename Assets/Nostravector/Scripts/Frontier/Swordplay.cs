@@ -10,6 +10,7 @@ namespace Nostravector
     public partial class FrontierDirector
     {
         Bout bout;
+        AudioClip kindle;
         /// <summary>Seconds for which a blow or a dodge is still wanted that could not be begun at once.</summary>
         float blowWish, dodgeWish;
         float shoulder = 0.35f;
@@ -29,6 +30,7 @@ namespace Nostravector
             if (!who.Close || player.airborne || player.swimming || tale.Storm > 0.3f) { ui.Gain("Not here", false); return; }
             who.Take(Order.Follow);
             Spar(new FoeCompanion(who, camp.InHand, () => !story.Holds && !camp.Driving));
+            if (Arms.Own(who.file.id) == Arms.Sabre) { effects.pitch = 1f; effects.PlayOneShot(kindle ??= Sounds.Kindle(true), 0.6f * GameSettings.Master * GameSettings.Effects); }
         }
 
         /// <summary>From a conversation: they agree, and step back.</summary>

@@ -287,15 +287,46 @@ namespace Nostravector
             });
         }
 
-        /// <summary>One shot, and what the hills make of it.</summary>
-        public static AudioClip Shot()
+        /// <summary>An energy sword is lit, or put out.</summary>
+        public static AudioClip Kindle(bool on)
+        {
+            float phase = 0f, a = 0f, seconds = on ? 0.75f : 0.5f;
+            return Make(on ? "Kindle" : "Quench", seconds, (t, r) =>
+            {
+                float u = t / seconds, bell = on ? Mathf.Clamp01(t * 30f) * Mathf.Pow(1f - u, 0.8f) : Mathf.Clamp01(t * 60f) * (1f - u) * (1f - u);
+                phase += (on ? Mathf.Lerp(60f, 128f, Mathf.Clamp01(t * 5f)) : Mathf.Lerp(128f, 38f, u)) / Rate;
+                float hum = 0f;
+                for (int k = 1; k < 7; k++) hum += Mathf.Sin(phase * Mathf.PI * 2f * k) / k;
+                a += (White(r) - a) * 0.55f;
+                return hum * bell + a * Mathf.Exp(-t * (on ? 16f : 9f)) * 0.9f;
+            });
+        }
+
+        /// <summary>It goes through the air: the hum swells and drops as it passes.</summary>
+        public static AudioClip Hum()
+        {
+            float phase = 0f, a = 0f;
+            return Make("Hum", 0.42f, (t, r) =>
+            {
+                float u = t / 0.42f, bell = Mathf.Pow(Mathf.Sin(u * Mathf.PI), 1.4f);
+                phase += Mathf.Lerp(168f, 92f, Mathf.SmoothStep(0f, 1f, u)) / Rate;
+                float hum = 0f;
+                for (int k = 1; k < 8; k++) hum += Mathf.Sin(phase * Mathf.PI * 2f * k) / k;
+                a += (White(r) - a) * 0.12f;
+                return (hum * 0.8f + a * 1.1f) * bell;
+            });
+        }
+
+        /// <summary>And it meets something.</summary>
+        public static AudioClip Sear()
         {
             float a = 0f, b = 0f;
-            return Make("Shot", 1.2f, (t, r) =>
+            return Make("Sear", 0.5f, (t, r) =>
             {
                 float w = White(r);
-                a += (w - a) * 0.45f; b += (w - b) * 0.05f;
-                return a * Mathf.Exp(-t * 42f) * 2.4f + Mathf.Sin(t * 300f * Mathf.Exp(-t * 9f)) * Mathf.Exp(-t * 20f) + b * (Mathf.Exp(-t * 6f) + 0.5f * Mathf.Exp(-Mathf.Abs(t - 0.28f) * 9f)) * 1.3f;
+                a += (w - a) * 0.6f; b += (a - b) * 0.12f;
+                float crackle = r.NextDouble() < 0.02 ? w * 1.6f : 0f;
+                return ((a - b) * 1.3f + crackle) * Mathf.Exp(-t * 9f) + Mathf.Sin(t * Mathf.PI * 2f * 104f) * Mathf.Exp(-t * 13f);
             });
         }
     }
