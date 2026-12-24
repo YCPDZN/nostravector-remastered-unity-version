@@ -97,6 +97,24 @@ namespace Nostravector
                 "I will not tell you what to do. I never tell anyone. I only keep the scales level, and watch.",
                 "The man who brought you in from the snow means well. Most do, at the start.",
                 "Wake now. When you are ready to find me, I will still be here. I am very good at waiting."
+            },
+            // Flandra and Flacario, who take turns
+            [Species.Hamadalian] = new[]
+            {
+                "You dream of sand and you will wake in snow. Neither of them is water, little one.",
+                "Mars had seas when we were small. Our father ruled them. Then there was only Mars.",
+                "They will ask you what Jacobus did. Do not look away when you answer. We never have.",
+                "The man who carried you out of the storm has not told you everything. Watch what he does with his silences.",
+                "The empire is gone. The water is gone. We are still standing, and so are you. Wake up."
+            },
+            // Horpmala
+            [Species.Minotaurus] = new[]
+            {
+                "So. One of mine, asleep in the ice. My father would laugh until the stars went out.",
+                "You were born beside rivers of fire. Do not let a little snow teach you fear.",
+                "A king came to break my walls. A god came after him, to wash them clean. Ask me which of them is still in Mintropolis.",
+                "The soft one who dragged you out of the storm wants something. They always do. Let him think you have not noticed.",
+                "Get up. The Scourge does not die lying down."
             }
         };
 
@@ -361,7 +379,10 @@ namespace Nostravector
 
             int species = (int)(save?.look.species ?? Species.Human);
             var lines = Dreams[(Species)species];
-            yield return Vision(species, species == (int)Species.Oilkoumene ? "????" : "???", lines, i => Clip(dreamVoices, species * 5 + i));
+            var known = catalog[(Species)species].leaders;
+            var speakers = known != null && known.Length > 0 && known[0] != null ? known : new[] { Leader(species) };
+            // Recordings of the first six belong to the scene. Later ones are found by their names, for example Resources/Dreams/Minotaurus_1.mp3.
+            yield return Vision(speakers, species == (int)Species.Oilkoumene ? "????" : "???", lines, i => Clip(dreamVoices, species * 5 + i) ?? Resources.Load<AudioClip>($"Dreams/{(Species)species}_{i + 1}"));
 
             // Awake, and alone
             shot = null;
@@ -390,8 +411,10 @@ namespace Nostravector
             ui.Notice("James Brown is gone", "FIND JAMES BROWN", 3.4f);
         }
 
-        /// <summary>One of the leaders in the dream, from the black before it to the black after it. The room is still away when it ends.</summary>
-        IEnumerator Vision(int who, string speaker, string[] lines, Func<int, AudioClip> voiced)
+        WandererBody Leader(int species) => species < leaders.Length ? leaders[species] : null;
+
+        /// <summary>One of the leaders in the dream, or two of them side by side who take turns, from the black before it to the black after it. The room is still away when it ends.</summary>
+        IEnumerator Vision(WandererBody[] who, string speaker, string[] lines, Func<int, AudioClip> voiced)
         {
             // It is already there behind the black, so whatever the graphics card still has to prepare never shows.
             room.SetActive(false);
@@ -402,20 +425,35 @@ namespace Nostravector
             RenderSettings.ambientEquatorColor = new Color(0.060f, 0.056f, 0.110f);
             RenderSettings.ambientGroundColor = new Color(0.018f, 0.016f, 0.034f);
             windTo = 0f;
-            WandererBody leader = dreamed = who < leaders.Length && leaders[who] != null ? Instantiate(leaders[who], dream.transform) : null;
-            if (leader != null) leader.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
-            float height = leader != null ? leader.Height : 2f;
+            const float Apart = 0.86f;
+            var there = new WandererBody[who.Length];
+            float height = 0f, wide = (who.Length - 1) * Apart;
+            for (int i = 0; i < who.Length; i++)
+            {
+                if (who[i] == null) continue;
+                there[i] = Instantiate(who[i], dream.transform);
+                // The first stands on the left of the picture. Two of them turn towards each other a little.
+                float side = who.Length > 1 ? 1f - 2f * i / (who.Length - 1) : 0f;
+                there[i].transform.SetLocalPositionAndRotation(new Vector3(side * wide, 0f, 0f), Quaternion.Euler(0f, side * -13f, 0f));
+                height = Mathf.Max(height, there[i].Height);
+            }
+            if (height <= 0f) height = 2f;
+            dreamed = there[0];
+            float gaze = 0f;
             var centre = dream.transform.position;
             dreamTime = 0f;
             Film(t =>
             {
                 dreamTime = t;
-                float away = Mathf.Lerp(4.6f, 3.0f, Mathf.SmoothStep(0f, 1f, t / 16f)) * Mathf.Max(1f, height / 2.2f);
+                float away = Mathf.Lerp(4.6f, 3.0f, Mathf.SmoothStep(0f, 1f, t / 16f)) * Mathf.Max(1f, height / 2.2f) + 0.55f * wide;
+                // Whoever speaks draws the eye.
+                gaze = Mathf.Lerp(gaze, dreamed != null ? dreamed.transform.localPosition.x * 0.3f : 0f, 1f - Mathf.Exp(-1.6f * Time.deltaTime));
                 // They face the camera, which stands on the side they look towards.
                 var from = centre + new Vector3(Mathf.Sin(t * 0.12f) * 0.35f, 1.5f + Mathf.Sin(t * 0.3f) * 0.04f, away);
-                view.transform.SetPositionAndRotation(from, Quaternion.LookRotation(centre + new Vector3(0f, height * 0.73f, 0f) - from, Vector3.up));
+                view.transform.SetPositionAndRotation(from, Quaternion.LookRotation(centre + new Vector3(gaze, height * 0.73f, 0f) - from, Vector3.up));
                 view.fieldOfView = 42f;
-                if (leader != null) leader.transform.localPosition = new Vector3(0f, Mathf.Sin(t * 1.1f) * 0.025f, 0f);
+                for (int i = 0; i < there.Length; i++)
+                    if (there[i] != null) { var at = there[i].transform.localPosition; at.y = Mathf.Sin(t * 1.1f + i * 1.7f) * 0.025f; there[i].transform.localPosition = at; }
                 ring.localRotation = Quaternion.Euler(0f, t * 17f, 0f);
                 outerRing.localRotation = Quaternion.Euler(0f, -t * 10f, 0f);
             });
@@ -425,11 +463,15 @@ namespace Nostravector
             shotTime = 0f;
             FadeTo(0f, 2.6f);
             yield return new WaitForSeconds(1.9f);
-            for (int i = 0; i < lines.Length; i++) yield return Say(speaker, lines[i], voiced(i), true);
+            for (int i = 0; i < lines.Length; i++)
+            {
+                dreamed = there[i % there.Length];
+                yield return Say(speaker, lines[i], voiced(i), true);
+            }
             ui.Hush();
             FadeTo(1f, 2.4f);
             yield return new WaitForSeconds(2.7f);
-            if (leader != null) Destroy(leader.gameObject);
+            foreach (var leader in there) if (leader != null) Destroy(leader.gameObject);
         }
 
         /// <summary>Later, in the bed James made. Whoever they are, it is Am-Grek who speaks. Afterwards they wake where they lay.</summary>
@@ -444,7 +486,7 @@ namespace Nostravector
             lines.AddRange(human ? WarningToHumans : WarningToOthers);
             var voices = new AudioClip[lines.Count];
             for (int i = 0; i < voices.Length; i++) voices[i] = Resources.Load<AudioClip>($"Camp/Grek_{i + 1}{(human || i < Warning.Length ? "" : "_Other")}");
-            yield return Vision((int)Species.Grek, "????", lines.ToArray(), i => voices[i]);
+            yield return Vision(new[] { Leader((int)Species.Grek) }, "????", lines.ToArray(), i => voices[i]);
             progress.dreaming = false;
             progress.dreamt = JustDreamt = true;
             yield return Leave(worldScene);

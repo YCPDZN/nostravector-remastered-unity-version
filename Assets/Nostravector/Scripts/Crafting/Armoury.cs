@@ -24,6 +24,8 @@ namespace Nostravector
             Species.Grek => new Fit { head = 0.150f, chest = 0.242f, kneecap = 0.157f, shin = 0.070f, toe = 0.261f, skull = new Vector3(0f, 0.180f, 0.022f) },
             Species.Taredesiban => new Fit { head = 0.134f, chest = 0.262f, kneecap = 0.242f, shin = 0.107f, toe = 0.248f, skull = new Vector3(0f, 0.160f, 0.036f) },
             Species.Oilkoumene => new Fit { head = 0.150f, chest = 0.513f, kneecap = 0.311f, shin = 0.150f, toe = 0.327f, skull = new Vector3(0f, 0.190f, 0.110f), beaked = true },
+            Species.Hamadalian => new Fit { head = 0.128f, chest = 0.205f, kneecap = 0.112f, shin = 0.062f, toe = 0.180f, skull = new Vector3(0f, 0.190f, 0.078f) },
+            Species.Minotaurus => new Fit { head = 0.165f, chest = 0.700f, kneecap = 0.800f, shin = 0.640f, toe = 0.810f, skull = new Vector3(-0.028f, 0.185f, 0.170f), beaked = true },
             _ when suit => new Fit { head = 0.165f, chest = 0.301f, kneecap = 0.186f, shin = 0.124f, toe = 0.233f, skull = new Vector3(0f, 0.150f, 0.018f) },
             _ => new Fit { head = 0.132f, chest = 0.233f, kneecap = 0.158f, shin = 0.094f, toe = 0.203f, skull = new Vector3(0f, 0.170f, 0.012f) }
         };
@@ -123,7 +125,7 @@ namespace Nostravector
                         float front = f.shin;
                         Plate(shin, new Vector3((k.x + b.x) * 0.5f, 0f, front), b.y + 0.06f * s, k.y - 0.10f * s, 0.060f * s, 0.078f * s, s, body, edge);
                         if (shines) shin.Shine(m.glow).Box((k.x + b.x) * 0.5f, (k.y + b.y) * 0.5f - 0.02f * s, front + 0.026f * s, 0.010f * s, 0.16f * s, 0.008f * s);
-                        if (f.beaked) continue;              // no boot fits those claws
+                        if (f.beaked) continue;              // no boot fits claws
                         var foot = pen(side < 0f ? "Foot_L" : "Foot_R");
                         foot.Paint(body).Dome(new Vector3(b.x + side * 0.012f, 0.028f * s, f.toe - 0.085f * s), new Vector3(0.062f, 0.072f, 0.098f) * s, 0f, 0.99f, 14, 4);
                         foot.Paint(edge).Dome(new Vector3(b.x + side * 0.012f, 0.012f * s, f.toe - 0.085f * s), new Vector3(0.068f, 0.080f, 0.104f) * s, 0f, 0.36f, 14, 1);

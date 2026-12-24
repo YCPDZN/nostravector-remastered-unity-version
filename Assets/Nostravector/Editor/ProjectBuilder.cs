@@ -44,6 +44,11 @@ namespace Nostravector.EditorTools
             EditorApplication.update -= BuildWhenIdle;
             if (!File.Exists(MenuScene)) { Build(); return; }
 
+            // So did the playable species. A new one needs its body before anything else looks for it.
+            var wanted = JsonUtility.FromJson<SpeciesFile>(Load<TextAsset>("Data/Species.json").text).species;
+            var known = AssetDatabase.LoadAssetAtPath<SpeciesCatalog>(Root + "Data/SpeciesCatalog.asset").entries;
+            if (wanted.Any(s => !known.Any(e => e.species.ToString() == s.id && e.male != null && e.male.IsWhole))) RebuildSpecies();
+
             // The story characters came in without the Editor. Put them together if one is new, or if this version of Unity reads their models differently.
             var files = AssetDatabase.LoadAssetAtPath<Nostrapedia>(Root + "Data/Nostrapedia.asset");
             int whole = files == null ? -1 : files.sections.Sum(s => s.entries.Count(e => e.body != null && e.body.IsWhole));
@@ -287,6 +292,8 @@ namespace Nostravector.EditorTools
         {
             public string id, homeLabel, home, hairLabel;
             public string[] lore, skin, hair, armour, trim, visor;
+            /// <summary>Who speaks to them in the dream, as figures of the Nostrapedia. Empty for the first six, whom the station knows.</summary>
+            public string[] leaders;
             public bool dyedSkin;
             public float lookRange;
             public BodyData male, female;
@@ -314,6 +321,21 @@ namespace Nostravector.EditorTools
             if (existing == null) { AssetDatabase.CreateAsset(catalog, path); return; }
             existing.entries = catalog.entries;
             EditorUtility.SetDirty(existing);
+            SeatLeaders();
+        }
+
+        /// <summary>Tells each species who leads it. The leaders are people from the Nostrapedia, so this waits until those are built.</summary>
+        static void SeatLeaders()
+        {
+            var catalog = AssetDatabase.LoadAssetAtPath<SpeciesCatalog>(Root + "Data/SpeciesCatalog.asset");
+            if (catalog == null) return;
+            foreach (var data in JsonUtility.FromJson<SpeciesFile>(Load<TextAsset>("Data/Species.json").text).species)
+            {
+                var entry = catalog.entries.FirstOrDefault(e => e.species.ToString() == data.id);
+                if (entry == null || data.leaders == null) continue;
+                entry.leaders = data.leaders.Select(name => AssetDatabase.LoadAssetAtPath<GameObject>($"{Root}Prefabs/Cast/{name}.prefab")).Where(p => p != null).Select(p => p.GetComponent<WandererBody>()).ToArray();
+            }
+            EditorUtility.SetDirty(catalog);
         }
 
         static SpeciesEntry BuildEntry(SpeciesData d)
@@ -379,7 +401,7 @@ namespace Nostravector.EditorTools
                 () => CharacterMaterial(data, art + "_Bare", data.model + "_Bare"), data.height, 1f, species.lookRange, CapeFor(data.model));
         }
 
-        /// <summary>The Erisian cape, cut to fit one body. Null for the Erisians and Taredesibans, who are modelled wearing theirs.</summary>
+        /// <summary>The Erisian cape, cut to fit one body. Null for the Erisians, Taredesibans and Hamadalians, who are modelled wearing theirs, and for the Minotaurus, who have wings.</summary>
         static Mesh CapeFor(string model) =>
             Load<GameObject>("Art/Cape/Cape.fbx").GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(f => f.name == model)?.sharedMesh;
 
@@ -451,6 +473,8 @@ namespace Nostravector.EditorTools
             return prefab.GetComponent<WandererBody>();
         }
 
+        static readonly string[] Windy = { "Erisian", "Taredesiban", "ChompyFemale", "Hamadalian", "Minotaurus" };
+
         static Material CharacterMaterial(BodyData data, string art, string name)
         {
             var material = NewMaterial("Nostravector/Character");
@@ -462,7 +486,7 @@ namespace Nostravector.EditorTools
             material.SetVector("_RefLum", new Vector4(data.reference[0], data.reference[1], data.reference[2], data.reference[3]));
             material.SetFloat("_Visor", data.model == "Wanderer" ? 1f : 0f);
             // Only capes and long hair carry painted wind weights.
-            if (data.model != "Erisian" && data.model != "Taredesiban" && data.model != "ChompyFemale") material.SetVector("_Wind", Vector4.zero);
+            if (!Windy.Contains(data.model)) material.SetVector("_Wind", Vector4.zero);
             return Store(material, name + ".mat");
         }
 
@@ -501,6 +525,7 @@ namespace Nostravector.EditorTools
             if (files == null) AssetDatabase.CreateAsset(files = ScriptableObject.CreateInstance<Nostrapedia>(), path);
             files.sections = sections;
             EditorUtility.SetDirty(files);
+            SeatLeaders();
         }
 
         /// <summary>A model from Art/Cast, or one of the playable species' own at another size.</summary>

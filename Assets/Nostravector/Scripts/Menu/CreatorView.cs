@@ -217,6 +217,8 @@ namespace Nostravector
             var form = Mobile.Rows(panel);
             speciesRow = Add(form, new ChipRow("", "Your species is chosen once, when a new game begins.", Enum.GetNames(typeof(Species)), () => (int)Draft.species, SetSpecies));
 
+            speciesRow.AddToClassList("row--tight");
+
             Callsign = new TextField { maxLength = 24, label = "Callsign" };
             Callsign.AddToClassList("row");
             Callsign.AddToClassList("callsign");

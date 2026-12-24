@@ -26,7 +26,9 @@ namespace Nostravector
             (new Regex("Am-Grek"), (own, chapter, dreamt) => Met(Species.Grek, own, chapter, dreamt)),
             (new Regex("Matriarch"), (own, chapter, dreamt) => Met(Species.Erisian, own, chapter, dreamt)),
             (new Regex("Timpur IV"), (own, chapter, dreamt) => Met(Species.Taredesiban, own, chapter, dreamt)),
-            (new Regex("Obsidnia"), (own, chapter, dreamt) => own == Species.Taredesiban || chapter >= 4),
+            (new Regex("Flandra|Flacario|Jacobus"), (own, chapter, dreamt) => Met(Species.Hamadalian, own, chapter, dreamt)),
+            (new Regex("Horpmala"), (own, chapter, dreamt) => Met(Species.Minotaurus, own, chapter, dreamt)),
+            (new Regex("Obsidnia"), (own, chapter, dreamt) => own == Species.Taredesiban || own == Species.Hamadalian || chapter >= 4),
             (new Regex("Tyromairon|Tyronihlus|Primercer|Tyrotaronus|Obra-Spira|Warden|great spire|processional"), (own, chapter, dreamt) => chapter >= 4)
         };
 

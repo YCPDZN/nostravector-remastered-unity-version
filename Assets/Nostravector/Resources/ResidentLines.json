@@ -1204,6 +1204,40 @@
    ]
   },
   {
+   "key": "species.hamadalian",
+   "lines": [
+    "Mars had seas. We don’t like to talk about it.",
+    "Never leave a tap running near me.",
+    "Flandra says stand straight. Flacario says sit down. I crouch.",
+    "A toga is practical. You’re just jealous of the legs.",
+    "All this ice and nobody drinks it. Madness.",
+    "I’ve counted the water here. There’s a lot of water here.",
+    "My grandfather had a shield. I have a tablet. Progress.",
+    "Red dust never washes out.",
+    "They always ask about Jacobus. Always.",
+    "Form a rank! ...Sorry. Habit.",
+    "Sandals in the snow. I have no regrets. I have no toes either.",
+    "One day there’ll be waves on Mars again."
+   ]
+  },
+  {
+   "key": "species.minotaurus",
+   "lines": [
+    "Ice. Everywhere. It’s disgusting.",
+    "Mintropolis has better weather. It rains fire.",
+    "Sorry about the door. And the wall.",
+    "I’m not angry. This is my face.",
+    "Everyone wants to touch the wings.",
+    "My tail knocked something over again.",
+    "King Horpmala sends his regards. And a threat.",
+    "I sat in the snow. Now it’s a pond.",
+    "Four eyes and I still can’t find my pickaxe.",
+    "Horns up. Always horns up.",
+    "We don’t burn everything. Some things we save for later.",
+    "Homesick. I miss the lava."
+   ]
+  },
+  {
    "key": "place.antarctica",
    "lines": [
     "This wind cuts right through the suit.",

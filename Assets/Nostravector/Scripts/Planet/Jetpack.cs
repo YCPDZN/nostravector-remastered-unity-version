@@ -3,7 +3,7 @@ using UnityEngine.Rendering;
 
 namespace Nostravector
 {
-    /// <summary>The pack on somebody's back. It unfolds when it is needed and folds away a moment after landing.</summary>
+    /// <summary>The pack on somebody's back. It unfolds when it is needed and folds away a moment after landing. People with wings have no pack, only the sound of them.</summary>
     public class Jetpack : MonoBehaviour
     {
         PrologueActor who;
@@ -13,6 +13,7 @@ namespace Nostravector
         AudioSource sound;
         TrailRenderer streak;
         float open, burn, idle = 9f, size = 1f;
+        bool winged;
 
         static GameObject Part(string name) { foreach (var f in Resources.Load<GameObject>("Planet/Gear").GetComponentsInChildren<MeshFilter>(true)) if (f.name == name) return f.gameObject; return null; }
 
@@ -32,18 +33,22 @@ namespace Nostravector
             var j = who.gameObject.AddComponent<Jetpack>();
             j.who = who;
             // How far each kind of back is from the spine.
-            float back = species == Species.Grek ? 0.255f : species == Species.Erisian || species == Species.Oilkoumene ? 0.175f : 0.225f;
+            float back = species == Species.Grek ? 0.255f : species == Species.Hamadalian ? 0.235f : species == Species.Erisian || species == Species.Oilkoumene ? 0.175f : 0.225f;
             j.size = species == Species.Oilkoumene ? 1.2f : species == Species.Human ? 0.94f : 1.05f;
             j.pack = new GameObject("Jetpack").transform;
             j.pack.SetPositionAndRotation(who.Back.position + who.transform.rotation * new Vector3(0f, 0.20f * j.size, -back), who.transform.rotation);
-            Gear("Pack", j.pack, "Gear");
-            Gear("Pack_Light", j.pack, "GearLight");
+            j.winged = who.Winged;
+            if (!j.winged)
+            {
+                Gear("Pack", j.pack, "Gear");
+                Gear("Pack_Light", j.pack, "GearLight");
+            }
             for (int s = 0; s < 2; s++)
             {
                 j.flames[s] = new GameObject("Flame").transform;
                 j.flames[s].SetParent(j.pack, false);
                 j.flames[s].localPosition = new Vector3(s == 0 ? -0.165f : 0.165f, -0.215f, -0.085f);
-                Gear("Flame", j.flames[s], "Flame");
+                if (!j.winged) Gear("Flame", j.flames[s], "Flame");
             }
             j.pack.SetParent(who.Back, true);
             j.glow = new GameObject("Glow").AddComponent<Light>();
@@ -94,9 +99,10 @@ namespace Nostravector
                 f.localScale = new Vector3(0.8f + 0.3f * burn, burn * (1.05f + 0.22f * Mathf.Sin(Time.time * 47f)), 0.8f + 0.3f * burn);
             }
             glow.intensity = burn * (5f + Mathf.Sin(Time.time * 39f));
-            glow.enabled = burn > 0.02f;
-            sound.volume = burn * 0.30f * GameSettings.Master * GameSettings.Effects;
-            sound.pitch = 0.86f + 0.22f * burn + who.pace * 0.004f;
+            glow.enabled = burn > 0.02f && !winged;
+            // Wings are the same rush of air, slower, and only on the way down.
+            sound.volume = (winged ? 0.05f * burn + 0.42f * who.Wingbeat : burn * 0.30f) * GameSettings.Master * GameSettings.Effects;
+            sound.pitch = (winged ? 0.42f + 0.16f * who.Wingbeat : 0.86f + 0.22f * burn) + who.pace * 0.004f;
             if (burn > 0f && !sound.isPlaying) sound.Play();
             if (burn <= 0f && sound.isPlaying) sound.Stop();
             streak.transform.position = who.Fist;

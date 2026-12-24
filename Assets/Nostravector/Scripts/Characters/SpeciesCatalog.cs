@@ -65,6 +65,8 @@ namespace Nostravector
         [Tooltip("Leave empty when every gender shares one model.")]
         public WandererBody female;
         public Wardrobe maleWardrobe = new Wardrobe(), femaleWardrobe = new Wardrobe();
+        [Tooltip("Who speaks to them in the dream of Chapter I, when the station does not know. Two take turns.")]
+        public WandererBody[] leaders = Array.Empty<WandererBody>();
 
         public bool HasTwoBuilds => female != null || !femaleWardrobe.IsEmpty;
 

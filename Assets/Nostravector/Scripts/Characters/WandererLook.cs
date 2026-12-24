@@ -2,7 +2,7 @@ using System;
 
 namespace Nostravector
 {
-    public enum Species { Human, Erisian, Chompy, Grek, Taredesiban, Oilkoumene }
+    public enum Species { Human, Erisian, Chompy, Grek, Taredesiban, Oilkoumene, Hamadalian, Minotaurus }
     public enum Gender { Male, Female, NonBinary }
 
     /// <summary>Everything chosen in the character creator. Colour fields index the species' palettes; 0 is the original.</summary>

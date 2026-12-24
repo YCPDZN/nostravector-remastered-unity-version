@@ -4,7 +4,7 @@ namespace Nostravector
 {
     /// <summary>
     /// What somebody has in their right hand: how it hangs there while they stand, run and fly, and how they strike with it. Directions
-    /// are given about the character's own axes and not the hand's, so the same numbers serve the hands of all six species.
+    /// are given about the character's own axes and not the hand's, so the same numbers serve the hands of every species.
     /// </summary>
     public partial class PrologueActor
     {

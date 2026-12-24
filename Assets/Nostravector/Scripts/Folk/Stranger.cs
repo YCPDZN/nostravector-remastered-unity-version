@@ -23,8 +23,8 @@ namespace Nostravector
         }
 
         /// <summary>
-        /// Who lives on Earth, out of every ten: four Humans, two Chompy, two Grek, one Erisian and one Taredesiban. The Oilkoumene keep
-        /// to themselves. Mixed, because neighbours in this list stand next to each other in a street.
+        /// Who lives on Earth, out of every ten: four Humans, two Chompy, two Grek, one Erisian and one Taredesiban. The Oilkoumene, the
+        /// Hamadalians and the Minotaurus keep to themselves. Mixed, because neighbours in this list stand next to each other in a street.
         /// </summary>
         public static readonly Species[] Peoples =
         {

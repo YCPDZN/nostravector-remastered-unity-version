@@ -295,6 +295,177 @@
           "modelHeight": 2.016,
           "lookRange": 0.6,
           "wind": true
+        },
+        {
+          "id": "flandra",
+          "name": "Flandra",
+          "title": "Leader of the Hamadalians of Mars",
+          "chapter": 3,
+          "stance": "Blunt, scarred and slow to forgive. Flandra believes a debt is only paid by somebody who stays to pay it, and he has never left Mars.",
+          "facts": [
+            {
+              "label": "Species",
+              "value": "Hamadalian"
+            },
+            {
+              "label": "Born",
+              "value": "On Mars, before it was red"
+            },
+            {
+              "label": "Homeworld",
+              "value": "Mars, Sol IV"
+            },
+            {
+              "label": "Father",
+              "value": "Jacobus, who ruled Mars for the Grob Robotic Collective"
+            },
+            {
+              "label": "Brother",
+              "value": "Flacario"
+            },
+            {
+              "label": "Realm",
+              "value": "The Hamadalians of Mars"
+            },
+            {
+              "label": "Leads",
+              "value": "Together with Flacario, as equals"
+            },
+            {
+              "label": "Weapon",
+              "value": "A legionary’s sword"
+            },
+            {
+              "label": "Alignment",
+              "value": "Lawful Neutral"
+            }
+          ],
+          "text": [
+            "Flandra is a son of Jacobus, and there is no harder name to carry on Mars. When the Hamadalian Empire fell apart, Jacobus fled his homeland and came to a planet that still had seas. He ruled it for the Grob Robotic Collective, answering to its leader, Javek, and he ruled it so destructively that the water drained away and never came back. Everything red on Mars is his work.",
+            "Flandra does not deny any of it, and he lets nobody else deny it either. He leads the Hamadalians of Mars together with his brother Flacario, on the world their father ruined, because he thinks somebody from that family ought to be there when people come to ask about it.",
+            "The Hamadalians were an empire of legions once. Their emperors sat on Hamadalia Prime, a desert throne world with a single river running through it, and twelve billion years ago Hamadalia IX marched on Timpur under Obsidnia’s banner. Flandra still dresses for that empire: segmented plate, a soldier’s skirt and a torn crimson cape. The sword at his side is not for show, and his hand is rarely far from it.",
+            "Where his left eye used to be he wears a red lens on a strap. He has never said how he lost the eye. Flacario, when he is asked, says only that Flandra was standing in front of him at the time."
+          ],
+          "figure": "Flandra",
+          "model": "Flandra",
+          "height": 2.02,
+          "modelHeight": 2.02,
+          "lookRange": 0.6,
+          "wind": true
+        },
+        {
+          "id": "flacario",
+          "name": "Flacario",
+          "title": "Leader of the Hamadalians of Mars",
+          "chapter": 3,
+          "stance": "Patient where his brother is blunt. Flacario would rather mend a thing than avenge it, and he counts every drop.",
+          "facts": [
+            {
+              "label": "Species",
+              "value": "Hamadalian"
+            },
+            {
+              "label": "Born",
+              "value": "On Mars, before it was red"
+            },
+            {
+              "label": "Homeworld",
+              "value": "Mars, Sol IV"
+            },
+            {
+              "label": "Father",
+              "value": "Jacobus, who ruled Mars for the Grob Robotic Collective"
+            },
+            {
+              "label": "Brother",
+              "value": "Flandra"
+            },
+            {
+              "label": "Realm",
+              "value": "The Hamadalians of Mars"
+            },
+            {
+              "label": "Leads",
+              "value": "Together with Flandra, as equals"
+            },
+            {
+              "label": "Sworn to",
+              "value": "See water stand on Mars again"
+            },
+            {
+              "label": "Alignment",
+              "value": "Neutral Good"
+            }
+          ],
+          "text": [
+            "Flacario is the other son of Jacobus, and leads the Hamadalians of Mars beside his brother Flandra. Neither gives an order without the other. Visitors who try to talk to one of them alone are politely asked to wait.",
+            "He wears blue, and on Mars everybody understands why: it is the colour the planet used to be. His father ruled its seas for the Grob Robotic Collective and destroyed them. Up on Olympus Mons, Khazglar can still read in the rock how it was done. Flacario has read it too, and has sworn in front of witnesses to see water stand on Mars again. Nobody has told him how. He has not asked whether it is possible.",
+            "The eagle of the old legions is worked into his collar. He has kept the empire’s drill and its discipline, and none of its appetite. Hamadalians who dream aloud of taking back Hamadalia Prime are heard out, thanked, and handed a shovel.",
+            "The two brothers disagree about nearly everything, loudly and in public, and have never once been seen to take different sides afterwards. Their father had a planet and no one he trusted. His sons, they like to say, have it the other way round."
+          ],
+          "figure": "Flacario",
+          "model": "Flacario",
+          "height": 2.02,
+          "modelHeight": 2.02,
+          "lookRange": 0.7,
+          "wind": true
+        },
+        {
+          "id": "horpmala",
+          "name": "Horpmala",
+          "title": "Demon King of the Minotaurus Scourge",
+          "chapter": 3,
+          "stance": "Conquest, fire and an excellent memory. Horpmala respects whoever is still standing after he has hit them, and nobody else.",
+          "facts": [
+            {
+              "label": "Species",
+              "value": "Minotaurus"
+            },
+            {
+              "label": "Father",
+              "value": "Lord Zark, the Prime Evil"
+            },
+            {
+              "label": "Brothers",
+              "value": "Obsidnia, Tyrotaronus and the other Vectors"
+            },
+            {
+              "label": "Realm",
+              "value": "The Minotaurus Scourge"
+            },
+            {
+              "label": "Head of state",
+              "value": "Horpmala, Demon King"
+            },
+            {
+              "label": "Capital",
+              "value": "Mintropolis, on a world of basalt and lava"
+            },
+            {
+              "label": "Once marched for",
+              "value": "Obsidnia of the Conqrix Empire, against Timpur"
+            },
+            {
+              "label": "Weapons",
+              "value": "Claws, horns, wings, and a sceptre with a burning heart"
+            },
+            {
+              "label": "Alignment",
+              "value": "Chaotic Evil"
+            }
+          ],
+          "text": [
+            "Horpmala is a son of Lord Zark, the Prime Evil. His brothers, the Vectors, emerged from the Big Bang and wear the bodies of Oilkoumene. Horpmala does not. He is Minotaurus from his horns to his claws, the Vectors do not count him as one of them, and he has never asked them to.",
+            "He rules the Minotaurus Scourge from Mintropolis, a city of black stone on a world of basalt and ash, where the rivers are lava and nothing grows. Lava burns in the cracks of his hide, and fire smoulders in his mouth. These days he wears a crown and a king’s cloak, and leans on a sceptre with a burning heart, but he still settles most arguments the old way: with claws, horns and wings.",
+            "Twelve billion years ago he brought the Scourge down on Steca and fought two empires at once: the Conqrix, under his own brother Obsidnia, and the Hamadalians, under their emperor Hamadalia IX. He lost. Obsidnia offered him a place at his side instead of a grave, and Horpmala marched on Timpur under his brother’s banner.",
+            "Taredesiba I drove them back, and then came to Mintropolis to lay siege to its walls. After him came Archamus himself, with his hood drawn up, to purify the city. Mintropolis has been stormed by a king and cleansed by a god, and it is still burning. Horpmala considers that the end of the argument."
+          ],
+          "figure": "Horpmala",
+          "model": "Horpmala",
+          "height": 2.52,
+          "modelHeight": 2.52,
+          "lookRange": 0.45,
+          "wind": true
         }
       ]
     },
@@ -874,7 +1045,7 @@
             },
             {
               "label": "Brothers",
-              "value": "The other Oilkoumene Vectors"
+              "value": "The other Oilkoumene Vectors · Horpmala, Demon King of the Minotaurus"
             },
             {
               "label": "Once ruled",

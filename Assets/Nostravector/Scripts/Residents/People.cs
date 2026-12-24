@@ -66,6 +66,8 @@ namespace Nostravector
             Species.Grek => "Malana",
             Species.Taredesiban => "Timpur Prime",
             Species.Oilkoumene => "Tamez Prime",
+            Species.Hamadalian => "Mars",
+            Species.Minotaurus => "Mintropolis",
             _ => "Earth"
         };
 

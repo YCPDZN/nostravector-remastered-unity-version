@@ -6,7 +6,7 @@ namespace Nostravector
     /// <summary>
     /// How everybody gets around: walking, running and sprinting from one set of step curves that follow the ground speed,
     /// jumping, the jetpack, swimming and a three-hit combination. Rolling and guarding are in Fighting.cs. Angles are in degrees about the character's own axes, so one
-    /// set of numbers serves all six species; stride length follows their legs.
+    /// set of numbers serves all eight species; stride length follows their legs.
     /// </summary>
     public partial class PrologueActor
     {
@@ -60,7 +60,12 @@ namespace Nostravector
         readonly Joint[] rig = new Joint[Count];
         readonly Vector3[] pose = new Vector3[Count], layer = new Vector3[Count];
         readonly Vector3[] soles = new Vector3[4];
-        Joint[] tail;
+        Joint[] tail, wings;
+        float spread, flap, beating;
+        /// <summary>True for people who fly by themselves and need no jetpack.</summary>
+        public bool Winged => wings != null && wings.Length > 0;
+        /// <summary>How hard the wings push down right now, 0 to 1.</summary>
+        public float Wingbeat => beating * Mathf.Max(0f, -Mathf.Cos(flap));
         float leg = 0.9f, cycle, going, flying, floating, afloat, stroke, rising, lastYaw, bank, attackTime, sinceAttack = 9f;
         int attack = -1, combo;
         Vector3 lastPlace, drift;
@@ -75,9 +80,10 @@ namespace Nostravector
         {
             for (int i = 0; i < Count; i++) joints.TryGetValue(Names[i], out rig[i]);
             tail = joints.ContainsKey("Tail_1") ? new[] { joints["Tail_1"], joints["Tail_2"], joints["Tail_3"] } : Array.Empty<Joint>();
+            wings = joints.ContainsKey("Wing_L") && joints.ContainsKey("Wing_R") ? new[] { joints["Wing_L"], joints["Wing_R"] } : Array.Empty<Joint>();
             if (!Rigged) return;
             leg = transform.InverseTransformPoint(rig[ThighR].bone.position).y;
-            // The Oilkoumene walk on their toes: the joint above them is a heel that never touches the ground.
+            // Whoever has a tail walks on their toes: the joint above them is a heel that never touches the ground.
             float heel = tail.Length > 0 ? 0.10f : -0.07f, toe = tail.Length > 0 ? 0.30f : 0.19f;
             for (int side = 0; side < 2; side++)
             {
@@ -362,6 +368,7 @@ namespace Nostravector
                 float t = Time.time * 1.9f - i * 0.8f, lively = 0.6f + going + floating;
                 Set(tail[i], new Vector3(Mathf.Sin(t * 0.7f) * 3f - going * 5f, Mathf.Sin(t) * 9f * lively + Mathf.Sin(cycle * Mathf.PI * 2f - i * 0.7f) * 8f * going, 0f));
             }
+            Beat();
             if (pace < 0f || !Rigged) return;
             if (stunt == Stunt.Roll) { transform.position += new Vector3(0f, ground.y - Lying(), 0f); return; }
             if (planted <= 0f) return;
@@ -386,6 +393,21 @@ namespace Nostravector
                 var p = rig[foot].bone.position;
                 return Mathf.Clamp(terrain(p.x, p.z) - terrain(ground.x, ground.z), -0.45f, 0.45f);
             }
+        }
+
+        /// <summary>Wings fold back on the ground, open in the air and beat while they climb.</summary>
+        void Beat()
+        {
+            if (!Winged) return;
+            float dt = Mathf.Min(Time.deltaTime, 0.05f), up = Mathf.Max(flying, floating);
+            spread = Mathf.Lerp(spread, up, 1f - Mathf.Exp(-dt * 9f));
+            beating = Mathf.Lerp(beating, floating, 1f - Mathf.Exp(-dt * 7f));
+            flap = Mathf.Repeat(flap + dt * Mathf.Lerp(2f, 11f, beating), Mathf.PI * 2f);
+            float bounce = Mathf.Abs(Mathf.Sin(cycle * Mathf.PI * 2f)) * going * (1f - spread), tuck = stunt == Stunt.Roll ? 16f : 0f;
+            float back = Mathf.Lerp(20f + 3f * Mathf.Sin(Time.time * 1.3f) + 5f * bounce + tuck, -14f, spread);
+            float lift = Mathf.Lerp(-3f + 4f * bounce, 9f + Mathf.Sin(flap) * Mathf.Lerp(3f, 33f, beating), spread), pitch = Mathf.Cos(flap) * 10f * beating * spread;
+            Set(wings[0], new Vector3(pitch, -back, -lift));
+            Set(wings[1], new Vector3(pitch, back, lift));
         }
 
         /// <summary>Raises one foot by bending the leg above it.</summary>

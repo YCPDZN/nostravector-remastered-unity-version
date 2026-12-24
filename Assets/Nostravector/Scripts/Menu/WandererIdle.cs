@@ -10,6 +10,8 @@ namespace Nostravector
         [SerializeField, Range(0f, 1f), Tooltip("Lower it for long hair, beards and high collars.")] float lookRange = 1f;
 
         Quaternion chestRest, headRest, leftRest, rightRest;
+        Transform wingLeft, wingRight;
+        Quaternion wingLeftRest, wingRightRest;
         Vector3 chestPosition;
         float yaw, pitch, yawVelocity, pitchVelocity, targetYaw, targetPitch, nextLook;
 
@@ -21,6 +23,9 @@ namespace Nostravector
             chestRest = chest.localRotation; headRest = head.localRotation;
             leftRest = armLeft.localRotation; rightRest = armRight.localRotation;
             chestPosition = chest.localPosition;
+            foreach (var bone in chest.GetComponentsInChildren<Transform>())
+                if (bone.name == "Wing_L") { wingLeft = bone; wingLeftRest = bone.localRotation; }
+                else if (bone.name == "Wing_R") { wingRight = bone; wingRightRest = bone.localRotation; }
         }
 
         /// <summary>Leaves everything as it was modelled, for whoever moves the bones next.</summary>
@@ -30,6 +35,8 @@ namespace Nostravector
             chest.localRotation = chestRest; head.localRotation = headRest;
             armLeft.localRotation = leftRest; armRight.localRotation = rightRest;
             chest.localPosition = chestPosition;
+            if (wingLeft != null) wingLeft.localRotation = wingLeftRest;
+            if (wingRight != null) wingRight.localRotation = wingRightRest;
         }
 
         /// <summary>Hangs something from the shoulders, so it moves with every breath.</summary>
@@ -58,6 +65,10 @@ namespace Nostravector
             Turn(armLeft, leftRest, 0.5f * breath + sway * 1.5f, 0f, -0.8f * breath);
             Turn(armRight, rightRest, 0.5f * breath - sway * 1.5f, 0f, 0.8f * breath);
             Turn(head, headRest, pitch + 0.4f * breath, yaw, 0f);
+            // Wings open a little with every breath, and stretch now and then.
+            float stretch = Mathf.SmoothStep(0f, 1f, Mathf.PerlinNoise(t * 0.13f, 7f) * 2.4f - 1.3f), open = 4f - 2.5f * breath - 15f * stretch, lift = 1.5f * breath + 7f * stretch;
+            if (wingLeft != null) Turn(wingLeft, wingLeftRest, 0f, -open, -lift);
+            if (wingRight != null) Turn(wingRight, wingRightRest, 0f, open, lift);
         }
 
         // Angles are about the character's own axes, whatever orientation the bones were exported with.

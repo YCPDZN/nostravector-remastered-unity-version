@@ -11,7 +11,7 @@ namespace Nostravector.EditorTools
     public static partial class ProjectBuilder
     {
         const string StationScene = Root + "Scenes/Station.unity";
-        static readonly string[] Leaders = { "DariusAncin", "Vishara", "HakChompjak", "AmGrek", "TimpurIV", "Tyrotaronus" };   // in the order of the Species list
+        static readonly string[] Leaders = { "DariusAncin", "Vishara", "HakChompjak", "AmGrek", "TimpurIV", "Tyrotaronus" };   // in the order of the Species list; later species name theirs in Species.json
 
         [UnityEditor.MenuItem("Tools/Nostravector/Rebuild research station")]
         static void RebuildStationFromMenu()
@@ -158,7 +158,7 @@ namespace Nostravector.EditorTools
             foreach (var clip in new[] { "Wind", "Step", "Heart", "Alarm" }) Set(director, clip.ToLowerInvariant(), Load<AudioClip>($"Audio/Prologue/{clip}.wav"));
             Set(director, "leaders", Leaders.Select(name => (Object)Load<GameObject>($"Prefabs/Cast/{name}.prefab").GetComponent<WandererBody>()).ToArray());
             Set(director, "jamesVoices", Enumerable.Range(1, 3).Select(i => (Object)Load<AudioClip>($"Audio/Station/James_{i}.mp3")).ToArray());
-            Set(director, "dreamVoices", System.Enum.GetNames(typeof(Species)).SelectMany(s => Enumerable.Range(1, 5).Select(i => (Object)Load<AudioClip>($"Audio/Station/Dream_{s}_{i}.mp3"))).ToArray());
+            Set(director, "dreamVoices", System.Enum.GetNames(typeof(Species)).Take(Leaders.Length).SelectMany(s => Enumerable.Range(1, 5).Select(i => (Object)Load<AudioClip>($"Audio/Station/Dream_{s}_{i}.mp3"))).ToArray());
         }
 
         /// <summary>A dark mirror of a floor, two rings of light, and whoever comes to speak. It stands far below the station.</summary>

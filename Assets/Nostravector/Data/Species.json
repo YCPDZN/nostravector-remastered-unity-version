@@ -1181,6 +1181,140 @@
     "reference": [],
     "beard": false
    }
+  },
+  {
+   "id": "Hamadalian",
+   "home": "Mars, and Hamadalia Prime before it",
+   "homeLabel": "Homeworld",
+   "lore": [
+    "The Hamadalians had an empire once. Its legions marched in ranks behind tall shields, its emperors ruled from the desert throne world of Hamadalia Prime, and twelve billion years ago Hamadalia IX took them to war beside Obsidnia of the Conqrix Empire.",
+    "Then the empire fell apart. One of its exiles, Jacobus, came to Mars when it still had seas, and ruled it for the Grob Robotic Collective until there was no water left. The red planet is what he left behind.",
+    "His sons, Flandra and Flacario, lead the Hamadalians of Mars today. Theirs are a green-skinned, sharp-eared and stubborn people who wear the toga in peace and plate in war, waste nothing, and never leave a tap running."
+   ],
+   "hairLabel": "",
+   "lookRange": 0.75,
+   "leaders": [
+    "Flandra",
+    "Flacario"
+   ],
+   "skin": [
+    "#495e35"
+   ],
+   "hair": [],
+   "armour": [
+    "#70382d",
+    "#e8ebf0",
+    "#3a3f4b",
+    "#d9772b",
+    "#4f86c6",
+    "#b23a3a",
+    "#6b7a4b",
+    "#c9a24a",
+    "#1b2130"
+   ],
+   "trim": [
+    "#b49e85",
+    "#e8ebf0",
+    "#a9dcff",
+    "#ff7a3d",
+    "#ff5f4a",
+    "#7fe0a0",
+    "#c9a24a",
+    "#9a7dff",
+    "#1b2130"
+   ],
+   "visor": [],
+   "male": {
+    "model": "Hamadalian",
+    "height": 1.95,
+    "reference": [
+     0.09757,
+     0.06511,
+     0.3574,
+     0.05
+    ],
+    "beard": false
+   },
+   "female": {
+    "model": "",
+    "height": 0,
+    "reference": [],
+    "beard": false
+   }
+  },
+  {
+   "id": "Minotaurus",
+   "home": "Mintropolis, on a world of basalt and lava",
+   "homeLabel": "Homeworld",
+   "lore": [
+    "The Minotaurus come from a world of black basalt and ash, where the rivers are lava and nothing grows. Their city, Mintropolis, is built of black stone, and it has been burning for as long as anyone has known its name.",
+    "Horned, winged and tailed, with fire in the cracks of their hide, they come in every colour that rock and flame can make: crimson, ash, bone, green, blue, black and orange. Together they are the Minotaurus Scourge. They hit hard, they never tire, and they have fought nearly everybody.",
+    "Their king is Horpmala, a son of Lord Zark. Twelve billion years ago he led them against Obsidnia and then marched at his side. Few Minotaurus leave Mintropolis alone. Those who do are asked, everywhere they go, to please mind the furniture."
+   ],
+   "hairLabel": "Horn colour",
+   "lookRange": 0.5,
+   "leaders": [
+    "Horpmala"
+   ],
+   "skin": [
+    "#7c2f2e",
+    "#8f8c86",
+    "#d8ccb0",
+    "#4f7a3a",
+    "#3a5f9a",
+    "#2a272e",
+    "#c8672a"
+   ],
+   "hair": [
+    "#51453d",
+    "#141414",
+    "#3a2417",
+    "#6b4423",
+    "#9c4a26",
+    "#d9b66d",
+    "#c8ccd4",
+    "#7fc3ff",
+    "#c8619f"
+   ],
+   "armour": [
+    "#534139",
+    "#e8ebf0",
+    "#3a3f4b",
+    "#d9772b",
+    "#4f86c6",
+    "#b23a3a",
+    "#6b7a4b",
+    "#c9a24a",
+    "#1b2130"
+   ],
+   "trim": [
+    "#ff7a30",
+    "#e8ebf0",
+    "#a9dcff",
+    "#ff5f4a",
+    "#7fe0a0",
+    "#c9a24a",
+    "#9a7dff",
+    "#1b2130"
+   ],
+   "visor": [],
+   "male": {
+    "model": "Minotaurus",
+    "height": 2.3,
+    "reference": [
+     0.03693,
+     0.05855,
+     0.19317,
+     0.05383
+    ],
+    "beard": false
+   },
+   "female": {
+    "model": "",
+    "height": 0,
+    "reference": [],
+    "beard": false
+   }
   }
  ]
 }

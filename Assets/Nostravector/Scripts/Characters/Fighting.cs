@@ -8,7 +8,7 @@ namespace Nostravector
 
     /// <summary>
     /// The quick part of a fight: rolling away, hopping back, guarding, holding a blow back for more weight, and what a blow does to
-    /// whoever it hits. The numbers serve all six species, as in Locomotion.cs. Who wins is decided in Bout.cs.
+    /// whoever it hits. The numbers serve every species, as in Locomotion.cs. Who wins is decided in Bout.cs.
     /// </summary>
     public partial class PrologueActor
     {
