@@ -1256,7 +1256,16 @@
 }
 
 .touch .app {
-    width: 106px;
+    width: 84px;
+}
+
+.touch .app__tile {
+    width: 74px;
+    height: 74px;
+}
+
+.touch .stars__sky {
+    height: 42%;
 }
 
 .touch .shutter {

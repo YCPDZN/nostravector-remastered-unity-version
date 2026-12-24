@@ -136,6 +136,23 @@ namespace Nostravector
                     Path(true, true, 11f, 7.8f, 13f, 7.8f, 12f, 9.6f);
                     p.BeginPath(); p.MoveTo(At(12f, 11.2f)); p.BezierCurveTo(At(15.6f, 11.6f), At(14.8f, 16f), At(14f, 17.6f)); p.LineTo(At(10f, 17.6f)); p.BezierCurveTo(At(9.2f, 16f), At(8.4f, 11.6f), At(12f, 11.2f)); p.ClosePath(); p.Fill();
                     break;
+                case "plus": Path(false, false, 5f, 12f, 19f, 12f); Path(false, false, 12f, 5f, 12f, 19f); break;
+                case "minus": Path(false, false, 5f, 12f, 19f, 12f); break;
+                case "spiral":
+                    // Two arms round a bright heart.
+                    Ring(12f, 12f, 1.8f, true);
+                    foreach (float side in new[] { 1f, -1f })
+                    {
+                        p.BeginPath();
+                        for (int i = 0; i <= 14; i++)
+                        {
+                            float a = i * 0.27f, r = 3.4f + i * 0.5f;
+                            var at = At(12f + side * Mathf.Cos(a) * r, 12f + side * Mathf.Sin(a) * r * 0.86f);
+                            if (i == 0) p.MoveTo(at); else p.LineTo(at);
+                        }
+                        p.Stroke();
+                    }
+                    break;
                 case "battery":
                     p.lineWidth = 1.5f * size;
                     Round(1.5f, 7f, 18.5f, 10f, 2.5f, false); Path(false, false, 22.3f, 10.5f, 22.3f, 13.5f); Round(4f, 9.4f, 10f, 5.2f, 1f, true);

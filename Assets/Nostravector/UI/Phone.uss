@@ -367,14 +367,14 @@
 }
 
 .home__apps {
-    margin: 52px 26px 0 26px;
+    margin: 52px 12px 0 12px;
     flex-shrink: 0;
     flex-direction: row;
     justify-content: space-around;
 }
 
 .app {
-    width: 114px;
+    width: 97px;
     padding: 10px 0 8px 0;
     align-items: center;
     border-radius: 24px;
@@ -385,11 +385,11 @@
 }
 
 .app__tile {
-    width: 96px;
-    height: 96px;
+    width: 80px;
+    height: 80px;
     align-items: center;
     justify-content: center;
-    border-radius: 25px;
+    border-radius: 22px;
     color: rgb(255, 255, 255);
     transition-property: scale;
     transition-duration: 0.12s;
@@ -418,14 +418,18 @@
     background-color: rgb(150, 104, 66);
 }
 
+.app--stars {
+    background-color: rgb(74, 58, 140);
+}
+
 .app__glyph {
-    width: 54px;
-    height: 54px;
+    width: 46px;
+    height: 46px;
 }
 
 .app__name {
     margin-top: 9px;
-    font-size: 16px;
+    font-size: 15px;
     color: var(--frost);
 }
 
@@ -1521,4 +1525,114 @@
 .shutter:hover > .shutter__ring {
     background-color: rgb(255, 255, 255);
     scale: 0.94;
+}
+
+/* ---------- the star map */
+.stars__sky {
+    height: 44%;
+    flex-shrink: 0;
+}
+
+.stars__map {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.stars__name {
+    position: absolute;
+    font-size: 12px;
+    color: rgba(207, 238, 255, 0.85);
+}
+
+.stars__name.is-chosen {
+    -unity-font-definition: var(--regular);
+    color: rgb(239, 232, 255);
+}
+
+.stars__keys {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+}
+
+.stars__key {
+    margin-top: 8px;
+    color: var(--frost);
+    background-color: rgba(40, 48, 66, 0.82);
+}
+
+.stars__title {
+    margin: 12px 6px 0 6px;
+    font-size: 26px;
+    white-space: normal;
+    color: var(--frost);
+}
+
+.stars__under,
+.stars__flag {
+    margin: 2px 6px 0 6px;
+    font-size: 16px;
+    white-space: normal;
+    color: var(--slate);
+}
+
+.stars__flag {
+    color: var(--silver);
+}
+
+.stars__about {
+    margin: 10px 6px 0 6px;
+    font-size: 17px;
+    white-space: normal;
+    color: var(--silver);
+}
+
+.star {
+    min-height: 58px;
+    padding: 7px 10px 7px 8px;
+    flex-direction: row;
+    align-items: center;
+    border-radius: 16px;
+}
+
+.star--star:hover {
+    background-color: rgba(127, 151, 200, 0.12);
+}
+
+.star--moon {
+    margin-left: 26px;
+}
+
+.star__dot {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    border-radius: 9px;
+}
+
+.star--moon > .star__dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 6px;
+}
+
+.star__text {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    margin-left: 14px;
+}
+
+.star__name {
+    font-size: 18px;
+    color: var(--frost);
+}
+
+.star__words {
+    font-size: 15px;
+    white-space: normal;
+    color: var(--slate);
 }

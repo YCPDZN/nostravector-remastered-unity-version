@@ -10,12 +10,12 @@ namespace Nostravector
 {
     /// <summary>
     /// P: the Nostraphone. It is held up on the right while the world goes on beside it. This half has the phone itself, its home screen
-    /// and the messages; NostraTube is in PhoneTube.cs and the journal in PhoneJournal.cs. It only shows things. Who can be
+    /// and the messages; NostraTube is in PhoneTube.cs the journal in PhoneJournal.cs and the star map in PhoneStars.cs. It only shows things. Who can be
     /// written to and what they answer is up to the director, in Frontier/Calls.cs.
     /// </summary>
     public partial class PhoneView
     {
-        enum Page { Home, People, Chat, Pages, Entry, Album, Photo, Finder, Tube, Watch, Channel, Other, Create, Record }
+        enum Page { Home, People, Chat, Pages, Entry, Album, Photo, Finder, Stars, Tube, Watch, Channel, Other, Create, Record }
 
         class Stop
         {
@@ -234,6 +234,7 @@ namespace Nostravector
                 case Page.Album: Pictures(); break;
                 case Page.Photo: OnePhoto(); break;
                 case Page.Finder: TakePicture(); break;
+                case Page.Stars: Stars(); break;
                 case Page.Create: Create(); break;
                 case Page.Record: Record(); break;
             }
@@ -379,6 +380,7 @@ namespace Nostravector
             var (_, videos) = App(apps, "tube", "NostraTube", "app--tube", () => Go(new Stop { page = Page.Tube }));
             App(apps, "camera", "Camera", "app--camera", () => Go(new Stop { page = Page.Create }));
             App(apps, "book", "Journal", "app--journal", () => Go(new Stop { page = Page.Pages }));
+            App(apps, "spiral", "Star map", "app--stars", () => Go(new Stop { page = Page.Stars }));
             // On a small screen four cards are more than fit, so there they scroll.
             VisualElement news = Mobile.On ? Scroll("home__news") : Box("home__news");
             if (!Mobile.On) page.Add(news);

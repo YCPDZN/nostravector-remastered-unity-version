@@ -1,0 +1,123 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+namespace Nostravector
+{
+    /// <summary>
+    /// A planet, a moon or a station of the Milky Way. Lengths are the metres of the browser game, colours are #rrggbb or empty, and
+    /// everything that makes it look the way it does is here, for the day somebody lands on it.
+    /// </summary>
+    [Serializable]
+    public class StarWorld
+    {
+        public string id = "", name = "";
+        /// <summary>How it is made: earth, desert, rock, venus, ice, gas or station. And for the uncharted ones what they are like: lush, ocean, arid, lava, toxic, frozen, gas, barren.</summary>
+        public string kind = "", sort = "";
+        /// <summary>What it circles, if that is not the star.</summary>
+        public string parent = "";
+        /// <summary>A moon too small to be listed, and a dwarf planet.</summary>
+        public bool minor, dwarf;
+        /// <summary>Who holds it, from Chapter IV and from Chapter V on where that changes.</summary>
+        public string faction = "", faction4 = "", faction5 = "";
+        /// <summary>What a scanner says about it.</summary>
+        public string type = "", weather = "", storm = "";
+        public float power;
+        public bool paradise, faux;
+        /// <summary>Degrees Celsius, where there is anything to measure.</summary>
+        public bool measured;
+        public float day, night;
+        public float radius, orbit, angle, land;
+        public int seed;
+        public string sand = "", low = "", mid = "", forest = "", rock = "", snow = "", line = "";
+        public string sea = "", atmosphere = "", clouds = "", skyHigh = "", skyLow = "", fog = "";
+        public bool seaGlow, rings, spot;
+        public float seaHeight, cloudCover;
+        public string[] bands = Array.Empty<string>();
+        public float[] squash = Array.Empty<float>();
+
+        public string Flag(int chapter) => Galaxy.Era(chapter, faction, faction4, faction5);
+
+        /// <summary>The colour it has from far away.</summary>
+        public Color Colour => Galaxy.Colour(kind == "gas" && bands.Length > 0 ? bands[0] : sea.Length > 0 && (seaGlow || sort == "ocean") ? sea : low.Length > 0 && kind == "earth" ? low : mid.Length > 0 ? mid : low, Palette.Silver);
+
+        /// <summary>By day and by night, or one number where it hardly matters. Empty for giants and stations.</summary>
+        public string Temperature => !measured ? "" : Mathf.Abs(day - night) > 35f ? $"{Degrees(day)} by day, {Degrees(night)} by night" : Degrees((day + night) / 2f);
+        static string Degrees(float c) => (c < 0f ? "\u2212" : "") + Mathf.Abs(c).ToString(Mathf.Abs(c) >= 100f ? "0" : "0.0", System.Globalization.CultureInfo.InvariantCulture) + "\u00b0C";
+    }
+
+    [Serializable]
+    public class StarSystem
+    {
+        public string id = "", name = "";
+        /// <summary>It has a story of its own. The others are uncharted, or only a name in an empire.</summary>
+        public bool charted;
+        /// <summary>On the map: the black hole at the heart is 0, 0 and the edge of the disc is 1.</summary>
+        public float x, y;
+        /// <summary>The world where somebody arrives.</summary>
+        public string home = "";
+        public string faction = "", faction4 = "", faction5 = "";
+        public string about = "", about4 = "", about5 = "";
+        public string star = "", starType = "", colour = "", light = "";
+        public bool hole;
+        public float starRadius;
+        public StarWorld[] worlds = Array.Empty<StarWorld>();
+
+        public Vector2 At => new Vector2(x, y);
+        public string Flag(int chapter) => Galaxy.Era(chapter, faction, faction4, faction5);
+        public string About(int chapter) => Galaxy.Era(chapter, about, about4, about5);
+    }
+
+    /// <summary>
+    /// The Milky Way: the same 502 star systems as in the browser game, with the same worlds in the same places. They are not made up here.
+    /// Tools/galaxy.js takes them out of the browser game and writes them into Resources/Galaxy/MilkyWay.json.
+    /// </summary>
+    public static class Galaxy
+    {
+        /// <summary>Light-years from the heart to the edge.</summary>
+        const float Radius = 50000f;
+
+        [Serializable] class File { public StarSystem[] systems = Array.Empty<StarSystem>(); }
+
+        static StarSystem[] all;
+        static Dictionary<string, StarSystem> byId;
+
+        /// <summary>Read when somebody first asks.</summary>
+        public static StarSystem[] Systems => all ??= JsonUtility.FromJson<File>(Resources.Load<TextAsset>("Galaxy/MilkyWay").text).systems;
+
+        public static StarSystem Get(string id)
+        {
+            byId ??= Systems.ToDictionary(s => s.id);
+            return id != null && byId.TryGetValue(id, out var found) ? found : null;
+        }
+
+        public static StarSystem Sol => Get("sol");
+
+        /// <summary>In light-years.</summary>
+        public static int Distance(StarSystem a, StarSystem b) => Mathf.RoundToInt((a.At - b.At).magnitude * Radius);
+
+        public static IEnumerable<StarSystem> Near(StarSystem s, int count) => Systems.Where(o => o != s).OrderBy(o => (o.At - s.At).sqrMagnitude).Take(count);
+
+        /// <summary>The flags change in Chapter IV and once more in Chapter V. Empty means that nothing did.</summary>
+        internal static string Era(int chapter, string three, string four, string five) => chapter >= 5 && !string.IsNullOrEmpty(five) ? five : chapter >= 4 && !string.IsNullOrEmpty(four) ? four : three;
+
+        // ------------------------------------------------------------ who holds it
+
+        static readonly Dictionary<string, Color32> Realms = new Dictionary<string, Color32>
+        {
+            ["The Chompy Empire"] = new Color32(154, 92, 255, 255), ["The Republic of Timpur"] = new Color32(46, 230, 255, 255), ["The Grek Empire"] = new Color32(63, 212, 94, 255), ["The Grek"] = new Color32(63, 212, 94, 255),
+            ["The Catharsis"] = new Color32(227, 36, 47, 255), ["Former Catharsis space"] = new Color32(122, 74, 82, 255), ["The Order of Archamus"] = new Color32(255, 211, 106, 255),
+            ["Human Federation of Sol"] = new Color32(63, 134, 255, 255), ["Terra Imperia"] = new Color32(31, 196, 160, 255), ["The Erisian Empire"] = new Color32(255, 111, 196, 255),
+            ["Oilkoumene exiles"] = new Color32(184, 168, 255, 255), ["The Xonexi\u2013Milky Way Gateway"] = new Color32(143, 227, 255, 255)
+        };
+
+        /// <summary>The name of the realm alone, without what is said about it.</summary>
+        public static string Realm(string flag) { int end = flag.IndexOf(" \u00b7 ", StringComparison.Ordinal); return end < 0 ? flag : flag.Substring(0, end); }
+
+        /// <summary>The colour of a realm on the map, or null for space that belongs to nobody.</summary>
+        public static Color32? Banner(string flag) => Realms.TryGetValue(Realm(flag), out var c) ? c : (Color32?)null;
+
+        internal static Color Colour(string hex, Color otherwise) => !string.IsNullOrEmpty(hex) && ColorUtility.TryParseHtmlString(hex, out var c) ? c : otherwise;
+    }
+}

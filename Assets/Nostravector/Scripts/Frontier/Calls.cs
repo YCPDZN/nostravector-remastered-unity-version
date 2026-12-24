@@ -40,7 +40,7 @@ namespace Nostravector
             texting = new Texting(Resources.Load<TextAsset>("ResidentLines").text, Resources.Load<TextAsset>("PhoneLines").text, save.look.callsign);
             mobile = new PhoneView(root, save.phone, tube, ui.Refocus)
             {
-                People = Contacts, Send = Answer, Cast = () => InSight().ToList(), Spot = Filming, Posted = React, Sounded = Play, Changed = () => Snapshot()
+                People = Contacts, Send = Answer, Cast = () => InSight().ToList(), Spot = Filming, Posted = React, Sounded = Play, Changed = () => Snapshot(), Chapter = () => save.chapter
             };
             mobile.Finder = Viewfinder.Begin(view, () => (player.actor.Head.position + new Vector3(0f, 0.1f, 0f), player.heading));
             FilmStage.Open(catalog, LookOf);
