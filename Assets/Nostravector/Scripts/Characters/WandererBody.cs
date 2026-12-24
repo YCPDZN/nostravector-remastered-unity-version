@@ -21,7 +21,15 @@ namespace Nostravector
         static readonly int Bright = Shader.PropertyToID("_Bright");
         static readonly int Trailing = Shader.PropertyToID("_Drift");
         static readonly int Posed = Shader.PropertyToID("_Posed");
+        static readonly int FacePose = Shader.PropertyToID("_FacePose");
+        static readonly int[] FaceRows = { Shader.PropertyToID("_FaceX"), Shader.PropertyToID("_FaceY"), Shader.PropertyToID("_FaceZ") };
+        static readonly int[] Eyes = { Shader.PropertyToID("_EyeA"), Shader.PropertyToID("_EyeB"), Shader.PropertyToID("_EyeC"), Shader.PropertyToID("_EyeD") };
+        static readonly int EyeUp = Shader.PropertyToID("_EyeUp"), EyeLow = Shader.PropertyToID("_EyeLow"), Lid = Shader.PropertyToID("_Lid");
+        static readonly int Mouth = Shader.PropertyToID("_Mouth"), Jaw = Shader.PropertyToID("_Jaw"), FaceDepth = Shader.PropertyToID("_FaceDepth");
         MaterialPropertyBlock block, cloth;
+        FaceMotion motion;
+        Features features;
+        Vector4 pose;
         MeshRenderer face, hair;
         bool? painted;
         float dusk;
@@ -38,6 +46,61 @@ namespace Nostravector
             var idle = GetComponent<WandererIdle>();
             if (cape != null) idle.Carry(cape.transform);
             if (neck != null) idle.CarryOnHead(neck);
+            // A closed helmet hides whatever the face does.
+            if (helmet == null && idle.Head != null) { motion = FaceMotion.Begin(this, idle.Head); Look(); }
+        }
+
+        // ------------------------------------------------------------ the living face
+
+        public bool HasFeatures => features != null;
+        public bool IsSeen => TakesHead ? face != null && face.isVisible : body != null && body.isVisible;
+
+        /// <summary>Moves the lips to a recording that plays, or to the words when there is none. "seconds" is how long the words take.</summary>
+        public void Speak(AudioSource voice, string words, float seconds) { if (motion != null) motion.Speak(voice, words, seconds); }
+        public void Hush() { if (motion != null) motion.Hush(); }
+
+        /// <summary>Finds out whose face this is.</summary>
+        void Look()
+        {
+            pose = Vector4.zero;
+            features = motion == null ? null : TakesHead ? (face != null && face.gameObject.activeSelf ? Features.Of(face.sharedMaterial) : null) : body != null ? Features.Of(body.sharedMaterial) : null;
+            if (features == null) return;
+            block ??= new MaterialPropertyBlock();
+            var e = features.eyes;
+            int count = Mathf.Min(e.Length / 6, Eyes.Length);
+            Vector4 up = Vector4.zero, low = Vector4.zero;
+            for (int i = 0; i < count; i++)
+            {
+                block.SetVector(Eyes[i], new Vector4(e[i * 6], e[i * 6 + 1], e[i * 6 + 2], e[i * 6 + 3]));
+                up[i] = e[i * 6 + 4];
+                low[i] = e[i * 6 + 5];
+            }
+            block.SetVector(EyeUp, up);
+            block.SetVector(EyeLow, low);
+            block.SetVector(Lid, Four(features.lid));
+            block.SetVector(Mouth, Four(features.mouth));
+            block.SetVector(Jaw, Four(features.jaw));
+            block.SetVector(FaceDepth, new Vector4(features.depth[0], features.depth[1], features.depth[2], count));
+        }
+
+        static Vector4 Four(float[] v) => new Vector4(v[0], v[1], v[2], v[3]);
+
+        /// <param name="how">Lids shut, jaw open, lips wide, and 1.</param>
+        /// <param name="modelled">From the scene to where the head was when it was modelled.</param>
+        public void Live(Vector4 how, Matrix4x4 modelled)
+        {
+            // A head from the wardrobe is measured by itself, without the armour under it.
+            if (TakesHead) modelled = face.transform.worldToLocalMatrix;
+            pose = how;
+            for (int i = 0; i < FaceRows.Length; i++) block.SetVector(FaceRows[i], modelled.GetRow(i));
+            Send();
+        }
+
+        /// <summary>Too far away for anybody to notice.</summary>
+        public void Still()
+        {
+            pose = Vector4.zero;
+            if (block != null) Send();
         }
 
         /// <summary>Takes the cape off, for people who never had one, or puts it back on.</summary>
@@ -62,6 +125,7 @@ namespace Nostravector
             bool bearded = beard != null && look.beard && entry.CanGrowBeard(look);
             if (beard != null) beard.gameObject.SetActive(bearded);
             if (shaven != null) shaven.gameObject.SetActive(!bearded);
+            Look();
             Send();
         }
 
@@ -99,6 +163,7 @@ namespace Nostravector
         {
             if (face != null) face.gameObject.SetActive(false);
             if (hair != null) hair.gameObject.SetActive(false);
+            Look();
             return neck;
         }
 
@@ -165,8 +230,13 @@ namespace Nostravector
         void Send()
         {
             block.SetFloat(Dusk, 0f);
-            Wear(face); Wear(hair);
+            block.SetVector(FacePose, Vector4.zero);
+            Wear(hair);
+            block.SetVector(FacePose, pose);
+            Wear(face);
             block.SetFloat(Dusk, dusk);
+            // Under a head from the wardrobe the body has no part in the face.
+            if (TakesHead) block.SetVector(FacePose, Vector4.zero);
             Wear(body); Wear(beard); Wear(shaven);
             if (cape != null) cape.SetPropertyBlock(cloth);
         }

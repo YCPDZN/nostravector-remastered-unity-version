@@ -509,6 +509,7 @@ namespace Nostravector
             Speak(jamesVoices, index);
             float length = Length(jamesVoices, index, 0f), rate = length > 0f ? Mathf.Clamp(length * 0.82f / text.Length, 0.012f, 0.05f) : 0.03f;
             float hold = Mathf.Max(length + 0.55f, text.Length * rate + 1.4f);
+            james.Body.Speak(voice, text, length > 0f ? length : text.Length * 0.055f);
             next = false;
             bool whole = false;
             for (float t = 0f; t < hold && !skip; t += Time.deltaTime)
@@ -525,6 +526,7 @@ namespace Nostravector
                 yield return null;
             }
             voice.Stop();
+            james.Body.Hush();
             ui.Hush();
         }
 

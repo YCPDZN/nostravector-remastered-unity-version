@@ -404,6 +404,7 @@ namespace Nostravector
             if (string.IsNullOrEmpty(text) || Around.Any(o => o.saying == text)) return;
             a.saying = text;
             a.sayingFor = Mathf.Clamp(2.2f + text.Length * 0.055f, 3.5f, 8f);
+            a.actor.Body.Speak(null, text, text.Length * 0.055f);
             Said?.Invoke(a, text);
         }
 

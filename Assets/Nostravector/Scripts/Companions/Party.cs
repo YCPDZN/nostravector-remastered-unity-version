@@ -350,6 +350,7 @@ namespace Nostravector
             voice.Stop();
             if (clip != null) { voice.clip = clip; voice.volume = GameSettings.Master; voice.Play(); }
             speaker = who;
+            who.who.actor.Body.Speak(voice, text, length);
             words = text;
             spoken = 0f;
             ui.Speak(who.file.name.ToUpperInvariant(), who.Nature == Alignment.Villain);

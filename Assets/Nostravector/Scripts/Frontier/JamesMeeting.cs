@@ -360,6 +360,8 @@ namespace Nostravector
             float length = clip != null ? clip.length : text.Length * 0.055f + 1f, rate = Mathf.Clamp(length * 0.82f / text.Length, 0.012f, 0.055f);
             if (clip != null) { voice.clip = clip; voice.volume = GameSettings.Master; voice.Play(); }
             speaking = true;
+            var face = who == "JAMES BROWN" ? James.actor.Body : null;
+            if (face != null) face.Speak(voice, text, length);
             ui.Speak(who, cold);
             yield return null;
             for (float t = 0f; t < length + 0.7f; t += Time.deltaTime)
@@ -371,6 +373,7 @@ namespace Nostravector
                 yield return null;
             }
             voice.Stop();
+            if (face != null) face.Hush();
             speaking = false;
             yield return null;
         }

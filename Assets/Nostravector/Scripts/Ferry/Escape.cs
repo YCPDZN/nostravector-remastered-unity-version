@@ -309,6 +309,8 @@ namespace Nostravector
             if (clip != null) { voice.clip = clip; voice.volume = GameSettings.Master; voice.Play(); }
             speaking = true;
             speaker = who;
+            var face = FaceOf(who);
+            if (face != null) face.Speak(voice, text, length);
             ui.Speak(who, cold);
             yield return null;
             for (float t = 0f; t < length + pause; t += Time.deltaTime)
@@ -319,8 +321,16 @@ namespace Nostravector
                 yield return null;
             }
             voice.Stop();
+            if (face != null) face.Hush();
             speaking = false;
             yield return null;
+        }
+
+        /// <summary>Whose lips move to a line. Null for the suit and the narrator.</summary>
+        WandererBody FaceOf(string who)
+        {
+            var actor = who == "JAMES BROWN" ? james.James.actor : who == "CROXIAN MASCAR" ? (crox != null ? crox.Body : null) : who == Captain ? captain : who == "???" ? orion : null;
+            return actor != null ? actor.Body : null;
         }
 
         /// <summary>Says something while the game goes on.</summary>
@@ -328,6 +338,8 @@ namespace Nostravector
         {
             var clip = Resources.Load<AudioClip>("Ferry/" + file);
             if (clip != null) { voice.clip = clip; voice.volume = GameSettings.Master; voice.Play(); }
+            var face = FaceOf("CROXIAN MASCAR");
+            if (face != null) face.Speak(voice, text, clip != null ? clip.length : 2.5f);
             ui.Speak("CROXIAN MASCAR", true);
             ui.Type(text, text.Length);
             barkUntil = Time.time + (clip != null ? clip.length : 2.5f) + 0.5f;

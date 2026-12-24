@@ -253,6 +253,7 @@ namespace Nostravector
                 choices.Add(("Hand over what you carry.", RobThem));
             }
             choices.Add(("Goodbye.", StopTalking));
+            talkingTo.actor.Body.Speak(null, line, line.Length * 0.055f);
             ui.Talk(talkingTo, line, choices.ToArray());
         }
 

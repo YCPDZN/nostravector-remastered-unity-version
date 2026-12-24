@@ -402,7 +402,7 @@ namespace Nostravector
             RenderSettings.ambientEquatorColor = new Color(0.060f, 0.056f, 0.110f);
             RenderSettings.ambientGroundColor = new Color(0.018f, 0.016f, 0.034f);
             windTo = 0f;
-            WandererBody leader = who < leaders.Length && leaders[who] != null ? Instantiate(leaders[who], dream.transform) : null;
+            WandererBody leader = dreamed = who < leaders.Length && leaders[who] != null ? Instantiate(leaders[who], dream.transform) : null;
             if (leader != null) leader.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
             float height = leader != null ? leader.Height : 2f;
             var centre = dream.transform.position;
@@ -477,11 +477,14 @@ namespace Nostravector
         // ------------------------------------------------------------ words and sound
 
         /// <summary>Types a line in time with its voice and waits to be told to go on. A voiced line also goes on by itself.</summary>
+        WandererBody dreamed;
         IEnumerator Say(string name, string text, AudioClip clip, bool dreaming = false)
         {
             ui.Speak(name, dreaming);
+            var face = name == "JAMES BROWN" ? james.Body : dreamed;
             float length = clip != null ? clip.length : 0f, rate = clip != null ? Mathf.Clamp(length * 0.82f / text.Length, 0.012f, 0.055f) : 0.026f;
             if (clip != null) { voice.clip = clip; voice.volume = GameSettings.Master; voice.Play(); }
+            if (face != null) face.Speak(voice, text, clip != null ? length : text.Length * 0.055f);
             yield return null;          // the press that opened this line must not also finish it
             for (float t = 0f; ; t += Time.deltaTime)
             {
@@ -496,6 +499,7 @@ namespace Nostravector
                 yield return null;
             }
             voice.Stop();
+            if (face != null) face.Hush();
             yield return null;
         }
 
