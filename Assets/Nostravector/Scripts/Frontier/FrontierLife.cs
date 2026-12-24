@@ -416,6 +416,9 @@ namespace Nostravector
                 if (s.pieces.Exists(p => p.kind == "floor")) Add("Your building", "home", (s.latitude, s.longitude));
                 foreach (var p in s.pieces) if (p.kind == "teleporter") Add(p.text, "pad", (s.latitude, s.longitude));
             }
+            foreach (var m in lodging.All)
+                if (m.town && Town(m.who) is Townsperson t && lodging.House(m) is SiteView theirs) Add(Speech.Name(t.look.callsign), "resident", (theirs.site.latitude, theirs.site.longitude), m.Tenant ? "Your tenant" : "Lives with you");
+            if (Lease.Runs && Town(Lease.who) is Townsperson owner) Add("Your room", "home", (owner.latitude, owner.longitude), $"At {Speech.Name(owner.look.callsign)}\u2019s in {owner.city}");
             foreach (var s in Sights.All) Add(s.name, s.kind == SightKind.City ? "city" : s.kind == SightKind.Wonder ? "wonder" : "camp", (s.latitude, s.longitude), $"{s.country}{(save.station.seen.Contains(Been + s.id) ? "  \u00b7  visited" : "")}");
             if (!close) foreach (var (name, latitude, longitude) in WorldPlaces.Landscapes) Add(name, "region", (latitude, longitude));
             if (close) foreach (var a in animals.Around) Add(a.kind.name, "animal", planet.PlaceOf(a.at));

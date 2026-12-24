@@ -55,7 +55,9 @@ namespace Nostravector
             band.Said += (agent, text) => ui.Log(agent, text);
             // They wade through a ford, and do not walk along the bottom of the sea.
             band.Begin(catalog, (x, z) => { float h = Mathf.Max(planet.Height(x, z), Planet.SeaLevel(x, z) - 0.8f); return Mathf.Max(h, camp.town.Top(x, z, h + 0.6f)); }, speech, bandMost);
-            folk.Taken = Ours.Has;
+            folk.Taken = id => Ours.Has(id) || Town(id) != null;
+            folk.Settled = Settled;
+            folk.crowd.Must = r => Town(r.id) != null;
         }
 
         /// <summary>The player goes on foot, and nothing happens that is only between a few.</summary>

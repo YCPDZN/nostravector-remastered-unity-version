@@ -4,7 +4,30 @@ using System.Linq;
 
 namespace Nostravector
 {
-    /// <summary>A resident who moved in with the player.</summary>
+    /// <summary>
+    /// Somebody from a city who rents a room from the player, or lets one to them. Townspeople are thought up anew every day, so whoever
+    /// matters for longer than that is written down here.
+    /// </summary>
+    [Serializable]
+    public class Townsperson
+    {
+        public string id = "", trade = "";
+        public WandererLook look = new WandererLook();
+        public Alignment alignment = Alignment.Neutral;
+        /// <summary>The city they are from, and the corner of it where they are found.</summary>
+        public string city = "";
+        public double latitude, longitude;
+        public float roam = 4f;
+
+        [NonSerialized] Stranger person;
+        /// <summary>The same one every time, because a crowd tells people apart by that.</summary>
+        public Stranger Person => person ??= new Stranger { id = id, trade = trade, alignment = alignment, look = look, sentAtUtcTicks = DateTime.UtcNow.Ticks };
+
+        public static Townsperson Of(Stranger s, string city, (double latitude, double longitude) at, float roam) =>
+            new Townsperson { id = s.id, trade = s.trade, look = s.look.Clone(), alignment = s.alignment, city = city, latitude = at.latitude, longitude = at.longitude, roam = roam, person = s };
+    }
+
+    /// <summary>Somebody who lives with the player: a resident as a roommate, or somebody from a city as a tenant.</summary>
     [Serializable]
     public class Roommate
     {
@@ -12,26 +35,28 @@ namespace Nostravector
         public string who = "", site = "";
         /// <summary>When they moved in, and when they last put something in the chest.</summary>
         public long since, paid;
-        /// <summary>What a tenant pays, 1 to 3. 0 for a roommate, who gives what they like and is not asked for it.</summary>
+        /// <summary>They are from a city, and in Works.townsfolk. Everybody else is one of the player's residents.</summary>
+        public bool town;
+        /// <summary>What a tenant pays, 1 to 3. 0 for whoever lives here for free. They give what they like and are not asked for it.</summary>
         public int rate;
         /// <summary>They were told that the rent can wait. The next time they have it.</summary>
         public bool patient;
-        public bool Tenant => rate > 0;
+        public bool Tenant => town && rate > 0;
 
         /// <summary>How good the player has been to them. At Lodging.AtHome this is their home, and it stays that, whatever comes.</summary>
         public int kind;
         public bool home;
-        /// <summary>Roommates stay for good. Tenants do once this is their home.</summary>
+        /// <summary>Roommates stay for good, and so does whoever lives here for free. Tenants do once this is their home.</summary>
         public bool Stays => home || !Tenant;
         /// <summary>When they last gave the player something, just so.</summary>
         public long gave;
     }
 
-    /// <summary>A room the player rents from a resident.</summary>
+    /// <summary>A room the player rents from somebody in a city.</summary>
     [Serializable]
     public class Lease
     {
-        /// <summary>The landlord. Empty for none.</summary>
+        /// <summary>The landlord, who is in Works.townsfolk. Empty for none.</summary>
         public string who = "";
         /// <summary>What one rent is.</summary>
         public string item = "";

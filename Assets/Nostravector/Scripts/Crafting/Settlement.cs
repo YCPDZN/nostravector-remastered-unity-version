@@ -563,9 +563,6 @@ namespace Nostravector
             return null;
         }
 
-        /// <summary>The resident the player rents a room from. Their bed is the player's too, and nothing else in the house.</summary>
-        public string landlord = "";
-
         /// <summary>The nearest piece of furniture somebody could use.</summary>
         public (SiteView site, Placed piece) Usable(Vector3 p, float heading)
         {
@@ -575,11 +572,9 @@ namespace Nostravector
             foreach (var v in near)
             {
                 // Nobody uses what stands in somebody's house, but the station's teleporter is everybody's.
-                bool rented = v.site.owner.Length > 0 && v.site.owner == landlord;
-                if (v.site.owner.Length > 0 && v.site.owner != Camp.Station && !rented || Far(v, p.x, p.z, 3f)) continue;
+                if (v.site.owner.Length > 0 && v.site.owner != Camp.Station || Far(v, p.x, p.z, 3f)) continue;
                 foreach (var piece in v.site.pieces)
                 {
-                    if (rented && piece.kind != "bed") continue;
                     if (piece.kind != "table" && piece.kind != "furnace" && piece.kind != "bed" && piece.kind != "chest" && piece.kind != "mannequin" && piece.kind != "sign" && piece.kind != "teleporter") continue;
                     var gap = v.Scene(piece) - p;
                     if (Mathf.Abs(gap.y) > 1.4f || new Vector2(gap.x, gap.z).magnitude > 2.3f) continue;

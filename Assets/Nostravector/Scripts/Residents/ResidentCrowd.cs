@@ -150,6 +150,9 @@ namespace Nostravector
 
         // ------------------------------------------------------------ who is here
 
+        /// <summary>For whom there is always room.</summary>
+        public Func<Resident, bool> Must = _ => false;
+
         void ComeAndGo(DateTime now)
         {
             // Whoever was here first keeps their place, so nobody is swapped out while you watch.
@@ -178,7 +181,7 @@ namespace Nostravector
             foreach (var h in here.OrderBy(h => (h.centre - Player).sqrMagnitude))
             {
                 // There is always room for somebody the story needs.
-                if (Around.Count >= most && !(h.who is Stranger { local: Local needed } && needed.Needed)) continue;
+                if (Around.Count >= most && !(h.who is Stranger { local: Local needed } && needed.Needed) && !Must(h.who)) continue;
                 if ((h.centre - Player).magnitude >= lost * 0.8f || Around.Any(a => a.who == h.who)) continue;
                 Arrive(h.who, h.centre, h.roam, now, started && !scattered);
                 // A body is a lot of work: one now, the next in a moment.

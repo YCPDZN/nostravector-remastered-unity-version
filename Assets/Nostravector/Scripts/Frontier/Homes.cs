@@ -85,7 +85,6 @@ namespace Nostravector
                 title = (name + "\u2019s house").ToUpperInvariant(), empty = "There is nothing to do here right now. Come back later.",
                 foot = up < all ? $"{up} of {all} pieces stand. {name} builds on alone as well, only slower." : "Every piece stands. There will be something else to do in a while."
             };
-            if (Rents(r)) page.rows.Add(RentRow(() => Help(r)));
             if (NextPiece(r, now) is Placed next)
             {
                 var kind = Pieces.Get(next.kind);
@@ -151,8 +150,6 @@ namespace Nostravector
             ui.Gain(job.done);
             Grow(Levels.Craft);
             Deed(2, $"Did an odd job for {Speech.Name(r.look.callsign)}");
-            // Whoever mends the landlord's roof has done something for the rent.
-            if (Rents(r) && Lease.owed > 0) { Lease.owed--; ui.Gain($"{Speech.Name(r.look.callsign)} counts it as one rent"); }
             if (Settle("helped." + r.id, Later)) Thank(r);
             Help(r);
         }
@@ -175,13 +172,18 @@ namespace Nostravector
         void OpenHomes()
         {
             lodging = new Lodging(save.works, camp.town);
-            camp.town.landlord = Lease.who;
+            save.works.townsfolk ??= new List<Townsperson>();
+            // Residents are roommates. Those who paid rent for a while live here for free now, and none of them lets a room.
+            foreach (var m in lodging.All) if (!m.town) m.rate = 0;
+            if (Lease.Runs && Town(Lease.who) == null) save.works.lease = new Lease();
+            save.works.townsfolk.RemoveAll(t => t.id != Lease.who && !save.works.roommates.Exists(m => m.who == t.id));
         }
 
         /// <summary>Everything about where somebody lives, in a conversation.</summary>
         void AboutHome(string line)
         {
             var (r, mind) = (talkingTo.who, talkingTo.mind);
+            if (r is Stranger) { AboutRent(line); return; }
             var choices = new List<(string, Action)>();
             bool ours = lodging.Of(r) != null;
             if (Helps(r)) choices.Add(("That\u2019s enough for today. Thank you!", () => { Release(crew.Find(h => h.who == r)); StopTalking(); }));
@@ -189,17 +191,8 @@ namespace Nostravector
             if (lives.HouseOf(r) >= 0 || colony.House(r).HasValue) choices.Add(("Can I help with your house?", () => AboutHome(OfHelp(r, mind))));
             // Whoever is only in the guild lives with the guild.
             if (Ours.IsRecruit(r.id)) { }
-            else if (Rents(r)) AsTenant(choices, r, mind);
-            else if (!ours)
-            {
-                choices.Add(("Do you want to be my roommate?", () => AskIn(r, mind)));
-                choices.Add(("Do you want to rent a room from me?", () => OfferRoom(r, mind)));
-                if (!Lease.Runs) choices.Add(("Do you have a room to rent?", () => AskRoom(r, mind)));
-            }
-            else
-            {
-                AsLandlord(choices, r, mind);
-            }
+            else if (!ours) choices.Add(("Do you want to be my roommate?", () => AskIn(r, mind)));
+            else Housemate(choices, r, mind);
             choices.Add(("Let\u2019s talk about something else.", () => Offer(speech.Say("toPlayer", r, mind))));
             choices.Add(("Goodbye.", StopTalking));
             talkingTo.actor.Body.Speak(null, line, line.Length * 0.055f);
@@ -260,6 +253,7 @@ namespace Nostravector
                 return;
             }
             lodging.Leave(r);
+            Forget(r.id);
             contacts = null;
             Snapshot();
             AboutHome(speech.Say("room.out", r, mind));
@@ -277,13 +271,14 @@ namespace Nostravector
             sinceHousehold = 0f;
             if (lodging.All.Count == 0) return;
             var now = DateTime.UtcNow;
-            foreach (var m in lodging.Homeless(save.residents))
+            foreach (var m in lodging.Homeless(save.residents.Concat(save.works.townsfolk.Select(t => (Resident)t.Person)).ToList()))
             {
-                contacts = null;
-                var r = save.residents.Find(o => o.id == m.who);
+                var r = Housed(m.who);
                 if (r == null) continue;
                 ui.Gain($"{Speech.Name(r.look.callsign)} has no bed at your place any more and moves out", false);
                 Send(r, "text.roomless");
+                Forget(r.id);
+                contacts = null;
             }
             foreach (var m in lodging.All)
             {
@@ -291,7 +286,7 @@ namespace Nostravector
                 {
                     if (lodging.Waits(m))
                     {
-                        if (Settle("bed." + m.who, Later * 2f)) ui.Gain($"{Speech.Name(save.residents.Find(o => o.id == m.who).look.callsign)} has no bed at your place, but stays and waits for a new one", false);
+                        if (Settle("bed." + m.who, Later * 2f)) ui.Gain($"{Speech.Name(Housed(m.who).look.callsign)} has no bed at your place, but stays and waits for a new one", false);
                         continue;
                     }
                     if (m.home) Appreciate(m, now);
@@ -300,7 +295,7 @@ namespace Nostravector
                 if (m.Tenant) { Remind(m, now); continue; }
                 var parcel = lodging.Due(m, now);
                 if (parcel.Count == 0) continue;
-                var r = save.residents.Find(o => o.id == m.who);
+                var r = Housed(m.who);
                 Receive(m, r, parcel);
                 Warm(m, r, 1);
                 if (Settle("rent." + r.id, Later)) Send(r, "text.rent");

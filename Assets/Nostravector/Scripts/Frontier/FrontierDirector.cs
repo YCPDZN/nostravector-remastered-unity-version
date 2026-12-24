@@ -267,6 +267,7 @@ namespace Nostravector
                 choices.Add(("Where should I go next?", () => Offer(folk.Advice(talkingTo, save.station.seen, luck))));
                 choices.Add(("Have you heard any news?", () => Offer(words.Say("news", r, mind))));
                 choices.Add(("Any advice?", () => Offer(words.Say("tip", r, mind))));
+                if (Rents(r) || lodging.Of(r) != null || InCity) choices.Add((Rents(r) ? "About my room\u2026" : lodging.Of(r) != null ? "About your room\u2026" : "About a room\u2026", () => AboutHome(speech.Say("rent.talk", r, mind))));
             }
             else
             {
@@ -278,8 +279,8 @@ namespace Nostravector
                 choices.Add(("Where have you been?", () => Offer(OfTravels(r, mind))));
             }
             bool named = r is Stranger { local: not null };
-            if (!named && GuildChoice() is (string, Action) guild) choices.Add(guild);
-            if (Unlisted && !named && !Ours.Has(r.id)) choices.Add(("Can I have your number?", AskNumber));
+            if (!named && Town(r.id) == null && GuildChoice() is (string, Action) guild) choices.Add(guild);
+            if (Unlisted && !named && !Ours.Has(r.id) && Town(r.id) == null) choices.Add(("Can I have your number?", AskNumber));
             if (!named) choices.Add(("Care to spar?", Challenge));
             // One good and one evil way to treat them, once.
             if (Undecided && !named)

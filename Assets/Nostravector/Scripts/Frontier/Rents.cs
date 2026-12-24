@@ -7,9 +7,10 @@ using Random = UnityEngine.Random;
 namespace Nostravector
 {
     /// <summary>
-    /// Rent, in both directions. A tenant has a bed in the player's house and pays when they are asked; now and then they are short. The
-    /// player can also rent a room from a resident whose house stands, sleeps in their bed, and pays, or is put out in the end. Rent is
-    /// paid in goods, like everything else out here. Who lives where is kept in Residents/Lodging.cs.
+    /// Rent, in both directions, with people from the cities. A tenant moves to the player's house and pays when they are asked; now and
+    /// then they are short. The player can also rent a room from somebody in a city, sleeps there, and pays, or is put out in the end. Rent
+    /// is paid in goods, like everything else out here. The player's own residents have nothing to do with it: they are roommates, see
+    /// Homes.cs. Who lives where is kept in Residents/Lodging.cs.
     /// </summary>
     public partial class FrontierDirector
     {
@@ -25,7 +26,58 @@ namespace Nostravector
 
         /// <summary>Whether the player rents their room from this one.</summary>
         bool Rents(Resident r) => Lease.Runs && Lease.who == r.id;
-        Resident Landlord => Lease.Runs ? save.residents.Find(r => r.id == Lease.who) : null;
+        Resident Landlord => Lease.Runs ? Town(Lease.who)?.Person : null;
+
+        // ------------------------------------------------------------ people from the cities
+
+        /// <summary>A tenant or a landlord. Null for everybody else.</summary>
+        Townsperson Town(string id) => save.works.townsfolk.Find(t => t.id == id);
+        /// <summary>Whoever lives with the player, a resident or not.</summary>
+        Resident Housed(string id) => save.residents.Find(r => r.id == id) ?? Town(id)?.Person;
+
+        /// <summary>Rooms are looked for and let in the cities, and not on the road or at a wonder.</summary>
+        bool InCity => camp.town.Sights.At(player.at, 40f)?.sight is Sight s && (s.kind == SightKind.City || s.id == AdNostra.Id);
+
+        /// <summary>From now on the save knows them. They are found again where they stand now.</summary>
+        void Remember(Stranger s)
+        {
+            if (Town(s.id) != null) return;
+            var at = talkingTo?.who == s ? talkingTo.centre + folk.crowd.Origin : Flat(player.at);
+            save.works.townsfolk.Add(Townsperson.Of(s, camp.town.Sights.At(player.at, 40f)?.sight.name ?? Here, planet.PlaceOf(new Vector3(at.x, 0f, at.y)), Mathf.Clamp(talkingTo?.roam ?? 4f, 2.5f, 5f)));
+        }
+
+        /// <summary>Neither tenant nor landlord any more.</summary>
+        void Forget(string id)
+        {
+            if (Lease.who != id && !save.works.roommates.Exists(m => m.who == id)) save.works.townsfolk.RemoveAll(t => t.id == id);
+        }
+
+        /// <summary>Where they are: tenants in their room, and a landlord at their corner.</summary>
+        IEnumerable<(Stranger, Vector2, float)> Settled()
+        {
+            foreach (var t in save.works.townsfolk)
+            {
+                if (t.id == Lease.who) yield return (t.Person, Flat(planet.Stand(t.latitude, t.longitude)), t.roam);
+                else if (Indoors(t.Person) is Vector2 room) yield return (t.Person, room, 2.6f);
+            }
+        }
+
+        /// <summary>Everything about rooms and rent, in a conversation with somebody from a city.</summary>
+        void AboutRent(string line)
+        {
+            var (r, mind) = (talkingTo.who, talkingTo.mind);
+            var choices = new List<(string, Action)>();
+            if (Rents(r)) AsTenant(choices, r, mind);
+            else if (lodging.Of(r) != null) AsLandlord(choices, r, mind);
+            else if (InCity)
+            {
+                choices.Add(("Do you want to rent a room from me?", () => OfferRoom(r, mind)));
+                if (!Lease.Runs) choices.Add(("Do you have a room to rent?", () => AskRoom(r, mind)));
+            }
+            choices.Add(("Let\u2019s talk about something else.", () => Offer(folk.speech.Say("toPlayer", r, mind))));
+            choices.Add(("Goodbye.", StopTalking));
+            Chat(line, choices);
+        }
 
         // ------------------------------------------------------------ the player is the landlord
 
@@ -37,9 +89,9 @@ namespace Nostravector
             ui.Gain($"{Speech.Name(r.look.callsign)} put {Items.List(parcel)} in your {(chest != null ? "chest" : "bag")}");
         }
 
-        /// <summary>The cheaper the room, the more of them take it. Whoever was helped with their own house trusts the player more.</summary>
-        static bool Agrees(Resident r, int rate) =>
-            Residents.Hash($"{r.id}|rate") < (rate == 1 ? 0.95f : rate == 2 ? 0.72f : 0.36f) + (r.helped + r.jobs > 0 ? 0.2f : 0f) - (r.alignment == Alignment.Villain ? 0.12f : 0f);
+        /// <summary>The cheaper the room, the more of them take it. Whoever gave the player their number trusts them more.</summary>
+        bool Agrees(Resident r, int rate) =>
+            Residents.Hash($"{r.id}|rate") < (rate == 1 ? 0.95f : rate == 2 ? 0.72f : 0.36f) + (save.phone.Knows(r.id) ? 0.15f : 0f) - (r.alignment == Alignment.Villain ? 0.12f : 0f);
 
         static string RateOf(int rate) => $"{Rates[rate]} rent, about {rate * 3} goods every half hour";
 
@@ -61,7 +113,7 @@ namespace Nostravector
             var choices = new List<(string, Action)>();
             if (free != null) choices.Add(("No more rent. You live here for free.", free));
             for (int i = 1; i < Rates.Length; i++) { int rate = i; choices.Add((RateOf(rate) + ".", () => chosen(rate))); }
-            choices.Add(("Never mind.", () => AboutHome(OfHouse(talkingTo.who, talkingTo.mind))));
+            choices.Add(("Never mind.", () => AboutHome(speech.Say("rent.talk", talkingTo.who, talkingTo.mind))));
             Chat(line, choices);
         }
 
@@ -76,21 +128,31 @@ namespace Nostravector
             if (!Agrees(r, rate)) { AskRate(speech.Say("tenant.no", r, mind), other => LetTo(r, mind, other)); return; }
             var house = lodging.Room();
             if (house == null) { OfferRoom(r, mind); return; }
-            lodging.Take(r, house, DateTime.UtcNow).rate = rate;
+            Remember((Stranger)r);
+            var m = lodging.Take(r, house, DateTime.UtcNow);
+            m.town = true;
+            m.rate = rate;
             contacts = null;
             Snapshot();
             AboutHome(speech.Say("tenant.yes", r, mind));
             tidings.Enqueue(("YOU HAVE A TENANT", Speech.Name(r.look.callsign)));
-            ui.Gain("Rent comes together every half hour. Ask for it in a conversation, by text, or on your home page" + (Mobile.On ? "" : " (H)"));
+            ui.Gain($"{Speech.Name(r.look.callsign)} is on the way to your house. Rent comes together every half hour. Ask for it there, by text, or on your home page" + (Mobile.On ? "" : " (H)"));
         }
 
-        /// <summary>What can be said to somebody who lives in the player's house.</summary>
+        /// <summary>What can be said to anybody who lives in the player's house.</summary>
+        void Housemate(List<(string, Action)> choices, Resident r, Personality mind)
+        {
+            var m = lodging.Of(r);
+            choices.Add(("How do you like living with me?", () => { AboutHome(speech.Say(m.home ? "home.life" : "room.life", r, mind)); ui.Gain(Feels(m), m.kind >= 0); }));
+            choices.Add(("I need the room back.", () => AskOut(r, mind)));
+        }
+
+        /// <summary>The same for a tenant.</summary>
         void AsLandlord(List<(string, Action)> choices, Resident r, Personality mind)
         {
             var m = lodging.Of(r);
             if (!m.Stays) choices.Add(("I want you to stay for good.", () => Keep(m, r, mind)));
-            choices.Add(("How do you like living with me?", () => { AboutHome(speech.Say(m.home ? "home.life" : "room.life", r, mind)); ui.Gain(Feels(m), m.kind >= 0); }));
-            choices.Add(("I need the room back.", () => AskOut(r, mind)));
+            Housemate(choices, r, mind);
             if (!m.Tenant) { choices.Add(("I\u2019d like you to pay rent.", () => AskRate(speech.Say("tenant.terms", r, mind), rate => Change(r, mind, rate)))); return; }
             int owes = Lodging.Owes(m, DateTime.UtcNow);
             choices.Add((owes > 1 ? $"You owe me {owes} rents." : "The rent is due.", () => Demand(r, mind)));
@@ -131,7 +193,7 @@ namespace Nostravector
             return speech.Say("home.waive", r, mind);
         }
 
-        /// <summary>No more rent. They give what they like, as a roommate does.</summary>
+        /// <summary>No more rent. They give what they like, as a roommate does, and stay.</summary>
         void Free(Resident r, Personality mind)
         {
             var m = lodging.Of(r);
@@ -151,7 +213,7 @@ namespace Nostravector
         {
             if (m.gave > 0 && now.Ticks - m.gave < TimeSpan.TicksPerHour * 2) return;
             m.gave = now.Ticks;
-            var r = save.residents.Find(o => o.id == m.who);
+            var r = Housed(m.who);
             var present = new List<(string item, int count)> { Presents[Random.Range(0, Presents.Length)] };
             tidings.Enqueue(("A PRESENT", $"FROM {Speech.Name(r.look.callsign)}"));
             Receive(m, r, present);
@@ -162,7 +224,7 @@ namespace Nostravector
         /// <summary>How close somebody is to staying for good.</summary>
         static string Feels(Roommate m) =>
             m.home ? "This is their home. They will never leave, they are never short, and now and then there is a present."
-            : !m.Tenant ? "Roommates stay for good." + (m.kind < 0 ? "" : $" Kindness: {m.kind} of {Lodging.AtHome}. At {Lodging.AtHome} they bring you presents.")
+            : !m.Tenant ? (m.town ? "Whoever lives here for free stays for good." : "Roommates stay for good.") + (m.kind < 0 ? "" : $" Kindness: {m.kind} of {Lodging.AtHome}. At {Lodging.AtHome} they bring you presents.")
             : m.kind < 0 ? "They have not forgotten how you spoke to them."
             : $"Kindness: {m.kind} of {Lodging.AtHome}. At {Lodging.AtHome} they never leave. Or just ask them to stay for good.";
 
@@ -243,6 +305,7 @@ namespace Nostravector
                 return speech.Say(m.home ? "home.hurt" : "tenant.scared", r, mind);
             }
             lodging.Leave(r);
+            Forget(r.id);
             contacts = null;
             Snapshot();
             ui.Gain($"{Speech.Name(r.look.callsign)} moves out", false);
@@ -253,7 +316,7 @@ namespace Nostravector
         void Remind(Roommate m, DateTime now)
         {
             if (Lodging.Owes(m, now) == 0 || !Settle("rent." + m.who, Later * 2f)) return;
-            var r = save.residents.Find(o => o.id == m.who);
+            var r = Housed(m.who);
             ui.Gain($"{Speech.Name(r.look.callsign)}\u2019s rent is due. Ask for it");
             if (Random.value < 0.5f) Send(r, "text.tenant");
         }
@@ -269,20 +332,14 @@ namespace Nostravector
 
         void AskRoom(Resident r, Personality mind)
         {
-            bool stands = ResidentLives.Finished(r, DateTime.UtcNow) && lodging.Of(r) == null && (lives.HouseOf(r) >= 0 || colony.House(r).HasValue);
-            if (!stands) { AboutHome(speech.Say("landlord.unfinished", r, mind)); return; }
-            if (r.helped + r.jobs == 0 && Residents.Hash(r.id + "|lets") > (r.alignment == Alignment.Villain ? 0.7f : 0.85f))
-            {
-                AboutHome(speech.Say("landlord.no", r, mind));
-                ui.Gain($"Help {Speech.Name(r.look.callsign)} with their house first", false);
-                return;
-            }
+            // About every second one has a room to spare. It is the same answer however often they are asked.
+            if (Residents.Hash(r.id + "|lets") > 0.55f) { AboutHome(speech.Say("landlord.no", r, mind)); return; }
             var price = PriceFor(r);
             string words = Items.List(new[] { price });
             Chat(speech.Of("landlord.terms", words, r, mind), new List<(string, Action)>
             {
                 ($"It\u2019s a deal: {words} now, and every half hour.", () => Sign(r, mind, price)),
-                ("Not today.", () => AboutHome(OfHouse(r, mind)))
+                ("Not today.", () => AboutHome(speech.Say("rent.talk", r, mind)))
             });
         }
 
@@ -290,21 +347,41 @@ namespace Nostravector
         {
             var first = new[] { price };
             if (!save.belongings.Pay(first)) { AboutHome(speech.Say("landlord.poor", r, mind)); ui.Gain("Missing: " + save.belongings.Missing(first), false); return; }
+            Remember((Stranger)r);
             save.works.lease = new Lease { who = r.id, item = price.item, count = price.count };
-            camp.town.landlord = r.id;
+            contacts = null;
             Snapshot();
             AboutHome(speech.Say("landlord.yes", r, mind));
-            tidings.Enqueue(("YOU RENT A ROOM", $"FROM {Speech.Name(r.look.callsign)}"));
-            ui.Gain($"You can sleep in {Speech.Name(r.look.callsign)}\u2019s house now. The next rent is due in half an hour");
+            tidings.Enqueue(("YOU RENT A ROOM", $"IN {Town(r.id).city}".ToUpperInvariant()));
+            ui.Gain($"{Speech.Name(r.look.callsign)} is always found here, and the room is on your map. The next rent is due in half an hour");
         }
 
         /// <summary>What can be said to one's landlord.</summary>
         void AsTenant(List<(string, Action)> choices, Resident r, Personality mind)
         {
+            choices.Add(("I\u2019m going up to my room to sleep.", () => { StopTalking(); Sleep(null, null); }));
             if (Lease.owed > 0) choices.Add(($"Here is the rent. ({Items.List(Lease.All)})", () => { bool paid = PayRent(); AboutHome(speech.Say(paid ? "landlord.paid" : "landlord.poor", r, mind)); }));
             else choices.Add(("Do I owe you anything?", () => AboutHome(speech.Say("landlord.none", r, mind))));
+            if (Lease.owed > 0 && !Settled("work." + r.id))
+            {
+                var job = Jobs[(int)(Residents.Hash($"{JobSlot(DateTime.UtcNow)}|{r.id}|job") * Jobs.Length) % Jobs.Length];
+                choices.Add(($"Can I work it off? ({job.name}{(job.needs.Length > 0 ? ": " + Items.List(job.needs) : "")})", () => WorkOff(r, mind, job)));
+            }
             if (!Lease.haggled) choices.Add(("Could the rent be a little less?", () => Haggle(r, mind)));
             choices.Add(("I\u2019m moving out.", () => { string line = speech.Say(Lease.owed > 0 ? "landlord.debt" : "landlord.bye", r, mind); MoveOut(); AboutHome(line); }));
+        }
+
+        /// <summary>An odd job at the landlord's house counts as one rent.</summary>
+        void WorkOff(Resident r, Personality mind, Job job)
+        {
+            if (!save.belongings.Pay(job.needs)) { AboutHome(speech.Say("landlord.poor", r, mind)); ui.Gain("Missing: " + save.belongings.Missing(job.needs), false); return; }
+            Settle("work." + r.id, (float)JobEvery * 60f);
+            Lease.owed = Math.Max(0, Lease.owed - 1);
+            camp.Raised();
+            ui.Gain($"{job.done}. {Speech.Name(r.look.callsign)} counts it as one rent");
+            Grow(Levels.Craft);
+            Snapshot();
+            AboutHome(speech.Say("landlord.paid", r, mind));
         }
 
         /// <summary>Pays all that is open, or as many rents as there are goods for. False when it was not even one.</summary>
@@ -322,18 +399,25 @@ namespace Nostravector
         void Haggle(Resident r, Personality mind)
         {
             Lease.haggled = true;
-            bool less = Lease.count > 1 && Residents.Hash(r.id + "|haggle") < (r.helped + r.jobs > 0 ? 0.85f : r.alignment == Alignment.Hero ? 0.7f : r.alignment == Alignment.Villain ? 0.15f : 0.45f);
+            bool less = Lease.count > 1 && Residents.Hash(r.id + "|haggle") < (save.phone.Knows(r.id) ? 0.8f : r.alignment == Alignment.Hero ? 0.7f : r.alignment == Alignment.Villain ? 0.15f : 0.45f);
             if (less) { Lease.count = Mathf.Max(1, Mathf.FloorToInt(Lease.count * 0.7f)); ui.Gain($"The rent is {Items.List(Lease.One)} now"); }
             Snapshot();
             AboutHome(speech.Say(less ? "landlord.less.yes" : "landlord.less.no", r, mind));
+        }
+
+        void EndLease()
+        {
+            string id = Lease.who;
+            save.works.lease = new Lease();
+            Forget(id);
+            contacts = null;
         }
 
         void MoveOut()
         {
             var r = Landlord;
             int owed = Lease.owed;
-            save.works.lease = new Lease();
-            camp.town.landlord = "";
+            EndLease();
             if (owed > 0 && r != null) Deed(-3, $"Left without paying {Speech.Name(r.look.callsign)}");
             ui.Gain("You gave up your room");
             Snapshot();
@@ -344,17 +428,16 @@ namespace Nostravector
         {
             if (!Lease.Runs) return;
             var r = Landlord;
-            if (r == null) { save.works.lease = new Lease(); camp.town.landlord = ""; return; }
+            if (r == null) { EndLease(); return; }
             if ((Lease.ran += seconds) < RentEvery) return;
             Lease.ran = 0f;
             Lease.owed++;
             string name = Speech.Name(r.look.callsign), all = Items.List(Lease.All);
             if (Lease.owed > MostOwed)
             {
-                save.works.lease = new Lease();
-                camp.town.landlord = "";
                 tidings.Enqueue(("YOU LOST YOUR ROOM", $"{name} HAS WAITED LONG ENOUGH"));
                 Send(r, "text.landlord.out");
+                EndLease();
                 Deed(-2, $"Never paid {name}");
                 return;
             }
@@ -388,7 +471,7 @@ namespace Nostravector
         CraftRow RentRow(Action then) => new CraftRow
         {
             item = Lease.item, label = Lease.owed > 0 ? "Pay your rent" : "Your rent is paid", note = Lease.owed > 0 ? Items.List(Lease.All) : "", dim = Lease.owed == 0 || !save.belongings.Has(Lease.One),
-            about = $"{Items.List(Lease.One)} every half hour that you play." + (Lease.owed > 1 ? $" {Lease.owed} rents are open. After {MostOwed} you are out." : "") + "\n\nAn odd job at the house counts as one rent.",
+            about = $"{Items.List(Lease.One)} every half hour that you play." + (Lease.owed > 1 ? $" {Lease.owed} rents are open. After {MostOwed} you are out." : "") + "\n\nYou can also pay by text, or ask your landlord to work it off.",
             chosen = () => { PayRent(); then(); }
         };
 
@@ -403,14 +486,14 @@ namespace Nostravector
             foreach (var m in lodging.All)
             {
                 var one = m;
-                var r = save.residents.Find(o => o.id == one.who);
+                var r = Housed(one.who);
                 if (r == null) continue;
                 int owes = Lodging.Owes(one, now);
                 string name = Speech.Name(r.look.callsign);
                 page.rows.Add(new CraftRow
                 {
-                    label = one.home && one.Tenant ? name + ", at home" : name, note = lodging.Waits(one) ? "needs a bed" : !one.Tenant ? one.home ? "at home" : "roommate" : owes > 0 ? owes > 1 ? $"owes {owes} rents" : "rent is due" : "paid",
-                    about = (one.Tenant ? $"{RateOf(one.rate)}.\n\n{(owes > 0 ? "Choose them to ask for the rent." : "Nothing is due yet.")}" : $"{name} puts something in the chest when they like. Ask them where they live if you want rent instead.") + "\n\n" + Feels(one),
+                    label = one.home ? name + ", at home" : name, note = lodging.Waits(one) ? "needs a bed" : !one.Tenant ? one.town ? "for free" : "roommate" : owes > 0 ? owes > 1 ? $"owes {owes} rents" : "rent is due" : "paid",
+                    about = (one.Tenant ? $"{RateOf(one.rate)}.\n\n{(owes > 0 ? "Choose them to ask for the rent." : "Nothing is due yet.")}" : $"{name} puts something in the chest when they like. " + (one.town ? "They live here for free." : "Roommates pay no rent.")) + "\n\n" + Feels(one),
                     chosen = () => { if (one.Tenant) AskFor(one, r); }
                 });
             }
@@ -418,9 +501,9 @@ namespace Nostravector
                 page.rows.Add(new CraftRow
                 {
                     label = "Nobody lives with you", dim = true,
-                    about = "Build a closed room with a bed for yourself and one for each tenant. Then talk to a resident: \u201cWhere do you live?\u201d, and \u201cDo you want to rent a room from me?\u201d"
+                    about = "Build a closed room with a bed for yourself and one for everybody else. Your residents can be your roommates: ask them where they live. Tenants, who pay rent, are found in the cities: talk to somebody there about a room."
                 });
-            page.rows.Add(new CraftRow { heading = true, label = landlord != null ? $"YOUR ROOM AT {Speech.Name(landlord.look.callsign).ToUpperInvariant()}\u2019S" : "A ROOM FOR YOU" });
+            page.rows.Add(new CraftRow { heading = true, label = landlord != null ? $"YOUR ROOM IN {Town(landlord.id).city.ToUpperInvariant()}, AT {Speech.Name(landlord.look.callsign).ToUpperInvariant()}\u2019S" : "A ROOM FOR YOU" });
             if (landlord != null)
             {
                 page.rows.Add(RentRow(ShowHome));
@@ -430,7 +513,7 @@ namespace Nostravector
                 page.rows.Add(new CraftRow
                 {
                     label = "You rent from nobody", dim = true,
-                    about = "Ask a resident whose house stands: \u201cWhere do you live?\u201d, and \u201cDo you have a room to rent?\u201d You can sleep in their bed as long as you pay."
+                    about = "Talk to somebody in a city about a room. About every second one has one to rent, and you can sleep there as long as you pay."
                 });
             HomePage(page);
         }
@@ -440,7 +523,7 @@ namespace Nostravector
             var now = DateTime.UtcNow;
             foreach (var m in lodging.All.Where(m => m.Tenant && Lodging.Owes(m, now) > 0).ToList())
             {
-                var r = save.residents.Find(o => o.id == m.who);
+                var r = Housed(m.who);
                 if (r == null) continue;
                 Collect(m, r, lives.Mind(r), out bool shortOfIt);
                 if (shortOfIt) ui.Gain($"{Speech.Name(r.look.callsign)} is short this time", false);

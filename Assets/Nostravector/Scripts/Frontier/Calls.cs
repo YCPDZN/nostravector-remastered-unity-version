@@ -75,8 +75,13 @@ namespace Nostravector
             foreach (var f in save.phone.friends)
             {
                 if (!friends.TryGetValue(f.id, out var who)) friends[f.id] = who = f.Person;
+                if (Town(f.id) is Townsperson known) who = known.Person;
                 contacts.Add(new Contact { kind = Contact.Kind.Friend, id = f.id, name = Speech.Name(f.callsign), about = $"{who.Role}  \u00b7  you met in {f.met}", colour = Residents.Colour(f.alignment), who = who, mind = lives.Mind(who) });
             }
+            // Tenants and landlords have to be reached, whether or not anybody asked for a number.
+            foreach (var t in save.works.townsfolk)
+                if (!save.phone.Knows(t.id))
+                    contacts.Add(new Contact { kind = Contact.Kind.Friend, id = t.id, name = Speech.Name(t.look.callsign), about = $"{t.Person.Role}  \u00b7  {(Rents(t.Person) ? "your landlord in " + t.city : "lives at your place")}", colour = Residents.Colour(t.alignment), who = t.Person, mind = lives.Mind(t.Person) });
             foreach (var r in save.residents)
                 contacts.Add(new Contact { kind = Contact.Kind.Resident, id = r.id, name = Speech.Name(r.look.callsign), about = lives.Words(r, now), colour = Residents.Colour(r.alignment), who = r, mind = lives.Mind(r) });
             contacts.Add(new Contact { kind = Contact.Kind.Service, id = Network, name = "Nostracom", about = "Your network. You can\u2019t leave.", colour = Palette.Signal });
@@ -139,7 +144,7 @@ namespace Nostravector
                 // "Help me with my house" brings them here, and "Can I help with your house?" is an offer.
                 case Contact.Kind.Resident when about == "build" && words.IndexOf("your ", StringComparison.OrdinalIgnoreCase) < 0: Text(who); break;
                 case Contact.Kind.Resident when about == "build": Write(who, texting.Say(NextPiece(who.who, DateTime.UtcNow) != null || JobAt(who.who, DateTime.UtcNow) != null ? "help.yes" : "help.no", who.who, who.mind)); break;
-                case Contact.Kind.Resident when about == "lease" && OfRent(who) is string line: Write(who, line); break;
+                case Contact.Kind.Friend when about == "lease" && OfRent(who) is string line: Write(who, line); break;
                 default: Write(who, Their(who, about)); break;
             }
             Snapshot();
@@ -158,6 +163,11 @@ namespace Nostravector
         {
             if (who.kind == Contact.Kind.Friend)
             {
+                if (Town(who.id) is Townsperson t)
+                {
+                    texting.place = t.city;
+                    return (Rents(t.Person) ? "In " + t.city : "At your place", false);
+                }
                 string met = save.phone.friends.Find(f => f.id == who.id).met;
                 texting.place = met;
                 return ("Still in " + met, false);
@@ -209,7 +219,7 @@ namespace Nostravector
             {
                 Whereabouts(from);
                 var stop = from.kind == Contact.Kind.Resident ? lives.Now(from.who, DateTime.UtcNow) : default;
-                line = from.kind == Contact.Kind.Resident && lodging.Of(from.who) != null && Random.value < 0.6f ? texting.Placed("text.room", "", from) : stop.kind == Stop.Kind.There && Random.value < 0.7f ? texting.Placed("text.trip", stop.landmark.name, from) : texting.Say("text.out", from.who, from.mind);
+                line = lodging.Of(from.who) != null && Random.value < 0.6f ? texting.Placed("text.room", "", from) : stop.kind == Stop.Kind.There && Random.value < 0.7f ? texting.Placed("text.trip", stop.landmark.name, from) : texting.Say("text.out", from.who, from.mind);
             }
             // The same thing twice from the same person would be odd.
             if (line != null && !save.phone.With(from.id).texts.Exists(t => t.words == line)) Write(from, line);

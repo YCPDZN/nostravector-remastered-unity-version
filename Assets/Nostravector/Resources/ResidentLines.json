@@ -1763,9 +1763,17 @@
    ]
   },
   {
+   "key": "rent.talk.base",
+   "lines": [
+    "A room? What about it?",
+    "Rooms, is it? Go on.",
+    "Ah, that. What do you want to know?"
+   ]
+  },
+  {
    "key": "tenant.terms.base",
    "lines": [
-    "A room at yours? What would it cost me?",
+    "A room at yours? Out of the city? What would it cost me?",
     "I could do with a proper roof. What do you ask?"
    ]
   },
@@ -1988,27 +1996,14 @@
   {
    "key": "landlord.no.base",
    "lines": [
-    "I hardly know you. Lend me a hand with the house first.",
-    "Maybe later. I like it quiet in there."
+    "Me? I’ve barely room for my own boots. Ask around.",
+    "Nothing free, I’m afraid. Try somebody down the street."
    ]
   },
   {
    "key": "landlord.no.villain",
    "lines": [
-    "You? Under my roof? Earn it."
-   ]
-  },
-  {
-   "key": "landlord.unfinished.base",
-   "lines": [
-    "I’d love to, but I don’t have a spare roof myself.",
-    "My house isn’t ready for guests. Ask me when it stands."
-   ]
-  },
-  {
-   "key": "landlord.unfinished.villain",
-   "lines": [
-    "With what house? Look around you."
+    "You? Under my roof? No."
    ]
   },
   {

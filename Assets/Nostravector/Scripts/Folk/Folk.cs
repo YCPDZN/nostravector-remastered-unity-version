@@ -33,6 +33,8 @@ namespace Nostravector
         public bool indoors;
         /// <summary>Who does not belong to a place any more, because they joined the player's guild.</summary>
         public Func<string, bool> Taken = _ => false;
+        /// <summary>Those of them who have a place of their own instead: the player's tenants at the player's house, and a landlord at their corner.</summary>
+        public Func<IEnumerable<(Stranger who, Vector2 centre, float roam)>> Settled = () => Enumerable.Empty<(Stranger, Vector2, float)>();
         /// <summary>Which of the named townspeople are somewhere else at this point of the story.</summary>
         public Func<Local, bool> Absent = _ => false;
 
@@ -73,6 +75,7 @@ namespace Nostravector
         {
             var all = About(player, now);
             all.RemoveAll(h => Taken(h.who.id));
+            if (!indoors) foreach (var (who, centre, roam) in Settled()) if ((centre - new Vector2(player.x, player.z)).magnitude < Within) all.Add((who, centre, roam));
             return all;
         }
 
