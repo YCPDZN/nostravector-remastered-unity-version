@@ -59,6 +59,8 @@ namespace Nostravector
         [TextArea(2, 6)] public string[] lore;
         public string hairLabel;
         public Color[] skin, hair, armour, trim, visor;
+        [Tooltip("The first skin tone is painted on like the others, because the model was coloured for somebody else.")]
+        public bool dyedSkin;
         public WandererBody male;
         [Tooltip("Leave empty when every gender shares one model.")]
         public WandererBody female;

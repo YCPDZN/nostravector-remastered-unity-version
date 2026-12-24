@@ -509,7 +509,7 @@ MonoBehaviour:
     - The Vectors, the sons of Lord Zark, wear Oilkoumene bodies. Few Oilkoumene speak of what that means, and fewer still have travelled as far as the Milky Way. The ones who have rarely say why.
     hairLabel: Crown colour
     skin:
-    - {r: 0.43529415, g: 0.48627454, b: 0.5372549, a: 1}
+    - {r: 0.16862745, g: 0.15686275, b: 0.14117647, a: 1}
     - {r: 0.30997157, g: 0.34627452, b: 0.38257754, a: 1}
     - {r: 0.5429001, g: 0.5862745, b: 0.629649, a: 1}
     - {r: 0.4173909, g: 0.4310783, b: 0.5151582, a: 1}
@@ -547,6 +547,7 @@ MonoBehaviour:
     - {r: 0.6039216, g: 0.49019608, b: 1, a: 1}
     - {r: 0.105882354, g: 0.12941177, b: 0.1882353, a: 1}
     visor: []
+    dyedSkin: 1
     male: {fileID: 2201664540810396898, guid: 0bca20bbb5bf821409ab2f9000e8e89f, type: 3}
     female: {fileID: 0}
     maleWardrobe:

@@ -111,7 +111,7 @@ namespace Nostravector
             block ??= new MaterialPropertyBlock();
             if (TakesHead) PutOnHead(look, entry.WardrobeFor(look));
             bool helmeted = entry.visor.Length > 0 && !TakesHead;
-            block.SetColor(SkinTint, helmeted ? Tint(entry.visor, look.visor) : Tint(entry.skin, look.skin));
+            block.SetColor(SkinTint, helmeted ? Tint(entry.visor, look.visor) : Tint(entry.skin, look.skin, entry.dyedSkin));
             block.SetColor(ArmourTint, Tint(entry.armour, look.armour));
             block.SetColor(TrimTint, Tint(entry.trim, look.trim));
             block.SetColor(HairTint, Tint(entry.hair, look.hair));
@@ -243,9 +243,11 @@ namespace Nostravector
 
         void Wear(Renderer part) { if (part != null) part.SetPropertyBlock(block); }
 
-        static Color Tint(Color[] palette, int index)
+        /// <param name="always">The first colour is not what the model already looks like.</param>
+        static Color Tint(Color[] palette, int index, bool always = false)
         {
-            if (index <= 0 || index >= palette.Length) return new Color(1f, 1f, 1f, 0f);
+            if (index < 0 || index >= palette.Length) index = 0;
+            if (index >= palette.Length || index == 0 && !always) return new Color(1f, 1f, 1f, 0f);
             var colour = palette[index];
             colour.a = 1f;
             return colour;

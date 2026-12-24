@@ -1120,8 +1120,15 @@
    ],
    "hairLabel": "Crown colour",
    "lookRange": 0.9,
+   "dyedSkin": true,
    "skin": [
-    "#6f7c89"
+    "#2b2824",
+    "#4f5862",
+    "#8a95a1",
+    "#6a6e83",
+    "#6a8083",
+    "#696178",
+    "#748e85"
    ],
    "hair": [
     "#8e9bac",

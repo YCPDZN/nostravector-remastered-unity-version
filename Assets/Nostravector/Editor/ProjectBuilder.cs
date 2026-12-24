@@ -287,6 +287,7 @@ namespace Nostravector.EditorTools
         {
             public string id, homeLabel, home, hairLabel;
             public string[] lore, skin, hair, armour, trim, visor;
+            public bool dyedSkin;
             public float lookRange;
             public BodyData male, female;
             public MaterialData[] materials;
@@ -321,7 +322,7 @@ namespace Nostravector.EditorTools
             {
                 species = (Species)System.Enum.Parse(typeof(Species), d.id),
                 homeLabel = d.homeLabel, home = d.home, lore = d.lore, hairLabel = d.hairLabel,
-                skin = d.skin.Length == 1 ? Shades(d.skin[0]) : d.skin.Select(Hex).ToArray(),
+                dyedSkin = d.dyedSkin, skin = d.skin.Length == 1 ? Shades(d.skin[0]) : d.skin.Select(Hex).ToArray(),
                 hair = d.hair.Select(Hex).ToArray(), armour = d.armour.Select(Hex).ToArray(),
                 trim = d.trim.Select(Hex).ToArray(), visor = d.visor.Select(Hex).ToArray(),
                 male = BuildBody(d.male, d), female = BuildBody(d.female, d)
