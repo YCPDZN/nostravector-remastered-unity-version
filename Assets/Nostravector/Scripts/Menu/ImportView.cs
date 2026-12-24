@@ -42,6 +42,8 @@ namespace Nostravector
         readonly Label about, nature;
         ExpeditionSave save;
         CompanionFile current;
+        /// <summary>Whoever was tapped last. On a phone the first tap only looks at somebody, and the second takes them along or lets them go.</summary>
+        CompanionFile tapped;
 
         public ImportView(VisualElement root, WandererStage stage, Action shown, Action<VisualElement> watch, Action back)
         {
@@ -55,7 +57,7 @@ namespace Nostravector
                 foreach (var file in game)
                 {
                     var item = new Guest(file, file.name.ToUpperInvariant());
-                    item.Chosen += () => Toggle(file);
+                    item.Chosen += () => { if (Mobile.On && tapped != file) { tapped = file; return; } Toggle(file); };
                     guests.Add(item);
                     rows.Add(item);
                     Lines.Add(item);
@@ -88,7 +90,16 @@ namespace Nostravector
         {
             save = from;
             save.standing ??= new Standing();
-            current = guests[0].file;
+            Stand(tapped = guests[0].file);
+        }
+
+        /// <summary>The line of somebody else was selected.</summary>
+        public void Look(VisualElement line) { if (line is Guest g && g.file != null && g.file != current) Stand(g.file); }
+
+        /// <summary>They stand on the ridge, and the text is about them.</summary>
+        void Stand(CompanionFile file)
+        {
+            current = file;
             Refresh();
             stage.ShowGuest(current.Look(stage.Catalog), Morals.Dusk(save.standing.Known(current.id)?.at ?? 0f));
             shown();
@@ -96,7 +107,7 @@ namespace Nostravector
 
         void Toggle(CompanionFile file)
         {
-            current = file;
+            if (file != current) Stand(file);
             if (Here is Comrade here) save.party.Remove(here);
             else save.party.Add(new Comrade { id = file.id });
             Changed();
@@ -109,7 +120,7 @@ namespace Nostravector
             {
                 bool here = save.party.Exists(c => c.id == g.file.id);
                 g.Note = here ? "In your party" : "Not imported";
-                g.detail = here ? $"Choose {g.file.Him} again to let {g.file.Him} go." : $"Choose {g.file.Him} to bring {g.file.Him} into your party. {g.file.He} walks, works and fights beside you in the open world.";
+                g.detail = here ? $"{(Mobile.On ? "Tap" : "Choose")} {g.file.Him} again to let {g.file.Him} go." : $"{(Mobile.On ? $"Tap {g.file.Him} again" : $"Choose {g.file.Him}")} to bring {g.file.Him} into your party. {g.file.He} walks, works and fights beside you in the open world.";
             }
             about.text = $"{current.title}. Born {current.born}, {current.home}.\n\n{current.about}";
             // Without a bond he has seen nothing of what this wanderer does.

@@ -323,6 +323,7 @@ namespace Nostravector
                 if (!Mobile.Touching) people.Reveal(line);
                 if (line is PersonItem somebody && somebody.Person != people.Current) people.Preview(somebody.Person);
             }
+            if (view == importPanel && lines != dialogLines && !locked) imports.Look(line);
             Tell(line);
         }
 
