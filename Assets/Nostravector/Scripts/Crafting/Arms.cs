@@ -47,12 +47,12 @@ namespace Nostravector
         /// </summary>
         public static readonly (Grip grip, Matter matter, string name, string about)[] Named =
         {
-            (Grip.Sword, Thermal, "Energy sword", "Orion Mascar\u2019s. A blade of blue light on a dark hilt."),
+            (Grip.Sword, Thermal, "Lion of Harbin", "Orion Mascar\u2019s energy sword. A blade of blue light on a dark hilt."),
             (Grip.Axe, new Matter { id = "ice", item = "", name = "Ice", body = new Color(0.62f, 0.67f, 0.72f), edge = new Color(0.80f, 0.36f, 0.10f), guard = 12 }, "Ice axe", "James Brown\u2019s. Made for climbing, and good for more than that."),
             (Grip.Sword, new Matter { id = "service", item = "", name = "Service", body = new Color(0.76f, 0.79f, 0.83f), edge = new Color(0.69f, 0.55f, 0.24f), guard = 14 }, "Service sabre", "Thomas Hawthorne\u2019s. British Command issue, with a brass guard."),
             (Grip.Naginata, new Matter { id = "collective", item = "", name = "Collective", body = new Color(0.24f, 0.26f, 0.29f), edge = new Color(0.54f, 0.23f, 0.20f), glow = new Color(1f, 0.36f, 0.22f), guard = 22 }, "Collective glaive", "Javek\u2019s, from the days when the Grob Collective was his. He calls it a walking stick."),
             (Grip.Sword, new Matter { id = "luck", item = "", name = "Lucky", body = new Color(0.68f, 0.71f, 0.72f), edge = new Color(0.48f, 0.29f, 0.16f), guard = 13 }, "Lucky machete", "Nico Brown\u2019s, from the shed behind the farmhouse. The pistols stay in their holsters."),
-            (Grip.Scythe, Mascar, "Cyan scythe", "Croxian Mascar\u2019s. Four blades on one shaft, and an edge of cyan light in each."),
+            (Grip.Scythe, Mascar, "Reaper Mascar", "Croxian Mascar\u2019s scythe. Four blades on one shaft, and an edge of cyan light in each."),
             (Grip.Sword, new Matter { id = "toledo", item = "", name = "Toledo", body = new Color(0.79f, 0.82f, 0.85f), edge = new Color(0.55f, 0.16f, 0.16f), guard = 16 }, "Toledo sword", "Malia de Toro\u2019s. Spanish steel, kept sharper than any order she was ever given."),
             (Grip.Axe, Hermit, "Craftsman\u2019s hammer", "Khazglar\u2019s. It has mended more engines than it has broken bones."),
             (Grip.Axe, Cutter, "Grinding cutter", "Charon\u2019s. Made for ice, rock and airlock doors."),
@@ -61,6 +61,9 @@ namespace Nostravector
             (Grip.Naginata, new Matter { id = "andromeda", item = "", name = "Andromedan", body = new Color(0.73f, 0.70f, 0.80f), edge = new Color(0.29f, 0.23f, 0.47f), glow = new Color(0.71f, 0.55f, 1.00f), guard = 32 }, "Andromedan blade", "Tyrotaronus\u2019s. He held a galaxy with it once, and will not say how he lost it."),
             (Grip.Sword, new Matter { id = "usurper", item = "", name = "Usurper", body = new Color(0.08f, 0.07f, 0.09f), edge = new Color(0.23f, 0.07f, 0.09f), glow = new Color(0.88f, 0.15f, 0.11f), guard = 26 }, "Black sword", "Lord Sevirrus\u2019s. He took an empire with it, and lost it again.")
         };
+
+        /// <summary>Those of them whose name keeps its capital inside a sentence.</summary>
+        public static readonly string[] Titled = { "thermal", "mascar", "collective", "toledo", "andromeda" };
 
         public static bool IsWeapon(string id) => Of(id).grip > Grip.Pick;
 

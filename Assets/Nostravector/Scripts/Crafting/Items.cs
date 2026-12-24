@@ -12,6 +12,8 @@ namespace Nostravector
     public class Item
     {
         public string id, name, about;
+        /// <summary>The name inside a sentence, for things that have one of their own. Empty for a name in small letters.</summary>
+        public string called;
         public Color colour;
         public Shape shape;
     }
@@ -164,7 +166,7 @@ namespace Nostravector
             foreach (var (grip, m, name, about) in Arms.Named)
             {
                 string id = Arms.Id(grip, m);
-                all[id] = new Item { id = id, name = name, colour = m.glow.maxColorComponent > 0f ? m.glow : m.body, shape = Weapons.First(w => w.grip == grip).shape, about = $"{about} Strikes for {Arms.Bite(grip, m)}. There is only one." };
+                all[id] = new Item { id = id, name = name, called = Arms.Titled.Contains(m.id) ? name : char.ToLowerInvariant(name[0]) + name.Substring(1), colour = m.glow.maxColorComponent > 0f ? m.glow : m.body, shape = Weapons.First(w => w.grip == grip).shape, about = $"{about} Strikes for {Arms.Bite(grip, m)}. There is only one." };
             }
             foreach (var m in Armours)
                 for (int s = 0; s < Slots; s++)
@@ -183,6 +185,8 @@ namespace Nostravector
         public static Item Get(string id) => id != null && all.TryGetValue(id, out var item) ? item : new Item { id = id, name = "Unknown thing", about = "", colour = Color.grey };
         public static bool Exists(string id) => id != null && all.ContainsKey(id);
         public static string Name(string id) => Get(id).name;
+        /// <summary>The same inside a sentence: "an iron sword", but "the Lion of Harbin".</summary>
+        public static string Called(string id) => Get(id) is var item && !string.IsNullOrEmpty(item.called) ? item.called : item.name.ToLowerInvariant();
 
         public static string Armour(int slot, Matter of) => $"armour.{of.id}.{slot}";
 
@@ -198,7 +202,7 @@ namespace Nostravector
         public static Matter Wall(string id) => Array.Find(Walls, m => m.id == id) ?? Walls[0];
 
         /// <summary>"4 wood, 2 stone".</summary>
-        public static string List(IEnumerable<(string item, int count)> things) => string.Join(", ", things.Select(t => $"{t.count} {Name(t.item).ToLowerInvariant()}"));
+        public static string List(IEnumerable<(string item, int count)> things) => string.Join(", ", things.Select(t => $"{t.count} {Called(t.item)}"));
 
         public static Color Hex(int rgb) => new Color(((rgb >> 16) & 255) / 255f, ((rgb >> 8) & 255) / 255f, (rgb & 255) / 255f, 1f);
     }

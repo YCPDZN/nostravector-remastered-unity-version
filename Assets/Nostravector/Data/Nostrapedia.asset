@@ -315,7 +315,7 @@ MonoBehaviour:
       - label: Family
         value: His son, a general born in the United Kingdom
       - label: Weapon
-        value: Energy sword
+        value: Lion of Harbin, an energy sword
       - label: Alignment
         value: Chaotic Good
       text:
@@ -366,6 +366,8 @@ MonoBehaviour:
         value: Malia de Toro
       - label: Formerly
         value: A soldier of Terra Imperia
+      - label: Weapon
+        value: Reaper Mascar, a scythe with four blades
       - label: Alignment
         value: Neutral Good
       text:

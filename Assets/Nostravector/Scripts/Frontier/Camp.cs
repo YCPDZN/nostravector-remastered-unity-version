@@ -184,13 +184,13 @@ namespace Nostravector
             string before = Bag.InHand;
             mining = 0f;
             Bag.HoldNext(by);
-            if (Bag.InHand == before) { ui.Gain(before == null ? "There is nothing in your bag to hold" : $"Only the {Items.Name(before).ToLowerInvariant()} to hold", false); return; }
+            if (Bag.InHand == before) { ui.Gain(before == null ? "There is nothing in your bag to hold" : $"Only the {Items.Called(before)} to hold", false); return; }
             Taken();
         }
 
         void Taken()
         {
-            ui.Gain(Bag.InHand == null ? "Empty hands" : $"In your hand: {Items.Name(Bag.InHand).ToLowerInvariant()}");
+            ui.Gain(Bag.InHand == null ? "Empty hands" : $"In your hand: {Items.Called(Bag.InHand)}");
             Sounded?.Invoke(built, 0.3f);
             Changed?.Invoke();
         }
@@ -203,7 +203,7 @@ namespace Nostravector
             var blow = ore.Strike(player.at, player.heading, Bag.Pick, 0.5f * skill);
             if (blow.node != null)
             {
-                if (blow.tooHard) ui.Gain($"{blow.node.lode.name}: it takes a {Items.Name(Items.Picks[blow.node.lode.tier]).ToLowerInvariant()}", false);
+                if (blow.tooHard) ui.Gain($"{blow.node.lode.name}: it takes a {Items.Called(Items.Picks[blow.node.lode.tier])}", false);
                 if (blow.broke) { Pocket(blow.found); Earned?.Invoke(blow.node.lode.item == OreField.Crate ? Levels.Crate : Levels.Broken(blow.node.lode.item, 1)); Changed?.Invoke(); }
                 return true;
             }
@@ -220,7 +220,7 @@ namespace Nostravector
             foreach (var (item, count) in things)
             {
                 Bag.Add(item, count);
-                ui.Gain($"+{count} {Items.Name(item).ToLowerInvariant()}  \u00b7  {Bag.Count(item)}");
+                ui.Gain($"+{count} {Items.Called(item)}  \u00b7  {Bag.Count(item)}");
             }
         }
 
@@ -342,7 +342,7 @@ namespace Nostravector
         void FillBag(CraftPage page)
         {
             page.empty = "Your bag is empty. Hit rocks for stone and bushes for cloth, fell trees for wood, and break open the supply crates around the station.";
-            page.foot = $"Pickaxe: {(Bag.Pick == 0 ? "bare hands" : Items.Name(Items.Picks[Bag.Pick]).ToLowerInvariant())}. The best one in the bag is always used.   {Progress}";
+            page.foot = $"Pickaxe: {(Bag.Pick == 0 ? "bare hands" : Items.Called(Items.Picks[Bag.Pick]))}. The best one in the bag is always used.   {Progress}";
             foreach (var s in Bag.bag.OrderBy(s => Order(s.id)).ToList())
             {
                 var row = new CraftRow { item = s.id, label = Items.Name(s.id), note = "\u00d7 " + s.count, about = Items.Get(s.id).about };
@@ -429,7 +429,7 @@ namespace Nostravector
             if (!Bag.Pay(r.needs)) { ui.Gain(r.elsewhere ? "Carax ore is only found on Carax" : "Missing: " + Bag.Missing(r.needs), false); return; }
             Bag.Add(r.makes, r.count);
             Sounded?.Invoke(built, 0.55f);
-            ui.Gain($"+{r.count} {Items.Name(r.makes).ToLowerInvariant()}");
+            ui.Gain($"+{r.count} {Items.Called(r.makes)}");
             Earned?.Invoke(SortOf(r.makes) != Sort.Things || Arms.Of(r.makes).matter != null ? Levels.Gear : Levels.Craft);
             // A new weapon goes into the hand, and furniture straight to where it should stand.
             if (Arms.IsWeapon(r.makes)) Bag.Hold(r.makes);
@@ -471,7 +471,7 @@ namespace Nostravector
             foreach (var k in Pieces.All)
             {
                 if (!k.Building) continue;
-                page.rows.Add(new CraftRow { label = k.name, note = $"{k.cost} of any wall material", about = k.about + "\n\nMaterials: " + string.Join(", ", Items.Walls.Select(m => $"{m.name.ToLowerInvariant()} ({Bag.Count(m.item)} {Items.Name(m.item).ToLowerInvariant()})")) + ".", chosen = () => ToggleBuilding(k) });
+                page.rows.Add(new CraftRow { label = k.name, note = $"{k.cost} of any wall material", about = k.about + "\n\nMaterials: " + string.Join(", ", Items.Walls.Select(m => $"{m.name.ToLowerInvariant()} ({Bag.Count(m.item)} {Items.Called(m.item)})")) + ".", chosen = () => ToggleBuilding(k) });
             }
             bool any = false;
             foreach (var k in Pieces.All)

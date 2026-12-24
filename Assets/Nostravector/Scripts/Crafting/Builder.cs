@@ -86,7 +86,7 @@ namespace Nostravector
         public void Rotate() => spin++;
 
         public string Title => Kind.Building ? $"{Of.name} {Kind.name.ToLowerInvariant()}" : Kind.name;
-        public string Price => Kind.Building ? $"{Kind.cost} {Items.Name(Of.item).ToLowerInvariant()}  \u00b7  you have {bag.Count(Of.item)}" : $"{bag.Count(Kind.id)} in your bag";
+        public string Price => Kind.Building ? $"{Kind.cost} {Items.Called(Of.item)}  \u00b7  you have {bag.Count(Of.item)}" : $"{bag.Count(Kind.id)} in your bag";
         public bool Paid => Kind.Building ? bag.Count(Of.item) >= Kind.cost : bag.Count(Kind.id) > 0;
         /// <summary>What X would take down.</summary>
         public Placed Aimed => aimed;
@@ -145,7 +145,7 @@ namespace Nostravector
             else if (site == null) PlanFirst(hit, facing);
             else PlanGrid(eye, way, player, facing);
             Why ??= Near();
-            if (Why == null && !Paid) Why = Kind.Building ? $"Not enough {Items.Name(Of.item).ToLowerInvariant()}" : "None left in your bag";
+            if (Why == null && !Paid) Why = Kind.Building ? $"Not enough {Items.Called(Of.item)}" : "None left in your bag";
         }
 
         /// <summary>The first floor of a new building lies just above the highest ground under it.</summary>

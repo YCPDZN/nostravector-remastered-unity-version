@@ -109,7 +109,7 @@ namespace Nostravector
             if (!(Gift() is (string item, int count) gift)) return;
             Settle("share." + who.file.id, Soon);
             save.belongings.Take(gift.item, gift.count);
-            Deed(4, $"Shared your {Items.Name(gift.item).ToLowerInvariant()} with {who.file.First}");
+            Deed(4, $"Shared your {Items.Called(gift.item)} with {who.file.First}");
         }
 
         void Threaten(Companion who)
@@ -151,7 +151,7 @@ namespace Nostravector
             ui.StopTalking();
             CrowdOf(who).Dismiss(who.who.alignment == Alignment.Villain ? "You\u2019ll regret that." : Robbed[Random.Range(0, Robbed.Length)]);
             save.belongings.Add(item, count);
-            ui.Gain($"+{count} {Items.Name(item).ToLowerInvariant()}");
+            ui.Gain($"+{count} {Items.Called(item)}");
             Deed(-3, $"Robbed {name}");
         }
 

@@ -157,7 +157,7 @@ namespace Nostravector
             }
             // Nobody stands through a scene with a weapon in their hand.
             if (story.Holds || Absent) foreach (var c in All) if (!c.sparring) c.who.actor.Wield(null);
-            if (story.Now == JamesMeeting.Stage.Gone && !Absent && save.belongings.Part(story.Mate.file.id) is string left) ui.Gain($"James left your {Items.Name(left).ToLowerInvariant()} behind");
+            if (story.Now == JamesMeeting.Stage.Gone && !Absent && save.belongings.Part(story.Mate.file.id) is string left) ui.Gain($"James left your {Items.Called(left)} behind");
             foreach (var c in imported)
             {
                 // Scenes are James's. The others step out of the picture.
@@ -222,7 +222,7 @@ namespace Nostravector
         void ShowTrade(Companion who)
         {
             string theirs = WeaponOf(who), first = who.file.First;
-            string what = theirs != null ? Items.Name(theirs).ToLowerInvariant() : "nothing";
+            string what = theirs != null ? Items.Called(theirs) : "nothing";
             var page = new CraftPage { title = "TRADE WEAPONS", foot = $"{who.file.name} carries: {what}." };
             page.rows.Add(new CraftRow { heading = true, label = "YOU GET" });
             page.rows.Add(new CraftRow { item = theirs, label = theirs != null ? Items.Name(theirs) : "Nothing", note = first + "\u2019s", about = theirs != null ? Items.Get(theirs).about : $"{first} has empty hands." });
@@ -251,8 +251,8 @@ namespace Nostravector
             if (!who.Close || !save.belongings.Trade(who.file.id, who.file.arms, given)) { ui.Gain("Not now", false); return; }
             showing = who;
             showUntil = Time.time + 6f;
-            ui.Gain($"{who.file.First} takes the {Items.Name(given).ToLowerInvariant()}");
-            if (theirs != null) ui.Gain($"+1 {Items.Name(theirs).ToLowerInvariant()}");
+            ui.Gain($"{who.file.First} takes the {Items.Called(given)}");
+            if (theirs != null) ui.Gain($"+1 {Items.Called(theirs)}");
             Traded?.Invoke();
         }
 
@@ -292,7 +292,7 @@ namespace Nostravector
             {
                 var rival = chosen;
                 string carries = WeaponOf(rival);
-                page.rows.Add(new CraftRow { item = carries, label = "Trade weapons", note = carries != null ? Items.Name(carries).ToLowerInvariant() : "empty hands", about = "Give them a weapon out of your bag for the one they carry. They fight with whatever you give them, and what they had is yours to hold.", chosen = () => ShowTrade(rival) });
+                page.rows.Add(new CraftRow { item = carries, label = "Trade weapons", note = carries != null ? Items.Called(carries) : "empty hands", about = "Give them a weapon out of your bag for the one they carry. They fight with whatever you give them, and what they had is yours to hold.", chosen = () => ShowTrade(rival) });
                 page.rows.Add(new CraftRow { label = "Care to spar?", about = "A friendly bout. Nobody is hurt.", chosen = () => { ui.CloseSheet(); spar(rival); } });
                 page.rows.Add(new CraftRow { label = "Share your supplies", note = Mobile.On ? "" : "6", about = "Two pieces of cloth or coal, or some wood, to keep warm. A good deed: +4.", chosen = () => { ui.CloseSheet(); Shared(rival); } });
                 page.rows.Add(new CraftRow { label = "Intimidate", note = Mobile.On ? "" : "7", about = "Remind them who gives the orders. An evil deed: \u22124.", chosen = () => { ui.CloseSheet(); Threatened(rival); } });
@@ -375,7 +375,7 @@ namespace Nostravector
             foreach (var (item, count) in things)
             {
                 save.belongings.Add(item, count);
-                ui.Gain($"{who.file.First}: +{count} {Items.Name(item).ToLowerInvariant()}  \u00b7  {save.belongings.Count(item)}");
+                ui.Gain($"{who.file.First}: +{count} {Items.Called(item)}  \u00b7  {save.belongings.Count(item)}");
             }
             if (things.Count > 0) Earned?.Invoke(things.Max(t => Levels.Broken(t.item, t.count)) * 0.5f);
         }
