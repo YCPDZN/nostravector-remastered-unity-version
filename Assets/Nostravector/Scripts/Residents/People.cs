@@ -52,13 +52,25 @@ namespace Nostravector
     /// </summary>
     public static class Residents
     {
-        public const int Most = 500, MostWanderers = 500, TopLevel = 110;
+        public const int Most = 500, MostWanderers = 500;
         public const string Antarctica = "Antarctica";
         public const double LevelMinutes = 30;
 
-        /// <summary>They gain about a level every half hour, whether or not the game is running.</summary>
-        public static int Level(Resident r, DateTime utc) =>
-            Math.Min(TopLevel, Math.Max(1, r.level) + (int)(Math.Max(0, Away(r, utc).TotalMinutes) / LevelMinutes));
+        /// <summary>The level of the wanderer who is being played.</summary>
+        public static int PlayerLevel { get; set; } = 1;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => PlayerLevel = 1;
+
+        /// <summary>
+        /// They gain about a level every half hour, whether or not the game is running, until they are as far as the player. From there they
+        /// rise together. Whoever was sent with more than that keeps it, and waits for the player to catch up.
+        /// </summary>
+        public static int Level(Resident r, DateTime utc)
+        {
+            int sent = Math.Max(1, r.level);
+            return Math.Min(sent + (int)(Math.Max(0, Away(r, utc).TotalMinutes) / LevelMinutes), Math.Max(sent, PlayerLevel));
+        }
 
         public static TimeSpan Away(Resident r, DateTime utc) => utc - new DateTime(r.sentAtUtcTicks, DateTimeKind.Utc);
 

@@ -29,7 +29,8 @@ namespace Nostravector
             int gained = Difficulties.Experience(raw), now;
             growth.experience += gained;
             ui.Grown(growth.experience, gained);
-            if ((now = growth.Level) > before) tidings.Enqueue((Levels.Brings(before, now), $"Level {now}"));
+            Residents.PlayerLevel = now = growth.Level;
+            if (now > before) tidings.Enqueue((Levels.Brings(before, now), $"Level {now}"));
         }
 
         /// <summary>One more piece in the world than there has ever been.</summary>

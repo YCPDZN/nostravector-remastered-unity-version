@@ -210,14 +210,15 @@ namespace Nostravector
             return -1;
         }
 
-        /// <summary>How much of the house stands: a piece every forty seconds, and more storeys as they grow in level.</summary>
+        /// <summary>How much of the house stands: a piece every forty seconds, and more storeys the longer they live here.</summary>
         public static List<Placed> House(Resident r, DateTime utc)
         {
             double minutes = Residents.Away(r, utc).TotalMinutes, start = BuildAfter;
             int count = 0;
             foreach (var (size, level) in new[] { (1, 1), (2, 25), (3, 60) })
             {
-                // Each part waits for its level, counted from the one they were sent with, and for the part before it.
+                // Each part waits for the time it takes to get from the level they were sent with to this one, and for the part before it.
+                // How far the player is does not matter here, so nobody's upper floor comes and goes with whoever is played.
                 start = Math.Max(start, Math.Max(0, level - Math.Max(1, r.level)) * Residents.LevelMinutes);
                 if (minutes <= start) break;
                 int whole = Plan(r, size).Count, up = (int)Math.Min(whole - count, (minutes - start) * 60.0 / SecondsPerPiece);

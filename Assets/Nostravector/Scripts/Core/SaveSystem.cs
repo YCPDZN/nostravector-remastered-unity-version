@@ -117,6 +117,7 @@ namespace Nostravector
         {
             var save = Read(FilePath);
             Difficulties.Current = save?.difficulty ?? Difficulty.Normal;
+            Residents.PlayerLevel = save?.growth?.Level ?? 1;
             return save;
         }
 
@@ -137,6 +138,7 @@ namespace Nostravector
         {
             save.savedAtUtcTicks = DateTime.UtcNow.Ticks;
             Difficulties.Current = save.difficulty;
+            Residents.PlayerLevel = save.growth?.Level ?? 1;
             Write(save, FilePath);
         }
 

@@ -159,10 +159,12 @@ namespace Nostravector
                 if (scattered) { nextLook = clock + 0.12f; break; }
             }
             started = true;
+            // They rise together with the player. One of them says so for all.
+            bool told = false;
             foreach (var a in Around)
             {
                 int level = Residents.Level(a.who, now);
-                if (level > a.level) Speak(a, speech.Say("ding", a.who, a.mind));
+                if (level > a.level && !told && !(a.who is Stranger)) { told = true; Speak(a, speech.Say("ding", a.who, a.mind)); }
                 a.level = level;
             }
         }
