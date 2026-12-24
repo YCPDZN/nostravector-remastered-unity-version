@@ -579,6 +579,50 @@
           "wind": true
         },
         {
+          "id": "nico",
+          "name": "Nico Brown",
+          "title": "Lady Luck",
+          "chapter": 2,
+          "stance": "Warm, quick and stubbornly hopeful. Nico has already lost one century; she does not intend to waste this one.",
+          "facts": [
+            {
+              "label": "Species",
+              "value": "Human"
+            },
+            {
+              "label": "Born",
+              "value": "2000 AD"
+            },
+            {
+              "label": "Cryogenic sleep",
+              "value": "2030 AD – 2123 AD"
+            },
+            {
+              "label": "Home",
+              "value": "A farmhouse east of town, Africa"
+            },
+            {
+              "label": "Son",
+              "value": "Orion, born 2125 AD"
+            },
+            {
+              "label": "Alignment",
+              "value": "Neutral Good"
+            }
+          ],
+          "text": [
+            "Nico was born in 2000 AD. In 2030 AD she was cryogenically frozen, and she did not wake again until 2123 AD, more than ninety years later, into a world that had fought a Third World War and rebuilt itself without her.",
+            "She made a new life anyway: a farmhouse on the savanna east of town, a husband, and in 2125 AD a son. She named him Orion, after the three stars of Orion’s Belt that her grandmother used to show her. It was a promise made long before she ever met Orion Mascar.",
+            "She met you on the night he was born, when lions broke into her home and Orion answered her call. After Chapter II she travels with you."
+          ],
+          "figure": "Nico",
+          "model": "Nico",
+          "height": 1.7,
+          "modelHeight": 1.7,
+          "lookRange": 0.6,
+          "wind": false
+        },
+        {
           "id": "croxian",
           "name": "Croxian Mascar",
           "title": "Former soldier of Terra Imperia",

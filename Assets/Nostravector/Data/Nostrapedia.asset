@@ -320,6 +320,29 @@ MonoBehaviour:
       - "Orion Mascar was born in 2069 AD and has lived through more of humanity\u2019s worst century than most people would care to. He was in his twenties when the Third World War ended, and he has spent the decades since helping people rebuild, usually without asking anyone\u2019s permission."
       - He is the father of a human general, a son born in the United Kingdom who grew up to command soldiers of his own. The two have not spoken in years. Orion will tell you that his boy is a fine soldier, and he will not tell you who his boy fights for.
       - Easy-going, generous and impossible to boss around, Orion is the kind of companion who will share his last ration with you and then argue with you about where you are going.
+    - id: nico
+      name: Nico Brown
+      title: Lady Luck
+      chapter: 2
+      body: {fileID: 6060319374459721324, guid: 57b973290ed34fd1ad075049ded63f79, type: 3}
+      stance: Warm, quick and stubbornly hopeful. Nico has already lost one century; she does not intend to waste this one.
+      facts:
+      - label: Species
+        value: Human
+      - label: Born
+        value: 2000 AD
+      - label: Cryogenic sleep
+        value: "2030 AD \u2013 2123 AD"
+      - label: Home
+        value: A farmhouse east of town, Africa
+      - label: Son
+        value: Orion, born 2125 AD
+      - label: Alignment
+        value: Neutral Good
+      text:
+      - Nico was born in 2000 AD. In 2030 AD she was cryogenically frozen, and she did not wake again until 2123 AD, more than ninety years later, into a world that had fought a Third World War and rebuilt itself without her.
+      - "She made a new life anyway: a farmhouse on the savanna east of town, a husband, and in 2125 AD a son. She named him Orion, after the three stars of Orion\u2019s Belt that her grandmother used to show her. It was a promise made long before she ever met Orion Mascar."
+      - She met you on the night he was born, when lions broke into her home and Orion answered her call. After Chapter II she travels with you.
     - id: croxian
       name: Croxian Mascar
       title: Former soldier of Terra Imperia
