@@ -535,7 +535,7 @@ namespace Nostravector
             foreach (var v in town.Sites.Where(v => v.site.owner.Length == 0 || v.site.owner == Station).OrderBy(v => Group(v.site)))
                 foreach (var p in v.site.pieces)
                 {
-                    if (p.kind != "teleporter" || p == here || !open && Group(v.site) > 0) continue;
+                    if (p.kind != "teleporter" || p == here || !open && Group(v.site) > 0 || v.site.id == "farm" && !save.station.called) continue;
                     if (group != Group(v.site)) page.rows.Add(new CraftRow { heading = true, label = PadGroups[group = Group(v.site)] });
                     var sight = group > 0 ? Sights.Get(v.site.id) : null;
                     var place = p;

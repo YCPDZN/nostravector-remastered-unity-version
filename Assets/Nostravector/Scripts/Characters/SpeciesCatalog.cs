@@ -95,6 +95,11 @@ namespace Nostravector
     public class SpeciesCatalog : ScriptableObject
     {
         public SpeciesEntry[] entries;
+        [Tooltip("People who only appear in the story, in their own clothes. Found by the name of their prefab.")]
+        public WandererBody[] story = Array.Empty<WandererBody>();
+
+        /// <summary>Null when the project has not been set up with them yet.</summary>
+        public WandererBody Person(string name) => Array.Find(story, b => b != null && b.name == name);
 
         public SpeciesEntry this[Species species]
         {

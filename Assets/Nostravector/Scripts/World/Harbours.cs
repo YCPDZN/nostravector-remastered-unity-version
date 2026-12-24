@@ -166,7 +166,7 @@ namespace Nostravector
             m.Haunt(6f, 66f, 6f); m.Haunt(-6f, 90f, 6f);
         }
 
-        static void Acacia(Mason m, float x, float z, float s)
+        internal static void Acacia(Mason m, float x, float z, float s)
         {
             float lean = m.Luck(-0.5f, 0.5f) * s;
             var fork = new Vector3(x + lean * 0.5f, 1.9f * s, z);

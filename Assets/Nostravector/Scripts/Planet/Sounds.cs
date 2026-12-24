@@ -240,5 +240,63 @@ namespace Nostravector
                 return (a - b) * (0.15f + turn);
             }, true);
         }
+
+        // ------------------------------------------------------------ the night of the lions
+
+        /// <summary>An old telephone in a coat: two bells, twice.</summary>
+        public static AudioClip Ring() => Make("Ring", 2.1f, (t, r) =>
+        {
+            float u = Mathf.Repeat(t, 1.1f), on = u < 0.72f ? Mathf.Clamp01(u * 60f) * Mathf.Clamp01((0.72f - u) * 30f) : 0f;
+            float strike = 0.55f + 0.45f * Mathf.Sign(Mathf.Sin(t * Mathf.PI * 2f * 21f));
+            return (Mathf.Sin(t * Mathf.PI * 2f * 1046f) * strike + Mathf.Sin(t * Mathf.PI * 2f * 1318f) * (1f - strike * 0.6f) + 0.25f * Mathf.Sin(t * Mathf.PI * 2f * 2637f)) * on;
+        });
+
+        /// <summary>A lion. The short one is what it does before it jumps, the pained one when it has been hit.</summary>
+        public static AudioClip Roar(int kind)
+        {
+            float a = 0f, b = 0f, phase = 0f, seconds = kind == 0 ? 1.9f : kind == 1 ? 0.85f : 0.55f;
+            return Make(kind == 0 ? "Roar" : kind == 1 ? "Growl" : "Yelp", seconds, (t, r) =>
+            {
+                float u = t / seconds, bell = kind == 1 ? Mathf.Pow(Mathf.Sin(u * Mathf.PI), 0.7f) : Mathf.Clamp01(t * 14f) * Mathf.Pow(1f - u, kind == 0 ? 1.1f : 1.6f);
+                float pitch = kind == 0 ? Mathf.Lerp(118f, 62f, u) + 26f * Mathf.Sin(u * Mathf.PI) : kind == 1 ? 58f + 14f * u : Mathf.Lerp(260f, 130f, u);
+                phase += pitch / Rate;
+                // The throat: a hard buzz that flutters, with breath in it.
+                float buzz = 0f;
+                for (int k = 1; k < 9; k++) buzz += Mathf.Sin(phase * Mathf.PI * 2f * k + k * k) / Mathf.Sqrt(k);
+                float flutter = 0.62f + 0.38f * Mathf.Sin(t * Mathf.PI * 2f * (kind == 1 ? 27f : 34f) + 2f * Mathf.Sin(t * 19f));
+                a += (White(r) - a) * 0.16f; b += (a - b) * 0.03f;
+                return (buzz * 0.42f + (a - b) * (kind == 2 ? 1.2f : 2.1f)) * flutter * bell;
+            });
+        }
+
+        /// <summary>The first thing somebody ever says.</summary>
+        public static AudioClip Cry()
+        {
+            float phase = 0f, a = 0f, b = 0f;
+            return Make("Cry", 2.3f, (t, r) =>
+            {
+                // Three wails, each a little longer than the one before.
+                float u = t < 0.55f ? t / 0.55f : t < 1.3f ? (t - 0.6f) / 0.7f : (t - 1.38f) / 0.92f;
+                if (u <= 0f || u >= 1f) return 0f;
+                float bell = Mathf.Clamp01(u * 9f) * Mathf.Pow(1f - u, 0.45f), pitch = 395f + 105f * Mathf.Sin(Mathf.Pow(u, 0.7f) * Mathf.PI) + 9f * Mathf.Sin(t * 37f);
+                phase += pitch / Rate;
+                float buzz = 0f;
+                for (int k = 1; k < 8; k++) buzz += Mathf.Sin(phase * Mathf.PI * 2f * k) * Mathf.Exp(-Mathf.Pow((pitch * k - 1150f) / 620f, 2f)) + 0.25f * Mathf.Sin(phase * Mathf.PI * 2f * k) / k;
+                a += (White(r) - a) * 0.4f; b += (a - b) * 0.1f;
+                return (buzz * 0.55f + (a - b) * 0.16f) * bell;
+            });
+        }
+
+        /// <summary>One shot, and what the hills make of it.</summary>
+        public static AudioClip Shot()
+        {
+            float a = 0f, b = 0f;
+            return Make("Shot", 1.2f, (t, r) =>
+            {
+                float w = White(r);
+                a += (w - a) * 0.45f; b += (w - b) * 0.05f;
+                return a * Mathf.Exp(-t * 42f) * 2.4f + Mathf.Sin(t * 300f * Mathf.Exp(-t * 9f)) * Mathf.Exp(-t * 20f) + b * (Mathf.Exp(-t * 6f) + 0.5f * Mathf.Exp(-Mathf.Abs(t - 0.28f) * 9f)) * 1.3f;
+            });
+        }
     }
 }

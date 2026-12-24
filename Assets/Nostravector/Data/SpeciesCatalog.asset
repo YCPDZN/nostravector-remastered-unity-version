@@ -788,3 +788,5 @@ MonoBehaviour:
       hair: []
     leaders:
     - {fileID: 5646834268645996651, guid: 258280824da705544a94e0f9b263dde2, type: 3}
+  story:
+  - {fileID: 6060319374459721324, guid: 57b973290ed34fd1ad075049ded63f79, type: 3}

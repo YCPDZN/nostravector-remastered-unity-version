@@ -33,6 +33,7 @@ namespace Nostravector
             tale = CampStory.Begin(planet, story, ui, camp, player, save);
             escape = Escape.Begin(planet, life, story, party, ui, camp, player, save, real, catalog, step, (clip, loud) => { effects.pitch = 1f; effects.PlayOneShot(clip, loud * GameSettings.Master * GameSettings.Effects); });
             escape.Changed += () => Snapshot();
+            escape.Good = Deed;
             escape.Tell = (small, big) => tidings.Enqueue((small, big));
             escape.Face = degrees => { orbit = degrees; tilt = 12f; placed = false; };
             escape.Carry = (latitude, longitude) =>
@@ -349,7 +350,7 @@ namespace Nostravector
             foreach (var s in Sights.All) Add(s.name, s.kind == SightKind.City ? "city" : s.kind == SightKind.Wonder ? "wonder" : "camp", (s.latitude, s.longitude), $"{s.country}{(save.station.seen.Contains(Been + s.id) ? "  \u00b7  visited" : "")}");
             if (!close) foreach (var (name, latitude, longitude) in WorldPlaces.Landscapes) Add(name, "region", (latitude, longitude));
             if (close) foreach (var a in animals.Around) Add(a.kind.name, "animal", planet.PlaceOf(a.at));
-            foreach (var s in Sights.Story) if (s.id == "ferry" ? save.station.dreamt : save.station.landed) Add(s.name, "camp", (s.latitude, s.longitude), s.country);
+            foreach (var s in Sights.Story) if (s.id == "ferry" ? save.station.dreamt : s.id == "farm" ? save.station.called : save.station.landed) Add(s.name, "camp", (s.latitude, s.longitude), s.country);
             foreach (var r in save.works.rovers) Add("Rover", "home", (r.latitude, r.longitude));
 
             var reached = save.station.continents;

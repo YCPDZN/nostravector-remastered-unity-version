@@ -27,6 +27,10 @@ namespace Nostravector
         public float clutch;
         /// <summary>0 standing, 1 down on one knee.</summary>
         public float kneel;
+        /// <summary>0 standing, 1 on the edge of a bed, with one hand in their lap and the other out to their left.</summary>
+        public float seated;
+        /// <summary>An arm a scene has a use for: the upper arm, the forearm, and how much of it, 0 to 1.</summary>
+        [System.NonSerialized] public (Vector3 upper, Vector3 fore, float much) leftArm, rightArm;
         /// <summary>Raises the right arm, for a lantern.</summary>
         public float raise;
         /// <summary>Folds both arms across the chest against the cold.</summary>
@@ -68,12 +72,18 @@ namespace Nostravector
         /// <summary>Puts somebody into the scene, dressed and ready to be moved.</summary>
         public static PrologueActor Cast(string name, WandererLook look, SpeciesCatalog catalog, Transform parent)
         {
+            var entry = catalog[look.species];
+            return Cast(name, entry.BodyFor(look), parent, body => body.Apply(look, entry));
+        }
+
+        /// <summary>The same for somebody who always looks the way they were modelled.</summary>
+        public static PrologueActor Cast(string name, WandererBody model, Transform parent, System.Action<WandererBody> dress = null)
+        {
             var root = new GameObject(name).transform;
             root.SetParent(parent, false);
-            var entry = catalog[look.species];
-            var body = Instantiate(entry.BodyFor(look), root);
+            var body = Instantiate(model, root);
             body.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
-            body.Apply(look, entry);
+            dress?.Invoke(body);
             var actor = root.gameObject.AddComponent<PrologueActor>();
             actor.Take(body);
             if (!actor.Rigged) body.LetLimbsPart();     // the others have hands that were never joined to their legs
@@ -116,7 +126,7 @@ namespace Nostravector
             bool legs = HasLegs;
 
             // On their knees the hips drop by a shin; face down they rest on the drift they fell into.
-            float drop = Mathf.Lerp(-0.48f * knees, 0.05f, fall) - 0.42f * kneel;
+            float drop = Mathf.Lerp(-0.48f * knees, 0.05f, fall) - 0.42f * kneel - 0.31f * seated;
             float bob = Mathf.Abs(c) * 0.035f * walk - 0.05f * walk;
             transform.SetPositionAndRotation(ground + new Vector3(0f, drop + bob, 0f),
                 Quaternion.Euler(0f, yaw, 0f) * Quaternion.Euler(90f * fall, 0f, sway * (1f - fall)));
@@ -140,6 +150,7 @@ namespace Nostravector
                 Turn(ThighR, right - 4f * down + 6f * kneel + 2f * fall - 24f * stepR - 12f * hop + 15f * lunge, 0f, 0f);
                 Turn(ShinL, bendL + 92f * down + 84f * kneel + 5f * fall + 44f * stepL + 24f * hop + 28f * lunge, 0f, 0f);
                 Turn(ShinR, bendR + 88f * down + 84f * kneel + 3f * fall + 44f * stepR + 24f * hop + 6f * lunge, 0f, 0f);
+                if (seated > 0f) { pose[ThighL].x -= 78f * seated; pose[ThighR].x -= 74f * seated; pose[ShinL].x += 80f * seated; pose[ShinR].x += 72f * seated; }
             }
 
             // Arms: swing, hug, brace for the fall, and finally lie where they landed.
@@ -152,6 +163,11 @@ namespace Nostravector
             Turn(ForearmL, foreL, 30f * hug, 0f);
             Turn(ArmR, armR, -16f * hug, -10f * raise - 14f * fall);
             Turn(ForearmR, foreR, -30f * hug, 0f);
+            if (seated > 0f)
+            {
+                pose[ArmR] = Vector3.Lerp(pose[ArmR], new Vector3(-24f, 0f, 2f), seated); pose[ForearmR] = Vector3.Lerp(pose[ForearmR], new Vector3(-46f, -18f, 0f), seated);
+                pose[ArmL] = Vector3.Lerp(pose[ArmL], new Vector3(-34f, 0f, -30f), seated); pose[ForearmL] = Vector3.Lerp(pose[ForearmL], new Vector3(-22f, 0f, 0f), seated);
+            }
             if (clutch > 0f)
             {
                 float c0 = Mathf.SmoothStep(0f, 1f, clutch) * (1f - fall);
@@ -159,6 +175,8 @@ namespace Nostravector
                 pose[ArmL] = Vector3.Lerp(pose[ArmL], new Vector3(pose[ArmL].x * 0.5f + 2f, 0f, -9f), c0); pose[ForearmL] = Vector3.Lerp(pose[ForearmL], new Vector3(-16f, 0f, 0f), c0);
             }
             if (supine > 0f) Lie();
+            if (leftArm.much > 0f) { pose[ArmL] = Vector3.Lerp(pose[ArmL], leftArm.upper, leftArm.much); pose[ForearmL] = Vector3.Lerp(pose[ForearmL], leftArm.fore, leftArm.much); }
+            if (rightArm.much > 0f) { pose[ArmR] = Vector3.Lerp(pose[ArmR], rightArm.upper, rightArm.much); pose[ForearmR] = Vector3.Lerp(pose[ForearmR], rightArm.fore, rightArm.much); }
             if (Rigged) Express(beat, t);
             Move(dt);
             Settle();

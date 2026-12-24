@@ -190,14 +190,21 @@ namespace Nostravector
         void Draw(PrologueActor who)
         {
             if (gun != null) return;
-            gun = new GameObject("James's pistol").transform;
-            gun.SetParent(transform, false);
+            gun = Pistol("James's pistol");
+            sound(Sounds.Clash(), 0.18f);
+        }
+
+        /// <summary>To be laid into somebody's hand.</summary>
+        Transform Pistol(string name)
+        {
+            var pistol = new GameObject(name).transform;
+            pistol.SetParent(transform, false);
             var pen = new Pen();
             pen.Paint(new Color(0.07f, 0.075f, 0.085f)).Box(0f, 0.035f, 0.075f, 0.030f, 0.042f, 0.21f).Box(0f, -0.035f, -0.012f, 0.028f, 0.11f, 0.045f);
             pen.Paint(new Color(0.20f, 0.21f, 0.23f)).Tube(new Vector3(0f, 0.040f, 0.17f), new Vector3(0f, 0.040f, 0.205f), 0.011f, 0.011f, 8);
             pen.Shine(new Color(0.95f, 0.45f, 0.18f)).Box(0f, 0.058f, 0.02f, 0.008f, 0.006f, 0.05f);
-            Shown.Under(gun, pen, "Pistol");
-            sound(Sounds.Clash(), 0.18f);
+            Shown.Under(pistol, pen, "Pistol");
+            return pistol;
         }
         void Holster() { if (gun != null) Destroy(gun.gameObject); gun = null; }
 
@@ -368,10 +375,17 @@ namespace Nostravector
             // Nobody is cut twice by the same throw, or before they have found their feet.
             if (chasing < grace) return;
             grace = chasing + 1.3f;
+            near = close;
+            if (Wound(raw, from)) dead = true;
+        }
+
+        /// <summary>What a blow, a scythe or a claw does to the player. True when it was one too many.</summary>
+        bool Wound(float raw, Vector3 from)
+        {
+            var body = player.actor;
             bool held = body.Guarded;
             float armour = Mathf.Clamp01(save.belongings.Guard / 100f), taken = Difficulties.DamageTaken(raw * (1f - 0.45f * armour)) * (held ? 0.35f : 1f);
             health -= taken;
-            near = close;
             hurt = Mathf.Max(hurt, held ? 0.4f : 0.85f);
             jolt = Mathf.Max(jolt, held ? 0.5f : 1.1f);
             var chest = player.at + new Vector3(0f, 1.15f * body.Body.Height / 1.85f, 0f);
@@ -386,7 +400,7 @@ namespace Nostravector
                 floor.y = Mathf.Max(planet.Height(floor.x, floor.z), town.Top(floor.x, floor.z, player.at.y + 0.3f)) + 0.015f;
                 if (!player.airborne && !player.swimming) blood.Pool(floor + away.normalized * 0.5f, Random.Range(0.5f, 0.9f), 0.5f);
             }
-            if (health <= 0f) dead = true;
+            return health <= 0f;
         }
 
         /// <summary>Beaten. It begins again from the pier.</summary>

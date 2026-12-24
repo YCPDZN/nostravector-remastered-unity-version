@@ -312,11 +312,11 @@ namespace Nostravector
             bool free = !escape.Mine && talkingTo == null && !leaving && !pause.Open && !pause.JustChanged && !story.Holds && !ui.MapOpen && !camp.SheetOpen && !chartOf.Open && !chartOf.JustChanged && !mobile.Open && !mobile.JustChanged && !jumping && planet.Ready;
             touch?.Tick(free);
             foreach (var b in planning) b.element.EnableInClassList("is-on", camp.Building);
-            if (touch != null) { command.element.EnableInClassList("is-on", !camp.Building && !bout.On); ringer.element.EnableInClassList("is-on", !camp.Building && !bout.On); shield.element.EnableInClassList("is-on", bout.On); jump.Text = bout.On ? "DODGE" : "JUMP"; swap.Text = camp.Driving ? "RADIO" : "SWAP"; Badge(); }
+            if (touch != null) { command.element.EnableInClassList("is-on", !camp.Building && !bout.On); ringer.element.EnableInClassList("is-on", !camp.Building && !bout.On); shield.element.EnableInClassList("is-on", bout.On || escape.Fights); jump.Text = bout.On || escape.Fights ? "DODGE" : "JUMP"; swap.Text = camp.Driving ? "RADIO" : "SWAP"; Badge(); }
             if (Gamepad.current?.buttonEast.isPressed == true) rolledAt = Time.unscaledTime;
             var keys = Read();
             if (ui.Sheet.Writing) keys = default;
-            if (bout.On || escape.Chased) { keys.map = keys.craft = keys.build = keys.use = keys.orders = keys.align = keys.phone = false; keys.order = keys.deed = 0; }
+            if (bout.On || escape.Chased || escape.Fights) { keys.map = keys.craft = keys.build = keys.use = keys.orders = keys.align = keys.phone = false; keys.order = keys.deed = 0; }
             if (Gamepad.current?.startButton.wasPressedThisFrame == true && !pause.Open) { Cancel(); free = false; }
             if (touch != null && touch.Menu.Pressed) { Cancel(); free = false; }
             if (chartOf.Open) { if (keys.align && !chartOf.JustChanged) chartOf.Close(); keys = default; }
@@ -361,7 +361,7 @@ namespace Nostravector
             float wanted = escape.Quiet || camp.radio.On ? 0f : story.Holds || tale.Speaking || pause.Open || mobile.Loud ? Behind : Open;
             if (wanted != score && !leaving) AudioDirector.Instance?.FadeMusic(score = wanted, 1.6f);
             Live(dt, free);
-            escape.Tick(dt, free, sky.Day);
+            escape.Tick(dt, free && !bout.On, sky.Day);
             shake = Mathf.Max(shake, escape.TakeJolt());
             Aim();
 
@@ -553,7 +553,7 @@ namespace Nostravector
         void Explore(Keys keys, float dt)
         {
             // In a bout the button that jumps rolls out of the way instead, and nobody flies off.
-            if (bout.On || escape.Chased) { keys.dodge |= keys.jump; keys.jump = keys.hold = false; }
+            if (bout.On || escape.Chased || escape.Fights) { keys.dodge |= keys.jump; keys.jump = keys.hold = false; }
             if (escape.Chased) { keys.sprint = escape.Sprints(keys.sprint && keys.move.sqrMagnitude > 0.04f, dt); keys.dodge &= escape.Rolls; }
             float a = (orbit + aslant) * Mathf.Deg2Rad;
             var wish = new Wish
@@ -580,8 +580,10 @@ namespace Nostravector
             if (Strikes()) { effects.pitch = UnityEngine.Random.Range(0.9f, 1.15f); effects.PlayOneShot(swing, 0.5f * loud); }
             if (body.Struck && !bout.On)
             {
-                var animal = animals.Struck(player.at, player.heading, camp.ArmReach);
-                if (camp.Struck()) { effects.PlayOneShot(smash, 0.8f * loud); shake = 0.7f; }
+                bool lion = escape.Struck(camp.ArmReach);
+                var animal = lion ? null : animals.Struck(player.at, player.heading, camp.ArmReach);
+                if (lion) { }
+                else if (camp.Struck()) { effects.PlayOneShot(smash, 0.8f * loud); shake = 0.7f; }
                 else if (animal != null) Hit(animal);
                 shake = Mathf.Max(shake, 0.18f);
             }

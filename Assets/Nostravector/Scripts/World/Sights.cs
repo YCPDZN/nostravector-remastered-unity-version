@@ -17,6 +17,8 @@ namespace Nostravector
         public float level;
         /// <summary>0 brings the ground to the level, 1 only digs, 2 only heaps up.</summary>
         public int way;
+        /// <summary>How much of it is bare sand, 0 to 1.</summary>
+        public float sand;
     }
 
     /// <summary>The moulds of one place, and how far from its middle anything of it can be felt.</summary>
@@ -30,7 +32,7 @@ namespace Nostravector
     /// <summary>A shape in metres east and north of the middle of a place.</summary>
     public struct Cut
     {
-        public float x0, z0, x1, z1, reach, fall, level;
+        public float x0, z0, x1, z1, reach, fall, level, sand;
         public int way;
     }
 
@@ -179,8 +181,22 @@ namespace Nostravector
             {
                 id = "harbour", name = "The Southern Harbour", kind = SightKind.Camp, country = "Africa \u00b7 the Indian Ocean", latitude = -6.8, longitude = 39.33438, flat = 118f, fall = 60f, level = 3.2f, padX = -101f, padZ = -14f, note = "One road, one crane that works, and a boat from the ice.", build = Harbours.Africa,
                 cuts = new[] { new Cut { x0 = 66f, z0 = 0f, x1 = -116f, z1 = 0f, reach = 20f, fall = 12f, level = 3.2f }, Dig(140f, -110f, 140f, 110f, 60f, -6f, 6f) }
+            },
+            new Sight
+            {
+                // South-east of the harbour, where the coast bends out: ten minutes on foot for them, one for a wanderer in a hurry.
+                id = "farm", name = "The Farmhouse", kind = SightKind.Camp, country = "Africa \u00b7 the Indian Ocean", latitude = -6.940388, longitude = 39.43955, flat = 26f, fall = 34f, padX = -18f, padZ = 5.5f, note = "East of town, past the dry riverbed. There is a lamp in the back room.", build = Farmhouse.Build,
+                cuts = Dry(3.5f, 8f, Farmhouse.Bed, 10.2f, 8.4f, 5.9f, 3.0f, 1.6f, 0.8f, 0.5f)
             }
         };
+
+        /// <summary>A riverbed without a river, so many metres above the sea along each stretch.</summary>
+        static Cut[] Dry(float reach, float fall, UnityEngine.Vector2[] bends, params float[] levels)
+        {
+            var cuts = new Cut[levels.Length];
+            for (int i = 0; i < cuts.Length; i++) cuts[i] = new Cut { x0 = bends[i].x, z0 = bends[i].y, x1 = bends[i + 1].x, z1 = bends[i + 1].y, reach = reach, fall = fall, level = levels[i], way = 1, sand = 0.85f };
+            return cuts;
+        }
 
         /// <summary>Whether the ground so many metres from the middle belongs to the place, so nothing grows or lies there.</summary>
         public static bool Covers(Sight s, double metres) => metres < s.flat * (s.wild || s.kind == SightKind.Camp ? 0.7f : 0.97f);
@@ -210,7 +226,7 @@ namespace Nostravector
                 foreach (var c in s.cuts)
                 {
                     // 3 is a hill measured from the level of the place itself.
-                    moulds.Add(new Mould { a = At(c.x0, c.z0), b = At(c.x1, c.z1), reach = c.reach, fall = c.fall, level = c.way == 3 ? s.level + c.level : c.level, way = c.way == 3 ? 2 : c.way });
+                    moulds.Add(new Mould { a = At(c.x0, c.z0), b = At(c.x1, c.z1), reach = c.reach, fall = c.fall, level = c.way == 3 ? s.level + c.level : c.level, way = c.way == 3 ? 2 : c.way, sand = c.sand });
                     g.reach = math.max(g.reach, math.max(math.length(new double2(c.x0, c.z0)), math.length(new double2(c.x1, c.z1))) + c.reach + c.fall);
                 }
                 g.count = moulds.Count - g.first;

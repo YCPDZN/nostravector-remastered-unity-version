@@ -7,7 +7,7 @@ using Random = UnityEngine.Random;
 namespace Nostravector
 {
     /// <summary>
-    /// Everybody who travels with the player: James once he was found, and whoever was imported on the main menu. Gives them orders,
+    /// Everybody who travels with the player: James once he was found, Orion Mascar from Chapter II on, and whoever was imported on the main menu. Gives them orders,
     /// speaks for them, and decides who says something in a fight. Another companion only needs an entry in CompanionLines.json and
     /// a body; everything here then works for them too.
     /// </summary>
@@ -48,6 +48,8 @@ namespace Nostravector
 
         /// <summary>What happens now is between the player and somebody else.</summary>
         public bool Absent;
+        /// <summary>The story keeps this one somewhere. Nobody sees them beside the player, and they take no orders.</summary>
+        public Companion Staying;
 
         public Hut Hut { get; private set; }
         /// <summary>The sheet that is open is this one.</summary>
@@ -64,28 +66,50 @@ namespace Nostravector
             voice = root.gameObject.AddComponent<AudioSource>();
             voice.playOnAwake = false;
             story.Mate = new Companion(CompanionFile.Get("james"), story.James, story.Pack, planet, life, player, this);
-            foreach (var comrade in save.party)
-            {
-                var file = CompanionFile.Get(comrade.id);
-                var look = file?.Look(catalog);
-                if (look == null) continue;
-                var actor = PrologueActor.Cast(file.name, look, catalog, root);
-                actor.Body.WearCape(false);         // nobody has one in the game they come from
-                var who = new Companion(file, new Explorer(actor, planet, life), Jetpack.Wear(actor, look.species), planet, life, player, this)
-                {
-                    bond = () => save.standing.Known(file.id), side = imported.Count % 2 == 0 ? -1f - imported.Count * 0.5f : 1.5f + imported.Count * 0.5f
-                };
-                imported.Add(who);
-                var lamp = new GameObject(file.First + "'s Lamp").AddComponent<Light>();
-                lamp.type = LightType.Point;
-                lamp.color = new Color(1f, 0.62f, 0.32f);
-                lamp.range = 8f;
-                lamp.intensity = 1.8f;
-                lamp.transform.SetParent(root, false);
-                lamps[who] = lamp;
-            }
+            this.catalog = catalog;
+            foreach (var comrade in save.party) Add(comrade.id);
+            if (save.station.joined) Add("orion");
             planet.Moved += move => { foreach (var c in imported) c.Shift(move); Hut?.Shift(move); };
         }
+
+        readonly SpeciesCatalog catalog;
+
+        /// <summary>Null for somebody without a body, or who is here already.</summary>
+        Companion Add(string id)
+        {
+            var file = CompanionFile.Get(id);
+            var look = file?.Look(catalog);
+            if (look == null || imported.Exists(c => c.file == file)) return null;
+            var actor = PrologueActor.Cast(file.name, look, catalog, root);
+            if (file.imported) actor.Body.WearCape(false);         // nobody has one in the game they come from
+            var who = new Companion(file, new Explorer(actor, planet, life), Jetpack.Wear(actor, look.species), planet, life, player, this)
+            {
+                bond = () => save.standing.Known(file.id), side = imported.Count % 2 == 0 ? -1f - imported.Count * 0.5f : 1.5f + imported.Count * 0.5f
+            };
+            imported.Add(who);
+            var lamp = new GameObject(file.First + "'s Lamp").AddComponent<Light>();
+            lamp.type = LightType.Point;
+            lamp.color = new Color(1f, 0.62f, 0.32f);
+            lamp.range = 8f;
+            lamp.intensity = 1.8f;
+            lamp.transform.SetParent(root, false);
+            lamps[who] = lamp;
+            return who;
+        }
+
+        /// <summary>Somebody comes along from here on, from where they stand.</summary>
+        public Companion Join(string id, Vector3 at, float heading)
+        {
+            var who = Add(id);
+            if (who == null) return Mate(id);
+            who.who.town = camp.town;
+            who.who.ore = camp.ore;
+            who.who.Put(at, heading);
+            return who;
+        }
+
+        /// <summary>One of those who are with the player, or null.</summary>
+        public Companion Mate(string id) => imported.Find(c => c.file.id == id);
 
         /// <summary>Once there are walls, floors and ore.</summary>
         public void Settle(Camp camp, Func<bool> busy, Action<Companion> spar, Action<Vector3> struck)
@@ -105,7 +129,7 @@ namespace Nostravector
             get
             {
                 if (story.Now == JamesMeeting.Stage.Together) yield return story.Mate;
-                foreach (var c in imported) yield return c;
+                foreach (var c in imported) if (c != Staying) yield return c;
             }
         }
         public IEnumerable<Companion> Imported => imported;
@@ -128,8 +152,9 @@ namespace Nostravector
             foreach (var c in imported)
             {
                 // Scenes are James's. The others step out of the picture.
-                bool shown = c.Shown && !story.Holds && !Absent;
-                if (c.aboard || !c.sparring && !story.Holds && !Absent) c.Tick(dt);
+                bool shown = c.Shown && !story.Holds && !Absent && c != Staying;
+                if (c == Staying) c.aboard = false;
+                else if (c.aboard || !c.sparring && !story.Holds && !Absent) c.Tick(dt);
                 shown &= c.Shown;
                 if (c.who.actor.gameObject.activeSelf != shown) c.who.actor.gameObject.SetActive(shown);
                 lamps[c].enabled = shown;

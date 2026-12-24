@@ -1028,6 +1028,147 @@
    ]
   },
   {
+   "key": "orion.hello",
+   "lines": [
+    "{player}. Everything all right?",
+    "You found the thing, then. My thumbs are too big for it."
+   ]
+  },
+  {
+   "key": "orion.how",
+   "lines": [
+    "Knees say rain. Knees are usually wrong.",
+    "Fifty-six and still upright. Can’t complain."
+   ]
+  },
+  {
+   "key": "orion.where",
+   "lines": [
+    "Not far. I’m the one who isn’t lost."
+   ]
+  },
+  {
+   "key": "orion.doing",
+   "lines": [
+    "Keeping an eye on things. Somebody has to.",
+    "Putting the kettle on. Don’t tell anyone I’ve gone soft."
+   ]
+  },
+  {
+   "key": "orion.joke",
+   "lines": [
+    "An officer gives me an order. That’s the joke. That was always the joke.",
+    "I asked the road how far it went. It said it’d never been."
+   ]
+  },
+  {
+   "key": "orion.thanks",
+   "lines": [
+    "Don’t mention it, friend.",
+    "You’d have done the same."
+   ]
+  },
+  {
+   "key": "orion.bye",
+   "lines": [
+    "Go careful.",
+    "Don’t be a stranger."
+   ]
+  },
+  {
+   "key": "orion.love",
+   "lines": [
+    "Easy now. You’re still running that fever.",
+    "You’re all right too, friend."
+   ]
+  },
+  {
+   "key": "orion.insult",
+   "lines": [
+    "I’ve been called worse by better.",
+    "Two weeks I sat by that bed. Two weeks."
+   ]
+  },
+  {
+   "key": "orion.sorry",
+   "lines": [
+    "Forget it. I have."
+   ]
+  },
+  {
+   "key": "orion.video",
+   "lines": [
+    "I don’t follow half of it. The penguin was good.",
+    "You young people film everything. Nobody films the washing-up."
+   ]
+  },
+  {
+   "key": "orion.food",
+   "lines": [
+    "There’s stew. There’s always stew. Bring your own spoon."
+   ]
+  },
+  {
+   "key": "orion.weather",
+   "lines": [
+    "Warm. After where you’ve been, that’s a miracle.",
+    "Dry as old bones. The riverbed hasn’t seen water in years."
+   ]
+  },
+  {
+   "key": "orion.help",
+   "lines": [
+    "On my way. Don’t do anything brave until I’m there.",
+    "Tell me where, and keep your head down."
+   ]
+  },
+  {
+   "key": "orion.no",
+   "lines": [
+    "Fair enough. I never listen either."
+   ]
+  },
+  {
+   "key": "orion.yes",
+   "lines": [
+    "Good. Let’s get on with it."
+   ]
+  },
+  {
+   "key": "orion.who",
+   "lines": [
+    "Orion Mascar. I pulled you off the road, remember?"
+   ]
+  },
+  {
+   "key": "orion.other",
+   "lines": [
+    "If you say so, friend.",
+    "Hm. We’ll argue about it on the way.",
+    "I’d put it differently, but all right."
+   ]
+  },
+  {
+   "key": "orion.out",
+   "lines": [
+    "You’ve gone quiet. I don’t like quiet.",
+    "There’s half a ration here with your name on it. The other half had my name on it.",
+    "I once walked two days because a man told me to take the lorry. Best walk of my life."
+   ]
+  },
+  {
+   "key": "orion.posted",
+   "lines": [
+    "Watched “{title}”. Didn’t understand it. Watched it again."
+   ]
+  },
+  {
+   "key": "orion.starred",
+   "lines": [
+    "That’s me in “{title}”, is it? I look old. Tell nobody."
+   ]
+  },
+  {
    "key": "javek.hello",
    "lines": [
     "Good day, wanderer. I see they have given you a telephone. How brave of them.",

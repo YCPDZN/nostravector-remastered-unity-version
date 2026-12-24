@@ -31,6 +31,8 @@ namespace Nostravector
         public bool aboard;
         /// <summary>Has a bout with the player, and Foe.cs moves them.</summary>
         public bool sparring;
+        /// <summary>The story moves them for as long as this gives an answer.</summary>
+        public Func<Wish?> led;
         /// <summary>The player has a bout with somebody else. Whoever follows stands back and watches.</summary>
         public bool watching;
 
@@ -132,6 +134,7 @@ namespace Nostravector
             who.actor.kneel = Mathf.MoveTowards(who.actor.kneel, kneel, dt * 2.2f);
             kneel = 0f;
             who.actor.headPitch = who.actor.headYaw = 0f;
+            if (led?.Invoke() is Wish lead) { who.Tick(lead, dt); return; }
             if (Now != Order.Follow && Now != Order.Base && Far(who.at, player.at) > Behind) Return();
             switch (Now)
             {

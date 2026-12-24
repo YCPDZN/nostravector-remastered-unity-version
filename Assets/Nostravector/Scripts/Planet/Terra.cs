@@ -261,6 +261,7 @@ namespace Nostravector
                     float to = math.lerp(h, mould.level, held);
                     h = mould.way == 0 ? to : mould.way == 1 ? math.min(h, to) : math.max(h, to);
                     if (mould.way == 0) { sand *= 1f - held; white *= 1f - held * math.step(white, 0.6f); }
+                    if (mould.sand > 0f) { sand = math.max(sand, mould.sand * held); c.x *= 1f - 0.9f * mould.sand * held; }
                 }
             }
             return new Soil { height = h, green = c.x, dry = c.y, snow = white, sand = sand };

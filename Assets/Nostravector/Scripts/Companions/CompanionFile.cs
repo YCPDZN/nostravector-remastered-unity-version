@@ -43,18 +43,19 @@ namespace Nostravector
             return ((dark ? villain : hero)[(int)moment], $"Companions/{voice}_{(dark ? "Villain" : "Hero")}_{(int)moment + 1}");
         }
 
-        /// <summary>Whoever is imported wears the model they have in their own game. Null for the others.</summary>
+        /// <summary>Orion Mascar, or whoever is imported, in the model they have in their own game. Null for the others.</summary>
         public WandererLook Look(SpeciesCatalog catalog)
         {
             if (id == "javek") return new WandererLook { callsign = name.ToUpperInvariant(), species = Species.Grob, leader = true };
-            if (id != "orion-thomas") return null;
+            if (id != "orion-thomas" && id != "orion") return null;
+            bool elder = id == "orion";
             var wardrobe = catalog[Species.Human].maleWardrobe;
             return new WandererLook
             {
                 callsign = name.ToUpperInvariant(), species = Species.Human, gender = Gender.Male,
-                outfit = Mathf.Max(0, Array.FindIndex(wardrobe.outfits, o => o.name == "Thomas")),
-                face = Mathf.Max(0, Array.FindIndex(wardrobe.faces, f => f.name == "Thomas")),
-                hairStyle = Mathf.Max(0, Array.FindIndex(wardrobe.hair, h => h.name == "Swept"))
+                outfit = Mathf.Max(0, Array.FindIndex(wardrobe.outfits, o => o.name == (elder ? "Orion" : "Thomas"))),
+                face = Mathf.Max(0, Array.FindIndex(wardrobe.faces, f => f.name == (elder ? "Orion" : "Thomas"))),
+                hairStyle = Mathf.Max(0, Array.FindIndex(wardrobe.hair, h => h.name == (elder ? "Slick" : "Swept")))
             };
         }
 

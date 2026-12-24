@@ -335,8 +335,11 @@ namespace Nostravector.EditorTools
                 if (entry == null || data.leaders == null) continue;
                 entry.leaders = data.leaders.Select(name => AssetDatabase.LoadAssetAtPath<GameObject>($"{Root}Prefabs/Cast/{name}.prefab")).Where(p => p != null).Select(p => p.GetComponent<WandererBody>()).ToArray();
             }
+            catalog.story = Story.Select(name => AssetDatabase.LoadAssetAtPath<GameObject>($"{Root}Prefabs/Cast/{name}.prefab")).Where(p => p != null).Select(p => p.GetComponent<WandererBody>()).ToArray();
             EditorUtility.SetDirty(catalog);
         }
+        /// <summary>People from the Nostrapedia who appear in the story as they are.</summary>
+        static readonly string[] Story = { "Nico" };
 
         static SpeciesEntry BuildEntry(SpeciesData d)
         {

@@ -192,7 +192,7 @@ namespace Nostravector
             transform.SetPositionAndRotation(transform.position + new Vector3(0f, lift, 0f), transform.rotation * Quaternion.Euler(pitch, 0f, bank * (1f - afloat)));
             if (spin > 0f) Tumble(spin);
             standing = Mathf.Max(Mathf.Max(going, guard), squash > 0f || attack >= 0 || stunt != Stunt.None ? 1f : 0f) * onFoot;
-            planted = onFoot * (1f - Mathf.Max(kneel, collapse));
+            planted = onFoot * (1f - Mathf.Max(Mathf.Max(kneel, seated), collapse));
 
             var speed = (ground - lastPlace) / Mathf.Max(dt, 0.001f);
             if (speed.sqrMagnitude > 90f * 90f) speed = Vector3.zero;   // moved, not walked

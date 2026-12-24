@@ -6,7 +6,7 @@ using Random = UnityEngine.Random;
 namespace Nostravector
 {
     /// <summary>
-    /// From the deck of the ferry to the end of the first chapter. The night after the pier and the day before the coast are new: the
+    /// From the deck of the ferry to the day the wanderer wakes at Orion's. The night after the pier and the day before the coast are new: the
     /// captain's words were written for this game and have no recording yet (Ship_1.mp3 and so on in Resources/Ferry would be played).
     /// The road out of the harbour, Orion and the narrator are from the browser game's second chapter.
     /// </summary>
@@ -578,14 +578,11 @@ namespace Nostravector
             o.gameObject.SetActive(false);
         }
 
-        /// <summary>The end, for now: the door of Orion's house, and the whole world outside it.</summary>
+        /// <summary>The door of Orion's house, and the whole world outside it.</summary>
         IEnumerator Awake_()
         {
-            ui.Card("TO BE CONTINUED", "CHAPTER II", "The rest of Orion\u2019s story comes in a later update. Until then the world is yours.");
-            float shown = Time.time;
-            yield return Ashore_(24.0, true);
-            while (Time.time - shown < 5.5f) yield return null;
-            ui.Card(null);
+            // Late enough in the day for the sun to go down over what comes next.
+            yield return Ashore_(38.0, false);
             yield return new WaitForSeconds(0.9f);
             Release();
             var w = player.actor;
@@ -597,11 +594,14 @@ namespace Nostravector
             save.works.slept = PlanetSky.Slept;
             save.belongings.heat = Belongings.FullHeat;
             Told.landed = true;
-            party.Absent = Quiet = false;
-            Film(false);
+            save.chapter = Mathf.Max(save.chapter, 2);
+            Quiet = false;
             SeeClearly();
             Changed?.Invoke();
-            yield return Darken(0f, 2.5f);
+            var open = StartCoroutine(Darken(0f, 2.5f));
+            yield return Woken();
+            StopCoroutine(open);
+            Dark(0f);
             Tell?.Invoke("EVERY TELEPORTER ANSWERS NOW", "THE WORLD IS OPEN");
         }
     }

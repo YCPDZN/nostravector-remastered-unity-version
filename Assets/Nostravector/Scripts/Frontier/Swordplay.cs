@@ -56,7 +56,7 @@ namespace Nostravector
         /// <summary>Turns the camera to whoever they fight.</summary>
         void Watch(Keys keys, float dt)
         {
-            if (!bout.On) party.Watching = false;
+            if (!bout.On) party.Watching = escape.Fights;
             if (bout.On && keys.look) bout.Toggle();
             float before = aslant;
             aslant = Mathf.Lerp(aslant, bout.Locked ? 25f : 0f, 1f - Mathf.Exp(-dt * 4f));

@@ -17,6 +17,10 @@ namespace Nostravector
         public bool bedded, dreaming, dreamt;
         /// <summary>The way out: James gave them his rover; they reached the ferry; he went over the side; they got aboard; they came round in Africa.</summary>
         public bool rover, terminal, pushed, escaped, landed;
+        /// <summary>Chapter II: Orion Mascar came along; Nico called him; they reached the farmhouse; the lions are gone; they went in to her; her son is born.</summary>
+        public bool joined, called, farm, lions, inside, nico;
+        /// <summary>Nico is in labour, and Orion does not leave her.</summary>
+        public bool Bedside => inside && !nico;
         /// <summary>They were out in the world before there was a ferry to take, so nothing is closed behind them again.</summary>
         public bool roamer;
         /// <summary>The chapter in Antarctica is over, and the teleporters reach the rest of the world.</summary>

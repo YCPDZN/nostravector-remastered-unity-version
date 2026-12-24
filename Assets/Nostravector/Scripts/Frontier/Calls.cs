@@ -228,7 +228,7 @@ namespace Nostravector
         void Ring(float dt, bool peace)
         {
             // Nobody films a duel with one hand.
-            if (mobile.Open && (bout.On || story.Holds || escape.Mine || escape.Chased || jumping || leaving || talkingTo != null)) mobile.Close();
+            if (mobile.Open && (bout.On || story.Holds || escape.Mine || escape.Chased || escape.Fights || jumping || leaving || talkingTo != null)) mobile.Close();
             player.actor.onPhone = mobile.Open;
             mobile.Tick(Time.unscaledDeltaTime, peace);
             if (!real) return;

@@ -9,10 +9,10 @@ using Random = UnityEngine.Random;
 namespace Nostravector
 {
     /// <summary>
-    /// The way out of Antarctica, from the morning after the dream to the end of the first chapter: James lends his rover, the player
+    /// The way out of Antarctica, and what comes after it, from the morning after the dream on: James lends his rover, the player
     /// drives to the Ross Sea ferry, James shows what he is, Croxian Mascar steps off the ship, and the wanderer gets away with a wound
-    /// they carry as far as Africa. This part keeps track of the story. The pier is in Pier.cs, everything after it in Voyage.cs.
-    /// Except for the captain's, words and voices are from the browser game. Whatever has no recording in Resources/Ferry is only written.
+    /// they carry as far as Africa. This part keeps track of the story. The pier is in Pier.cs, the crossing in Voyage.cs, and Chapter II begins in Farm.cs.
+    /// Except for the captain's and those in Birth.cs, words and voices are from the browser game. Whatever has no recording in Resources/Ferry is only written.
     /// </summary>
     public partial class Escape : MonoBehaviour
     {
@@ -79,6 +79,7 @@ namespace Nostravector
             e.ship = e.town.Ship;
             e.ferry = e.town.Sights.All.Find(v => v.sight.id == "ferry");
             e.harbour = e.town.Sights.All.Find(v => v.sight.id == "harbour");
+            e.farm = e.town.Sights.All.Find(v => v.sight.id == "farm");
             e.blood = Blood.Begin(p => Mathf.Max(e.planet.Height(p.x, p.z), Planet.SeaLevel(p.x, p.z), e.town.Top(p.x, p.z, p.y + 0.3f)));
             e.blood.transform.SetParent(e.transform, false);
             e.spray = Blood.Begin(p => Planet.SeaLevel(p.x, p.z) - 0.1f, true);
@@ -111,6 +112,7 @@ namespace Nostravector
         void Shift(Func<Vector3, Vector3> move)
         {
             crox?.Shift(move);
+            lions?.Shift(move);
             if (sailing) course = move(course);
             blood.transform.position = move(blood.transform.position);
         }
@@ -122,7 +124,7 @@ namespace Nostravector
             get
             {
                 if (!Told.dreamt) return null;
-                if (Told.landed) return "To be continued in Chapter II. Explore the seven continents";
+                if (Told.landed) return FarmGoal;
                 if (Chased) return sail < 1f ? "Run to the second berth" : "Get aboard the ferry";
                 if (pushing) return "Push James into the water";
                 if (Told.pushed) return "Get aboard the ferry";
@@ -144,11 +146,13 @@ namespace Nostravector
 
         public string Offer =>
             pushing ? (Flat(james.James.at) - Flat(player.at)).magnitude < 2.4f ? "Push James into the water" : null
+            : Told.landed ? FarmOffer
             : playing == null && Told.dreamt && !Told.rover && !Told.pushed && Reachable && james.Close ? "Speak to James Brown" : null;
 
         public void Use()
         {
             if (pushing) { if (Offer != null) pushed = true; return; }
+            if (Told.landed) { FarmUse(); return; }
             if (Offer == null) return;
             james.Tell(Rover, "Ferry/Rover_", () =>
             {
@@ -164,7 +168,8 @@ namespace Nostravector
         {
             get
             {
-                if (!Told.dreamt || Told.landed || Told.escaped) return null;
+                if (Told.landed) return FarmMark;
+                if (!Told.dreamt || Told.escaped) return null;
                 if (Chased) return (sail < 1f ? Pier(Harbours.Jetty, Harbours.Deck, 34f) : ship.Scene(new Vector3(-8f, Ship.Deck, Ship.Gate)), "FERRY");
                 if (pushing) return (james.James.at, "JAMES");
                 if (!Told.rover && !Told.pushed) return james.Close || !Reachable ? ((Vector3, string)?)null : (james.James.at, "JAMES");
@@ -238,6 +243,7 @@ namespace Nostravector
                 else if (foot && Told.pushed && q.z > -4f && q.z < 70f && q.x > -8f && q.x < 19f) playing = StartCoroutine(Arrival(true));
             }
             if (Chased) Chase(dt);
+            if (Told.landed) FarmTick(dt, free);
             Act(dt);
             blood.Tick(dt);
             spray.Tick(dt);
@@ -329,7 +335,7 @@ namespace Nostravector
         /// <summary>Whose lips move to a line. Null for the suit and the narrator.</summary>
         WandererBody FaceOf(string who)
         {
-            var actor = who == "JAMES BROWN" ? james.James.actor : who == "CROXIAN MASCAR" ? (crox != null ? crox.Body : null) : who == Captain ? captain : who == "???" ? orion : null;
+            var actor = who == "JAMES BROWN" ? james.James.actor : who == "CROXIAN MASCAR" ? (crox != null ? crox.Body : null) : who == Captain ? captain : who == "???" || who == Mascar ? orion : who == Mother ? nico : null;
             return actor != null ? actor.Body : null;
         }
 
@@ -496,7 +502,8 @@ namespace Nostravector
         {
             var w = player.actor;
             Mine = walking = false;
-            w.collapse = w.supine = w.hunch = w.sway = w.huddle = w.clutch = w.headPitch = w.headYaw = w.kneel = w.walk = 0f;
+            w.collapse = w.supine = w.hunch = w.sway = w.huddle = w.clutch = w.headPitch = w.headYaw = w.kneel = w.walk = w.lunge = 0f;
+            w.leftArm.much = w.rightArm.much = 0f;
             w.stepsPerSecond = 1.5f;
             w.pace = 0f;
             bleeding = 0f;
