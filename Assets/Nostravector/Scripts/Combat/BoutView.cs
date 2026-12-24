@@ -6,21 +6,25 @@ namespace Nostravector
     /// <summary>What a bout adds to the screen: the health and breath of both, a mark on whoever is fought, and a word when something special happens.</summary>
     public partial class FrontierView
     {
-        VisualElement foe, foeHealth, foeBreath, own, ownHealth, ownBreath, foeMark, flare, duelHints;
-        Label foeName, word;
+        VisualElement foe, foeTwo, foeHealth, foeBreath, own, ownHealth, ownBreath, foeMark, flare, duelHints;
+        Label foeName, foeLevel, foeWarning, foeTwoName, foeTwoLevel, foeTwoWarning, word;
         bool dueling;
         float wordUntil, flash;
 
         void FindDuel(VisualElement root)
         {
             foe = root.Q("foe"); foeHealth = root.Q("foeHealth"); foeBreath = root.Q("foeBreath"); foeName = root.Q<Label>("foeName");
+            foeLevel = root.Q<Label>("foeLevel"); foeWarning = root.Q<Label>("foeWarning");
+            foeTwo = root.Q("foeTwo"); foeTwoName = root.Q<Label>("foeTwoName"); foeTwoLevel = root.Q<Label>("foeTwoLevel"); foeTwoWarning = root.Q<Label>("foeTwoWarning");
             own = root.Q("own"); ownHealth = root.Q("ownHealth"); ownBreath = root.Q("ownBreath");
             foeMark = root.Q("foeMark"); flare = root.Q("flare"); duelHints = root.Q("duelHints"); word = root.Q<Label>("word");
         }
 
         /// <param name="now">This is the moment to strike back.</param>
         /// <param name="open">They cannot defend themselves.</param>
-        public void Duel(string name, float theirs, float theirBreath, float mine, float breath, Vector3 chest, bool locked, bool now, bool open, Camera view)
+        /// <param name="level">Theirs, for whoever is worth a warning. 0 for nothing about it.</param>
+        /// <param name="yours">The player's.</param>
+        public void Duel(string name, float theirs, float theirBreath, float mine, float breath, Vector3 chest, bool locked, bool now, bool open, Camera view, int level = 0, int yours = 0)
         {
             if (!dueling)
             {
@@ -30,6 +34,8 @@ namespace Nostravector
                 speech.AddToClassList("speech--duel");
             }
             foeName.text = name;
+            foeLevel.text = level > 0 ? $"LEVEL {level}" : "";
+            foeWarning.style.display = level > yours ? DisplayStyle.Flex : DisplayStyle.None;
             Show(foe, !filming);
             Show(own, !filming);
             foeHealth.style.width = Length.Percent(theirs * 100f);
@@ -47,9 +53,23 @@ namespace Nostravector
             foeMark.EnableInClassList("is-open", open);
         }
 
+        /// <summary>Another one who is after them, below the first. He cannot be harmed either. Null for nobody.</summary>
+        public void Second(string name, int level = 0, int yours = 0)
+        {
+            bool on = name != null && !filming;
+            Show(foeTwo, on);
+            // What is announced meanwhile stands further down.
+            notice.EnableInClassList("notice--low", on);
+            if (!on) return;
+            foeTwoName.text = name;
+            foeTwoLevel.text = $"LEVEL {level}";
+            foeTwoWarning.style.display = level > yours ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+
         public void EndDuel()
         {
             dueling = false;
+            Second(null);
             Show(foe, false);
             Show(own, false);
             Show(foeMark, false);

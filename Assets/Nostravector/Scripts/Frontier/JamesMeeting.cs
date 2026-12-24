@@ -117,17 +117,24 @@ namespace Nostravector
             return helmet;
         }
 
-        /// <summary>Silas Brennan: black armour with a cold blue edge, and a helmet that shows nothing. The player does not know his name yet, so nothing on screen gives it.</summary>
-        PrologueActor Officer(SpeciesCatalog catalog)
+        /// <summary>Silas Brennan: black armour with a cold blue edge, and a helmet that shows nothing.</summary>
+        public static PrologueActor SilasBrennan(SpeciesCatalog catalog, Transform parent)
         {
             var outfits = catalog[Species.Human].maleWardrobe.outfits;
             var look = new WandererLook { callsign = "SILAS", species = Species.Human, outfit = Mathf.Max(0, Array.FindIndex(outfits, o => o.name == "Croxian")) };
-            var who = PrologueActor.Cast("Silas Brennan", look, catalog, transform);
+            var who = PrologueActor.Cast("Silas Brennan", look, catalog, parent);
             who.Body.Dye(SilasArmour, SilasEdge);
             who.Body.Bareheaded();
             SilasHelmet(who.Head, who.transform.rotation);
             who.transform.localScale = Vector3.one * 1.09f;
             who.pace = 0f;
+            return who;
+        }
+
+        /// <summary>The one James meets. The player does not know his name yet, so nothing on screen gives it.</summary>
+        PrologueActor Officer(SpeciesCatalog catalog)
+        {
+            var who = SilasBrennan(catalog, transform);
             who.terrain = planet.HomeHeight;
             var at = Spot - across * Beside;
             who.ground = new Vector3(at.x, planet.HomeHeight(at.x, at.y), at.y);

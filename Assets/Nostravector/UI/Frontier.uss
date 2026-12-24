@@ -592,6 +592,47 @@
     -unity-font-definition: var(--regular);
 }
 
+/* The second of two, under the first. */
+.duel--two {
+    top: 176px;
+}
+
+.duel--two .duel__left {
+    width: 100%;
+}
+
+.notice.notice--low {
+    top: 252px;
+}
+
+/* To the right of the health bar, one under the other, where no notice gets in their way. */
+.duel__level {
+    position: absolute;
+    left: 100%;
+    top: -8px;
+    margin-left: 14px;
+    font-size: 19px;
+    letter-spacing: 4px;
+    white-space: nowrap;
+    color: var(--frost);
+    text-shadow: 0 1px 5px rgba(4, 5, 10, 0.9);
+    -unity-font-definition: var(--regular);
+}
+
+.duel__warning {
+    display: none;
+    position: absolute;
+    left: 100%;
+    top: 18px;
+    margin-left: 14px;
+    font-size: 19px;
+    letter-spacing: 3px;
+    white-space: nowrap;
+    color: rgb(255, 72, 60);
+    text-shadow: 0 1px 5px rgba(4, 5, 10, 0.9);
+    -unity-font-definition: var(--regular);
+}
+
 .duel__track {
     width: 100%;
     margin-bottom: 4px;

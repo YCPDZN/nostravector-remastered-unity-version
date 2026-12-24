@@ -1105,6 +1105,28 @@
     font-size: 16px;
 }
 
+.touch .duel--two {
+    top: 110px;
+}
+
+.touch .notice.notice--low {
+    top: 168px;
+}
+
+.touch .duel__level {
+    top: -6px;
+    margin-left: 8px;
+    font-size: 13px;
+    letter-spacing: 1px;
+}
+
+.touch .duel__warning {
+    top: 11px;
+    margin-left: 8px;
+    font-size: 13px;
+    letter-spacing: 0;
+}
+
 .touch .duel__track--health {
     height: 9px;
 }

@@ -59,15 +59,20 @@ namespace Nostravector
         SightView ferry, harbour;
         Ship ship;
         Croxian crox;
+        Brennan silas;
         Blood blood, spray;
         AudioSource voice, score, hum, ring;
         Volume eyes;
         ColorAdjustments grade;
         DepthOfField soft;
-        AudioClip horn, thud, splash, heart, cough, gasp, step;
+        AudioClip horn, bang, thud, splash, heart, cough, gasp, step;
         Coroutine playing;
+        /// <summary>This scene is seen to its end: nothing skips it.</summary>
+        bool whole;
         bool skipped, speaking, drove, real;
         string speaker;
+        /// <summary>The player can do as they like in this frame, so time may run against them.</summary>
+        bool hands;
         float dayNow, heartRate, heartLoud, nextBeat, beat;
 
         StationProgress Told => save.station;
@@ -87,7 +92,7 @@ namespace Nostravector
             e.voice = e.Source(false); e.score = e.Source(true); e.hum = e.Source(true); e.ring = e.Source(true);
             e.ring.clip = Sounds.Ringing();
             e.hum.clip = Sounds.Waves();
-            e.horn = Sounds.Horn(); e.thud = Sounds.Thud(); e.splash = Sounds.Splash(); e.heart = Sounds.Heart(); e.cough = Sounds.Gasp(true); e.gasp = Sounds.Gasp(false);
+            e.horn = Sounds.Horn(); e.bang = Sounds.Gunshot(); e.thud = Sounds.Thud(); e.splash = Sounds.Splash(); e.heart = Sounds.Heart(); e.cough = Sounds.Gasp(true); e.gasp = Sounds.Gasp(false);
             james.Other = () => e.Shot;
 
             // Whoever was out in the world before there was a ferry stays free to go anywhere.
@@ -112,6 +117,7 @@ namespace Nostravector
         void Shift(Func<Vector3, Vector3> move)
         {
             crox?.Shift(move);
+            silas?.Shift(move);
             lions?.Shift(move);
             if (sailing) course = move(course);
             blood.transform.position = move(blood.transform.position);
@@ -230,6 +236,7 @@ namespace Nostravector
         public void Tick(float dt, bool free, float day)
         {
             dayNow = day;
+            hands = free;
             if (camp.Driving && Told.rover && !drove) { drove = true; if (!Told.terminal) ui.Notice("THE FERRY IS ABOUT A KILOMETRE AWAY", "DRIVE TO THE FERRY", 5f); }
             Moor();
             ship.Tick(dt, day);
@@ -335,7 +342,7 @@ namespace Nostravector
         /// <summary>Whose lips move to a line. Null for the suit and the narrator.</summary>
         WandererBody FaceOf(string who)
         {
-            var actor = who == "JAMES BROWN" ? james.James.actor : who == "CROXIAN MASCAR" ? (crox != null ? crox.Body : null) : who == Captain ? captain : who == "???" || who == Mascar ? orion : who == Mother ? nico : null;
+            var actor = who == "JAMES BROWN" ? james.James.actor : who == "CROXIAN MASCAR" || who == "???" && introducing ? (crox != null ? crox.Body : null) : who == Captain ? captain : who == "???" || who == Mascar ? orion : who == Mother ? nico : null;
             return actor != null ? actor.Body : null;
         }
 
@@ -361,6 +368,7 @@ namespace Nostravector
 
         bool Skipping()
         {
+            if (whole) return false;
             var keys = Keyboard.current; var pad = Gamepad.current;
             if (keys != null && keys.escapeKey.wasPressedThisFrame || pad != null && pad.buttonEast.wasPressedThisFrame || ui.SkipTapped) skipped = true;
             return skipped;
@@ -375,7 +383,7 @@ namespace Nostravector
         void Film(bool on)
         {
             ui.Letterbox(on);
-            ui.Skip(on);
+            ui.Skip(on && !whole);
             if (on) { skipped = false; return; }
             ui.Hush();
             Shot = null;
@@ -481,6 +489,7 @@ namespace Nostravector
                 j.Tick(new Wish { face = Look(j.at, player.at) }, dt);
                 if (gun != null) gun.SetPositionAndRotation(j.actor.Palm, Quaternion.Euler(0f, j.actor.yaw, 0f) * Quaternion.Euler(-6f, 0f, 0f));
             }
+            if (watching) silas.Watch(player.actor.ground, dt);
             if (introducing)
             {
                 Nod(crox.Body, speaking);

@@ -7,7 +7,7 @@ using Random = UnityEngine.Random;
 namespace Nostravector
 {
     /// <summary>
-    /// Chapter II begins: the night of the lions. Orion has nursed the wanderer for two weeks and comes along for some air. A woman calls
+    /// Chapter II, "The Lion of Harbin", begins with a night of lions. Orion has nursed the wanderer for two weeks and comes along for some air. A woman calls
     /// him: lions at her door, and a child on the way. The two of them run to the farmhouse east of town and drive the lions off. What
     /// happens behind the second door is in Birth.cs. Words and recordings up to there are from the browser game.
     /// </summary>

@@ -47,10 +47,20 @@ namespace Nostravector
             "James ran too. Look where it got him.",
             "You cannot outrun a storm, and you cannot outrun me."
         };
+        /// <summary>Croxian calls Silas Brennan out of the east. The recording is Ferry/Silas.mp3.</summary>
+        const string Summons = "SILAS! NOW!";
         const string TooClose = "Too close.", Farewell = "Go on, then. Sail away. We will find you again.";
         /// <summary>Seconds the ferry takes to the second berth.</summary>
         const float Crossing = 22f;
+        /// <summary>The level of Croxian and of Silas. It is a warning: nobody can beat them here, whatever theirs is.</summary>
+        const int Reaper = 30;
+        /// <summary>Seconds James waits before he shoots.</summary>
+        const float Patience = 10f;
 
+        /// <summary>Silas has been called; he stands by while Croxian throws his scythe.</summary>
+        bool called, watching;
+        /// <summary>Whose blow was the last one.</summary>
+        Explorer slayer;
         bool pushing, pushed, dead, near;
         float sail, chasing, grace, health, breath, winded, nextBark, hurt;
         int lastBark = -1;
@@ -65,7 +75,19 @@ namespace Nostravector
 
         // ------------------------------------------------------------ James
 
+        /// <summary>He says what he is, and then it is him or them. Whoever waits too long is shot, and he says it all again.</summary>
         IEnumerator Betrayal()
+        {
+            while (true)
+            {
+                yield return Confession();
+                if (pushed) break;
+                yield return Shoot();
+            }
+            yield return Overboard();
+        }
+
+        IEnumerator Confession()
         {
             var j = james.James;
             if (camp.Driving) camp.Leave();
@@ -84,6 +106,8 @@ namespace Nostravector
             ship.Tied = true;
             sail = 0f;
             Film(true);
+            // Black still, if he has just shot them.
+            if (dark > 0f) StartCoroutine(Darken(0f, 0.8f));
             speaker = "";
             var w = player.actor;
 
@@ -118,21 +142,72 @@ namespace Nostravector
                 yield return line;
             }
 
-            // It is the player's turn.
+            // It is the player's turn, and nobody says a word. The seconds stand still while a menu, the map or the phone is open.
             Draw(j.actor);
             Film(false);
             pushed = false;
             pushing = true;
             ui.Notice(Mobile.On ? "GET CLOSE AND TAP" : "GET CLOSE AND PRESS E", "PUSH HIM INTO THE WATER", 5f);
-            while (!pushed)
+            for (float t = 0f; !pushed && t < Patience; t += hands ? Time.deltaTime : 0f)
             {
+                float hurry = Part(t, Patience * 0.4f, Patience);
+                ui.Word($"{Mathf.CeilToInt(Patience - t)}", 0.3f);
+                ui.Red = 0.28f * hurry + beat * 0.12f * hurry;
+                heartRate = Mathf.Lerp(1.1f, 2.4f, hurry); heartLoud = 0.4f + 0.4f * hurry;
                 var gap = Flat(j.at) - Flat(player.at);
                 if (player.actor.Struck && gap.magnitude < 2.2f && Mathf.Abs(Mathf.DeltaAngle(player.heading, Mathf.Atan2(gap.x, gap.y) * Mathf.Rad2Deg)) < 60f) pushed = true;
                 yield return null;
             }
             pushing = false;
+            heartRate = 0f;
+            ui.Red = 0f;
+            ui.Word("", 0f);
+        }
 
-            // Over the side.
+        /// <summary>One shot. The picture goes black, and the scene begins again.</summary>
+        IEnumerator Shoot()
+        {
+            var j = james.James;
+            var w = player.actor;
+            Mine = true;
+            w.Calm();
+            ui.Letterbox(true);
+            // Wherever they were running, or flying: they are hit on the pier in front of him.
+            var q = Harbours.Local(ferry, player.at);
+            var gap = Flat(player.at) - Flat(j.at);
+            if (player.airborne || player.swimming || Mathf.Abs(q.x) > 2.9f || q.z < 16f || q.z > 40f || gap.magnitude > 9f || gap.magnitude < 1.6f) player.Put(Pier(0f, Harbours.Deck, 24.4f), 0f);
+            player.heading = w.yaw = Look(player.at, j.at);
+            var chest = player.at + new Vector3(0f, 1.15f * w.Body.Height / 1.85f, 0f);
+            var away = chest - j.at;
+            away.y = 0f;
+            away.Normalize();
+            for (float t = 0f; t < 0.7f; t += Time.deltaTime) { Close(j.actor, 1.5f - t * 0.15f, -0.4f); yield return null; }
+            sound(bang, 1f);
+            ui.Flare();
+            jolt = 1.2f;
+            blood.Spray(chest, away * 2.2f + Vector3.up * 1.1f, 18);
+            // They go down towards him, so he stands over them in the picture.
+            Vector3 eye = player.at + Quaternion.Euler(0f, 32f, 0f) * away * 3.6f + new Vector3(0f, 1.3f, 0f);
+            bool pooled = false;
+            for (float t = 0f; t < 2.6f; t += Time.deltaTime)
+            {
+                w.collapse = Mathf.Clamp01(t / 1.3f);
+                Shot = (eye, w.Head.position, 44f);
+                if (t > 1.2f && !pooled) { pooled = true; sound(thud, 0.7f); blood.Pool(player.at - away * 0.6f + new Vector3(0f, 0.015f, 0f), 0.9f, 1.4f); }
+                dark = Part(t, 1.3f, 2.5f); ui.Black = dark;
+                yield return null;
+            }
+            Dark(1f);
+            ui.Notice("YOU WAITED TOO LONG", "JAMES BROWN SHOT YOU", 3f);
+            yield return new WaitForSeconds(2.2f);
+            Release();
+            Holster();
+            blood.Clean();
+        }
+
+        IEnumerator Overboard()
+        {
+            var j = james.James;
             Film(true);
             float edge = -3.5f;
             j.Put(Pier(-1.7f, Harbours.Deck, 28.4f), Harbours.Heading(ferry, 1f, 0f));
@@ -234,6 +309,10 @@ namespace Nostravector
             sail = 0f;
             crox ??= new Croxian(catalog, planet, life, town, transform) { Hit = Hurt, Sound = sound };
             crox.pace = Mathf.Lerp(5.6f, 6.9f, (int)Difficulties.Current / 5f);
+            // Dressed now, because a body is too much work for the middle of a chase.
+            silas ??= new Brennan(catalog, planet, life, town, transform) { Hit = Slashed, Sound = sound };
+            silas.pace = crox.pace * 0.94f;
+            silas.Show(false);
             crox.Show(true);
             var c = crox.who;
             ship.Tied = true;
@@ -248,7 +327,7 @@ namespace Nostravector
             if (!again)
             {
                 sound(horn, 0.55f);
-                ui.Notice("SOMEONE STEPS OFF THE FERRY", "CROXIAN MASCAR", 4.2f);
+                ui.Notice("SOMEONE STEPS OFF THE FERRY", "???", 4.2f);
                 crossing = Pier(1.0f, Harbours.Deck, 30f);
                 yield return For(2.7f, t => Shot = (Pier(0.2f, 0.75f, 25.6f), c.actor.ground + new Vector3(0f, 1.2f, 0f), 42f));
                 yield return For(2.6f, t => Shot = (Pier(-2.4f, 1.1f, 32.2f), c.actor.ground + new Vector3(0f, 1.35f, 0f), 44f));
@@ -256,7 +335,8 @@ namespace Nostravector
                 crossing = null;
                 for (int i = 0; i < Named.Length && !skipped; i++)
                 {
-                    var line = StartCoroutine(Say("CROXIAN MASCAR", Named[i], "Croxian_" + (i + 1), true));
+                    // Nobody knows who he is until he says so himself, in the fourth line.
+                    var line = StartCoroutine(Say(i < 3 ? "???" : "CROXIAN MASCAR", Named[i], "Croxian_" + (i + 1), true));
                     for (float t = 0f; t == 0f || speaking; t += Time.deltaTime)
                     {
                         if (i == 0) Shot = (Pier(-2.5f, 0.85f + t * 0.05f, 25.2f), c.actor.ground + new Vector3(0f, 1.45f, 0f), 40f);
@@ -284,8 +364,10 @@ namespace Nostravector
         {
             health = Full; breath = 100f;
             chasing = sail = winded = hurt = grace = 0f;
-            dead = near = aboard = false;
+            dead = near = aboard = called = watching = false;
             nextBark = 5f;
+            slayer = crox.who;
+            silas.Show(false);
             Release();
             blood.Clean();
             crox.Show(true);
@@ -328,9 +410,11 @@ namespace Nostravector
             rolled = body.Dodging;
             if (!dead)
             {
-                crox.Tick(dt, player, Ashore);
-                // Nothing they have can hurt him.
-                if (body.Struck && (Flat(crox.who.at) - Flat(player.at)).magnitude < 2.5f) { sound(Sounds.Clash(), 0.8f); body.Reel(0.7f); ui.Word("PARRIED", 0.8f); jolt = 0.4f; }
+                crox.Tick(dt, player, to => Ashore(crox.who.at, to));
+                if (!called && (chasing > 9f || Harbours.Local(ferry, player.at).x > 26f)) Summon();
+                if (called) silas.Tick(dt, player, crox.who.at, to => Ashore(silas.who.at, to));
+                // Nothing they have can hurt either of them.
+                if (body.Struck && (Within(crox.who, 2.5f) || called && Within(silas.who, 2.5f))) { sound(Sounds.Clash(), 0.8f); body.Reel(0.7f); ui.Word("PARRIED", 0.8f); jolt = 0.4f; }
                 if (player.swimming) { health -= Difficulties.Exposure(9f) * dt; hurt = Mathf.Max(hurt, 0.35f); if (health <= 0f) dead = true; }
                 if ((nextBark -= dt) <= 0f)
                 {
@@ -346,13 +430,29 @@ namespace Nostravector
             hurt = Mathf.MoveTowards(hurt, health < 35f ? 0.30f : 0f, dt * 0.8f);
             ui.Red = hurt + beat * (health < 35f ? 0.16f : 0f);
             heartRate = health < 35f ? 1.7f : 0f; heartLoud = 0.6f;
-            if (Shot == null) ui.Duel("CROXIAN MASCAR", 1f, 1f, Mathf.Clamp01(health / Full), breath / 100f, Vector3.zero, false, false, false, null);
+            if (Shot == null) ui.Duel("CROXIAN MASCAR", 1f, 1f, Mathf.Clamp01(health / Full), breath / 100f, Vector3.zero, false, false, false, null, Reaper, save.growth.Level);
+            ui.Second(Shot == null && called ? "SILAS BRENNAN" : null, Reaper, save.growth.Level);
+        }
+
+        bool Within(Explorer who, float metres) => (Flat(who.at) - Flat(player.at)).magnitude < metres;
+
+        /// <summary>He comes from inland, which is the east, ahead of whoever runs along the shore to the second berth.</summary>
+        void Summon()
+        {
+            called = true;
+            voice.Stop();
+            Bark(Summons, "Silas");
+            nextBark = Mathf.Max(nextBark, 7f);
+            var q = Harbours.Local(ferry, player.at);
+            var at = Pier(Mathf.Clamp(q.x + 20f, 0f, Harbours.Jetty - 6f), 0f, Mathf.Min(q.z, 0f) - 26f);
+            silas.Begin(life.Around(town.Around(at, 1.2f), 0.8f), player.at);
+            ui.Notice("SOMEONE COMES FROM THE EAST", "SILAS BRENNAN", 3.5f);
         }
 
         /// <summary>Round the water: from one pier to the other he has to run along the shore.</summary>
-        Vector3 Ashore(Vector3 to)
+        Vector3 Ashore(Vector3 from, Vector3 to)
         {
-            Vector3 c = Harbours.Local(ferry, crox.who.at), p = Harbours.Local(ferry, to);
+            Vector3 c = Harbours.Local(ferry, from), p = Harbours.Local(ferry, to);
             bool Out(Vector3 q, float x, float wide) => q.z > 1.4f && Mathf.Abs(q.x - x) < wide;
             const float Gap = 1.25f, Gap2 = 0.85f;
             bool here = Out(c, 0f, 4.6f), there = Out(c, Harbours.Jetty, 3.6f), pier = p.z > 1.4f && p.x < 30f, jetty = p.z > 1.4f && p.x > 100f;
@@ -367,16 +467,20 @@ namespace Nostravector
             return Pier(way.x, 0f, way.z);
         }
 
-        void Hurt(float raw, Vector3 from, bool close)
+        void Hurt(float raw, Vector3 from, bool close) { if (Lands(raw, from)) { near = close; slayer = crox.who; } }
+        void Slashed(float raw, Vector3 from) { if (Lands(raw, from)) { near = false; slayer = silas.who; } }
+
+        /// <summary>True when a blow of either of them gets through.</summary>
+        bool Lands(float raw, Vector3 from)
         {
-            if (dead || aboard || !Chased) return;
+            if (dead || aboard || !Chased) return false;
             var body = player.actor;
-            if (body.Untouchable) { ui.Word("DODGED", 0.7f); return; }
-            // Nobody is cut twice by the same throw, or before they have found their feet.
-            if (chasing < grace) return;
+            if (body.Untouchable) { ui.Word("DODGED", 0.7f); return false; }
+            // Nobody is cut twice by the same throw, by both of them at once, or before they have found their feet.
+            if (chasing < grace) return false;
             grace = chasing + 1.3f;
-            near = close;
             if (Wound(raw, from)) dead = true;
+            return true;
         }
 
         /// <summary>All the health the wanderer has at their level.</summary>
@@ -417,11 +521,11 @@ namespace Nostravector
             if (near) Bark(TooClose, "Killed");
             ui.EndDuel();
             ui.Letterbox(true);
-            var away = player.at - crox.who.at;
+            var away = player.at - slayer.at;
             away.y = 0f;
             away = Quaternion.Euler(0f, 32f, 0f) * (away.sqrMagnitude > 0.01f ? away.normalized : Vector3.forward);
-            // They fall away from him, so he stands over them in the picture.
-            player.heading = player.actor.yaw = Look(crox.who.at, player.at);
+            // They fall away from whoever it was, so he stands over them in the picture.
+            player.heading = player.actor.yaw = Look(slayer.at, player.at);
             Vector3 eye = player.at + away * 3.6f + new Vector3(0f, 1.3f, 0f);
             down = 0f;
             for (float t = 0f; t < 2.4f; t += Time.deltaTime)
@@ -430,12 +534,14 @@ namespace Nostravector
                 player.actor.collapse = down;
                 Shot = (eye, player.actor.Head.position, 44f);
                 crox.Walk(crox.who.at, true, null, Time.deltaTime);
+                if (called) silas.Watch(player.at, Time.deltaTime);
                 dark = Part(t, 1.1f, 2.3f); ui.Black = dark;
                 yield return null;
             }
             ui.Hush();
-            ui.Notice("CROXIAN MASCAR CUT YOU DOWN", "AGAIN", 3f);
+            ui.Notice(slayer == crox.who ? "CROXIAN MASCAR CUT YOU DOWN" : "SILAS BRENNAN CUT YOU DOWN", "AGAIN", 3f);
             crox.Show(false);
+            silas.Show(false);
             yield return new WaitForSeconds(1.4f);
             Shot = null;
             ui.Letterbox(false);
@@ -462,6 +568,9 @@ namespace Nostravector
             w.Wield(null);
             crox.Begin();
             crox.who.Put(Pier(Harbours.Jetty + 0.85f, 0f, 4.2f), Harbours.Heading(ferry, 0f, 1f));
+            // The other one leaves it to him, and looks on from the shore.
+            watching = called;
+            if (called) silas.Begin(Pier(Harbours.Jetty - 1.2f, 0f, -3f), player.at);
             ship.Tied = false;
             sound(horn, 0.8f);
             blood.Clean();
@@ -590,6 +699,8 @@ namespace Nostravector
             downed = false;
             Dark(1f);
             crox.Show(false);
+            watching = false;
+            silas.Show(false);
             Roll = 0f;
             yield return Voyage();
         }

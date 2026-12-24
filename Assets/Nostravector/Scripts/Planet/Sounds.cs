@@ -102,6 +102,18 @@ namespace Nostravector
             });
         }
 
+        /// <summary>A pistol out in the open: a crack, a thump, and what comes back from the ice.</summary>
+        public static AudioClip Gunshot()
+        {
+            float a = 0f;
+            return Make("Gunshot", 1.4f, (t, r) =>
+            {
+                float w = White(r);
+                a += (w - a) * Mathf.Lerp(0.85f, 0.05f, Mathf.Clamp01(t * 5f));
+                return w * Mathf.Exp(-t * 80f) * 1.2f + a * (Mathf.Exp(-t * 11f) * 1.6f + Mathf.Exp(-t * 3.4f) * 0.35f) + Mathf.Sin(t * Mathf.PI * 2f * 74f * Mathf.Exp(-t * 5f)) * Mathf.Exp(-t * 15f) * 0.9f;
+            });
+        }
+
         /// <summary>The flash counter: the air is cut, and then it rings.</summary>
         public static AudioClip Flash()
         {
@@ -266,24 +278,6 @@ namespace Nostravector
                 float flutter = 0.62f + 0.38f * Mathf.Sin(t * Mathf.PI * 2f * (kind == 1 ? 27f : 34f) + 2f * Mathf.Sin(t * 19f));
                 a += (White(r) - a) * 0.16f; b += (a - b) * 0.03f;
                 return (buzz * 0.42f + (a - b) * (kind == 2 ? 1.2f : 2.1f)) * flutter * bell;
-            });
-        }
-
-        /// <summary>The first thing somebody ever says.</summary>
-        public static AudioClip Cry()
-        {
-            float phase = 0f, a = 0f, b = 0f;
-            return Make("Cry", 2.3f, (t, r) =>
-            {
-                // Three wails, each a little longer than the one before.
-                float u = t < 0.55f ? t / 0.55f : t < 1.3f ? (t - 0.6f) / 0.7f : (t - 1.38f) / 0.92f;
-                if (u <= 0f || u >= 1f) return 0f;
-                float bell = Mathf.Clamp01(u * 9f) * Mathf.Pow(1f - u, 0.45f), pitch = 395f + 105f * Mathf.Sin(Mathf.Pow(u, 0.7f) * Mathf.PI) + 9f * Mathf.Sin(t * 37f);
-                phase += pitch / Rate;
-                float buzz = 0f;
-                for (int k = 1; k < 8; k++) buzz += Mathf.Sin(phase * Mathf.PI * 2f * k) * Mathf.Exp(-Mathf.Pow((pitch * k - 1150f) / 620f, 2f)) + 0.25f * Mathf.Sin(phase * Mathf.PI * 2f * k) / k;
-                a += (White(r) - a) * 0.4f; b += (a - b) * 0.1f;
-                return (buzz * 0.55f + (a - b) * 0.16f) * bell;
             });
         }
 

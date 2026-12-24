@@ -7,7 +7,7 @@ namespace Nostravector
 {
     /// <summary>
     /// From the deck of the ferry to the day the wanderer wakes at Orion's. The night after the pier and the day before the coast are new: the
-    /// captain's words were written for this game and have no recording yet (Ship_1.mp3 and so on in Resources/Ferry would be played).
+    /// captain's words were written for this game; their recordings are Ship_1.mp3 and so on, and Coast_1.mp3 and so on, in Resources/Ferry.
     /// The road out of the harbour, Orion and the narrator are from the browser game's second chapter.
     /// </summary>
     public partial class Escape
@@ -348,7 +348,7 @@ namespace Nostravector
             var w = player.actor;
             Mine = walking = true;
             skipped = false;
-            ui.Card("CHAPTER II", "AFRICA");
+            ui.Card("CHAPTER II", "THE LION OF HARBIN", "AFRICA");
             sound(thud, 0.7f);
             float card = Time.time;
             yield return Ashore_(52.0, false);

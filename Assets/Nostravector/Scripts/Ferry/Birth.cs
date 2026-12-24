@@ -6,9 +6,10 @@ namespace Nostravector
 {
     /// <summary>
     /// The back room of the farmhouse. There is no time to get to a doctor, so the wanderer brings Nico's son into the world: clean
-    /// sheets and hot water first, then waiting for the right moment to tell her to push, and then a child that does not cry. The words
-    /// up to the first cry were written for this game and have no recording yet (Birth_1.mp3 and so on in Resources/Ferry would be
-    /// played). Naming him is from the browser game.
+    /// sheets and hot water first, then waiting for the right moment to tell her to push, and then a child that does not cry. He never
+    /// will, and there is nothing wrong with him: he breathes, and looks at everybody. The words up to there were written for this game;
+    /// their recordings are Birth_1.mp3 and so on in Resources/Ferry. Naming him is from the browser game. The
+    /// delivery is the one scene that cannot be skipped.
     /// </summary>
     public partial class Escape
     {
@@ -44,11 +45,11 @@ namespace Nostravector
             (Mother, "Why isn\u2019t he crying? Somebody tell me why he isn\u2019t crying!"),
             (Mascar, "Rub his back, wanderer. With the cloth. Gently, and don\u2019t stop.")
         };
-        static readonly (string who, string text)[] Cried =
+        static readonly (string who, string text)[] Breathes =
         {
-            (Mascar, "There. There he is. Listen to that!"),
+            (Mascar, "There. There he is. He\u2019s breathing. Look at him!"),
             (Mother, "Give him to me. Please. Oh, look at you. Look at you."),
-            (Mother, "One cry, and now he only looks at us. Quiet as anything. As if nothing in this world could frighten him.")
+            (Mother, "Not one cry. He only looks at us. Quiet as anything. As if nothing in this world could frighten him.")
         };
         /// <summary>From here on it is as it was told before, with its recordings from Farm_4.</summary>
         static readonly (string who, string text)[] Naming =
@@ -73,7 +74,6 @@ namespace Nostravector
         Child baby = Child.Unborn;
         bool linen, water;
         float opened, straining;
-        AudioClip cry;
 
         Vector3 Chest => Farm(13.4f, Floor, 2.6f);
         Vector3 Stove => Farm(5.8f, Floor, -3.1f);
@@ -329,6 +329,7 @@ namespace Nostravector
         {
             party.Absent = Mine = true;
             skipped = false;
+            whole = true;
             Film(true);
             var o = Orion();
             o.gameObject.SetActive(true);
@@ -362,11 +363,10 @@ namespace Nostravector
                 yield return Talk(Silence, 16, "Birth_", (n, t) => { if (n == 0) SeeHer(t); else SeeHim(); });
                 yield return Rub();
             }
-            cry ??= Sounds.Cry();
-            if (!skipped) sound(cry, 0.8f);
+            // Not a cry, only a breath, and everybody's heart slows down again.
             heartRate = 0f;
             yield return For(2.4f, t => { stage(); SeeMe(); });
-            yield return Talk(Cried[..2], 18, "Birth_", (n, t) => { if (n == 0) SeeHim(); else SeeHer(t); });
+            yield return Talk(Breathes[..2], 18, "Birth_", (n, t) => { if (n == 0) SeeHim(); else SeeHer(t); });
             StopCoroutine(open);
             yield return Darken(1f, 0.9f);
 
@@ -389,7 +389,7 @@ namespace Nostravector
             open = StartCoroutine(Darken(0f, 1.4f));
             var her = nico != null ? nico : o;
             void Him(float t) => Film(child.position + farm.root.rotation * new Vector3(0.10f - t * 0.01f, 0.66f, 0.46f), child.position + new Vector3(-0.06f, 0.03f, 0f), 34f);
-            yield return Talk(new[] { Cried[2] }, 20, "Birth_", (n, t) => { if (t < 3.2f) Film(Farm(9.2f + t * 0.06f, 1.7f, -3.0f), Farm(12.15f, 1.0f, -1.1f), 42f); else Him(t - 3.2f); });
+            yield return Talk(new[] { Breathes[2] }, 20, "Birth_", (n, t) => { if (t < 3.2f) Film(Farm(9.2f + t * 0.06f, 1.7f, -3.0f), Farm(12.15f, 1.0f, -1.1f), 42f); else Him(t - 3.2f); });
             yield return Talk(Naming, 4, "Farm_", (n, t) =>
             {
                 switch (n)
@@ -408,8 +408,9 @@ namespace Nostravector
             baby = Child.Asleep;
             Told.nico = true;
             Changed?.Invoke();
+            whole = false;
             Film(false);
-            ui.Card("TO BE CONTINUED", "THE NIGHT OF THE LIONS", "Somewhere in town there is a man who does not know yet that he has a son.");
+            ui.Card("TO BE CONTINUED", "THE LION OF HARBIN", "Somewhere in town there is a man who does not know yet that he has a son.");
             o.gameObject.SetActive(false);
             Release();
             Mine = true;
