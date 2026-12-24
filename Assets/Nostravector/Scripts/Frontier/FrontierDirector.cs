@@ -267,7 +267,7 @@ namespace Nostravector
                 choices.Add(("Where should I go next?", () => Offer(folk.Advice(talkingTo, save.station.seen, luck))));
                 choices.Add(("Have you heard any news?", () => Offer(words.Say("news", r, mind))));
                 choices.Add(("Any advice?", () => Offer(words.Say("tip", r, mind))));
-                if (Rents(r) || lodging.Of(r) != null || InCity) choices.Add((Rents(r) ? "About my room\u2026" : lodging.Of(r) != null ? "About your room\u2026" : "About a room\u2026", () => AboutHome(speech.Say("rent.talk", r, mind))));
+                if (Town(r.id) != null || InCity) choices.Add((Rents(r) ? "About my room\u2026" : lodging.Of(r) != null ? "About your room\u2026" : Town(r.id) != null ? "About this house\u2026" : "About a room\u2026", () => AboutHome(speech.Say("rent.talk", r, mind))));
             }
             else
             {

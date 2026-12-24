@@ -86,9 +86,16 @@ namespace Nostravector
 
         // ------------------------------------------------------------ going on
 
+        /// <summary>Whoever took over a resident's house, by name. Null while it is their own.</summary>
+        public Func<Resident, string> Heir = _ => null;
+
+        /// <summary>Whoever is a resident's tenant, by name. Null for nobody.</summary>
+        public Func<Resident, string> Lodger = _ => null;
+
         /// <summary>What is on the sign beside somebody's door.</summary>
         public string Says(Resident r, DateTime utc)
         {
+            if (Heir(r) is string heir) return heir + "\nRooms to let";
             var stop = lives.Now(r, utc);
             bool villain = r.alignment == Alignment.Villain, done = ResidentLives.Finished(r, utc);
             string status = lives.Helping(r) ? "Lending a hand elsewhere" : lives.Follows(r) ? "Out with the guild" : stop.kind switch
@@ -101,7 +108,7 @@ namespace Nostravector
                 Stop.Kind.House => villain ? "I am in. Go away" : lives.Mind(r).Is("shy") ? "Please knock softly" : "Come in, I\u2019m home",
                 _ => villain ? "Touch nothing" : "I\u2019m at the lantern"
             };
-            return Speech.Name(r.look.callsign) + "\n" + status;
+            return Speech.Name(r.look.callsign) + (Lodger(r) is string lodger ? " & " + lodger : "") + "\n" + status;
         }
 
         /// <summary>True when something about the house has changed.</summary>

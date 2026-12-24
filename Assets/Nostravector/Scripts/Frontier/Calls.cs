@@ -80,8 +80,8 @@ namespace Nostravector
             }
             // Tenants and landlords have to be reached, whether or not anybody asked for a number.
             foreach (var t in save.works.townsfolk)
-                if (!save.phone.Knows(t.id))
-                    contacts.Add(new Contact { kind = Contact.Kind.Friend, id = t.id, name = Speech.Name(t.look.callsign), about = $"{t.Person.Role}  \u00b7  {(Rents(t.Person) ? "your landlord in " + t.city : "lives at your place")}", colour = Residents.Colour(t.alignment), who = t.Person, mind = lives.Mind(t.Person) });
+                if (!save.phone.Knows(t.id) && (Rents(t.Person) || lodging.Of(t.Person) != null))
+                    contacts.Add(new Contact { kind = Contact.Kind.Friend, id = t.id, name = Speech.Name(t.look.callsign), about = $"{t.Person.Role}  \u00b7  {(Rents(t.Person) ? "your landlord in " + Where(t) : "lives at your place")}", colour = Residents.Colour(t.alignment), who = t.Person, mind = lives.Mind(t.Person) });
             foreach (var r in save.residents)
                 contacts.Add(new Contact { kind = Contact.Kind.Resident, id = r.id, name = Speech.Name(r.look.callsign), about = lives.Words(r, now), colour = Residents.Colour(r.alignment), who = r, mind = lives.Mind(r) });
             contacts.Add(new Contact { kind = Contact.Kind.Service, id = Network, name = "Nostracom", about = "Your network. You can\u2019t leave.", colour = Palette.Signal });
@@ -166,7 +166,7 @@ namespace Nostravector
                 if (Town(who.id) is Townsperson t)
                 {
                     texting.place = t.city;
-                    return (Rents(t.Person) ? "In " + t.city : "At your place", false);
+                    return (lodging.Of(t.Person) != null ? "At your place" : "In " + Where(t), false);
                 }
                 string met = save.phone.friends.Find(f => f.id == who.id).met;
                 texting.place = met;

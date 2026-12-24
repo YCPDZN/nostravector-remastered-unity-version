@@ -1771,6 +1771,91 @@
    ]
   },
   {
+   "key": "heir.yes.base",
+   "lines": [
+    "A whole house? With a roof? I’ll take it!",
+    "Out there? Why not. I’ll put up a sign and let a room."
+   ]
+  },
+  {
+   "key": "heir.yes.villain",
+   "lines": [
+    "A house nobody guards. How careless. I’ll take it."
+   ]
+  },
+  {
+   "key": "heir.no.base",
+   "lines": [
+    "That’s kind, but I like the city too much.",
+    "A house out there? No, thank you. My knees wouldn’t like it."
+   ]
+  },
+  {
+   "key": "heir.life.base",
+   "lines": [
+    "It’s a good house. Somebody built it with care.",
+    "Quiet. I like the quiet. And the bed was still warm.",
+    "I found a sock behind the chest. I’ll keep it for them."
+   ]
+  },
+  {
+   "key": "heir.life.villain",
+   "lines": [
+    "It will do. I’ve changed the lock."
+   ]
+  },
+  {
+   "key": "heir.life.funny",
+   "lines": [
+    "Lovely! It came with a table, a chest and somebody else’s biscuits."
+   ]
+  },
+  {
+   "key": "heir.under.base",
+   "lines": [
+    "One day I’m the landlord, the next I’m paying {b} rent. That’s houses for you.",
+    "I had a sign and everything. Now I have the corner by the stove.",
+    "{b} came back and kept me on. I can’t complain. I do, a little."
+   ]
+  },
+  {
+   "key": "heir.under.villain",
+   "lines": [
+    "Enjoy it, {b}. I was the landlord here once, and I will be again."
+   ]
+  },
+  {
+   "key": "heir.under.hero",
+   "lines": [
+    "It was always {b}’s house. I’m glad to share it."
+   ]
+  },
+  {
+   "key": "heir.under.funny",
+   "lines": [
+    "I’ve been demoted! From my own chair! {b} sits in it now."
+   ]
+  },
+  {
+   "key": "heir.owner.base",
+   "lines": [
+    "{b}? Pays on time and hums in the kitchen. I’m a landlord now, imagine!",
+    "{b} still tells visitors it’s their house. I let it go."
+   ]
+  },
+  {
+   "key": "heir.owner.villain",
+   "lines": [
+    "{b} was the landlord here. I mention it every morning."
+   ]
+  },
+  {
+   "key": "heir.owner.hero",
+   "lines": [
+    "I couldn’t put {b} out into the cold. There’s room for two."
+   ]
+  },
+  {
    "key": "tenant.terms.base",
    "lines": [
     "A room at yours? Out of the city? What would it cost me?",

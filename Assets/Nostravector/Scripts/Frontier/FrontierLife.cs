@@ -32,6 +32,8 @@ namespace Nostravector
             lives = new ResidentLives(save.residents, save.works, save.guild);
             OpenHomes();
             houses = new Neighbourhood(planet, camp.town, lives, save.residents);
+            houses.Heir = r => Heir(r) is Townsperson t ? Speech.Name(t.look.callsign) : null;
+            houses.Lodger = r => Occupant(r) is Townsperson t && t.under ? Speech.Name(t.look.callsign).Split(' ')[0] : null;
             tale = CampStory.Begin(planet, story, ui, camp, player, save);
             escape = Escape.Begin(planet, life, story, party, ui, camp, player, save, real, catalog, step, (clip, loud) => { effects.pitch = 1f; effects.PlayOneShot(clip, loud * GameSettings.Master * GameSettings.Effects); });
             escape.Changed += () => Snapshot();
@@ -409,7 +411,7 @@ namespace Nostravector
                 // Those who are about right now are where they can be seen.
                 var seen = hands.Around.Find(a => a.who == r) ?? band.Around.Find(a => a.who == r) ?? crowd.Around.Find(a => a.who == r);
                 Add(Speech.Name(r.look.callsign), "resident", seen != null ? planet.PlaceOf(seen.actor.ground) : ResidentLives.Place(stop, home), lives.Words(r, now));
-                if (close && (colony.Place(r) ?? houses.Place(r)) is (double, double) theirs) Add(Speech.Name(r.look.callsign) + "\u2019s house", "home", theirs);
+                if (close && (colony.Place(r) ?? houses.Place(r)) is (double, double) theirs) Add(Speech.Name((Heir(r)?.look ?? r.look).callsign) + "\u2019s house", "home", theirs);
             }
             foreach (var s in save.works.sites)
             {
@@ -418,7 +420,7 @@ namespace Nostravector
             }
             foreach (var m in lodging.All)
                 if (m.town && Town(m.who) is Townsperson t && lodging.House(m) is SiteView theirs) Add(Speech.Name(t.look.callsign), "resident", (theirs.site.latitude, theirs.site.longitude), m.Tenant ? "Your tenant" : "Lives with you");
-            if (Lease.Runs && Town(Lease.who) is Townsperson owner) Add("Your room", "home", (owner.latitude, owner.longitude), $"At {Speech.Name(owner.look.callsign)}\u2019s in {owner.city}");
+            if (Lease.Runs && Town(Lease.who) is Townsperson owner) Add("Your room", "home", PlaceOf(owner), $"At {Speech.Name(owner.look.callsign)}\u2019s in {Where(owner)}");
             foreach (var s in Sights.All) Add(s.name, s.kind == SightKind.City ? "city" : s.kind == SightKind.Wonder ? "wonder" : "camp", (s.latitude, s.longitude), $"{s.country}{(save.station.seen.Contains(Been + s.id) ? "  \u00b7  visited" : "")}");
             if (!close) foreach (var (name, latitude, longitude) in WorldPlaces.Landscapes) Add(name, "region", (latitude, longitude));
             if (close) foreach (var a in animals.Around) Add(a.kind.name, "animal", planet.PlaceOf(a.at));

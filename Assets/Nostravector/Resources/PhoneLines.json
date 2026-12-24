@@ -1521,6 +1521,32 @@
    ]
   },
   {
+   "key": "text.heir.base",
+   "lines": [
+    "Somebody’s moved into my old house! It’s nice to see a light on there again.",
+    "I hear my old house has a new owner. I hope they like the draught."
+   ]
+  },
+  {
+   "key": "text.heir.villain",
+   "lines": [
+    "Somebody lives in my old house. I left them a few surprises."
+   ]
+  },
+  {
+   "key": "text.heir.back.base",
+   "lines": [
+    "I’m home! {where} was running the place. Not any more. I’ve got a tenant now!",
+    "Back in my own house. {where} is staying, and pays me rent. How did that happen?"
+   ]
+  },
+  {
+   "key": "text.heir.back.villain",
+   "lines": [
+    "I have my house back. {where} works out the rent every night now. I watch."
+   ]
+  },
+  {
    "key": "text.landlord.due.base",
    "lines": [
     "Hi! It’s rent day: {where}. No rush, but also, a little rush.",

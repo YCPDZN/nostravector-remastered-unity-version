@@ -78,7 +78,7 @@ namespace Nostravector
         void Help(Resident r)
         {
             var now = DateTime.UtcNow;
-            string name = Speech.Name(r.look.callsign);
+            string name = Speech.Name((Heir(r)?.look ?? r.look).callsign);
             int up = ResidentLives.House(r, now).Count, all = ResidentLives.Plan(r, 3).Count;
             var page = new CraftPage
             {
@@ -149,8 +149,11 @@ namespace Nostravector
             camp.Raised();
             ui.Gain(job.done);
             Grow(Levels.Craft);
-            Deed(2, $"Did an odd job for {Speech.Name(r.look.callsign)}");
-            if (Settle("helped." + r.id, Later)) Thank(r);
+            var heir = Heir(r);
+            Deed(2, $"Did an odd job for {Speech.Name((heir?.look ?? r.look).callsign)}");
+            // Whoever mends the landlord's roof has done something for the rent.
+            if (heir != null && Rents(heir.Person) && Lease.owed > 0) { Lease.owed--; ui.Gain($"{Speech.Name(heir.look.callsign)} counts it as one rent"); }
+            if (heir == null && Settle("helped." + r.id, Later)) Thank(r);
             Help(r);
         }
 
@@ -176,7 +179,7 @@ namespace Nostravector
             // Residents are roommates. Those who paid rent for a while live here for free now, and none of them lets a room.
             foreach (var m in lodging.All) if (!m.town) m.rate = 0;
             if (Lease.Runs && Town(Lease.who) == null) save.works.lease = new Lease();
-            save.works.townsfolk.RemoveAll(t => t.id != Lease.who && !save.works.roommates.Exists(m => m.who == t.id));
+            save.works.townsfolk.RemoveAll(t => !Matters(t));
         }
 
         /// <summary>Everything about where somebody lives, in a conversation.</summary>
@@ -189,6 +192,7 @@ namespace Nostravector
             if (Helps(r)) choices.Add(("That\u2019s enough for today. Thank you!", () => { Release(crew.Find(h => h.who == r)); StopTalking(); }));
             else choices.Add(("Can you help me with my house?", () => AskHand(r, mind)));
             if (lives.HouseOf(r) >= 0 || colony.House(r).HasValue) choices.Add(("Can I help with your house?", () => AboutHome(OfHelp(r, mind))));
+            if (Occupant(r) is Townsperson lodger && lodger.under) choices.Add(("How is your tenant?", () => AboutHome(speech.Say("heir.owner", r, mind, lodger.look.callsign))));
             // Whoever is only in the guild lives with the guild.
             if (Ours.IsRecruit(r.id)) { }
             else if (!ours) choices.Add(("Do you want to be my roommate?", () => AskIn(r, mind)));
@@ -267,6 +271,7 @@ namespace Nostravector
             homing &= ui.Sheet.Open;
             if ((householdIn -= dt) > 0f || camp.Building || jumping || leaving) return;
             householdIn = 5f;
+            Inherit(sinceHousehold);
             Rented(sinceHousehold);
             sinceHousehold = 0f;
             if (lodging.All.Count == 0) return;

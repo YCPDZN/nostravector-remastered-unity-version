@@ -18,6 +18,10 @@ namespace Nostravector
         public string city = "";
         public double latitude, longitude;
         public float roam = 4f;
+        /// <summary>The resident whose house they live in, since that one moved in with the player. Empty while they live in their city.</summary>
+        public string house = "";
+        /// <summary>The resident has come back. The house is theirs again, and this one is no landlord any more but their tenant.</summary>
+        public bool under;
 
         [NonSerialized] Stranger person;
         /// <summary>The same one every time, because a crowd tells people apart by that.</summary>
@@ -48,6 +52,8 @@ namespace Nostravector
         public bool home;
         /// <summary>Roommates stay for good, and so does whoever lives here for free. Tenants do once this is their home.</summary>
         public bool Stays => home || !Tenant;
+        /// <summary>Seconds of play for which a roommate's own house has stood empty.</summary>
+        public float empty;
         /// <summary>When they last gave the player something, just so.</summary>
         public long gave;
     }

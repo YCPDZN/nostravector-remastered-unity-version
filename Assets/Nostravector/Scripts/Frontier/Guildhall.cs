@@ -57,7 +57,7 @@ namespace Nostravector
             band.Begin(catalog, (x, z) => { float h = Mathf.Max(planet.Height(x, z), Planet.SeaLevel(x, z) - 0.8f); return Mathf.Max(h, camp.town.Top(x, z, h + 0.6f)); }, speech, bandMost);
             folk.Taken = id => Ours.Has(id) || Town(id) != null;
             folk.Settled = Settled;
-            folk.crowd.Must = r => Town(r.id) != null;
+            folk.crowd.Must = r => Rents(r) || lodging.Of(r) != null;
         }
 
         /// <summary>The player goes on foot, and nothing happens that is only between a few.</summary>
