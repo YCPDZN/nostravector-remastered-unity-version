@@ -345,6 +345,29 @@ MonoBehaviour:
       - Nico was born in 2000 AD. In 2030 AD she was cryogenically frozen, and she did not wake again until 2123 AD, more than ninety years later, into a world that had fought a Third World War and rebuilt itself without her.
       - "She made a new life anyway: a farmhouse on the savanna east of town, a husband, and in 2125 AD a son. She named him Orion, after the three stars of Orion\u2019s Belt that her grandmother used to show her. It was a promise made long before she ever met Orion Mascar."
       - She met you on the night he was born, when lions broke into her home and Orion answered her call. There was no time to fetch a doctor. You brought him into the world yourself. After Chapter II she travels with you.
+    - id: irie
+      name: "Devon \u201CBig D\u201D Clarke"
+      title: MC Irie
+      chapter: 3
+      body: {fileID: 4743135863184553717, guid: 31468c956b3ff364a90eb7c6b7688876, type: 3}
+      stance: Loud, loyal and never off duty. If there is a crowd he will work it, and if there is none he will make one.
+      facts:
+      - label: Species
+        value: Human
+      - label: Stage name
+        value: MC Irie
+      - label: Occupation
+        value: Hype man of The Salt Lantern
+      - label: Home
+        value: Ad-Nostra, South Africa
+      - label: Weapon
+        value: Sound clash blade
+      - label: Alignment
+        value: Chaotic Good
+      text:
+      - "Devon \u201CBig D\u201D Clarke, also known by his stage name MC Irie, is the hype man of The Salt Lantern, the cantina of Ad-Nostra in South Africa."
+      - He was up on the bar with the microphone on the night Orion Mascar went for Daniel Brown, and he called every punch of it.
+      - You can hear him on Ad Nostra Radio too, where nobody tells him what he may say about the HFOS. From Chapter III he can travel with you.
     - id: croxian
       name: Croxian Mascar
       title: Former soldier of Terra Imperia
