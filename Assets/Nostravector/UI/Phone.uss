@@ -374,7 +374,7 @@
 }
 
 .app {
-    width: 136px;
+    width: 114px;
     padding: 10px 0 8px 0;
     align-items: center;
     border-radius: 24px;
@@ -412,6 +412,10 @@
 
 .app--camera {
     background-color: rgb(84, 96, 122);
+}
+
+.app--journal {
+    background-color: rgb(150, 104, 66);
 }
 
 .app__glyph {
@@ -1054,6 +1058,67 @@
     color: rgb(116, 120, 130);
 }
 
+.remark__tag--leader {
+    background-color: rgb(240, 196, 92);
+}
+
+/* ---------- the leaders of the galaxy, at the top of the page */
+.leaders {
+    height: 126px;
+    flex-shrink: 0;
+}
+
+.leaders > .unity-scroll-view__content-and-vertical-scroll-container > .unity-scroll-view__content-viewport > .unity-scroll-view__content-container {
+    flex-direction: row;
+}
+
+.leader {
+    width: 104px;
+    flex-shrink: 0;
+    padding: 7px 2px 4px 2px;
+    align-items: center;
+    border-radius: 18px;
+}
+
+.leader:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+.leader__name {
+    margin-top: 6px;
+    max-width: 100px;
+    font-size: 13px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: rgb(156, 160, 170);
+}
+
+.leader.is-followed .leader__name {
+    color: rgb(255, 255, 255);
+}
+
+.avatar--leader {
+    width: 72px;
+    height: 72px;
+    border-radius: 36px;
+    border-width: 2.5px;
+    font-size: 30px;
+}
+
+.whose {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    margin-right: 8px;
+    flex-direction: row;
+    align-items: center;
+    border-radius: 23px;
+}
+
+.whose:hover {
+    background-color: rgba(255, 255, 255, 0.07);
+}
+
 /* ---------- the player's channel */
 .channel {
     margin-top: 20px;
@@ -1311,3 +1376,149 @@
 .record__star.is-good { background-color: rgb(126, 196, 140); border-color: rgb(126, 196, 140); }
 .record__star.is-fair { background-color: rgb(156, 160, 170); border-color: rgb(156, 160, 170); }
 .record__star.is-bad { background-color: rgb(200, 70, 62); border-color: rgb(200, 70, 62); }
+
+/* ---------- the journal */
+.wide--ink {
+    background-color: rgb(150, 104, 66);
+}
+
+.wide--ink:hover {
+    background-color: rgb(176, 126, 84);
+}
+
+.leaf {
+    margin-top: 14px;
+    padding: 12px 14px 14px 14px;
+    border-radius: 18px;
+    background-color: rgba(214, 190, 156, 0.10);
+}
+
+.leaf:hover {
+    background-color: rgba(214, 190, 156, 0.17);
+}
+
+.leaf__day {
+    font-size: 14px;
+    white-space: normal;
+    color: rgb(200, 172, 134);
+}
+
+.leaf__title {
+    margin-top: 3px;
+    font-size: 21px;
+    white-space: normal;
+    color: var(--frost);
+}
+
+.leaf__words {
+    margin-top: 4px;
+    font-size: 16px;
+    white-space: normal;
+    color: var(--silver);
+}
+
+.leaf__more {
+    margin-top: 6px;
+    font-size: 14px;
+    color: var(--slate);
+}
+
+.words--page {
+    margin-top: 10px;
+}
+
+.words--page > .unity-base-field__input {
+    height: auto;
+    min-height: 210px;
+    padding: 14px 18px;
+    align-items: stretch;
+    border-radius: 18px;
+    background-color: rgba(214, 190, 156, 0.09);
+    white-space: normal;
+}
+
+.words--page .unity-text-element--inner-input-field-component {
+    white-space: normal;
+    -unity-text-align: upper-left;
+}
+
+.print {
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background-color: rgb(24, 30, 44);
+}
+
+.print--leaf {
+    margin-bottom: 10px;
+}
+
+.print--finder {
+    margin: 14px 18px 12px 18px;
+}
+
+.print__gone {
+    font-size: 14px;
+    color: var(--slate);
+}
+
+.print__flash {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    border-radius: 12px;
+    background-color: rgb(255, 255, 255);
+    opacity: 0;
+}
+
+.photo {
+    margin-top: 12px;
+    border-radius: 14px;
+}
+
+.grid {
+    margin-top: 12px;
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.grid__cell {
+    width: 50%;
+    padding: 4px;
+    border-radius: 14px;
+}
+
+.picks--camera {
+    justify-content: center;
+}
+
+.shutter {
+    width: 84px;
+    height: 84px;
+    margin: 14px 0 4px 0;
+    flex-shrink: 0;
+    align-self: center;
+    align-items: center;
+    justify-content: center;
+    border-radius: 42px;
+    border-width: 4px;
+    border-color: rgba(241, 244, 250, 0.45);
+}
+
+.shutter:focus {
+    border-color: var(--signal);
+}
+
+.shutter__ring {
+    width: 64px;
+    height: 64px;
+    border-radius: 32px;
+    background-color: rgb(241, 244, 250);
+}
+
+.shutter:hover > .shutter__ring {
+    background-color: rgb(255, 255, 255);
+    scale: 0.94;
+}

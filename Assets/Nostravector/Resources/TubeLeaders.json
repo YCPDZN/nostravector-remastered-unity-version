@@ -1,0 +1,1490 @@
+{
+ "leaders": [
+  {
+   "id": "hak",
+   "channel": "Hak Chompjak V",
+   "about": "Emperor of the Chompy Empire. I was blind for 274 years, so now I film everything.",
+   "suit": "#3A2560",
+   "second": "#C9A24A",
+   "subscribers": 41200000,
+   "films": [
+    {
+     "id": "hak.cook",
+     "title": "The Emperor makes dumplings (the kitchen begged me not to)",
+     "scene": "kitchen",
+     "land": "ice",
+     "views": 21400000,
+     "captions": [
+      "Good evening, Empire. Tonight there is no chef. Tonight there is only me.",
+      "For 274 years I cooked by smell. My cooks say it was the most dangerous part of my reign.",
+      "Now I can see the pot. It is on fire. How beautiful! Is it always this colour?",
+      "My father had a man for stirring. I dismissed the man. I kept the spoon.",
+      "[Somewhere behind the camera, a cook is praying.]",
+      "Mmm. Salt. More salt. Somebody bring me the sea."
+     ],
+     "remarks": [
+      {
+       "who": "RoyalSpoonHolder",
+       "kind": "fan",
+       "words": "I was the man for stirring. He gave me a farm. I miss the spoon."
+      },
+      {
+       "who": "ChompyChomper",
+       "kind": "fan",
+       "words": "An emperor who does his own dishes? He does not. But he THOUGHT about it."
+      },
+      {
+       "who": "OneStarOlaf",
+       "kind": "hater",
+       "words": "Soup in a dumpling video. Unsubscribed."
+      },
+      {
+       "who": "Vishara of Eris",
+       "kind": "fan",
+       "words": "You forgot the salt, old friend. No, wait. You did not."
+      }
+     ]
+    },
+    {
+     "id": "hak.fish",
+     "title": "I waited three hours for this fish. We talked.",
+     "scene": "fishing",
+     "land": "ice",
+     "views": 12900000,
+     "captions": [
+      "They tell me an emperor should not sit by a hole in the ice. I am not sitting. I am standing.",
+      "When I was young I would have ordered the lake drained. I was a horrible boy.",
+      "Now I wait, like everybody else. It is awful. I recommend it.",
+      "[The line moves. The Emperor stops breathing.]",
+      "There! Look at him! He looks like my uncle!",
+      "I name you Duke of the Lake. Somebody put him back, please. Gently. He has a title."
+     ],
+     "remarks": [
+      {
+       "who": "DukeOfTheLake",
+       "kind": "troll",
+       "words": "my land. my hole. no visitors."
+      },
+      {
+       "who": "coldtoes",
+       "kind": "fan",
+       "words": "The way he said \"gently\". I would walk into battle for this man."
+      },
+      {
+       "who": "net_worth",
+       "kind": "hater",
+       "words": "In my day emperors ATE the fish."
+      },
+      {
+       "who": "bot_7731",
+       "kind": "bot",
+       "words": "CONGRATULATIONS you have won a DUCHY click here"
+      }
+     ]
+    },
+    {
+     "id": "hak.talk",
+     "title": "Ask your Emperor anything (one of you asked about my hair)",
+     "scene": "square",
+     "land": "city",
+     "views": 18700000,
+     "captions": [
+      "Line up, line up! No kneeling, the stones are cold. Who is first?",
+      "Baker: Majesty, my oven has been broken since the coronation.",
+      "Mine too! We shall fix both. Somebody write that down. Next!",
+      "Student: How do you get your hair so shiny?",
+      "I did not see it for 274 years. I think it was simply left in peace.",
+      "You asked for an hour and you have had three. Go home, my friends. Eat something!"
+     ],
+     "remarks": [
+      {
+       "who": "AridaxxBakesIt",
+       "kind": "fan",
+       "words": "I am the baker. The oven came the next morning. HE CARRIED ONE END."
+      },
+      {
+       "who": "HelmetHair",
+       "kind": "troll",
+       "words": "drop the hair routine you coward"
+      },
+      {
+       "who": "OldCourtier",
+       "kind": "hater",
+       "words": "His father answered questions with a whip. It was much quicker."
+      },
+      {
+       "who": "Timpur IV, Officially",
+       "kind": "fan",
+       "words": "Three hours without an agenda. I had to lie down."
+      }
+     ],
+     "guests": [
+      {
+       "name": "Baker",
+       "species": "Chompy"
+      },
+      {
+       "name": "Student",
+       "species": "Chompy"
+      }
+     ]
+    },
+    {
+     "id": "hak.inspect",
+     "title": "I inspected the palace kitchen and I wish I was still blind",
+     "scene": "inspection",
+     "land": "ice",
+     "views": 38600000,
+     "captions": [
+      "My nose has complained about this kitchen for a century. Today my eyes will hear the case.",
+      "What is this? No. Do not tell me. It has just waved at me.",
+      "THERE IS A RAT ON THE CHEESE! HE HAS A NAPKIN! HE HAS BETTER MANNERS THAN YOU!",
+      "Cook: That is Gerald, Majesty. He came with the building.",
+      "THAT POT IS OLDER THAN THE EMPIRE! IT HAS GROWN A BEARD! MY BEARD IS CLEANER THAN YOUR POT!",
+      "Close it. Scrub it. Gerald may stay. Gerald is the only professional in this room."
+     ],
+     "remarks": [
+      {
+       "who": "Gerald_Official",
+       "kind": "fan",
+       "words": "Squeak."
+      },
+      {
+       "who": "SoupTime",
+       "kind": "fan",
+       "words": "\"I wish I was still blind\" is now on a mug and I own four of them."
+      },
+      {
+       "who": "PalaceKitchen",
+       "kind": "hater",
+       "words": "It is a VINTAGE pot."
+      },
+      {
+       "who": "ratfacts",
+       "kind": "troll",
+       "words": "0 out of 10 for the kitchen, 11 out of 10 for gerald"
+      }
+     ],
+     "guests": [
+      {
+       "name": "Cook",
+       "species": "Chompy"
+      }
+     ]
+    },
+    {
+     "id": "hak.colour",
+     "title": "Seeing every colour for the first time again (I cried at green)",
+     "scene": "hall",
+     "land": "ice",
+     "views": 29800000,
+     "captions": [
+      "I lost my eyes at Carax. I got them back 274 years later. People ask me what I looked at first.",
+      "A wall. It was a very good wall. I looked at it all afternoon.",
+      "Then somebody showed me GREEN. Why did nobody warn me about green?",
+      "[The Emperor needs a moment.]",
+      "I was a cruel young man, and I saw nothing long before I was blind. Remember that part.",
+      "Now go outside and look at something. That is an imperial order. It is my favourite one."
+     ],
+     "remarks": [
+      {
+       "who": "moss_enjoyer",
+       "kind": "fan",
+       "words": "As somebody who loves green: thank you."
+      },
+      {
+       "who": "Kelvin_Zero",
+       "kind": "fan",
+       "words": "Came for the crown. Stayed for the wall."
+      },
+      {
+       "who": "GreyIsGreat",
+       "kind": "hater",
+       "words": "Green is overrated."
+      },
+      {
+       "who": "QuietQuill",
+       "kind": "fan",
+       "words": "I went outside. It was nice. He was right."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vishara",
+   "channel": "Vishara of Eris",
+   "about": "Matriarch of Eris. Older than your star chart. I keep my word, and I upload on Tuesdays.",
+   "suit": "#C9D6E8",
+   "second": "#5B8FD0",
+   "subscribers": 36900000,
+   "films": [
+    {
+     "id": "vishara.cook",
+     "title": "A recipe older than your species",
+     "scene": "kitchen",
+     "land": "ice",
+     "views": 17300000,
+     "captions": [
+      "I learned this soup when your oceans were still deciding what to be.",
+      "Take one root. It is extinct now. A turnip will do. I will know, but it will do.",
+      "Stir to the left. To the right is an insult in eleven systems.",
+      "[She has not looked at the pot once.]",
+      "Let it rest for nine hundred years. Or twenty minutes, if you have guests.",
+      "It tastes of my first century. A little burnt, and far too sure of itself."
+     ],
+     "remarks": [
+      {
+       "who": "turnip_truther",
+       "kind": "fan",
+       "words": "Turnips finally getting the respect they deserve."
+      },
+      {
+       "who": "GrandmaFromEris",
+       "kind": "fan",
+       "words": "She taught my grandmother’s grandmother’s grandmother. Same soup. Same look."
+      },
+      {
+       "who": "stirs_right",
+       "kind": "troll",
+       "words": "i stirred to the right and an ambassador fainted"
+      },
+      {
+       "who": "OneStarOlaf",
+       "kind": "hater",
+       "words": "Waited nine hundred years. Not enough pepper."
+      }
+     ]
+    },
+    {
+     "id": "vishara.fish",
+     "title": "Fishing in a gown. You may stare.",
+     "scene": "fishing",
+     "land": "ice",
+     "views": 14800000,
+     "captions": [
+      "Yes, it is silk. No, I have not brought anything else.",
+      "Patience is not waiting. Patience is knowing that the fish will also be here tomorrow.",
+      "I once fished for a century and caught a treaty.",
+      "[Nothing moves. Not the water. Not the Matriarch.]",
+      "Ah. A crown. I wondered where I had left that one.",
+      "Return it to the lake. I have nine, and that one pinched."
+     ],
+     "remarks": [
+      {
+       "who": "SilkAndScales",
+       "kind": "fan",
+       "words": "Not ONE drop on the gown. Not one."
+      },
+      {
+       "who": "lake_lawyer",
+       "kind": "troll",
+       "words": "finders keepers, your majesty"
+      },
+      {
+       "who": "MoonMoonMoon",
+       "kind": "fan",
+       "words": "\"caught a treaty\" I am putting that on my wall"
+      },
+      {
+       "who": "CrownPolisher",
+       "kind": "hater",
+       "words": "NINE? I was told seven. I have only been polishing seven."
+      }
+     ],
+     "prize": "crown"
+    },
+    {
+     "id": "vishara.talk",
+     "title": "One question each. Choose it well.",
+     "scene": "square",
+     "land": "city",
+     "views": 16500000,
+     "captions": [
+      "You may ask me one thing. I will answer it truly. That is how an oath works.",
+      "Merchant: Will my business do well?",
+      "If you do not cheat. You were about to cheat. I saw your hand.",
+      "Bodyguard: Matriarch, are you ever afraid?",
+      "Once. The sun went out. It turned out to be a different sun.",
+      "You have all been very brief. I have loved shorter people for less."
+     ],
+     "remarks": [
+      {
+       "who": "ReformedMerchant",
+       "kind": "fan",
+       "words": "I am the merchant. I put the thumb scales in the river."
+      },
+      {
+       "who": "BigIfTrue",
+       "kind": "fan",
+       "words": "She answered a question I only thought."
+      },
+      {
+       "who": "impatient_ivo",
+       "kind": "hater",
+       "words": "I asked for the time and she told me about the first clock."
+      },
+      {
+       "who": "bot_0004",
+       "kind": "bot",
+       "words": "MATRIARCHS HATE THIS ONE SIMPLE OATH"
+      }
+     ],
+     "guests": [
+      {
+       "name": "Merchant",
+       "species": "Erisian"
+      },
+      {
+       "name": "Bodyguard",
+       "species": "Erisian"
+      }
+     ]
+    },
+    {
+     "id": "vishara.inspect",
+     "title": "I have seen empires fall. They were cleaner than this kitchen.",
+     "scene": "inspection",
+     "land": "ice",
+     "views": 34100000,
+     "captions": [
+      "I shall be calm. I have been calm for a billion years.",
+      "That is a rat. That is his family. That one is wearing a wedding ring.",
+      "WHO TOLD YOU THAT WAS A SPOON? THAT IS A BONE! WHOSE IS IT? DO YOU KNOW? DOES HE?",
+      "Cook: It gives the broth depth, Matriarch.",
+      "I HAVE SEEN THE BEGINNING OF LIFE IN A WARM POOL AND IT LOOKED EXACTLY LIKE YOUR SINK!",
+      "I am calm again. Burn the apron. Congratulate the couple from me."
+     ],
+     "remarks": [
+      {
+       "who": "sink_biologist",
+       "kind": "fan",
+       "words": "She is right. I took a sample. It said hello."
+      },
+      {
+       "who": "MrAndMrsRat",
+       "kind": "fan",
+       "words": "Thank you for the kind words. It was a small ceremony."
+      },
+      {
+       "who": "calm_king",
+       "kind": "troll",
+       "words": "a billion years of calm ended by one spoon"
+      },
+      {
+       "who": "BrothBrother",
+       "kind": "hater",
+       "words": "You people have never tasted depth."
+      }
+     ],
+     "guests": [
+      {
+       "name": "Cook",
+       "species": "Erisian"
+      }
+     ]
+    },
+    {
+     "id": "vishara.night",
+     "title": "How to fall asleep, by somebody who has done it 300 billion times",
+     "scene": "hall",
+     "land": "ice",
+     "views": 22200000,
+     "captions": [
+      "Sit. No, not like that. Like somebody whose taxes are paid.",
+      "Think of the oldest thing you know. It is me. Good evening.",
+      "Now breathe out slowly. The stars do the same. It only takes them longer.",
+      "[Half of the viewers have stopped blinking. The other half have stopped being awake.]",
+      "Everything you worry about tonight, I have forgotten the name of. Twice.",
+      "Sleep. I will keep the watch. I gave my word."
+     ],
+     "remarks": [
+      {
+       "who": "insomniac_ian",
+       "kind": "fan",
+       "words": "I have never seen the end of this video. Is it good?"
+      },
+      {
+       "who": "coldtoes",
+       "kind": "fan",
+       "words": "\"I will keep the watch.\" I am 46 and I needed that."
+      },
+      {
+       "who": "Hak Chompjak V",
+       "kind": "fan",
+       "words": "Works on emperors. I slept through a parade. My own."
+      },
+      {
+       "who": "taxes_unpaid",
+       "kind": "troll",
+       "words": "i cannot do the first step"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ancin",
+   "channel": "President Ancin",
+   "about": "President of the Human Federation of Sol. Rules, fairness and one apron.",
+   "suit": "#3E6394",
+   "second": "#D0A24A",
+   "subscribers": 28400000,
+   "films": [
+    {
+     "id": "ancin.cook",
+     "title": "Cooking within the rules (I wrote them)",
+     "scene": "kitchen",
+     "land": "ice",
+     "views": 9800000,
+     "captions": [
+      "Good evening. Before we begin: sleeves up, hands washed, exits noted.",
+      "This is a carrot. We cut it into equal pieces, because every piece matters equally.",
+      "The recipe says \"a pinch\". Whose pinch? I have asked the committee for a definition.",
+      "[The committee has asked for another month.]",
+      "Some of you wrote that my stew has no flavour. I hear you. I respect you. You are out of order.",
+      "It is... fair. It is a very fair stew."
+     ],
+     "remarks": [
+      {
+       "who": "CarrotCaucus",
+       "kind": "fan",
+       "words": "Finally somebody represents us."
+      },
+      {
+       "who": "PinchSceptic",
+       "kind": "hater",
+       "words": "My pinch was not consulted."
+      },
+      {
+       "who": "Thomas Hawthorne",
+       "kind": "hater",
+       "words": "Weak stew. Weak man."
+      },
+      {
+       "who": "stew_voter",
+       "kind": "fan",
+       "words": "Not exciting. Not poisonous. He has my vote again."
+      }
+     ]
+    },
+    {
+     "id": "ancin.fish",
+     "title": "I have a licence for this rod. Here it is.",
+     "scene": "fishing",
+     "land": "ice",
+     "views": 7600000,
+     "captions": [
+      "This is my fishing licence. This is the copy. This is the copy for the fish.",
+      "Diplomacy and fishing are the same. You sit in the cold and pretend you are not in a hurry.",
+      "I once held a line like this for nine hours. It was a trade agreement.",
+      "[The President notes the time in his notebook.]",
+      "We have a bite! Stay calm! Everybody form an orderly queue!",
+      "It is a boot. Left foot, size eleven. If it is yours, please fill in form six."
+     ],
+     "remarks": [
+      {
+       "who": "LeftBootOwner",
+       "kind": "fan",
+       "words": "IT IS MINE. I have filled in form six. Now they want form seven."
+      },
+      {
+       "who": "net_worth",
+       "kind": "troll",
+       "words": "the fish have better lawyers"
+      },
+      {
+       "who": "SafetySteve",
+       "kind": "fan",
+       "words": "Exits noted in the last video, licence shown in this one. This is my idol."
+      },
+      {
+       "who": "ice_ice_maybe",
+       "kind": "hater",
+       "words": "Eleven minutes of paperwork and one boot."
+      }
+     ],
+     "prize": "boot"
+    },
+    {
+     "id": "ancin.talk",
+     "title": "Town square, open questions, everybody gets two minutes",
+     "scene": "square",
+     "land": "city",
+     "views": 11200000,
+     "captions": [
+      "Everybody gets two minutes. I have a watch. I am proud of this watch.",
+      "Miner: Mr President, the air on level nine tastes of coins.",
+      "Then we shut level nine today, and I will go down there and breathe it myself. Next, please.",
+      "Trader: I am a Grek. Do I get two minutes too?",
+      "You get two minutes. I do not have a second kind of minute.",
+      "Thank you, all of you. We finished four seconds early. I will treasure that."
+     ],
+     "remarks": [
+      {
+       "who": "LevelNineNan",
+       "kind": "fan",
+       "words": "He really came. He coughed for a week. The pipes are new."
+      },
+      {
+       "who": "GrekGod42",
+       "kind": "fan",
+       "words": "\"I do not have a second kind of minute.\" I had something in my visor."
+      },
+      {
+       "who": "Thomas Hawthorne",
+       "kind": "hater",
+       "words": "He let it speak."
+      },
+      {
+       "who": "Vishara of Eris",
+       "kind": "fan",
+       "words": "That one will do, Humans. Keep him."
+      }
+     ],
+     "guests": [
+      {
+       "name": "Miner",
+       "species": "Human"
+      },
+      {
+       "name": "Trader",
+       "species": "Grek"
+      }
+     ]
+    },
+    {
+     "id": "ancin.inspect",
+     "title": "Calm, polite kitchen inspection (it did not stay calm)",
+     "scene": "inspection",
+     "land": "ice",
+     "views": 41700000,
+     "captions": [
+      "Good morning. This is a routine visit. Nobody is in trouble. I have brought a checklist.",
+      "Item one: no rats. I can see six rats. Item two: is that rat the manager?",
+      "IS THAT RAT WEARING A NAME BADGE? DID YOU GIVE THE RAT A NAME BADGE?",
+      "Cook: He is employee of the month, sir.",
+      "I HAVE NEGOTIATED WITH PIRATES! PIRATES WASH THEIR HANDS! THE CHECKLIST IS CRYING! LOOK AT IT!",
+      "I apologise for raising my voice. I do not apologise for the padlock. Good day."
+     ],
+     "remarks": [
+      {
+       "who": "EmployeeOfTheMonth",
+       "kind": "fan",
+       "words": "I worked hard for that badge."
+      },
+      {
+       "who": "polite_pirate",
+       "kind": "fan",
+       "words": "We do wash our hands. Thank you for noticing, Mr President."
+      },
+      {
+       "who": "BigIfTrue",
+       "kind": "fan",
+       "words": "Thirty years of patience and a rat ended it."
+      },
+      {
+       "who": "checklist_dad",
+       "kind": "troll",
+       "words": "item three: vibes. fail"
+      }
+     ],
+     "guests": [
+      {
+       "name": "Cook",
+       "species": "Human"
+      }
+     ]
+    },
+    {
+     "id": "ancin.desk",
+     "title": "I read every letter you send. All of them. Please send fewer.",
+     "scene": "hall",
+     "land": "ice",
+     "views": 8900000,
+     "captions": [
+      "This week 40,000 letters. I have read them. I have not slept, but I have read them.",
+      "Tomas, aged seven, asks whether a president may eat pudding first. I looked it up.",
+      "There is no rule against it. I have checked with three judges and a cook.",
+      "[He has pudding on his collar.]",
+      "To the person who sent the bees: we have talked about this.",
+      "Peace is only paperwork that somebody bothered to finish. Good night."
+     ],
+     "remarks": [
+      {
+       "who": "Tomas_aged_7",
+       "kind": "fan",
+       "words": "I KNEW IT"
+      },
+      {
+       "who": "BeePerson",
+       "kind": "troll",
+       "words": "more bees are on the way"
+      },
+      {
+       "who": "UncleOrbit",
+       "kind": "fan",
+       "words": "That last line. I wrote it on my toolbox."
+      },
+      {
+       "who": "ink_and_ire",
+       "kind": "hater",
+       "words": "I sent a letter in capitals and he answered in lower case. Infuriating."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hawthorne",
+   "channel": "Thomas Hawthorne",
+   "about": "Grand Imperarch of Terra Imperia. For Humans, about Humans. You will call me General.",
+   "suit": "#1F2B47",
+   "second": "#A8322C",
+   "subscribers": 19600000,
+   "films": [
+    {
+     "id": "hawthorne.cook",
+     "title": "A proper Human breakfast",
+     "scene": "kitchen",
+     "land": "ice",
+     "views": 10100000,
+     "captions": [
+      "You will call me General. Even in the kitchen. ESPECIALLY in the kitchen.",
+      "Eggs. From Earth. Laid by an Earth hen, whose papers I have seen.",
+      "My mother made these when the bombs fell. She never spilled a drop. Neither will you.",
+      "[For a moment he is somebody’s son. Then he remembers the camera.]",
+      "No spices. If a breakfast needs help from another planet it has already surrendered.",
+      "Good. Plain, hot, and it knows whose side it is on."
+     ],
+     "remarks": [
+      {
+       "who": "EarthHen_4471",
+       "kind": "troll",
+       "words": "i never signed anything"
+      },
+      {
+       "who": "proud_of_earth",
+       "kind": "fan",
+       "words": "My mum made them like this too, General."
+      },
+      {
+       "who": "GrekGod42",
+       "kind": "hater",
+       "words": "The pepper is from Malana. Somebody should tell him. Not me."
+      },
+      {
+       "who": "President Ancin",
+       "kind": "hater",
+       "words": "The eggs are welcome in the Federation, Thomas. All eggs are."
+      }
+     ]
+    },
+    {
+     "id": "hawthorne.fish",
+     "title": "Fishing. No talking. No aliens.",
+     "scene": "fishing",
+     "land": "ice",
+     "views": 6700000,
+     "captions": [
+      "A Human lake. A Human rod. Silence, at last.",
+      "I do not chase the fish. I let the fish understand its position.",
+      "Every campaign I ever won, I won while the other side was still talking.",
+      "[A penguin looks at the General. The General does not look at the penguin.]",
+      "Surrender accepted.",
+      "An Earth fish. Stubborn, cold, and no sense of humour. I like him."
+     ],
+     "remarks": [
+      {
+       "who": "ThatPenguin",
+       "kind": "troll",
+       "words": "he heard me"
+      },
+      {
+       "who": "lanternlad",
+       "kind": "fan",
+       "words": "The penguin won that staring contest and everybody knows it."
+      },
+      {
+       "who": "HonourGuardian",
+       "kind": "fan",
+       "words": "\"Surrender accepted\" and then a FISH. Chills."
+      },
+      {
+       "who": "VoidLurker9",
+       "kind": "hater",
+       "words": "I’ve seen better lakes."
+      }
+     ]
+    },
+    {
+     "id": "hawthorne.talk",
+     "title": "I speak to my people. Humans only.",
+     "scene": "square",
+     "land": "city",
+     "views": 15300000,
+     "captions": [
+      "Humans, step forward. I came to speak to Humans. I will speak to nobody else.",
+      "Widow: General, they cut the bread again.",
+      "Not in my city. You will have mine tonight. Sergeant, my dinner goes to this woman.",
+      "[Behind her a Chompy raises a hand. The General looks straight through it.]",
+      "Is there another Human with a question? A Human. I see nobody else here.",
+      "Stand up straight, all of you. Earth is watching. So am I."
+     ],
+     "remarks": [
+      {
+       "who": "WidowFromBlock9",
+       "kind": "fan",
+       "words": "He did send the dinner. My neighbour got nothing. My neighbour is a Chompy."
+      },
+      {
+       "who": "StillWaving",
+       "kind": "hater",
+       "words": "I waved for forty minutes. I only wanted to say he dropped his glove."
+      },
+      {
+       "who": "Hak Chompjak V",
+       "kind": "hater",
+       "words": "I know this kind of blindness, General. No doctor gave mine back. I had to want it."
+      },
+      {
+       "who": "proud_of_earth",
+       "kind": "fan",
+       "words": "At least he looks after his own."
+      }
+     ],
+     "guests": [
+      {
+       "name": "Widow",
+       "species": "Human"
+      },
+      {
+       "name": "Soldier",
+       "species": "Human"
+      },
+      {
+       "name": "Chompy",
+       "species": "Chompy",
+       "waves": true
+      }
+     ]
+    },
+    {
+     "id": "hawthorne.inspect",
+     "title": "I inspected a field kitchen. The enemy was already inside.",
+     "scene": "inspection",
+     "land": "ice",
+     "views": 44900000,
+     "captions": [
+      "This kitchen feeds eight hundred Humans. Let us see what it feeds them.",
+      "Private. What is that on the flour? Look at me when you do not answer.",
+      "IT IS A RAT! IT IS A RAT ON HUMAN FLOUR! IT HAS TAKEN THE HIGH GROUND! WHERE WERE YOUR SENTRIES?",
+      "Cook: We thought it was the new recruit, General.",
+      "THE RAT HAS MADE CORPORAL! THE RAT HOLDS THE PANTRY! I HAVE LOST CITIES WITH LESS SHAME THAN THIS!",
+      "You are all on potatoes until spring. The rat is hired. He is the only one of you who took a position."
+     ],
+     "remarks": [
+      {
+       "who": "CorporalRat",
+       "kind": "fan",
+       "words": "Sir, yes, sir."
+      },
+      {
+       "who": "potato_private",
+       "kind": "fan",
+       "words": "It is spring. It is still potatoes."
+      },
+      {
+       "who": "President Ancin",
+       "kind": "fan",
+       "words": "For once, Thomas, we agree. About the flour."
+      },
+      {
+       "who": "GloveActually",
+       "kind": "troll",
+       "words": "losing a war to cheese is crazy"
+      }
+     ],
+     "guests": [
+      {
+       "name": "Cook",
+       "species": "Human"
+      }
+     ]
+    },
+    {
+     "id": "hawthorne.boots",
+     "title": "How to polish a boot. You are doing it wrong.",
+     "scene": "hall",
+     "land": "ice",
+     "views": 5400000,
+     "captions": [
+      "Your boots tell me who you are before your mouth starts lying about it.",
+      "Small circles. Smaller. I said circles, not whatever your generation calls that.",
+      "A man asked me why boots matter when the world is ending. HIS LACES WERE UNTIED.",
+      "[He has been polishing the same boot for forty minutes.]",
+      "When you can see your face in it, stop. When you like what you see, start again.",
+      "Dismissed."
+     ],
+     "remarks": [
+      {
+       "who": "BootsReviewer",
+       "kind": "fan",
+       "words": "The greatest film ever made."
+      },
+      {
+       "who": "GripTape44",
+       "kind": "troll",
+       "words": "velcro gang"
+      },
+      {
+       "who": "LooseLaces",
+       "kind": "hater",
+       "words": "It was ONE time, General."
+      },
+      {
+       "who": "SilentDuellist",
+       "kind": "fan",
+       "words": "...impressive."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "amgrek",
+   "channel": "Am-Grek Speaks",
+   "about": "High Hierarch of the Grek. Discipline, prayer, and vegetables.",
+   "suit": "#8A1E22",
+   "second": "#C9983A",
+   "subscribers": 31800000,
+   "films": [
+    {
+     "id": "amgrek.cook",
+     "title": "Stew of the Nine Virtues (there is no tenth virtue, stop asking)",
+     "scene": "kitchen",
+     "land": "ice",
+     "views": 13600000,
+     "captions": [
+      "We begin in silence. The onion has done nothing wrong, and yet we must cut it.",
+      "I do not weep. A Hierarch does not weep. This onion is a heretic.",
+      "Nine herbs for nine virtues. The ninth is Restraint. It is also the chilli.",
+      "[The Hierarch has not blinked for some time.]",
+      "I have prayed on airless Carax for three hundred years. I was not ready for this chilli.",
+      "It is good. My tusks have gone numb. It is very good."
+     ],
+     "remarks": [
+      {
+       "who": "tenth_virtue",
+       "kind": "troll",
+       "words": "is it snacks"
+      },
+      {
+       "who": "AmGrooving",
+       "kind": "fan",
+       "words": "He cried at the onion. I SAW it. I will tell nobody."
+      },
+      {
+       "who": "ChilliBrother",
+       "kind": "fan",
+       "words": "Restraint got me through one spoon. Regret got me through the night."
+      },
+      {
+       "who": "OneStarOlaf",
+       "kind": "hater",
+       "words": "Only nine virtues for a stew this size?"
+      }
+     ]
+    },
+    {
+     "id": "amgrek.fish",
+     "title": "The fish and I have reached an understanding",
+     "scene": "fishing",
+     "land": "ice",
+     "views": 9900000,
+     "captions": [
+      "On Carax there is no water and there are no fish. I have dreamed of this for years.",
+      "I have fasted. I have prayed. I have brought sandwiches.",
+      "The young ask me: Hierarch, when will it bite? The fish bites when YOU are ready.",
+      "[Four hours later he is ready. The fish is not.]",
+      "By the nine virtues! It is as long as a sermon!",
+      "I release it. It fought with honour. Also, I cannot hold it any more."
+     ],
+     "remarks": [
+      {
+       "who": "sermon_survivor",
+       "kind": "fan",
+       "words": "As long as a sermon! So nobody has ever seen the end of it."
+      },
+      {
+       "who": "coldtoes",
+       "kind": "fan",
+       "words": "He brought sandwiches. He is just like us."
+      },
+      {
+       "who": "big_fish_energy",
+       "kind": "troll",
+       "words": "the fish let him win"
+      },
+      {
+       "who": "ShortSermons",
+       "kind": "hater",
+       "words": "My knees have opinions about this video."
+      }
+     ],
+     "prize": "giant"
+    },
+    {
+     "id": "amgrek.talk",
+     "title": "The Hierarch hears you. Queue on the left. No, your other left.",
+     "scene": "square",
+     "land": "city",
+     "views": 12400000,
+     "captions": [
+      "Come closer. I have tusks, not a temper.",
+      "Pilgrim: Hierarch, I walked for forty days to see you.",
+      "Then sit, and drink something. The gods can wait. They are very good at it.",
+      "Novice: I fell asleep in the morning prayer.",
+      "So did I, once. I called it a vision. Do not tell the others.",
+      "Go in peace. In a straight line, please. In PAIRS."
+     ],
+     "remarks": [
+      {
+       "who": "FortyDaysFerdak",
+       "kind": "fan",
+       "words": "He washed my feet. I had walked forty days. That is a brave man."
+      },
+      {
+       "who": "sleepy_novice",
+       "kind": "fan",
+       "words": "I am having visions every morning now."
+      },
+      {
+       "who": "CultOfZarkOfficial",
+       "kind": "hater",
+       "words": "We have better robes."
+      },
+      {
+       "who": "MapHolder",
+       "kind": "troll",
+       "words": "forty days? there’s a ferry"
+      }
+     ],
+     "guests": [
+      {
+       "name": "Pilgrim",
+       "species": "Grek"
+      },
+      {
+       "name": "Novice",
+       "species": "Grek"
+      }
+     ]
+    },
+    {
+     "id": "amgrek.inspect",
+     "title": "I inspected the temple kitchen. I have since been to confession.",
+     "scene": "inspection",
+     "land": "ice",
+     "views": 39200000,
+     "captions": [
+      "This kitchen was blessed four hundred years ago. I believe that was also the last time it was cleaned.",
+      "You. Rat. Step away from the offering bowl. And you, behind him. And... how many are you?",
+      "THERE ARE MORE RATS IN HERE THAN MONKS! THE RATS ARE STANDING IN LINE! THE RATS HAVE DISCIPLINE!",
+      "Cook: They also sing, Hierarch.",
+      "THIS LADLE IS A SIN! THIS SINK IS A SIN! THIS CARPET IS... THIS IS A KITCHEN! WHY IS THERE A CARPET?",
+      "I forgive you. The carpet I do not forgive. The rats may join the choir."
+     ],
+     "remarks": [
+      {
+       "who": "RatChoir",
+       "kind": "fan",
+       "words": "We rehearse on Thursdays."
+      },
+      {
+       "who": "CarpetGuy",
+       "kind": "hater",
+       "words": "It was a GIFT."
+      },
+      {
+       "who": "SoupTime",
+       "kind": "fan",
+       "words": "Been back nine times for \"THE RATS HAVE DISCIPLINE\"."
+      },
+      {
+       "who": "Hak Chompjak V",
+       "kind": "fan",
+       "words": "Send me your best singer. I know a rat named Gerald."
+      }
+     ],
+     "guests": [
+      {
+       "name": "Cook",
+       "species": "Grek"
+      }
+     ]
+    },
+    {
+     "id": "amgrek.beard",
+     "title": "My beard routine (four hours, two monks, one prayer)",
+     "scene": "hall",
+     "land": "ice",
+     "views": 16800000,
+     "captions": [
+      "You ask about the beard. You always ask about the beard.",
+      "Three braids. One for the people, one for the faith, one to keep out of the soup.",
+      "First we wash it. Then we oil it. Then we apologise to it for the wind.",
+      "[Both monks have asked for a day off.]",
+      "It has never been cut. It was once shut in a door. We do not speak of the door.",
+      "Look after what grows on you, my children. One day it may be all that is still growing."
+     ],
+     "remarks": [
+      {
+       "who": "TheDoor",
+       "kind": "troll",
+       "words": "i remember"
+      },
+      {
+       "who": "Timpur IV, Officially",
+       "kind": "fan",
+       "words": "A well-ordered beard is the start of a well-ordered state."
+      },
+      {
+       "who": "monk_two",
+       "kind": "fan",
+       "words": "We love him. Please send oil. Please send so much oil."
+      },
+      {
+       "who": "ChinCold",
+       "kind": "hater",
+       "words": "Some of us cannot grow one. Think of that before you upload."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "traveller",
+   "channel": "The Traveller",
+   "about": "No name. No schedule. If you are watching this, it was for you.",
+   "suit": "#9A7B3C",
+   "second": "#5C5140",
+   "subscribers": 77700000,
+   "films": [
+    {
+     "id": "traveller.cook",
+     "title": "Soup",
+     "scene": "kitchen",
+     "land": "ice",
+     "views": 33300000,
+     "captions": [
+      "[A tall figure stands in a kitchen. Nobody remembers opening the door.]",
+      "You were hungry. So there is soup.",
+      "There are rules for soup. I will not explain them.",
+      "[The traveller adds snow. It is the right amount of snow.]",
+      "The bowl on the left is for whoever knocks next.",
+      "It needs one more minute. Everything does."
+     ],
+     "remarks": [
+      {
+       "who": "KnockedNext",
+       "kind": "fan",
+       "words": "I got lost in a storm and there was a light, and a bowl on the left. I thought I had dreamed it."
+      },
+      {
+       "who": "recipe_please",
+       "kind": "hater",
+       "words": "WHAT ARE THE RULES"
+      },
+      {
+       "who": "SoupTime",
+       "kind": "fan",
+       "words": "My whole channel name was leading to this."
+      },
+      {
+       "who": "GloveActually",
+       "kind": "troll",
+       "words": "he’s 3 metres tall, that spoon looks like a toothpick"
+      }
+     ]
+    },
+    {
+     "id": "traveller.fish",
+     "title": "He was not fishing for fish",
+     "scene": "fishing",
+     "land": "ice",
+     "views": 26100000,
+     "captions": [
+      "[The traveller has been here since before the ice.]",
+      "Some things come up when they are looked for. The others come up when they are ready.",
+      "You lost something small once. You told nobody.",
+      "[The line does not move. The stars do.]",
+      "Here.",
+      "[There was nothing on the hook. Everybody who has watched this has found something since.]"
+     ],
+     "remarks": [
+      {
+       "who": "Tina_from_the_Ferry",
+       "kind": "fan",
+       "words": "My father’s ring was in my coat. I have worn that coat for eleven years."
+      },
+      {
+       "who": "QuietQuill",
+       "kind": "fan",
+       "words": "I found the letter."
+      },
+      {
+       "who": "net_worth",
+       "kind": "hater",
+       "words": "No fish. One star."
+      },
+      {
+       "who": "lil_thruster",
+       "kind": "troll",
+       "words": "found my left sock. crying"
+      }
+     ],
+     "prize": "nothing"
+    },
+    {
+     "id": "traveller.talk",
+     "title": "The traveller answers three people",
+     "scene": "square",
+     "land": "city",
+     "views": 30800000,
+     "captions": [
+      "Ask.",
+      "Pilgrim: I know that hood. I know who you are! You are...",
+      "[He holds up one hand. She forgets the word.]",
+      "Courier: Are you lost?",
+      "No. But thank you. Nobody has asked me that in a very long time.",
+      "Call me the traveller. Go home by the lower road tonight. Do not ask me why."
+     ],
+     "remarks": [
+      {
+       "who": "LowerRoadLila",
+       "kind": "fan",
+       "words": "The bridge on the upper road came down at midnight. I went home by the lower road."
+      },
+      {
+       "who": "ThePilgrim",
+       "kind": "fan",
+       "words": "It was on the tip of my tongue. It still is. It has been a year."
+      },
+      {
+       "who": "BigIfTrue",
+       "kind": "fan",
+       "words": "The courier asked HIM if he was lost. I am in pieces."
+      },
+      {
+       "who": "upperroadfan",
+       "kind": "troll",
+       "words": "so nobody is going to talk about the bridge?"
+      }
+     ],
+     "guests": [
+      {
+       "name": "Pilgrim",
+       "species": "Grek"
+      },
+      {
+       "name": "Courier",
+       "species": "Human"
+      }
+     ]
+    },
+    {
+     "id": "traveller.inspect",
+     "title": "Even the traveller has limits",
+     "scene": "inspection",
+     "land": "ice",
+     "views": 61500000,
+     "captions": [
+      "[He has to bend down to fit through the door. He already regrets it.]",
+      "I have walked through the end of worlds. This is worse.",
+      "WHAT IS THAT? NO! I MADE THE RULES OF THIS UNIVERSE AND NONE OF THEM ALLOW THAT SAUCE!",
+      "Cook: It is a family recipe, sir.",
+      "THE RATS PRAYED TO ME! THE RATS! THEY ASKED TO BE MOVED TO ANOTHER KITCHEN! I SAID YES!",
+      "[He is gone. So are the rats. The kitchen is clean. The cook is a dentist now.]"
+     ],
+     "remarks": [
+      {
+       "who": "DentistNow",
+       "kind": "fan",
+       "words": "Best thing that ever happened to me. Floss."
+      },
+      {
+       "who": "RelocatedRat",
+       "kind": "fan",
+       "words": "The new kitchen has a skylight. We are at peace."
+      },
+      {
+       "who": "GrekGod42",
+       "kind": "fan",
+       "words": "I have waited my whole life to hear that voice and it was about SAUCE."
+      },
+      {
+       "who": "SauceBoss",
+       "kind": "hater",
+       "words": "Family recipe since 1804 and now it is ILLEGAL?"
+      }
+     ],
+     "guests": [
+      {
+       "name": "Cook",
+       "species": "Human"
+      }
+     ]
+    },
+    {
+     "id": "traveller.sit",
+     "title": "One minute with the traveller",
+     "scene": "hall",
+     "land": "ice",
+     "views": 45500000,
+     "captions": [
+      "[There is a chair. He does not use it.]",
+      "You have been running for a long time.",
+      "Stop here for a moment. I will watch the door.",
+      "[Nothing happens. It is the best part.]",
+      "That thing you did when nobody was looking. I saw it. It counted.",
+      "You can go on now."
+     ],
+     "remarks": [
+      {
+       "who": "SilentDuellist",
+       "kind": "fan",
+       "words": "...thank you."
+      },
+      {
+       "who": "coldtoes",
+       "kind": "fan",
+       "words": "I did not know I needed somebody to watch the door."
+      },
+      {
+       "who": "notABot_2",
+       "kind": "bot",
+       "words": "01110100 01101000 01100001 01101110 01101011 01110011"
+      },
+      {
+       "who": "OneStarOlaf",
+       "kind": "fan",
+       "words": "Five stars. Do not tell anybody."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "timpur",
+   "channel": "Timpur IV, Officially",
+   "about": "First Consul of the Republic of Timpur. All videos have been ratified by the Senate.",
+   "suit": "#352A6E",
+   "second": "#2FB9AF",
+   "subscribers": 24700000,
+   "films": [
+    {
+     "id": "timpur.cook",
+     "title": "Constitutional pancakes",
+     "scene": "kitchen",
+     "land": "ice",
+     "views": 8800000,
+     "captions": [
+      "Article one: the pan is hot. Article two: the pan is hot, and the Consul has been warned.",
+      "The batter was approved by 211 votes to 4. We respect the four. We do not invite them.",
+      "A pancake is turned once. A mandate is the same. After that you hand over the pan.",
+      "[The Senate has requested a second pancake. The motion is carried.]",
+      "My predecessor served nine terms and burnt every one of them. Remember that when you vote.",
+      "Crisp at the edges and firm in the middle. I would ratify that."
+     ],
+     "remarks": [
+      {
+       "who": "SenatorNo4",
+       "kind": "hater",
+       "words": "I stand by my vote. Too much flour."
+      },
+      {
+       "who": "PancakePatriot",
+       "kind": "fan",
+       "words": "I have never been so moved by batter."
+      },
+      {
+       "who": "GripTape44",
+       "kind": "troll",
+       "words": "filibuster but it’s breakfast"
+      },
+      {
+       "who": "President Ancin",
+       "kind": "fan",
+       "words": "Article one applies in the Federation as well. My thumb can confirm it."
+      }
+     ]
+    },
+    {
+     "id": "timpur.fish",
+     "title": "A fishing trip in accordance with procedure",
+     "scene": "fishing",
+     "land": "ice",
+     "views": 7100000,
+     "captions": [
+      "I declare this fishing trip open. The minutes will be read afterwards.",
+      "The crown stays on. It is not vanity. It is where the sunscreen ends.",
+      "I am asked whether a Consul should fish. The constitution is silent. So am I, while I fish.",
+      "[He was not silent. He recited the preamble.]",
+      "The fish has the floor!",
+      "It has been heard, it has been thanked, and it has been sent back to its constituency."
+     ],
+     "remarks": [
+      {
+       "who": "FishForSenate",
+       "kind": "fan",
+       "words": "Vote FISH. Heard, thanked and returned."
+      },
+      {
+       "who": "PreambleFan",
+       "kind": "fan",
+       "words": "The full preamble cut WHEN"
+      },
+      {
+       "who": "VoidLurker9",
+       "kind": "hater",
+       "words": "I’ve seen better procedure."
+      },
+      {
+       "who": "ice_ice_maybe",
+       "kind": "troll",
+       "words": "objection. sustained. splash."
+      }
+     ]
+    },
+    {
+     "id": "timpur.talk",
+     "title": "Public hearing no. 9,204 (it got emotional)",
+     "scene": "square",
+     "land": "city",
+     "views": 10300000,
+     "captions": [
+      "The hearing is open. You may address me as Consul, or as \"you there\". Both are legal.",
+      "Farmer: Consul, the river took my field.",
+      "The river has no right of appeal. You will have a new field by the harvest. I have signed it.",
+      "Weaver: And if you lose the election, Consul?",
+      "Then I shall come to your workshop, and you will teach me to do something useful.",
+      "I have ruled for a long time by asking for permission. I would not change it for a throne."
+     ],
+     "remarks": [
+      {
+       "who": "TheWeaver",
+       "kind": "fan",
+       "words": "The offer stands, Consul. Your knots are terrible, but the offer stands."
+      },
+      {
+       "who": "RiverRep",
+       "kind": "troll",
+       "words": "the river would like to respond"
+      },
+      {
+       "who": "ThroneEnjoyer",
+       "kind": "hater",
+       "words": "He has a crown with NINE points and says he does not want a throne."
+      },
+      {
+       "who": "Vishara of Eris",
+       "kind": "fan",
+       "words": "I have known forty Consuls. He is the third I would lend a book."
+      }
+     ],
+     "guests": [
+      {
+       "name": "Farmer",
+       "species": "Taredesiban"
+      },
+      {
+       "name": "Weaver",
+       "species": "Taredesiban"
+      }
+     ]
+    },
+    {
+     "id": "timpur.inspect",
+     "title": "The Senate kitchen: a hearing, a verdict, a scream",
+     "scene": "inspection",
+     "land": "ice",
+     "views": 36400000,
+     "captions": [
+      "I open this inspection in the name of the Republic. Let the record show that my shoe is stuck.",
+      "Let the record show a rat. Let the record show that the rat has seen the record, and is eating it.",
+      "THE RATS HAVE A QUORUM! THERE ARE NINE RATS! NINE! THEY CAN PASS LAWS! THEY MAY HAVE PASSED THAT CHEESE!",
+      "Cook: They did vote on the menu, Consul.",
+      "THIS IS NOT A KITCHEN! THIS IS A COUP! THE SOUP HAS A GRUDGE! THE FRIDGE HAS BEEN WARM SINCE THE THIRD REPUBLIC!",
+      "The kitchen is dissolved. New elections in thirty days. The rats may stand."
+     ],
+     "remarks": [
+      {
+       "who": "RatsForReform",
+       "kind": "fan",
+       "words": "A cheese in every pantry. Vote for us in thirty days."
+      },
+      {
+       "who": "SenatorNo4",
+       "kind": "hater",
+       "words": "I ate there DAILY."
+      },
+      {
+       "who": "Am-Grek Speaks",
+       "kind": "fan",
+       "words": "Nine rats. It is a holy number. I am conflicted."
+      },
+      {
+       "who": "FridgeWarmer",
+       "kind": "troll",
+       "words": "justice for the third republic fridge"
+      }
+     ],
+     "guests": [
+      {
+       "name": "Cook",
+       "species": "Taredesiban"
+      }
+     ]
+    },
+    {
+     "id": "timpur.crown",
+     "title": "Why I wear this crown (it is mostly for balance)",
+     "scene": "hall",
+     "land": "ice",
+     "views": 9400000,
+     "captions": [
+      "Nine points, for the nine provinces. The one at the back is loose. That is also a province.",
+      "The stone is crimson, for those who died so that a farmer may interrupt me.",
+      "Every morning I ask myself whether it is still mine. That is the whole duty. The rest is speeches.",
+      "[He adjusts it. It was straight. He adjusts it again.]",
+      "One day I shall put it in a box, and somebody younger will complain about the weight.",
+      "Until then: stand up straight, read before you sign, and be kind to clerks."
+     ],
+     "remarks": [
+      {
+       "who": "ClerkFromRoom12",
+       "kind": "fan",
+       "words": "I am crying onto form 88."
+      },
+      {
+       "who": "NinthProvince",
+       "kind": "hater",
+       "words": "We are NOT loose."
+      },
+      {
+       "who": "CrownPolisher",
+       "kind": "fan",
+       "words": "If you ever need somebody. I have experience. Up to nine."
+      },
+      {
+       "who": "Hak Chompjak V",
+       "kind": "fan",
+       "words": "Mine is heavier. I checked. We put them both on a scale."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

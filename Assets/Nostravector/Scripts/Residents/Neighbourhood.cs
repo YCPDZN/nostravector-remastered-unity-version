@@ -95,6 +95,7 @@ namespace Nostravector
                 Stop.Kind.Going => "Gone to " + stop.landmark.name,
                 Stop.Kind.There => "Gone to " + stop.landmark.name,
                 Stop.Kind.Returning => "On my way home",
+                Stop.Kind.House when stop.landmark != null => "Living with a friend",
                 _ when !done => "Still building",
                 Stop.Kind.House => villain ? "I am in. Go away" : lives.Mind(r).Is("shy") ? "Please knock softly" : "Come in, I\u2019m home",
                 _ => villain ? "Touch nothing" : "I\u2019m at the lantern"
@@ -123,6 +124,30 @@ namespace Nostravector
             if (!Fill(view.site, r, utc)) return;
             if (view.Drawn) town.Redraw(view); else view.Changed();
         }
+
+        /// <summary>At once, for a house the player has just helped with.</summary>
+        public void Refresh(Resident r, DateTime utc)
+        {
+            if (!houses.TryGetValue(r.id, out var h) || !Fill(h.view.site, r, utc)) return;
+            if (h.view.Drawn) town.Redraw(h.view); else h.view.Changed();
+        }
+
+        /// <summary>Whose house stands within so many metres, counted from its middle. Null for nobody's.</summary>
+        public Resident At(Vector3 p, float within)
+        {
+            Resident best = null;
+            foreach (var r in residents)
+            {
+                if (!houses.TryGetValue(r.id, out var h)) continue;
+                var gap = h.view.Scene(new Vector3(ResidentLives.Middle, 0f, ResidentLives.Middle)) - p;
+                float far = new Vector2(gap.x, gap.z).magnitude;
+                if (far < within && Mathf.Abs(gap.y) < 9f) { within = far; best = r; }
+            }
+            return best;
+        }
+
+        /// <summary>The middle of their plot, metres east and north of the lantern, built on or not. Null for nobody's.</summary>
+        public Vector2? Ground(Resident r) => houses.TryGetValue(r.id, out var h) ? h.at : (Vector2?)null;
 
         /// <summary>In front of their door, metres east and north of the lantern. Null for nobody's.</summary>
         public Vector2? Porch(Resident r) => houses.TryGetValue(r.id, out var h) && h.view.site.pieces.Count > 0 ? h.at - h.at.normalized * 6.2f : (Vector2?)null;

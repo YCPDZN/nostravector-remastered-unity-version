@@ -10,7 +10,7 @@ namespace Nostravector
 {
     /// <summary>
     /// NostraTube on the phone: the front page, a video with everything people write under it, the player's own channel, and the camera.
-    /// What there is to watch and who says what about it is in Tube.cs.
+    /// Everybody else's channel has a page as well, and the leaders of the galaxy stand at the very top. What there is to watch and who says what about it is in Tube.cs.
     /// </summary>
     public partial class PhoneView
     {
@@ -30,6 +30,9 @@ namespace Nostravector
             parent.Add(box);
             return reel;
         }
+
+        /// <summary>The leaders are known by their face, and everybody else by a letter.</summary>
+        Avatar Known(string channel, Color colour, string size) => new Avatar(channel, colour, size, null, tube.LeaderOf(channel) is Leader l ? Resources.Load<Texture2D>("Stars/" + l.id + ".face") : null);
 
         static string Clock(float seconds) => $"{(int)seconds / 60}:{(int)seconds % 60:00}";
         static string Tally(double views, DateTime at) => $"{Tube.Count(views, "view", "views")}  \u00b7  {Tube.Ago(at, Now)}";
@@ -64,10 +67,30 @@ namespace Nostravector
             var films = tube.Page(Now);
             var last = tube.Own.clips.LastOrDefault();
             if (last != null && (Now - new DateTime(last.at, DateTimeKind.Utc)).TotalMinutes < 30) films.Insert(0, tube.Of(last));
+            Leaders(list);
             bool first = true;
             foreach (var f in films) { var card = FilmCard(f); card.first = first; first = false; list.Add(card); }
             list.Add(Line("phone__note", "You have reached the end of NostraTube. Go outside. It\u2019s right there."));
             Tabs(Page.Tube);
+        }
+
+        /// <summary>One row with everybody who rules something. It slides sideways.</summary>
+        void Leaders(VisualElement list)
+        {
+            list.Add(Line("phone__group", "THE LEADERS"));
+            var row = new ScrollView(ScrollViewMode.Horizontal) { focusable = false, verticalScrollerVisibility = ScrollerVisibility.Hidden, horizontalScrollerVisibility = ScrollerVisibility.Hidden, mouseWheelScrollSize = 0f };
+            row.AddToClassList("leaders");
+            foreach (var l in tube.Leaders)
+            {
+                string channel = l.channel;
+                var key = new PhoneKey("leader", () => Go(new Stop { page = Page.Other, id = channel }), "leader." + l.id);
+                key.RegisterCallback<FocusInEvent>(_ => row.ScrollTo(key));
+                key.Add(Known(channel, l.colour, "avatar--leader"));
+                key.Add(Line("leader__name", channel));
+                key.EnableInClassList("is-followed", tube.Follows(channel));
+                row.Add(key);
+            }
+            list.Add(row);
         }
 
         PhoneKey FilmCard(Film f)
@@ -77,7 +100,7 @@ namespace Nostravector
             reel.Show(f, false);
             reel.parent.Add(Line("film__length", Clock(f.Length)));
             var under = Box("video__under");
-            under.Add(new Avatar(f.channel, f.suit, "avatar--small"));
+            under.Add(Known(f.channel, f.suit, "avatar--small"));
             var text = Box("video__text");
             text.Add(Line("video__title", f.title));
             text.Add(Line("video__about", $"{f.channel}  \u00b7  {Tally(Seen(f), f.at)}"));
@@ -152,14 +175,19 @@ namespace Nostravector
             list.Add(bar);
             if (!own)
             {
-                bar.Add(new Avatar(f.channel, f.suit, "avatar--small"));
-                bar.Add(Line("watch__channel", f.channel));
-                var follow = Chip("", null, "follow");
-                void Say() { bool on = tube.Follows(f.channel); ((Label)follow[0]).text = on ? "Subscribed" : "Subscribe"; follow.EnableInClassList("is-chosen", on); }
-                follow.AddToClassList("chip-key--loud");
-                follow.Chosen = () => { tube.Follow(f.channel); AudioDirector.Instance?.Play(Cue.Confirm); Say(); };
-                Say();
-                bar.Add(follow);
+                if (tube.On(f.channel, Now).Count > 0)
+                {
+                    var whose = new PhoneKey("whose", () => Go(new Stop { page = Page.Other, id = f.channel }), "channel");
+                    whose.Add(Known(f.channel, f.suit, "avatar--small"));
+                    whose.Add(Line("watch__channel", f.channel));
+                    bar.Add(whose);
+                }
+                else
+                {
+                    bar.Add(Known(f.channel, f.suit, "avatar--small"));
+                    bar.Add(Line("watch__channel", f.channel));
+                }
+                bar.Add(Follow(f.channel));
             }
             else
             {
@@ -250,14 +278,25 @@ namespace Nostravector
                     if (r.at <= now.Ticks) text.Add(Nested(r.who, r.back));
                     remarks.Add(box);
                 }
-                foreach (var r in f.remarks) remarks.Add(Comment(r.who, FaceOf(r.who), r.words, r.kind).box);
+                foreach (var r in f.remarks) remarks.Add(Comment(r.who, tube.LeaderOf(r.who)?.colour ?? FaceOf(r.who), r.words, tube.LeaderOf(r.who) != null ? "leader" : r.kind).box);
             };
         }
 
-        /// <summary>What to watch after this one.</summary>
+        /// <summary>The key that subscribes to somebody, or stops it.</summary>
+        PhoneKey Follow(string channel, Action after = null)
+        {
+            var follow = Chip("", null, "follow");
+            void Say() { bool on = tube.Follows(channel); ((Label)follow[0]).text = on ? "Subscribed" : "Subscribe"; follow.EnableInClassList("is-chosen", on); }
+            follow.AddToClassList("chip-key--loud");
+            follow.Chosen = () => { tube.Follow(channel); AudioDirector.Instance?.Play(Cue.Confirm); Say(); after?.Invoke(); };
+            Say();
+            return follow;
+        }
+
+        /// <summary>What to watch after this one: with a leader there is always more of them.</summary>
         Film Next(Film f)
         {
-            var films = tube.Page(Now);
+            var films = f.star.Length > 0 ? tube.On(f.channel, Now) : tube.Page(Now);
             return films[(films.FindIndex(o => o.id == f.id) + 1) % films.Count];
         }
 
@@ -275,12 +314,12 @@ namespace Nostravector
 
         static Color FaceOf(string who) => Color.HSVToRGB(Residents.Hash(who + "|face"), 0.45f, 0.85f);
 
-        static string Tag(string kind) => kind switch { "troll" => "TROLL", "hater" => "HATER", "bot" => "BOT", "nigel" => "TOP HATER", "you" => "YOU", _ => "" };
+        static string Tag(string kind) => kind switch { "leader" => "VERIFIED", "troll" => "TROLL", "hater" => "HATER", "bot" => "BOT", "nigel" => "TOP HATER", "you" => "YOU", _ => "" };
 
-        static (VisualElement box, VisualElement text) Comment(string who, Color colour, string words, string kind)
+        (VisualElement box, VisualElement text) Comment(string who, Color colour, string words, string kind)
         {
             var box = Box("remark");
-            box.Add(new Avatar(who, colour, "avatar--tiny"));
+            box.Add(Known(who, colour, "avatar--tiny"));
             var text = Box("remark__text");
             var top = Box("remark__top");
             top.Add(Line("remark__who", who));
@@ -322,6 +361,35 @@ namespace Nostravector
                 }, $"answer.{r.index}.{how}"));
             text.Add(row);
             return box;
+        }
+
+        // ------------------------------------------------------------ somebody else's channel
+
+        void Theirs()
+        {
+            string channel = Here.id;
+            var leader = tube.LeaderOf(channel);
+            var films = tube.On(channel, Now);
+            Title(channel);
+            var list = Scroll();
+            var top = Box("channel");
+            top.Add(Known(channel, leader?.colour ?? (films.Count > 0 ? films[0].suit : FaceOf(channel)), "avatar--big"));
+            var text = Box("channel__text");
+            text.Add(Line("channel__name", channel));
+            var fans = Line("channel__fans");
+            text.Add(fans);
+            text.Add(Line("channel__views", $"{Tube.Count(films.Sum(f => f.views), "view", "views")} in all"));
+            top.Add(text);
+            list.Add(top);
+            void Count() => fans.text = Tube.Count(tube.Followers(channel), "subscriber", "subscribers");
+            Count();
+            if (leader != null) list.Add(Line("phone__note phone__note--left", leader.about));
+            var bar = Box("watch__bar");
+            bar.Add(Follow(channel, () => { Count(); Changed?.Invoke(); }));
+            list.Add(bar);
+            list.Add(Line("phone__group", films.Count == 1 ? "1 VIDEO" : $"{films.Count} VIDEOS"));
+            bool first = true;
+            foreach (var f in films) { var card = FilmCard(f); card.first = first; first = false; list.Add(card); }
         }
 
         // ------------------------------------------------------------ the player's channel
@@ -469,7 +537,7 @@ namespace Nostravector
         }
 
         /// <summary>What the camera sees.</summary>
-        Film Picture(string place) => new Film { id = "camera", scene = about.scene, land = Tube.LandOf(place), suit = tube.Suit, second = with.Length > 0 ? FaceOf(with) : Palette.Signal };
+        Film Picture(string place) => tube.Shooting(about, with, place, with.Length > 0 ? FaceOf(with) : Palette.Signal);
 
         /// <summary>
         /// Comedy is timing: a mark runs to and fro, and the closer it is to the middle of the bright part when the player calls, the

@@ -1165,6 +1165,75 @@
     "{with} says I should calm down. {with} is part of the problem.",
     "Anyway. Love you all. Sorry about the shouting."
    ]
+  },
+  {
+   "id": "fish",
+   "name": "Fishing",
+   "about": "You, a hole, and a very long wait.",
+   "scene": "fishing",
+   "titles": [
+    "Fishing in {place}",
+    "Three hours at a hole in {place}",
+    "{with} and I went fishing"
+   ],
+   "bait": [
+    "Something PULLED BACK in {place}",
+    "The fish that KNEW MY NAME",
+    "I fished in {place} and it was NOT a fish"
+   ],
+   "captions": [
+    "Good morning from {place}. This is a rod. That is a hole. That’s the whole plan.",
+    "The secret of fishing is silence. I’m going to tell you all about it.",
+    "I haven’t felt my feet since lunch. I didn’t bring lunch.",
+    "WAIT! WAIT! SOMETHING’S GOT IT! PULL!",
+    "Look at the size of it! Bigger if you hold the camera closer. {with}, closer!"
+   ]
+  },
+  {
+   "id": "inspect",
+   "name": "Food inspection",
+   "about": "You walk into a kitchen with a clipboard and high hopes. There are rats.",
+   "scene": "inspection",
+   "titles": [
+    "I inspected a kitchen in {place}",
+    "Is it safe to eat in {place}? (no)",
+    "Kitchen inspection with {with}"
+   ],
+   "bait": [
+    "The WORST kitchen in {place} (I still ate there)",
+    "RATS run this kitchen (LITERALLY)",
+    "They BANNED me for this video"
+   ],
+   "captions": [
+    "Hello! Surprise inspection. I’m sure it’s lovely in here.",
+    "That’s a lot of raisins. The raisins have legs.",
+    "THAT IS A RAT! THAT IS A RAT IN A PAN! IT’S HAVING A BATH!",
+    "IT’S RAW! IT’S BURNT! HOW IS IT BOTH? WHO TAUGHT YOU FIRE?",
+    "Nought out of ten. The rats get a four. They tried."
+   ]
+  },
+  {
+   "id": "help",
+   "name": "House help",
+   "about": "You lend a neighbour a hand. The hand holds a hammer.",
+   "scene": "site",
+   "titles": [
+    "Building a house in {place}",
+    "I helped {with} with the house",
+    "One wall, two people, {place}"
+   ],
+   "bait": [
+    "This house has a SECRET (it’s crooked)",
+    "I built a wall in {place} and it BUILT BACK",
+    "{with} will NEVER let me hold a hammer again"
+   ],
+   "captions": [
+    "Today I’m helping with a house in {place}. Nobody has seen the plan. There may not be one.",
+    "Hold it. Hold it straight. That was my thumb.",
+    "A good wall needs three things: wood, nails and an apology.",
+    "Is it meant to lean? {with} says it’s got character.",
+    "It’s standing! Quick, film it before the wind comes!"
+   ]
   }
  ],
  "names": [
@@ -1337,6 +1406,30 @@
    "key": "remark.rant",
    "lines": [
     "WHO designs these boots. FINALLY somebody said it."
+   ]
+  },
+  {
+   "key": "remark.fish",
+   "lines": [
+    "The fish has a better agent than you.",
+    "I watched all of it. I don’t even like water.",
+    "Three hours for THAT? I’m so proud of you."
+   ]
+  },
+  {
+   "key": "remark.inspect",
+   "lines": [
+    "I’ve eaten there. I had the raisins.",
+    "IT’S HAVING A BATH. I’m not well.",
+    "Do my kitchen next! Actually, don’t."
+   ]
+  },
+  {
+   "key": "remark.help",
+   "lines": [
+    "Come and do my roof. Bring your own thumbs.",
+    "This is the nicest thing on NostraTube and it leans.",
+    "My neighbour has never helped me with anything. {channel}, move here."
    ]
   },
   {

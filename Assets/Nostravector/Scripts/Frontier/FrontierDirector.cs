@@ -269,7 +269,7 @@ namespace Nostravector
                 choices.Add(("Tell me about yourself.", () => Offer(speech.Introduce(r, mind))));
                 choices.Add(("What is this place like?", () => Offer(speech.About(planet.AtHome && UnityEngine.Random.value < 0.6f ? "place.antarctica" : "place.any", r, mind))));
                 choices.Add(("Who are your friends?", () => Offer(OfFriends(r, mind))));
-                choices.Add(("Where do you live?", () => Offer(OfHouse(r, mind))));
+                choices.Add(("Where do you live?", () => AboutHome(OfHouse(r, mind))));
                 choices.Add(("Where have you been?", () => Offer(OfTravels(r, mind))));
             }
             bool named = r is Stranger { local: not null };
@@ -413,7 +413,8 @@ namespace Nostravector
             string offer = peace && !camp.Building ? camp.Driving ? camp.Offer : story.Offer ?? tale.Offer ?? escape.Offer : null, thing = peace && near == null && offer == null ? camp.Offer : null;
             var friend = peace && offer == null && near == null && thing == null && !camp.Driving && !camp.Building && !player.airborne && !player.swimming ? animals.Friend(player.at, player.heading) : null;
             var mate = peace && offer == null && near == null && thing == null && friend == null && !camp.Driving && !camp.Building && !player.airborne ? party.Facing(orbit) : null;
-            ui.Prompt(offer ?? (near != null ? $"Talk to {Speech.Name(near.who.look.callsign)}" : friend != null ? $"Stroke the {Wildlife.Called(friend.kind)}" : thing ?? (mate != null ? $"Give {mate.file.First} orders" : null)));
+            var neighbour = peace && offer == null && near == null && thing == null && friend == null && mate == null && !camp.Driving && !camp.Building ? Helpable() : null;
+            ui.Prompt(offer ?? (near != null ? $"Talk to {Speech.Name(near.who.look.callsign)}" : friend != null ? $"Stroke the {Wildlife.Called(friend.kind)}" : thing ?? (mate != null ? $"Give {mate.file.First} orders" : neighbour != null ? $"Help with {Speech.Name(neighbour.look.callsign)}\u2019s house" : null)));
             if (keys.use)
             {
                 if (camp.Driving) { if (offer != null) camp.Use(); }
@@ -422,6 +423,7 @@ namespace Nostravector
                 else if (thing != null) camp.Use();
                 else if (friend != null) ui.Gain(animals.Stroke(friend), true);
                 else if (mate != null) party.Toggle(mate);
+                else if (neighbour != null) Help(neighbour);
             }
             ui.Plan(camp.Building && talkingTo == null && !camp.SheetOpen && !ui.MapOpen && !story.Holds ? camp.builder : null);
 

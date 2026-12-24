@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 487790b35bbc4489ae1fae5cf479f8b4, type: 3}
+  m_Name: traveller
+  m_EditorClassIdentifier: Assembly-CSharp::Nostravector.FilmStar
+  body: {fileID: 5085478171063963767, guid: b830e9c8331982ac7cddc7e5f589fb24, type: 3}
+  lefty: 1
+  reachLeft: 0.85
+  reachRight: 0
+  grip: {x: 0, y: -0.6, z: 0}

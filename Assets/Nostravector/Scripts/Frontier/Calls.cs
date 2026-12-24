@@ -33,7 +33,7 @@ namespace Nostravector
             save.phone ??= new Handset();
             var colours = catalog[save.look.species].armour;
             var suit = colours != null && colours.Length > 0 ? colours[Mathf.Clamp(save.look.armour, 0, colours.Length - 1)] : Palette.Ember;
-            tube = new Tube(Resources.Load<TextAsset>("TubeLines").text, save.phone.channel, Speech.Name(save.look.callsign), suit, save.residents)
+            tube = new Tube(Resources.Load<TextAsset>("TubeLines").text, Resources.Load<TextAsset>("TubeLeaders").text, save.phone.channel, Speech.Name(save.look.callsign), suit, save.residents)
             {
                 Travelled = (r, utc) => lives.Travelled(r, utc, 1).FirstOrDefault()?.name
             };
@@ -42,6 +42,9 @@ namespace Nostravector
             {
                 People = Contacts, Send = Answer, Cast = () => InSight().ToList(), Spot = Filming, Posted = React, Sounded = Play, Changed = () => Snapshot()
             };
+            mobile.Finder = Viewfinder.Begin(view, () => (player.actor.Head.position + new Vector3(0f, 0.1f, 0f), player.heading));
+            FilmStage.Open(catalog, LookOf);
+            Album.Sweep();
             buzz = Sounds.Buzz(); clash = Sounds.Clash();
             heard = DateTime.UtcNow.Ticks;
             foreach (var c in save.phone.channel.clips) if (Tube.Views(c, DateTime.UtcNow) > 200) viral.Add(c.id);
@@ -78,6 +81,17 @@ namespace Nostravector
                 contacts.Add(new Contact { kind = Contact.Kind.Resident, id = r.id, name = Speech.Name(r.look.callsign), about = lives.Words(r, now), colour = Residents.Colour(r.alignment), who = r, mind = lives.Mind(r) });
             contacts.Add(new Contact { kind = Contact.Kind.Service, id = Network, name = "Nostracom", about = "Your network. You can\u2019t leave.", colour = Palette.Signal });
             return contacts;
+        }
+
+        /// <summary>What somebody in a video looks like, by their id or their name. Null for whoever nobody remembers.</summary>
+        WandererLook LookOf(string who)
+        {
+            if (who == "you") return save.look;
+            bool Is(WandererLook look) => Speech.Name(look.callsign) == who;
+            var mate = party.All.FirstOrDefault(c => c.file.name == who);
+            if (mate != null) return mate.file.Look(catalog) ?? PrologueDirector.JamesLook(catalog);
+            var one = save.residents.Find(r => r.id == who) ?? save.residents.Find(r => Is(r.look)) ?? crowd.Around.Concat(folk.crowd.Around).FirstOrDefault(a => Is(a.who.look))?.who;
+            return one?.look;
         }
 
         /// <summary>Those who stand near enough to be in a video.</summary>
@@ -184,7 +198,7 @@ namespace Nostravector
             {
                 Whereabouts(from);
                 var stop = from.kind == Contact.Kind.Resident ? lives.Now(from.who, DateTime.UtcNow) : default;
-                line = stop.kind == Stop.Kind.There && Random.value < 0.7f ? texting.Placed("text.trip", stop.landmark.name, from) : texting.Say("text.out", from.who, from.mind);
+                line = from.kind == Contact.Kind.Resident && lodging.Of(from.who) != null && Random.value < 0.6f ? texting.Placed("text.room", "", from) : stop.kind == Stop.Kind.There && Random.value < 0.7f ? texting.Placed("text.trip", stop.landmark.name, from) : texting.Say("text.out", from.who, from.mind);
             }
             // The same thing twice from the same person would be odd.
             if (line != null && !save.phone.With(from.id).texts.Exists(t => t.words == line)) Write(from, line);

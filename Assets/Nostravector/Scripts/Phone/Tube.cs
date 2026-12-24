@@ -16,6 +16,17 @@ namespace Nostravector
         [NonSerialized] public bool mine;
     }
 
+    /// <summary>Somebody else in a film that is shot on a set.</summary>
+    [Serializable]
+    public class Extra
+    {
+        public string name = "";
+        /// <summary>Which people they are of. Empty for somebody the player knows, who comes in person.</summary>
+        public string species = "";
+        /// <summary>They only ever wave, and nobody asks them.</summary>
+        public bool waves;
+    }
+
     /// <summary>A video as it is watched, whoever made it.</summary>
     [Serializable]
     public class Film
@@ -24,17 +35,35 @@ namespace Nostravector
         public double views;
         public string[] captions = Array.Empty<string>();
         public Remark[] remarks = Array.Empty<Remark>();
+        /// <summary>Who else is in it, and what hangs on the line: fish, giant, boot, crown or nothing.</summary>
+        public Extra[] guests = Array.Empty<Extra>();
+        public string prize = "fish";
 
+        /// <summary>The leader who plays in it as themselves. Empty for everybody else's.</summary>
+        [NonSerialized] public string star = "";
         [NonSerialized] public DateTime at;
         /// <summary>Set for a video of the player's own.</summary>
         [NonSerialized] public Clip clip;
         [NonSerialized] public Color suit, second;
         /// <summary>Which wanderer or resident made it. Null for the regular channels.</summary>
         [NonSerialized] public string maker;
+        /// <summary>Who is in it with whoever made it. Empty for nobody.</summary>
+        [NonSerialized] public string with = "";
 
         /// <summary>Seconds that one of its lines stays.</summary>
         public static float Stay(string line) => Mathf.Clamp(1.5f + line.Length * 0.052f, 2.2f, 6f);
         public float Length => captions.Sum(Stay);
+    }
+
+    /// <summary>A leader with a channel of their own.</summary>
+    [Serializable]
+    public class Leader
+    {
+        /// <summary>Also the name of their file in Resources/Stars.</summary>
+        public string id = "", channel = "", about = "", suit = "#808080", second = "#c0c0c0";
+        public double subscribers;
+        public Film[] films = Array.Empty<Film>();
+        [NonSerialized] public Color colour;
     }
 
     /// <summary>What a video can be about.</summary>
@@ -47,19 +76,21 @@ namespace Nostravector
 
     /// <summary>
     /// NostraTube: the videos of the regular channels, those of the residents, and the player's own channel with its fans, trolls and
-    /// haters. The videos and every comment are in Resources/TubeLines.json. How often something was watched, who subscribed and which
+    /// haters. The leaders of the galaxy have channels as well. The videos and every comment are in Resources/TubeLines.json, and those
+    /// of the leaders in Resources/TubeLeaders.json. How often something was watched, who subscribed and which
     /// comments have come in follow from the clock, so a video goes on spreading while the game is closed.
     /// </summary>
     public class Tube
     {
         [Serializable] class Set { public string key = ""; public string[] lines = Array.Empty<string>(); }
+        [Serializable] class Heads { public Leader[] leaders = Array.Empty<Leader>(); }
         [Serializable] class Pack { public Film[] films = Array.Empty<Film>(); public FilmKind[] kinds = Array.Empty<FilmKind>(); public string[] names = Array.Empty<string>(); public Set[] sets = Array.Empty<Set>(); }
 
         /// <summary>He has seen all of them, and he was not impressed.</summary>
         public const string Nigel = "Nigel_Unimpressed";
         /// <summary>Kind words until he starts to waver, and until he gives in.</summary>
         public const int Softens = 3, Yields = 6;
-        const int MostClips = 40, MostRemarks = 40, Listed = 9, FromResidents = 3;
+        const int MostClips = 40, MostRemarks = 40, Listed = 9, FromResidents = 3, FromLeaders = 3;
         /// <summary>Minutes until most people have seen a video, minutes before the battery lets them film again, and minutes that the front page stays the same.</summary>
         const double Spread = 22, Rest = 2, Slot = 20;
 
@@ -85,12 +116,14 @@ namespace Nostravector
         public Func<Resident, DateTime, string> Travelled;
 
         public FilmKind[] Kinds { get; }
+        /// <summary>Those who rule, and still find the time to upload.</summary>
+        public Leader[] Leaders { get; }
         /// <summary>What the player's channel is called.</summary>
         public string Name => name;
         public Channel Own => own;
         public Color Suit => suit;
 
-        public Tube(string json, Channel own, string name, Color suit, IReadOnlyList<Resident> residents)
+        public Tube(string json, string heads, Channel own, string name, Color suit, IReadOnlyList<Resident> residents)
         {
             var pack = JsonUtility.FromJson<Pack>(json);
             films = pack.films; Kinds = pack.kinds; names = pack.names;
@@ -102,7 +135,34 @@ namespace Nostravector
                 f.second = SuitOf(f.channel, "second");
                 f.at = default;
             }
+            Leaders = JsonUtility.FromJson<Heads>(heads).leaders;
+            foreach (var l in Leaders)
+            {
+                ColorUtility.TryParseHtmlString(l.suit, out l.colour);
+                ColorUtility.TryParseHtmlString(l.second, out var second);
+                foreach (var f in l.films) { f.star = l.id; f.channel = l.channel; f.suit = l.colour; f.second = second; }
+            }
         }
+
+        public Leader LeaderOf(string channel) => Array.Find(Leaders, l => l.channel == channel);
+        /// <summary>The colour of whoever has this name: a leader keeps theirs under other people's videos too.</summary>
+        public Color? ColourOf(string who) => LeaderOf(who)?.colour;
+
+        /// <summary>Everything on the channel of a leader, the newest first.</summary>
+        public List<Film> By(Leader l, DateTime utc) { foreach (var f in l.films) Aged(f, utc); return l.films.OrderByDescending(f => f.at).ToList(); }
+        static void Aged(Film f, DateTime utc) => f.at = utc.AddHours(-(3.0 + H(f.id, "age") * H(f.id, "age") * 9000.0));
+
+        /// <summary>Every video of a channel somebody else has. Residents have none, for theirs come and go.</summary>
+        public List<Film> On(string channel, DateTime utc)
+        {
+            if (LeaderOf(channel) is Leader l) return By(l, utc);
+            var all = films.Where(f => f.channel == channel).ToList();
+            foreach (var f in all) Aged(f, utc);
+            return all;
+        }
+
+        /// <summary>How many follow somebody else's channel.</summary>
+        public double Followers(string channel) => (LeaderOf(channel)?.subscribers ?? films.Where(f => f.channel == channel).Sum(f => f.views) * 0.11) + (Follows(channel) ? 1 : 0);
 
         // ------------------------------------------------------------ chance that always falls the same way
 
@@ -123,7 +183,10 @@ namespace Nostravector
         {
             string slot = ((long)(utc.Ticks / (double)TimeSpan.TicksPerMinute / Slot)).ToString();
             var chosen = films.OrderBy(f => H($"{slot}.{f.id}", "page") - (own.following.Contains(f.channel) ? 0.45f : 0f)).Take(Listed).ToList();
-            foreach (var f in chosen) f.at = utc.AddHours(-(3.0 + H(f.id, "age") * H(f.id, "age") * 9000.0));
+            foreach (var f in chosen) Aged(f, utc);
+            // No two of the same leader at once.
+            var heads = Leaders.OrderBy(l => H($"{slot}.{l.id}", "page") - (own.following.Contains(l.channel) ? 0.45f : 0f)).Take(FromLeaders).ToList();
+            for (int i = 0; i < heads.Count; i++) { var f = Pick(heads[i].films, H($"{slot}.{heads[i].id}", "film")); Aged(f, utc); chosen.Insert(Math.Min(i * 4, chosen.Count), f); }
             // Residents have channels as well, and a phone.
             var people = residents.Where(r => Residents.Away(r, utc).TotalMinutes > 10).OrderBy(r => H($"{slot}.{r.id}", "page")).Take(FromResidents).ToList();
             for (int i = 0; i < people.Count; i++) chosen.Insert(Math.Min(1 + i * 3, chosen.Count), By(people[i], slot, utc));
@@ -146,11 +209,21 @@ namespace Nostravector
             }
             return new Film
             {
-                id = id, maker = r.id, channel = who, title = Opened(Filled(title, who, with, place)), scene = kind.scene, land = LandOf(place), suit = SuitOf(r.id), second = SuitOf(r.id, "second"),
+                id = id, maker = r.id, with = other != null ? with : "", guests = Beside(kind.scene, other != null ? with : ""), channel = who, title = Opened(Filled(title, who, with, place)), scene = kind.scene, land = LandOf(place), suit = SuitOf(r.id), second = SuitOf(r.id, "second"),
                 captions = kind.captions.Select(c => Opened(Filled(c, who, with, place))).ToArray(), remarks = remarks.ToArray(),
                 views = 40 + 3000 * Math.Pow(H(id, "views"), 4) + Residents.Level(r, utc) * 9, at = utc.AddMinutes(-5 - 50 * H(id, "age"))
             };
         }
+
+        /// <summary>What the player's camera sees while they film.</summary>
+        public Film Shooting(FilmKind kind, string with, string place, Color second) => new Film
+        {
+            id = "camera", maker = "you", with = with, guests = Beside(kind.scene, with), channel = name, scene = kind.scene, land = LandOf(place), suit = suit, second = second,
+            captions = kind.captions.Select(c => Opened(Filled(c, name, with.Length > 0 ? with : "my camera", place))).ToArray()
+        };
+
+        /// <summary>Who stands beside the star of a film: whoever they brought. A kitchen that is inspected always has a cook.</summary>
+        public static Extra[] Beside(string scene, string with) => with.Length > 0 ? new[] { new Extra { name = with } } : scene == "inspection" ? new[] { new Extra { name = "Cook", species = "Human" } } : Array.Empty<Extra>();
 
         /// <summary>Which of the four backdrops suits a place.</summary>
         public static string LandOf(string place)
@@ -261,7 +334,7 @@ namespace Nostravector
             string with = c.with.Length > 0 ? c.with : "my camera";
             return new Film
             {
-                id = c.id, clip = c, maker = "you", channel = name, title = c.title, scene = kind.scene, land = c.land, suit = suit, second = SuitOf(with), at = new DateTime(c.at, DateTimeKind.Utc),
+                id = c.id, clip = c, maker = "you", with = c.with, guests = Beside(kind.scene, c.with), channel = name, title = c.title, scene = kind.scene, land = c.land, suit = suit, second = SuitOf(with), at = new DateTime(c.at, DateTimeKind.Utc),
                 captions = kind.captions.Select(l => Opened(Filled(l, name, with, c.place))).ToArray()
             };
         }

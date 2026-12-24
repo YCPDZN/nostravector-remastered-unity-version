@@ -10,18 +10,19 @@ namespace Nostravector
 {
     /// <summary>
     /// P: the Nostraphone. It is held up on the right while the world goes on beside it. This half has the phone itself, its home screen
-    /// and the messages; NostraTube is in PhoneTube.cs. It only shows things. Who can be written to and what they answer is up to the
-    /// director, in Frontier/Calls.cs.
+    /// and the messages; NostraTube is in PhoneTube.cs and the journal in PhoneJournal.cs. It only shows things. Who can be
+    /// written to and what they answer is up to the director, in Frontier/Calls.cs.
     /// </summary>
     public partial class PhoneView
     {
-        enum Page { Home, People, Chat, Tube, Watch, Channel, Create, Record }
+        enum Page { Home, People, Chat, Pages, Entry, Album, Photo, Finder, Tube, Watch, Channel, Other, Create, Record }
 
         class Stop
         {
             public Page page;
             public string id;
             public Film film;
+            public JournalPage entry;
             public Vector2 scrolled;
         }
 
@@ -154,6 +155,9 @@ namespace Nostravector
             page.Clear();
             refresh = null;
             frame = null;
+            // Whoever stood in the studio goes home, and the pictures go back into the album.
+            FilmStage.Strike();
+            Album.Close();
             Around(true);
             Changed?.Invoke();
             closed();
@@ -200,6 +204,9 @@ namespace Nostravector
             turnedAt = Time.frameCount;
             if (scroll != null) Here.scrolled = scroll.scrollOffset;
             playing = false;
+            if (Here.page == Page.Finder) Finder.Shut();
+            if (Here.page == Page.Entry) Tidy();
+            hanging.Clear();
         }
 
         void Build()
@@ -221,6 +228,12 @@ namespace Nostravector
                 case Page.Tube: Feed(); break;
                 case Page.Watch: Watch(); break;
                 case Page.Channel: Mine(); break;
+                case Page.Other: Theirs(); break;
+                case Page.Pages: Pages(); break;
+                case Page.Entry: Entry(); break;
+                case Page.Album: Pictures(); break;
+                case Page.Photo: OnePhoto(); break;
+                case Page.Finder: TakePicture(); break;
                 case Page.Create: Create(); break;
                 case Page.Record: Record(); break;
             }
@@ -365,6 +378,7 @@ namespace Nostravector
             var (_, messages) = App(apps, "bubble", "Messages", "app--messages", () => Go(new Stop { page = Page.People }), true);
             var (_, videos) = App(apps, "tube", "NostraTube", "app--tube", () => Go(new Stop { page = Page.Tube }));
             App(apps, "camera", "Camera", "app--camera", () => Go(new Stop { page = Page.Create }));
+            App(apps, "book", "Journal", "app--journal", () => Go(new Stop { page = Page.Pages }));
             // On a small screen four cards are more than fit, so there they scroll.
             VisualElement news = Mobile.On ? Scroll("home__news") : Box("home__news");
             if (!Mobile.On) page.Add(news);

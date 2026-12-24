@@ -59,14 +59,16 @@ namespace Nostravector
         /// <summary>Stands as it was modelled, so things can be fitted to it. The next Pose takes over again.</summary>
         public void AtRest() { foreach (var j in joints.Values) j.bone.localRotation = j.rest; }
 
-        public Vector3 Palm
+        public Vector3 Palm => PalmOf("R", new Vector3(0f, -0.6f, 0f));
+
+        /// <summary>The palm of the left ("L") or right ("R") hand. Where the whole arm is one bone, the hand hangs at grip as it was modelled.</summary>
+        public Vector3 PalmOf(string side, Vector3 grip)
         {
-            get
-            {
-                if (joints.TryGetValue("Hand_R", out var hand))
-                    return hand.bone.position + (hand.bone.position - joints["Forearm_R"].bone.position).normalized * 0.12f;
-                return joints["Arm_R"].bone.position + transform.up * -0.6f;
-            }
+            if (joints.TryGetValue("Hand_" + side, out var hand))
+                return hand.bone.position + (hand.bone.position - joints["Forearm_" + side].bone.position).normalized * 0.12f;
+            var arm = joints["Arm_" + side];
+            var turned = arm.bone.localRotation * Quaternion.Inverse(arm.rest) * (arm.right * grip.x + arm.up * grip.y + arm.forward * grip.z);
+            return arm.bone.position + arm.bone.parent.rotation * turned;
         }
 
         /// <summary>Puts somebody into the scene, dressed and ready to be moved.</summary>

@@ -17,6 +17,7 @@ namespace Nostravector
     {
         public enum Kind { Station, House, Going, There, Returning }
         public Kind kind;
+        /// <summary>Where they travel to. At home it is the player's house for a roommate, and null for everybody else.</summary>
         public Landmark landmark;
         /// <summary>On the way: 0 when they set off, 1 when they arrive.</summary>
         public float along;
@@ -56,9 +57,25 @@ namespace Nostravector
         readonly IReadOnlyList<Resident> everyone;
         readonly Dictionary<string, Personality> minds = new Dictionary<string, Personality>();
         readonly Dictionary<string, List<Resident>> friends = new Dictionary<string, List<Resident>>();
+        readonly Dictionary<string, Landmark> lodges = new Dictionary<string, Landmark>();
+        readonly Works works;
         long reckoned = -1;
 
-        public ResidentLives(IReadOnlyList<Resident> everyone) => this.everyone = everyone;
+        /// <param name="works">What the player has built, for those who live with them.</param>
+        public ResidentLives(IReadOnlyList<Resident> everyone, Works works) { this.everyone = everyone; this.works = works; }
+
+        /// <summary>The player's own house, for a resident who moved in there. Null for everybody else.</summary>
+        public Landmark Lodge(Resident r)
+        {
+            var m = works?.roommates?.Find(o => o.who == r.id);
+            var site = m != null ? works.sites.Find(s => s.id == m.site) : null;
+            if (site == null) return null;
+            if (!lodges.TryGetValue(site.id, out var home)) lodges[site.id] = home = new Landmark("your place", site.latitude, site.longitude);
+            return home;
+        }
+
+        /// <summary>Every house of the player's in which somebody else lives as well.</summary>
+        public IEnumerable<Landmark> Lodges => everyone.Select(Lodge).Where(l => l != null).Distinct();
 
         public Personality Mind(Resident r) => minds.TryGetValue(r.id, out var m) ? m : minds[r.id] = new Personality(r);
 
@@ -153,8 +170,9 @@ namespace Nostravector
             }
             long slot = (long)(utc.Ticks / (double)TimeSpan.TicksPerMinute / Slot);
             bool newcomer = Residents.Away(r, utc).TotalMinutes < Settling;
-            bool house = !newcomer && Residents.Hash($"{r.id}|{slot}|home") < (Mind(r).Is("shy") ? 0.55f : 0.36f);
-            return new Stop { kind = house ? Stop.Kind.House : Stop.Kind.Station, until = new DateTime((long)((slot + 1) * Slot * TimeSpan.TicksPerMinute), DateTimeKind.Utc) };
+            var lodge = Lodge(r);
+            bool house = (!newcomer || lodge != null) && Residents.Hash($"{r.id}|{slot}|home") < (lodge != null ? 0.72f : Mind(r).Is("shy") ? 0.55f : 0.36f);
+            return new Stop { landmark = house ? lodge : null, kind = house ? Stop.Kind.House : Stop.Kind.Station, until = new DateTime((long)((slot + 1) * Slot * TimeSpan.TicksPerMinute), DateTimeKind.Utc) };
         }
 
         /// <summary>The last few places they have been to.</summary>
@@ -179,6 +197,7 @@ namespace Nostravector
             return stop.kind switch
             {
                 Stop.Kind.Station => "By the lantern in Antarctica",
+                Stop.Kind.House when stop.landmark != null => "At your place",
                 Stop.Kind.House => HouseOf(r) >= 0 ? "At their house in Antarctica" : "In the station in Antarctica",
                 Stop.Kind.Going => $"On the way to {stop.landmark.name}{with}",
                 Stop.Kind.Returning => $"On the way back from {stop.landmark.name}{with}",
@@ -210,7 +229,7 @@ namespace Nostravector
             return -1;
         }
 
-        /// <summary>How much of the house stands: a piece every forty seconds, and more storeys the longer they live here.</summary>
+        /// <summary>How much of the house stands: a piece every forty seconds, more storeys the longer they live here, and what the player helped with.</summary>
         public static List<Placed> House(Resident r, DateTime utc)
         {
             double minutes = Residents.Away(r, utc).TotalMinutes, start = BuildAfter;
@@ -225,7 +244,8 @@ namespace Nostravector
                 start += (whole - count) * SecondsPerPiece / 60.0;
                 count += up;
             }
-            return Plan(r, 3).Take(count).ToList();
+            // Whatever the player put up is there on top of that.
+            return Plan(r, 3).Take(count + Math.Max(0, r.helped)).ToList();
         }
 
         public static bool Finished(Resident r, DateTime utc) => House(r, utc).Count >= Plan(r, 1).Count;

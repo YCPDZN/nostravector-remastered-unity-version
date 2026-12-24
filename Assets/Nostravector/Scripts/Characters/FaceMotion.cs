@@ -62,6 +62,9 @@ namespace Nostravector
         public float Gape { get; set; }
         public bool Staring { get; set; }
 
+        /// <summary>A second pair of eyes: the camera of a film, while one is shot.</summary>
+        public static Transform Filmed;
+
         public static FaceMotion Begin(WandererBody body, Transform head)
         {
             var f = body.gameObject.AddComponent<FaceMotion>();
@@ -102,6 +105,7 @@ namespace Nostravector
 
         bool Near()
         {
+            if (Filmed != null && (Filmed.position - head.position).sqrMagnitude < Far * Far) return true;
             var view = Camera.main;
             return view == null || (view.transform.position - head.position).sqrMagnitude < Far * Far;
         }

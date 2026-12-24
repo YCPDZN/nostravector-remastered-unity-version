@@ -102,6 +102,13 @@ namespace Nostravector
                     Path(true, true, 6.5f, 15f, 6.5f, 20.5f, 12f, 16f);
                     break;
                 case "camera": Round(2.5f, 6f, 13f, 12f, 2.5f, true); Path(true, true, 17f, 11f, 21.5f, 8f, 21.5f, 16f, 17f, 13f); break;
+                case "book":
+                    Path(false, true, 12f, 6.5f, 4f, 4.5f, 4f, 18f, 12f, 20f, 20f, 18f, 20f, 4.5f); Path(false, false, 12f, 6.5f, 12f, 20f);
+                    p.lineWidth = 1.4f * size;
+                    Path(false, false, 6.6f, 9f, 9.4f, 9.7f); Path(false, false, 6.6f, 12.5f, 9.4f, 13.2f); Path(false, false, 14.6f, 9.7f, 17.4f, 9f); Path(false, false, 14.6f, 13.2f, 17.4f, 12.5f);
+                    break;
+                case "pen": Path(true, true, 5f, 19f, 6f, 14.5f, 16f, 4.5f, 19.5f, 8f, 9.5f, 18f); break;
+                case "lens": Round(2.5f, 6.5f, 19f, 13f, 2.5f, false); Path(true, true, 8.5f, 6f, 9.8f, 3.8f, 14.2f, 3.8f, 15.5f, 6f); Ring(12f, 13f, 3.6f, false); break;
                 case "send": Path(true, true, 4f, 4.5f, 21f, 12f, 4f, 19.5f, 7f, 12f); break;
                 case "up": Path(true, true, 8f, 11f, 12f, 3.5f, 14f, 5f, 13.2f, 9.5f, 19.5f, 9.5f, 18f, 19.5f, 8f, 19.5f); Path(false, false, 4.2f, 11f, 4.2f, 19.5f); break;
                 case "down": Path(true, true, 8f, 13f, 12f, 20.5f, 14f, 19f, 13.2f, 14.5f, 19.5f, 14.5f, 18f, 4.5f, 8f, 4.5f); Path(false, false, 4.2f, 13f, 4.2f, 4.5f); break;
@@ -137,15 +144,16 @@ namespace Nostravector
         }
     }
 
-    /// <summary>A round picture with somebody's first letter.</summary>
+    /// <summary>A round picture of somebody, or with their first letter.</summary>
     public class Avatar : VisualElement
     {
-        public Avatar(string name, Color colour, string size = "", string glyph = null)
+        public Avatar(string name, Color colour, string size = "", string glyph = null, Texture2D face = null)
         {
             pickingMode = PickingMode.Ignore;
             AddToClassList("avatar");
             if (size.Length > 0) AddToClassList(size);
             Paint(colour);
+            if (face != null) { style.backgroundImage = Background.FromTexture2D(face); return; }
             if (glyph != null) { Add(new Glyph(glyph, "avatar__glyph")); return; }
             string letter = "?";
             foreach (char c in name) if (char.IsLetterOrDigit(c)) { letter = char.ToUpperInvariant(c).ToString(); break; }

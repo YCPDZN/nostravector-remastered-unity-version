@@ -534,6 +534,26 @@ namespace Nostravector.EditorTools
             files.sections = sections;
             EditorUtility.SetDirty(files);
             SeatLeaders();
+            BuildStars(sections.SelectMany(s => s.entries).ToArray());
+        }
+
+        /// <summary>
+        /// The leaders with a channel on NostraTube, as they stand in the Nostrapedia. Only the body is set here: how far their arms reach
+        /// is set by hand on the files in Resources/Stars, and stays.
+        /// </summary>
+        static void BuildStars(Nostrapedia.Entry[] everybody)
+        {
+            foreach (var (star, entry) in new[] { ("vishara", "vishara"), ("hak", "hak"), ("ancin", "darius"), ("hawthorne", "hawthorne"), ("amgrek", "am-grek"), ("traveller", "archamus"), ("timpur", "timpur") })
+            {
+                var body = everybody.FirstOrDefault(e => e.id == entry)?.body;
+                if (body == null) continue;
+                Directory.CreateDirectory(Root + "Resources/Stars");
+                string path = $"{Root}Resources/Stars/{star}.asset";
+                var file = AssetDatabase.LoadAssetAtPath<FilmStar>(path);
+                if (file == null) AssetDatabase.CreateAsset(file = ScriptableObject.CreateInstance<FilmStar>(), path);
+                file.body = body;
+                EditorUtility.SetDirty(file);
+            }
         }
 
         /// <summary>A model from Art/Cast, or one of the playable species' own at another size.</summary>

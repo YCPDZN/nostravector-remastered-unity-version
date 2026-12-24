@@ -1385,6 +1385,101 @@
     "CONGRATULATIONS! You are our 1,000,000th wanderer! Your prize is this message.",
     "Weather warning: weather."
    ]
+  },
+  {
+   "key": "text.helped.base",
+   "lines": [
+    "I came home and there was more house than before. Was that you? Thank you!",
+    "You helped with my house! I owe you a soup.",
+    "My sign says it’s my house. It should say ours."
+   ]
+  },
+  {
+   "key": "text.helped.hero",
+   "lines": [
+    "Thank you for what you did at my house, {player}. I won’t forget it."
+   ]
+  },
+  {
+   "key": "text.helped.villain",
+   "lines": [
+    "Somebody has improved my house. I suspect you. …Fine. Thanks.",
+    "I counted my things. Nothing’s missing. You actually just helped?"
+   ]
+  },
+  {
+   "key": "text.helped.funny",
+   "lines": [
+    "You put up a wall! It’s straight! It’s making the others look bad."
+   ]
+  },
+  {
+   "key": "text.room.base",
+   "lines": [
+    "Hey roomie. Are we out of soup or did you hide it?",
+    "Your turn to sweep. I’m just saying. Lovingly.",
+    "It’s quiet here without you. When are you coming home?",
+    "I moved the table. If you hit your shin, that was me."
+   ]
+  },
+  {
+   "key": "text.room.hero",
+   "lines": [
+    "I left the lantern on for you.",
+    "There’s something warm on the furnace for when you’re back."
+   ]
+  },
+  {
+   "key": "text.room.villain",
+   "lines": [
+    "Somebody used my cup. There are two of us.",
+    "I’ve drawn a line across the room. It’s a friendly line."
+   ]
+  },
+  {
+   "key": "text.room.funny",
+   "lines": [
+    "There’s a penguin in the kitchen. He says he lives here now.",
+    "I tried to cook. The good news is that we still have a roof."
+   ]
+  },
+  {
+   "key": "text.room.lazy",
+   "lines": [
+    "I’d sweep, but then you’d have nothing to come home to."
+   ]
+  },
+  {
+   "key": "text.rent.base",
+   "lines": [
+    "Put something in for the house. It’s not much.",
+    "Rent’s paid! Mostly in things I found."
+   ]
+  },
+  {
+   "key": "text.rent.villain",
+   "lines": [
+    "I’ve paid my share. In full. I want that noted."
+   ]
+  },
+  {
+   "key": "text.rent.funny",
+   "lines": [
+    "I’ve paid the rent in rocks. They’re good rocks."
+   ]
+  },
+  {
+   "key": "text.roomless.base",
+   "lines": [
+    "My bed’s gone?! I’m back at my own place, then. No hard feelings.",
+    "I came home and there was no home. I’ll be at my old house."
+   ]
+  },
+  {
+   "key": "text.roomless.villain",
+   "lines": [
+    "You took my bed. I’ll remember that."
+   ]
   }
  ],
  "pairs": []

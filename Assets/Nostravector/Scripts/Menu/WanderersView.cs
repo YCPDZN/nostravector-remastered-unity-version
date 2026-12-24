@@ -126,7 +126,7 @@ namespace Nostravector
             {
                 Text(list, $"Living in this world  \u00b7  {save.residents.Count} / {Residents.Most}", "group");
                 var now = DateTime.UtcNow;
-                var lives = new ResidentLives(save.residents);
+                var lives = new ResidentLives(save.residents, save.works);
                 foreach (var r in save.residents) Row(r, $"Level {Residents.Level(r, now)}  \u00b7  {lives.Words(r, now)}").AddToClassList("person--resident");
             }
             ListLines.Add(listBack);
@@ -172,7 +172,7 @@ namespace Nostravector
                 var now = DateTime.UtcNow;
                 Text(pageRoot, $"{r.alignment} {r.look.species}. Lives in this world and can never be played again.", "file__title");
                 facts.Add(("Level", Residents.Level(r, now).ToString()));
-                var lives = new ResidentLives(save.residents);
+                var lives = new ResidentLives(save.residents, save.works);
                 facts.Add(("Right now", lives.Words(r, now)));
                 var friends = lives.Friends(r, now);
                 facts.Add(("Friends", friends.Count > 0 ? string.Join(", ", friends.Select(f => Speech.Name(f.look.callsign))) : "Nobody yet"));

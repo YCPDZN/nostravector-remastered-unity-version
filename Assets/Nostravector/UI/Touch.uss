@@ -1255,6 +1255,16 @@
     margin: 20px 10px 0 10px;
 }
 
+.touch .app {
+    width: 106px;
+}
+
+.touch .shutter {
+    width: 76px;
+    height: 76px;
+    margin-top: 8px;
+}
+
 /* A list that scrolls, with its own space at the sides. */
 .touch .home__news {
     margin: 16px 0 0 0;
@@ -1290,6 +1300,12 @@
 .touch .words > .unity-base-field__input {
     height: 56px;
     border-radius: 28px;
+}
+
+.touch .words--page > .unity-base-field__input {
+    height: auto;
+    min-height: 150px;
+    border-radius: 18px;
 }
 
 .touch .film--small {

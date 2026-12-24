@@ -1489,6 +1489,180 @@
    "lines": [
     "[where]. It will do."
    ]
+  },
+  {
+   "key": "help.yes.base",
+   "lines": [
+    "You’d do that? Come by any time. My name is on the sign.",
+    "Please. I’ve been holding up that wall with my back.",
+    "Bring wood, or stone, or just your hands. There’s always something."
+   ]
+  },
+  {
+   "key": "help.yes.hero",
+   "lines": [
+    "I’d be honoured, {player}. Two people build three times as fast.",
+    "Only if I can do the same for you one day."
+   ]
+  },
+  {
+   "key": "help.yes.villain",
+   "lines": [
+    "Fine. Touch the walls, not the chest.",
+    "You may carry things. Heavy things."
+   ]
+  },
+  {
+   "key": "help.yes.funny",
+   "lines": [
+    "Yes! I’ll supervise. I’m a gifted supervisor.",
+    "Please do. I hung the door upside down and now it opens at people."
+   ]
+  },
+  {
+   "key": "help.no.base",
+   "lines": [
+    "It’s all done for now, thank you. Come back in a while, something always breaks.",
+    "Not a thing to do today. I hardly know what to do with myself."
+   ]
+  },
+  {
+   "key": "help.no.villain",
+   "lines": [
+    "Everything stands. Go away.",
+    "No. I counted the nails. All of them."
+   ]
+  },
+  {
+   "key": "room.home.base",
+   "lines": [
+    "With you, {player}. Did you forget? I had the bed by the wall.",
+    "At your place. Best move I ever made.",
+    "Two doors down from your snoring."
+   ]
+  },
+  {
+   "key": "room.home.villain",
+   "lines": [
+    "In your house. I consider it mine by now.",
+    "With you. Don’t make it sentimental."
+   ]
+  },
+  {
+   "key": "room.yes.base",
+   "lines": [
+    "Roommates? Yes! I’ll get my things. It’s one bag.",
+    "I’d love to. It gets quiet out there at night.",
+    "Deal. I cook on odd days, you cook on even ones."
+   ]
+  },
+  {
+   "key": "room.yes.hero",
+   "lines": [
+    "Gladly, {player}. I’ll put something in the chest whenever I can.",
+    "A home is better with two in it. Thank you."
+   ]
+  },
+  {
+   "key": "room.yes.villain",
+   "lines": [
+    "Your walls are thicker than mine. I accept.",
+    "Very well. My shelf is my shelf."
+   ]
+  },
+  {
+   "key": "room.yes.shy",
+   "lines": [
+    "Oh. Really? With me? …Yes, please."
+   ]
+  },
+  {
+   "key": "room.yes.funny",
+   "lines": [
+    "Yes! I should warn you that I sing. I won’t stop, I’m only warning you."
+   ]
+  },
+  {
+   "key": "room.no.base",
+   "lines": [
+    "I hardly know you. Lend me a hand with my own house, and then ask me again.",
+    "Maybe. Let me see how you hold a hammer first."
+   ]
+  },
+  {
+   "key": "room.no.villain",
+   "lines": [
+    "Live with you? What have you ever done for me?",
+    "No. Earn it."
+   ]
+  },
+  {
+   "key": "room.where.base",
+   "lines": [
+    "I’d like that, but where would I sleep? You’d need a proper room and another bed.",
+    "Do you have a spare bed? With a roof over it? I’m not asking for much."
+   ]
+  },
+  {
+   "key": "room.where.villain",
+   "lines": [
+    "With what bed? I don’t sleep on floors.",
+    "Build a room first. With walls. And a bed. Then we talk."
+   ]
+  },
+  {
+   "key": "room.life.base",
+   "lines": [
+    "I like it. It smells of coal and somebody else’s soup.",
+    "Best roommate I ever had. You’re never in.",
+    "It’s good. We should talk about whose turn it is to sweep."
+   ]
+  },
+  {
+   "key": "room.life.hero",
+   "lines": [
+    "It’s warm, and there’s always a light on. What more is there?",
+    "I sleep better when somebody else is breathing in the house."
+   ]
+  },
+  {
+   "key": "room.life.villain",
+   "lines": [
+    "Adequate. The chest creaks. I’ve made a list.",
+    "I’ve had worse cells."
+   ]
+  },
+  {
+   "key": "room.life.lazy",
+   "lines": [
+    "Your bed’s softer than mine. Don’t ask how I know."
+   ]
+  },
+  {
+   "key": "room.life.funny",
+   "lines": [
+    "Love it. I’ve named the draught. He’s called Kevin."
+   ]
+  },
+  {
+   "key": "room.out.base",
+   "lines": [
+    "Oh. All right. I’ll pack my bag, it won’t take long.",
+    "I understand. It was good while it lasted."
+   ]
+  },
+  {
+   "key": "room.out.hero",
+   "lines": [
+    "Of course. Thank you for having me, {player}."
+   ]
+  },
+  {
+   "key": "room.out.villain",
+   "lines": [
+    "You’ll miss me. I’m keeping the spoon.",
+    "So this is how it ends. With paperwork."
+   ]
   }
  ],
  "pairs": [

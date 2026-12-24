@@ -67,6 +67,18 @@ namespace Nostravector
         static float High(Habitat h) => h.sea ? 0f : Mathf.InverseLerp(150f, 320f, h.soil.height);
         static float When(bool yes, float then) => yes ? then : 0f;
 
+        /// <summary>Lives nowhere out in the world. It lives in kitchens, and it has been on NostraTube.</summary>
+        public static readonly Kind Rat = new Kind
+        {
+            id = "rat", name = "Rat", walk = 0.35f, run = 1.6f, room = 0.1f, leg = 0.05f, varies = 0.25f,
+            draw = Quad(new Beast
+            {
+                len = 0.21f, wide = 0.052f, deep = 0.058f, leg = 0.048f, shank = 0.007f, thigh = 1.3f, slope = -0.012f, neck = 0.045f, neckUp = 18f, neckWide = 0.85f, head = 0.095f, headWide = 0.030f, headDown = 16f, snout = 0.42f,
+                tail = 0.24f, tailWide = 0.006f, tailDown = 14f, ears = 0.034f, earWide = 0.75f, earOut = 0.7f, paws = true, waist = 0.02f, fur = Hex(0x5E5148), dark = Hex(0x3E342E), belly = Hex(0x948679), points = Hex(0xC08C84)
+            }),
+            lives = _ => 0f
+        };
+
         public static readonly Kind[] All =
         {
             // ---- Africa

@@ -45,6 +45,10 @@ namespace Nostravector
         public List<string> worn = new List<string>();
         /// <summary>The weapon or pickaxe they were sent with. Empty for whatever suits them.</summary>
         public string held = "";
+        /// <summary>How many pieces of their house the player put up, and how many odd jobs they did there.</summary>
+        public int helped, jobs;
+        /// <summary>The last stretch of time in which the player did one. See Homes.cs.</summary>
+        public long jobAt;
     }
 
     /// <summary>

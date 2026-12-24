@@ -65,6 +65,8 @@ namespace Nostravector
         public double slept;
         /// <summary>The station the rovers' radio is set to. Empty for switched off.</summary>
         public string radio = "core";
+        /// <summary>Residents who live in one of the player's buildings, in the order they moved in.</summary>
+        public List<Roommate> roommates = new List<Roommate>();
 
         public bool IsMined(string id, DateTime utc)
         {

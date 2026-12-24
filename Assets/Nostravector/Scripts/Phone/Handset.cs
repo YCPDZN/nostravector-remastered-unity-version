@@ -123,6 +123,32 @@ namespace Nostravector
         public int awards;
     }
 
+    /// <summary>One page of the journal.</summary>
+    [Serializable]
+    public class JournalPage
+    {
+        public string id = "", title = "", words = "", place = "";
+        public long at;
+        /// <summary>Names of files, see Album.cs.</summary>
+        public List<string> pictures = new List<string>();
+        public bool Empty => title.Trim().Length == 0 && words.Trim().Length == 0 && pictures.Count == 0;
+    }
+
+    /// <summary>A picture the player took.</summary>
+    [Serializable]
+    public class Photo
+    {
+        public string file = "", place = "";
+        public long at;
+    }
+
+    [Serializable]
+    public class Journal
+    {
+        public List<JournalPage> pages = new List<JournalPage>();
+        public List<Photo> photos = new List<Photo>();
+    }
+
     /// <summary>One wanderer's Nostraphone. Kept in the save with the person.</summary>
     [Serializable]
     public class Handset
@@ -131,6 +157,7 @@ namespace Nostravector
         public List<Thread> threads = new List<Thread>();
         public List<Friend> friends = new List<Friend>();
         public Channel channel = new Channel();
+        public Journal journal = new Journal();
 
         public Thread With(string id)
         {
