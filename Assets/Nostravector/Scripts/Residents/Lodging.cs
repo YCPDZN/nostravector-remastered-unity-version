@@ -12,7 +12,43 @@ namespace Nostravector
         public string who = "", site = "";
         /// <summary>When they moved in, and when they last put something in the chest.</summary>
         public long since, paid;
+        /// <summary>What a tenant pays, 1 to 3. 0 for a roommate, who gives what they like and is not asked for it.</summary>
+        public int rate;
+        /// <summary>They were told that the rent can wait. The next time they have it.</summary>
+        public bool patient;
+        public bool Tenant => rate > 0;
+
+        /// <summary>How good the player has been to them. At Lodging.AtHome this is their home, and it stays that, whatever comes.</summary>
+        public int kind;
+        public bool home;
+        /// <summary>Roommates stay for good. Tenants do once this is their home.</summary>
+        public bool Stays => home || !Tenant;
+        /// <summary>When they last gave the player something, just so.</summary>
+        public long gave;
     }
+
+    /// <summary>A room the player rents from a resident.</summary>
+    [Serializable]
+    public class Lease
+    {
+        /// <summary>The landlord. Empty for none.</summary>
+        public string who = "";
+        /// <summary>What one rent is.</summary>
+        public string item = "";
+        public int count;
+        /// <summary>Rents that have not been paid, and the seconds of play towards the next one.</summary>
+        public int owed;
+        public float ran;
+        /// <summary>The price has been talked about, which can be done once.</summary>
+        public bool haggled;
+
+        public bool Runs => !string.IsNullOrEmpty(who);
+        public (string item, int count)[] One => new[] { (item, count) };
+        public (string item, int count)[] All => new[] { (item, count * Math.Max(1, owed)) };
+    }
+
+    /// <summary>What a tenant does when they are asked for the rent.</summary>
+    public enum RentDay { NotYet, Pays, Short }
 
     /// <summary>
     /// Who lives with the player, and where there is room for more. It takes a closed room, and a bed for everybody: one is the player's
@@ -21,6 +57,8 @@ namespace Nostravector
     public class Lodging
     {
         public const int Most = 6;
+        /// <summary>The kindness after which somebody never leaves.</summary>
+        public const int AtHome = 6;
         /// <summary>Minutes between two contributions to the household, and how many of them pile up while the game is closed.</summary>
         const double Rent = 30;
         const int Behind = 8;
@@ -30,7 +68,7 @@ namespace Nostravector
         readonly Works works;
         readonly Settlement town;
 
-        public Lodging(Works works, Settlement town) { this.works = works; this.town = town; works.roommates ??= new List<Roommate>(); }
+        public Lodging(Works works, Settlement town) { this.works = works; this.town = town; works.roommates ??= new List<Roommate>(); works.lease ??= new Lease(); }
 
         public IReadOnlyList<Roommate> All => works.roommates;
         public Roommate Of(Resident r) => works.roommates.Find(m => m.who == r.id);
@@ -51,34 +89,67 @@ namespace Nostravector
 
         public void Leave(Resident r) => works.roommates.RemoveAll(m => m.who == r.id);
 
-        /// <summary>Those whose bed or whose roof is gone. The last to move in is the first without one.</summary>
+        /// <summary>Counts a kindness, or the opposite. True when it has made this their home, which happens once.</summary>
+        public static bool Warm(Roommate m, int by)
+        {
+            m.kind = Math.Max(-AtHome, Math.Min(AtHome, m.kind + by));
+            if (m.home || m.kind < AtHome) return false;
+            return m.home = true;
+        }
+
+        /// <summary>Whoever stays for good waits for a new bed when theirs is gone.</summary>
+        public bool Waits(Roommate m) => !(House(m) is SiteView v) || Beds(v.site) < 2 || !v.AnyShelter().HasValue;
+
+        /// <summary>
+        /// Those whose bed or whose roof is gone. The last to move in is the first without one. Whoever stays for good comes before all
+        /// others, takes a bed in another building of the player's if there is one, and stays in any case.
+        /// </summary>
         public List<Roommate> Homeless(IReadOnlyList<Resident> residents)
         {
             var out_ = new List<Roommate>();
-            foreach (var m in works.roommates)
+            var order = works.roommates.OrderBy(m => m.Stays ? 0 : 1).ToList();
+            foreach (var m in order)
             {
+                bool known = residents.Any(r => r.id == m.who);
                 var v = House(m);
-                if (v == null || residents.All(r => r.id != m.who) || works.roommates.TakeWhile(o => o != m).Count(o => o.site == m.site) >= Beds(v.site) - 1) out_.Add(m);
+                // A wall that is being moved is no reason to go, but no room at all is.
+                if (known && v != null && order.TakeWhile(o => o != m).Count(o => o.site == m.site) < Beds(v.site) - 1 && v.AnyShelter().HasValue) continue;
+                if (!known || !m.Stays) { out_.Add(m); continue; }
+                var other = town.Sites.FirstOrDefault(o => o.site.owner.Length == 0 && o.site.id != m.site && Beds(o.site) - 1 > Lodgers(o.site) && o.AnyShelter().HasValue);
+                if (other != null) m.site = other.site.id;
             }
-            // A wall that is being moved is no reason to go, but no room at all is.
-            foreach (var m in works.roommates) if (!out_.Contains(m) && !House(m).AnyShelter().HasValue) out_.Add(m);
             foreach (var m in out_) works.roommates.Remove(m);
             return out_;
         }
 
+        /// <summary>Beds in the player's buildings that nobody sleeps in yet.</summary>
+        public int Free => Math.Max(0, Math.Min(Most - works.roommates.Count, town.Sites.Where(v => v.site.owner.Length == 0 && v.AnyShelter().HasValue).Sum(v => Math.Max(0, Beds(v.site) - 1 - Lodgers(v.site)))));
+
+        /// <summary>How many rents have come together since the last one.</summary>
+        public static int Owes(Roommate m, DateTime utc) => (int)Math.Max(0.0, Math.Min(Behind, (utc.Ticks - m.paid) / (double)TimeSpan.TicksPerMinute / Rent));
+
+        /// <summary>What a tenant would say if they were asked now. The dearer the room, the more often they are short, but never those who are at home. It stays the same until they have paid.</summary>
+        public static RentDay Asked(Roommate m, bool villain, DateTime utc) =>
+            Owes(m, utc) == 0 ? RentDay.NotYet
+            : !m.patient && !m.home && Residents.Hash($"{m.who}|{m.paid}|short") < (m.rate == 1 ? 0.10f : m.rate == 2 ? 0.22f : 0.38f) + (villain ? 0.10f : 0f) ? RentDay.Short : RentDay.Pays;
+
         /// <summary>What a roommate owes by now. It counts as paid.</summary>
-        public List<(string item, int count)> Due(Roommate m, DateTime utc)
+        /// <param name="half">Only half of it, because there is no more.</param>
+        public List<(string item, int count)> Due(Roommate m, DateTime utc, bool half = false)
         {
             var parcel = new List<(string, int)>();
-            int times = (int)Math.Min(Behind, (utc.Ticks - m.paid) / (double)TimeSpan.TicksPerMinute / Rent);
+            int times = Owes(m, utc);
             if (times <= 0) return parcel;
             for (int i = 0; i < times; i++)
             {
                 var (item, count) = Brings[(int)(Residents.Hash($"{m.who}|{m.paid}|{i}") * Brings.Length) % Brings.Length];
+                count *= Math.Max(1, m.rate);
+                if (half) count = Math.Max(1, count / 2);
                 int at = parcel.FindIndex(p => p.Item1 == item);
                 if (at < 0) parcel.Add((item, count)); else parcel[at] = (item, parcel[at].Item2 + count);
             }
             m.paid = utc.Ticks;
+            m.patient = false;
             return parcel;
         }
 

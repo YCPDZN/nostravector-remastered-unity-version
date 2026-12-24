@@ -1665,6 +1665,450 @@
    ]
   },
   {
+   "key": "home.promise.base",
+   "lines": [
+    "For good? Nobody has ever said that to me. Yes!",
+    "Careful, {player}. I might unpack."
+   ]
+  },
+  {
+   "key": "home.promise.hero",
+   "lines": [
+    "Thank you, {player}. I won’t forget that."
+   ]
+  },
+  {
+   "key": "home.promise.villain",
+   "lines": [
+    "For good. You’ll regret that. …Thank you."
+   ]
+  },
+  {
+   "key": "home.not.base",
+   "lines": [
+    "For good? After how you spoke to me? Not yet.",
+    "I’d like to say yes. Be a bit kinder first."
+   ]
+  },
+  {
+   "key": "home.waive.base",
+   "lines": [
+    "Really? All of it? You’re too good to me.",
+    "On you? Then the soup’s on me."
+   ]
+  },
+  {
+   "key": "home.waive.villain",
+   "lines": [
+    "What’s the catch? …There isn’t one? How strange."
+   ]
+  },
+  {
+   "key": "home.free.base",
+   "lines": [
+    "For free? I don’t know what to say. I’ll sweep. I’ll sweep every day!",
+    "You mean it? Then I’ll look after the place like it’s mine."
+   ]
+  },
+  {
+   "key": "home.free.villain",
+   "lines": [
+    "Free. I had a whole speech about the rent. Fine. Thank you."
+   ]
+  },
+  {
+   "key": "home.life.base",
+   "lines": [
+    "This is home. I’m not going anywhere.",
+    "You were good to me when you didn’t have to be. I’m staying.",
+    "I stopped counting the days. That’s how you know it’s home."
+   ]
+  },
+  {
+   "key": "home.life.hero",
+   "lines": [
+    "I’d stand at that door for you, {player}. It’s my home too."
+   ]
+  },
+  {
+   "key": "home.life.villain",
+   "lines": [
+    "If anybody touches this house, they answer to me."
+   ]
+  },
+  {
+   "key": "home.life.funny",
+   "lines": [
+    "They’ll have to carry me out. And I’ve been eating well."
+   ]
+  },
+  {
+   "key": "home.out.base",
+   "lines": [
+    "But… this is my home. Do you mean that?",
+    "I thought I could stay. Did I do something wrong?"
+   ]
+  },
+  {
+   "key": "home.out.villain",
+   "lines": [
+    "I let you see me smile. And now this?"
+   ]
+  },
+  {
+   "key": "home.hurt.base",
+   "lines": [
+    "Here. I’m still staying. But that hurt.",
+    "You don’t mean that. I know you. Here it is."
+   ]
+  },
+  {
+   "key": "tenant.terms.base",
+   "lines": [
+    "A room at yours? What would it cost me?",
+    "I could do with a proper roof. What do you ask?"
+   ]
+  },
+  {
+   "key": "tenant.terms.villain",
+   "lines": [
+    "Name your price. Then name a lower one."
+   ]
+  },
+  {
+   "key": "tenant.yes.base",
+   "lines": [
+    "Done. Where do I put my bag?",
+    "That’s fair. You’ve got yourself a tenant.",
+    "A lease! I’ve never had a lease. I feel grown up."
+   ]
+  },
+  {
+   "key": "tenant.yes.hero",
+   "lines": [
+    "Agreed, {player}. You’ll have it on time."
+   ]
+  },
+  {
+   "key": "tenant.yes.villain",
+   "lines": [
+    "Acceptable. I expect hot water."
+   ]
+  },
+  {
+   "key": "tenant.yes.funny",
+   "lines": [
+    "Deal! Is the draught included, or does he pay his own share?"
+   ]
+  },
+  {
+   "key": "tenant.no.base",
+   "lines": [
+    "That’s too much for me. Could you do it for less?",
+    "For that I’d want two rooms and a view."
+   ]
+  },
+  {
+   "key": "tenant.no.villain",
+   "lines": [
+    "Robbery. And I know robbery. Try again."
+   ]
+  },
+  {
+   "key": "tenant.paid.base",
+   "lines": [
+    "Here you go. Count it if you like.",
+    "Rent day already? Here, I had it ready.",
+    "All there. I even stacked it."
+   ]
+  },
+  {
+   "key": "tenant.paid.hero",
+   "lines": [
+    "Of course, {player}. Thank you for the roof."
+   ]
+  },
+  {
+   "key": "tenant.paid.villain",
+   "lines": [
+    "Take it. I hope it’s heavy.",
+    "Paid. I’ll have that in writing."
+   ]
+  },
+  {
+   "key": "tenant.paid.funny",
+   "lines": [
+    "Here’s the rent. The big one on top is a tip."
+   ]
+  },
+  {
+   "key": "tenant.early.base",
+   "lines": [
+    "I’ve paid! The next one isn’t due yet.",
+    "Already? It hasn’t been half an hour."
+   ]
+  },
+  {
+   "key": "tenant.early.villain",
+   "lines": [
+    "Nothing is due. I keep a list."
+   ]
+  },
+  {
+   "key": "tenant.short.base",
+   "lines": [
+    "About the rent… I’m a bit short this time.",
+    "I don’t have it. It’s been a bad week for digging.",
+    "Could we talk about that? I’ve had to mend my boots."
+   ]
+  },
+  {
+   "key": "tenant.short.villain",
+   "lines": [
+    "I don’t have it. What are you going to do about it?"
+   ]
+  },
+  {
+   "key": "tenant.short.funny",
+   "lines": [
+    "I had it, and then a penguin had it. I’m not proud."
+   ]
+  },
+  {
+   "key": "tenant.soon.base",
+   "lines": [
+    "You said it could wait. I’m working on it!",
+    "Give me a few more minutes. I’m nearly there."
+   ]
+  },
+  {
+   "key": "tenant.thanks.base",
+   "lines": [
+    "Really? Thank you. You’ll get all of it, I promise.",
+    "You’re a good landlord, {player}. Next time, all of it."
+   ]
+  },
+  {
+   "key": "tenant.thanks.villain",
+   "lines": [
+    "Hm. I’ll remember that. In a good way, for once."
+   ]
+  },
+  {
+   "key": "tenant.half.base",
+   "lines": [
+    "Half I can do. Here.",
+    "That’s kind. This is what I’ve got."
+   ]
+  },
+  {
+   "key": "tenant.half.villain",
+   "lines": [
+    "Half. And we never speak of this."
+   ]
+  },
+  {
+   "key": "tenant.scared.base",
+   "lines": [
+    "All right, all right! Here. It’s everything I have.",
+    "There. Are you happy now?"
+   ]
+  },
+  {
+   "key": "tenant.scared.villain",
+   "lines": [
+    "Fine. You’d make a decent villain yourself."
+   ]
+  },
+  {
+   "key": "tenant.leave.base",
+   "lines": [
+    "Then I’m out. I’d rather sleep in the snow.",
+    "Keep your room. I’m going home."
+   ]
+  },
+  {
+   "key": "tenant.leave.villain",
+   "lines": [
+    "Nobody threatens me in my own kitchen. Goodbye."
+   ]
+  },
+  {
+   "key": "tenant.change.yes.base",
+   "lines": [
+    "Fine by me. It’s your house.",
+    "All right. I’ll write it on the wall."
+   ]
+  },
+  {
+   "key": "tenant.change.no.base",
+   "lines": [
+    "No. That’s more than the room is worth.",
+    "I can’t pay that. Let’s leave it as it is."
+   ]
+  },
+  {
+   "key": "landlord.terms.base",
+   "lines": [
+    "There’s a bed free, yes. I’d want [where] every half hour.",
+    "You can have the bed by the window. It’s [where], twice an hour."
+   ]
+  },
+  {
+   "key": "landlord.terms.villain",
+   "lines": [
+    "[where], every half hour. Late once, and I’ll remember it."
+   ]
+  },
+  {
+   "key": "landlord.terms.funny",
+   "lines": [
+    "[where] every half hour, and you laugh at my jokes."
+   ]
+  },
+  {
+   "key": "landlord.yes.base",
+   "lines": [
+    "Welcome! The key’s under the lantern.",
+    "It’s yours. Wipe your boots."
+   ]
+  },
+  {
+   "key": "landlord.yes.hero",
+   "lines": [
+    "Make yourself at home, {player}. I mean it."
+   ]
+  },
+  {
+   "key": "landlord.yes.villain",
+   "lines": [
+    "Good. House rules: mine."
+   ]
+  },
+  {
+   "key": "landlord.no.base",
+   "lines": [
+    "I hardly know you. Lend me a hand with the house first.",
+    "Maybe later. I like it quiet in there."
+   ]
+  },
+  {
+   "key": "landlord.no.villain",
+   "lines": [
+    "You? Under my roof? Earn it."
+   ]
+  },
+  {
+   "key": "landlord.unfinished.base",
+   "lines": [
+    "I’d love to, but I don’t have a spare roof myself.",
+    "My house isn’t ready for guests. Ask me when it stands."
+   ]
+  },
+  {
+   "key": "landlord.unfinished.villain",
+   "lines": [
+    "With what house? Look around you."
+   ]
+  },
+  {
+   "key": "landlord.poor.base",
+   "lines": [
+    "That’s not enough, I’m afraid. Come back when you have it.",
+    "You’re a bit short. I know the feeling."
+   ]
+  },
+  {
+   "key": "landlord.poor.villain",
+   "lines": [
+    "Empty pockets. How disappointing."
+   ]
+  },
+  {
+   "key": "landlord.paid.base",
+   "lines": [
+    "Thank you. A pleasure to have you here.",
+    "All there. You’re my best tenant. You’re my only tenant."
+   ]
+  },
+  {
+   "key": "landlord.paid.hero",
+   "lines": [
+    "Thank you, {player}. I’ll put it into the roof."
+   ]
+  },
+  {
+   "key": "landlord.paid.villain",
+   "lines": [
+    "Finally. I was about to change the lock."
+   ]
+  },
+  {
+   "key": "landlord.paid.funny",
+   "lines": [
+    "Rent! I’m a tycoon."
+   ]
+  },
+  {
+   "key": "landlord.none.base",
+   "lines": [
+    "Not a thing. You’re all paid up.",
+    "No, we’re even. Sleep well."
+   ]
+  },
+  {
+   "key": "landlord.none.villain",
+   "lines": [
+    "Not yet. I’m counting."
+   ]
+  },
+  {
+   "key": "landlord.less.yes.base",
+   "lines": [
+    "For you? All right. A little less, then.",
+    "Fair enough. You don’t take up much room."
+   ]
+  },
+  {
+   "key": "landlord.less.no.base",
+   "lines": [
+    "I’m sorry, I need it for the house.",
+    "I can’t go lower. The roof doesn’t mend itself."
+   ]
+  },
+  {
+   "key": "landlord.less.no.villain",
+   "lines": [
+    "Less? I was thinking of more."
+   ]
+  },
+  {
+   "key": "landlord.bye.base",
+   "lines": [
+    "I’ll miss the company. Your bed will be here.",
+    "All right. Leave the key on the table."
+   ]
+  },
+  {
+   "key": "landlord.bye.villain",
+   "lines": [
+    "Good. I can have my echo back."
+   ]
+  },
+  {
+   "key": "landlord.debt.base",
+   "lines": [
+    "And what you owe me? …I see. I thought better of you.",
+    "You’re leaving without paying? Well. Now I know."
+   ]
+  },
+  {
+   "key": "landlord.debt.villain",
+   "lines": [
+    "Run, then. I always collect."
+   ]
+  },
+  {
    "key": "lend.yes.base",
    "lines": [
     "On my way! Stand still, I don’t want to land on you.",

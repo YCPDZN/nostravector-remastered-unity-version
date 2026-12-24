@@ -67,6 +67,8 @@ namespace Nostravector
         public string radio = "core";
         /// <summary>Residents who live in one of the player's buildings, in the order they moved in.</summary>
         public List<Roommate> roommates = new List<Roommate>();
+        /// <summary>The room the player rents from a resident, if there is one.</summary>
+        public Lease lease = new Lease();
 
         public bool IsMined(string id, DateTime utc)
         {

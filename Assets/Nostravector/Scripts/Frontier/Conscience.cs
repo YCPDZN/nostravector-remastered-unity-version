@@ -30,6 +30,7 @@ namespace Nostravector
             party.Threatened = Threaten;
             party.Charted = OpenChart;
             party.Guild = ToggleGuild;
+            party.Home = ToggleHome;
             Darken();
         }
 

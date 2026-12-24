@@ -26,8 +26,9 @@ namespace Nostravector
         /// <param name="current">Writes the game as it is now and hands it over. Null when there is nothing to save.</param>
         /// <param name="chart">Opens the alignment chart, where there is one.</param>
         /// <param name="guild">Opens the page of the guild, where there can be one.</param>
+        /// <param name="home">Opens the page about tenants and rent, where there is one.</param>
         /// <param name="phone">The same for the Nostraphone.</param>
-        public PauseMenu(VisualElement root, Func<ExpeditionSave> current, Action resumed, Action leave, Action chart = null, Action phone = null, Action guild = null)
+        public PauseMenu(VisualElement root, Func<ExpeditionSave> current, Action resumed, Action leave, Action chart = null, Action phone = null, Action guild = null, Action home = null)
         {
             this.resumed = resumed;
             // The style sheets may sit on the screen beside this rather than on the root above it.
@@ -43,6 +44,7 @@ namespace Nostravector
             if (chart != null) Add("ALIGNMENT", () => { Close(); chart(); });
             if (phone != null) Add("NOSTRAPHONE", () => { Close(); phone(); });
             if (guild != null) Add("GUILD", () => { Close(); guild(); });
+            if (home != null) Add("HOME AND RENT", () => { Close(); home(); });
             Add("SAVE GAME", () => ShowSlots(SlotMode.Save));
             Add("LOAD GAME", () => ShowSlots(SlotMode.Load));
             Add("DELETE A SAVE", () => ShowSlots(SlotMode.Delete));

@@ -117,7 +117,7 @@ namespace Nostravector
             Mobile.Fit(GetComponent<UIDocument>(), true);
             var root = GetComponent<UIDocument>().rootVisualElement;
             ui = new FrontierView(root, save.residents.Count);
-            pause = new PauseMenu(root, Snapshot, ui.Refocus, () => { if (!leaving) StartCoroutine(Leave()); }, () => OpenChart(), () => OpenPhone(), () => ToggleGuild());
+            pause = new PauseMenu(root, Snapshot, ui.Refocus, () => { if (!leaving) StartCoroutine(Leave()); }, () => OpenChart(), () => OpenPhone(), () => ToggleGuild(), () => ToggleHome());
             ui.Cancelled += Cancel;
             if (Mobile.On)
             {
@@ -362,7 +362,7 @@ namespace Nostravector
         struct Keys
         {
             public Vector2 move, turn;
-            public bool sprint, stroll, jump, hold, use, attack, map, craft, build, rotate, remove, orders, align, phone, guild;
+            public bool sprint, stroll, jump, hold, use, attack, map, craft, build, rotate, remove, orders, align, phone, guild, home;
             /// <summary>One of the orders by its number, from 1. 0 for none.</summary>
             public int order;
             /// <summary>1 to share with a companion, -1 to threaten them.</summary>
@@ -394,7 +394,7 @@ namespace Nostravector
             if (Gamepad.current?.buttonEast.isPressed == true) rolledAt = Time.unscaledTime;
             var keys = Read();
             if (ui.Sheet.Writing) keys = default;
-            if (Embattled) { keys.map = keys.craft = keys.build = keys.use = keys.orders = keys.align = keys.phone = keys.guild = false; keys.order = keys.deed = 0; }
+            if (Embattled) { keys.map = keys.craft = keys.build = keys.use = keys.orders = keys.align = keys.phone = keys.guild = keys.home = false; keys.order = keys.deed = 0; }
             if (Gamepad.current?.startButton.wasPressedThisFrame == true && !pause.Open) { Cancel(); free = false; }
             if (touch != null && touch.Menu.Pressed) { Cancel(); free = false; }
             if (chartOf.Open) { if (keys.align && !chartOf.JustChanged) chartOf.Close(); keys = default; }
@@ -408,6 +408,7 @@ namespace Nostravector
             else if (keys.orders && (free || party.Open) && !camp.Building) { party.Toggle(); free = false; }
             else if (keys.order > 0 && (free || party.Asking) && !camp.Building) party.Quick((Order)(keys.order - 1));
             if (keys.guild && (free || party.Open || guilding && ui.Sheet.Open) && !camp.Building) { ToggleGuild(); free = false; }
+            if (keys.home && (free || party.Open || homing && ui.Sheet.Open) && !camp.Building) { ToggleHome(); free = false; }
             Hold((free || escape.Brawling && !pause.Open) && !Mobile.On);
             if (free)
             {
@@ -580,6 +581,7 @@ namespace Nostravector
                 k.align = keys.lKey.wasPressedThisFrame;
                 k.phone = keys.pKey.wasPressedThisFrame;
                 k.guild = keys.uKey.wasPressedThisFrame;
+                k.home = keys.hKey.wasPressedThisFrame;
                 if (!ui.MapOpen) k.deed = (keys.digit6Key.wasPressedThisFrame ? 1 : 0) - (keys.digit7Key.wasPressedThisFrame ? 1 : 0);
                 k.order = keys.digit1Key.wasPressedThisFrame ? 1 : keys.digit2Key.wasPressedThisFrame ? 2 : keys.digit3Key.wasPressedThisFrame ? 3 : keys.digit4Key.wasPressedThisFrame ? 4 : keys.digit5Key.wasPressedThisFrame ? 5 : 0;
                 k.piece = (keys.digit2Key.wasPressedThisFrame ? 1 : 0) - (keys.digit1Key.wasPressedThisFrame ? 1 : 0);

@@ -35,6 +35,7 @@ namespace Nostravector
         static readonly (string about, Regex words)[] Subjects = Read(
             "insult", @"stupid|idiots?|hate (you|u)|shut up|ugly|losers?|you (stink|suck|smell)|annoying|boring|worst|useless|coward|rubbish",
             "sorry", @"sorry|apolog\w*|forgive me|my fault|my bad",
+            "lease", @"rent|landlord|landlady|tenants?|lease|evict\w*",
             "love", @"love (you|u|ya)|like you|miss(ed)? (you|u)|best friend|you.?re (the best|great|amazing|lovely|awesome|my favou?rite)|proud of you|hugs?",
             "thanks", @"thanks?|thank you|thx|ty|cheers",
             "build", @"(help|hand|assist)\b.*\b(build\w*|house|home|hut|roof|walls?)|(build|finish|fix|repair)\b.*\b(house|home|hut|roof|walls?)|(lend|give) me a hand|i (need|could use) a hand|(tp|teleport|beam)( over)?( here| to me)?|come (over )?and (help|build)|help me out here",

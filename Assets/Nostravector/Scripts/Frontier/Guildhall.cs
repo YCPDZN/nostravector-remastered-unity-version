@@ -241,7 +241,7 @@ namespace Nostravector
             ShowGuild();
         }
 
-        void Page(CraftPage page) { ui.Sheet.Show(page); guilding = true; }
+        void Page(CraftPage page) { ui.Sheet.Show(page); guilding = true; homing = false; }
 
         void ShowGuild()
         {

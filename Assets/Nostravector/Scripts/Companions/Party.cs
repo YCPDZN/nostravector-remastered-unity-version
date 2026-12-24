@@ -46,8 +46,8 @@ namespace Nostravector
         /// <summary>A kindness to one of them, a threat, and a look at the alignment chart.</summary>
         public Action<Companion> Shared, Threatened;
         public Action Charted;
-        /// <summary>The guild is asked for.</summary>
-        public Action Guild;
+        /// <summary>The guild is asked for, or the page about tenants and rent.</summary>
+        public Action Guild, Home;
 
         /// <summary>What happens now is between the player and somebody else.</summary>
         public bool Absent;
@@ -319,6 +319,7 @@ namespace Nostravector
             }
             page.rows.Add(new CraftRow { label = "Alignment", note = Mobile.On ? "" : "L", about = "Where you stand between hero and villain, and what your companions have become beside you.", chosen = () => Charted() });
             page.rows.Add(new CraftRow { label = "Guild", note = Mobile.On ? "" : "U", about = "Those who go where you go, and live where you want to live.", chosen = () => Guild() });
+            page.rows.Add(new CraftRow { label = "Home and rent", note = Mobile.On ? "" : "H", about = "Who lives in your house and what they owe you, and the room you rent yourself.", chosen = () => { ui.CloseSheet(); open = false; Home(); } });
             page.rows.Add(new CraftRow { heading = true, label = "IN A LATER UPDATE" });
             if (Mate(CompanionFile.Irie) == null) page.rows.Add(new CraftRow { label = "MC Irie", note = "Chapter III", dim = true, about = IrieLater, chosen = () => ui.Gain(IrieLater, false) });
             page.rows.Add(new CraftRow { label = "More companions", note = "later", dim = true, about = Later, chosen = () => ui.Gain(Later, false) });

@@ -34,7 +34,7 @@ namespace Nostravector
         const float AtHouse = 7.5f;
 
         Lodging lodging;
-        float householdIn = 4f;
+        float householdIn = 4f, sinceHousehold;
 
         // ------------------------------------------------------------ helping with a house
 
@@ -85,6 +85,7 @@ namespace Nostravector
                 title = (name + "\u2019s house").ToUpperInvariant(), empty = "There is nothing to do here right now. Come back later.",
                 foot = up < all ? $"{up} of {all} pieces stand. {name} builds on alone as well, only slower." : "Every piece stands. There will be something else to do in a while."
             };
+            if (Rents(r)) page.rows.Add(RentRow(() => Help(r)));
             if (NextPiece(r, now) is Placed next)
             {
                 var kind = Pieces.Get(next.kind);
@@ -150,6 +151,8 @@ namespace Nostravector
             ui.Gain(job.done);
             Grow(Levels.Craft);
             Deed(2, $"Did an odd job for {Speech.Name(r.look.callsign)}");
+            // Whoever mends the landlord's roof has done something for the rent.
+            if (Rents(r) && Lease.owed > 0) { Lease.owed--; ui.Gain($"{Speech.Name(r.look.callsign)} counts it as one rent"); }
             if (Settle("helped." + r.id, Later)) Thank(r);
             Help(r);
         }
@@ -172,6 +175,7 @@ namespace Nostravector
         void OpenHomes()
         {
             lodging = new Lodging(save.works, camp.town);
+            camp.town.landlord = Lease.who;
         }
 
         /// <summary>Everything about where somebody lives, in a conversation.</summary>
@@ -185,11 +189,16 @@ namespace Nostravector
             if (lives.HouseOf(r) >= 0 || colony.House(r).HasValue) choices.Add(("Can I help with your house?", () => AboutHome(OfHelp(r, mind))));
             // Whoever is only in the guild lives with the guild.
             if (Ours.IsRecruit(r.id)) { }
-            else if (!ours) choices.Add(("Do you want to be my roommate?", () => AskIn(r, mind)));
+            else if (Rents(r)) AsTenant(choices, r, mind);
+            else if (!ours)
+            {
+                choices.Add(("Do you want to be my roommate?", () => AskIn(r, mind)));
+                choices.Add(("Do you want to rent a room from me?", () => OfferRoom(r, mind)));
+                if (!Lease.Runs) choices.Add(("Do you have a room to rent?", () => AskRoom(r, mind)));
+            }
             else
             {
-                choices.Add(("How do you like living with me?", () => AboutHome(speech.Say("room.life", r, mind))));
-                choices.Add(("I need the room back.", () => AskOut(r, mind)));
+                AsLandlord(choices, r, mind);
             }
             choices.Add(("Let\u2019s talk about something else.", () => Offer(speech.Say("toPlayer", r, mind))));
             choices.Add(("Goodbye.", StopTalking));
@@ -240,6 +249,16 @@ namespace Nostravector
 
         void AskOut(Resident r, Personality mind)
         {
+            // Whoever is at home here does not go because of one sentence.
+            if (lodging.Of(r) is Roommate m && m.home)
+            {
+                Chat(speech.Say("home.out", r, mind), new List<(string, Action)>
+                {
+                    ("Forget it. Of course you stay.", () => AboutHome(speech.Say("home.life", r, mind))),
+                    ("I mean it. You have to go.", () => { m.home = false; Deed(-5, $"Put {Speech.Name(r.look.callsign)} out of their home"); AskOut(r, mind); })
+                });
+                return;
+            }
             lodging.Leave(r);
             contacts = null;
             Snapshot();
@@ -250,8 +269,12 @@ namespace Nostravector
         /// <summary>Everybody still has a bed, and puts something in the chest now and then.</summary>
         void Household(float dt)
         {
+            sinceHousehold += dt;
+            homing &= ui.Sheet.Open;
             if ((householdIn -= dt) > 0f || camp.Building || jumping || leaving) return;
             householdIn = 5f;
+            Rented(sinceHousehold);
+            sinceHousehold = 0f;
             if (lodging.All.Count == 0) return;
             var now = DateTime.UtcNow;
             foreach (var m in lodging.Homeless(save.residents))
@@ -264,12 +287,22 @@ namespace Nostravector
             }
             foreach (var m in lodging.All)
             {
+                if (m.Stays)
+                {
+                    if (lodging.Waits(m))
+                    {
+                        if (Settle("bed." + m.who, Later * 2f)) ui.Gain($"{Speech.Name(save.residents.Find(o => o.id == m.who).look.callsign)} has no bed at your place, but stays and waits for a new one", false);
+                        continue;
+                    }
+                    if (m.home) Appreciate(m, now);
+                }
+                // Tenants wait until somebody asks.
+                if (m.Tenant) { Remind(m, now); continue; }
                 var parcel = lodging.Due(m, now);
                 if (parcel.Count == 0) continue;
-                var chest = lodging.Chest(m);
-                foreach (var (item, count) in parcel) if (chest != null) Belongings.Add(chest.holds, item, count); else save.belongings.Add(item, count);
                 var r = save.residents.Find(o => o.id == m.who);
-                ui.Gain($"{Speech.Name(r.look.callsign)} put {Items.List(parcel)} in your {(chest != null ? "chest" : "bag")}");
+                Receive(m, r, parcel);
+                Warm(m, r, 1);
                 if (Settle("rent." + r.id, Later)) Send(r, "text.rent");
                 Snapshot();
             }

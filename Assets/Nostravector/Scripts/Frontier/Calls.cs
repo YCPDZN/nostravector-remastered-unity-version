@@ -139,6 +139,7 @@ namespace Nostravector
                 // "Help me with my house" brings them here, and "Can I help with your house?" is an offer.
                 case Contact.Kind.Resident when about == "build" && words.IndexOf("your ", StringComparison.OrdinalIgnoreCase) < 0: Text(who); break;
                 case Contact.Kind.Resident when about == "build": Write(who, texting.Say(NextPiece(who.who, DateTime.UtcNow) != null || JobAt(who.who, DateTime.UtcNow) != null ? "help.yes" : "help.no", who.who, who.mind)); break;
+                case Contact.Kind.Resident when about == "lease" && OfRent(who) is string line: Write(who, line); break;
                 default: Write(who, Their(who, about)); break;
             }
             Snapshot();

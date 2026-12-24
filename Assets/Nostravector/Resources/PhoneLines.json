@@ -1482,6 +1482,103 @@
    ]
   },
   {
+   "key": "text.home.base",
+   "lines": [
+    "I’ve put my name on the door, under yours. I hope that’s all right. I’m staying.",
+    "I told everybody I’m home now. It felt good to say. Thank you for everything."
+   ]
+  },
+  {
+   "key": "text.home.villain",
+   "lines": [
+    "I have decided to stay. For good. You’ve been kind to me, and I don’t know what else to do about it."
+   ]
+  },
+  {
+   "key": "text.home.gift.base",
+   "lines": [
+    "Left you something at home: {where}. No reason. Well, you’re the reason.",
+    "{where}, for you. For being good to me."
+   ]
+  },
+  {
+   "key": "text.home.gift.villain",
+   "lines": [
+    "There is {where} for you at home. Tell nobody I’m like this."
+   ]
+  },
+  {
+   "key": "text.tenant.base",
+   "lines": [
+    "Rent’s ready when you want it. Just ask.",
+    "I’ve got the rent here. It’s blocking the door."
+   ]
+  },
+  {
+   "key": "text.tenant.villain",
+   "lines": [
+    "Your rent is ready. Fetch it yourself."
+   ]
+  },
+  {
+   "key": "text.landlord.due.base",
+   "lines": [
+    "Hi! It’s rent day: {where}. No rush, but also, a little rush.",
+    "Friendly reminder from your landlord: {where}."
+   ]
+  },
+  {
+   "key": "text.landlord.due.villain",
+   "lines": [
+    "Rent. {where}. Now."
+   ]
+  },
+  {
+   "key": "text.landlord.late.base",
+   "lines": [
+    "You’re behind with the rent. It’s {where} by now.",
+    "I don’t like to ask twice, but it’s {where} now."
+   ]
+  },
+  {
+   "key": "text.landlord.late.villain",
+   "lines": [
+    "I am counting. {where}. I don’t stop counting."
+   ]
+  },
+  {
+   "key": "text.landlord.last.base",
+   "lines": [
+    "This is the last time I ask. {where}, or I need the room back."
+   ]
+  },
+  {
+   "key": "text.landlord.last.villain",
+   "lines": [
+    "{where}. Or your bag goes out into the snow. You may go with it."
+   ]
+  },
+  {
+   "key": "text.landlord.out.base",
+   "lines": [
+    "I’ve given the room to somebody else. I did ask. Three times.",
+    "I’ve put your things outside. I’m sorry it came to this."
+   ]
+  },
+  {
+   "key": "text.landlord.out.villain",
+   "lines": [
+    "The lock is new. Goodbye."
+   ]
+  },
+  {
+   "key": "text.lease.base",
+   "lines": [
+    "Rent? You don’t owe me anything. Do I owe you anything?",
+    "I don’t rent from you, and you don’t rent from me. It’s the secret of our friendship."
+   ]
+  },
+  {
    "key": "text.lend.base",
    "lines": [
     "Is that you hammering over there? Write “help me with my house”, and I’ll beam over.",
