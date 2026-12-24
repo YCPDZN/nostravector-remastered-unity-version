@@ -14,6 +14,7 @@ namespace Nostravector
     public class Party
     {
         public const string Later = "More companions from the browser game will be added in a later update.";
+        const string IrieLater = "The hype man of The Salt Lantern in Ad-Nostra. Ask him along from Chapter III.";
         /// <summary>The browser game keeps its companions from talking all the time in the same way.</summary>
         const float Between = 6f, Again = 14f, Minute = 60f, Real = 12f;
 
@@ -113,6 +114,17 @@ namespace Nostravector
             if (who == null) return Mate(id);
             // The rest of this wanderer's story remembers it. Orion's part has a word of its own.
             if (!who.file.imported && id != "orion" && !save.station.company.Contains(id)) save.station.company.Add(id);
+            who.who.town = camp.town;
+            who.who.ore = camp.ore;
+            who.who.Put(at, heading);
+            return who;
+        }
+
+        /// <summary>Like Join, but the save does not remember it: they are gone the next time. For trying somebody out in the Editor.</summary>
+        public Companion Visit(string id, Vector3 at, float heading)
+        {
+            var who = Add(id);
+            if (who == null) return Mate(id);
             who.who.town = camp.town;
             who.who.ore = camp.ore;
             who.who.Put(at, heading);
@@ -308,6 +320,7 @@ namespace Nostravector
             page.rows.Add(new CraftRow { label = "Alignment", note = Mobile.On ? "" : "L", about = "Where you stand between hero and villain, and what your companions have become beside you.", chosen = () => Charted() });
             page.rows.Add(new CraftRow { label = "Guild", note = Mobile.On ? "" : "U", about = "Those who go where you go, and live where you want to live.", chosen = () => Guild() });
             page.rows.Add(new CraftRow { heading = true, label = "IN A LATER UPDATE" });
+            if (Mate(CompanionFile.Irie) == null) page.rows.Add(new CraftRow { label = "MC Irie", note = "Chapter III", dim = true, about = IrieLater, chosen = () => ui.Gain(IrieLater, false) });
             page.rows.Add(new CraftRow { label = "More companions", note = "later", dim = true, about = Later, chosen = () => ui.Gain(Later, false) });
             trading = false;
             ui.Sheet.Show(page);

@@ -16,6 +16,10 @@ namespace Nostravector
     [Serializable]
     public class CompanionFile
     {
+        /// <summary>MC Irie, who can be asked along from this chapter on.</summary>
+        public const string Irie = "irie";
+        public const int IrieFrom = 3;
+
         public string id = "", name = "";
         /// <summary>The game they come from, for those who are imported. Empty for the people of this one.</summary>
         public string game = "";
@@ -40,8 +44,8 @@ namespace Nostravector
         public string He => she ? "She" : "He";
         public string Him => she ? "her" : "him";
 
-        /// <summary>What everybody calls them. Lords are called by their name.</summary>
-        public string First => name.StartsWith("Lord ") ? name.Substring(5) : name.Split(' ')[0];
+        /// <summary>What everybody calls them. Lords are called by their name, and MC Irie by all of it.</summary>
+        public string First => name.StartsWith("MC ") ? name : name.StartsWith("Lord ") ? name.Substring(5) : name.Split(' ')[0];
 
         public (string text, string recording) Answer(Order order) => (orders[(int)order], $"Companions/{voice}_Order_{(int)order + 1}");
 
@@ -63,6 +67,7 @@ namespace Nostravector
             "malia" => Dressed(catalog, Gender.Female, "Malia", "Braid"),
             "javek" => new WandererLook { callsign = name.ToUpperInvariant(), species = Species.Grob, leader = true },
             "nico" => Known(catalog, Species.Human, "Nico"),
+            Irie => Known(catalog, Species.Human, "Irie"),
             "khazglar" => Known(catalog, Species.Hamadalian, "Khazglar"),
             "charon" => Known(catalog, Species.Human, "Charon"),
             "kizna" => Known(catalog, Species.Human, "Kizna"),

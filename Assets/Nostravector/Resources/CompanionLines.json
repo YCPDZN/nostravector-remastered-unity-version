@@ -145,6 +145,43 @@
       ]
     },
     {
+      "id": "irie",
+      "name": "MC Irie",
+      "game": "",
+      "here": true,
+      "imported": false,
+      "title": "Hype man of The Salt Lantern",
+      "home": "Ad-Nostra, South Africa",
+      "born": "",
+      "nature": "Chaotic Good",
+      "voice": "Irie",
+      "arms": "weapon.sword.irie",
+      "level": 20,
+      "about": "Devon “Big D” Clarke, better known by his stage name. He called the fight at The Salt Lantern from the top of the bar, and he has been looking for a bigger stage ever since.",
+      "orders": [
+        "Dig? Yuh lucky mi like yuh. Soon come.",
+        "Mi a tek a look round. If it sweet, mi bring it back.",
+        "Link yuh back a base. Mi a go warm up di crowd.",
+        "Mi just a stretch mi leg. Shout if yuh need di voice.",
+        "Right beside yuh. Every star need a hype man.",
+        "A yard fi wi? Seen. And it a go have a stage."
+      ],
+      "hero": [
+        "Hear mi now! Inna dis corner: di wanderer! Mek some NOISE!",
+        "Wicked! Wicked!",
+        "Ow! Easy, man! Mind di locks!",
+        "Wanderer! Get up! Di show cyaan done yet!",
+        "Lights out, bloodclaat! Somebody pick him up off di floor!"
+      ],
+      "villain": [
+        "Nobody a cheer fi yuh tonight.",
+        "Bwoy! Yuh feel dat one?",
+        "Yuh lick mi? Big mistake.",
+        "Get up! Mi nuh hype fi losers.",
+        "Show done. Lock off di lights."
+      ]
+    },
+    {
       "id": "khazglar",
       "name": "Khazglar",
       "game": "",

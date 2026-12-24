@@ -33,6 +33,8 @@ namespace Nostravector
         public bool indoors;
         /// <summary>Who does not belong to a place any more, because they joined the player's guild.</summary>
         public Func<string, bool> Taken = _ => false;
+        /// <summary>Which of the named townspeople are somewhere else at this point of the story.</summary>
+        public Func<Local, bool> Absent = _ => false;
 
         public Folk(Planet planet, Settlement town, SpeciesCatalog catalog, ResidentCrowd residents, Func<float, float, float> height)
         {
@@ -103,6 +105,7 @@ namespace Nostravector
             if (v.sight.id == AdNostra.Id)
                 foreach (var l in Local.AdNostra)
                 {
+                    if (Absent(l)) continue;
                     var stands = AdNostra.Scene(v, l.at.x, 0f, l.at.y);
                     if (new Vector2(stands.x - player.x, stands.z - player.z).magnitude > Within) continue;
                     if (!known.TryGetValue("local." + l.name, out var who)) known["local." + l.name] = who = l.Person(catalog);

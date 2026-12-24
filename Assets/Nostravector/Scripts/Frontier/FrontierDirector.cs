@@ -255,6 +255,7 @@ namespace Nostravector
                 // They have their own words, and may know something.
                 foreach (string more in local.lines.Skip(1)) choices.Add(("Go on.", () => Offer(more)));
                 if (escape.Seeking) choices.Add((local.name == Local.Clerk && escape.Clued ? "Is Daniel Brown in your book?" : "Have you seen Daniel Brown?", () => Offer(escape.Ask(local))));
+                if (local.name == Local.Irie) choices.Add(save.chapter >= CompanionFile.IrieFrom ? ("Come with me, Irie.", BringIrie) : ("Want to travel with me?", NotYet));
                 choices.Add(("What is this place like?", () => Offer(folk.speech.Here(r, mind))));
                 choices.Add(("Any advice?", () => Offer(folk.speech.About("folk.tip.base", r, mind))));
             }
@@ -290,6 +291,46 @@ namespace Nostravector
             talkingTo.actor.Body.Speak(null, line, line.Length * 0.055f);
             ui.Talk(talkingTo, line, choices.ToArray());
         }
+
+        /// <summary>MC Irie has a contract until the wanderer's trial.</summary>
+        void NotYet()
+        {
+            Offer("Mi waan to, trust mi. But di Lantern have mi booked till yuh trial done. Link mi back after dat.");
+            ui.Gain("MC Irie can join you in Chapter III", false);
+        }
+
+        /// <summary>He leaves his post and comes along, from where he stands.</summary>
+        void BringIrie()
+        {
+            var who = talkingTo;
+            var mate = party.Join(CompanionFile.Irie, who.actor.ground, who.yaw);
+            if (mate == null) { Offer("Not now. Mi voice gone."); return; }
+            talkingTo = null;
+            ui.StopTalking();
+            folk.crowd.Vanish(who.who);
+            Welcome(mate);
+            Snapshot();
+        }
+
+        void Welcome(Companion mate)
+        {
+            contacts = null;
+            ui.Notice("MC IRIE", "JOINED YOUR PARTY", 5f);
+            party.Give(mate, Order.Follow);
+        }
+
+#if UNITY_EDITOR
+        /// <summary>Tools > Nostravector > Try MC Irie as a companion. He is there until Play mode ends, and the save knows nothing of it.</summary>
+        public string TryIrie()
+        {
+            if (!planet.Ready || party.Absent) return "Not in the middle of a scene.";
+            if (party.Mate(CompanionFile.Irie) != null) return "He is with you already.";
+            var mate = party.Visit(CompanionFile.Irie, player.at + Quaternion.Euler(0f, player.heading, 0f) * new Vector3(1.6f, 0f, 1.6f), player.heading + 180f);
+            if (mate == null) return "His body is not built yet. Run Tools > Nostravector > Rebuild Nostrapedia first.";
+            Welcome(mate);
+            return null;
+        }
+#endif
 
         void StopTalking()
         {

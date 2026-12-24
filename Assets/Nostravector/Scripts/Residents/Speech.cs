@@ -117,6 +117,7 @@ namespace Nostravector
         public static string Name(string callsign)
         {
             string name = Regex.Replace(callsign.Replace("<", "").Replace(">", "").Trim().ToLowerInvariant(), @"(^|[\s\-\u2019'])(\p{L})", m => m.Groups[1].Value + m.Groups[2].Value.ToUpperInvariant());
+            if (name.StartsWith("Mc ")) name = "MC " + name.Substring(3);
             return name.Length > 0 ? name : "Wanderer";
         }
 

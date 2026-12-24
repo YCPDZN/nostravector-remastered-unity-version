@@ -136,6 +136,7 @@ namespace Nostravector
             for (int i = 0; i < (PhoneGraphics.Sparing ? 4 : Regulars.Length); i++)
             {
                 var r = Regulars[i];
+                if (r.name == Irie && EnterKnown(Irie, "Irie") != null) { yield return null; continue; }
                 Enter(r.name, new WandererLook
                 {
                     species = Species.Human, gender = r.she ? Gender.Female : Gender.Male, skin = r.skin, hair = 1 + i % 3, beard = i % 2 == 0,

@@ -627,6 +627,50 @@
           "wind": false
         },
         {
+          "id": "irie",
+          "name": "Devon “Big D” Clarke",
+          "title": "MC Irie",
+          "chapter": 3,
+          "stance": "Loud, loyal and never off duty. If there is a crowd he will work it, and if there is none he will make one.",
+          "facts": [
+            {
+              "label": "Species",
+              "value": "Human"
+            },
+            {
+              "label": "Stage name",
+              "value": "MC Irie"
+            },
+            {
+              "label": "Occupation",
+              "value": "Hype man of The Salt Lantern"
+            },
+            {
+              "label": "Home",
+              "value": "Ad-Nostra, South Africa"
+            },
+            {
+              "label": "Weapon",
+              "value": "Sound clash blade"
+            },
+            {
+              "label": "Alignment",
+              "value": "Chaotic Good"
+            }
+          ],
+          "text": [
+            "Devon “Big D” Clarke, also known by his stage name MC Irie, is the hype man of The Salt Lantern, the cantina of Ad-Nostra in South Africa.",
+            "He was up on the bar with the microphone on the night Orion Mascar went for Daniel Brown, and he called every punch of it.",
+            "You can hear him on Ad Nostra Radio too, where nobody tells him what he may say about the HFOS. From Chapter III he can travel with you."
+          ],
+          "figure": "Irie",
+          "model": "Irie",
+          "height": 1.86,
+          "modelHeight": 1.86,
+          "lookRange": 0.8,
+          "wind": true
+        },
+        {
           "id": "croxian",
           "name": "Croxian Mascar",
           "title": "Former soldier of Terra Imperia",

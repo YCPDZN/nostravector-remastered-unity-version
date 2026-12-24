@@ -26,6 +26,8 @@ namespace Nostravector
         public bool imperial;
         public int skin, hair, armour, trim, outfit = -1, face = -1, style = -1;
         public string[] lines;
+        /// <summary>The figure of the Nostrapedia they are, for those who have a body of their own.</summary>
+        public string person;
         /// <summary>About Daniel Brown. It can depend on what the wanderer is.</summary>
         public Func<Species, string> husband;
 
@@ -36,8 +38,17 @@ namespace Nostravector
 
         public static readonly Color Blue = Mason.Hex(0x27426E), Gold = Mason.Hex(0xC9A24A);
 
+        public const string Irie = "MC IRIE";
+
         public static readonly Local[] AdNostra =
         {
+            // Outside The Salt Lantern once the fight is over, until he comes along (FrontierLife.cs).
+            new Local
+            {
+                name = Irie, role = "the hype man of The Salt Lantern", person = "Irie", at = new Vector2(-93.4f, 5.4f), roam = 1.6f,
+                lines = new[] { "Wha gwan! Devon Clarke mi name, but everybody call mi Big D. When di mic inna mi hand, a MC Irie dat.", "Yuh and di old man mash up mi dance floor. Best night The Salt Lantern ever have!" },
+                husband = Always("Daniel Brown? Try inside.")
+            },
             new Local
             {
                 name = "GATE WARDEN", role = "a warden of the gate", at = Nostravector.AdNostra.GateSouth, guard = true,
@@ -147,6 +158,7 @@ namespace Nostravector
                 outfit = Mathf.Max(outfit, 0), face = Mathf.Max(face, 0), hairStyle = Mathf.Max(style, 0), beard = true
             };
             if ((guard || imperial) && catalog != null) look = catalog.Soldier(name, guard ? SpeciesCatalog.Federation : SpeciesCatalog.Imperia, name.EndsWith("PATROL", StringComparison.Ordinal), look.gender);
+            if (!string.IsNullOrEmpty(person) && catalog != null && catalog.Person(person) != null) look.person = person;
             return new Stranger { id = "local." + name, look = look, alignment = Alignment.Neutral, trade = role, local = this };
         }
     }
