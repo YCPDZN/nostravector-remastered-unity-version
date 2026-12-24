@@ -297,6 +297,7 @@ namespace Nostravector
             jamesSpeaks = true;
             ui.Letterbox(true);
             ui.Skip(true);
+            TurnToJames();
             for (int i = 0; i < Found.Length && !skipped; i++)
             {
                 Over(James.actor, player.actor, i == 1 ? -1f : 1f);
@@ -330,6 +331,7 @@ namespace Nostravector
             jamesSpeaks = true;
             ui.Letterbox(true);
             ui.Skip(true);
+            TurnToJames();
             for (int i = 0; i < lines.Length && !skipped; i++)
             {
                 Over(James.actor, player.actor, i == 1 ? -1f : 1f);
@@ -344,11 +346,21 @@ namespace Nostravector
             Changed?.Invoke();
         }
 
-        /// <summary>Over the listener's shoulder, with the speaker's face in the light.</summary>
+        /// <summary>The wanderer looks at whoever speaks to them. The picture cuts in the same frame, so nobody sees them turn.</summary>
+        void TurnToJames()
+        {
+            var way = James.at - player.at;
+            if (way.x * way.x + way.z * way.z < 0.01f) return;
+            player.heading = player.actor.yaw = Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg;
+            player.actor.transform.rotation = Quaternion.Euler(0f, player.heading, 0f);
+        }
+
+        /// <summary>Over the listener's shoulder, with the speaker's face in the light. A big wanderer gets more room, or there would be nothing else in the picture.</summary>
         void Over(PrologueActor speaker, PrologueActor listener, float side)
         {
-            Vector3 s = speaker.ground + new Vector3(0f, 1.56f, 0f), l = listener.ground + new Vector3(0f, 1.60f, 0f), line = (s - l).normalized, right = Vector3.Cross(Vector3.up, line) * side;
-            var eye = l - line * 0.95f + right * 0.62f + new Vector3(0f, 0.14f, 0f);
+            float big = listener == player.actor ? Mathf.Max(1f, listener.Body.Height / 1.85f) : 1f;
+            Vector3 s = speaker.ground + new Vector3(0f, 1.56f, 0f), l = listener.ground + new Vector3(0f, 1.60f * big, 0f), line = (s - l).normalized, right = Vector3.Cross(Vector3.up, line) * side;
+            var eye = l - line * 0.95f * big + right * (0.62f * big + 1.4f * (big - 1f)) + new Vector3(0f, 0.14f, 0f);
             eye.y = Mathf.Max(eye.y, (Now == Stage.Together ? planet.Height(eye.x, eye.z) : planet.HomeHeight(eye.x, eye.z)) + 0.5f);
             if (town != null) eye = town.Clear(l, eye);
             Shot = (eye, s - right * 0.12f, 33f);
