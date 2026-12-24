@@ -131,7 +131,7 @@ A sci-fi game made in Unity: the Unity version of Nostravector Remastered.
 ## Prologue
 
 - The prologue scene and its materials are built the first time the project opens without them. Commit `Scenes/Prologue.unity`, `Settings/Prologue` and `ProjectSettings/EditorBuildSettings.asset` afterwards. **Tools > Nostravector > Rebuild prologue** makes them again.
-- The dreams of the Hamadalians, the Minotaurus, the Grob and the Conqrix have no recordings yet. Put them into `Resources/Dreams` as `Hamadalian_1` to `Hamadalian_5`, and the same for `Minotaurus`, `Grob` and `Conqrix`, and they play by themselves. The lines are in `StationDirector.cs`. In the Hamadalian dream Flandra has the odd lines and Flacario the even ones.
+- The recordings for the dreams of the Hamadalians, the Minotaurus, the Grob and the Conqrix are in `Resources/Dreams`, as `Hamadalian_1` to `Hamadalian_5` and the same for `Minotaurus`, `Grob` and `Conqrix`. They are found by these names. The lines are in `StationDirector.cs`. In the Hamadalian dream Flandra has the odd lines and Flacario the even ones.
 - To watch it again, make a new character or open `Scenes/Prologue.unity` and press Play.
 - It plays while `chapter` in the save is below 1, sets it to 1 at the end, then loads `Station`.
 - `Scenes/Station.unity` is built the first time the project opens without it. Commit it, `Settings/Station` and `ProjectSettings/EditorBuildSettings.asset` afterwards. **Tools > Nostravector > Rebuild research station** makes it again. The story is in `Scripts/Station/StationDirector.cs`; how far each wanderer got is `station` in the save.
