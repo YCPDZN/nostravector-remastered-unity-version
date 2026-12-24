@@ -13,6 +13,8 @@ namespace Nostravector
         public int level;
         /// <summary>How readily they attack, and how well they read a blow, each added to what the difficulty says.</summary>
         public float fire, wit;
+        /// <summary>How much harder they strike than what they hold.</summary>
+        public float might = 1f;
 
         public abstract PrologueActor Body { get; }
         public Vector3 At => Body.ground;
@@ -80,7 +82,8 @@ namespace Nostravector
         {
             this.friend = friend; this.here = here;
             name = friend.file.name;
-            level = friend.file.level;
+            level = friend.Level;
+            might = Levels.Might(friend.Gained);
             wit = 0.06f;
             var grip = friend.Weapon != null ? Arms.Of(friend.Weapon).grip : Grip.Sword;
             weapon = Arms.Id(grip, Arms.Of(against).matter ?? Array.Find(Items.Blades, m => m.id == "metal"));

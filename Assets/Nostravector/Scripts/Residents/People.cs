@@ -27,6 +27,7 @@ namespace Nostravector
         public Place place = new Place();
         public Belongings belongings = new Belongings();
         public Standing standing = new Standing();
+        public Growth growth = new Growth();
         public Handset phone = new Handset();
     }
 
@@ -38,6 +39,8 @@ namespace Nostravector
         /// <summary>Who they are, in the player's own words. Empty is fine: everybody has a temperament.</summary>
         public string personality = "";
         public long sentAtUtcTicks;
+        /// <summary>The level they had when they were sent.</summary>
+        public int level = 1;
         /// <summary>The armour they had on when they were sent.</summary>
         public List<string> worn = new List<string>();
         /// <summary>The weapon or pickaxe they were sent with. Empty for whatever suits them.</summary>
@@ -55,7 +58,7 @@ namespace Nostravector
 
         /// <summary>They gain about a level every half hour, whether or not the game is running.</summary>
         public static int Level(Resident r, DateTime utc) =>
-            Math.Min(TopLevel, 1 + (int)(Math.Max(0, Away(r, utc).TotalMinutes) / LevelMinutes));
+            Math.Min(TopLevel, Math.Max(1, r.level) + (int)(Math.Max(0, Away(r, utc).TotalMinutes) / LevelMinutes));
 
         public static TimeSpan Away(Resident r, DateTime utc) => utc - new DateTime(r.sentAtUtcTicks, DateTimeKind.Utc);
 

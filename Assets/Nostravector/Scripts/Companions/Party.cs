@@ -69,6 +69,7 @@ namespace Nostravector
             this.catalog = catalog;
             foreach (var comrade in save.party) Add(comrade.id);
             if (save.station.joined) Add("orion");
+            foreach (string id in save.station.company) Add(id);
             // Somebody who was let go gives back what was not theirs.
             foreach (var l in save.belongings.lent.ToList()) if (CompanionFile.Get(l.who)?.imported != false && Mate(l.who) == null) save.belongings.Part(l.who);
             planet.Moved += move => { foreach (var c in imported) c.Shift(move); Hut?.Shift(move); };
@@ -84,11 +85,12 @@ namespace Nostravector
             if (look == null || imported.Exists(c => c.file == file)) return null;
             var actor = PrologueActor.Cast(file.name, look, catalog, root);
             if (file.imported) actor.Body.WearCape(false);         // nobody has one in the game they come from
-            var who = new Companion(file, new Explorer(actor, planet, life), Jetpack.Wear(actor, look.species), planet, life, player, this)
+            var who = new Companion(file, new Explorer(actor, planet, life), Jetpack.Wear(actor, look), planet, life, player, this)
             {
                 bond = () => save.standing.Known(file.id), side = imported.Count % 2 == 0 ? -1f - imported.Count * 0.5f : 1.5f + imported.Count * 0.5f
             };
             imported.Add(who);
+            Levels.Meet(save.growth, id);
             var lamp = new GameObject(file.First + "'s Lamp").AddComponent<Light>();
             lamp.type = LightType.Point;
             lamp.color = new Color(1f, 0.62f, 0.32f);
@@ -104,6 +106,8 @@ namespace Nostravector
         {
             var who = Add(id);
             if (who == null) return Mate(id);
+            // The rest of this wanderer's story remembers it. Orion's part has a word of its own.
+            if (!who.file.imported && id != "orion" && !save.station.company.Contains(id)) save.station.company.Add(id);
             who.who.town = camp.town;
             who.who.ore = camp.ore;
             who.who.Put(at, heading);
@@ -191,6 +195,13 @@ namespace Nostravector
         /// <summary>Whoever was spoken to last if they stand here, or else the closest.</summary>
         public Companion Beside => chosen != null && chosen.Close ? chosen : All.Where(c => c.Close).OrderBy(c => (c.who.at - player.at).sqrMagnitude).FirstOrDefault();
 
+        // ------------------------------------------------------------ levels
+
+        public int LevelOf(Companion who) => Levels.Companion(save.growth, who.file);
+        public int Gained(Companion who) => Levels.Gained(save.growth, who.file.id);
+        /// <summary>For whoever counts what the wanderer learns from their work.</summary>
+        public Action<float> Earned;
+
         // ------------------------------------------------------------ weapons
 
         /// <summary>After a trade, for the save.</summary>
@@ -265,7 +276,7 @@ namespace Nostravector
             var names = here.Select(c => c.file.First).ToList();
             if (here.Count > 1) names.Add("Everyone");
             var page = new CraftPage { title = "GIVE ORDERS", tabs = names.ToArray(), tab = tab, turn = Show };
-            page.foot = chosen != null ? $"{chosen.file.name} is {chosen.Doing}.   {Moral(chosen)}" : string.Join("   ", here.Select(c => $"{c.file.First}: {c.Doing}."));
+            page.foot = chosen != null ? $"{chosen.file.name}, level {chosen.Level}, is {chosen.Doing}.   {Moral(chosen)}" : string.Join("   ", here.Select(c => $"{c.file.First}: {c.Doing}."));
             page.rows.Add(new CraftRow { heading = true, label = chosen != null ? chosen.file.name.ToUpperInvariant() : "EVERYONE" });
             for (int i = 0; i < Orders.Length; i++)
             {
@@ -366,6 +377,7 @@ namespace Nostravector
                 save.belongings.Add(item, count);
                 ui.Gain($"{who.file.First}: +{count} {Items.Name(item).ToLowerInvariant()}  \u00b7  {save.belongings.Count(item)}");
             }
+            if (things.Count > 0) Earned?.Invoke(things.Max(t => Levels.Broken(t.item, t.count)) * 0.5f);
         }
 
         public void Struck(Vector3 at) => struck?.Invoke(at);

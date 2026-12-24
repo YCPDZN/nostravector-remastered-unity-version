@@ -26,15 +26,20 @@ namespace Nostravector
 
         static (Grip, Matter) Known(Grip grip, string matter)
         {
-            var m = matter == Mascar.id ? Mascar : Array.Find(Named, n => n.matter.id == matter).matter ?? Array.Find(Items.Blades, b => b.id == matter);
+            var m = Array.Find(Named, n => n.matter.id == matter).matter ?? Array.Find(Items.Blades, b => b.id == matter);
             return m != null ? (grip, m) : (Grip.None, null);
         }
 
-        /// <summary>What Croxian Mascar's scythe is made of. Nobody can craft it.</summary>
-        public static readonly Matter Mascar = new Matter { id = "mascar", item = "", name = "Mascar", body = new Color(0.045f, 0.043f, 0.055f), edge = new Color(0.29f, 0.06f, 0.07f), glow = new Color(0.95f, 0.10f, 0.08f), guard = 60 };
+        /// <summary>What Croxian Mascar's scythe is made of.</summary>
+        public static readonly Matter Mascar = new Matter { id = "mascar", item = "", name = "Mascar", body = new Color(0.045f, 0.043f, 0.055f), edge = new Color(0.29f, 0.06f, 0.07f), glow = new Color(0.95f, 0.10f, 0.08f), guard = 34 };
 
         /// <summary>What Orion Mascar's sword is made of: a hilt, and light.</summary>
         public static readonly Matter Thermal = new Matter { id = "thermal", item = "", name = "Thermal", body = new Color(0.23f, 0.25f, 0.28f), edge = new Color(0.43f, 0.46f, 0.51f), glow = new Color(0.20f, 0.58f, 1f), guard = 26 };
+
+        /// <summary>Khazglar's hammer and Charon's cutter, which have a head of their own at the end of the haft.</summary>
+        public static readonly Matter
+            Hermit = new Matter { id = "hermit", item = "", name = "Hermit", body = new Color(0.37f, 0.35f, 0.33f), edge = new Color(0.54f, 0.35f, 0.17f), glow = new Color(1.00f, 0.42f, 0.12f), guard = 28 },
+            Cutter = new Matter { id = "cutter", item = "", name = "Cutter", body = new Color(0.60f, 0.63f, 0.66f), edge = new Color(0.85f, 0.55f, 0.12f), guard = 22 };
 
         /// <summary>
         /// Weapons there is only one of. Companions bring them along ("arms" in CompanionLines.json) and trade them; nobody can make one. In
@@ -45,7 +50,16 @@ namespace Nostravector
             (Grip.Sword, Thermal, "Energy sword", "Orion Mascar\u2019s. A blade of blue light on a dark hilt."),
             (Grip.Axe, new Matter { id = "ice", item = "", name = "Ice", body = new Color(0.62f, 0.67f, 0.72f), edge = new Color(0.80f, 0.36f, 0.10f), guard = 12 }, "Ice axe", "James Brown\u2019s. Made for climbing, and good for more than that."),
             (Grip.Sword, new Matter { id = "service", item = "", name = "Service", body = new Color(0.76f, 0.79f, 0.83f), edge = new Color(0.69f, 0.55f, 0.24f), guard = 14 }, "Service sabre", "Thomas Hawthorne\u2019s. British Command issue, with a brass guard."),
-            (Grip.Naginata, new Matter { id = "collective", item = "", name = "Collective", body = new Color(0.24f, 0.26f, 0.29f), edge = new Color(0.54f, 0.23f, 0.20f), glow = new Color(1f, 0.36f, 0.22f), guard = 22 }, "Collective glaive", "Javek\u2019s, from the days when the Grob Collective was his. He calls it a walking stick.")
+            (Grip.Naginata, new Matter { id = "collective", item = "", name = "Collective", body = new Color(0.24f, 0.26f, 0.29f), edge = new Color(0.54f, 0.23f, 0.20f), glow = new Color(1f, 0.36f, 0.22f), guard = 22 }, "Collective glaive", "Javek\u2019s, from the days when the Grob Collective was his. He calls it a walking stick."),
+            (Grip.Sword, new Matter { id = "luck", item = "", name = "Lucky", body = new Color(0.68f, 0.71f, 0.72f), edge = new Color(0.48f, 0.29f, 0.16f), guard = 13 }, "Lucky machete", "Nico Brown\u2019s, from the shed behind the farmhouse. The pistols stay in their holsters."),
+            (Grip.Scythe, Mascar, "Black scythe", "Croxian Mascar\u2019s. He does not talk about where he got it."),
+            (Grip.Sword, new Matter { id = "toledo", item = "", name = "Toledo", body = new Color(0.79f, 0.82f, 0.85f), edge = new Color(0.55f, 0.16f, 0.16f), guard = 16 }, "Toledo sword", "Malia de Toro\u2019s. Spanish steel, kept sharper than any order she was ever given."),
+            (Grip.Axe, Hermit, "Craftsman\u2019s hammer", "Khazglar\u2019s. It has mended more engines than it has broken bones."),
+            (Grip.Axe, Cutter, "Grinding cutter", "Charon\u2019s. Made for ice, rock and airlock doors."),
+            (Grip.Sword, new Matter { id = "precision", item = "", name = "Precision", body = new Color(0.85f, 0.87f, 0.89f), edge = new Color(0.85f, 0.55f, 0.12f), glow = new Color(0.35f, 0.78f, 1.00f), guard = 18 }, "Precision cutter", "Kizna\u2019s. It goes exactly where she means it to, and then she apologises."),
+            (Grip.Spear, new Matter { id = "eris", item = "", name = "Erisian", body = new Color(0.81f, 0.90f, 1.00f), edge = new Color(0.18f, 0.34f, 0.78f), glow = new Color(0.50f, 0.77f, 1.00f), guard = 24 }, "Royal staff of Eris", "Nyrexia Erisconos\u2019s. It belongs at court. She took it along."),
+            (Grip.Naginata, new Matter { id = "andromeda", item = "", name = "Andromedan", body = new Color(0.73f, 0.70f, 0.80f), edge = new Color(0.29f, 0.23f, 0.47f), glow = new Color(0.71f, 0.55f, 1.00f), guard = 32 }, "Andromedan blade", "Tyrotaronus\u2019s. He held a galaxy with it once, and will not say how he lost it."),
+            (Grip.Sword, new Matter { id = "usurper", item = "", name = "Usurper", body = new Color(0.08f, 0.07f, 0.09f), edge = new Color(0.23f, 0.07f, 0.09f), glow = new Color(0.88f, 0.15f, 0.11f), guard = 26 }, "Black sword", "Lord Sevirrus\u2019s. He took an empire with it, and lost it again.")
         };
 
         public static bool IsWeapon(string id) => Of(id).grip > Grip.Pick;
@@ -127,6 +141,32 @@ namespace Nostravector
                     {
                         pen.Shine(m.glow).Box(0f, 0f, 0.44f, t * 2f + 0.004f, 0.007f, 0.50f);
                         pen.Box(0f, 0f, 0.126f, 0.046f, 0.022f, 0.022f);
+                    }
+                    break;
+                }
+                case Grip.Axe when m == Hermit:
+                    Haft(pen, shaft, leather, -0.34f, 0.52f);
+                    // Square stone with a bronze shoe at either end.
+                    pen.Paint(body).Box(0f, 0f, 0.455f, 0.112f, 0.225f, 0.128f);
+                    pen.Paint(m.edge);
+                    foreach (float s in Both) { pen.Box(0f, s * 0.122f, 0.455f, 0.128f, 0.030f, 0.144f); pen.Box(0f, s * 0.146f, 0.455f, 0.104f, 0.022f, 0.120f); }
+                    pen.Box(0f, 0f, 0.528f, 0.060f, 0.060f, 0.026f).Box(0f, 0f, 0.380f, 0.056f, 0.056f, 0.026f);
+                    pen.Shine(m.glow);
+                    foreach (float s in Both) pen.Box(0f, s * 0.052f, 0.455f, 0.116f, 0.010f, 0.084f);
+                    break;
+                case Grip.Axe when m == Cutter:
+                {
+                    pen.Paint(Items.Hex(0x2A2D31)).Tube(new Vector3(0f, 0f, -0.30f), new Vector3(0f, 0f, 0.34f), 0.0215f, 0.0215f, 8);
+                    pen.Paint(m.edge).Box(0f, 0f, 0.30f, 0.070f, 0.080f, 0.150f).Box(0f, 0f, -0.29f, 0.052f, 0.052f, 0.050f);
+                    pen.Paint(Items.Hex(0x3A3E44)).Box(0f, -0.045f, 0.40f, 0.044f, 0.050f, 0.130f).Tube(new Vector3(-0.034f, -0.075f, 0.44f), new Vector3(0.034f, -0.075f, 0.44f), 0.034f, 0.034f, 10);
+                    // The wheel, with teeth that all lean the same way.
+                    var hub = new Vector3(0f, -0.075f, 0.44f);
+                    pen.Paint(body).Tube(hub - new Vector3(0.007f, 0f, 0f), hub + new Vector3(0.007f, 0f, 0f), 0.128f, 0.128f, 20);
+                    pen.Paint(light);
+                    for (int i = 0; i < 14; i++)
+                    {
+                        float a = i * Mathf.PI / 7f, b = a + 0.30f;
+                        Wedge(pen, hub + new Vector3(0f, Mathf.Sin(a), Mathf.Cos(a)) * 0.122f, hub + new Vector3(0f, Mathf.Sin(b), Mathf.Cos(b)) * 0.153f, 0.0065f, 0.003f, 0.018f, 0.002f);
                     }
                     break;
                 }

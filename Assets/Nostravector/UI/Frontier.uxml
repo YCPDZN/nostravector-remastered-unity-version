@@ -19,6 +19,13 @@
                 <ui:VisualElement class="task__mark" picking-mode="Ignore" />
                 <ui:Label name="goalText" class="task__text" picking-mode="Ignore" />
             </ui:VisualElement>
+            <ui:VisualElement class="grown" picking-mode="Ignore">
+                <ui:Label name="level" class="grown__level" text="LEVEL 1" picking-mode="Ignore" />
+                <ui:VisualElement class="grown__track" picking-mode="Ignore">
+                    <ui:VisualElement name="levelDone" class="grown__done" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:Label name="levelMore" class="grown__more" picking-mode="Ignore" />
+            </ui:VisualElement>
             <ui:Label name="count" class="corner__count" picking-mode="Ignore" />
         </ui:VisualElement>
         <ui:VisualElement name="log" class="log" picking-mode="Ignore" />

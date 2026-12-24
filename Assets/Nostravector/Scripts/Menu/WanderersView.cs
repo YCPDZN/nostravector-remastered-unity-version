@@ -118,10 +118,10 @@ namespace Nostravector
             var add = Item(list, "NEW WANDERER", save.Wanderers >= Residents.MostWanderers ? "This save is full." : "Somebody else to play, in the same world. They start their own story.", () => { if (save.Wanderers < Residents.MostWanderers) Created(); });
             ListLines.Add(add);
             int guests = save.party.Count;
-            ListLines.Add(Item(list, "IMPORT A CHARACTER", guests == 0 ? "Bring Thomas Hawthorne over from Orion. The Project BC characters are coming in a later update."
+            ListLines.Add(Item(list, "IMPORT A CHARACTER", guests == 0 ? "Bring Thomas Hawthorne, Javek or Lord Sevirrus over from their own games. The Project BC characters are coming in a later update."
                 : $"{string.Join(", ", save.party.Select(c => CompanionFile.Get(c.id)?.name))} {(guests == 1 ? "is" : "are")} in your party. The Project BC characters are coming in a later update.", () => Imports()));
             foreach (var w in new[] { save.Playing }.Concat(save.others))
-                Row(w, w.id == save.id ? "Playing now" : w.chapter > 0 ? $"Chapter {w.chapter}" : "Not started");
+                Row(w, $"Level {(w.growth ?? new Growth()).Level}  \u00b7  {(w.id == save.id ? "Playing now" : w.chapter > 0 ? $"Chapter {w.chapter}" : "Not started")}");
             if (save.residents.Count > 0)
             {
                 Text(list, $"Living in this world  \u00b7  {save.residents.Count} / {Residents.Most}", "group");
@@ -190,6 +190,8 @@ namespace Nostravector
                 Text(pageRoot, playing ? "The wanderer you are playing." : "Waiting on the roster.", "file__title");
                 facts.Add(("Species", w.look.species.ToString()));
                 facts.Add((entry.homeLabel, entry.home));
+                var (level, into, need) = Levels.Of((w.growth ?? new Growth()).experience);
+                facts.Add(("Level", need > 0 ? $"{level}, {into} of {need} XP to the next" : $"{level}, the highest there is"));
                 facts.Add(("Story", w.chapter > 0 ? $"Chapter {w.chapter}, {w.location}" : "Not started"));
                 Facts(facts);
                 if (!playing) Page("PLAY AS THEM", "Continue picks up their story. The one you are playing now waits here.", () => Played(w));

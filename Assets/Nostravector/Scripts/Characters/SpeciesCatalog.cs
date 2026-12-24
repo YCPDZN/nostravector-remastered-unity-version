@@ -101,6 +101,9 @@ namespace Nostravector
         /// <summary>Null when the project has not been set up with them yet.</summary>
         public WandererBody Person(string name) => Array.Find(story, b => b != null && b.name == name);
 
+        /// <summary>The model of anybody, whether they were made in the character creator or come from the story.</summary>
+        public WandererBody BodyFor(WandererLook look) => string.IsNullOrEmpty(look.person) || Person(look.person) is not WandererBody known ? this[look.species].BodyFor(look) : known;
+
         public SpeciesEntry this[Species species]
         {
             get

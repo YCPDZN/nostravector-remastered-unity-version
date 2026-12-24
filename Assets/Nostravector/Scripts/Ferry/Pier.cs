@@ -282,7 +282,7 @@ namespace Nostravector
         /// <summary>Everybody to their places, and the ferry casts off without them.</summary>
         void Set()
         {
-            health = breath = 100f;
+            health = Full; breath = 100f;
             chasing = sail = winded = hurt = grace = 0f;
             dead = near = aboard = false;
             nextBark = 5f;
@@ -346,7 +346,7 @@ namespace Nostravector
             hurt = Mathf.MoveTowards(hurt, health < 35f ? 0.30f : 0f, dt * 0.8f);
             ui.Red = hurt + beat * (health < 35f ? 0.16f : 0f);
             heartRate = health < 35f ? 1.7f : 0f; heartLoud = 0.6f;
-            if (Shot == null) ui.Duel("CROXIAN MASCAR", 1f, 1f, Mathf.Clamp01(health / 100f), breath / 100f, Vector3.zero, false, false, false, null);
+            if (Shot == null) ui.Duel("CROXIAN MASCAR", 1f, 1f, Mathf.Clamp01(health / Full), breath / 100f, Vector3.zero, false, false, false, null);
         }
 
         /// <summary>Round the water: from one pier to the other he has to run along the shore.</summary>
@@ -378,6 +378,9 @@ namespace Nostravector
             near = close;
             if (Wound(raw, from)) dead = true;
         }
+
+        /// <summary>All the health the wanderer has at their level.</summary>
+        float Full => Levels.Health(save.growth.Level);
 
         /// <summary>What a blow, a scythe or a claw does to the player. True when it was one too many.</summary>
         bool Wound(float raw, Vector3 from)

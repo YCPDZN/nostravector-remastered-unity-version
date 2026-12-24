@@ -73,7 +73,10 @@ namespace Nostravector
         public static PrologueActor Cast(string name, WandererLook look, SpeciesCatalog catalog, Transform parent)
         {
             var entry = catalog[look.species];
-            return Cast(name, entry.BodyFor(look), parent, body => body.Apply(look, entry));
+            bool known = !string.IsNullOrEmpty(look.person);
+            var actor = Cast(name, catalog.BodyFor(look), parent, body => { body.Apply(look, entry); if (known) body.EmptyHands(); });
+            if (known && actor.body.Painted) actor.body.LetLimbsPart();
+            return actor;
         }
 
         /// <summary>The same for somebody who always looks the way they were modelled.</summary>

@@ -29,6 +29,8 @@ namespace Nostravector
         public float stormed;
         /// <summary>Continents they have set foot on.</summary>
         public List<string> continents = new List<string>();
+        /// <summary>Companions from the story who came along after Orion Mascar, by their id in CompanionLines.json.</summary>
+        public List<string> company = new List<string>();
         /// <summary>What they have looked at.</summary>
         public List<string> seen = new List<string>();
     }

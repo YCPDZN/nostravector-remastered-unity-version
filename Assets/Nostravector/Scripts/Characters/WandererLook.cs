@@ -20,6 +20,9 @@ namespace Nostravector
         /// <summary>Not one of their people but the one who leads them, in the body from the Nostrapedia. For Javek, who travels along.</summary>
         public bool leader;
 
+        /// <summary>Somebody from the story in the body they have there, by the name of their prefab. Empty for everybody else.</summary>
+        public string person = "";
+
         public WandererLook Clone() => (WandererLook)MemberwiseClone();
     }
 }

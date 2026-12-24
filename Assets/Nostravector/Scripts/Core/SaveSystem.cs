@@ -35,6 +35,8 @@ namespace Nostravector
         public Belongings belongings = new Belongings();
         /// <summary>Good or evil, and what their companions became beside them.</summary>
         public Standing standing = new Standing();
+        /// <summary>Their experience, and how far their companions have come with them.</summary>
+        public Growth growth = new Growth();
         /// <summary>Their messages, their friends and their NostraTube channel.</summary>
         public Handset phone = new Handset();
         public List<Wanderer> others = new List<Wanderer>();
@@ -46,7 +48,7 @@ namespace Nostravector
         public Works works = new Works();
         public DateTime SavedAt => new DateTime(savedAtUtcTicks, DateTimeKind.Utc).ToLocalTime();
 
-        public Wanderer Playing => new Wanderer { id = id, look = look, chapter = chapter, location = location, station = station, place = place, belongings = belongings, standing = standing, phone = phone };
+        public Wanderer Playing => new Wanderer { id = id, look = look, chapter = chapter, location = location, station = station, place = place, belongings = belongings, standing = standing, growth = growth, phone = phone };
         public int Wanderers => 1 + others.Count;
         /// <summary>Somebody always has to stay playable.</summary>
         public bool CanSend => others.Count > 0 && residents.Count < Residents.Most;
@@ -81,7 +83,7 @@ namespace Nostravector
             var resident = new Resident
             {
                 id = who.id, look = who.look, chapter = who.chapter,
-                alignment = alignment, personality = personality, sentAtUtcTicks = DateTime.UtcNow.Ticks
+                level = (who.growth ?? new Growth()).Level, alignment = alignment, personality = personality, sentAtUtcTicks = DateTime.UtcNow.Ticks
             };
             // They keep what they wear; the rest of the bag stays with whoever is played next.
             var theirs = who.belongings ?? new Belongings();
@@ -96,7 +98,7 @@ namespace Nostravector
 
         void Become(Wanderer w)
         {
-            id = w.id; look = w.look; chapter = w.chapter; location = w.location; station = w.station ?? new StationProgress(); place = w.place ?? new Place(); belongings = w.belongings ?? new Belongings(); standing = w.standing ?? new Standing(); phone = w.phone ?? new Handset();
+            id = w.id; look = w.look; chapter = w.chapter; location = w.location; station = w.station ?? new StationProgress(); place = w.place ?? new Place(); belongings = w.belongings ?? new Belongings(); standing = w.standing ?? new Standing(); growth = w.growth ?? new Growth(); phone = w.phone ?? new Handset();
         }
     }
 

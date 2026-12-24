@@ -8,7 +8,7 @@ namespace Nostravector
     /// A friendly fight between the player and somebody who agreed to it. Both have health and stamina, and the same moves: three quick
     /// blows, a heavy one that is held back first, a guard, a roll and a hop. A guard raised just in time knocks a blow aside and leaves
     /// its owner open. A blow struck in the moment before the other one lands goes straight through them. Whoever has nothing left goes
-    /// down on one knee; nobody is hurt, and nothing of it goes into the save.
+    /// down on one knee; nobody is hurt, and only the experience goes into the save.
     /// FrontierDirector moves the player (Swordplay.cs); this moves the other one, and decides what every blow does.
     /// </summary>
     public class Bout
@@ -35,6 +35,7 @@ namespace Nostravector
         readonly Explorer player;
         readonly FrontierView ui;
         readonly Belongings bag;
+        readonly Growth growth;
         readonly Func<string> hand;
         readonly Action<AudioClip, float> sound;
         readonly AudioClip clash = Sounds.Clash(), parry = Sounds.Parry(), thud = Sounds.Thud(), flash = Sounds.Flash(), swing = Sounds.Swing();
@@ -47,9 +48,9 @@ namespace Nostravector
         bool sharp, won;
         Vector2 aside, leaping;
 
-        public Bout(Planet planet, Explorer player, FrontierView ui, Belongings bag, Func<string> hand, Action<AudioClip, float> sound)
+        public Bout(Planet planet, Explorer player, FrontierView ui, Belongings bag, Growth growth, Func<string> hand, Action<AudioClip, float> sound)
         {
-            this.planet = planet; this.player = player; this.ui = ui; this.bag = bag; this.hand = hand; this.sound = sound;
+            this.planet = planet; this.player = player; this.ui = ui; this.bag = bag; this.growth = growth; this.hand = hand; this.sound = sound;
         }
 
         // ------------------------------------------------------------ for the player's side
@@ -59,6 +60,8 @@ namespace Nostravector
         public bool Over => stage == Stage.Over;
         /// <summary>Once it is over: the player won.</summary>
         public bool Won => won;
+        /// <summary>The level of the other one.</summary>
+        public int Level => foe?.level ?? 1;
         /// <summary>How much health the player and the other one have left, 0 to 1.</summary>
         public float Mine => me.Left;
         public float Theirs => them.Left;
@@ -131,7 +134,7 @@ namespace Nostravector
             them.body = other.Body;
             them.weapon = other.weapon;
             them.armour = 0.32f * seasoned;
-            me.health = me.most = 100f;
+            me.health = me.most = Levels.Health(growth.Level);
             them.health = them.most = 115f + other.level * 1.5f;
             foreach (var s in new[] { me, them }) { s.stamina = Breath; s.open = s.winded = 0f; s.inRow = 0; s.heavy = false; s.body.Calm(); }
             them.body.haste = Mathf.Lerp(0.82f, 1.05f, Tier);
@@ -230,7 +233,7 @@ namespace Nostravector
         {
             var (grip, matter) = Arms.Of(by == me ? hand() : by.weapon);
             float weight = by == me ? 1f + 1.15f * by.body.Charged : by.heavy ? 1.7f : 1f;
-            return Arms.Bite(grip, matter) * weight * (by.body.Combo == 2 ? 1.35f : 1f);
+            return Arms.Bite(grip, matter) * weight * (by.body.Combo == 2 ? 1.35f : 1f) * (by == me ? Levels.Might(growth.Level - 1) : foe.might);
         }
 
         void Land(Side by, Side on)

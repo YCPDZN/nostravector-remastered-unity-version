@@ -29,13 +29,19 @@ namespace Nostravector
         public string voice = "";
         /// <summary>The weapon they bring along, as an item. They can trade it. Empty for none.</summary>
         public string arms = "";
-        /// <summary>For sparring.</summary>
+        /// <summary>The level they come with. They rise from there together with the wanderer (Levels.cs).</summary>
         public int level = 20;
         public string[] orders = Array.Empty<string>();
         /// <summary>What they say in a fight: one set for heroes and the undecided, one for villains. Without a second set the first serves.</summary>
         public string[] hero = Array.Empty<string>(), villain = Array.Empty<string>();
 
-        public string First => name.Split(' ')[0];
+        /// <summary>"She", for the lines in the menus that would say "he" otherwise.</summary>
+        public bool she;
+        public string He => she ? "She" : "He";
+        public string Him => she ? "her" : "him";
+
+        /// <summary>What everybody calls them. Lords are called by their name.</summary>
+        public string First => name.StartsWith("Lord ") ? name.Substring(5) : name.Split(' ')[0];
 
         public (string text, string recording) Answer(Order order) => (orders[(int)order], $"Companions/{voice}_Order_{(int)order + 1}");
 
@@ -45,21 +51,41 @@ namespace Nostravector
             return ((dark ? villain : hero)[(int)moment], $"Companions/{voice}_{(dark ? "Villain" : "Hero")}_{(int)moment + 1}");
         }
 
-        /// <summary>Orion Mascar, or whoever is imported, in the model they have in their own game. Null for the others.</summary>
-        public WandererLook Look(SpeciesCatalog catalog)
+        /// <summary>
+        /// Their body: from the human wardrobe, or the one they have in the story or in their own game. Null for James, who is in the story
+        /// already, and for those who are not in this game yet.
+        /// </summary>
+        public WandererLook Look(SpeciesCatalog catalog) => id switch
         {
-            if (id == "javek") return new WandererLook { callsign = name.ToUpperInvariant(), species = Species.Grob, leader = true };
-            if (id != "orion-thomas" && id != "orion") return null;
-            bool elder = id == "orion";
-            var wardrobe = catalog[Species.Human].maleWardrobe;
+            "orion-thomas" => Dressed(catalog, Gender.Male, "Thomas", "Swept"),
+            "orion" => Dressed(catalog, Gender.Male, "Orion", "Slick"),
+            "croxian" => Dressed(catalog, Gender.Male, "Croxian", "Short"),
+            "malia" => Dressed(catalog, Gender.Female, "Malia", "Braid"),
+            "javek" => new WandererLook { callsign = name.ToUpperInvariant(), species = Species.Grob, leader = true },
+            "nico" => Known(catalog, Species.Human, "Nico"),
+            "khazglar" => Known(catalog, Species.Hamadalian, "Khazglar"),
+            "charon" => Known(catalog, Species.Human, "Charon"),
+            "kizna" => Known(catalog, Species.Human, "Kizna"),
+            "nyrexia" => Known(catalog, Species.Erisian, "Nyrexia"),
+            "tyrotaronus" => Known(catalog, Species.Oilkoumene, "Tyrotaronus"),
+            "sevirrus" => Known(catalog, Species.Chompy, "Sevirrus"),
+            _ => null
+        };
+
+        WandererLook Dressed(SpeciesCatalog catalog, Gender gender, string who, string hair)
+        {
+            var wardrobe = gender == Gender.Female ? catalog[Species.Human].femaleWardrobe : catalog[Species.Human].maleWardrobe;
             return new WandererLook
             {
-                callsign = name.ToUpperInvariant(), species = Species.Human, gender = Gender.Male,
-                outfit = Mathf.Max(0, Array.FindIndex(wardrobe.outfits, o => o.name == (elder ? "Orion" : "Thomas"))),
-                face = Mathf.Max(0, Array.FindIndex(wardrobe.faces, f => f.name == (elder ? "Orion" : "Thomas"))),
-                hairStyle = Mathf.Max(0, Array.FindIndex(wardrobe.hair, h => h.name == (elder ? "Slick" : "Swept")))
+                callsign = name.ToUpperInvariant(), species = Species.Human, gender = gender,
+                outfit = Mathf.Max(0, Array.FindIndex(wardrobe.outfits, o => o.name == who)),
+                face = Mathf.Max(0, Array.FindIndex(wardrobe.faces, f => f.name == who)),
+                hairStyle = Mathf.Max(0, Array.FindIndex(wardrobe.hair, h => h.name == hair))
             };
         }
+
+        WandererLook Known(SpeciesCatalog catalog, Species species, string person) =>
+            catalog.Person(person) != null ? new WandererLook { callsign = name.ToUpperInvariant(), species = species, person = person } : null;
 
         // ------------------------------------------------------------ all of them
 

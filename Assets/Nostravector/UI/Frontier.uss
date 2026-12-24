@@ -67,6 +67,49 @@
     text-shadow: 0 1px 5px rgba(4, 5, 10, 0.8);
 }
 
+/* Their level, and how much of the next one is done. */
+.grown {
+    margin-top: 10px;
+    flex-direction: row;
+    align-items: center;
+}
+
+.grown__level {
+    font-size: 17px;
+    letter-spacing: 6px;
+    color: var(--frost);
+    text-shadow: 0 1px 5px rgba(4, 5, 10, 0.9);
+}
+
+.grown__track {
+    width: 170px;
+    height: 5px;
+    margin-left: 8px;
+    background-color: rgba(127, 137, 156, 0.36);
+}
+
+.grown__done {
+    width: 0;
+    height: 5px;
+    background-color: rgb(196, 232, 150);
+    transition-property: width;
+    transition-duration: 0.4s;
+}
+
+.grown__more {
+    margin-left: 14px;
+    font-size: 17px;
+    color: rgb(196, 232, 150);
+    text-shadow: 0 1px 5px rgba(4, 5, 10, 0.9);
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.3s;
+}
+
+.grown__more.is-on {
+    opacity: 1;
+}
+
 .log {
     position: absolute;
     left: 60px;

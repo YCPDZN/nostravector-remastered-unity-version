@@ -578,6 +578,24 @@
     font-size: 16px;
 }
 
+.touch .grown {
+    margin-top: 6px;
+}
+
+.touch .grown__level {
+    font-size: 14px;
+    letter-spacing: 3px;
+}
+
+.touch .grown__track {
+    width: 96px;
+}
+
+.touch .grown__more {
+    margin-left: 10px;
+    font-size: 14px;
+}
+
 .touch .corner__count {
     margin-top: 4px;
     font-size: 14px;

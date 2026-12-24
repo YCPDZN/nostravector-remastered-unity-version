@@ -28,13 +28,30 @@ namespace Nostravector
             return part.transform;
         }
 
+        /// <summary>How far the backs of people from the story are from their spine, and how big a pack suits them.</summary>
+        static readonly (string person, float back, float size)[] Backs =
+        {
+            ("Nico", 0.165f, 0.86f), ("Charon", 0.31f, 1.2f), ("Kizna", 0.26f, 1.1f), ("Khazglar", 0.37f, 1.2f), ("Nyrexia", 0.0f, 0.95f), ("Sevirrus", 0.22f, 1.05f), ("Tyrotaronus", 0.225f, 1.5f)
+        };
+
+        public static Jetpack Wear(PrologueActor who, WandererLook look)
+        {
+            var known = System.Array.Find(Backs, b => b.person == look.person);
+            return known.person != null ? Wear(who, look.species, known.back, known.size) : Wear(who, look.species);
+        }
+
         public static Jetpack Wear(PrologueActor who, Species species)
+        {
+            // How far each kind of back is from the spine.
+            float back = species == Species.Grek ? 0.255f : species == Species.Hamadalian || species == Species.Grob ? 0.235f : species == Species.Conqrix ? 0.44f : species == Species.Erisian || species == Species.Oilkoumene ? 0.175f : 0.225f;
+            return Wear(who, species, back, species == Species.Oilkoumene ? 1.2f : species == Species.Conqrix ? 1.35f : species == Species.Human ? 0.94f : 1.05f);
+        }
+
+        static Jetpack Wear(PrologueActor who, Species species, float back, float size)
         {
             var j = who.gameObject.AddComponent<Jetpack>();
             j.who = who;
-            // How far each kind of back is from the spine.
-            float back = species == Species.Grek ? 0.255f : species == Species.Hamadalian || species == Species.Grob ? 0.235f : species == Species.Conqrix ? 0.44f : species == Species.Erisian || species == Species.Oilkoumene ? 0.175f : 0.225f;
-            j.size = species == Species.Oilkoumene ? 1.2f : species == Species.Conqrix ? 1.35f : species == Species.Human ? 0.94f : 1.05f;
+            j.size = size;
             j.pack = new GameObject("Jetpack").transform;
             j.pack.SetPositionAndRotation(who.Back.position + who.transform.rotation * new Vector3(0f, 0.20f * j.size, -back), who.transform.rotation);
             j.winged = who.Winged;

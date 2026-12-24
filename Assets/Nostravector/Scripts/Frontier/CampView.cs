@@ -3,13 +3,14 @@ using UnityEngine.UIElements;
 
 namespace Nostravector
 {
-    /// <summary>What crafting adds to the screen: things that went into the bag, the piece about to be built, and the warmth of the suit.</summary>
+    /// <summary>What crafting adds to the screen: things that went into the bag, what was learnt from it, the piece about to be built, and the warmth of the suit.</summary>
     public partial class FrontierView
     {
-        VisualElement plan, heatBox, heat;
-        Label planTitle, planPrice, planWhy, heatText, stormText, swapHint;
+        VisualElement plan, heatBox, heat, done;
+        Label level, more, planTitle, planPrice, planWhy, heatText, stormText, swapHint;
         string whyNow;
-        float whyUntil;
+        float whyUntil, moreUntil;
+        int learnt;
 
         public CraftSheet Sheet { get; private set; }
 
@@ -17,10 +18,27 @@ namespace Nostravector
         {
             Sheet = new CraftSheet(root);
             Sheet.Closing += CloseSheet;
+            level = root.Q<Label>("level"); done = root.Q("levelDone"); more = root.Q<Label>("levelMore");
             plan = root.Q("plan"); heatBox = root.Q("heatBox"); heat = root.Q("heat");
             planTitle = root.Q<Label>("planTitle"); planPrice = root.Q<Label>("planPrice"); planWhy = root.Q<Label>("planWhy");
             heatText = root.Q<Label>("heatText"); stormText = root.Q<Label>("stormText"); swapHint = root.Q<Label>("swapHint");
         }
+
+        /// <summary>The wanderer's level, and how far it is to the next.</summary>
+        /// <param name="gained">What they have just learnt. It adds up for as long as it can be read.</param>
+        public void Grown(int experience, int gained)
+        {
+            var (now, into, need) = Levels.Of(experience);
+            level.text = $"LEVEL {now}";
+            done.style.width = Length.Percent(need > 0 ? 100f * into / need : 100f);
+            if (gained <= 0) return;
+            learnt = clock < moreUntil ? learnt + gained : gained;
+            moreUntil = clock + 3.5f;
+            more.text = $"+{learnt} XP";
+            Show(more, true);
+        }
+
+        void TickLevel() { if (clock >= moreUntil) Show(more, false); }
 
         /// <summary>A line in the corner that nobody says: "+3 wood".</summary>
         public void Gain(string text, bool good = true)

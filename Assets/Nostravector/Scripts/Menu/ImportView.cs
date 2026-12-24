@@ -49,7 +49,7 @@ namespace Nostravector
             this.shown = shown;
             Text(root, "IMPORT A CHARACTER", "view__title");
             var rows = Mobile.Rows(root);
-            foreach (var game in CompanionFile.All.Where(c => c.imported && c.here).GroupBy(c => c.game))
+            foreach (var game in CompanionFile.All.Where(c => c.imported && c.here && c.Look(stage.Catalog) != null).GroupBy(c => c.game))
             {
                 Text(rows, "From " + game.Key, "group");
                 foreach (var file in game)
@@ -109,12 +109,12 @@ namespace Nostravector
             {
                 bool here = save.party.Exists(c => c.id == g.file.id);
                 g.Note = here ? "In your party" : "Not imported";
-                g.detail = here ? "Choose him again to let him go." : "Choose him to bring him into your party. He walks, works and fights beside you in the open world.";
+                g.detail = here ? $"Choose {g.file.Him} again to let {g.file.Him} go." : $"Choose {g.file.Him} to bring {g.file.Him} into your party. {g.file.He} walks, works and fights beside you in the open world.";
             }
             about.text = $"{current.title}. Born {current.born}, {current.home}.\n\n{current.about}";
             // Without a bond he has seen nothing of what this wanderer does.
             float at = save.standing.Known(current.id)?.at ?? 0f;
-            nature.text = $"Alignment: {char.ToUpperInvariant(Morals.Rank(at)[0])}{Morals.Rank(at).Substring(1).ToLowerInvariant()} ({Morals.Number(at)}). He starts out neutral, like you. What you do beside him turns him into a hero or a villain, and changes what he says in a fight.";
+            nature.text = $"Alignment: {char.ToUpperInvariant(Morals.Rank(at)[0])}{Morals.Rank(at).Substring(1).ToLowerInvariant()} ({Morals.Number(at)}). {current.He} starts out neutral, like you. What you do beside {current.Him} turns {current.Him} into a hero or a villain, and changes what {current.He.ToLowerInvariant()} says in a fight.";
             Refreshed?.Invoke();
         }
 

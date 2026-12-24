@@ -267,14 +267,14 @@ namespace Nostravector
         }
 
         /// <summary>One blow with the best pickaxe they have. Null node when there is nothing to hit.</summary>
-        public Blow Strike(Vector3 at, float heading, int pick)
+        public Blow Strike(Vector3 at, float heading, int pick, float force = 0f)
         {
             var n = Facing(at, heading);
             var result = new Blow { node = n };
             if (n == null) return result;
             var middle = n.at + new Vector3(0f, 0.55f * n.size, 0f);
             if (pick < n.lode.tier) { result.tooHard = true; life.Burst(middle, 0.3f, 3); return result; }
-            n.left -= 1f + 0.7f * (pick - n.lode.tier);
+            n.left -= 1f + 0.7f * (pick - n.lode.tier) + force;
             life.Burst(middle, 0.7f * n.size, n.left > 0f ? 7 : 22);
             if (n.left > 0f)
             {

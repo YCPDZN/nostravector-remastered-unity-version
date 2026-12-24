@@ -74,6 +74,9 @@ namespace Nostravector
         public bool Follows => Now == Order.Follow;
         /// <summary>The weapon they carry, their own or one they traded for. Null for none.</summary>
         public string Weapon => party.WeaponOf(this);
+        public int Level => party.LevelOf(this);
+        /// <summary>The levels they have gained beside the wanderer.</summary>
+        public int Gained => party.Gained(this);
         /// <summary>Close enough to be spoken to.</summary>
         public bool Close => Shown && !sparring && Far(player.at, who.at) < 3.6f && Mathf.Abs(player.at.y - who.at.y) < 1.5f && !who.airborne;
         /// <summary>Near enough to see what the player is doing and to be heard.</summary>

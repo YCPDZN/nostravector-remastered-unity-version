@@ -81,6 +81,9 @@ namespace Nostravector
             fuel.style.backgroundColor = amount < 0.22f ? Palette.Ember : Palette.Signal;
         }
 
+        /// <summary>Something still stands in the middle of the screen.</summary>
+        public bool Noticing => clock < noticeUntil;
+
         public void Notice(string small, string big, float seconds)
         {
             noticeSmall.text = small;

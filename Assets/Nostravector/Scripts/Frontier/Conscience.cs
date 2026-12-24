@@ -105,7 +105,7 @@ namespace Nostravector
 
         void Share(Companion who)
         {
-            if (Settled("share." + who.file.id)) { ui.Gain($"{who.file.First} has all he needs for now"); return; }
+            if (Settled("share." + who.file.id)) { ui.Gain($"{who.file.First} has all {who.file.He.ToLowerInvariant()} needs for now"); return; }
             if (!(Gift() is (string item, int count) gift)) return;
             Settle("share." + who.file.id, Soon);
             save.belongings.Take(gift.item, gift.count);

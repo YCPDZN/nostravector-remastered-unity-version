@@ -55,7 +55,7 @@ namespace Nostravector
                 if (near > 0f) effects.PlayOneShot(smash, 0.45f * near * near * GameSettings.Master * GameSettings.Effects);
             });
 
-            bout = new Bout(planet, player, ui, save.belongings, () => camp.InHand, (clip, loud) => effects.PlayOneShot(clip, loud * GameSettings.Master * GameSettings.Effects));
+            bout = new Bout(planet, player, ui, save.belongings, save.growth, () => camp.InHand, (clip, loud) => effects.PlayOneShot(clip, loud * GameSettings.Master * GameSettings.Effects));
 
             // Only now are there walls and floors to stand on.
             camp.town.Look(from);
@@ -66,6 +66,9 @@ namespace Nostravector
             camp.Changed += () => Snapshot();
             party.Traded = () => Snapshot();
             camp.Made += PutUp;
+            camp.Made += Raised;
+            camp.Earned += Grow;
+            party.Earned = Grow;
             camp.Sounded += (clip, loud) => effects.PlayOneShot(clip, loud * GameSettings.Master * GameSettings.Effects);
             camp.Travel += (latitude, longitude, height) => { if (!jumping) StartCoroutine(Jump(latitude, longitude, height)); };
             camp.Sleep += Sleep;

@@ -74,6 +74,7 @@ namespace Nostravector
             save ??= new ExpeditionSave();
             save.station ??= new StationProgress();
             save.belongings ??= new Belongings();
+            save.growth ??= new Growth();
             save.works ??= new Works();
             PlanetSky.Slept = save.works.slept;
             var from = new Vector3(1.6f, 0f, -6.5f);
@@ -133,6 +134,7 @@ namespace Nostravector
             crowd.Said += (agent, text) => ui.Log(agent, text);
             story = JamesMeeting.Begin(planet, life, catalog, ui, save.station, player);
             story.Changed += () => Snapshot();
+            CatchUp();
             party = new Party(planet, life, player, ui, save, story, catalog);
             Settle(from, heading, rich);
             BeginConscience(root);
@@ -601,6 +603,7 @@ namespace Nostravector
             if (player.Splashed) { effects.PlayOneShot(splash, 0.6f * loud); }
             pack.Tick(dt);
             bout.Tick(dt, view);
+            Learn(dt);
             shake = Mathf.Max(shake, bout.TakeJolt());
         }
 
@@ -774,7 +777,7 @@ namespace Nostravector
                 if (sight != null) Reached(sight);
                 else if (region != null) Reached(region);
                 if (escape.Quiet) tidingAt = 3f;
-                else if (tidings.Count > 0 && (tidingAt -= 0.5f) <= 0f) { var (small, big) = tidings.Dequeue(); ui.Notice(small, big.ToUpperInvariant(), 5f); tidingAt = 5.5f; }
+                else if (tidings.Count > 0 && !ui.Noticing && (tidingAt -= 0.5f) <= 0f) { var (small, big) = tidings.Dequeue(); ui.Notice(small, big.ToUpperInvariant(), 5f); tidingAt = 5.5f; }
                 else if (tidings.Count == 0) tidingAt = 0f;
                 if (ui.MapOpen) Chart();
                 Gather(false);

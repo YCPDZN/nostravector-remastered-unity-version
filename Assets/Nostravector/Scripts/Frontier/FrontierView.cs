@@ -115,6 +115,7 @@ namespace Nostravector
         {
             clock += dt;
             TickSigns();
+            TickLevel();
             TickDuel(dt);
             fader.style.opacity = fade;
             while (entries.Count > 0 && entries[0].until < clock) Drop();

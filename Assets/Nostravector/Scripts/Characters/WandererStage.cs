@@ -37,7 +37,7 @@ namespace Nostravector
         public void Show(WandererLook look, float dusk = 0f)
         {
             var entry = catalog[look.species];
-            Stand(entry.BodyFor(look));
+            Stand(catalog.BodyFor(look));
             current.WearCape(true);
             current.Apply(look, entry);
             current.Darken(dusk);

@@ -120,7 +120,7 @@ namespace Nostravector
             block ??= new MaterialPropertyBlock();
             if (TakesHead) PutOnHead(look, entry.WardrobeFor(look));
             bool helmeted = entry.visor.Length > 0 && !TakesHead;
-            block.SetColor(SkinTint, helmeted ? Tint(entry.visor, look.visor) : Tint(entry.skin, look.skin, entry.dyedSkin));
+            block.SetColor(SkinTint, helmeted ? Tint(entry.visor, look.visor) : Tint(entry.skin, look.skin, entry.dyedSkin && string.IsNullOrEmpty(look.person)));
             block.SetColor(ArmourTint, Tint(entry.armour, look.armour));
             block.SetColor(TrimTint, Tint(entry.trim, look.trim));
             block.SetColor(HairTint, Tint(entry.hair, look.hair));
@@ -217,6 +217,25 @@ namespace Nostravector
             helmet.SetPropertyBlock(shell);
         }
 
+        /// <summary>
+        /// Takes what was modelled into their hands away from them, so they can carry something else. An arm that was modelled holding a
+        /// staff comes down like the other one.
+        /// </summary>
+        public void EmptyHands()
+        {
+            foreach (var bone in GetComponentsInChildren<Transform>())
+            {
+                if (!bone.name.StartsWith("Held_")) continue;
+                bone.localScale = Vector3.one * 0.0001f;
+                var fore = bone.parent.parent;
+                float raised = Vector3.SignedAngle(Vector3.down, Vector3.ProjectOnPlane(transform.InverseTransformDirection(bone.parent.position - fore.position), Vector3.right), Vector3.left);
+                if (raised > 45f) fore.rotation = Quaternion.AngleAxis(raised - 12f, transform.right) * fore.rotation;
+            }
+        }
+
+        /// <summary>The model says which parts of it are cloth, and which only joined a hand to a leg.</summary>
+        public bool Painted => painted ??= body is SkinnedMeshRenderer skin && skin.sharedMesh != null && skin.sharedMesh.HasVertexAttribute(UnityEngine.Rendering.VertexAttribute.Color);
+
         /// <summary>For characters that move their limbs: hides the skin that joins their hands to their thighs.</summary>
         public void LetLimbsPart()
         {
@@ -230,8 +249,7 @@ namespace Nostravector
         {
             if (block == null) return;
             // A model without painted cloth counts as all cloth to the shader, so it is left alone.
-            painted ??= body is SkinnedMeshRenderer skin && skin.sharedMesh != null && skin.sharedMesh.HasVertexAttribute(UnityEngine.Rendering.VertexAttribute.Color);
-            block.SetVector(Trailing, painted.Value ? metres : Vector3.zero);
+            block.SetVector(Trailing, Painted ? metres : Vector3.zero);
             cloth?.SetVector(Trailing, metres);
             Send();
         }

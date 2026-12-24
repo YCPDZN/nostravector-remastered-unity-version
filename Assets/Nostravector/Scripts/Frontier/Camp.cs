@@ -32,6 +32,8 @@ namespace Nostravector
         /// <summary>True for a piece that was put up.</summary>
         public event Action<string> Made;
         public event Action<AudioClip, float> Sounded;
+        /// <summary>Something was broken up or made that teaches the wanderer something.</summary>
+        public event Action<float> Earned;
 
         readonly Planet planet;
         readonly PlanetLife life;
@@ -197,17 +199,19 @@ namespace Nostravector
         public bool Struck()
         {
             var ahead = player.at + Quaternion.Euler(0f, player.heading, 0f) * new Vector3(0f, 0.55f, 0.95f);
-            var blow = ore.Strike(player.at, player.heading, Bag.Pick);
+            int skill = Levels.Mining(save.growth.Level);
+            var blow = ore.Strike(player.at, player.heading, Bag.Pick, 0.5f * skill);
             if (blow.node != null)
             {
                 if (blow.tooHard) ui.Gain($"{blow.node.lode.name}: it takes a {Items.Name(Items.Picks[blow.node.lode.tier]).ToLowerInvariant()}", false);
-                if (blow.broke) { Pocket(blow.found); Changed?.Invoke(); }
+                if (blow.broke) { Pocket(blow.found); Earned?.Invoke(blow.node.lode.item == OreField.Crate ? Levels.Crate : Levels.Broken(blow.node.lode.item, 1)); Changed?.Invoke(); }
                 return true;
             }
             found.Clear();
             var (grip, matter) = Arms.Of(InHand);
-            if (!life.Smash(ahead, 0.75f + ArmReach * 0.6f, found, matter != null ? Arms.Fells(grip, matter) : 3)) return false;
+            if (!life.Smash(ahead, 0.75f + ArmReach * 0.6f, found, Mathf.Max(1, (matter != null ? Arms.Fells(grip, matter) : 3) - skill))) return false;
             Pocket(found);
+            foreach (var (item, count) in found) Earned?.Invoke(Levels.Broken(item, count));
             return true;
         }
 
@@ -338,7 +342,7 @@ namespace Nostravector
         void FillBag(CraftPage page)
         {
             page.empty = "Your bag is empty. Hit rocks for stone and bushes for cloth, fell trees for wood, and break open the supply crates around the station.";
-            page.foot = $"Pickaxe: {(Bag.Pick == 0 ? "bare hands" : Items.Name(Items.Picks[Bag.Pick]).ToLowerInvariant())}. The best one in the bag is always used.";
+            page.foot = $"Pickaxe: {(Bag.Pick == 0 ? "bare hands" : Items.Name(Items.Picks[Bag.Pick]).ToLowerInvariant())}. The best one in the bag is always used.   {Progress}";
             foreach (var s in Bag.bag.OrderBy(s => Order(s.id)).ToList())
             {
                 var row = new CraftRow { item = s.id, label = Items.Name(s.id), note = "\u00d7 " + s.count, about = Items.Get(s.id).about };
@@ -360,6 +364,16 @@ namespace Nostravector
                     row.chosen = () => { Bag.Hold(s.id); mining = 0f; Taken(); ShowTab(0); };
                 }
                 page.rows.Add(row);
+            }
+        }
+
+        /// <summary>The level, and what is left until the next.</summary>
+        string Progress
+        {
+            get
+            {
+                var (level, into, need) = Levels.Of(save.growth.experience);
+                return $"Level {level}" + (need > 0 ? $": {need - into} XP to the next." : ", the highest there is.");
             }
         }
 
@@ -416,6 +430,7 @@ namespace Nostravector
             Bag.Add(r.makes, r.count);
             Sounded?.Invoke(built, 0.55f);
             ui.Gain($"+{r.count} {Items.Name(r.makes).ToLowerInvariant()}");
+            Earned?.Invoke(SortOf(r.makes) != Sort.Things || Arms.Of(r.makes).matter != null ? Levels.Gear : Levels.Craft);
             // A new weapon goes into the hand, and furniture straight to where it should stand.
             if (Arms.IsWeapon(r.makes)) Bag.Hold(r.makes);
             Changed?.Invoke();
