@@ -144,15 +144,20 @@ Shader "Nostravector/Character"
                 return lerp(col, _SkinTint.rgb * min(relative, 4.0) * 0.82, region * _SkinTint.a);
             }
 
-            // How much of this spot one pair of lids covers, and how dark the lashes make it there.
-            half2 Lids(float3 p, float4 eye, float up, float low, float px)
+            // How much of this spot the lids cover, and how dark the lashes make it there. All four eyes are worked out at once; eyes nobody has are of no width.
+            half2 Lids(float3 p, float px)
             {
-                float x = (p.x - eye.x) / eye.z, y = p.y - eye.y - eye.w * (p.x - eye.x), arch = saturate(1.0 - x * x), bow = sqrt(arch), shut = _FacePose.x;
-                float meet = -0.62 * low * arch, upper = lerp(up * bow, meet, shut), under = lerp(-low * bow, meet, shut);
-                half soft = smoothstep(0.0, 0.45 * up, up * bow - y) * smoothstep(0.0, 0.5 * low, y + low * bow) * smoothstep(0.0, 0.22, arch);
-                half lash = (y - upper) / (0.05 * eye.z);
+                float4 wide = max(float4(_EyeA.z, _EyeB.z, _EyeC.z, _EyeD.z), 1e-5), up = max(_EyeUp, 1e-5), low = max(_EyeLow, 1e-5);
+                float4 off = p.x - float4(_EyeA.x, _EyeB.x, _EyeC.x, _EyeD.x), x = off / wide;
+                float4 y = p.y - float4(_EyeA.y, _EyeB.y, _EyeC.y, _EyeD.y) - float4(_EyeA.w, _EyeB.w, _EyeC.w, _EyeD.w) * off;
+                float4 arch = saturate(1.0 - x * x), bow = sqrt(arch), shut = _FacePose.x;
+                float4 meet = -0.62 * low * arch, upper = lerp(up * bow, meet, shut), under = lerp(-low * bow, meet, shut);
+                float4 soft = smoothstep(0.0, 0.45 * up, up * bow - y) * smoothstep(0.0, 0.5 * low, y + low * bow) * smoothstep(0.0, 0.22, arch);
+                float4 lash = (y - upper) / (0.05 * wide);
                 lash = exp(-lash * lash) * smoothstep(0.0, 0.35, arch) * saturate(shut * 4.0);
-                return half2(max(soft * max(saturate((y - upper) / px + 0.5), saturate((under - y) / px + 0.5)), lash * 0.9), lash);
+                float4 lid = max(soft * max(saturate((y - upper) / px + 0.5), saturate((under - y) / px + 0.5)), lash * 0.9), has = step(float4(0.5, 1.5, 2.5, 3.5), _FaceDepth.w);
+                lid *= has; lash *= has;
+                return half2(max(max(lid.x, lid.y), max(lid.z, lid.w)), max(max(lash.x, lash.y), max(lash.z, lash.w)));
             }
 
             half4 frag(V i, FRONT_FACE_TYPE face : FRONT_FACE_SEMANTIC) : SV_Target
@@ -162,13 +167,9 @@ Shader "Nostravector/Character"
                 half4 s = SAMPLE_TEXTURE2D(_SurfaceMap, sampler_SurfaceMap, i.uv);
                 float px = max(length(fwidth(i.face.xy)) * 0.85, 1e-5);
                 half lids = 0, gap = 0;
-                if (_FacePose.w > 0.5 && _FacePose.x > 0.02 && i.face.z > _FaceDepth.x - 1.2 * _Jaw.y && i.face.z < _FaceDepth.y + 0.8 * _Jaw.y)
+                UNITY_BRANCH if (_FacePose.w > 0.5 && _FacePose.x > 0.02 && i.face.z > _FaceDepth.x - 1.2 * _Jaw.y && i.face.z < _FaceDepth.y + 0.8 * _Jaw.y)
                 {
-                    half2 lid = 0;
-                    if (_FaceDepth.w > 0.5) lid = max(lid, Lids(i.face, _EyeA, _EyeUp.x, _EyeLow.x, px));
-                    if (_FaceDepth.w > 1.5) lid = max(lid, Lids(i.face, _EyeB, _EyeUp.y, _EyeLow.y, px));
-                    if (_FaceDepth.w > 2.5) lid = max(lid, Lids(i.face, _EyeC, _EyeUp.z, _EyeLow.z, px));
-                    if (_FaceDepth.w > 3.5) lid = max(lid, Lids(i.face, _EyeD, _EyeUp.w, _EyeLow.w, px));
+                    half2 lid = Lids(i.face, px);
                     lids = lid.x;
                     col = lerp(col, (half3)_Lid.rgb * (1.0 - 0.72 * lid.y), lids);
                     m = lerp(m, half4(_Lid.w, 0, 0, 0), lids);
@@ -178,7 +179,7 @@ Shader "Nostravector/Character"
                 col = Paint(col, _TrimTint, _RefLum.z, m.b, 0.04);
                 col = Paint(col, _HairTint, _RefLum.w, m.a, 0.10);
                 float open = _FacePose.y * _Jaw.z;
-                if (_FacePose.w > 0.5 && open > 0.0004 && i.face.z > _FaceDepth.z - 1.3 * _Jaw.y && i.face.z < _FaceDepth.z + 0.7 * _Jaw.y)
+                UNITY_BRANCH if (_FacePose.w > 0.5 && open > 0.0004 && i.face.z > _FaceDepth.z - 1.3 * _Jaw.y && i.face.z < _FaceDepth.z + 0.7 * _Jaw.y)
                 {
                     // Between the lips: teeth at the top, the tongue at the bottom, and the dark.
                     float q = (i.face.x - _Mouth.x) / (_Mouth.z * (1.0 + _FacePose.z) * 0.9), bow = saturate(1.0 - q * q);
