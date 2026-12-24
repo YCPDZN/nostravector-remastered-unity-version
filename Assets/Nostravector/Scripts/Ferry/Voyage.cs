@@ -84,7 +84,7 @@ namespace Nostravector
         {
             Dark(1f);
             Carry(latitude, longitude);
-            PlanetSky.Slept = PlanetSky.SleptFor(Terra.Direction(latitude, longitude), height, morning);
+            PlanetSky.Seconds = PlanetSky.SecondsFor(Terra.Direction(latitude, longitude), height, morning);
             sailing = true;
             course = new Vector3(0f, 0f, 0f);
             bow = heading;
@@ -327,7 +327,7 @@ namespace Nostravector
         {
             Dark(1f);
             Carry(harbour.sight.latitude, harbour.sight.longitude);
-            PlanetSky.Slept = PlanetSky.SleptFor(harbour.sight.Direction, height, morning);
+            PlanetSky.Seconds = PlanetSky.SecondsFor(harbour.sight.Direction, height, morning);
             for (float t = 0f; t < 8f && !(planet.Ready && t > 0.5f); t += Time.unscaledDeltaTime) { Shot = (Road(2f, 2f, -4f), Road(0f, 1f, -8f), 40f); yield return null; }
         }
 
@@ -591,8 +591,8 @@ namespace Nostravector
             Face?.Invoke(player.heading);
             sail = 0f;
             james.Leave();
-            save.works.slept = PlanetSky.Slept;
             save.belongings.heat = Belongings.FullHeat;
+            save.works.rested = PlanetSky.Seconds;
             Told.landed = true;
             save.chapter = Mathf.Max(save.chapter, 2);
             Quiet = false;

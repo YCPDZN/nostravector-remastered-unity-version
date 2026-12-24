@@ -14,6 +14,7 @@
         </ui:VisualElement>
         <ui:VisualElement name="corner" class="corner" picking-mode="Ignore">
             <ui:Label name="place" class="corner__place" text="ANTARCTICA" picking-mode="Ignore" />
+            <ui:Label name="hour" class="corner__hour" picking-mode="Ignore" />
             <ui:Label name="where" class="corner__where" picking-mode="Ignore" />
             <ui:VisualElement name="goal" class="task corner__goal" picking-mode="Ignore">
                 <ui:VisualElement class="task__mark" picking-mode="Ignore" />
@@ -174,5 +175,6 @@
         </ui:VisualElement>
         <ui:VisualElement name="flare" class="flare" picking-mode="Ignore" />
         <ui:VisualElement name="fader" class="fader" picking-mode="Ignore" />
+        <ui:Label name="drift" class="drift" text="YOU DRIFT INTO A DREAMLESS SLEEP" picking-mode="Ignore" />
     </ui:VisualElement>
 </ui:UXML>

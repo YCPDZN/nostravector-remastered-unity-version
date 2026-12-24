@@ -7,11 +7,12 @@ namespace Nostravector
 {
     /// <summary>
     /// The sun, the sky and the sea. It is the southern winter: the sun stands over the northern tropic, so Antarctica lies in the
-    /// polar night, dawn comes on the way north, and the Arctic has no night at all. A day lasts forty minutes.
+    /// polar night, dawn comes on the way north, and the Arctic has no night at all. A day lasts forty minutes, and only goes by while
+    /// somebody plays: the world has a time of its own. Real time is for the Nostraphone.
     /// </summary>
     public class PlanetSky : MonoBehaviour
     {
-        const double DaySeconds = 2400.0, Tilt = 23.4;
+        const double DaySeconds = 2400.0, Tilt = 23.4, Morning = 8.0;
 
         static readonly int DayId = Shader.PropertyToID("_NVDay"), ZenithId = Shader.PropertyToID("_NVZenith"), HorizonId = Shader.PropertyToID("_NVHorizon"), SunwardId = Shader.PropertyToID("_NVSunward"),
             SeaId = Shader.PropertyToID("_NVSeaAt"), MoonId = Shader.PropertyToID("_NVMoon");
@@ -21,8 +22,8 @@ namespace Nostravector
         /// <summary>Degrees Celsius, for the display.</summary>
         public float Warmth { get; private set; }
 
-        /// <summary>Seconds that were slept away in this world. The sun is that much further on.</summary>
-        public static double Slept;
+        /// <summary>The world's own time in seconds, from some midnight on. Kept in the save as Works.clock.</summary>
+        public static double Seconds;
         /// <summary>0 for the usual weather, 1 when a super blizzard hides everything.</summary>
         public float Blizzard;
 
@@ -54,23 +55,52 @@ namespace Nostravector
         /// <summary>Where the sun stands, in the planet's own axes.</summary>
         static double3 Sun()
         {
-            double hour = ((DateTime.UtcNow.Ticks / (double)TimeSpan.TicksPerSecond + Slept) % DaySeconds) / DaySeconds * 360.0;
+            double hour = Seconds % DaySeconds / DaySeconds * 360.0;
             return Terra.Direction(Tilt, 180.0 - hour);
         }
 
-        /// <summary>For a scene that needs its own light: what Slept has to be for the sun to stand so many degrees over a place, or as near to that as it comes.</summary>
-        public static double SleptFor(double3 d, double degrees, bool morning)
+        /// <summary>
+        /// The time a world goes on at. One from before it had a clock of its own went by the real one; its sun stays where it stood.
+        /// A new one begins in the morning.
+        /// </summary>
+        public static double Begun(Works works, bool old) =>
+            works.clock > 0.0 ? works.clock : old ? (DateTime.UtcNow.Ticks / (double)TimeSpan.TicksPerSecond + works.slept) % DaySeconds + DaySeconds : DaySeconds + Until(Terra.HomeLongitude, Morning, 0.0);
+
+        /// <summary>The hour by the sun at a longitude, 0 to 24.</summary>
+        public static double Hour(double longitude) => Wrap(Seconds % DaySeconds / DaySeconds * 24.0 + longitude / 15.0);
+
+        /// <summary>Goes on to the next morning at a longitude. A few hours are slept at the very least.</summary>
+        public static void SleepOver(double longitude)
         {
-            double keep = Slept, best = keep, least = double.MaxValue;
+            double wait = Until(longitude, Morning, Hour(longitude) - longitude / 15.0);
+            Seconds += wait < DaySeconds / 8.0 ? wait + DaySeconds : wait;
+        }
+
+        /// <summary>So many hours of the world's own time go by at once.</summary>
+        public static void Pass(double hours) => Seconds += hours / 24.0 * DaySeconds;
+
+        /// <summary>Hours of the world's own time since then.</summary>
+        public static double HoursSince(double then) => (Seconds - then) / DaySeconds * 24.0;
+
+        /// <param name="now">The hour at longitude 0.</param>
+        /// <returns>Seconds until it is that hour at the longitude.</returns>
+        static double Until(double longitude, double hour, double now) => Wrap(hour - longitude / 15.0 - now) / 24.0 * DaySeconds;
+
+        static double Wrap(double hour) => (hour % 24.0 + 24.0) % 24.0;
+
+        /// <summary>For a scene that needs its own light: what Seconds has to be for the sun to stand so many degrees over a place, or as near to that as it comes.</summary>
+        public static double SecondsFor(double3 d, double degrees, bool morning)
+        {
+            double keep = Seconds, best = keep, least = double.MaxValue;
             for (double s = 0.0; s < DaySeconds; s += 6.0)
             {
-                Slept = keep + s;
+                Seconds = keep + s;
                 double now = SunOver(d);
-                Slept += 6.0;
+                Seconds += 6.0;
                 double off = math.abs(now - degrees) + (SunOver(d) > now == morning ? 0.0 : 25.0);
                 if (off < least) { least = off; best = keep + s; }
             }
-            Slept = keep;
+            Seconds = keep;
             return best;
         }
 
@@ -79,6 +109,7 @@ namespace Nostravector
 
         public void Tick(Vector3 player, Soil soil)
         {
+            Seconds += Time.deltaTime;
             var d = planet.DirectionAt(player);
             var toward = planet.SceneDirection(Sun()).normalized;
             float height = toward.y, latitude = Mathf.Abs((float)Terra.Place(d).latitude), degrees = Mathf.Asin(height) * Mathf.Rad2Deg;

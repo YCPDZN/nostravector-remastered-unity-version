@@ -76,10 +76,11 @@ namespace Nostravector
             save.belongings ??= new Belongings();
             save.growth ??= new Growth();
             save.works ??= new Works();
-            PlanetSky.Slept = save.works.slept;
             var from = new Vector3(1.6f, 0f, -6.5f);
             float heading = 0f;
             var kept = save.place.scene == Here ? save.place : null;
+            PlanetSky.Seconds = PlanetSky.Begun(save.works, kept != null);
+            if (save.works.rested <= 0.0) save.works.rested = PlanetSky.Seconds;
             if (kept != null) { from = new Vector3(kept.x, 0f, kept.z); heading = kept.heading; orbit = kept.orbit; }
             bool far = kept != null && kept.roaming;
 
@@ -167,6 +168,7 @@ namespace Nostravector
             if (camp.Driving) camp.Rover.Note();
             save.place = new Place { scene = Here, x = player.at.x, z = player.at.z, heading = player.heading, orbit = orbit, roaming = !planet.AtHome, latitude = latitude, longitude = longitude, high = Mathf.Max(0f, player.at.y - planet.Height(player.at.x, player.at.z)) };
             if (continent != null) save.location = continent;
+            save.works.clock = PlanetSky.Seconds;
             SaveSystem.Write(save);
             return save;
         }
@@ -786,6 +788,8 @@ namespace Nostravector
                 bool wet = player.swimming || soil.height < -1.5f;
                 string land = WorldPlaces.Continent(latitude, longitude), name = wet ? WorldPlaces.Sea(latitude, longitude) : land, region = wet ? null : WorldPlaces.Region(latitude, longitude);
                 var sight = camp.town.Sights.At(player.at)?.sight;
+                ui.Hour(PlanetSky.Hour(longitude));
+                Yawn(PlanetSky.Hour(longitude));
                 ui.Sign(sight != null ? sight.name : region ?? name, $"{WorldPlaces.Degrees(latitude, longitude)}     {Mathf.Max(soil.height, 0f) + player.Above:0} m     {sky.Warmth:0} \u00b0C");
                 continent = name;
                 if (!wet && !player.airborne && !save.station.continents.Contains(land))

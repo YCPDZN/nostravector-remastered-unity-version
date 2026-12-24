@@ -290,7 +290,7 @@ namespace Nostravector
         IEnumerator Labour()
         {
             // Night has fallen by the time the door is open.
-            if (PlanetSky.SunOver(farm.sight.Direction) > -6.0) { PlanetSky.Slept = PlanetSky.SleptFor(farm.sight.Direction, -9.0, false); save.works.slept = PlanetSky.Slept; }
+            if (PlanetSky.SunOver(farm.sight.Direction) > -6.0) PlanetSky.Seconds = PlanetSky.SecondsFor(farm.sight.Direction, -9.0, false);
             Told.inside = true;
             opened = 1f;
             Changed?.Invoke();

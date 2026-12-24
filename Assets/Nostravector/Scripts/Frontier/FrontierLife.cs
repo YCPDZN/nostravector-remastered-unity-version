@@ -90,8 +90,8 @@ namespace Nostravector
         IEnumerator Woken()
         {
             StationDirector.JustDreamt = false;
-            save.works.slept += 600.0;
-            PlanetSky.Slept = save.works.slept;
+            PlanetSky.SleepOver(planet.PlaceOf(player.at).longitude);
+            save.works.rested = PlanetSky.Seconds;
             save.belongings.heat = Belongings.FullHeat;
             yield return new WaitForSeconds(2.5f);
             ui.Notice("A VOICE IN YOUR DREAM", "DO NOT TRUST JAMES BROWN", 6f);
@@ -283,24 +283,56 @@ namespace Nostravector
 
         void Sleep(SiteView site, Placed bed)
         {
-            if (jumping) return;
-            if (tale.Blowing) { ui.Gain("Nobody sleeps through this storm", false); return; }
+            if (jumping || leaving) return;
+            string why = tale.Blowing ? "Nobody sleeps through this storm" : Embattled ? "Not in the middle of a fight" : escape.Urgent ? "Nico needs you. There is no time to sleep" : null;
+            if (why != null) { ui.Gain(why, false); return; }
             var told = save.station;
             StartCoroutine(told.bedded && !told.dreamt && real ? Dream() : Rest());
         }
 
-        /// <summary>A quarter of a day goes by, and the suit is warm again.</summary>
+        static readonly string[] Mornings =
+        {
+            "IT\u2019S A BRAND NEW DAY. GET UP!", "RISE AND SHINE, WANDERER", "FIVE MORE MINUTES? NOT TODAY", "YOU SLEPT LIKE A STONE. TIME TO MOVE", "NEW DAY, SAME GALAXY. OFF YOU GO", "STILL ALIVE. THAT\u2019S A GOOD START"
+        };
+        static readonly string[] Naps =
+        {
+            "THAT WAS A GOOD NAP", "BACK ON YOUR FEET", "JUST RESTING YOUR EYES, WERE YOU?", "A LITTLE SLEEP GOES A LONG WAY", "THREE HOURS WELL SPENT", "BRIGHT EYES. ON YOU GO"
+        };
+        /// <summary>Between Dawn and Night sleep is only a nap. Bedtime is when the suit suggests it. Then hours awake, after which somebody is no longer fresh, or tired.</summary>
+        const double Dawn = 5.0, Night = 21.0, Bedtime = 22.0, Fresh = 4.0, Tired = 8.0;
+        int woken = -1;
+        double yawned = double.MinValue;
+
+        /// <summary>By day it is a nap of three hours, at night a sleep of seven to eight. There is no dream either way, and the suit is warm again.</summary>
         IEnumerator Rest()
         {
             jumping = true;
-            yield return Dark(1.2f);
-            save.works.slept += 600.0;
-            PlanetSky.Slept = save.works.slept;
+            double longitude = planet.PlaceOf(player.at).longitude, hour = PlanetSky.Hour(longitude);
+            bool nap = hour >= Dawn && hour < Night, fresh = PlanetSky.HoursSince(save.works.rested) < Fresh;
+            yield return Dark(1.6f);
+            ui.Drift(!nap ? "YOU DRIFT INTO A DREAMLESS SLEEP" : fresh ? "NOT TIRED, BUT YOU REST YOUR EYES" : "YOU DOZE OFF FOR A WHILE");
+            yield return new WaitForSeconds(3.4f);
+            PlanetSky.Pass(nap ? 3.0 : 7.0 + luck.NextDouble());
+            save.works.rested = PlanetSky.Seconds;
             save.belongings.heat = Belongings.FullHeat;
-            yield return new WaitForSeconds(0.8f);
+            ui.Drift(null);
+            yield return new WaitForSeconds(1.6f);
             jumping = false;
             Snapshot();
-            ui.Notice("YOU SLEPT", "SOME HOURS HAVE PASSED", 4f);
+            // Never the same words twice in a row.
+            var words = nap ? Naps : Mornings;
+            woken = woken < 0 ? luck.Next(words.Length) : (woken + 1 + luck.Next(words.Length - 1)) % words.Length;
+            hour = PlanetSky.Hour(longitude);
+            ui.Notice(hour < 12.0 ? "GOOD MORNING" : hour < 17.0 ? "GOOD AFTERNOON" : "GOOD EVENING", words[woken], 5f);
+        }
+
+        /// <summary>Late at night, after a long day, the suit suggests a bed. It says so once a night, and nothing happens to those who stay up.</summary>
+        void Yawn(double hour)
+        {
+            if (hour >= Dawn && hour < Bedtime || PlanetSky.HoursSince(save.works.rested) < Tired || PlanetSky.HoursSince(yawned) < 20.0) return;
+            if (jumping || leaving || story.Holds || escape.Mine || escape.Quiet || escape.Urgent || Embattled || tale.Storm > 0f || tale.Speaking) return;
+            yawned = PlanetSky.Seconds;
+            tidings.Enqueue(("ANY BED WILL DO", "If you\u2019re tired, feel free to sleep"));
         }
 
         /// <summary>James's bed. Somebody is waiting in the dream, which is staged in the station's scene.</summary>

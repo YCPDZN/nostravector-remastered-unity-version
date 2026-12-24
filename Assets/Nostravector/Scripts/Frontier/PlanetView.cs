@@ -10,7 +10,7 @@ namespace Nostravector
         static readonly string[] Winds = { "N", "NE", "E", "SE", "S", "SW", "W", "NW" };
 
         VisualElement marks, goal, tank, fuel, notice, speech, skip, barTop, barBottom, atlas, sheet, corner, compass;
-        Label place, where, goalText, noticeSmall, noticeBig, who, line, atlasNote, goalMark;
+        Label place, hour, drift, where, goalText, noticeSmall, noticeBig, who, line, atlasNote, goalMark;
         readonly Label[] winds = new Label[8];
         float noticeUntil, tankUntil;
         bool filming;
@@ -21,7 +21,8 @@ namespace Nostravector
         {
             marks = root.Q("marks"); goal = root.Q("goal"); tank = root.Q("tank"); fuel = root.Q("fuel"); notice = root.Q("notice"); speech = root.Q("speech");
             skip = root.Q("skip"); barTop = root.Q("barTop"); barBottom = root.Q("barBottom"); atlas = root.Q("atlas"); sheet = root.Q("sheet"); corner = root.Q("corner"); compass = root.Q("compass");
-            place = root.Q<Label>("place"); where = root.Q<Label>("where"); goalText = root.Q<Label>("goalText"); noticeSmall = root.Q<Label>("noticeSmall"); noticeBig = root.Q<Label>("noticeBig");
+            drift = root.Q<Label>("drift");
+            place = root.Q<Label>("place"); hour = root.Q<Label>("hour"); where = root.Q<Label>("where"); goalText = root.Q<Label>("goalText"); noticeSmall = root.Q<Label>("noticeSmall"); noticeBig = root.Q<Label>("noticeBig");
             who = root.Q<Label>("who"); line = root.Q<Label>("line"); atlasNote = root.Q<Label>("atlasNote");
             for (int i = 0; i < 8; i++)
             {
@@ -41,6 +42,20 @@ namespace Nostravector
         {
             place.text = name.ToUpperInvariant();
             where.text = details;
+        }
+
+        /// <summary>The time of day in the world, by the sun over the player. Ten minutes of it are over in seventeen seconds, so it does not count single ones.</summary>
+        public void Hour(double now)
+        {
+            int minutes = (int)(now * 6.0) * 10 % 1440, h = minutes / 60;
+            hour.text = $"{h:00}:{minutes % 60:00}   {(h < 5 || h >= 21 ? "NIGHT" : h < 12 ? "MORNING" : h < 17 ? "AFTERNOON" : "EVENING")}";
+        }
+
+        /// <summary>A few words alone on the black, for somebody who falls asleep. Null takes them away.</summary>
+        public void Drift(string words)
+        {
+            if (words != null) drift.text = words;
+            Show(drift, words != null);
         }
 
         public void Goal(string text)

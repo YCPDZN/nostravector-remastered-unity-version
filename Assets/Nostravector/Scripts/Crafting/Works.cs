@@ -57,7 +57,11 @@ namespace Nostravector
         public List<Site> sites = new List<Site>();
         public List<ParkedRover> rovers = new List<ParkedRover>();
         public List<Mined> mined = new List<Mined>();
-        /// <summary>Seconds that were slept away, by which the sun is further on.</summary>
+        /// <summary>The world's own time in seconds. 0 in a save from before it had one.</summary>
+        public double clock;
+        /// <summary>When somebody last got up, by that time.</summary>
+        public double rested;
+        /// <summary>From before that: seconds that were slept away, by which the sun was ahead of the real time.</summary>
         public double slept;
         /// <summary>The station the rovers' radio is set to. Empty for switched off.</summary>
         public string radio = "core";

@@ -212,6 +212,14 @@
 }
 
 /* ---------- the planet */
+.corner__hour {
+    margin-top: 6px;
+    font-size: 21px;
+    letter-spacing: 8px;
+    color: var(--frost);
+    text-shadow: 0 1px 5px rgba(4, 5, 10, 0.8);
+}
+
 .corner__where {
     margin-top: 6px;
     font-size: 18px;

@@ -104,6 +104,9 @@ namespace Nostravector
 
         // ------------------------------------------------------------ what to do next
 
+        /// <summary>Nico has called, and needs them now.</summary>
+        public bool Urgent => Told.landed && Told.called && !Told.nico && Off(harbour) < 40000.0;
+
         string FarmGoal
         {
             get

@@ -131,7 +131,7 @@ namespace Nostravector
 
             Add("table", "Crafting table", 0x9A6C42, Shape.Goods, "Most things can only be made beside one.");
             Add("furnace", "Furnace", 0x6D727B, Shape.Goods, "Turns ore into metal.");
-            Add("bed", "Bed", 0x9C3B3B, Shape.Goods, "Sleep in it to warm up and let some hours pass.");
+            Add("bed", "Bed", 0x9C3B3B, Shape.Goods, "Sleep in it at night, or take a nap by day.");
             Add("chest", "Chest", 0x8A5E34, Shape.Goods, "Keeps what you put into it.");
             Add("mannequin", "Mannequin", 0xB99A72, Shape.Goods, "Wears a set of armour until you want it.");
             Add("sign", "Sign", 0xA87B4B, Shape.Goods, "Says whatever you write on it.");

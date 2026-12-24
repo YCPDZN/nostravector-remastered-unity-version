@@ -570,6 +570,12 @@
     letter-spacing: 12px;
 }
 
+.touch .corner__hour {
+    margin-top: 2px;
+    font-size: 15px;
+    letter-spacing: 4px;
+}
+
 .touch .corner__where {
     margin-top: 2px;
     font-size: 14px;
