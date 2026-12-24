@@ -128,14 +128,29 @@ namespace Nostravector
             return true;
         }
 
-        /// <summary>They have parted: what the wanderer gave them is back in the bag. Returns it, or null.</summary>
-        public string Part(string who)
+        /// <summary>
+        /// They have parted: what the wanderer gave them is back in the bag, and what they brought along goes with them, wherever it is by
+        /// now. Returns what is back, or null.
+        /// </summary>
+        /// <param name="own">What each companion brought along, by their id.</param>
+        /// <param name="chests">Everywhere else that things are kept.</param>
+        public string Part(string who, Func<string, string> own, IEnumerable<List<Stack>> chests = null)
         {
             string weapon = LentTo(who);
             if (weapon == null) return null;
             lent.RemoveAll(l => l.who == who);
             Add(weapon, 1);
+            Return(own(who), own, chests);
             return weapon;
+        }
+
+        /// <summary>Finds a companion's own weapon. If another one carries it by now, they get theirs back.</summary>
+        void Return(string weapon, Func<string, string> own, IEnumerable<List<Stack>> chests)
+        {
+            if (string.IsNullOrEmpty(weapon) || Take(weapon, 1)) return;
+            var other = lent.Find(l => l.weapon == weapon);
+            if (other != null) { lent.Remove(other); Return(own(other.who), own, chests); return; }
+            if (chests != null) foreach (var c in chests) if (Take(c, weapon, 1)) return;
         }
 
         public string Worn(int slot) => slot < worn.Count && !string.IsNullOrEmpty(worn[slot]) ? worn[slot] : null;

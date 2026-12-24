@@ -52,6 +52,8 @@ namespace Nostravector
             FindSigns(root);
             FindCamp(root);
             FindDuel(root);
+            // On a phone the chat hangs under the corner, however many lines that has.
+            if (Mobile.On) corner.RegisterCallback<GeometryChangedEvent>(_ => log.style.top = corner.layout.yMax + 6f);
             screen.schedule.Execute(() => screen.Focus());
         }
 

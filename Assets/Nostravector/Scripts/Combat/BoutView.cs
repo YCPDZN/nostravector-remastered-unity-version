@@ -27,9 +27,9 @@ namespace Nostravector
                 dueling = true;
                 Show(hints, false);
                 Show(duelHints, true);
-                foeName.text = name;
                 speech.AddToClassList("speech--duel");
             }
+            foeName.text = name;
             Show(foe, !filming);
             Show(own, !filming);
             foeHealth.style.width = Length.Percent(theirs * 100f);

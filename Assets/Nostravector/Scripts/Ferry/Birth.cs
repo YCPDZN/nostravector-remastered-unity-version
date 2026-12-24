@@ -442,6 +442,8 @@ namespace Nostravector
                     if ((said -= Time.deltaTime) <= 0f) { said = 1.1f; ui.Word("BREATHE", 0.8f); sound(gasp, 0.22f); }
                     if (number % 2 == 0) SeeHer(t); else SeeUs(t);
                     yield return null;
+                    // On a phone the word that skips is also a tap.
+                    if (Skipping()) break;
                     if (Onward()) { early = true; break; }
                 }
                 if (skipped) break;
@@ -454,7 +456,7 @@ namespace Nostravector
                     straining = Mathf.MoveTowards(straining, 0.75f, Time.deltaTime * 3f);
                     SeeHer(t);
                     yield return null;
-                    now = Onward();
+                    now = !Skipping() && Onward();
                 }
                 if (skipped) break;
                 if (!now)
@@ -488,6 +490,7 @@ namespace Nostravector
                 player.actor.sway = Mathf.Sin(rubbed * Mathf.PI) * 2.5f;
                 Film(Farm(12.05f, 1.62f, -2.35f), child.position + new Vector3(0f, 0.05f + 0.01f * rubbed, 0f), 36f - done * 0.9f);
                 yield return null;
+                if (Skipping()) break;
                 if ((quiet -= Time.deltaTime) > 0f || !Onward()) continue;
                 quiet = 0.22f;
                 rubbed = 1f;

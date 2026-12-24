@@ -38,9 +38,14 @@ namespace Nostravector
         readonly TextField words;
         readonly List<MenuItem> lines = new List<MenuItem>();
         CraftPage page;
+        /// <summary>The line whose details are shown.</summary>
+        CraftRow picked;
         Action<string> done;
         float ready;
         int focused;
+        /// <summary>The line that was tapped last. A finger covers what it is about to do, so the first tap only shows it and the second does it.</summary>
+        int tapped;
+        readonly MenuItem choose;
 
         /// <summary>The word in the corner that closes it, for fingers and mice.</summary>
         public event Action Closing;
@@ -62,6 +67,22 @@ namespace Nostravector
             icon = new ItemIcon();
             icon.AddToClassList("icon--big");
             details.Insert(0, icon);
+            if (Mobile.On)
+            {
+                choose = new MenuItem { label = "Choose" };
+                choose.AddToClassList("craft__row");
+                choose.AddToClassList("craft__choose");
+                choose.Chosen += () => { if (picked?.chosen != null && Time.unscaledTime >= ready) picked.chosen(); };
+                details.Add(choose);
+                // On its way down to the line, which would act on it.
+                rows.RegisterCallback<ClickEvent>(e =>
+                {
+                    int index = lines.IndexOf(e.target as MenuItem);
+                    if (index < 0 || index == tapped) return;
+                    tapped = index;
+                    e.StopPropagation();
+                }, TrickleDown.TrickleDown);
+            }
             words = new TextField { maxLength = 90 };
             words.AddToClassList("craft__words");
             writing.Add(words);
@@ -116,7 +137,7 @@ namespace Nostravector
                 side.AddToClassList("craft__side");
                 line.Add(side);
                 int index = lines.Count;
-                line.RegisterCallback<FocusEvent>(_ => { focused = index; Tell(row); });
+                line.RegisterCallback<FocusEvent>(_ => { focused = index; foreach (var l in lines) l.EnableInClassList("is-picked", l == line); Tell(row); });
                 line.Chosen += () => { if (Time.unscaledTime >= ready) row.chosen?.Invoke(); };
                 lines.Add(line);
                 rows.Add(line);
@@ -129,7 +150,7 @@ namespace Nostravector
                 Tell(null);
                 return;
             }
-            focused = Mathf.Clamp(focused, 0, lines.Count - 1);
+            tapped = focused = Mathf.Clamp(focused, 0, lines.Count - 1);
             rows.scrollOffset = same ? kept : Vector2.zero;
             lines[focused].Focus();
         }
@@ -137,12 +158,14 @@ namespace Nostravector
         void Tell(CraftRow row)
         {
             details.EnableInClassList("is-on", row != null);
+            picked = row;
             if (row == null) return;
             icon.style.display = row.item != null ? DisplayStyle.Flex : DisplayStyle.None;
             if (row.item != null) icon.Item = Items.Get(row.item);
             name.text = row.label;
             note.text = row.note;
             about.text = row.about;
+            if (choose != null) { choose.style.display = row.chosen != null ? DisplayStyle.Flex : DisplayStyle.None; choose.EnableInClassList("is-dim", row.dim); }
         }
 
         /// <summary>Asks for a line of text.</summary>

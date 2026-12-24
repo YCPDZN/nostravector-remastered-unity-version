@@ -55,6 +55,9 @@ namespace Nostravector
         /// <summary>The sheet that is open is this one.</summary>
         public bool Open => open && ui.Sheet.Open;
         bool open;
+        /// <summary>It shows the orders, which the number keys also give.</summary>
+        public bool Asking => Open && !trading;
+        bool trading;
         /// <summary>Whom the number keys talk to. Null for everybody.</summary>
         Companion chosen;
         int tab;
@@ -71,7 +74,7 @@ namespace Nostravector
             if (save.station.joined) Add("orion");
             foreach (string id in save.station.company) Add(id);
             // Somebody who was let go gives back what was not theirs.
-            foreach (var l in save.belongings.lent.ToList()) if (CompanionFile.Get(l.who)?.imported != false && Mate(l.who) == null) save.belongings.Part(l.who);
+            foreach (var l in save.belongings.lent.ToList()) if (CompanionFile.Get(l.who)?.imported != false && Mate(l.who) == null) Part(l.who);
             planet.Moved += move => { foreach (var c in imported) c.Shift(move); Hut?.Shift(move); };
         }
 
@@ -157,7 +160,7 @@ namespace Nostravector
             }
             // Nobody stands through a scene with a weapon in their hand.
             if (story.Holds || Absent) foreach (var c in All) if (!c.sparring) c.who.actor.Wield(null);
-            if (story.Now == JamesMeeting.Stage.Gone && !Absent && save.belongings.Part(story.Mate.file.id) is string left) ui.Gain($"James left your {Items.Called(left)} behind");
+            if (story.Now == JamesMeeting.Stage.Gone && !Absent && Part(story.Mate.file.id) is string left) ui.Gain($"James left your {Items.Called(left)} behind");
             foreach (var c in imported)
             {
                 // Scenes are James's. The others step out of the picture.
@@ -209,6 +212,9 @@ namespace Nostravector
         Companion showing;
         float showUntil;
 
+        /// <summary>They are gone: everybody has what was theirs again. Returns what the wanderer got back, or null.</summary>
+        string Part(string who) => save.belongings.LentTo(who) == null ? null : save.belongings.Part(who, id => CompanionFile.Get(id)?.arms, save.works.sites.SelectMany(s => s.pieces).Select(p => p.holds));
+
         public string WeaponOf(Companion who)
         {
             string weapon = save.belongings.LentTo(who.file.id) ?? who.file.arms;
@@ -241,7 +247,7 @@ namespace Nostravector
             if (mine.Count == 0) page.rows.Add(new CraftRow { label = "Nothing to trade", dim = true, about = "You have no other weapon in your bag. A stone sword can be made anywhere, of wood and stone." });
             page.rows.Add(new CraftRow { label = "Back to orders", chosen = () => Show(tab) });
             ui.Sheet.Show(page);
-            open = true;
+            open = trading = true;
         }
 
         void Swap(Companion who, string given)
@@ -300,7 +306,7 @@ namespace Nostravector
             page.rows.Add(new CraftRow { label = "Alignment", note = Mobile.On ? "" : "L", about = "Where you stand between hero and villain, and what your companions have become beside you.", chosen = () => Charted() });
             page.rows.Add(new CraftRow { heading = true, label = "IN A LATER UPDATE" });
             page.rows.Add(new CraftRow { label = "More companions", note = "later", dim = true, about = Later, chosen = () => ui.Gain(Later, false) });
-            open = true;
+            trading = false;
             ui.Sheet.Show(page);
             open = true;
         }

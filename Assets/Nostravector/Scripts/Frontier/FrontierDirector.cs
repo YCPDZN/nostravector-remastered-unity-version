@@ -315,11 +315,11 @@ namespace Nostravector
             bool free = !escape.Mine && talkingTo == null && !leaving && !pause.Open && !pause.JustChanged && !story.Holds && !ui.MapOpen && !camp.SheetOpen && !chartOf.Open && !chartOf.JustChanged && !mobile.Open && !mobile.JustChanged && !jumping && planet.Ready;
             touch?.Tick(free);
             foreach (var b in planning) b.element.EnableInClassList("is-on", camp.Building);
-            if (touch != null) { command.element.EnableInClassList("is-on", !camp.Building && !bout.On); ringer.element.EnableInClassList("is-on", !camp.Building && !bout.On); shield.element.EnableInClassList("is-on", bout.On || escape.Fights); jump.Text = bout.On || escape.Fights ? "DODGE" : "JUMP"; swap.Text = camp.Driving ? "RADIO" : "SWAP"; Badge(); }
+            if (touch != null) Buttons();
             if (Gamepad.current?.buttonEast.isPressed == true) rolledAt = Time.unscaledTime;
             var keys = Read();
             if (ui.Sheet.Writing) keys = default;
-            if (bout.On || escape.Chased || escape.Fights) { keys.map = keys.craft = keys.build = keys.use = keys.orders = keys.align = keys.phone = false; keys.order = keys.deed = 0; }
+            if (Embattled) { keys.map = keys.craft = keys.build = keys.use = keys.orders = keys.align = keys.phone = false; keys.order = keys.deed = 0; }
             if (Gamepad.current?.startButton.wasPressedThisFrame == true && !pause.Open) { Cancel(); free = false; }
             if (touch != null && touch.Menu.Pressed) { Cancel(); free = false; }
             if (chartOf.Open) { if (keys.align && !chartOf.JustChanged) chartOf.Close(); keys = default; }
@@ -327,11 +327,11 @@ namespace Nostravector
             chartOf.Tick(even);
             if (keys.phone && (free || party.Open) && !camp.Building) { OpenPhone(); free = false; }
             if (keys.align && (free || party.Open) && !chartOf.JustChanged) { OpenChart(); free = false; }
-            if (keys.deed != 0 && (free || party.Open) && !camp.Building) QuickDeed(keys.deed > 0);
+            if (keys.deed != 0 && (free || party.Asking) && !camp.Building) QuickDeed(keys.deed > 0);
             if (keys.map && !pause.Open && talkingTo == null && !story.Holds && !leaving && !jumping && !camp.SheetOpen) ToggleMap();
             if (keys.craft && (free || camp.SheetOpen)) { camp.Toggle(); free = false; }
             else if (keys.orders && (free || party.Open) && !camp.Building) { party.Toggle(); free = false; }
-            else if (keys.order > 0 && (free || party.Open) && !camp.Building) party.Quick((Order)(keys.order - 1));
+            else if (keys.order > 0 && (free || party.Asking) && !camp.Building) party.Quick((Order)(keys.order - 1));
             Hold(free && !Mobile.On);
             if (free)
             {
@@ -420,6 +420,23 @@ namespace Nostravector
 
         readonly System.Collections.Generic.List<ResidentAgent> everyone = new System.Collections.Generic.List<ResidentAgent>();
         readonly System.Random luck = new System.Random();
+
+        /// <summary>Somebody is after the player, or stands against them. There is time for nothing else.</summary>
+        bool Embattled => bout.On || escape.Chased || escape.Fights;
+
+        /// <summary>Only the buttons on the glass that do something right now.</summary>
+        void Buttons()
+        {
+            bool fight = Embattled, build_ = camp.Building, drives = camp.Driving;
+            static void Show(TouchPad.Button button, bool on) => button.element.EnableInClassList("is-on", on);
+            Show(chart, !fight); Show(bag, !fight); Show(build, !fight && !drives); Show(command, !fight && !build_); Show(ringer, !fight && !build_);
+            Show(swap, !build_); Show(shield, fight); Show(jump, !drives); Show(attack, !drives);
+            jump.Text = fight ? "DODGE" : "JUMP";
+            attack.Text = build_ ? "PLACE" : "ATTACK";
+            build.Text = build_ ? "DONE" : "BUILD";
+            swap.Text = drives ? "RADIO" : "SWAP";
+            Badge();
+        }
 
         /// <summary>The nearest person to talk to, resident or not.</summary>
         ResidentAgent Nearest()
@@ -556,7 +573,7 @@ namespace Nostravector
         void Explore(Keys keys, float dt)
         {
             // In a bout the button that jumps rolls out of the way instead, and nobody flies off.
-            if (bout.On || escape.Chased || escape.Fights) { keys.dodge |= keys.jump; keys.jump = keys.hold = false; }
+            if (Embattled) { keys.dodge |= keys.jump; keys.jump = keys.hold = false; }
             if (escape.Chased) { keys.sprint = escape.Sprints(keys.sprint && keys.move.sqrMagnitude > 0.04f, dt); keys.dodge &= escape.Rolls; }
             float a = (orbit + aslant) * Mathf.Deg2Rad;
             var wish = new Wish

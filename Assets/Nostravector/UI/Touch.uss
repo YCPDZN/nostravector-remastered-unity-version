@@ -508,18 +508,26 @@
     font-size: 62px;
 }
 
+/* Beside the corner, and under the buttons. */
 .touch .notice {
-    top: 132px;
+    left: 316px;
+    right: 316px;
+    top: 140px;
 }
 
 .touch .notice__small {
     font-size: 17px;
+    letter-spacing: 6px;
+    white-space: normal;
+    -unity-text-align: upper-center;
 }
 
 .touch .notice__big {
     margin-top: 6px;
     font-size: 32px;
     letter-spacing: 12px;
+    white-space: normal;
+    -unity-text-align: upper-center;
 }
 
 .touch .notice__big--long {
@@ -615,7 +623,7 @@
     font-size: 15px;
 }
 
-/* The corner at the bottom belongs to the thumb. */
+/* The corner at the bottom belongs to the thumb. FrontierView keeps this under the corner at the top. */
 .touch .log {
     left: 16px;
     top: 186px;
@@ -781,6 +789,26 @@
     padding-left: 16px;
 }
 
+/* Choosing makes way for reading: the first tap on a line shows what it is, and this does it. */
+.touch .craft__row.is-picked {
+    color: var(--frost);
+    border-left-color: var(--frost);
+    background-color: rgba(143, 182, 255, 0.12);
+}
+
+.touch .craft__choose {
+    margin-top: 14px;
+    flex-shrink: 0;
+    justify-content: center;
+    border-width: 1.5px;
+    border-color: rgba(241, 244, 250, 0.5);
+    color: var(--frost);
+}
+
+.touch .craft__choose.is-dim {
+    border-color: rgba(127, 137, 156, 0.45);
+}
+
 .touch .icon--big {
     width: 84px;
     height: 84px;
@@ -902,11 +930,17 @@
     color: var(--frost);
 }
 
+/* Those that would do nothing right now are not there. */
 .pad__button {
+    display: none;
     font-size: 15px;
     letter-spacing: 8px;
     -unity-text-align: middle-center;
     -unity-font-definition: var(--regular);
+}
+
+.pad__button.is-on {
+    display: flex;
 }
 
 .pad__button.is-held,
@@ -945,37 +979,35 @@
     right: 108px;
 }
 
-.pad__bag,
-.pad__swap,
-.pad__build {
+.pad__bag {
     top: 14px;
+    right: 200px;
     width: 82px;
     height: 56px;
 }
 
-.pad__bag {
-    right: 200px;
+/* The second row. The compass is beside the first one, and the suit's heat or an opponent beside this one. */
+.pad__build,
+.pad__swap {
+    top: 78px;
+    width: 82px;
+    height: 54px;
 }
 
 .pad__build {
-    right: 292px;
+    right: 226px;
 }
 
 .pad__swap {
-    right: 384px;
+    right: 318px;
 }
 
 /* Under the menu button, where the building keys take over while building. */
 .pad__orders {
     top: 78px;
     right: 16px;
-    width: 104px;
+    width: 88px;
     height: 54px;
-    display: none;
-}
-
-.pad__orders.is-on {
-    display: flex;
 }
 
 /* While building, above the thumb: what the keys do on a computer. */
@@ -983,11 +1015,6 @@
     right: 16px;
     width: 104px;
     height: 54px;
-    display: none;
-}
-
-.pad__plan.is-on {
-    display: flex;
 }
 
 .pad__plan--piece {
@@ -1001,11 +1028,13 @@
 .pad__plan--turn {
     top: 78px;
     right: 128px;
+    width: 90px;
 }
 
 .pad__plan--away {
     top: 138px;
     right: 128px;
+    width: 90px;
 }
 
 .touch .prompt {
@@ -1051,17 +1080,12 @@
     width: 92px;
     height: 92px;
     border-radius: 46px;
-    display: none;
-}
-
-.pad__guard.is-on {
-    display: flex;
 }
 
 .touch .duel--foe {
     top: 66px;
-    width: 320px;
-    margin-left: -160px;
+    width: 260px;
+    margin-left: -130px;
 }
 
 .touch .duel--own {
@@ -1161,14 +1185,9 @@
 /* ---------- the Nostraphone: a phone on a phone, so it takes the whole height */
 .pad__phone {
     top: 78px;
-    right: 128px;
-    width: 112px;
+    right: 112px;
+    width: 106px;
     height: 54px;
-    display: none;
-}
-
-.pad__phone.is-on {
-    display: flex;
 }
 
 .touch .phone {

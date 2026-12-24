@@ -289,7 +289,7 @@ namespace Nostravector
             if (Driving) { ui.Gain("Get out of the rover first", false); return; }
             ToggleBuilding(kind);
             once = true;
-            ui.Gain($"Look where it should go, then {(Mobile.On ? "tap ATTACK" : "click")}");
+            ui.Gain($"Look where it should go, then {(Mobile.On ? "tap PLACE" : "click")}");
         }
 
         bool Waiting => Bag.Count("table") > 0 && !save.works.sites.Exists(s => s.pieces.Exists(p => p.kind == "table"));
