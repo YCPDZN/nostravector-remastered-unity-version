@@ -43,6 +43,7 @@ namespace Nostravector
 
         WandererBody body;
         VillainBody villain;
+        float stoop;        // how much further back the camera stands for somebody whose head is well ahead of their feet
         AudioSource source;
         AudioClip heart, snap, hiss, whisper, crunch, dread, breathing;
 
@@ -234,6 +235,7 @@ namespace Nostravector
             if (body == stage.Body && villain != null || stage.Body == null) return;
             body = stage.Body;
             villain = VillainBody.Take(body);
+            stoop = villain == null ? 0f : 1.5f * Mathf.Max(0f, Vector3.Dot(villain.HeadAt - body.transform.position, body.transform.forward) - 0.35f);
             if (villain == null) return;
             villain.Cracked += force => { jolt = Mathf.Max(jolt, force); if (!Quiet) Play(snap, 0.35f + force, Random.Range(0.8f, 1.2f)); if (Random.value < 0.6f) Tear(0.15f); };
             villain.Laughed += () =>
@@ -377,12 +379,12 @@ namespace Nostravector
 
         void Frame(float dt)
         {
-            float tall = stage.Height, wide = Mathf.Tan(Angle * 0.5f * Mathf.Deg2Rad) * view.aspect, shift = Aside * wide * Away * tall;
+            float tall = stage.Height, wide = Mathf.Tan(Angle * 0.5f * Mathf.Deg2Rad) * view.aspect, far = Away * tall + stoop, shift = Aside * wide * far;
             var ground = stage.transform.position;
-            var eye = ground + new Vector3(-shift, Eyes * tall, -Away * tall);
+            var eye = ground + new Vector3(-shift, Eyes * tall, -far);
             var look = Quaternion.LookRotation(ground + new Vector3(-shift, Aim * tall, 0f) - eye);
             float angle = Angle;
-            stage.Snap(Mathf.Atan2(-shift, -Away * tall) * Mathf.Rad2Deg);
+            stage.Snap(Mathf.Atan2(-shift, -far) * Mathf.Rad2Deg);
 
             if (villain != null)
             {
