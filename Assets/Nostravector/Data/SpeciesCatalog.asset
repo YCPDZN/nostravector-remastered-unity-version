@@ -63,6 +63,7 @@ MonoBehaviour:
     - {r: 0.69803923, g: 0.22745098, b: 0.22745098, a: 1}
     - {r: 0.49803922, g: 0.8784314, b: 0.627451, a: 1}
     - {r: 0.6039216, g: 0.49019608, b: 1, a: 1}
+    dyedSkin: 0
     male: {fileID: 3807871329645950169, guid: bac1749f5e12199479dfca299cf2a8f4, type: 3}
     female: {fileID: 0}
     maleWardrobe:
@@ -274,6 +275,7 @@ MonoBehaviour:
         - {fileID: -3648060111289263216, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
         - {fileID: 5204791019085789407, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
         - {fileID: 8406250450230414384, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+    leaders: []
   - species: 1
     homeLabel: Homeworld
     home: Eris, dwarf planet of the outer Sol system
@@ -321,6 +323,7 @@ MonoBehaviour:
     - {r: 0.6039216, g: 0.49019608, b: 1, a: 1}
     - {r: 0.105882354, g: 0.12941177, b: 0.1882353, a: 1}
     visor: []
+    dyedSkin: 0
     male: {fileID: 4302983627683675838, guid: b803da0ba5c29514ab030bcb9cc6eb4b, type: 3}
     female: {fileID: 0}
     maleWardrobe:
@@ -331,6 +334,7 @@ MonoBehaviour:
       outfits: []
       faces: []
       hair: []
+    leaders: []
   - species: 2
     homeLabel: Homeworlds
     home: Janira Prime and Aridaxx
@@ -377,6 +381,7 @@ MonoBehaviour:
     - {r: 0.6039216, g: 0.49019608, b: 1, a: 1}
     - {r: 0.105882354, g: 0.12941177, b: 0.1882353, a: 1}
     visor: []
+    dyedSkin: 0
     male: {fileID: 2477086680896219457, guid: bf7151d2886192244ab6f277f2d100b1, type: 3}
     female: {fileID: 4974350695747792367, guid: 64cdb1777e2ca7b4399967c754a8a9af, type: 3}
     maleWardrobe:
@@ -387,6 +392,7 @@ MonoBehaviour:
       outfits: []
       faces: []
       hair: []
+    leaders: []
   - species: 3
     homeLabel: Home
     home: Archiostal, the garden space station
@@ -433,6 +439,7 @@ MonoBehaviour:
     - {r: 0.6039216, g: 0.49019608, b: 1, a: 1}
     - {r: 0.105882354, g: 0.12941177, b: 0.1882353, a: 1}
     visor: []
+    dyedSkin: 0
     male: {fileID: 3305266762317786172, guid: e882dcc8a433e3d4b95f61622217d66c, type: 3}
     female: {fileID: 3329535737437976857, guid: af41d4a72e5b1894e97197cf696ffeb9, type: 3}
     maleWardrobe:
@@ -443,6 +450,7 @@ MonoBehaviour:
       outfits: []
       faces: []
       hair: []
+    leaders: []
   - species: 4
     homeLabel: Homeworld
     home: Timpur Prime, Timpur, at the far edge of the galaxy
@@ -490,6 +498,7 @@ MonoBehaviour:
     - {r: 0.6039216, g: 0.49019608, b: 1, a: 1}
     - {r: 0.105882354, g: 0.12941177, b: 0.1882353, a: 1}
     visor: []
+    dyedSkin: 0
     male: {fileID: 5510509862570236465, guid: 5f69b7e6cb6b7d14a9131a4514432dc6, type: 3}
     female: {fileID: 0}
     maleWardrobe:
@@ -500,6 +509,7 @@ MonoBehaviour:
       outfits: []
       faces: []
       hair: []
+    leaders: []
   - species: 5
     homeLabel: Homeworld
     home: the Cyrannus Galaxy, five galaxies from the Milky Way
@@ -509,13 +519,13 @@ MonoBehaviour:
     - The Vectors, the sons of Lord Zark, wear Oilkoumene bodies. Few Oilkoumene speak of what that means, and fewer still have travelled as far as the Milky Way. The ones who have rarely say why.
     hairLabel: Crown colour
     skin:
-    - {r: 0.16862745, g: 0.15686275, b: 0.14117647, a: 1}
-    - {r: 0.30997157, g: 0.34627452, b: 0.38257754, a: 1}
-    - {r: 0.5429001, g: 0.5862745, b: 0.629649, a: 1}
-    - {r: 0.4173909, g: 0.4310783, b: 0.5151582, a: 1}
-    - {r: 0.4173909, g: 0.50147074, b: 0.5151582, a: 1}
-    - {r: 0.41197374, g: 0.38158447, b: 0.4709646, a: 1}
-    - {r: 0.45451295, g: 0.5580361, b: 0.52283823, a: 1}
+    - {r: 0.16862746, g: 0.15686275, b: 0.14117648, a: 1}
+    - {r: 0.30980393, g: 0.34509805, b: 0.38431373, a: 1}
+    - {r: 0.5411765, g: 0.58431375, b: 0.6313726, a: 1}
+    - {r: 0.41568628, g: 0.43137255, b: 0.5137255, a: 1}
+    - {r: 0.41568628, g: 0.5019608, b: 0.5137255, a: 1}
+    - {r: 0.4117647, g: 0.38039216, b: 0.47058824, a: 1}
+    - {r: 0.45490196, g: 0.5568628, b: 0.52156866, a: 1}
     hair:
     - {r: 0.5568628, g: 0.60784316, b: 0.6745098, a: 1}
     - {r: 0.078431375, g: 0.078431375, b: 0.078431375, a: 1}
@@ -558,3 +568,115 @@ MonoBehaviour:
       outfits: []
       faces: []
       hair: []
+    leaders: []
+  - species: 6
+    homeLabel: Homeworld
+    home: Mars, and Hamadalia Prime before it
+    lore:
+    - The Hamadalians had an empire once. Its legions marched in ranks behind tall shields, its emperors ruled from the desert throne world of Hamadalia Prime, and twelve billion years ago Hamadalia IX took them to war beside Obsidnia of the Conqrix Empire.
+    - Then the empire fell apart. One of its exiles, Jacobus, came to Mars when it still had seas, and ruled it for the Grob Robotic Collective until there was no water left. The red planet is what he left behind.
+    - His sons, Flandra and Flacario, lead the Hamadalians of Mars today. Theirs are a green-skinned, sharp-eared and stubborn people who wear the toga in peace and plate in war, waste nothing, and never leave a tap running.
+    hairLabel: 
+    skin:
+    - {r: 0.28627452, g: 0.3686275, b: 0.20784315, a: 1}
+    - {r: 0.1472269, g: 0.18957984, b: 0.10689076, a: 1}
+    - {r: 0.38559425, g: 0.4965186, b: 0.279952, a: 1}
+    - {r: 0.21254453, g: 0.34304923, b: 0.19342136, a: 1}
+    - {r: 0.3202766, g: 0.34304923, b: 0.19342136, a: 1}
+    - {r: 0.16457784, g: 0.29189277, b: 0.20941752, a: 1}
+    - {r: 0.3942057, g: 0.33784267, b: 0.22226492, a: 1}
+    hair: []
+    armour:
+    - {r: 0.4392157, g: 0.21960784, b: 0.1764706, a: 1}
+    - {r: 0.9098039, g: 0.92156863, b: 0.9411765, a: 1}
+    - {r: 0.22745098, g: 0.24705882, b: 0.29411766, a: 1}
+    - {r: 0.8509804, g: 0.46666667, b: 0.16862746, a: 1}
+    - {r: 0.30980393, g: 0.5254902, b: 0.7764706, a: 1}
+    - {r: 0.69803923, g: 0.22745098, b: 0.22745098, a: 1}
+    - {r: 0.41960785, g: 0.47843137, b: 0.29411766, a: 1}
+    - {r: 0.7882353, g: 0.63529414, b: 0.2901961, a: 1}
+    - {r: 0.105882354, g: 0.12941177, b: 0.1882353, a: 1}
+    trim:
+    - {r: 0.7058824, g: 0.61960787, b: 0.52156866, a: 1}
+    - {r: 0.9098039, g: 0.92156863, b: 0.9411765, a: 1}
+    - {r: 0.6627451, g: 0.8627451, b: 1, a: 1}
+    - {r: 1, g: 0.47843137, b: 0.23921569, a: 1}
+    - {r: 1, g: 0.37254903, b: 0.2901961, a: 1}
+    - {r: 0.49803922, g: 0.8784314, b: 0.627451, a: 1}
+    - {r: 0.7882353, g: 0.63529414, b: 0.2901961, a: 1}
+    - {r: 0.6039216, g: 0.49019608, b: 1, a: 1}
+    - {r: 0.105882354, g: 0.12941177, b: 0.1882353, a: 1}
+    visor: []
+    dyedSkin: 0
+    male: {fileID: 8005756715964643417, guid: 09a8c582caf82564facc30c8f951bc04, type: 3}
+    female: {fileID: 0}
+    maleWardrobe:
+      outfits: []
+      faces: []
+      hair: []
+    femaleWardrobe:
+      outfits: []
+      faces: []
+      hair: []
+    leaders:
+    - {fileID: 3934275501290431250, guid: 2fee22885d5f2cc419b41c9e4354ff6d, type: 3}
+    - {fileID: 4348057304585483610, guid: 774ca29d234af7c43aac4f8cede01d16, type: 3}
+  - species: 7
+    homeLabel: Homeworld
+    home: Mintropolis, on a world of basalt and lava
+    lore:
+    - The Minotaurus come from a world of black basalt and ash, where the rivers are lava and nothing grows. Their city, Mintropolis, is built of black stone, and it has been burning for as long as anyone has known its name.
+    - 'Horned, winged and tailed, with fire in the cracks of their hide, they come in every colour that rock and flame can make: crimson, ash, bone, green, blue, black and orange. Together they are the Minotaurus Scourge. They hit hard, they never tire, and they have fought nearly everybody.'
+    - Their king is Horpmala, a son of Lord Zark. Twelve billion years ago he led them against Obsidnia and then marched at his side. Few Minotaurus leave Mintropolis alone. Those who do are asked, everywhere they go, to please mind the furniture.
+    hairLabel: Horn colour
+    skin:
+    - {r: 0.4862745, g: 0.18431373, b: 0.18039216, a: 1}
+    - {r: 0.56078434, g: 0.54901963, b: 0.5254902, a: 1}
+    - {r: 0.84705883, g: 0.8, b: 0.6901961, a: 1}
+    - {r: 0.30980393, g: 0.47843137, b: 0.22745098, a: 1}
+    - {r: 0.22745098, g: 0.37254903, b: 0.6039216, a: 1}
+    - {r: 0.16470589, g: 0.15294118, b: 0.18039216, a: 1}
+    - {r: 0.78431374, g: 0.40392157, b: 0.16470589, a: 1}
+    hair:
+    - {r: 0.31764707, g: 0.27058825, b: 0.23921569, a: 1}
+    - {r: 0.078431375, g: 0.078431375, b: 0.078431375, a: 1}
+    - {r: 0.22745098, g: 0.14117648, b: 0.09019608, a: 1}
+    - {r: 0.41960785, g: 0.26666668, b: 0.13725491, a: 1}
+    - {r: 0.6117647, g: 0.2901961, b: 0.14901961, a: 1}
+    - {r: 0.8509804, g: 0.7137255, b: 0.42745098, a: 1}
+    - {r: 0.78431374, g: 0.8, b: 0.83137256, a: 1}
+    - {r: 0.49803922, g: 0.7647059, b: 1, a: 1}
+    - {r: 0.78431374, g: 0.38039216, b: 0.62352943, a: 1}
+    armour:
+    - {r: 0.3254902, g: 0.25490198, b: 0.22352941, a: 1}
+    - {r: 0.9098039, g: 0.92156863, b: 0.9411765, a: 1}
+    - {r: 0.22745098, g: 0.24705882, b: 0.29411766, a: 1}
+    - {r: 0.8509804, g: 0.46666667, b: 0.16862746, a: 1}
+    - {r: 0.30980393, g: 0.5254902, b: 0.7764706, a: 1}
+    - {r: 0.69803923, g: 0.22745098, b: 0.22745098, a: 1}
+    - {r: 0.41960785, g: 0.47843137, b: 0.29411766, a: 1}
+    - {r: 0.7882353, g: 0.63529414, b: 0.2901961, a: 1}
+    - {r: 0.105882354, g: 0.12941177, b: 0.1882353, a: 1}
+    trim:
+    - {r: 1, g: 0.47843137, b: 0.1882353, a: 1}
+    - {r: 0.9098039, g: 0.92156863, b: 0.9411765, a: 1}
+    - {r: 0.6627451, g: 0.8627451, b: 1, a: 1}
+    - {r: 1, g: 0.37254903, b: 0.2901961, a: 1}
+    - {r: 0.49803922, g: 0.8784314, b: 0.627451, a: 1}
+    - {r: 0.7882353, g: 0.63529414, b: 0.2901961, a: 1}
+    - {r: 0.6039216, g: 0.49019608, b: 1, a: 1}
+    - {r: 0.105882354, g: 0.12941177, b: 0.1882353, a: 1}
+    visor: []
+    dyedSkin: 0
+    male: {fileID: 3056077672763920797, guid: 9cd43eec05e848941b6c4c18b73fef4a, type: 3}
+    female: {fileID: 0}
+    maleWardrobe:
+      outfits: []
+      faces: []
+      hair: []
+    femaleWardrobe:
+      outfits: []
+      faces: []
+      hair: []
+    leaders:
+    - {fileID: 9012212659331048737, guid: b1343bc527afaeb4690ba8a4cb3d6b18, type: 3}

@@ -64,6 +64,8 @@ namespace Nostravector
         float spread, flap, beating;
         /// <summary>True for people who fly by themselves and need no jetpack.</summary>
         public bool Winged => wings != null && wings.Length > 0;
+        /// <summary>1 under a roof: the wings are folded flat against the back. 0 outside.</summary>
+        [NonSerialized] public float furled;
         /// <summary>How hard the wings push down right now, 0 to 1.</summary>
         public float Wingbeat => beating * Mathf.Max(0f, -Mathf.Cos(flap));
         float leg = 0.9f, cycle, going, flying, floating, afloat, stroke, rising, lastYaw, bank, attackTime, sinceAttack = 9f;
@@ -406,6 +408,8 @@ namespace Nostravector
             float bounce = Mathf.Abs(Mathf.Sin(cycle * Mathf.PI * 2f)) * going * (1f - spread), tuck = stunt == Stunt.Roll ? 16f : 0f;
             float back = Mathf.Lerp(20f + 3f * Mathf.Sin(Time.time * 1.3f) + 5f * bounce + tuck, -14f, spread);
             float lift = Mathf.Lerp(-3f + 4f * bounce, 9f + Mathf.Sin(flap) * Mathf.Lerp(3f, 33f, beating), spread), pitch = Mathf.Cos(flap) * 10f * beating * spread;
+            float shut = furled * (1f - spread), breath = Mathf.Sin(Time.time * 1.3f);
+            pitch = Mathf.Lerp(pitch, -50f, shut); back = Mathf.Lerp(back, 45f + 1.5f * breath, shut); lift = Mathf.Lerp(lift, -35f + breath, shut);
             Set(wings[0], new Vector3(pitch, -back, -lift));
             Set(wings[1], new Vector3(pitch, back, lift));
         }

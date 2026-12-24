@@ -210,6 +210,8 @@ namespace Nostravector
 
             player = PrologueActor.Cast("Wanderer", save?.look ?? new WandererLook(), catalog, transform);
             player.Body.Darken(Morals.Dusk(save?.standing?.at ?? 0f));
+            // The ceiling is low for somebody with wings, so they fold them and duck a little.
+            if (player.Winged) { player.furled = 1f; player.transform.localScale = Vector3.one * 0.84f; reach = 3.1f; }
             james = PrologueActor.Cast("James Brown", PrologueDirector.JamesLook(catalog), catalog, transform);
             james.walk = player.walk = 0f;
             dream.SetActive(false);
@@ -680,7 +682,7 @@ namespace Nostravector
             if (p.x < -6.9f + Girth || p.x > 6.82f - Girth || Mathf.Abs(p.y) > 2.9f - Girth) return true;
             foreach (var s in Solid)
                 if (p.x > s.x - Girth && p.x < s.y + Girth && p.y > s.z - Girth && p.y < s.w + Girth) return true;
-            return james.gameObject.activeSelf && (p - Flat(james.ground)).magnitude < 0.62f;
+            return james.gameObject.activeSelf && (p - Flat(james.ground)).magnitude < (player.Winged ? 1.35f : 0.62f);
         }
 
         void TurnJames(float dt)
@@ -742,6 +744,8 @@ namespace Nostravector
                 var side = Vector3.Cross(Vector3.up, line);
                 if ((focus + side).z > 2f || (focus + side).z < -2.2f) side = -side;
                 wanted = focus + new Vector3(0f, 0.16f, 0f) - line * 0.95f + side * 0.52f;
+                // Past the horns and the wings instead of over the shoulder.
+                if (player.Winged) wanted = new Vector3(player.Head.position.x, wanted.y + 0.1f, player.Head.position.z) - line * 0.45f + side * 0.98f;
                 focus = Vector3.Lerp(focus, them, 0.86f);
                 fov = 38f;
             }

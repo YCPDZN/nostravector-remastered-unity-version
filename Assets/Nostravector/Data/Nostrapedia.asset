@@ -172,6 +172,96 @@ MonoBehaviour:
       - "Twelve billion years ago their first king, Taredesiba I, led an offensive against Obsidnia of the Conqrix Empire and called on Archamus, the Prime Good, when it was nearly lost. The light answered, and the Taredesibans have worshipped Archamus ever since, as the Grek do. Their empire, one of the galaxy\u2019s few democracies, fell around 8 billion BC, and its successor, the zealous Confederation of Timpur, lasted until shortly after 1000 AD. In 1900 AD the last king of Timpur, Timpur the Elder, gave up the throne of his own free will and handed power to an elected senate, founding the Republic of Timpur, but the Taredesibans would not let the crown go to waste. Ever since, the First Consul the senate chooses takes the name Timpur and wears the old gold crown of nine points, with the crimson stone at the brow. A king\u2019s crown on an elected head: Taredesibans call it the Republic\u2019s promise and its warning."
       - "Timpur IV was born in 1912 AD on Timpur Prime and spent seventy years in the senate before it chose him as First Consul, the fourth to wear the crown. He is patient, formal and very hard to hurry, and he wears the Consul\u2019s gold chain over armour older than most human nations."
       - 'He also knows exactly how little his crown is worth. The Republic of Timpur has been a puppet of the Chompy Empire for as long as anyone can remember: Timpur elects its senate and its First Consul and keeps its own laws, but Aridaxx decides its wars and its treaties, and the Republic Guard sails in Chompy ships. Timpur IV serves Emperor Hak Chompjak V faithfully, and argues with him, in private, more than anyone else in the galaxy dares to.'
+    - id: flandra
+      name: Flandra
+      title: Leader of the Hamadalians of Mars
+      chapter: 3
+      body: {fileID: 3934275501290431250, guid: 2fee22885d5f2cc419b41c9e4354ff6d, type: 3}
+      stance: Blunt, scarred and slow to forgive. Flandra believes a debt is only paid by somebody who stays to pay it, and he has never left Mars.
+      facts:
+      - label: Species
+        value: Hamadalian
+      - label: Born
+        value: On Mars, before it was red
+      - label: Homeworld
+        value: Mars, Sol IV
+      - label: Father
+        value: Jacobus, who ruled Mars for the Grob Robotic Collective
+      - label: Brother
+        value: Flacario
+      - label: Realm
+        value: The Hamadalians of Mars
+      - label: Leads
+        value: Together with Flacario, as equals
+      - label: Weapon
+        value: "A legionary\u2019s sword"
+      - label: Alignment
+        value: Lawful Neutral
+      text:
+      - Flandra is a son of Jacobus, and there is no harder name to carry on Mars. When the Hamadalian Empire fell apart, Jacobus fled his homeland and came to a planet that still had seas. He ruled it for the Grob Robotic Collective, answering to its leader, Javek, and he ruled it so destructively that the water drained away and never came back. Everything red on Mars is his work.
+      - Flandra does not deny any of it, and he lets nobody else deny it either. He leads the Hamadalians of Mars together with his brother Flacario, on the world their father ruined, because he thinks somebody from that family ought to be there when people come to ask about it.
+      - "The Hamadalians were an empire of legions once. Their emperors sat on Hamadalia Prime, a desert throne world with a single river running through it, and twelve billion years ago Hamadalia IX marched on Timpur under Obsidnia\u2019s banner. Flandra still dresses for that empire: segmented plate, a soldier\u2019s skirt and a torn crimson cape. The sword at his side is not for show, and his hand is rarely far from it."
+      - Where his left eye used to be he wears a red lens on a strap. He has never said how he lost the eye. Flacario, when he is asked, says only that Flandra was standing in front of him at the time.
+    - id: flacario
+      name: Flacario
+      title: Leader of the Hamadalians of Mars
+      chapter: 3
+      body: {fileID: 4348057304585483610, guid: 774ca29d234af7c43aac4f8cede01d16, type: 3}
+      stance: Patient where his brother is blunt. Flacario would rather mend a thing than avenge it, and he counts every drop.
+      facts:
+      - label: Species
+        value: Hamadalian
+      - label: Born
+        value: On Mars, before it was red
+      - label: Homeworld
+        value: Mars, Sol IV
+      - label: Father
+        value: Jacobus, who ruled Mars for the Grob Robotic Collective
+      - label: Brother
+        value: Flandra
+      - label: Realm
+        value: The Hamadalians of Mars
+      - label: Leads
+        value: Together with Flandra, as equals
+      - label: Sworn to
+        value: See water stand on Mars again
+      - label: Alignment
+        value: Neutral Good
+      text:
+      - Flacario is the other son of Jacobus, and leads the Hamadalians of Mars beside his brother Flandra. Neither gives an order without the other. Visitors who try to talk to one of them alone are politely asked to wait.
+      - 'He wears blue, and on Mars everybody understands why: it is the colour the planet used to be. His father ruled its seas for the Grob Robotic Collective and destroyed them. Up on Olympus Mons, Khazglar can still read in the rock how it was done. Flacario has read it too, and has sworn in front of witnesses to see water stand on Mars again. Nobody has told him how. He has not asked whether it is possible.'
+      - "The eagle of the old legions is worked into his collar. He has kept the empire\u2019s drill and its discipline, and none of its appetite. Hamadalians who dream aloud of taking back Hamadalia Prime are heard out, thanked, and handed a shovel."
+      - The two brothers disagree about nearly everything, loudly and in public, and have never once been seen to take different sides afterwards. Their father had a planet and no one he trusted. His sons, they like to say, have it the other way round.
+    - id: horpmala
+      name: Horpmala
+      title: Demon King of the Minotaurus Scourge
+      chapter: 3
+      body: {fileID: 9012212659331048737, guid: b1343bc527afaeb4690ba8a4cb3d6b18, type: 3}
+      stance: Conquest, fire and an excellent memory. Horpmala respects whoever is still standing after he has hit them, and nobody else.
+      facts:
+      - label: Species
+        value: Minotaurus
+      - label: Father
+        value: Lord Zark, the Prime Evil
+      - label: Brothers
+        value: Obsidnia, Tyrotaronus and the other Vectors
+      - label: Realm
+        value: The Minotaurus Scourge
+      - label: Head of state
+        value: Horpmala, Demon King
+      - label: Capital
+        value: Mintropolis, on a world of basalt and lava
+      - label: Once marched for
+        value: Obsidnia of the Conqrix Empire, against Timpur
+      - label: Weapons
+        value: Claws, horns, wings, and a sceptre with a burning heart
+      - label: Alignment
+        value: Chaotic Evil
+      text:
+      - Horpmala is a son of Lord Zark, the Prime Evil. His brothers, the Vectors, emerged from the Big Bang and wear the bodies of Oilkoumene. Horpmala does not. He is Minotaurus from his horns to his claws, the Vectors do not count him as one of them, and he has never asked them to.
+      - "He rules the Minotaurus Scourge from Mintropolis, a city of black stone on a world of basalt and ash, where the rivers are lava and nothing grows. Lava burns in the cracks of his hide, and fire smoulders in his mouth. These days he wears a crown and a king\u2019s cloak, and leans on a sceptre with a burning heart, but he still settles most arguments the old way: with claws, horns and wings."
+      - "Twelve billion years ago he brought the Scourge down on Steca and fought two empires at once: the Conqrix, under his own brother Obsidnia, and the Hamadalians, under their emperor Hamadalia IX. He lost. Obsidnia offered him a place at his side instead of a grave, and Horpmala marched on Timpur under his brother\u2019s banner."
+      - Taredesiba I drove them back, and then came to Mintropolis to lay siege to its walls. After him came Archamus himself, with his hood drawn up, to purify the city. Mintropolis has been stormed by a king and cleansed by a god, and it is still burning. Horpmala considers that the end of the argument.
   - title: Companions
     secret: 0
     entries:
@@ -477,7 +567,7 @@ MonoBehaviour:
       - label: Grandfather
         value: The Prime Secretary
       - label: Brothers
-        value: The other Oilkoumene Vectors
+        value: "The other Oilkoumene Vectors \xB7 Horpmala, Demon King of the Minotaurus"
       - label: Once ruled
         value: The Andromeda Galaxy, a few billion years ago
       - label: Now
