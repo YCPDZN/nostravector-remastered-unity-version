@@ -69,7 +69,12 @@ namespace Nostravector
         bool Comes(Helper h)
         {
             if (Time.time < h.comes || talkingTo?.who == h.who && !hands.Around.Contains(talkingTo)) return false;
-            if (crowd.Vanish(h.who) is Vector3 stood) Beam.Flash(stood);
+            foreach (var c in new[] { crowd, band })
+            {
+                // Nobody vanishes in the middle of a bout.
+                if (c.Rival != null && c.Rival.who == h.who) return false;
+                if (c.Vanish(h.who) is Vector3 stood) Beam.Flash(stood);
+            }
             return true;
         }
 
@@ -224,6 +229,8 @@ namespace Nostravector
             var h = crew.Find(o => o.who == a.who);
             var piece = h?.job?.piece;
             if (piece == null) return;
+            // The player may have taken the whole building down a moment ago. Then everybody goes home in Lend.
+            if (crewSite != null && !camp.town.Sites.Contains(crewSite)) return;
             // Nobody is walled in: they wait until the player steps aside.
             if (Pieces.Get(piece.kind).closes && (OnPlot(new Vector2(piece.x, piece.z)) - Flat(player.at)).magnitude < 1.3f && Mathf.Abs(player.at.y - (crewSite.at.y + piece.y)) < 2f) return;
             h.job = null;
@@ -244,6 +251,8 @@ namespace Nostravector
         /// <summary>Somebody goes home, and rests for a while if there was anything to rest from.</summary>
         void Release(Helper h)
         {
+            // They may have left on their own while the player was still thinking about what to say.
+            if (h == null) return;
             crew.Remove(h);
             if (h.left < Load) Settle("crew." + h.who.id, Later);
             contacts = null;

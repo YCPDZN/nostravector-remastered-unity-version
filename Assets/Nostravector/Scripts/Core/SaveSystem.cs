@@ -44,6 +44,8 @@ namespace Nostravector
         public List<Resident> residents = new List<Resident>();
         /// <summary>Characters from other games who were imported, and travel with whoever is played.</summary>
         public List<Comrade> party = new List<Comrade>();
+        /// <summary>Those who go where the player goes, and where they live.</summary>
+        public Guild guild = new Guild();
         /// <summary>What was built in this world, by any of them.</summary>
         public Works works = new Works();
         public DateTime SavedAt => new DateTime(savedAtUtcTicks, DateTimeKind.Utc).ToLocalTime();

@@ -17,7 +17,7 @@ namespace Nostravector
     {
         public enum Kind { Station, House, Going, There, Returning }
         public Kind kind;
-        /// <summary>Where they travel to. At home it is the player's house for a roommate, and null for everybody else.</summary>
+        /// <summary>Where they travel to. At home it is the player's house for a roommate, the base for a member of the guild when it has one, and null for everybody else.</summary>
         public Landmark landmark;
         /// <summary>On the way: 0 when they set off, 1 when they arrive.</summary>
         public float along;
@@ -59,10 +59,31 @@ namespace Nostravector
         readonly Dictionary<string, List<Resident>> friends = new Dictionary<string, List<Resident>>();
         readonly Dictionary<string, Landmark> lodges = new Dictionary<string, Landmark>();
         readonly Works works;
+        readonly Guild guild;
+        Landmark camp;
         long reckoned = -1;
 
         /// <param name="works">What the player has built, for those who live with them.</param>
-        public ResidentLives(IReadOnlyList<Resident> everyone, Works works) { this.everyone = everyone; this.works = works; }
+        /// <param name="guild">The player's guild, for those who moved with it.</param>
+        public ResidentLives(IReadOnlyList<Resident> everyone, Works works, Guild guild) { this.everyone = everyone; this.works = works; this.guild = guild; }
+
+        /// <summary>Where the guild lives. Null while that is by the lantern, where everybody else is.</summary>
+        public Landmark Base
+        {
+            get
+            {
+                if (guild == null || !guild.Formed || !guild.based) return camp = null;
+                string name = $"the base of {guild.name}";
+                if (camp == null || camp.latitude != guild.latitude || camp.longitude != guild.longitude) camp = new Landmark(name, guild.latitude, guild.longitude);
+                camp.name = name;
+                return camp;
+            }
+        }
+
+        /// <summary>They have left their plot by the lantern for the guild's base.</summary>
+        public bool Moved(Resident r) => guild != null && guild.based && guild.Has(r.id);
+        /// <summary>They go where the player goes.</summary>
+        public bool Follows(Resident r) => guild != null && guild.Follows(r.id);
 
         /// <summary>The player's own house, for a resident who moved in there. Null for everybody else.</summary>
         public Landmark Lodge(Resident r)
@@ -149,13 +170,15 @@ namespace Nostravector
             if (Sets(r, trip)) return (Goal(r, trip), null);
             // Those who would have stayed can be talked into it by a friend.
             foreach (var f in Friends(r, utc))
-                if (Sets(f, trip) && Residents.Away(r, utc).TotalMinutes > Settling + Trip && Residents.Hash($"{r.id}|with{f.id}{trip}") < 0.35f) return (Goal(f, trip), f);
+                if (!Follows(f) && Sets(f, trip) && Residents.Away(r, utc).TotalMinutes > Settling + Trip && Residents.Hash($"{r.id}|with{f.id}{trip}") < 0.35f) return (Goal(f, trip), f);
             return (null, null);
         }
 
         public Stop Now(Resident r, DateTime utc)
         {
             long trip = TripAt(utc);
+            // Whoever follows the player has no plans of their own.
+            if (Follows(r)) return new Stop { landmark = Base, kind = Stop.Kind.Station, until = utc.AddMinutes(1) };
             // A resident's own few minutes of delay, so not all of them leave in the same instant.
             double late = 2.5 * Residents.Hash(r.id + "|late"), minute = utc.Ticks / (double)TimeSpan.TicksPerMinute - trip * Trip;
             var start = new DateTime((long)(trip * Trip * TimeSpan.TicksPerMinute), DateTimeKind.Utc);
@@ -172,7 +195,7 @@ namespace Nostravector
             bool newcomer = Residents.Away(r, utc).TotalMinutes < Settling;
             var lodge = Lodge(r);
             bool house = (!newcomer || lodge != null) && Residents.Hash($"{r.id}|{slot}|home") < (lodge != null ? 0.72f : Mind(r).Is("shy") ? 0.55f : 0.36f);
-            return new Stop { landmark = house ? lodge : null, kind = house ? Stop.Kind.House : Stop.Kind.Station, until = new DateTime((long)((slot + 1) * Slot * TimeSpan.TicksPerMinute), DateTimeKind.Utc) };
+            return new Stop { landmark = house && lodge != null ? lodge : Moved(r) ? Base : null, kind = house ? Stop.Kind.House : Stop.Kind.Station, until = new DateTime((long)((slot + 1) * Slot * TimeSpan.TicksPerMinute), DateTimeKind.Utc) };
         }
 
         /// <summary>The last few places they have been to.</summary>
@@ -196,10 +219,12 @@ namespace Nostravector
         public string Words(Resident r, DateTime utc)
         {
             if (Helping(r)) return "Helping you with your house";
+            if (Follows(r)) return "Following you";
             var stop = Now(r, utc);
             string with = stop.with != null ? " with " + Speech.Name(stop.with.look.callsign) : "";
             return stop.kind switch
             {
+                Stop.Kind.Station or Stop.Kind.House when stop.landmark != null && stop.landmark == Base => $"{(stop.kind == Stop.Kind.House ? "At their house by" : "At")} {stop.landmark.name}",
                 Stop.Kind.Station => "By the lantern in Antarctica",
                 Stop.Kind.House when stop.landmark != null => "At your place",
                 Stop.Kind.House => HouseOf(r) >= 0 ? "At their house in Antarctica" : "In the station in Antarctica",

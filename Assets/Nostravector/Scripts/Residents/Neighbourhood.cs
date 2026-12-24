@@ -86,16 +86,17 @@ namespace Nostravector
 
         // ------------------------------------------------------------ going on
 
-        string Says(Resident r, DateTime utc)
+        /// <summary>What is on the sign beside somebody's door.</summary>
+        public string Says(Resident r, DateTime utc)
         {
             var stop = lives.Now(r, utc);
             bool villain = r.alignment == Alignment.Villain, done = ResidentLives.Finished(r, utc);
-            string status = lives.Helping(r) ? "Lending a hand elsewhere" : stop.kind switch
+            string status = lives.Helping(r) ? "Lending a hand elsewhere" : lives.Follows(r) ? "Out with the guild" : stop.kind switch
             {
                 Stop.Kind.Going => "Gone to " + stop.landmark.name,
                 Stop.Kind.There => "Gone to " + stop.landmark.name,
                 Stop.Kind.Returning => "On my way home",
-                Stop.Kind.House when stop.landmark != null => "Living with a friend",
+                Stop.Kind.House when stop.landmark != null && stop.landmark != lives.Base => "Living with a friend",
                 _ when !done => "Still building",
                 Stop.Kind.House => villain ? "I am in. Go away" : lives.Mind(r).Is("shy") ? "Please knock softly" : "Come in, I\u2019m home",
                 _ => villain ? "Touch nothing" : "I\u2019m at the lantern"
@@ -106,7 +107,8 @@ namespace Nostravector
         /// <summary>True when something about the house has changed.</summary>
         bool Fill(Site site, Resident r, DateTime utc)
         {
-            var pieces = ResidentLives.House(r, utc);
+            // Whoever moved away with the guild took the house along.
+            var pieces = lives.Moved(r) ? new List<Placed>() : ResidentLives.House(r, utc);
             string says = Says(r, utc);
             var sign = pieces.Find(p => p.kind == "sign");
             if (sign != null) sign.text = says;
@@ -138,7 +140,7 @@ namespace Nostravector
             Resident best = null;
             foreach (var r in residents)
             {
-                if (!houses.TryGetValue(r.id, out var h)) continue;
+                if (!houses.TryGetValue(r.id, out var h) || lives.Moved(r)) continue;
                 var gap = h.view.Scene(new Vector3(ResidentLives.Middle, 0f, ResidentLives.Middle)) - p;
                 float far = new Vector2(gap.x, gap.z).magnitude;
                 if (far < within && Mathf.Abs(gap.y) < 9f) { within = far; best = r; }

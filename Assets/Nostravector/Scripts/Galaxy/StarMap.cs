@@ -192,12 +192,11 @@ namespace Nostravector
         {
             if (contentRect.width < 2f || contentRect.height < 2f) return;
             var disc = context.Allocate(4, 6, Disc);
-            var region = disc.uvRegion;
             foreach (var c in new[] { new Vector2(-1f, -1f), new Vector2(1f, -1f), new Vector2(1f, 1f), new Vector2(-1f, 1f) })
             {
                 var p = Place(Seen(c));
                 var uv = c * 0.5f + new Vector2(0.5f, 0.5f);
-                disc.SetNextVertex(new Vertex { position = new Vector3(p.x, p.y, Vertex.nearZ), tint = Color.white, uv = region.position + Vector2.Scale(uv, region.size) });
+                disc.SetNextVertex(new Vertex { position = new Vector3(p.x, p.y, Vertex.nearZ), tint = Color.white, uv = uv });
             }
             foreach (ushort i in new ushort[] { 0, 1, 2, 0, 2, 3 }) disc.SetNextIndex(i);
 

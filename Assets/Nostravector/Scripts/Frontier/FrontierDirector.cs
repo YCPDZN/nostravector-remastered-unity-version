@@ -76,6 +76,7 @@ namespace Nostravector
             save.belongings ??= new Belongings();
             save.growth ??= new Growth();
             save.works ??= new Works();
+            save.guild ??= new Guild();
             var from = new Vector3(1.6f, 0f, -6.5f);
             float heading = 0f;
             var kept = save.place.scene == Here ? save.place : null;
@@ -116,7 +117,7 @@ namespace Nostravector
             Mobile.Fit(GetComponent<UIDocument>(), true);
             var root = GetComponent<UIDocument>().rootVisualElement;
             ui = new FrontierView(root, save.residents.Count);
-            pause = new PauseMenu(root, Snapshot, ui.Refocus, () => { if (!leaving) StartCoroutine(Leave()); }, () => OpenChart(), () => OpenPhone());
+            pause = new PauseMenu(root, Snapshot, ui.Refocus, () => { if (!leaving) StartCoroutine(Leave()); }, () => OpenChart(), () => OpenPhone(), () => ToggleGuild());
             ui.Cancelled += Cancel;
             if (Mobile.On)
             {
@@ -220,6 +221,7 @@ namespace Nostravector
             view.transform.position = move(view.transform.position);
             folk.Shift(move);
             hands.Shift(move, 900f);
+            band.Shift(move, 900f);
             if (plot.HasValue) plot = (move(plot.Value.at), plot.Value.turn);
             Gather(true);
         }
@@ -241,7 +243,7 @@ namespace Nostravector
             Offer(SpeechOf(who).Say("toPlayer", who.who, who.mind));
         }
 
-        ResidentCrowd CrowdOf(ResidentAgent who) => who.who is Stranger ? folk.crowd : hands.Around.Contains(who) ? hands : crowd;
+        ResidentCrowd CrowdOf(ResidentAgent who) => who.who is Stranger ? folk.crowd : hands.Around.Contains(who) ? hands : band.Around.Contains(who) ? band : crowd;
         Speech SpeechOf(ResidentAgent who) => who.who is Stranger ? folk.speech : speech;
 
         void Offer(string line)
@@ -275,7 +277,8 @@ namespace Nostravector
                 choices.Add(("Where have you been?", () => Offer(OfTravels(r, mind))));
             }
             bool named = r is Stranger { local: not null };
-            if (Unlisted && !named) choices.Add(("Can I have your number?", AskNumber));
+            if (!named && GuildChoice() is (string, Action) guild) choices.Add(guild);
+            if (Unlisted && !named && !Ours.Has(r.id)) choices.Add(("Can I have your number?", AskNumber));
             if (!named) choices.Add(("Care to spar?", Challenge));
             // One good and one evil way to treat them, once.
             if (Undecided && !named)
@@ -318,7 +321,7 @@ namespace Nostravector
         struct Keys
         {
             public Vector2 move, turn;
-            public bool sprint, stroll, jump, hold, use, attack, map, craft, build, rotate, remove, orders, align, phone;
+            public bool sprint, stroll, jump, hold, use, attack, map, craft, build, rotate, remove, orders, align, phone, guild;
             /// <summary>One of the orders by its number, from 1. 0 for none.</summary>
             public int order;
             /// <summary>1 to share with a companion, -1 to threaten them.</summary>
@@ -348,7 +351,7 @@ namespace Nostravector
             if (Gamepad.current?.buttonEast.isPressed == true) rolledAt = Time.unscaledTime;
             var keys = Read();
             if (ui.Sheet.Writing) keys = default;
-            if (Embattled) { keys.map = keys.craft = keys.build = keys.use = keys.orders = keys.align = keys.phone = false; keys.order = keys.deed = 0; }
+            if (Embattled) { keys.map = keys.craft = keys.build = keys.use = keys.orders = keys.align = keys.phone = keys.guild = false; keys.order = keys.deed = 0; }
             if (Gamepad.current?.startButton.wasPressedThisFrame == true && !pause.Open) { Cancel(); free = false; }
             if (touch != null && touch.Menu.Pressed) { Cancel(); free = false; }
             if (chartOf.Open) { if (keys.align && !chartOf.JustChanged) chartOf.Close(); keys = default; }
@@ -361,6 +364,7 @@ namespace Nostravector
             if (keys.craft && (free || camp.SheetOpen)) { camp.Toggle(); free = false; }
             else if (keys.orders && (free || party.Open) && !camp.Building) { party.Toggle(); free = false; }
             else if (keys.order > 0 && (free || party.Asking) && !camp.Building) party.Quick((Order)(keys.order - 1));
+            if (keys.guild && (free || party.Open || guilding && ui.Sheet.Open) && !camp.Building) { ToggleGuild(); free = false; }
             Hold((free || escape.Brawling && !pause.Open) && !Mobile.On);
             if (free)
             {
@@ -404,6 +408,7 @@ namespace Nostravector
             hut.gameObject.SetActive(planet.AtHome);
             beacon.gameObject.SetActive(Mathf.Repeat(Time.time, 2.4f) < 0.35f);
             crowd.PlayerInScene = Flat(player.at);
+            March(dt);
             crowd.Ring = folk.crowd.Ring = bout.On ? Flat(bout.Target) : (Vector2?)null;
             if (planet.AtHome || meeting != null) crowd.Tick(dt, DateTime.UtcNow);
             folk.indoors = tale.Storm > 0.3f && planet.PlaceOf(player.at).latitude < -62.0;
@@ -438,6 +443,7 @@ namespace Nostravector
             everyone.AddRange(crowd.Around);
             everyone.AddRange(folk.crowd.Around);
             everyone.AddRange(hands.Around);
+            everyone.AddRange(band.Around);
             foreach (var a in everyone)
             {
                 var way = a.actor.ground - eye;
@@ -486,7 +492,8 @@ namespace Nostravector
         ResidentAgent Nearest()
         {
             var ours = crowd.gameObject.activeSelf ? crowd.Nearest(TalkDistance) : null;
-            ours = hands.Nearest(ours != null ? (ours.at - crowd.Player).magnitude : TalkDistance) ?? ours;
+            ours = band.Nearest(ours != null ? (ours.at - crowd.Player).magnitude : TalkDistance) ?? ours;
+            ours = hands.Nearest(ours != null ? (ours.at - CrowdOf(ours).Player).magnitude : TalkDistance) ?? ours;
             return folk.crowd.Nearest(ours != null ? (ours.at - CrowdOf(ours).Player).magnitude : TalkDistance) ?? ours;
         }
 
@@ -527,6 +534,7 @@ namespace Nostravector
                 k.orders = keys.gKey.wasPressedThisFrame;
                 k.align = keys.lKey.wasPressedThisFrame;
                 k.phone = keys.pKey.wasPressedThisFrame;
+                k.guild = keys.uKey.wasPressedThisFrame;
                 if (!ui.MapOpen) k.deed = (keys.digit6Key.wasPressedThisFrame ? 1 : 0) - (keys.digit7Key.wasPressedThisFrame ? 1 : 0);
                 k.order = keys.digit1Key.wasPressedThisFrame ? 1 : keys.digit2Key.wasPressedThisFrame ? 2 : keys.digit3Key.wasPressedThisFrame ? 3 : keys.digit4Key.wasPressedThisFrame ? 4 : keys.digit5Key.wasPressedThisFrame ? 5 : 0;
                 k.piece = (keys.digit2Key.wasPressedThisFrame ? 1 : 0) - (keys.digit1Key.wasPressedThisFrame ? 1 : 0);

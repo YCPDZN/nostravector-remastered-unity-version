@@ -125,7 +125,7 @@ namespace Nostravector
             if (mind.Talks("terse"))
             {
                 s = Regex.Split(s, @"(?<=[.!?])\s")[0];
-                if (s.Length > 52) s = Regex.Replace(s.Substring(0, 50), @"\s\S*$", "") + ".";
+                if (s.Length > 52) s = Regex.Replace(s.Substring(0, 50), @"\s\S*$", "").TrimEnd(' ', ',', ';', ':', '.', '\u2013', '\u2014', '\u2026') + ".";
             }
             if (mind.Talks("formal"))
                 foreach (var (from, to) in new[] { ("I\u2019m", "I am"), ("don\u2019t", "do not"), ("can\u2019t", "cannot"), ("it\u2019s", "it is"), ("It\u2019s", "It is"), ("won\u2019t", "will not"), ("you\u2019re", "you are"), ("Hey", "Good day"), ("Hi", "Good day") })

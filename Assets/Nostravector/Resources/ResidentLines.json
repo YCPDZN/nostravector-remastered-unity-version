@@ -1799,6 +1799,212 @@
     "Your house looks finished to me. Begin another room, a floor and a wall will do, and I’ll be there.",
     "What’s left to do? It has walls, it has a roof. Sit down in it!"
    ]
+  },
+  {
+   "key": "guild.yes.base",
+   "lines": [
+    "A guild? With a name and everything? Count me in.",
+    "I’ve been waiting for somebody to ask. Yes!",
+    "Why not. It beats walking alone."
+   ]
+  },
+  {
+   "key": "guild.yes.hero",
+   "lines": [
+    "Then we look after each other from now on. I’m in, {player}.",
+    "Gladly. Nobody should have to cross this world by themselves."
+   ]
+  },
+  {
+   "key": "guild.yes.villain",
+   "lines": [
+    "Very well. But I will not be singing any guild songs.",
+    "I’ll join. Remember who agreed to do you a favour."
+   ]
+  },
+  {
+   "key": "guild.yes.funny",
+   "lines": [
+    "Do we get matching scarves? I’m in either way.",
+    "Yes! I call treasurer. I’m joking. Or am I?"
+   ]
+  },
+  {
+   "key": "guild.yes.shy",
+   "lines": [
+    "Me? …Yes. I’d like that. If the others don’t mind."
+   ]
+  },
+  {
+   "key": "guild.no.base",
+   "lines": [
+    "That’s kind, but I have a life here. Good luck with it.",
+    "I’m not one for guilds. Too many meetings.",
+    "Not for me, thank you. I like to know where I wake up."
+   ]
+  },
+  {
+   "key": "guild.no.villain",
+   "lines": [
+    "I don’t join things. Things join me.",
+    "No. And don’t ask twice."
+   ]
+  },
+  {
+   "key": "guild.full.base",
+   "lines": [
+    "It sounds as if you’ve got plenty of people already. Ask me when there’s room.",
+    "Twelve of you? That’s a village. Come back when somebody leaves."
+   ]
+  },
+  {
+   "key": "guild.follow.base",
+   "lines": [
+    "Right behind you, {player}.",
+    "Lead the way. I’ve got my boots on.",
+    "Where are we going? No, don’t tell me. Surprise me."
+   ]
+  },
+  {
+   "key": "guild.follow.hero",
+   "lines": [
+    "Where you go, I go.",
+    "Of course. I’ll watch your back."
+   ]
+  },
+  {
+   "key": "guild.follow.villain",
+   "lines": [
+    "Fine. I was getting bored here anyway.",
+    "I’ll follow. At a dignified distance."
+   ]
+  },
+  {
+   "key": "guild.follow.lazy",
+   "lines": [
+    "Is it far? …It’s far, isn’t it. All right."
+   ]
+  },
+  {
+   "key": "guild.follow.curious",
+   "lines": [
+    "Yes! Let’s go somewhere nobody has drawn on a map yet."
+   ]
+  },
+  {
+   "key": "guild.arrive.base",
+   "lines": [
+    "There you are! All of us are here.",
+    "Made it. So, which way?",
+    "The guild is here, {player}. Lead on."
+   ]
+  },
+  {
+   "key": "guild.arrive.hero",
+   "lines": [
+    "Everybody’s with you, {player}. Say the word."
+   ]
+  },
+  {
+   "key": "guild.arrive.villain",
+   "lines": [
+    "We have arrived. You may begin."
+   ]
+  },
+  {
+   "key": "guild.arrive.funny",
+   "lines": [
+    "Nobody got left in the beam this time! I counted. Twice."
+   ]
+  },
+  {
+   "key": "guild.stay.base",
+   "lines": [
+    "I’ll head home, then. Call me when you need me.",
+    "All right. See you back at the base.",
+    "Good, my feet were starting to complain."
+   ]
+  },
+  {
+   "key": "guild.stay.hero",
+   "lines": [
+    "Take care out there, {player}. We’ll keep a light on."
+   ]
+  },
+  {
+   "key": "guild.stay.villain",
+   "lines": [
+    "Finally. Try not to get lost without me."
+   ]
+  },
+  {
+   "key": "guild.life.base",
+   "lines": [
+    "It’s good to belong somewhere, wherever that is this week.",
+    "I like it. There’s always somebody to talk to, and somebody to blame.",
+    "If you ever find somewhere nicer to live, say so. We’d all come."
+   ]
+  },
+  {
+   "key": "guild.life.hero",
+   "lines": [
+    "I’d not trade it for a warm bed. Well. We could do with warm beds.",
+    "We’re better together. I knew it when you asked."
+   ]
+  },
+  {
+   "key": "guild.life.villain",
+   "lines": [
+    "It’s tolerable. I’ve been in worse company. I’ve been the worse company.",
+    "It will do, until I found my own."
+   ]
+  },
+  {
+   "key": "guild.life.funny",
+   "lines": [
+    "Best guild I’ve ever been in. Only guild I’ve ever been in."
+   ]
+  },
+  {
+   "key": "guild.life.shy",
+   "lines": [
+    "It’s nice. I know everybody’s name now. That took a while."
+   ]
+  },
+  {
+   "key": "guild.home.base",
+   "lines": [
+    "At our base, {player}. You picked the spot yourself.",
+    "With the guild, right by the lantern. My name is on the sign.",
+    "Where all of us live. You’re always welcome."
+   ]
+  },
+  {
+   "key": "guild.home.villain",
+   "lines": [
+    "At the base. The best plot, naturally.",
+    "With the guild. I had no say in the view."
+   ]
+  },
+  {
+   "key": "guild.out.base",
+   "lines": [
+    "Oh. I see. Well, it was good while it lasted.",
+    "If that’s what you think is best. Goodbye, then."
+   ]
+  },
+  {
+   "key": "guild.out.hero",
+   "lines": [
+    "I understand. You know where to find me if you need help."
+   ]
+  },
+  {
+   "key": "guild.out.villain",
+   "lines": [
+    "You can’t throw me out. I was leaving.",
+    "You’ll regret this. Slowly."
+   ]
   }
  ],
  "pairs": [

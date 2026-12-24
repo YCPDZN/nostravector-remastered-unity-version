@@ -49,6 +49,10 @@ namespace Nostravector
         public const float Roam = 17f;
         /// <summary>Seconds of three good blows, of a wave goodbye, and of walking until somebody beams the rest of the way.</summary>
         const float Job = 3.4f, Wave = 2.4f, Patience = 5f;
+        /// <summary>Seconds after which somebody who cannot find the way out is gone anyway, once the player is so many metres away.</summary>
+        const float LongGone = 45f, OutOfReach = 15f;
+        /// <summary>For an escort: how near the first of them walks, how far apart they are, from where on they come along again, and where they are left behind.</summary>
+        const float Heel = 2.2f, Gap = 0.6f, Trail = 7f, LeftBehind = 32f, Swiftest = 10f;
         const float Edge = 34f, Lost = 125f, WalkSpeed = 1.35f, RunSpeed = 3.3f, Personal = 1.0f;
 
         public readonly List<ResidentAgent> Around = new List<ResidentAgent>();
@@ -71,6 +75,10 @@ namespace Nostravector
         public bool digs = true;
         /// <summary>For a crowd that has come to work: where somebody stands next and what they work on, in the scene, or null for nothing to do.</summary>
         public Func<ResidentAgent, (Vector2 stand, Vector2 spot)?> Chore;
+        /// <summary>They go wherever the player goes, and beam after them where their legs are not enough.</summary>
+        public bool escort;
+        /// <summary>How fast the player is, in metres a second. Whoever goes with them keeps up.</summary>
+        public float hurry;
         /// <summary>A piece of work is done, and one blow of it.</summary>
         public Action<ResidentAgent> Worked, Hammered;
         /// <summary>They come and go in a beam of light rather than on foot. True for coming.</summary>
@@ -153,7 +161,7 @@ namespace Nostravector
                 if (known >= 0)
                 {
                     // Whoever works goes where the work is. The others go home, or back to the lantern, on foot.
-                    if (Chore != null) (_, a.centre, a.roam) = here[known];
+                    if (Chore != null || escort) (_, a.centre, a.roam) = here[known];
                     else if (a.centre != here[known].centre && a != Listener && a != Rival && a.task?.doing != ResidentAgent.Doing.Leave)
                     {
                         Part(a);
@@ -199,14 +207,7 @@ namespace Nostravector
             };
             if (r.worn != null && r.worn.Exists(w => !string.IsNullOrEmpty(w))) Armoury.Dress(agent.actor, r.look, catalog, r.worn);
             if (r is Stranger { local: Local known }) known.Dress(agent.actor); else agent.actor.Wield(Arms.For(r, agent.mind, agent.level));
-            if (scattered)
-                for (int i = 0; i < 8; i++)
-                {
-                    float round = Random.Range(0f, Mathf.PI * 2f);
-                    var out_ = new Vector2(Mathf.Cos(round), Mathf.Sin(round));
-                    agent.at = Landing != null ? Landing() - Origin + out_ * (3.4f - i * 0.2f) : centre + out_ * (roam * Mathf.Sqrt(Random.value) * (1f - i * 0.1f));
-                    if (Open == null || Open(Stand(agent.at))) break;
-                }
+            if (scattered) Land(agent);
             agent.actor.ground = Stand(agent.at);
             Around.Add(agent);
             if (Beamed != null)
@@ -326,8 +327,52 @@ namespace Nostravector
 
         // ------------------------------------------------------------ choosing
 
+        /// <summary>Where somebody of an escort stops: they come one behind the other rather than all to the same spot.</summary>
+        float Place(ResidentAgent a) => Heel + Gap * Mathf.Max(0, Around.IndexOf(a));
+
+        /// <summary>Whoever goes with the player drops everything when they walk on, and beams over when they are out of sight.</summary>
+        void KeepUp(ResidentAgent a)
+        {
+            if (a == Listener || a == Rival || a.task?.doing == ResidentAgent.Doing.Leave) return;
+            float far = (a.at - Player).magnitude;
+            if (far > LeftBehind)
+            {
+                if (clock < nextCatch) return;
+                nextCatch = clock + 0.2f;
+                Part(a);
+                Beamed?.Invoke(a, false);
+                Land(a);
+                a.pace = 0f;
+                a.actor.ground = Stand(a.at);
+                Go(a, ResidentAgent.Doing.Idle, 0.4f, null);
+                Beamed?.Invoke(a, true);
+            }
+            else if (far > Trail && a.task != null && a.task.doing != ResidentAgent.Doing.Follow) { Part(a); a.task = null; }
+        }
+        float nextCatch;
+
+        /// <summary>Somewhere free close to the player, or in their own patch.</summary>
+        void Land(ResidentAgent a)
+        {
+            for (int i = 0; i < 8; i++)
+            {
+                float round = Random.Range(0f, Mathf.PI * 2f);
+                var out_ = new Vector2(Mathf.Cos(round), Mathf.Sin(round));
+                a.at = Landing != null ? Landing() - Origin + out_ * (3.4f - i * 0.2f) : a.centre + out_ * (a.roam * Mathf.Sqrt(Random.value) * (1f - i * 0.1f));
+                if (Open == null || Open(Stand(a.at))) break;
+            }
+        }
+
         void Choose(ResidentAgent a)
         {
+            if (escort)
+            {
+                if ((a.at - Player).magnitude > Place(a) + 1.6f) { Go(a, ResidentAgent.Doing.Follow, 12f, null); return; }
+                float whim = Random.value;
+                Go(a, whim < 0.04f ? ResidentAgent.Doing.Cheer : whim < 0.10f ? ResidentAgent.Doing.Dance : ResidentAgent.Doing.Idle, Random.Range(1.2f, 3f), null);
+                if (whim > 0.93f) Mutter(a);
+                return;
+            }
             if (Chore != null)
             {
                 if (!(Chore(a) is (Vector2 stand, Vector2 spot) job)) { Go(a, ResidentAgent.Doing.Idle, 1.5f, null); return; }
@@ -470,7 +515,7 @@ namespace Nostravector
         {
             clock += dt;
             if (clock >= nextLook) { nextLook = clock + 2f; ComeAndGo(now); }
-            if (clock >= nextSocial && !Ring.HasValue) { nextSocial = clock + Random.Range(6f, 11f); Socialise(); }
+            if (clock >= nextSocial && !Ring.HasValue && !escort) { nextSocial = clock + Random.Range(6f, 11f); Socialise(); }
             for (int i = replies.Count - 1; i >= 0; i--)
                 if (clock >= replies[i].at)
                 {
@@ -483,6 +528,7 @@ namespace Nostravector
             {
                 var a = Around[i];
                 if (a.sayingFor > 0f && (a.sayingFor -= dt) <= 0f) a.saying = null;
+                if (escort) KeepUp(a);
                 if (a.task == null) { if (Ring.HasValue) Go(a, ResidentAgent.Doing.Idle, 4f, null); else Choose(a); }
                 if (Act(a, dt)) continue;
                 Around.RemoveAt(i);
@@ -508,7 +554,7 @@ namespace Nostravector
             Vector2? to = task.to;
             float stop = 0.35f;
             bool toPlayer = task.doing == ResidentAgent.Doing.Visit || task.doing == ResidentAgent.Doing.Follow;
-            if (toPlayer) { to = Player; stop = task.doing == ResidentAgent.Doing.Visit ? 2.1f : 2.8f; }
+            if (toPlayer) { to = Player; stop = escort ? Place(a) : task.doing == ResidentAgent.Doing.Visit ? 2.1f : 2.8f; }
 
             // Walls grow in their way while they build, so whoever does not get through beams over.
             if (task.doing == ResidentAgent.Doing.Work && task.time > Patience && task.waited == 0f && (to.Value - a.at).magnitude > 0.6f)
@@ -525,7 +571,9 @@ namespace Nostravector
             bool going = left > (a.pace > 0.1f ? stop : stop + 0.6f);
             bool run = task.run || (toPlayer && left > 8f);
             float speed = going ? (run ? RunSpeed : a.mind.Is("lazy") ? WalkSpeed * 0.8f : WalkSpeed) : 0f;
-            a.pace = Mathf.MoveTowards(a.pace, speed, dt * 5f);
+            // An escort is as fast as the player, and a little faster while it has some way to make up.
+            if (escort && going && task.doing == ResidentAgent.Doing.Follow) speed = Mathf.Clamp(Mathf.Max(hurry, left > stop + 2.5f ? RunSpeed : WalkSpeed) * (left > stop + 1.5f ? 1.3f : 1f), WalkSpeed, Swiftest);
+            a.pace = Mathf.MoveTowards(a.pace, speed, dt * (escort ? 14f : 5f));
 
             if (going)
             {
@@ -545,7 +593,7 @@ namespace Nostravector
             }
             Gesture(a, going, dt);
 
-            bool gone = task.doing == ResidentAgent.Doing.Leave && !going && (Beamed == null || task.waited > Wave);
+            bool gone = task.doing == ResidentAgent.Doing.Leave && (!going && (Beamed == null || task.waited > Wave) || task.time > LongGone && (a.at - Player).magnitude > OutOfReach);
             float spent = task.doing == ResidentAgent.Doing.Follow ? task.time : task.waited;
             if (gone) { Beamed?.Invoke(a, false); return false; }
             if (spent > task.length || (task.time > 45f && task.doing != ResidentAgent.Doing.Listen && task.doing != ResidentAgent.Doing.Leave))

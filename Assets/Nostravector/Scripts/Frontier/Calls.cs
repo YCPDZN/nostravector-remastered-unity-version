@@ -90,7 +90,7 @@ namespace Nostravector
             bool Is(WandererLook look) => Speech.Name(look.callsign) == who;
             var mate = party.All.FirstOrDefault(c => c.file.name == who);
             if (mate != null) return mate.file.Look(catalog) ?? PrologueDirector.JamesLook(catalog);
-            var one = save.residents.Find(r => r.id == who) ?? save.residents.Find(r => Is(r.look)) ?? crowd.Around.Concat(folk.crowd.Around).FirstOrDefault(a => Is(a.who.look))?.who;
+            var one = save.residents.Find(r => r.id == who) ?? save.residents.Find(r => Is(r.look)) ?? Ours.recruits.Find(r => r.id == who || Is(r.look)) ?? crowd.Around.Concat(folk.crowd.Around).FirstOrDefault(a => Is(a.who.look))?.who;
             return one?.look;
         }
 
@@ -99,7 +99,7 @@ namespace Nostravector
         {
             var names = party.All.Where(c => c.Shown && (c.who.at - player.at).sqrMagnitude < InPicture * InPicture).Select(c => c.file.name).ToList();
             var others = crowd.gameObject.activeSelf ? crowd.Around.Concat(folk.crowd.Around) : folk.crowd.Around;
-            others = others.Concat(hands.Around);
+            others = others.Concat(hands.Around).Concat(band.Around);
             names.AddRange(others.Where(a => (a.actor.ground - player.at).sqrMagnitude < InPicture * InPicture).OrderBy(a => (a.actor.ground - player.at).sqrMagnitude).Select(a => Speech.Name(a.who.look.callsign)));
             return names.Distinct();
         }
@@ -132,6 +132,10 @@ namespace Nostravector
                 case Contact.Kind.Companion:
                     Write(who, Texting.OrderIn(words) is Order order ? party.Texted(who.mate, order) : texting.Line(who.id, about));
                     break;
+                case Contact.Kind.Resident when Ours.Has(who.id) && Texting.OrderIn(words) is Order told && (told == Order.Follow || told == Order.Base):
+                    Muster(who.who, told == Order.Follow);
+                    Write(who, texting.Say(told == Order.Follow ? "guild.follow" : "guild.stay", who.who, who.mind));
+                    break;
                 // "Help me with my house" brings them here, and "Can I help with your house?" is an offer.
                 case Contact.Kind.Resident when about == "build" && words.IndexOf("your ", StringComparison.OrdinalIgnoreCase) < 0: Text(who); break;
                 case Contact.Kind.Resident when about == "build": Write(who, texting.Say(NextPiece(who.who, DateTime.UtcNow) != null || JobAt(who.who, DateTime.UtcNow) != null ? "help.yes" : "help.no", who.who, who.mind)); break;
@@ -158,9 +162,10 @@ namespace Nostravector
                 return ("Still in " + met, false);
             }
             var now = DateTime.UtcNow;
-            if (Helps(who.who)) { texting.place = continent ?? Residents.Antarctica; return ("Right beside you", false); }
+            if (Helps(who.who) || Follows(who.who)) { texting.place = continent ?? Residents.Antarctica; return ("Right beside you", false); }
             var stop = lives.Now(who.who, now);
-            texting.place = stop.Away ? WorldPlaces.Continent(stop.landmark.latitude, stop.landmark.longitude) : Residents.Antarctica;
+            // A roommate is at home wherever the player's house stands.
+            texting.place = stop.landmark != null ? WorldPlaces.Continent(stop.landmark.latitude, stop.landmark.longitude) : Residents.Antarctica;
             return (lives.Words(who.who, now), stop.Away);
         }
 
@@ -190,7 +195,7 @@ namespace Nostravector
         {
             long now = DateTime.UtcNow.Ticks;
             // Whoever gets no answer stops trying.
-            var people = Contacts().Where(c => !c.gone && !(c.who != null && Helps(c.who)) && save.phone.With(c.id).Unread(now) < 2).ToList();
+            var people = Contacts().Where(c => !c.gone && !(c.who != null && (Helps(c.who) || Follows(c.who))) && save.phone.With(c.id).Unread(now) < 2).ToList();
             if (people.Count == 0) return;
             var mates = people.Where(c => c.kind == Contact.Kind.Companion).ToList();
             var others = people.Where(c => c.who != null).ToList();

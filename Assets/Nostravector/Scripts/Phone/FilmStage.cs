@@ -392,7 +392,7 @@ namespace Nostravector
             if (which != eye || film == null || lit) return;
             lit = true;
             outside.Clear();
-            foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l != sun && l.enabled && l.type == LightType.Directional) { outside.Add(l); l.enabled = false; }
+            foreach (var l in FindObjectsByType<Light>()) if (l != sun && l.enabled && l.type == LightType.Directional) { outside.Add(l); l.enabled = false; }
             sun.enabled = true;
             for (int i = 0; i < Kept.Length; i++) keep[i] = Shader.GetGlobalVector(Kept[i]);
             around = RenderSettings.ambientProbe; mode = RenderSettings.ambientMode;

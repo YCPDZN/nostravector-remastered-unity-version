@@ -29,7 +29,7 @@ namespace Nostravector
             story.town = camp.town;
             story.James.town = camp.town;
             story.James.ore = camp.ore;
-            lives = new ResidentLives(save.residents, save.works);
+            lives = new ResidentLives(save.residents, save.works, save.guild);
             OpenHomes();
             houses = new Neighbourhood(planet, camp.town, lives, save.residents);
             tale = CampStory.Begin(planet, story, ui, camp, player, save);
@@ -87,6 +87,7 @@ namespace Nostravector
             // The chat in the corner is for what the player can hear.
             folk.crowd.Said += (agent, text) => { if ((agent.at - folk.crowd.Player).magnitude < 12f) ui.Log(agent, text); };
             OpenCrew();
+            OpenGuild(rich);
             Gather(false);
             if (StationDirector.JustDreamt) StartCoroutine(Woken());
         }
@@ -165,6 +166,7 @@ namespace Nostravector
             foreach (var a in crowd.Around) yield return a.actor.ground;
             foreach (var a in folk.crowd.Around) yield return a.actor.ground;
             foreach (var a in hands.Around) yield return a.actor.ground;
+            foreach (var a in band.Around) yield return a.actor.ground;
         }
 
         // ------------------------------------------------------------ places
@@ -204,15 +206,23 @@ namespace Nostravector
             var here = new List<(Resident, Vector2, float)>();
             if (tale.Storm > 0.3f && planet.PlaceOf(player.at).latitude < -62.0) return here;      // nobody stands about in that
             // While the crowd is at the lantern, only houses near it count.
-            var near = planet.AtHome ? lives.Lodges.Where(l => Planet.Between(Terra.Direction(l.latitude, l.longitude), planet.DirectionAt(Stand(Vector2.zero))) < Planet.HomeReach).ToList() : new List<Landmark>();
-            foreach (var r in save.residents)
+            var near = planet.AtHome ? Homes().Where(l => Planet.Between(Terra.Direction(l.latitude, l.longitude), planet.DirectionAt(Stand(Vector2.zero))) < Planet.HomeReach).ToList() : new List<Landmark>();
+            foreach (var r in Everyone)
             {
-                if (Helps(r) && (talkingTo?.who != r || hands.Around.Exists(a => a.who == r))) continue;      // they are with the player
+                if ((Helps(r) || Follows(r)) && (talkingTo?.who != r || hands.Around.Exists(a => a.who == r) || band.Around.Exists(a => a.who == r))) continue;      // they are with the player
                 var stop = lives.Now(r, now);
-                if (stop.kind == Stop.Kind.House && stop.landmark != null)
+                if (!stop.Away && stop.landmark != null)
                 {
+                    // Two homes can be so close together that the crowd of one is the crowd of the other.
+                    if (meeting != null ? !Neighbouring(stop.landmark, meeting) : !near.Contains(stop.landmark)) continue;
+                    if (stop.landmark == lives.Base)
+                    {
+                        if (stop.kind == Stop.Kind.House && colony.Porch(r) is Vector3 step) here.Add((r, Flat(step) - crowd.Origin, 3.2f));
+                        else here.Add((r, Flat(planet.Stand(stop.landmark.latitude, stop.landmark.longitude)) - crowd.Origin, 12f));
+                        continue;
+                    }
                     // A roommate is at the player's house, wherever that stands. What counts is the way from where the crowd is gathered.
-                    if ((meeting != null ? stop.landmark == meeting : near.Contains(stop.landmark)) && Indoors(r) is Vector2 room) here.Add((r, room - crowd.Origin, 2.6f));
+                    if (Indoors(r) is Vector2 room) here.Add((r, room - crowd.Origin, 2.6f));
                 }
                 else if (meeting != null) { if (stop.kind == Stop.Kind.There && stop.landmark == meeting) here.Add((r, Vector2.zero, 10f)); }
                 else if (stop.kind == Stop.Kind.Station) here.Add((r, Vector2.zero, ResidentCrowd.Roam));
@@ -220,6 +230,11 @@ namespace Nostravector
             }
             return here;
         }
+
+        /// <summary>The player's own houses with somebody in them, and the base of the guild.</summary>
+        IEnumerable<Landmark> Homes() => lives.Base is Landmark ours ? lives.Lodges.Append(ours) : lives.Lodges;
+
+        static bool Neighbouring(Landmark a, Landmark b) => a == b || Planet.Between(Terra.Direction(a.latitude, a.longitude), Terra.Direction(b.latitude, b.longitude)) < Met;
 
         /// <summary>The crowd belongs to the lantern, or to the landmark the player has come to.</summary>
         void Gather(bool moved)
@@ -230,14 +245,16 @@ namespace Nostravector
             if (!planet.AtHome)
             {
                 var here = planet.DirectionAt(player.at);
-                foreach (var l in ResidentLives.Landmarks.Concat(lives.Lodges)) if (Planet.Between(here, Terra.Direction(l.latitude, l.longitude)) < Met) meeting = l;
+                // Where two of them overlap, the one the player came to first stays.
+                foreach (var l in ResidentLives.Landmarks.Concat(Homes())) if (Planet.Between(here, Terra.Direction(l.latitude, l.longitude)) < Met && (meeting == null || meeting != before)) meeting = l;
             }
             bool others = meeting != before || meeting == null && !planet.AtHome;
             if (!others && !moved) return;
-            if (others && talkingTo != null) StopTalking();
+            if (others && talkingTo != null && CrowdOf(talkingTo) == crowd) StopTalking();
             crowd.MoveTo(meeting != null ? Flat(planet.Stand(meeting.latitude, meeting.longitude)) : Vector2.zero, others);
             speech.place = meeting != null ? WorldPlaces.Continent(meeting.latitude, meeting.longitude) : Residents.Antarctica;
-            if (others && meeting != null && lives.Lodges.Contains(meeting)) ui.Notice("WELCOME HOME", string.Join(", ", save.residents.Where(r => lives.Lodge(r) == meeting).Take(3).Select(r => Speech.Name(r.look.callsign))).ToUpperInvariant(), 4f);
+            if (others && meeting != null && meeting == lives.Base) ui.Notice("WELCOME HOME", Ours.name.ToUpperInvariant(), 4f);
+            else if (others && meeting != null && lives.Lodges.Contains(meeting)) ui.Notice("WELCOME HOME", string.Join(", ", save.residents.Where(r => lives.Lodge(r) == meeting).Take(3).Select(r => Speech.Name(r.look.callsign))).ToUpperInvariant(), 4f);
             else if (others && meeting != null && camp.town.Sights.At(player.at, 60f) == null) ui.Notice("YOU HAVE REACHED", meeting.name.ToUpperInvariant(), 5f);
         }
 
@@ -249,7 +266,7 @@ namespace Nostravector
         }
 
         string OfHouse(Resident r, Personality mind) =>
-            lives.Lodge(r) != null ? speech.Say("room.home", r, mind) : speech.Say(lives.HouseOf(r) < 0 ? "bunk" : ResidentLives.Finished(r, DateTime.UtcNow) ? "house" : "housing", r, mind);
+            lives.Lodge(r) == null && lives.Moved(r) ? speech.Say("guild.home", r, mind) : lives.Lodge(r) != null ? speech.Say("room.home", r, mind) : speech.Say(lives.HouseOf(r) < 0 ? "bunk" : ResidentLives.Finished(r, DateTime.UtcNow) ? "house" : "housing", r, mind);
 
         string OfTravels(Resident r, Personality mind)
         {
@@ -384,14 +401,14 @@ namespace Nostravector
             }
             foreach (var c in party.All)
                 if (!c.Follows) Add(c.file.name, "wanderer", planet.PlaceOf(c.who.at), char.ToUpperInvariant(c.Doing[0]) + c.Doing.Substring(1));
-            foreach (var r in save.residents)
+            foreach (var r in Everyone)
             {
                 var stop = lives.Now(r, now);
-                var home = stop.kind == Stop.Kind.House && stop.landmark != null ? (stop.landmark.latitude, stop.landmark.longitude) : stop.kind == Stop.Kind.House && houses.Place(r) is (double, double) house ? house : station;
+                var home = Follows(r) ? own : stop.Away && lives.Moved(r) ? (Ours.latitude, Ours.longitude) : !stop.Away && stop.landmark != null ? (stop.landmark.latitude, stop.landmark.longitude) : stop.kind == Stop.Kind.House && houses.Place(r) is (double, double) house ? house : station;
                 // Those who are about right now are where they can be seen.
-                var seen = hands.Around.Find(a => a.who == r) ?? crowd.Around.Find(a => a.who == r);
+                var seen = hands.Around.Find(a => a.who == r) ?? band.Around.Find(a => a.who == r) ?? crowd.Around.Find(a => a.who == r);
                 Add(Speech.Name(r.look.callsign), "resident", seen != null ? planet.PlaceOf(seen.actor.ground) : ResidentLives.Place(stop, home), lives.Words(r, now));
-                if (close && houses.Place(r) is (double, double) theirs) Add(Speech.Name(r.look.callsign) + "\u2019s house", "home", theirs);
+                if (close && (colony.Place(r) ?? houses.Place(r)) is (double, double) theirs) Add(Speech.Name(r.look.callsign) + "\u2019s house", "home", theirs);
             }
             foreach (var s in save.works.sites)
             {
@@ -402,6 +419,7 @@ namespace Nostravector
             if (!close) foreach (var (name, latitude, longitude) in WorldPlaces.Landscapes) Add(name, "region", (latitude, longitude));
             if (close) foreach (var a in animals.Around) Add(a.kind.name, "animal", planet.PlaceOf(a.at));
             foreach (var s in Sights.Story) if (s.id == "ferry" ? save.station.dreamt : s.id == "farm" ? save.station.called : save.station.landed) Add(s.name, "camp", (s.latitude, s.longitude), s.country);
+            if (lives.Base is Landmark ours) Add("Base of " + Ours.name, "home", (ours.latitude, ours.longitude), $"In {Ours.place}");
             foreach (var r in save.works.rovers) Add("Rover", "home", (r.latitude, r.longitude));
 
             var reached = save.station.continents;

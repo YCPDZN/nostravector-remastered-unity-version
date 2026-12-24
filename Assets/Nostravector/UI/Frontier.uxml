@@ -121,6 +121,8 @@
             <ui:Label class="hints__text" text="Build" picking-mode="Ignore" />
             <ui:Label class="hints__key" text="G" picking-mode="Ignore" />
             <ui:Label class="hints__text" text="Orders" picking-mode="Ignore" />
+            <ui:Label class="hints__key" text="U" picking-mode="Ignore" />
+            <ui:Label class="hints__text" text="Guild" picking-mode="Ignore" />
             <ui:Label class="hints__key" text="L" picking-mode="Ignore" />
             <ui:Label class="hints__text" text="Alignment" picking-mode="Ignore" />
             <ui:Label class="hints__key" text="M" picking-mode="Ignore" />

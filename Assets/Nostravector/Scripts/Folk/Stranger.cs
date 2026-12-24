@@ -36,7 +36,8 @@ namespace Nostravector
 
         /// <summary>Thinks somebody up. The same id always gives the same person.</summary>
         /// <param name="names">Lists of words by key, from FolkLines.</param>
-        public static Stranger Made(string id, Species species, bool onTheRoad, Func<string, string[]> names, SpeciesCatalog catalog)
+        /// <param name="turn">Men and women take turns: even numbers have a man's body, odd ones a woman's. Null leaves it to chance.</param>
+        public static Stranger Made(string id, Species species, bool onTheRoad, Func<string, string[]> names, SpeciesCatalog catalog, int? turn = null)
         {
             float H(string key) => Residents.Hash($"{id}|{key}");
             T Pick<T>(IReadOnlyList<T> from, string key) => from[Math.Min((int)(H(key) * from.Count), from.Count - 1)];
@@ -44,7 +45,8 @@ namespace Nostravector
 
             string people = species.ToString().ToLowerInvariant();
             float g = H("gender");
-            var gender = g < 0.42f ? Gender.Male : g < 0.84f ? Gender.Female : Gender.NonBinary;
+            bool second = turn.HasValue ? (turn.Value & 1) == 1 : g < 0.84f ? g >= 0.42f : H("build") >= 0.5f;
+            var gender = g >= 0.84f ? Gender.NonBinary : second ? Gender.Female : Gender.Male;
             string name;
             if (species == Species.Human) name = Pick(names($"names.human.{(gender == Gender.Male ? "male" : gender == Gender.Female ? "female" : "nb")}"), "first") + " " + Pick(names("names.human.last"), "last");
             else
@@ -53,7 +55,7 @@ namespace Nostravector
                 var families = names($"names.{people}.last");
                 if (families != null) name += " " + Pick(families, "last");
             }
-            var look = new WandererLook { callsign = name.ToUpperInvariant(), species = species, gender = gender, build = H("build") < 0.5f ? 0 : 1, beard = H("beard") < 0.55f };
+            var look = new WandererLook { callsign = name.ToUpperInvariant(), species = species, gender = gender, build = gender == Gender.NonBinary ? (second ? 1 : 0) : H("build") < 0.5f ? 0 : 1, beard = H("beard") < 0.55f };
             if (catalog != null)
             {
                 var entry = catalog[species];

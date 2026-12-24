@@ -31,6 +31,8 @@ namespace Nostravector
         Vector3 player;
         /// <summary>Everybody stays indoors.</summary>
         public bool indoors;
+        /// <summary>Who does not belong to a place any more, because they joined the player's guild.</summary>
+        public Func<string, bool> Taken = _ => false;
 
         public Folk(Planet planet, Settlement town, SpeciesCatalog catalog, ResidentCrowd residents, Func<float, float, float> height)
         {
@@ -61,11 +63,16 @@ namespace Nostravector
 
         // ------------------------------------------------------------ who is about
 
-        Stranger Person(string id, Species species, bool onTheRoad) =>
-            known.TryGetValue(id, out var s) ? s : known[id] = Stranger.Made(id, species, onTheRoad, speech.Words, catalog);
+        Stranger Person(string id, Species species, bool onTheRoad, int turn) =>
+            known.TryGetValue(id, out var s) ? s : known[id] = Stranger.Made(id, species, onTheRoad, speech.Words, catalog, turn);
 
         /// <summary>All who could be met near the player, and where they stay.</summary>
-        public List<(Resident who, Vector2 centre, float roam)> Present(DateTime now) => About(player, now);
+        public List<(Resident who, Vector2 centre, float roam)> Present(DateTime now)
+        {
+            var all = About(player, now);
+            all.RemoveAll(h => Taken(h.who.id));
+            return all;
+        }
 
         public List<(Resident who, Vector2 centre, float roam)> About(Vector3 player, DateTime now)
         {
@@ -103,6 +110,9 @@ namespace Nostravector
                 }
             var haunts = v.mason.haunts;
             int turn = (int)(Residents.Hash(v.sight.id + day) * Stranger.Peoples.Length), number = 0;
+            // Of every people a man and a woman take turns, or a town could be full of Grek women on one day and have none on the next.
+            var turns = new int[Enum.GetValues(typeof(Species)).Length];
+            for (int i = 0; i < turns.Length; i++) turns[i] = Residents.Hash($"{day}.{i}.{v.sight.id}") < 0.5f ? 0 : 1;
             for (int i = 0; i < haunts.Count; i++)
             {
                 var (spot, roam) = haunts[i];
@@ -114,7 +124,8 @@ namespace Nostravector
                 {
                     // They take turns through the ten, so every town has its share of each.
                     var species = Stranger.Peoples[(turn + number++) % Stranger.Peoples.Length];
-                    if (near) here.Add((Person($"{v.sight.id}.{day}.{i}.{k}", species, false), new Vector2(scene.x, scene.z), Mathf.Clamp(roam, 2.5f, 14f)));
+                    int sex = turns[(int)species]++;
+                    if (near) here.Add((Person($"{v.sight.id}.{day}.{i}.{k}", species, false, sex), new Vector2(scene.x, scene.z), Mathf.Clamp(roam, 2.5f, 14f)));
                 }
             }
         }

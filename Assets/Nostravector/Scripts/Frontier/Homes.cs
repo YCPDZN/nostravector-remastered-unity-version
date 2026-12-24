@@ -64,11 +64,11 @@ namespace Nostravector
         /// <summary>Whose house the player stands at, if there is something to do there.</summary>
         Resident Helpable()
         {
-            if (!planet.AtHome || player.airborne || player.swimming) return null;
+            if (player.airborne || player.swimming) return null;
             // What stands of a house takes some counting, and it changes slowly.
             if (Time.time < helpableAt) return helpable;
             helpableAt = Time.time + 0.25f;
-            helpable = houses.At(player.at, AtHouse);
+            helpable = (planet.AtHome ? houses.At(player.at, AtHouse) : null) ?? colony.At(player.at, AtHouse);
             var now = DateTime.UtcNow;
             return helpable = helpable != null && (NextPiece(helpable, now) != null || JobAt(helpable, now) != null) ? helpable : null;
         }
@@ -130,6 +130,7 @@ namespace Nostravector
             }
             if (built == 0) return;
             houses.Refresh(r, now);
+            colony.Refresh(r, now);
             camp.Raised();
             ui.Gain(built == 1 ? $"One more piece of {name}\u2019s house stands" : $"{built} more pieces of {name}\u2019s house stand");
             bool done = !stood && ResidentLives.Finished(r, now);
@@ -181,8 +182,10 @@ namespace Nostravector
             bool ours = lodging.Of(r) != null;
             if (Helps(r)) choices.Add(("That\u2019s enough for today. Thank you!", () => { Release(crew.Find(h => h.who == r)); StopTalking(); }));
             else choices.Add(("Can you help me with my house?", () => AskHand(r, mind)));
-            if (lives.HouseOf(r) >= 0) choices.Add(("Can I help with your house?", () => AboutHome(OfHelp(r, mind))));
-            if (!ours) choices.Add(("Do you want to be my roommate?", () => AskIn(r, mind)));
+            if (lives.HouseOf(r) >= 0 || colony.House(r).HasValue) choices.Add(("Can I help with your house?", () => AboutHome(OfHelp(r, mind))));
+            // Whoever is only in the guild lives with the guild.
+            if (Ours.IsRecruit(r.id)) { }
+            else if (!ours) choices.Add(("Do you want to be my roommate?", () => AskIn(r, mind)));
             else
             {
                 choices.Add(("How do you like living with me?", () => AboutHome(speech.Say("room.life", r, mind))));
@@ -201,6 +204,13 @@ namespace Nostravector
         {
             var now = DateTime.UtcNow;
             string line = speech.Say(NextPiece(r, now) != null || JobAt(r, now) != null ? "help.yes" : "help.no", r, mind);
+            if (lives.Moved(r))
+            {
+                if (!(colony.House(r) is Vector3 house)) return line;
+                var way = Flat(house) - Flat(player.at);
+                ui.Gain(way.magnitude < 2000f ? $"{Speech.Name(r.look.callsign)}\u2019s house: {way.magnitude:0} m {Winds[(Mathf.RoundToInt((Angle(Vector2.zero, way) - planet.NorthIn(player.at)) / 45f) + 16) % 8]} of here. Press {(Mobile.On ? "USE" : "E")} there to help" : $"{Speech.Name(r.look.callsign)}\u2019s house stands at the base of {Ours.name}. Press {(Mobile.On ? "USE" : "E")} there to help");
+                return line;
+            }
             if (!(houses.Ground(r) is Vector2 door)) return line;
             int wind = Mathf.RoundToInt(Mathf.Atan2(door.x, door.y) * Mathf.Rad2Deg / 45f);
             ui.Gain($"{Speech.Name(r.look.callsign)}\u2019s house: {door.magnitude:0} m {Winds[(wind + 8) % 8]} of the lantern in Antarctica. Press {(Mobile.On ? "USE" : "E")} there to help");

@@ -45,6 +45,8 @@ namespace Nostravector
         /// <summary>A kindness to one of them, a threat, and a look at the alignment chart.</summary>
         public Action<Companion> Shared, Threatened;
         public Action Charted;
+        /// <summary>The guild is asked for.</summary>
+        public Action Guild;
 
         /// <summary>What happens now is between the player and somebody else.</summary>
         public bool Absent;
@@ -304,6 +306,7 @@ namespace Nostravector
                 page.rows.Add(new CraftRow { label = "Intimidate", note = Mobile.On ? "" : "7", about = "Remind them who gives the orders. An evil deed: \u22124.", chosen = () => { ui.CloseSheet(); Threatened(rival); } });
             }
             page.rows.Add(new CraftRow { label = "Alignment", note = Mobile.On ? "" : "L", about = "Where you stand between hero and villain, and what your companions have become beside you.", chosen = () => Charted() });
+            page.rows.Add(new CraftRow { label = "Guild", note = Mobile.On ? "" : "U", about = "Those who go where you go, and live where you want to live.", chosen = () => Guild() });
             page.rows.Add(new CraftRow { heading = true, label = "IN A LATER UPDATE" });
             page.rows.Add(new CraftRow { label = "More companions", note = "later", dim = true, about = Later, chosen = () => ui.Gain(Later, false) });
             trading = false;

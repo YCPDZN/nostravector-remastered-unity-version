@@ -29,6 +29,7 @@ namespace Nostravector
             party.Shared = Share;
             party.Threatened = Threaten;
             party.Charted = OpenChart;
+            party.Guild = ToggleGuild;
             Darken();
         }
 
