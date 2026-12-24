@@ -127,8 +127,15 @@ namespace Nostravector
             screen.RegisterCallback<PointerMoveEvent>(e => { if (screen.HasPointerCapture(e.pointerId)) stage.Turn(-e.deltaPosition.x * 0.35f); });
             screen.RegisterCallback<PointerUpEvent>(e => { if (screen.HasPointerCapture(e.pointerId)) screen.ReleasePointer(e.pointerId); });
 
-            FillCredits(root.Q("creditsBody"));
+            var creditsBody = root.Q("creditsBody");
             var creditsBack = root.Q<MenuItem>("creditsBack");
+            FillCredits(creditsBody);
+            if (Mobile.On)
+            {
+                // The names scroll, the way back stays.
+                Mobile.Rows(creditsView).Add(creditsBody);
+                creditsBack.BringToFront();
+            }
             creditsBack.Chosen += Back;
             creditLines.Add(creditsBack);
             Watch(creditsBack);

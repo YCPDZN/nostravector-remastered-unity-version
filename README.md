@@ -174,3 +174,9 @@ A sci-fi game made in Unity: the Unity version of Nostravector Remastered.
 - Silas Brennan has no model of his own. `"helmet": true` in his file puts Croxian's armour from `Art/Human` in his colours under a closed helmet. The colours and the helmet are in `Scripts/Frontier/JamesMeeting.cs`, so he looks the same on the ice.
 - Vishara, Nyrexia, Alexia, Am-Grek, Timpur IV, Khazglar, Charon and Kizna have only the five bones they breathe and look around with. The three sisters share one model and differ only in `_BaseColor.jpg`. Kizna is Charon's model, slimmer (0.84 wide, 0.9 deep), with her own paint from Nostra Tactics 2.
 - The other story characters have a full skeleton for animation. Turn on **Hide faces between limbs** (`_Posed`) on their material before moving their arms: their hands are modelled joined to their thighs.
+
+## Credits
+
+- The Oilkoumene are based on the [Oikoumene](https://spore.fandom.com/wiki/Fiction:Oikoumene), a species created by **Cyrannian** on [SporeWiki](https://spore.fandom.com), whose text is shared under [CC BY-SA](https://creativecommons.org/licenses/by-sa/3.0/). Their name, looks and story were changed for NOSTRAVECTOR. The Cyrannus Galaxy comes from the same wiki
+- Obsidnia, Tyronilhus and Tyrotaronus were created by **cheafpic**, from the Cheafpic Fiction Wiki
+- The credits shown in the game are in `UI/Credits.txt`, one `Role: Name` per line

@@ -760,7 +760,7 @@
 }
 
 .credits__role {
-    margin-top: 18px;
+    margin-top: 12px;
     font-size: 16px;
     letter-spacing: 7px;
     color: var(--slate);
