@@ -21,6 +21,7 @@ namespace Nostravector
         public bool FrontView { get; set; }
 
         public SpeciesCatalog Catalog => catalog;
+        public WandererBody Body => current;
         public float Height => current != null ? current.Height : 1.85f;
 
         void Awake()
@@ -70,6 +71,17 @@ namespace Nostravector
         public void Face(float degrees) => targetYaw = yaw + Mathf.DeltaAngle(yaw, degrees);
 
         public void Turn(float degrees) => targetYaw += degrees;
+
+        /// <summary>At once, for a cut.</summary>
+        public void Snap(float degrees) { targetYaw = degrees; Settle(); }
+
+        /// <summary>Stands as they were told to, without turning there first.</summary>
+        public void Settle()
+        {
+            yaw = targetYaw;
+            velocity = 0f;
+            transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
+        }
 
         void Update()
         {

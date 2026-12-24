@@ -30,6 +30,7 @@ namespace Nostravector
         FaceMotion motion;
         Features features;
         Vector4 pose;
+        Matrix4x4 outOfFace = Matrix4x4.identity;
         MeshRenderer face, hair;
         bool? painted;
         float dusk;
@@ -58,6 +59,13 @@ namespace Nostravector
         /// <summary>Moves the lips to a recording that plays, or to the words when there is none. "seconds" is how long the words take.</summary>
         public void Speak(AudioSource voice, string words, float seconds) { if (motion != null) motion.Speak(voice, words, seconds); }
         public void Hush() { if (motion != null) motion.Hush(); }
+
+        /// <summary>Something else has their face: the jaw hangs at least this far open, 1 is as far as it should go, and the eyes do not blink.</summary>
+        public void Possess(float gape, bool staring) { if (motion != null) { motion.Gape = gape; motion.Staring = staring; } }
+
+        /// <summary>The eyes that can be seen, and where they are in the scene. Only while the face is alive.</summary>
+        public int EyeCount => features != null && pose.w > 0f ? Mathf.Min(features.eyes.Length / 6, Eyes.Length) : 0;
+        public Vector3 Eye(int i) => outOfFace.MultiplyPoint3x4(new Vector3(features.eyes[i * 6], features.eyes[i * 6 + 1], (features.depth[0] + features.depth[1]) * 0.5f));
 
         /// <summary>Finds out whose face this is.</summary>
         void Look()
@@ -92,6 +100,7 @@ namespace Nostravector
             // A head from the wardrobe is measured by itself, without the armour under it.
             if (TakesHead) modelled = face.transform.worldToLocalMatrix;
             pose = how;
+            outOfFace = modelled.inverse;
             for (int i = 0; i < FaceRows.Length; i++) block.SetVector(FaceRows[i], modelled.GetRow(i));
             Send();
         }

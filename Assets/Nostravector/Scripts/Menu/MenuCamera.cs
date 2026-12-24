@@ -36,6 +36,8 @@ namespace Nostravector
         /// <summary>Height of whoever is standing on the ridge, in metres.</summary>
         public float SubjectHeight { get; set; } = 1.85f;
         public MenuShot Current => target.id;
+        /// <summary>Somebody else frames the picture for now. The shots wait.</summary>
+        public (Vector3 eye, Quaternion look, float angle)? Held { get; set; }
 
         void Awake()
         {
@@ -82,6 +84,8 @@ namespace Nostravector
                 fov = Mathf.Lerp(fromFov, target.fieldOfView, e);
                 follow = Mathf.Lerp(fromFollow, target.follow, e);
             }
+
+            if (Held is { } held) { position = held.eye; rotation = held.look; fov = held.angle; follow = 0f; }
 
             lift = Mathf.Lerp(lift, (SubjectHeight - 1.85f) * 0.92f, 1f - Mathf.Exp(-5f * dt));
 

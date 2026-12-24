@@ -23,6 +23,15 @@ namespace Nostravector
             chestPosition = chest.localPosition;
         }
 
+        /// <summary>Leaves everything as it was modelled, for whoever moves the bones next.</summary>
+        void OnDisable()
+        {
+            if (!HasBones) return;
+            chest.localRotation = chestRest; head.localRotation = headRest;
+            armLeft.localRotation = leftRest; armRight.localRotation = rightRest;
+            chest.localPosition = chestPosition;
+        }
+
         /// <summary>Hangs something from the shoulders, so it moves with every breath.</summary>
         public void Carry(Transform item) => item.SetParent(chest, true);
 

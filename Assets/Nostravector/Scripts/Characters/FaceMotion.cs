@@ -58,6 +58,10 @@ namespace Nostravector
         float seconds, spoken, silent, loudest, open, wide;
         static readonly float[] heard = new float[512], pitches = new float[512];
 
+        /// <summary>How far the jaw hangs open at the least, and whether the eyes stay open.</summary>
+        public float Gape { get; set; }
+        public bool Staring { get; set; }
+
         public static FaceMotion Begin(WandererBody body, Transform head)
         {
             var f = body.gameObject.AddComponent<FaceMotion>();
@@ -85,6 +89,7 @@ namespace Nostravector
         {
             float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f), jaw = 0f, lips = 0f;
             if (voice != null || words != null) Say(dt, out jaw, out lips);
+            jaw = Mathf.Max(jaw, Gape);
             open = Mathf.Lerp(open, jaw, 1f - Mathf.Exp(-(jaw > open ? 30f : 18f) * dt));
             wide = Mathf.Lerp(wide, lips, 1f - Mathf.Exp(-14f * dt));
 
@@ -92,7 +97,7 @@ namespace Nostravector
             if (!near && !on) return;
             on = near;
             if (!on) { body.Still(); return; }
-            body.Live(new Vector4(Lids(), open < 0.03f ? 0f : open, wide, 1f), atRest * head.worldToLocalMatrix);
+            body.Live(new Vector4(Staring ? 0f : Lids(), open < 0.03f ? 0f : open, wide, 1f), atRest * head.worldToLocalMatrix);
         }
 
         bool Near()

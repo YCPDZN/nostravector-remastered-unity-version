@@ -915,3 +915,124 @@
     font-size: 21px;
     color: var(--silver);
 }
+
+/* ---------- the menu of a villain */
+.nightmare,
+.nightmare__rows,
+.nightmare__black {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+}
+
+.nightmare {
+    overflow: hidden;
+}
+
+.nightmare__black {
+    background-color: rgb(0, 0, 0);
+}
+
+.nightmare__strip {
+    position: absolute;
+}
+
+.nightmare__line,
+.nightmare__name {
+    position: absolute;
+    left: 53%;
+    width: 41%;
+    -unity-text-align: upper-center;
+    white-space: normal;
+    text-shadow: 0 0 14px rgba(0, 0, 0, 0.95);
+}
+
+.nightmare__line {
+    top: 80%;
+    padding: 12px 26px 40px 26px;
+    font-size: 32px;
+    color: rgb(255, 214, 204);
+    background-color: rgba(8, 1, 1, 0.55);
+    border-radius: 18px;
+}
+
+.nightmare__name {
+    bottom: 2.5%;
+    font-size: 17px;
+    letter-spacing: 30px;
+    color: rgb(226, 74, 60);
+    -unity-font-definition: var(--regular);
+}
+
+.nightmare__word,
+.nightmare__laugh {
+    position: absolute;
+    white-space: nowrap;
+    letter-spacing: 22px;
+    color: rgb(255, 59, 47);
+    text-shadow: 3px 0 0 rgba(0, 200, 190, 0.45);
+    -unity-font-definition: var(--regular);
+}
+
+.nightmare__word--soft {
+    letter-spacing: 34px;
+    color: rgb(255, 205, 194);
+    text-shadow: 0 0 12px rgba(255, 30, 20, 0.9);
+    -unity-font-definition: var(--light);
+}
+
+.nightmare__laugh {
+    right: 4%;
+    top: 7%;
+    font-size: 74px;
+    -unity-text-align: upper-right;
+}
+
+.nightmare__dark {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 30%;
+    font-size: 320px;
+    letter-spacing: 40px;
+    -unity-text-align: middle-center;
+    color: rgb(140, 6, 10);
+    -unity-font-definition: var(--regular);
+}
+
+.touch .nightmare__line {
+    top: 78%;
+    padding: 6px 16px 8px 16px;
+    font-size: 22px;
+}
+
+.touch .nightmare__name {
+    font-size: 13px;
+}
+
+.touch .nightmare__laugh {
+    font-size: 44px;
+}
+
+.touch .nightmare__dark {
+    font-size: 170px;
+}
+
+.is-nightmare .brand__wordmark {
+    -unity-background-image-tint-color: rgb(255, 128, 112);
+}
+
+.is-nightmare .brand__division {
+    color: rgb(150, 62, 56);
+}
+
+.is-nightmare .menu-item {
+    color: rgba(226, 176, 168, 0.62);
+}
+
+.is-nightmare .menu-item:hover,
+.is-nightmare .menu-item:focus {
+    color: rgb(255, 226, 219);
+}

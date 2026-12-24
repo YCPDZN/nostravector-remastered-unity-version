@@ -26,17 +26,17 @@ namespace Nostravector
         const float Handover = 0.8f;
         /// <summary>Seconds of silence between two tracks.</summary>
         static readonly Vector2 Silence = new Vector2(9f, 25f);
-        AudioClip[] tracks, next;
+        AudioClip[] tracks, next, before;
         readonly List<AudioClip> waiting = new List<AudioClip>();
         float quiet;
-        float nextLevel, held = 1f;
+        float nextLevel, levelBefore, held = 1f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() => Instance = null;
 
         void Awake()
         {
-            if (Instance != null) { Instance.Change(Tracks, musicLevel); Destroy(gameObject); return; }
+            if (Instance != null) { Instance.before = null; Instance.Change(Tracks, musicLevel); Destroy(gameObject); return; }
             Instance = this;
             DontDestroyOnLoad(gameObject);
 
@@ -72,6 +72,21 @@ namespace Nostravector
         {
             next = those.Length == 0 || those.SequenceEqual(tracks) ? null : those;
             nextLevel = level;
+        }
+
+        /// <summary>Other music for as long as it takes. Unhaunt brings back what the scene plays.</summary>
+        public void Haunt(AudioClip theme, float level)
+        {
+            if (theme == null) return;
+            if (before == null) (before, levelBefore) = next != null ? (next, nextLevel) : (tracks, musicLevel);
+            Change(new[] { theme }, level);
+        }
+
+        public void Unhaunt()
+        {
+            if (before == null) return;
+            Change(before, levelBefore);
+            before = null;
         }
 
         public void FadeMusic(float target, float seconds)

@@ -35,6 +35,7 @@ namespace Nostravector
         WanderersView people;
         ImportView imports;
         SlotsView slots;
+        VillainMenu nightmare;
 
         readonly List<VisualElement> mainLines = new List<VisualElement>();
         readonly List<VisualElement> creditLines = new List<VisualElement>();
@@ -151,6 +152,7 @@ namespace Nostravector
                 panel.AddToClassList("is-gone");
             }
             dialog.AddToClassList("is-gone");
+            nightmare = VillainMenu.Begin(stage, menuCamera, screen, mainLines);
             view = mainView;
             lines = mainLines;
 
@@ -169,6 +171,12 @@ namespace Nostravector
         void OnDisable()
         {
             StopAllCoroutines();
+            if (nightmare != null)
+            {
+                // While the scene is being left, the light already belongs to the next one.
+                if (gameObject.scene.isLoaded) nightmare.Turn(false, save);
+                Destroy(nightmare.gameObject);
+            }
             mainLines.Clear();
             creditLines.Clear();
             dialogLines.Clear();
@@ -233,12 +241,14 @@ namespace Nostravector
             bool full = !introPlayed && !GameSettings.ReducedMotion;
             introPlayed = true;
             AudioDirector.Instance?.FadeMusic(1f, full ? 5f : 2f);
-            menuCamera.Cut(full ? MenuShot.Arrival : MenuShot.Main);
+            bool dark = Villainous;
+            menuCamera.Cut(full && !dark ? MenuShot.Arrival : MenuShot.Main);
             field.Reveal = 0f;
             yield return null;
             yield return null;
             menuCamera.SubjectHeight = stage.Height;
-            if (full) menuCamera.Move(MenuShot.Main);
+            if (dark) nightmare.Turn(true, save);
+            else if (full) menuCamera.Move(MenuShot.Main);
             StartCoroutine(Fade(0f, full ? 2.6f : 0.9f));
 
             float seconds = full ? 2.4f : 0.7f;
@@ -388,6 +398,8 @@ namespace Nostravector
             if (screen?.panel == null) return;
             float dt = Time.unscaledDeltaTime;
 
+            nightmare.Quiet = view != mainView || lines == dialogLines;
+
             var pad = UnityEngine.InputSystem.Gamepad.current;
             if (OnShow && !locked && pad != null) stage.Turn(-pad.rightStick.x.ReadValue() * 150f * dt);
 
@@ -410,8 +422,26 @@ namespace Nostravector
             AudioDirector.Instance?.Play(cue);
             stage.FrontView = next != mainView && next != creditsView && (next != slotsPanel || slots.Keeping);
             StartCoroutine(Swap(next));
-            menuCamera.Move(shot);
+            // The ridge is for heroes and everybody who has not made up their mind, and for looking at other people.
+            bool villain = Villainous, dark = villain && (!stage.FrontView || next == settingsPanel), cut = dark || nightmare.On;
+            nightmare.Turn(dark, save);
+            if (!villain) nightmare.Forget();
+            if (cut) menuCamera.Cut(shot); else menuCamera.Move(shot);
         }
+
+        /// <summary>Whoever is being played has turned to evil.</summary>
+        bool Villainous
+        {
+            get
+            {
+#if UNITY_EDITOR
+                if (UnityEditor.SessionState.GetBool(VillainPreview, false)) return true;
+#endif
+                return save?.standing != null && save.standing.Side == Alignment.Villain;
+            }
+        }
+        /// <summary>Tools > Nostravector > Preview the villain's menu.</summary>
+        public const string VillainPreview = "Nostravector.VillainPreview";
 
         IEnumerator Swap(VisualElement next)
         {
@@ -664,7 +694,7 @@ namespace Nostravector
             pulse = 1f;
             field.Form(FieldShape.Gate);
             foreach (var element in new[] { view, detail, hints, wordmark, division }) element.AddToClassList("is-leaving");
-            menuCamera.Move(MenuShot.Launch);
+            if (nightmare.On) nightmare.Fall(); else menuCamera.Move(MenuShot.Launch);
 
             const float seconds = 5.6f;
             bool fading = false;
