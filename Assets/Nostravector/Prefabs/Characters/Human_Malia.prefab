@@ -269,3 +269,6 @@ MonoBehaviour:
   shaven: {fileID: 0}
   cape: {fileID: 5297710043159358232}
   neck: {fileID: 234896663239747666}
+  helmet: {fileID: 0}
+  visor: {fileID: 0}
+  packed: 0

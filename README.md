@@ -13,7 +13,8 @@ A sci-fi game made in Unity: the Unity version of Nostravector Remastered.
 - Main menu, with settings and credits. **Continue** and **Wanderers** appear once a character exists
 - **New Game** opens character creation, including the difficulty: Narrative, Easy, Normal, Hard, Brutal or Hell. It can be changed later under **Wanderers**
 - Character creation: Human, Erisian, Chompy, Grek, Taredesiban, Oilkoumene, Hamadalian, Minotaurus, Grob and Conqrix, each as male, female or non-binary, with skin tone and armour colours, and a beard that can be switched off for male and non-binary characters of the bearded species and for bearded human faces
-- Human armour, face and hair are chosen separately. Men start in Hawthorne's armour and can switch to Young Thomas's, Darius's, Croxian's, Orion's, Young Orion's, James's jacket or the space suit, with nine faces and eight hair styles. Orion (young, with the eyepatch and old) and Hawthorne can be clean-shaven. Women have Talina's, Inés's and Malia's armour or the space suit, with three faces and five hair styles. Skin, hair, armour and trim colours apply to all of them
+- Human armour, face and hair are chosen separately. Men start in Hawthorne's armour and can switch to Young Thomas's, Darius's, Croxian's, Orion's, Young Orion's, James's jacket or the space suit, with nine faces and eight hair styles. Orion (young, with the eyepatch and old) and Hawthorne can be clean-shaven. Women have Talina's, Inés's, Malia's and Nico's clothes or the space suit, with four faces and six hair styles. The women's faces are only for women and for non-binary wanderers of that build
+- Soldiers: the armour of the Human Federation of Sol (blue and gold) and of Terra Imperia (black and cyan), for men and women, with every face, skin tone and colour. Each has a helmet with and without goggles among the hair styles. They carry a pack of their own, and the jetpack uses it. The guards in Ad-Nostra, The Salt Lantern and New London wear it, each with a face of their own, and a sergeant of Terra Imperia walks through Ad-Nostra
 - The Oilkoumene are black. Their model is coloured for Tyrotaronus, the only blue one, so even their first skin tone is painted on (`dyedSkin` in `Data/Species.json`)
 - The Minotaurus fly on their own wings instead of a jetpack. Their skins are the colours of Horpmala's officers in Nostra Tactics 1, and their trim colour is the fire in their hide
 - Every species wears a cape, dyed to match the trim colour. James's jacket goes without. In the Nostrapedia Thomas Hawthorne wears a black one; `cape` in `Data/Nostrapedia.json` is its colour. The Erisian cape is cut to fit Humans, Chompy, Grek and Oilkoumene; Taredesibans, Hamadalians and Grob wear the cape or coat on their own model, the Minotaurus have wings instead, and the Conqrix have chimneys. A body whose shape changed since has its cape in a file of its own, as in `Art/Cape/Cape_Oilkoumene.fbx`
@@ -113,6 +114,7 @@ A sci-fi game made in Unity: the Unity version of Nostravector Remastered.
 | Guild | U | Start, then Guild |
 | Change what you hold | Q or the wheel | Left shoulder |
 | In a rover: next radio station, or off | Q | Left shoulder |
+| In a rover: next episode or song on that station | R | X |
 | Strike, or hold back for a heavy blow | Click or F | X or right trigger |
 | Guard | Hold the right mouse button | Hold the left trigger |
 | Dodge | V, or Space in a bout | B |
@@ -209,9 +211,11 @@ A sci-fi game made in Unity: the Unity version of Nostravector Remastered.
 ## Human wardrobe
 
 - `maleWardrobe` and `femaleWardrobe` in `Data/Species.json` list the armour, faces and hair, in menu order. The first of each is the default. Run **Tools > Nostravector > Rebuild species** after a change.
-- A new hair style needs one mesh per face in `Art/Human/Heads.fbx`, named `Hair_Style_Face`. A new face needs `Face_Name`, plus every hair style fitted to it. A bearded face also needs `Shaven_Name` and a `shaven` material in `Species.json`; that turns the Beard option on for it.
+- A new hair style needs one mesh per face in `Art/Human/Heads.fbx`, named `Hair_Style_Face`, or a single one named `Hair_Style` that fits them all, as the helmets do. `Art/Human/HeadsFine.fbx` has the more detailed heads and hair of Talina, Inés and Nico and the helmets, and wins where both files have a mesh. A new face needs `Face_Name`, plus every hair style fitted to it. A bearded face also needs `Shaven_Name` and a `shaven` material in `Species.json`; that turns the Beard option on for it.
 - Every head faces straight ahead around the same point, so an outfit's `neck` only sets position and size.
-- Heads and hair have their own textures in `Art/Human` (`Head_Name`, `Hair_Name`). Darius's, Talina's, Inés's and Malia's armour and the women's hair still use the story characters' textures in `Art/Cast`, so keep those files.
+- Heads and hair have their own textures in `Art/Human` (`Head_Name`, `Hair_Name`). Darius's and Malia's armour and Malia's hair still use the story characters' textures in `Art/Cast`, so keep those files.
+- `uniform` marks what only soldiers wear. It goes at the end of the lists: strangers and people in films are dressed from the others. `paint` names another outfit's material, `cape` whose cape fits, and `scale` makes the same armour for somebody smaller. `SpeciesCatalog.Soldier` dresses a soldier by name.
+- `Art/Human/Rifles.fbx` has the soldiers' rifles, cut from their hands, with the grip in the middle and the barrel ahead.
 
 ## Difficulty
 

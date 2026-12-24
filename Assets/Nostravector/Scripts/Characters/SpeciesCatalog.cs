@@ -8,6 +8,7 @@ namespace Nostravector
     {
         public string name;
         public WandererBody body;
+        [Tooltip("Worn by soldiers. Nobody else is given it by chance.")] public bool uniform;
     }
 
     [Serializable]
@@ -28,6 +29,7 @@ namespace Nostravector
     {
         public string name;
         public Material material;
+        [Tooltip("A soldier's helmet rather than hair. Nobody else is given it by chance.")] public bool uniform;
         [Tooltip("The style fitted to each face, in the order of the faces. Empty for a shaved head.")]
         public Mesh[] fits = Array.Empty<Mesh>();
     }
@@ -46,6 +48,10 @@ namespace Nostravector
             Array.TrueForAll(outfits, o => o.body != null && o.body.IsWhole) &&
             Array.TrueForAll(faces, f => f.mesh != null && f.material != null && (f.shaven == null) == (f.shavenMaterial == null)) &&
             Array.TrueForAll(hair, h => Array.TrueForAll(h.fits, m => m != null) && (h.fits.Length == 0 || h.material != null));
+
+        /// <summary>What everybody can wear. The uniforms are at the end of both lists.</summary>
+        public Outfit[] Civil => Array.FindAll(outfits, o => !o.uniform);
+        public HairStyle[] CivilHair => Array.FindAll(hair, h => !h.uniform);
 
         /// <summary>Saves can hold a number from the other wardrobe, or from a longer list.</summary>
         public static T Pick<T>(T[] list, int index) => list[index >= 0 && index < list.Length ? index : 0];
@@ -97,6 +103,30 @@ namespace Nostravector
         public SpeciesEntry[] entries;
         [Tooltip("People who only appear in the story, in their own clothes. Found by the name of their prefab.")]
         public WandererBody[] story = Array.Empty<WandererBody>();
+        [Tooltip("What soldiers carry, barrel ahead and the grip in the middle.")]
+        public GameObject[] rifles = Array.Empty<GameObject>();
+
+        /// <summary>The army whose colours are blue and gold, and the one in black and cyan, as their armour is called in the wardrobe.</summary>
+        public const string Federation = "Federation", Imperia = "Terra Imperia";
+
+        /// <summary>Null when the project has not been set up with them yet.</summary>
+        public GameObject Rifle(string army) => Array.Find(rifles, r => r != null && r.name == "Rifle_" + army.Replace(" ", ""));
+
+        /// <summary>Somebody in uniform. The same name is always the same person, and every face there is can be under the helmet.</summary>
+        /// <param name="goggles">They cover the eyes. Officers go without.</param>
+        public WandererLook Soldier(string who, string army, bool goggles, Gender gender = Gender.Male)
+        {
+            var look = new WandererLook { callsign = who, species = Species.Human, gender = gender };
+            var entry = this[Species.Human];
+            var wardrobe = entry.WardrobeFor(look);
+            int Roll(int count, string key) => Mathf.Min((int)(Residents.Hash($"{key}|{who}") * count), Mathf.Max(count - 1, 0));
+            look.outfit = Mathf.Max(0, Array.FindIndex(wardrobe.outfits, o => o.name == army));
+            look.hairStyle = Mathf.Max(0, Array.FindIndex(wardrobe.hair, h => h.name == army + (goggles ? " goggles" : " helmet")));
+            look.face = Roll(wardrobe.faces.Length, "face");
+            look.skin = Roll(entry.skin.Length, "skin");
+            look.beard = Roll(2, "beard") == 0;
+            return look;
+        }
 
         /// <summary>Null when the project has not been set up with them yet.</summary>
         public WandererBody Person(string name) => Array.Find(story, b => b != null && b.name == name);

@@ -235,6 +235,9 @@ MonoBehaviour:
   shaven: {fileID: 8664675398716987275}
   cape: {fileID: 3742176328273100490}
   neck: {fileID: 0}
+  helmet: {fileID: 0}
+  visor: {fileID: 0}
+  packed: 0
 --- !u!137 &3995220375006419502 stripped
 SkinnedMeshRenderer:
   m_CorrespondingSourceObject: {fileID: 1630794972795428178, guid: 240765b999b962a46a91f879b0a12c7d, type: 3}

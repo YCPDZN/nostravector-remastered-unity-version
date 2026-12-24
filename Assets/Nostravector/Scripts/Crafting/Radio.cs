@@ -41,6 +41,7 @@ namespace Nostravector
                 {
                     new Programme { file = "AdNostra_1", title = "Episode 1: Finding God" },
                     new Programme { file = "MrPolite", title = "MC Irie: Mr. Polite", level = 0.75f },
+                    new Programme { file = "AdNostra_2", title = "Episode 2: Hawthorne's Mistress Issues", level = 0.61f },
                     new Programme { file = "LifeAfterDeath", title = "MC Irie: Life After Death", level = 0.67f },
                     new Programme { file = "DariusDiss", title = "MC Irie: Fuck the HFOS", level = 0.72f }
                 }
@@ -97,6 +98,14 @@ namespace Nostravector
             works.radio = i < Stations.Length ? Stations[i].id : "";
             dial.PlayOneShot(tuning, 0.35f * GameSettings.Master * GameSettings.Effects);
             Tune();
+        }
+
+        /// <summary>The next programme of the same station. After the last one the first comes again.</summary>
+        public void Skip()
+        {
+            if (!On) return;
+            dial.PlayOneShot(tuning, 0.35f * GameSettings.Master * GameSettings.Effects);
+            Follow();
         }
 
         /// <summary>Finds out how far the station has got, and listens in there.</summary>

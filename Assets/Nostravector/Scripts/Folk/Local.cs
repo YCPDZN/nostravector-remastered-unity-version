@@ -20,8 +20,10 @@ namespace Nostravector
         /// <summary>Where they are, in the browser's numbers, and how far they stray from it.</summary>
         public Vector2 at;
         public float roam = 1.2f;
-        /// <summary>One of the Federation's: blue armour with a gold edge, and a closed helmet.</summary>
+        /// <summary>One of the Federation's, in blue and gold.</summary>
         public bool guard;
+        /// <summary>One of Terra Imperia's, in black and cyan.</summary>
+        public bool imperial;
         public int skin, hair, armour, trim, outfit = -1, face = -1, style = -1;
         public string[] lines;
         /// <summary>About Daniel Brown. It can depend on what the wanderer is.</summary>
@@ -53,6 +55,12 @@ namespace Nostravector
                 name = "HFOS PATROL", role = "a Federation patrol", at = new Vector2(-62f, 0f), roam = 9f, guard = true,
                 lines = new[] { "The Federation keeps the peace on this coast. Thirty years since the war, and somebody still has to." },
                 husband = Always("A missing farmer? Report it at the harbour office. They keep the logs. We keep the peace.")
+            },
+            new Local
+            {
+                name = "TERRA IMPERIA SERGEANT", role = "a sergeant of Terra Imperia", she = true, at = new Vector2(-84f, 6f), roam = 5f, imperial = true,
+                lines = new[] { "Terra Imperia. The general\u2019s own. The ones in blue direct the traffic, and we finish things.", "Keep walking. You\u2019re not on my list. Yet." },
+                husband = Always("A farmer? I don\u2019t look for farmers. Ask the ones in blue, they\u2019ve got time for it.")
             },
             new Local
             {
@@ -138,19 +146,8 @@ namespace Nostravector
                 callsign = name, species = species, gender = she ? Gender.Female : Gender.Male, skin = skin, hair = hair, armour = armour, trim = trim,
                 outfit = Mathf.Max(outfit, 0), face = Mathf.Max(face, 0), hairStyle = Mathf.Max(style, 0), beard = true
             };
-            if (guard && catalog != null) look.outfit = Mathf.Max(0, Array.FindIndex(catalog[Species.Human].maleWardrobe.outfits, o => o.name == "Hawthorne"));
+            if ((guard || imperial) && catalog != null) look = catalog.Soldier(name, guard ? SpeciesCatalog.Federation : SpeciesCatalog.Imperia, name.EndsWith("PATROL", StringComparison.Ordinal), look.gender);
             return new Stranger { id = "local." + name, look = look, alignment = Alignment.Neutral, trade = role, local = this };
-        }
-
-        /// <summary>What the wardrobe does not have.</summary>
-        public void Dress(PrologueActor who) { if (guard) Federal(who); }
-
-        /// <summary>A soldier of the Human Federation of Sol.</summary>
-        public static void Federal(PrologueActor who)
-        {
-            who.Body.Dye(Blue, Gold);
-            who.Body.Bareheaded();
-            JamesMeeting.SilasHelmet(who.Head, who.transform.rotation);
         }
     }
 }

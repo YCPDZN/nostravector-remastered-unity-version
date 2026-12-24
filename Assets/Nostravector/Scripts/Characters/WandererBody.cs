@@ -11,6 +11,8 @@ namespace Nostravector
         [SerializeField, Tooltip("Where a face and hair go. Leave empty when the model has its own head.")] Transform neck;
         [SerializeField, Tooltip("A closed helmet and its lit visor, for people from the story who never take theirs off.")] Renderer helmet, visor;
 
+        [SerializeField, Tooltip("They carry a pack of their own, so the jetpack needs none.")] bool packed;
+
         static readonly int SkinTint = Shader.PropertyToID("_SkinTint");
         static readonly int ArmourTint = Shader.PropertyToID("_ArmourTint");
         static readonly int TrimTint = Shader.PropertyToID("_TrimTint");
@@ -38,6 +40,7 @@ namespace Nostravector
         public float Height => height;
         public bool HasBeard => beard != null;
         public bool TakesHead => neck != null;
+        public bool Packed => packed;
         public bool HasCape => cape != null && cape.GetComponent<MeshFilter>().sharedMesh != null;
         /// <summary>False when the prefab lost its model, for example because the import renamed something.</summary>
         public bool IsWhole => body != null && TryGetComponent<WandererIdle>(out var idle) && idle.HasBones;

@@ -150,10 +150,9 @@ namespace Nostravector
         PrologueActor Soldier(string who)
         {
             if (Extra(who) is PrologueActor known && known != null) return known;
-            var outfits = catalog[Species.Human].maleWardrobe.outfits;
-            var body = Enter(who, new WandererLook { species = Species.Human, gender = Gender.Male, outfit = Mathf.Max(0, Array.FindIndex(outfits, o => o.name == "Hawthorne")) });
-            Local.Federal(body);
-            return body;
+            // Whoever does the talking shows their eyes. One guard in three is a woman.
+            bool speaks = who == Officer || who == Porter;
+            return Enter(who, catalog.Soldier(who, SpeciesCatalog.Federation, !speaks, !speaks && Residents.Hash("she|" + who) < 0.34f ? Gender.Female : Gender.Male));
         }
 
         /// <summary>They go home. Without a name everybody does.</summary>
@@ -206,6 +205,11 @@ namespace Nostravector
         {
             var o = new GameObject("Rifle").transform;
             o.SetParent(transform, false);
+            if (catalog.Rifle(SpeciesCatalog.Federation) is GameObject real)
+            {
+                Instantiate(real, o, false);
+                return o;
+            }
             var pen = new Pen();
             pen.Paint(new Color(0.09f, 0.10f, 0.12f)).Box(0f, 0.02f, 0.10f, 0.045f, 0.085f, 0.46f).Box(0f, -0.075f, -0.02f, 0.032f, 0.12f, 0.045f).Box(0f, -0.09f, 0.16f, 0.028f, 0.15f, 0.055f).Box(0f, 0.005f, -0.24f, 0.038f, 0.10f, 0.24f);
             pen.Paint(new Color(0.22f, 0.24f, 0.27f)).Tube(new Vector3(0f, 0.03f, 0.32f), new Vector3(0f, 0.03f, 0.56f), 0.013f, 0.013f, 8).Box(0f, 0.085f, 0.08f, 0.02f, 0.03f, 0.18f);

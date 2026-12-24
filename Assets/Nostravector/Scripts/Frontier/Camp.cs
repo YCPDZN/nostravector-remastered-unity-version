@@ -233,17 +233,29 @@ namespace Nostravector
             rover.Enter();
             player.actor.gameObject.SetActive(false);
             radio.Enter();
-            string turn = Mobile.On ? "tap RADIO" : "Q";
-            ui.Gain(radio.On ? $"On the radio: {radio.Station.name}  \u00b7  {turn} to change it" : $"The radio is off  \u00b7  {turn} to switch it on");
+            string turn = Mobile.On ? "tap RADIO" : "Q", skip = Mobile.On ? "SKIP" : "R";
+            ui.Gain(radio.On ? $"On the radio: {radio.Station.name}  \u00b7  {turn} for another station, {skip} for the next programme" : $"The radio is off  \u00b7  {turn} to switch it on");
         }
 
         /// <summary>The next station on the radio, or silence.</summary>
         public void Tune()
         {
             radio.Next();
+            Announce();
+            Changed?.Invoke();
+        }
+
+        /// <summary>The next episode or song on the same station.</summary>
+        public void Skip()
+        {
+            radio.Skip();
+            Announce();
+        }
+
+        void Announce()
+        {
             if (radio.On) ui.Notice((radio.Station.owner == null ? radio.Now.title : $"{radio.Station.owner}  \u00b7  {radio.Now.title}").ToUpperInvariant(), radio.Station.name.ToUpperInvariant(), 3.5f);
             else ui.Notice("RADIO", "OFF", 1.8f);
-            Changed?.Invoke();
         }
 
         public void Leave()

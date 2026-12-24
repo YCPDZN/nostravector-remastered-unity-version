@@ -206,7 +206,7 @@ namespace Nostravector
                 yaw = Random.Range(0f, 360f)
             };
             if (r.worn != null && r.worn.Exists(w => !string.IsNullOrEmpty(w))) Armoury.Dress(agent.actor, r.look, catalog, r.worn);
-            if (r is Stranger { local: Local known }) known.Dress(agent.actor); else agent.actor.Wield(Arms.For(r, agent.mind, agent.level));
+            if (r is not Stranger { local: not null }) agent.actor.Wield(Arms.For(r, agent.mind, agent.level));
             if (scattered) Land(agent);
             agent.actor.ground = Stand(agent.at);
             Around.Add(agent);

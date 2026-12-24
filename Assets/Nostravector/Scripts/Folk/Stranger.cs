@@ -61,7 +61,7 @@ namespace Nostravector
                 var entry = catalog[species];
                 look.skin = Roll(entry.skin, "skin"); look.hair = Roll(entry.hair, "hair"); look.armour = Roll(entry.armour, "armour"); look.trim = Roll(entry.trim, "trim"); look.visor = Roll(entry.visor, "visor");
                 var wardrobe = entry.WardrobeFor(look);
-                look.outfit = Roll(wardrobe.outfits, "outfit"); look.face = Roll(wardrobe.faces, "face"); look.hairStyle = Roll(wardrobe.hair, "style");
+                look.outfit = Roll(wardrobe.Civil, "outfit"); look.face = Roll(wardrobe.faces, "face"); look.hairStyle = Roll(wardrobe.CivilHair, "style");
             }
             // Most people are neither heroes nor villains.
             float a = H("side");

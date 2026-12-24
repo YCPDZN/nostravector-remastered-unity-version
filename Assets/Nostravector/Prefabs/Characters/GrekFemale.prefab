@@ -205,6 +205,9 @@ MonoBehaviour:
   shaven: {fileID: 0}
   cape: {fileID: 7736168847954810541}
   neck: {fileID: 0}
+  helmet: {fileID: 0}
+  visor: {fileID: 0}
+  packed: 0
 --- !u!4 &815896388144348940 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 7c798b15f3fbd4e468dc9785ffae7e9f, type: 3}

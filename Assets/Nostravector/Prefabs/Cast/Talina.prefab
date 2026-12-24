@@ -119,6 +119,7 @@ MonoBehaviour:
   neck: {fileID: 0}
   helmet: {fileID: 0}
   visor: {fileID: 0}
+  packed: 0
 --- !u!4 &6778171158037801568 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4749945195691180164, guid: 1401b3229ad8a5b244641630ae3311fd, type: 3}

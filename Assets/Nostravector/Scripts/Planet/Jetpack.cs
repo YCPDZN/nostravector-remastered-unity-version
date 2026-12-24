@@ -36,6 +36,8 @@ namespace Nostravector
 
         public static Jetpack Wear(PrologueActor who, WandererLook look)
         {
+            // A soldier's pack is modelled onto the armour. The flames come out from under it.
+            if (who.Body != null && who.Body.Packed) return Wear(who, look.species, 0.33f, 1.05f);
             var known = System.Array.Find(Backs, b => b.person == look.person);
             return known.person != null ? Wear(who, look.species, known.back, known.size) : Wear(who, look.species);
         }
@@ -56,7 +58,7 @@ namespace Nostravector
             j.pack.SetPositionAndRotation(who.Back.position + who.transform.rotation * new Vector3(0f, 0.20f * j.size, -back), who.transform.rotation);
             j.winged = who.Winged;
             // The Conqrix carry a furnace on their backs already.
-            if (!j.winged && species != Species.Conqrix)
+            if (!j.winged && species != Species.Conqrix && !(who.Body != null && who.Body.Packed))
             {
                 Gear("Pack", j.pack, "Gear");
                 Gear("Pack_Light", j.pack, "GearLight");

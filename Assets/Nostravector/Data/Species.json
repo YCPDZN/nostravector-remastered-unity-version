@@ -150,10 +150,10 @@
      "id": "Talina",
      "source": "Talina",
      "reference": [
-      0.14934,
-      0.00455,
-      0.0291,
-      0.00896
+      0.2,
+      0.00724,
+      0.00739,
+      0.00777
      ]
     },
     {
@@ -168,22 +168,12 @@
     },
     {
      "id": "InesCoat",
-     "source": "Talina",
+     "source": "InesCoat",
      "reference": [
       0.2,
-      0.01061,
-      0.01218,
-      0.05
-     ]
-    },
-    {
-     "id": "Ines",
-     "source": "Ines",
-     "reference": [
-      0.18463,
-      0.01142,
-      0.05234,
-      0.03154
+      0.01399,
+      0.01384,
+      0.01422
      ]
     },
     {
@@ -220,15 +210,15 @@
      "id": "Head_Croxian",
      "source": "Head_Croxian",
      "reference": [
-      NaN,
+      0.26327,
       0.2,
       0.2,
       0.05
      ],
      "skin": [
-      NaN,
-      NaN,
-      NaN
+      0.404,
+      0.23126,
+      0.16595
      ]
     },
     {
@@ -310,15 +300,15 @@
      "id": "Head_JamesYoung",
      "source": "Head_JamesYoung",
      "reference": [
-      NaN,
+      0.35117,
       0.2,
       0.2,
       0.05
      ],
      "skin": [
-      NaN,
-      NaN,
-      NaN
+      0.52949,
+      0.3085,
+      0.24886
      ]
     },
     {
@@ -455,30 +445,30 @@
      "id": "Head_Talina",
      "source": "Head_Talina",
      "reference": [
-      0.27286,
+      0.26963,
       0.2,
       0.2,
       0.05
      ],
      "skin": [
-      0.42967,
-      0.23808,
-      0.15557
+      0.42545,
+      0.23666,
+      0.13731
      ]
     },
     {
      "id": "Head_Ines",
      "source": "Head_Ines",
      "reference": [
-      0.28294,
+      0.26972,
       0.2,
       0.2,
       0.05
      ],
      "skin": [
-      0.44482,
-      0.2461,
-      0.17125
+      0.44118,
+      0.23092,
+      0.1492
      ]
     },
     {
@@ -494,6 +484,146 @@
       0.43732,
       0.24402,
       0.17031
+     ]
+    },
+    {
+     "id": "Head_Nico",
+     "source": "Head_Nico",
+     "reference": [
+      0.26972,
+      0.2,
+      0.2,
+      0.05
+     ],
+     "skin": [
+      0.40237,
+      0.2398,
+      0.1755
+     ]
+    },
+    {
+     "id": "Nico",
+     "source": "Nico",
+     "reference": [
+      0.27062,
+      0.02344,
+      0.02252,
+      0.05
+     ],
+     "skin": [
+      0.4034,
+      0.24063,
+      0.17611
+     ]
+    },
+    {
+     "id": "Hair_Talina",
+     "source": "Hair_Talina",
+     "reference": [
+      0.2,
+      0.2,
+      0.2,
+      0.01682
+     ]
+    },
+    {
+     "id": "Hair_Ines",
+     "source": "Hair_Ines",
+     "reference": [
+      0.2,
+      0.2,
+      0.2,
+      0.03731
+     ]
+    },
+    {
+     "id": "Hair_InesMid",
+     "source": "Hair_InesMid",
+     "reference": [
+      0.2,
+      0.2,
+      0.2,
+      0.03775
+     ]
+    },
+    {
+     "id": "Hair_InesBob",
+     "source": "Hair_InesBob",
+     "reference": [
+      0.2,
+      0.2,
+      0.2,
+      0.04023
+     ]
+    },
+    {
+     "id": "Hair_Nico",
+     "source": "Hair_Nico",
+     "reference": [
+      0.2,
+      0.2,
+      0.2,
+      0.01182
+     ]
+    },
+    {
+     "id": "Federation",
+     "source": "Federation",
+     "reference": [
+      0.2,
+      0.06893,
+      0.31424,
+      0.05
+     ]
+    },
+    {
+     "id": "TerraImperia",
+     "source": "TerraImperia",
+     "reference": [
+      0.2,
+      0.0867,
+      0.26114,
+      0.05
+     ]
+    },
+    {
+     "id": "Hair_FederationHelmet",
+     "source": "Hair_FederationHelmet",
+     "reference": [
+      0.2,
+      0.08287,
+      0.24761,
+      0.05
+     ]
+    },
+    {
+     "id": "Hair_FederationGoggles",
+     "source": "Hair_FederationGoggles",
+     "reference": [
+      0.2,
+      0.08301,
+      0.24796,
+      0.05
+     ]
+    },
+    {
+     "id": "Hair_TerraImperiaHelmet",
+     "source": "Hair_TerraImperiaHelmet",
+     "reference": [
+      0.2,
+      0.08639,
+      0.36485,
+      0.05
+     ]
+    },
+    {
+     "id": "Hair_TerraImperiaGoggles",
+     "source": "Hair_TerraImperiaGoggles",
+     "reference": [
+      0.2,
+      0.08665,
+      0.23048,
+      0.05
      ]
     }
    ],
@@ -625,6 +755,42 @@
        1,
        1.03
       ]
+     },
+     {
+      "name": "Federation",
+      "id": "Federation",
+      "model": "Federation",
+      "height": 1.86,
+      "lookRange": 0.6,
+      "neck": [
+       0.02567,
+       1.720112,
+       0.00648,
+       0.0,
+       0.0,
+       0.0,
+       1.0,
+       1.090834
+      ],
+      "uniform": true
+     },
+     {
+      "name": "Terra Imperia",
+      "id": "TerraImperia",
+      "model": "TerraImperia",
+      "height": 1.86,
+      "lookRange": 0.6,
+      "neck": [
+       0.010637,
+       1.751208,
+       0.014249,
+       0.0,
+       0.0,
+       0.0,
+       1.0,
+       1.085262
+      ],
+      "uniform": true
      }
     ],
     "faces": [
@@ -723,6 +889,30 @@
       "name": "Quiff",
       "source": "Hair_OrionYoung",
       "mesh": "OrionYoung"
+     },
+     {
+      "name": "Federation helmet",
+      "source": "Hair_FederationHelmet",
+      "mesh": "FederationHelmet",
+      "uniform": true
+     },
+     {
+      "name": "Federation goggles",
+      "source": "Hair_FederationGoggles",
+      "mesh": "FederationGoggles",
+      "uniform": true
+     },
+     {
+      "name": "Terra Imperia helmet",
+      "source": "Hair_TerraImperiaHelmet",
+      "mesh": "TerraImperiaHelmet",
+      "uniform": true
+     },
+     {
+      "name": "Terra Imperia goggles",
+      "source": "Hair_TerraImperiaGoggles",
+      "mesh": "TerraImperiaGoggles",
+      "uniform": true
      }
     ]
    },
@@ -748,7 +938,7 @@
      {
       "name": "Inés",
       "id": "InesCoat",
-      "model": "Talina",
+      "model": "InesCoat",
       "height": 1.72,
       "lookRange": 0.4,
       "neck": [
@@ -760,7 +950,8 @@
        0,
        1,
        0.892857
-      ]
+      ],
+      "cape": "Talina"
      },
      {
       "name": "Malia",
@@ -786,6 +977,63 @@
       "height": 0,
       "lookRange": 0,
       "neck": []
+     },
+     {
+      "name": "Nico",
+      "id": "Nico",
+      "model": "Nico",
+      "height": 1.7,
+      "lookRange": 0.5,
+      "neck": [
+       0.011644,
+       1.584555,
+       -0.010744,
+       0.0,
+       0.0,
+       0.0,
+       1.0,
+       0.892857
+      ]
+     },
+     {
+      "name": "Federation",
+      "id": "Federation_Female",
+      "model": "Federation",
+      "height": 1.73,
+      "lookRange": 0.6,
+      "neck": [
+       0.02567,
+       1.720112,
+       0.00648,
+       0.0,
+       0.0,
+       0.0,
+       1.0,
+       1.090834
+      ],
+      "uniform": true,
+      "paint": "Federation",
+      "scale": 0.93
+     },
+     {
+      "name": "Terra Imperia",
+      "id": "TerraImperia_Female",
+      "model": "TerraImperia",
+      "height": 1.73,
+      "lookRange": 0.6,
+      "neck": [
+       0.010637,
+       1.751208,
+       0.014249,
+       0.0,
+       0.0,
+       0.0,
+       1.0,
+       1.085262
+      ],
+      "uniform": true,
+      "paint": "TerraImperia",
+      "scale": 0.93
      }
     ],
     "faces": [
@@ -806,33 +1054,68 @@
       "source": "Malia",
       "material": "Head_Malia",
       "shaven": ""
+     },
+     {
+      "name": "Nico",
+      "source": "Nico",
+      "material": "Head_Nico",
+      "shaven": ""
      }
     ],
     "hair": [
      {
       "name": "Side bun",
-      "source": "Talina",
+      "source": "Hair_Talina",
       "mesh": "Talina"
      },
      {
       "name": "Long",
-      "source": "Ines",
+      "source": "Hair_Ines",
       "mesh": "Ines"
      },
      {
       "name": "Shoulder length",
-      "source": "Ines",
+      "source": "Hair_InesMid",
       "mesh": "InesMid"
      },
      {
       "name": "Bob",
-      "source": "Ines",
+      "source": "Hair_InesBob",
       "mesh": "InesBob"
      },
      {
       "name": "Braid",
       "source": "Malia",
       "mesh": "Malia"
+     },
+     {
+      "name": "Fringe",
+      "source": "Hair_Nico",
+      "mesh": "Nico"
+     },
+     {
+      "name": "Federation helmet",
+      "source": "Hair_FederationHelmet",
+      "mesh": "FederationHelmet",
+      "uniform": true
+     },
+     {
+      "name": "Federation goggles",
+      "source": "Hair_FederationGoggles",
+      "mesh": "FederationGoggles",
+      "uniform": true
+     },
+     {
+      "name": "Terra Imperia helmet",
+      "source": "Hair_TerraImperiaHelmet",
+      "mesh": "TerraImperiaHelmet",
+      "uniform": true
+     },
+     {
+      "name": "Terra Imperia goggles",
+      "source": "Hair_TerraImperiaGoggles",
+      "mesh": "TerraImperiaGoggles",
+      "uniform": true
      }
     ]
    }

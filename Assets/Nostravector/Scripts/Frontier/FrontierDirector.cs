@@ -334,6 +334,8 @@ namespace Nostravector
             public int swap;
             /// <summary>The next station on the rover's radio. The same buttons as for the thing to hold, without the wheel.</summary>
             public bool tune;
+            /// <summary>The next programme of the same station. Only in a rover, where these buttons have nothing else to do.</summary>
+            public bool skip;
         }
 
         void LateUpdate()
@@ -376,6 +378,7 @@ namespace Nostravector
 
             if (free && keys.swap != 0 && !camp.Building && !camp.Driving) camp.Swap(keys.swap);
             if (free && keys.tune && camp.Driving) camp.Tune();
+            else if (free && keys.skip && camp.Driving) camp.Skip();
             bool building = camp.Building;
             if (free) Build(keys);
             // The press that puts the last piece up does nothing else, although the building may be over by now.
@@ -480,9 +483,9 @@ namespace Nostravector
             }
             shield.Text = "GUARD";
             Show(chart, !fight); Show(bag, !fight); Show(build, !fight && !drives); Show(command, !fight && !build_); Show(ringer, !fight && !build_);
-            Show(swap, !build_); Show(shield, fight); Show(jump, !drives); Show(attack, !drives);
+            Show(swap, !build_); Show(shield, fight); Show(jump, !drives); Show(attack, true);
             jump.Text = fight ? "DODGE" : "JUMP";
-            attack.Text = build_ ? "PLACE" : "ATTACK";
+            attack.Text = build_ ? "PLACE" : drives ? "SKIP" : "ATTACK";
             build.Text = build_ ? "DONE" : "BUILD";
             swap.Text = drives ? "RADIO" : "SWAP";
             Badge();
@@ -527,6 +530,7 @@ namespace Nostravector
                 k.rotate = keys.rKey.wasPressedThisFrame;
                 k.remove = keys.xKey.wasPressedThisFrame;
                 k.tune = keys.qKey.wasPressedThisFrame;
+                k.skip = keys.rKey.wasPressedThisFrame;
                 k.swap = k.tune ? 1 : 0;
                 k.draw = keys.fKey.isPressed;
                 k.dodge = keys.vKey.wasPressedThisFrame;
@@ -593,6 +597,7 @@ namespace Nostravector
                     k.orders |= pad.dpad.left.wasPressedThisFrame;
                     k.phone |= !mobile.Open && pad.dpad.down.wasPressedThisFrame;
                     if (pad.leftShoulder.wasPressedThisFrame) { k.swap = 1; k.tune = true; }
+                    k.skip |= pad.buttonWest.wasPressedThisFrame;
                 }
             }
             if (touch != null)
@@ -614,6 +619,7 @@ namespace Nostravector
                 k.orders |= command.Pressed;
                 k.phone |= ringer.Pressed;
                 if (swap.Pressed) { k.swap = 1; k.tune = true; }
+                k.skip |= attack.Pressed;
                 if (planning[0].Pressed) k.piece = 1;
                 if (planning[1].Pressed) k.matter = 1;
                 k.rotate |= planning[2].Pressed;

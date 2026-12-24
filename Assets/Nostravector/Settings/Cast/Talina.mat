@@ -28,7 +28,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _BumpMap:
-        m_Texture: {fileID: 0}
+        m_Texture: {fileID: 2800000, guid: e619c3f55372ce74b8958f6132824710, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MaskMap:
@@ -42,6 +42,7 @@ Material:
     m_Ints: []
     m_Floats:
     - _BumpScale: 1.1
+    - _Dusk: 0
     - _Glow: 3
     - _Posed: 0
     - _Redacted: 0
@@ -49,11 +50,26 @@ Material:
     m_Colors:
     - _ArmourTint: {r: 1, g: 1, b: 1, a: 0}
     - _Drift: {r: 0, g: 0, b: 0, a: 0}
+    - _EyeA: {r: 0, g: 0, b: 0, a: 0}
+    - _EyeB: {r: 0, g: 0, b: 0, a: 0}
+    - _EyeC: {r: 0, g: 0, b: 0, a: 0}
+    - _EyeD: {r: 0, g: 0, b: 0, a: 0}
+    - _EyeLow: {r: 0, g: 0, b: 0, a: 0}
+    - _EyeUp: {r: 0, g: 0, b: 0, a: 0}
+    - _FaceDepth: {r: 0, g: 0, b: 0, a: 0}
+    - _FacePose: {r: 0, g: 0, b: 0, a: 0}
+    - _FaceX: {r: 0, g: 0, b: 0, a: 0}
+    - _FaceY: {r: 0, g: 0, b: 0, a: 0}
+    - _FaceZ: {r: 0, g: 0, b: 0, a: 0}
     - _HairTint: {r: 1, g: 1, b: 1, a: 0}
+    - _Jaw: {r: 0, g: 1, b: 0, a: 0}
+    - _Lid: {r: 0, g: 0, b: 0, a: 0}
+    - _Mouth: {r: 0, g: 0, b: 1, a: 0}
     - _RefLum: {r: 0.2, g: 0.2, b: 0.2, a: 0.05}
     - _SkinRef: {r: 0, g: 0, b: 0, a: 0}
     - _SkinTint: {r: 1, g: 1, b: 1, a: 0}
     - _TrimTint: {r: 1, g: 1, b: 1, a: 0}
     - _Wind: {r: 0, g: 0, b: 0, a: 0}
+    - _Wound: {r: 0, g: 0, b: 0, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

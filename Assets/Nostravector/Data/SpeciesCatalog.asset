@@ -70,20 +70,34 @@ MonoBehaviour:
       outfits:
       - name: Hawthorne
         body: {fileID: 2043972983303804546, guid: c006b0ec25b7c0ff0ec8e9270873d25f, type: 3}
+        uniform: 0
       - name: Thomas
         body: {fileID: 5124804678008424416, guid: 1711f2645e0159e1efd4e85843f5dfec, type: 3}
+        uniform: 0
       - name: Darius
         body: {fileID: 4173645964829939422, guid: 8f25a728be7e92ed48f1e3fbf4ac50c0, type: 3}
+        uniform: 0
       - name: Croxian
         body: {fileID: 2963187789851515704, guid: e0ee77d37d9ce280a4e41dd0838c5ba1, type: 3}
+        uniform: 0
       - name: Orion
         body: {fileID: 4542360702962085048, guid: 0a81e6c5c68ee4d2e8c06a4326de4cf6, type: 3}
+        uniform: 0
       - name: Space suit
         body: {fileID: 3807871329645950169, guid: bac1749f5e12199479dfca299cf2a8f4, type: 3}
+        uniform: 0
       - name: Young Orion
         body: {fileID: 7806298561340353374, guid: 310d9e379361bc34bbcbbcaba9af9782, type: 3}
+        uniform: 0
       - name: James
         body: {fileID: 329252850963499687, guid: e43599f40909db9438395b6ac4c0ebba, type: 3}
+        uniform: 0
+      - name: Federation
+        body: {fileID: 3522313126573273519, guid: 1644ed88f2ea472498320a046314a6e5, type: 3}
+        uniform: 1
+      - name: Terra Imperia
+        body: {fileID: 5764436198403104626, guid: d70e2fb6e8969074e83e96cafd3c81f8, type: 3}
+        uniform: 1
       faces:
       - name: Darius
         mesh: {fileID: -4161556555398600654, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
@@ -133,6 +147,7 @@ MonoBehaviour:
       hair:
       - name: Crop
         material: {fileID: 2100000, guid: dde06398400679e49b1b9e3452f44853, type: 2}
+        uniform: 0
         fits:
         - {fileID: -661652574114919576, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
         - {fileID: -1061983210027818794, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
@@ -145,6 +160,7 @@ MonoBehaviour:
         - {fileID: -4669569653820162463, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
       - name: Swept
         material: {fileID: 2100000, guid: 20ae2b4f93ee6a64e81cce699bb34a6c, type: 2}
+        uniform: 0
         fits:
         - {fileID: -4988063400495774584, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
         - {fileID: 5261659689512163810, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
@@ -157,6 +173,7 @@ MonoBehaviour:
         - {fileID: 6734305874299684662, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
       - name: Short
         material: {fileID: 2100000, guid: e369a0069a487e244a5f6d90efab332c, type: 2}
+        uniform: 0
         fits:
         - {fileID: 8609396223176081806, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
         - {fileID: 4131152172444833614, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
@@ -169,6 +186,7 @@ MonoBehaviour:
         - {fileID: -2166081093310876754, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
       - name: Parted
         material: {fileID: 2100000, guid: 82e2e3ff0ddfb3242b765ad024bfd02d, type: 2}
+        uniform: 0
         fits:
         - {fileID: 8150156987002820342, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
         - {fileID: -1989353422716384633, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
@@ -181,6 +199,7 @@ MonoBehaviour:
         - {fileID: 4148737951149986119, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
       - name: Buzzed
         material: {fileID: 2100000, guid: bb36b1427340ae24882ac73468277079, type: 2}
+        uniform: 0
         fits:
         - {fileID: -3726870891684050254, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
         - {fileID: 5267983385387841352, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
@@ -193,6 +212,7 @@ MonoBehaviour:
         - {fileID: -5236272285123834251, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
       - name: Slick
         material: {fileID: 2100000, guid: 7003f062ffb6175438f9a589ea42b105, type: 2}
+        uniform: 0
         fits:
         - {fileID: -7583364560740664574, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
         - {fileID: -4965941126230952013, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
@@ -205,9 +225,11 @@ MonoBehaviour:
         - {fileID: 6860751172988897945, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
       - name: Shaved
         material: {fileID: 0}
+        uniform: 0
         fits: []
       - name: Quiff
         material: {fileID: 2100000, guid: 4ee83230c02fbb14aa604eea04a30fb9, type: 2}
+        uniform: 0
         fits:
         - {fileID: 7820301799413485565, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
         - {fileID: -8779555121692668347, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
@@ -218,24 +240,89 @@ MonoBehaviour:
         - {fileID: -8990767329664516275, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
         - {fileID: 2983598166743317682, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
         - {fileID: -106434948175088650, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+      - name: Federation helmet
+        material: {fileID: 2100000, guid: 9a865f7f6a8538140b5d2557706f757b, type: 2}
+        uniform: 1
+        fits:
+        - {fileID: -478657302658157263, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: -478657302658157263, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: -478657302658157263, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: -478657302658157263, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: -478657302658157263, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: -478657302658157263, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: -478657302658157263, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: -478657302658157263, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: -478657302658157263, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+      - name: Federation goggles
+        material: {fileID: 2100000, guid: fab2f21a5d567a14f8d6c0ec78c2b0e8, type: 2}
+        uniform: 1
+        fits:
+        - {fileID: -7547748474215506268, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: -7547748474215506268, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: -7547748474215506268, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: -7547748474215506268, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: -7547748474215506268, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: -7547748474215506268, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: -7547748474215506268, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: -7547748474215506268, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: -7547748474215506268, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+      - name: Terra Imperia helmet
+        material: {fileID: 2100000, guid: d76d28857c36b0e41a54939600116554, type: 2}
+        uniform: 1
+        fits:
+        - {fileID: -6791826379365063361, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: -6791826379365063361, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: -6791826379365063361, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: -6791826379365063361, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: -6791826379365063361, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: -6791826379365063361, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: -6791826379365063361, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: -6791826379365063361, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: -6791826379365063361, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+      - name: Terra Imperia goggles
+        material: {fileID: 2100000, guid: eabeba93e9036714eb93227dff23b4b4, type: 2}
+        uniform: 1
+        fits:
+        - {fileID: 4508095342452757939, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: 4508095342452757939, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: 4508095342452757939, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: 4508095342452757939, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: 4508095342452757939, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: 4508095342452757939, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: 4508095342452757939, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: 4508095342452757939, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: 4508095342452757939, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
     femaleWardrobe:
       outfits:
       - name: Talina
         body: {fileID: 9103944327056557571, guid: 4dd937640bc0115f467447a6535913d2, type: 3}
+        uniform: 0
       - name: "In\xE9s"
         body: {fileID: 7899542963921944601, guid: 1919383706cb8d10028ce8eafa8b6397, type: 3}
+        uniform: 0
       - name: Malia
         body: {fileID: 1273007138563463487, guid: e984f663b13d83c38b125bd019f3c62f, type: 3}
+        uniform: 0
       - name: Space suit
         body: {fileID: 3807871329645950169, guid: bac1749f5e12199479dfca299cf2a8f4, type: 3}
+        uniform: 0
+      - name: Nico
+        body: {fileID: 6179935739671288322, guid: b877cbd6eee147047876eded0cfc5c4a, type: 3}
+        uniform: 0
+      - name: Federation
+        body: {fileID: 4522409803445095290, guid: 597e1ff07daa4d54ebfc321bd91a8bd9, type: 3}
+        uniform: 1
+      - name: Terra Imperia
+        body: {fileID: 6488884487827692114, guid: 4ceb79bf7307c3b4dbdfc91b628947f5, type: 3}
+        uniform: 1
       faces:
       - name: Talina
-        mesh: {fileID: 7693520286164038519, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        mesh: {fileID: 7693520286164038519, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
         material: {fileID: 2100000, guid: e529fe59e3e21804f8b3b9e4d1e108e3, type: 2}
         shaven: {fileID: 0}
         shavenMaterial: {fileID: 0}
       - name: "In\xE9s"
-        mesh: {fileID: -6333273822427955435, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        mesh: {fileID: -6333273822427955435, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
         material: {fileID: 2100000, guid: 5cab56d971eb0034bb9f9ac4eca8d3c8, type: 2}
         shaven: {fileID: 0}
         shavenMaterial: {fileID: 0}
@@ -244,37 +331,92 @@ MonoBehaviour:
         material: {fileID: 2100000, guid: ed8d517d68d31b847ba913807c69f327, type: 2}
         shaven: {fileID: 0}
         shavenMaterial: {fileID: 0}
+      - name: Nico
+        mesh: {fileID: 8209468130629694881, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        material: {fileID: 2100000, guid: 32c5a5d950056024e9216e544aef5d4c, type: 2}
+        shaven: {fileID: 0}
+        shavenMaterial: {fileID: 0}
       hair:
       - name: Side bun
-        material: {fileID: 2100000, guid: 01e945f4ef2afd35e79bff442390569c, type: 2}
+        material: {fileID: 2100000, guid: 61967078cdfb3bb4380a6b24fc25b5d3, type: 2}
+        uniform: 0
         fits:
-        - {fileID: 5891768100632077083, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
-        - {fileID: -640884869128514566, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
-        - {fileID: 3709437269999950321, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: 5891768100632077083, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: -640884869128514566, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: 3709437269999950321, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: 2508917434882609255, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
       - name: Long
-        material: {fileID: 2100000, guid: 24352e7f93280c2d2e77de595d440bac, type: 2}
+        material: {fileID: 2100000, guid: bbd1e3870abfc9b47878906940ecb0bf, type: 2}
+        uniform: 0
         fits:
-        - {fileID: -1844501780291121944, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
-        - {fileID: 4900727636475548266, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
-        - {fileID: -4412800740241825709, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: -1844501780291121944, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: 4900727636475548266, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: -4412800740241825709, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: -4914145324580452345, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
       - name: Shoulder length
-        material: {fileID: 2100000, guid: 24352e7f93280c2d2e77de595d440bac, type: 2}
+        material: {fileID: 2100000, guid: 04f515866769ec34d8c1cb8953b71d57, type: 2}
+        uniform: 0
         fits:
-        - {fileID: -1931704650588897183, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
-        - {fileID: 1251999848960304296, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
-        - {fileID: 4800812480047005770, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: -1931704650588897183, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: 1251999848960304296, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: 4800812480047005770, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: 2551346578587717139, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
       - name: Bob
-        material: {fileID: 2100000, guid: 24352e7f93280c2d2e77de595d440bac, type: 2}
+        material: {fileID: 2100000, guid: 874af71447d78cc4ab46c7a87b12c192, type: 2}
+        uniform: 0
         fits:
-        - {fileID: 8264182525324558821, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
-        - {fileID: 7279484570802869179, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
-        - {fileID: 253463453453376727, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: 8264182525324558821, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: 7279484570802869179, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: 253463453453376727, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: -1607858145274215014, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
       - name: Braid
         material: {fileID: 2100000, guid: a361289692ede6995ee2e2b4ab665c21, type: 2}
+        uniform: 0
         fits:
         - {fileID: -3648060111289263216, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
         - {fileID: 5204791019085789407, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
         - {fileID: 8406250450230414384, guid: d270d49aa524de6d0998878f9fed0ddf, type: 3}
+        - {fileID: 6088777202720230723, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+      - name: Fringe
+        material: {fileID: 2100000, guid: 1c6f515715d710544a9acd79a698ccfb, type: 2}
+        uniform: 0
+        fits:
+        - {fileID: -5638167024499001825, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: 4357904974718721027, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: 8846781622052453830, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: 5255532984626723449, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+      - name: Federation helmet
+        material: {fileID: 2100000, guid: 9a865f7f6a8538140b5d2557706f757b, type: 2}
+        uniform: 1
+        fits:
+        - {fileID: -478657302658157263, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: -478657302658157263, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: -478657302658157263, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: -478657302658157263, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+      - name: Federation goggles
+        material: {fileID: 2100000, guid: fab2f21a5d567a14f8d6c0ec78c2b0e8, type: 2}
+        uniform: 1
+        fits:
+        - {fileID: -7547748474215506268, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: -7547748474215506268, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: -7547748474215506268, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: -7547748474215506268, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+      - name: Terra Imperia helmet
+        material: {fileID: 2100000, guid: d76d28857c36b0e41a54939600116554, type: 2}
+        uniform: 1
+        fits:
+        - {fileID: -6791826379365063361, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: -6791826379365063361, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: -6791826379365063361, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: -6791826379365063361, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+      - name: Terra Imperia goggles
+        material: {fileID: 2100000, guid: eabeba93e9036714eb93227dff23b4b4, type: 2}
+        uniform: 1
+        fits:
+        - {fileID: 4508095342452757939, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: 4508095342452757939, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: 4508095342452757939, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
+        - {fileID: 4508095342452757939, guid: 0cae430ec8dcbb14aaf7d94453564d44, type: 3}
     leaders: []
   - species: 1
     homeLabel: Homeworld
@@ -797,3 +939,6 @@ MonoBehaviour:
   - {fileID: 7241305033150467525, guid: e32f895d5369e7398da4903fee791995, type: 3}
   - {fileID: 8837297543617342561, guid: 7f0a77906ce8fc4e10a90d8646742f9d, type: 3}
   - {fileID: 9067639760579783673, guid: d31abd7764a18fa4198fd743f5a2ede3, type: 3}
+  rifles:
+  - {fileID: 1862668981280821665, guid: 016ee12d98b0f0747b1122734b2aa3b0, type: 3}
+  - {fileID: 3635130243826974412, guid: 7560d9542e67a9243bb17ecba86f639d, type: 3}
