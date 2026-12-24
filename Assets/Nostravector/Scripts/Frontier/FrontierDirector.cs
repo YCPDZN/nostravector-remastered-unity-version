@@ -219,6 +219,8 @@ namespace Nostravector
             focusAt = move(focusAt);
             view.transform.position = move(view.transform.position);
             folk.Shift(move);
+            hands.Shift(move, 900f);
+            if (plot.HasValue) plot = (move(plot.Value.at), plot.Value.turn);
             Gather(true);
         }
 
@@ -239,7 +241,7 @@ namespace Nostravector
             Offer(SpeechOf(who).Say("toPlayer", who.who, who.mind));
         }
 
-        ResidentCrowd CrowdOf(ResidentAgent who) => who.who is Stranger ? folk.crowd : crowd;
+        ResidentCrowd CrowdOf(ResidentAgent who) => who.who is Stranger ? folk.crowd : hands.Around.Contains(who) ? hands : crowd;
         Speech SpeechOf(ResidentAgent who) => who.who is Stranger ? folk.speech : speech;
 
         void Offer(string line)
@@ -406,6 +408,7 @@ namespace Nostravector
             if (planet.AtHome || meeting != null) crowd.Tick(dt, DateTime.UtcNow);
             folk.indoors = tale.Storm > 0.3f && planet.PlaceOf(player.at).latitude < -62.0;
             folk.Tick(player.at, dt);
+            Lend(dt);
             pause.Tick();
             bool peace = free && !bout.On;
             Ring(even, peace);
@@ -434,6 +437,7 @@ namespace Nostravector
             everyone.Clear();
             everyone.AddRange(crowd.Around);
             everyone.AddRange(folk.crowd.Around);
+            everyone.AddRange(hands.Around);
             foreach (var a in everyone)
             {
                 var way = a.actor.ground - eye;
@@ -482,7 +486,8 @@ namespace Nostravector
         ResidentAgent Nearest()
         {
             var ours = crowd.gameObject.activeSelf ? crowd.Nearest(TalkDistance) : null;
-            return folk.crowd.Nearest(ours != null ? (ours.at - crowd.Player).magnitude : TalkDistance) ?? ours;
+            ours = hands.Nearest(ours != null ? (ours.at - crowd.Player).magnitude : TalkDistance) ?? ours;
+            return folk.crowd.Nearest(ours != null ? (ours.at - CrowdOf(ours).Player).magnitude : TalkDistance) ?? ours;
         }
 
         /// <summary>The mouse turns the camera while walking and is a pointer in every menu.</summary>

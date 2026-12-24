@@ -1663,6 +1663,142 @@
     "You’ll miss me. I’m keeping the spoon.",
     "So this is how it ends. With paperwork."
    ]
+  },
+  {
+   "key": "lend.yes.base",
+   "lines": [
+    "On my way! Stand still, I don’t want to land on you.",
+    "Of course. Give me a second to find my hammer, and I’ll beam over.",
+    "A house? I’m good at houses. Coming!"
+   ]
+  },
+  {
+   "key": "lend.yes.hero",
+   "lines": [
+    "You don’t need to ask twice, {player}. I’m coming.",
+    "Many hands, warm house. I’ll be right there."
+   ]
+  },
+  {
+   "key": "lend.yes.villain",
+   "lines": [
+    "Fine. But I choose where the door goes.",
+    "I’ll come. Somebody has to show you what a straight wall looks like."
+   ]
+  },
+  {
+   "key": "lend.yes.lazy",
+   "lines": [
+    "Can I do the parts you can reach sitting down? …All right, I’m coming."
+   ]
+  },
+  {
+   "key": "lend.yes.funny",
+   "lines": [
+    "Beaming over! If I arrive inside a wall, just build around me."
+   ]
+  },
+  {
+   "key": "lend.arrive.base",
+   "lines": [
+    "Here I am. Where do we start?",
+    "That tickles every time. So, what’s missing?",
+    "Reporting for work!"
+   ]
+  },
+  {
+   "key": "lend.arrive.hero",
+   "lines": [
+    "I came as fast as light does. Let’s get you a roof."
+   ]
+  },
+  {
+   "key": "lend.arrive.villain",
+   "lines": [
+    "Who built this? …You did. I see.",
+    "I’m here. Nobody drops anything on me."
+   ]
+  },
+  {
+   "key": "lend.arrive.funny",
+   "lines": [
+    "All my arms and legs? Good. Let’s build."
+   ]
+  },
+  {
+   "key": "lend.finished.base",
+   "lines": [
+    "There. That’s a house. Goodbye, neighbour!",
+    "Done! Invite me when there’s soup.",
+    "Look at that. It even stands."
+   ]
+  },
+  {
+   "key": "lend.finished.hero",
+   "lines": [
+    "Sleep well in there, {player}. You’ve earned it."
+   ]
+  },
+  {
+   "key": "lend.finished.villain",
+   "lines": [
+    "It’s finished. You’re welcome. I’ll send no bill. This time."
+   ]
+  },
+  {
+   "key": "lend.here.base",
+   "lines": [
+    "I’m here already! Hand me that wall.",
+    "Look behind you. I’m working."
+   ]
+  },
+  {
+   "key": "lend.no.base",
+   "lines": [
+    "I’ve got my own house to build, and nobody helps me with that one. Think about it.",
+    "Maybe if you had ever carried a plank for me."
+   ]
+  },
+  {
+   "key": "lend.no.villain",
+   "lines": [
+    "No. Build it yourself. That’s what I did.",
+    "Why would I? You’ve never lifted a finger for me."
+   ]
+  },
+  {
+   "key": "lend.tired.base",
+   "lines": [
+    "Again? My arms are still shaking from the last time. Ask me in ten minutes.",
+    "Let me sit down for a moment first. I’ll come later."
+   ]
+  },
+  {
+   "key": "lend.tired.villain",
+   "lines": [
+    "I have just left. I don’t come twice for one house. Not today."
+   ]
+  },
+  {
+   "key": "lend.crowded.base",
+   "lines": [
+    "You’ve got three people there already. We’d only hammer each other’s thumbs.",
+    "It sounds full at your place. Call me when somebody goes home."
+   ]
+  },
+  {
+   "key": "lend.nowhere.base",
+   "lines": [
+    "Where, there? Nobody can build in that. Find a better spot and call me again.",
+    "Not now, and not there. Ask me again when it’s calm and flat."
+   ]
+  },
+  {
+   "key": "lend.done.base",
+   "lines": [
+    "Your house looks finished to me. Begin another room, a floor and a wall will do, and I’ll be there.",
+    "What’s left to do? It has walls, it has a roof. Sit down in it!"
+   ]
   }
  ],
  "pairs": [

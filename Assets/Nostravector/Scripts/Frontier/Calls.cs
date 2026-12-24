@@ -99,6 +99,7 @@ namespace Nostravector
         {
             var names = party.All.Where(c => c.Shown && (c.who.at - player.at).sqrMagnitude < InPicture * InPicture).Select(c => c.file.name).ToList();
             var others = crowd.gameObject.activeSelf ? crowd.Around.Concat(folk.crowd.Around) : folk.crowd.Around;
+            others = others.Concat(hands.Around);
             names.AddRange(others.Where(a => (a.actor.ground - player.at).sqrMagnitude < InPicture * InPicture).OrderBy(a => (a.actor.ground - player.at).sqrMagnitude).Select(a => Speech.Name(a.who.look.callsign)));
             return names.Distinct();
         }
@@ -131,6 +132,9 @@ namespace Nostravector
                 case Contact.Kind.Companion:
                     Write(who, Texting.OrderIn(words) is Order order ? party.Texted(who.mate, order) : texting.Line(who.id, about));
                     break;
+                // "Help me with my house" brings them here, and "Can I help with your house?" is an offer.
+                case Contact.Kind.Resident when about == "build" && words.IndexOf("your ", StringComparison.OrdinalIgnoreCase) < 0: Text(who); break;
+                case Contact.Kind.Resident when about == "build": Write(who, texting.Say(NextPiece(who.who, DateTime.UtcNow) != null || JobAt(who.who, DateTime.UtcNow) != null ? "help.yes" : "help.no", who.who, who.mind)); break;
                 default: Write(who, Their(who, about)); break;
             }
             Snapshot();
@@ -154,6 +158,7 @@ namespace Nostravector
                 return ("Still in " + met, false);
             }
             var now = DateTime.UtcNow;
+            if (Helps(who.who)) { texting.place = continent ?? Residents.Antarctica; return ("Right beside you", false); }
             var stop = lives.Now(who.who, now);
             texting.place = stop.Away ? WorldPlaces.Continent(stop.landmark.latitude, stop.landmark.longitude) : Residents.Antarctica;
             return (lives.Words(who.who, now), stop.Away);
@@ -185,7 +190,7 @@ namespace Nostravector
         {
             long now = DateTime.UtcNow.Ticks;
             // Whoever gets no answer stops trying.
-            var people = Contacts().Where(c => !c.gone && save.phone.With(c.id).Unread(now) < 2).ToList();
+            var people = Contacts().Where(c => !c.gone && !(c.who != null && Helps(c.who)) && save.phone.With(c.id).Unread(now) < 2).ToList();
             if (people.Count == 0) return;
             var mates = people.Where(c => c.kind == Contact.Kind.Companion).ToList();
             var others = people.Where(c => c.who != null).ToList();

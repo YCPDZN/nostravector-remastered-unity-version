@@ -90,7 +90,7 @@ namespace Nostravector
         {
             var stop = lives.Now(r, utc);
             bool villain = r.alignment == Alignment.Villain, done = ResidentLives.Finished(r, utc);
-            string status = stop.kind switch
+            string status = lives.Helping(r) ? "Lending a hand elsewhere" : stop.kind switch
             {
                 Stop.Kind.Going => "Gone to " + stop.landmark.name,
                 Stop.Kind.There => "Gone to " + stop.landmark.name,

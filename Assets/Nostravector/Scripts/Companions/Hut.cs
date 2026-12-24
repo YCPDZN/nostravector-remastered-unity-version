@@ -42,7 +42,12 @@ namespace Nostravector
         // ------------------------------------------------------------ where
 
         /// <summary>Looks for flat, open ground near the player, first in the way they look. Null when there is none.</summary>
-        public static Hut Near(Vector3 player, float heading, Planet planet, PlanetLife life, Settlement town, OreField ore, Belongings bag)
+        public static Hut Near(Vector3 player, float heading, Planet planet, PlanetLife life, Settlement town, OreField ore, Belongings bag) =>
+            // Whichever of the two they have more of. Where they have neither: stone, which lies about everywhere.
+            Spot(player, heading, planet, life, town, ore, out var at, out float turn) ? new Hut(town, bag, at, turn, bag.Count("wood") > bag.Count("stone") ? "wood" : "stone") : null;
+
+        /// <summary>The same without the house: where its middle would be, and which way it would face.</summary>
+        public static bool Spot(Vector3 player, float heading, Planet planet, PlanetLife life, Settlement town, OreField ore, out Vector3 at, out float turn)
         {
             for (float r = 7f; r < 27f; r += 2.5f)
                 for (int i = 0; i < 16; i++)
@@ -51,13 +56,15 @@ namespace Nostravector
                     var way = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a));
                     var p = player + way * r;
                     if (!Fits(ref p, planet, life, town, ore)) continue;
-                    // Whichever of the two they have more of. Where they have neither: stone, which lies about everywhere.
-                    return new Hut(town, bag, p, a * Mathf.Rad2Deg, bag.Count("wood") > bag.Count("stone") ? "wood" : "stone");
+                    (at, turn) = (p, a * Mathf.Rad2Deg);
+                    return true;
                 }
-            return null;
+            (at, turn) = (default, 0f);
+            return false;
         }
 
-        static bool Fits(ref Vector3 p, Planet planet, PlanetLife life, Settlement town, OreField ore)
+        /// <summary>Whether there is flat, open ground for one room. Lifts the spot to where the floor would lie.</summary>
+        public static bool Fits(ref Vector3 p, Planet planet, PlanetLife life, Settlement town, OreField ore)
         {
             float low = float.PositiveInfinity, high = float.NegativeInfinity;
             for (int x = -1; x <= 1; x++)

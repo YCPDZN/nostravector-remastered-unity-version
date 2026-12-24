@@ -30,7 +30,7 @@ namespace Nostravector
         const float Often = 0.3f;
         const int Listed = 60, Longest = 140;
         static readonly string[] ToMates = { "Follow me", "Go and dig", "Go exploring", "Wait at the base", "Build a house", "Take a walk", "How are you?", "Tell me a joke", "Seen my video?" };
-        static readonly string[] ToPeople = { "Hello!", "What are you up to?", "Where are you?", "Tell me a joke", "Seen my video?", "Who are your friends?", "You\u2019re the best", "Let\u2019s meet up" };
+        static readonly string[] ToPeople = { "Hello!", "Help me with my house!", "What are you up to?", "Where are you?", "Tell me a joke", "Seen my video?", "Who are your friends?", "You\u2019re the best", "Let\u2019s meet up" };
         static readonly string[] ToNetwork = { "HELP", "STOP", "Who is this?" };
 
         // ------------------------------------------------------------ what it asks of the world

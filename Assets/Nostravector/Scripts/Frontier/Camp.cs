@@ -464,6 +464,9 @@ namespace Nostravector
 
         public SpeciesCatalog Catalog;
 
+        /// <summary>Adds whoever would help to the list of pieces.</summary>
+        public Action<CraftPage> Hands;
+
         void FillPieces(CraftPage page)
         {
             page.foot = "Everything lines up with the first floor. Taking a piece down gives all of it back.";
@@ -481,6 +484,7 @@ namespace Nostravector
                 any = true;
                 page.rows.Add(new CraftRow { item = k.id, label = k.name, note = "\u00d7 " + Bag.Count(k.id), about = Items.Get(k.id).about, chosen = () => ToggleBuilding(k) });
             }
+            Hands?.Invoke(page);
         }
 
         // ------------------------------------------------------------ furniture

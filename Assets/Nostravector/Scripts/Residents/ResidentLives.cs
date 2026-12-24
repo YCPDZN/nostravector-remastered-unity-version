@@ -189,9 +189,13 @@ namespace Nostravector
             return been;
         }
 
+        /// <summary>Whoever has beamed over to the player to help with their house.</summary>
+        public Func<Resident, bool> Helping = _ => false;
+
         /// <summary>For the menu, the map and the sign: "On the way to the Alps with Vega".</summary>
         public string Words(Resident r, DateTime utc)
         {
+            if (Helping(r)) return "Helping you with your house";
             var stop = Now(r, utc);
             string with = stop.with != null ? " with " + Speech.Name(stop.with.look.callsign) : "";
             return stop.kind switch

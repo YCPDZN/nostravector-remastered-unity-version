@@ -1480,6 +1480,39 @@
    "lines": [
     "You took my bed. I’ll remember that."
    ]
+  },
+  {
+   "key": "text.lend.base",
+   "lines": [
+    "Is that you hammering over there? Write “help me with my house”, and I’ll beam over.",
+    "I hear you’re building! Want a hand? Just say so and I’m there."
+   ]
+  },
+  {
+   "key": "text.lend.hero",
+   "lines": [
+    "You shouldn’t have to build alone, {player}. Ask me to help with your house and I’ll be right there."
+   ]
+  },
+  {
+   "key": "text.lend.villain",
+   "lines": [
+    "Your wall is crooked. I can tell from here. Ask nicely, and I’ll come and help."
+   ]
+  },
+  {
+   "key": "text.build.base",
+   "lines": [
+    "I’d love to help, but I can’t beam like your residents do. Send me a picture when it stands!",
+    "I’m too far away to carry anything. I’ll cheer from here."
+   ]
+  },
+  {
+   "key": "mate.build",
+   "lines": [
+    "Tell me to build a house, and I’ll fetch my tools.",
+    "Say “build a house” and I’m on it."
+   ]
   }
  ],
  "pairs": []

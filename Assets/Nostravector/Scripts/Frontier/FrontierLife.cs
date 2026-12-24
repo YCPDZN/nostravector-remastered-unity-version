@@ -86,6 +86,7 @@ namespace Nostravector
             folk = new Folk(planet, camp.town, catalog, crowd, (x, z) => { float h = planet.Height(x, z); return Mathf.Max(h, camp.town.Top(x, z, h + 0.6f)); });
             // The chat in the corner is for what the player can hear.
             folk.crowd.Said += (agent, text) => { if ((agent.at - folk.crowd.Player).magnitude < 12f) ui.Log(agent, text); };
+            OpenCrew();
             Gather(false);
             if (StationDirector.JustDreamt) StartCoroutine(Woken());
         }
@@ -163,6 +164,7 @@ namespace Nostravector
             foreach (var c in party.Imported) if (c.Shown) yield return c.who.at;
             foreach (var a in crowd.Around) yield return a.actor.ground;
             foreach (var a in folk.crowd.Around) yield return a.actor.ground;
+            foreach (var a in hands.Around) yield return a.actor.ground;
         }
 
         // ------------------------------------------------------------ places
@@ -205,6 +207,7 @@ namespace Nostravector
             var near = planet.AtHome ? lives.Lodges.Where(l => Planet.Between(Terra.Direction(l.latitude, l.longitude), planet.DirectionAt(Stand(Vector2.zero))) < Planet.HomeReach).ToList() : new List<Landmark>();
             foreach (var r in save.residents)
             {
+                if (Helps(r) && (talkingTo?.who != r || hands.Around.Exists(a => a.who == r))) continue;      // they are with the player
                 var stop = lives.Now(r, now);
                 if (stop.kind == Stop.Kind.House && stop.landmark != null)
                 {
@@ -386,7 +389,7 @@ namespace Nostravector
                 var stop = lives.Now(r, now);
                 var home = stop.kind == Stop.Kind.House && stop.landmark != null ? (stop.landmark.latitude, stop.landmark.longitude) : stop.kind == Stop.Kind.House && houses.Place(r) is (double, double) house ? house : station;
                 // Those who are about right now are where they can be seen.
-                var seen = crowd.Around.Find(a => a.who == r);
+                var seen = hands.Around.Find(a => a.who == r) ?? crowd.Around.Find(a => a.who == r);
                 Add(Speech.Name(r.look.callsign), "resident", seen != null ? planet.PlaceOf(seen.actor.ground) : ResidentLives.Place(stop, home), lives.Words(r, now));
                 if (close && houses.Place(r) is (double, double) theirs) Add(Speech.Name(r.look.callsign) + "\u2019s house", "home", theirs);
             }

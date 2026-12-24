@@ -179,6 +179,8 @@ namespace Nostravector
             var (r, mind) = (talkingTo.who, talkingTo.mind);
             var choices = new List<(string, Action)>();
             bool ours = lodging.Of(r) != null;
+            if (Helps(r)) choices.Add(("That\u2019s enough for today. Thank you!", () => { Release(crew.Find(h => h.who == r)); StopTalking(); }));
+            else choices.Add(("Can you help me with my house?", () => AskHand(r, mind)));
             if (lives.HouseOf(r) >= 0) choices.Add(("Can I help with your house?", () => AboutHome(OfHelp(r, mind))));
             if (!ours) choices.Add(("Do you want to be my roommate?", () => AskIn(r, mind)));
             else
