@@ -86,7 +86,7 @@ namespace Nostravector
             };
 
         public static Mood Of(string set) => set switch { Eris => Ice, Citadel => Court, Conqrix => Young, Purge => Pyres, Carax => Fields, Alphinos => Hall, Spira => Throne_, Fallen => Lost, Rim => Evening, Rock_ => Dark_,
-            Nowhere => Nothing, London => Blitz, Dover => Moonlit, Beach => Grey, Wreck => Grey, Normandy => Summer, Kaliningrad => Winter, Harbin => Neon, Stars => Void_, Black => Conquest, Shards => Glazed, Invasion => Plains, Mintropolis => Forge, Breach => Forge, Vigil => Forge, Quenched => Extinct, _ => Ship };
+            Nowhere => Nothing, London => Blitz, Dover => Moonlit, Beach => Grey, Wreck => Grey, Normandy => Summer, Kaliningrad => Winter, Harbin => Neon, Stars => Void_, Black => Conquest, Shards => Glazed, Invasion => Plains, Tribes => Free, Landed => Free, Empire => Bound, Mintropolis => Forge, Breach => Forge, Vigil => Forge, Quenched => Extinct, _ => Ship };
 
         static readonly Color Soil = Items.Hex(0x4A2C17), Rock = Items.Hex(0x33200F), Shell = Items.Hex(0x6B5D4C), Stone = Items.Hex(0x3C3540), Pale = Items.Hex(0x6A6070), Gold = Items.Hex(0xB98532),
             Carpet = Items.Hex(0x5E0F16), Purple = Items.Hex(0x35124E), Dark = Items.Hex(0x17141B), Hull = Items.Hex(0x59626E), Deep = Items.Hex(0x262B33);
@@ -118,7 +118,7 @@ namespace Nostravector
             else if (set == Stars) DrawStars(pen);
             else if (set == Black) DrawBlack(pen);
             else if (set == Shards) DrawShards(pen);
-            else if (!DrawScourge(pen, set)) DrawCabin(pen);
+            else if (!DrawScourge(pen, set) && !DrawTribal(pen, set)) DrawCabin(pen);
             // Indoors only people throw shadows: the key light comes from behind the camera, straight through the roof.
             Shown.Under(root, pen, set, set == Carax);
             Crowd.Begin(root, Posts);
@@ -126,6 +126,7 @@ namespace Nostravector
             Furnish(root, set);
             Foretell(root, set);
             Smoulder(root, set);
+            Kindle(root, set);
             if (set == Cabin) Earth(root);
             if (set == Spira || set == Fallen) Galaxy(root, new Vector3(-14f, 46f, -95f), set == Spira ? 82f : 60f, -23f);
             if (set == Fallen)

@@ -1480,7 +1480,9 @@ namespace Nostravector
                 sets[set] = NightmareSets.Build(set, transform);
                 if (set == NightmareSets.Citadel) aurora = sets[set].GetComponentInChildren<Aurora>();
                 if (set == NightmareSets.Rock_) rift = Rift.Begin(sets[set], NightmareSets.RiftAt);
-                if (set == NightmareSets.Conqrix) rift = Rift.Begin(sets[set], NightmareSets.BreachAt, true);
+                if (set == NightmareSets.Conqrix || set == NightmareSets.Tribes || set == NightmareSets.Landed) rift = Rift.Begin(sets[set], NightmareSets.BreachAt, true);
+                // There it is open already, and stays that way
+                if (set == NightmareSets.Landed) rift.opened = true;
                 if (set == NightmareSets.Conqrix)
                 {
                     lava = VillainMenu.Lamp("Lava", LightType.Point, new Color(1f, 0.42f, 0.12f), false, sets[set]);
@@ -1489,7 +1491,7 @@ namespace Nostravector
                 }
             }
             foreach (var pair in sets) pair.Value.gameObject.SetActive(pair.Key == set);
-            dark = set == NightmareSets.Conqrix;
+            dark = set == NightmareSets.Conqrix || set == NightmareSets.Tribes || set == NightmareSets.Landed || set == NightmareSets.Empire;
             mood = NightmareSets.Of(set);
             RenderSettings.ambientMode = AmbientMode.Trilight;
             RenderSettings.ambientSkyColor = mood.sky;
