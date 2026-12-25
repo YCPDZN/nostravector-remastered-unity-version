@@ -151,6 +151,9 @@ namespace Nostravector
             Send();
         }
 
+        /// <summary>A cape cut differently from the one that comes with this body.</summary>
+        public void WearCape(Mesh cut) { if (cape != null) cape.GetComponent<MeshFilter>().sharedMesh = cut; }
+
         /// <summary>A cape in a colour of its own.</summary>
         public void DyeCape(Color colour)
         {

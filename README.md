@@ -86,7 +86,7 @@ A sci-fi game made in Unity: the Unity version of Nostravector Remastered.
 | `Art`, `Audio`, `Fonts` | Models, textures, music and sounds, Lexend (OFL) |
 | `Data/Species.json` | Species, builds, colour choices, and who speaks to them in their dream (`leaders`) |
 | `Data/Nostrapedia.json` | Nostrapedia files, the chapter that opens each one, and which model it shows |
-| `Art/Cape` | The Erisian cape, with one mesh per body, named after the body it fits |
+| `Art/Cape` | The Erisian cape, with one mesh per body, named after the body it fits. Its hem is torn; Thomas Hawthorne wears a whole one on his main menu, `Resources/Menu/HawthorneCape.fbx` |
 | `Art/Human` | The human wardrobe: headless armour, and `Heads.fbx` with every face and every hair style fitted to each face |
 | `Art/Cast` | Story characters, converted from Nostra Tactics 2 |
 | `Scripts/Prologue`, `Art/Prologue`, `Audio/Prologue` | The prologue: its timeline is `PrologueDirector.cs` |

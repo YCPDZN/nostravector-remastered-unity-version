@@ -124,6 +124,8 @@ namespace Nostravector
 
             him = PrologueActor.Cast("Thomas Hawthorne", Hawthorne(catalog), catalog, set.transform);
             him.Body.WearCape(true);
+            // The one everybody wears is torn at the hem. His is whole.
+            him.Body.WearCape(Resources.Load<GameObject>("Menu/HawthorneCape").GetComponentInChildren<MeshFilter>(true).sharedMesh);
             him.Body.DyeCape(Cape);
             him.pace = 0f;
             him.ground = ground;
