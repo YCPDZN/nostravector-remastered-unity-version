@@ -11,6 +11,9 @@ namespace Nostravector.EditorTools
         [UnityEditor.MenuItem(Entry + "Chompy")] static void Chompy() => Show(Species.Chompy);
         [UnityEditor.MenuItem(Entry + "Chompy", true)] static bool CanChompy() => Can(Species.Chompy);
 
+        [UnityEditor.MenuItem(Entry + "Oilkoumene")] static void Oilkoumene() => Show(Species.Oilkoumene);
+        [UnityEditor.MenuItem(Entry + "Oilkoumene", true)] static bool CanOilkoumene() => Can(Species.Oilkoumene);
+
         static bool Can(Species whose) => NightmareFile.Exists(whose) && AssetDatabase.LoadAssetAtPath<SceneAsset>(Scene) != null && !EditorApplication.isPlayingOrWillChangePlaymode;
 
         static void Show(Species whose)

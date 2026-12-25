@@ -38,13 +38,13 @@ namespace Nostravector
             var (kind, matter) = Arms.Of(id);
             if (matter == null || !Rigged) return;
             grip = kind;
-            armSize = Mathf.Clamp(body.Height / 1.85f, 0.85f, 1.25f);
+            armSize = Mathf.Clamp(body.Height / 1.85f, 0.85f, Arms.Vast(matter) ? 1.6f : 1.25f);
             arm = new GameObject("Arm") { layer = gameObject.layer }.transform;
             arm.localScale = Vector3.one * armSize;
             var pen = new Pen();
             Arms.Draw(pen, kind, matter);
             Shown.Under(arm, pen, "Arm");
-            if (matter == Arms.Thermal) Kindle(matter);
+            if (kind == Grip.Sword && Arms.Burns(matter)) Kindle(matter);
             // On the bone, so it is hidden together with the body.
             arm.SetParent(rig[HandR].bone, true);
             carried = Pointing(Rest());
@@ -73,7 +73,7 @@ namespace Nostravector
         /// <summary>What they hold is an energy sword.</summary>
         public bool Burning => beam != null;
         /// <summary>The colour of the streak behind a blow.</summary>
-        public Color Wake => beam != null ? Arms.Thermal.glow : Color.white;
+        public Color Wake => beam != null ? shine.color : Color.white;
 
         /// <summary>The end of what they hold, for the streak behind it.</summary>
         Vector3 End => arm.position + arm.forward * (Arms.Length(grip) * 0.82f * armSize);

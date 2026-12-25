@@ -26,7 +26,7 @@ namespace Nostravector
 
         static (Grip, Matter) Known(Grip grip, string matter)
         {
-            var m = Array.Find(Named, n => n.matter.id == matter).matter ?? Array.Find(Items.Blades, b => b.id == matter);
+            var m = Array.Find(Named, n => n.matter.id == matter).matter ?? Array.Find(Items.Blades, b => b.id == matter) ?? Array.Find(Vectors, v => v.id == matter);
             return m != null ? (grip, m) : (Grip.None, null);
         }
 
@@ -35,6 +35,21 @@ namespace Nostravector
 
         /// <summary>What Orion Mascar's sword is made of: a hilt, and light.</summary>
         public static readonly Matter Thermal = new Matter { id = "thermal", item = "", name = "Thermal", body = new Color(0.23f, 0.25f, 0.28f), edge = new Color(0.43f, 0.46f, 0.51f), glow = new Color(0.20f, 0.58f, 1f), guard = 26 };
+
+        /// <summary>
+        /// The swords of two of the Vectors, of Order and of Darkness. All light, like Orion Mascar's, and nobody else ever holds
+        /// one, so they are not among the Named. The heart of the dark one is black.
+        /// </summary>
+        static readonly Matter[] Vectors =
+        {
+            new Matter { id = "order", item = "", name = "Order", body = new Color(0.14f, 0.30f, 0.23f), edge = new Color(0.55f, 0.20f, 0.19f), glow = new Color(0.12f, 0.86f, 0.74f), guard = 36 },
+            new Matter { id = "darkness", item = "", name = "Darkness", body = new Color(0.16f, 0.10f, 0.16f), edge = new Color(0.52f, 0.40f, 0.26f), glow = new Color(0.92f, 0.05f, 0.14f), guard = 38 }
+        };
+
+        /// <summary>A hilt that lights a blade, and not a blade of steel or stone.</summary>
+        public static bool Burns(Matter m) => m == Thermal || Vast(m);
+        /// <summary>Made for somebody three metres tall.</summary>
+        public static bool Vast(Matter m) => Array.IndexOf(Vectors, m) >= 0;
 
         /// <summary>Khazglar's hammer and Charon's cutter, which have a head of their own at the end of the haft.</summary>
         public static readonly Matter
@@ -128,7 +143,7 @@ namespace Nostravector
             pen.At(Vector3.zero);
             switch (grip)
             {
-                case Grip.Sword when m == Thermal:
+                case Grip.Sword when Burns(m):
                     Hilt(pen, m);
                     break;
                 case Grip.Sword:
@@ -311,8 +326,9 @@ namespace Nostravector
         {
             pen.At(Vector3.zero).Shine(m.glow);
             Shaft(pen, 0.0105f, 0.024f, 0f, Beam);
-            pen.Shine(new Color(0.88f, 0.96f, 1f));
-            Shaft(pen, 0.0125f, 0.0105f, 0.01f, Beam - 0.05f);
+            bool dark = m.id == "darkness";
+            pen.Shine(dark ? new Color(0.05f, 0f, 0.01f) : new Color(0.88f, 0.96f, 1f));
+            Shaft(pen, 0.0125f, dark ? 0.0165f : 0.0105f, 0.01f, Beam - 0.05f);
         }
 
         /// <summary>Six sides that run to a point.</summary>

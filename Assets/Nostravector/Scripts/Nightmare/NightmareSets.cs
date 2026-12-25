@@ -4,7 +4,8 @@ namespace Nostravector
 {
     /// <summary>
     /// Where the nightmares of Chapter III take place, drawn with the pen: the plain of Carax under its black hole, the throne hall of
-    /// Alphinos on Aridaxx, and the cabin in which the wanderer wakes up. The throne is at -z; the hole is there too.
+    /// Alphinos on Aridaxx, Obra-Spira before and after, a world of the Rim, a rock over Obra-Spira, and the cabin in which the wanderer
+    /// wakes up. Thrones are at -z; the hole, the galaxy and the burning world are there too.
     /// </summary>
     public static class NightmareSets
     {
@@ -17,7 +18,7 @@ namespace Nostravector
             public float side = 38f, high = 34f;
         }
 
-        public const string Carax = "carax", Alphinos = "alphinos", Cabin = "cabin";
+        public const string Carax = "carax", Alphinos = "alphinos", Cabin = "cabin", Spira = "spira", Fallen = "spiraFall", Rim = "rim", Rock_ = "void";
 
         static readonly Mood
             Fields = new Mood
@@ -36,7 +37,29 @@ namespace Nostravector
                 key = new Color(0.86f, 0.93f, 1f), rim = new Color(0.45f, 0.72f, 1f), other = new Color(1f, 0.72f, 0.45f), power = 0.80f, rims = 16f, stars = 1f
             };
 
-        public static Mood Of(string set) => set == Carax ? Fields : set == Alphinos ? Hall : Ship;
+        static readonly Mood
+            Throne_ = new Mood
+            {
+                sky = new Color(0.085f, 0.075f, 0.170f), middle = new Color(0.050f, 0.046f, 0.105f), ground = new Color(0.026f, 0.040f, 0.050f),
+                key = new Color(0.86f, 0.84f, 1f), rim = new Color(0.36f, 1f, 0.70f), other = new Color(0.52f, 0.42f, 1f), power = 0.95f, rims = 40f, stars = 1f
+            },
+            Lost = new Mood
+            {
+                sky = new Color(0.135f, 0.055f, 0.075f), middle = new Color(0.105f, 0.042f, 0.040f), ground = new Color(0.065f, 0.026f, 0.014f),
+                key = new Color(1f, 0.76f, 0.62f), rim = new Color(1f, 0.34f, 0.16f), other = new Color(1f, 0.22f, 0.12f), power = 0.90f, rims = 46f, stars = 0.6f
+            },
+            Evening = new Mood
+            {
+                sky = new Color(0.115f, 0.105f, 0.130f), middle = new Color(0.120f, 0.078f, 0.058f), ground = new Color(0.060f, 0.040f, 0.028f),
+                key = new Color(1f, 0.78f, 0.58f), rim = new Color(1f, 0.52f, 0.22f), other = new Color(0.50f, 1f, 0.18f), power = 0.95f, rims = 42f
+            },
+            Dark_ = new Mood
+            {
+                sky = new Color(0.065f, 0.058f, 0.085f), middle = new Color(0.080f, 0.044f, 0.038f), ground = new Color(0.120f, 0.044f, 0.016f),
+                key = new Color(0.90f, 0.88f, 1f), rim = new Color(1f, 0.40f, 0.16f), other = new Color(0.48f, 1f, 0.16f), power = 0.85f, rims = 46f, stars = 1f
+            };
+
+        public static Mood Of(string set) => set switch { Carax => Fields, Alphinos => Hall, Spira => Throne_, Fallen => Lost, Rim => Evening, Rock_ => Dark_, _ => Ship };
 
         static readonly Color Soil = Items.Hex(0x4A2C17), Rock = Items.Hex(0x33200F), Shell = Items.Hex(0x6B5D4C), Stone = Items.Hex(0x3C3540), Pale = Items.Hex(0x6A6070), Gold = Items.Hex(0xB98532),
             Carpet = Items.Hex(0x5E0F16), Purple = Items.Hex(0x35124E), Dark = Items.Hex(0x17141B), Hull = Items.Hex(0x59626E), Deep = Items.Hex(0x262B33);
@@ -49,11 +72,28 @@ namespace Nostravector
             var pen = new Pen().Seed(set.Length * 31);
             if (set == Carax) DrawCarax(pen);
             else if (set == Alphinos) DrawAlphinos(pen);
+            else if (set == Spira) DrawSpira(pen, false);
+            else if (set == Fallen) DrawSpira(pen, true);
+            else if (set == Rim) DrawRim(pen);
+            else if (set == Rock_) DrawRock(pen);
             else DrawCabin(pen);
             // Indoors only people throw shadows: the key light comes from behind the camera, straight through the roof.
             Shown.Under(root, pen, set, set == Carax);
             if (set == Carax) Hole(root);
             if (set == Cabin) Earth(root);
+            if (set == Spira || set == Fallen) Galaxy(root, new Vector3(-14f, 46f, -95f), set == Spira ? 82f : 60f, -23f);
+            if (set == Fallen)
+            {
+                Ball(root, "BurningWorld", new Vector3(30f, 23f, -70f), 20f, "A world of the empire");
+                Motes.Begin(root, new Color(1f, 0.50f, 0.16f), 220, "Embers").Drift(PhoneGraphics.Sparing ? 90 : 220, new Bounds(new Vector3(0f, 6f, -9f), new Vector3(34f, 13f, 30f)));
+            }
+            if (set == Rim) Dusk(root);
+            if (set == Rock_)
+            {
+                Galaxy(root, new Vector3(48f, 34f, 150f), 80f, -29f);
+                Ball(root, "BurningWorld", World, WorldSize * 2f, "Obra-Spira").localRotation = Quaternion.Euler(18f, 40f, 0f);
+                Fleet.Begin(root, World, WorldSize, PhoneGraphics.Sparing ? 16 : 36);
+            }
             return root;
         }
 
@@ -251,6 +291,293 @@ namespace Nostravector
             pen.Shine(new Color(1f, 0.40f, 0.10f)).Tube(new Vector3(0f, 1.30f, 0f), new Vector3(0.02f, 1.78f, 0f), 0.24f, 0.01f, 10, false);
             pen.Shine(new Color(1f, 0.70f, 0.30f)).Tube(new Vector3(0.03f, 1.30f, 0.02f), new Vector3(0f, 1.58f, 0f), 0.14f, 0.01f, 8, false);
             pen.At(Vector3.zero);
+        }
+
+        // ------------------------------------------------------------ Obra-Spira
+
+        static readonly Color Glass = Items.Hex(0x1C182C), Silver = Items.Hex(0x9AA8AE), Way = Items.Hex(0x221D3A), Night = Items.Hex(0x1B1830), Ash = Items.Hex(0x1E1216),
+            Mint = new Color(0.36f, 1f, 0.68f), Ember = new Color(1f, 0.36f, 0.16f);
+
+        /// <summary>The square that Cyrannus is on. It is so far away that it does not matter where one stands.</summary>
+        static void Galaxy(Transform root, Vector3 at, float size, float turn)
+        {
+            var sheet = new Mesh { name = "Cyrannus" };
+            sheet.vertices = new[] { new Vector3(-1f, -1f, 0f), new Vector3(-1f, 1f, 0f), new Vector3(1f, 1f, 0f), new Vector3(1f, -1f, 0f) };
+            sheet.normals = new[] { Vector3.back, Vector3.back, Vector3.back, Vector3.back };
+            sheet.uv = new[] { new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f) };
+            sheet.triangles = new[] { 0, 1, 2, 0, 2, 3 };
+            sheet.RecalculateBounds();
+            var it = Shown.Mesh(root, sheet, Resources.Load<Material>("Nightmare/CyrannusSky"), "Cyrannus", false).transform;
+            it.localPosition = at;
+            it.localRotation = Quaternion.LookRotation(at - new Vector3(0f, 2f, 0f)) * Quaternion.Euler(0f, 0f, turn);
+            it.localScale = new Vector3(size, size * 0.62f, 1f);
+        }
+
+        static Transform Ball(Transform root, string material, Vector3 at, float wide, string name)
+        {
+            var ball = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            Object.Destroy(ball.GetComponent<Collider>());
+            ball.name = name;
+            ball.transform.SetParent(root, false);
+            ball.transform.localPosition = at;
+            ball.transform.localScale = Vector3.one * wide;
+            var skin = ball.GetComponent<MeshRenderer>();
+            skin.sharedMaterial = Resources.Load<Material>("Nightmare/" + material);
+            skin.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            return ball.transform;
+        }
+
+        /// <summary>
+        /// The first world of the Oilkoumene Empire: black glass that twists as it climbs, a road between lights, and at its end a throne
+        /// under nine horns. On the night it was lost some of the spires lean, and all of the light is fire.
+        /// </summary>
+        static void DrawSpira(Pen pen, bool lost)
+        {
+            var light = lost ? Ember : Mint;
+            var floor = lost ? Ash : Night;
+            for (int i = -9; i < 9; i++)
+                for (int k = -11; k < 7; k++)
+                {
+                    float x = i * 4f + 2f, z = k * 4f + 2f;
+                    Worn(pen, floor, 0.16f).Box(x, -0.05f, z, 3.96f, 0.10f, 3.96f);
+                }
+            pen.Paint(Pen.Shade(floor, 0.6f)).Box(0f, -0.20f, -8f, 190f, 0.16f, 190f);
+            pen.Paint(Way).Box(0f, 0.02f, -2.4f, 3.7f, 0.04f, 30f);
+            for (int s = -1; s <= 1; s += 2) pen.Shine(light).Box(s * 1.92f, 0.03f, -2.4f, 0.08f, 0.05f, 30f);
+            for (int i = 0; i < 9; i++) pen.Shine(Pen.Shade(light, 0.38f)).Box(0f, 0.045f, 10f - i * 2.7f, 3.0f, 0.006f, 0.035f);
+
+            for (int i = 0; i < 18; i++)
+            {
+                float a = i / 18f * Mathf.PI * 2f + 0.2f, r = 22f + i % 3 * 9f, tall = 16f + i * 37 % 5 * 7f;
+                bool broken = lost && i % 3 == 0;
+                Spire(pen, new Vector3(-Mathf.Cos(a) * r, broken ? -tall * 0.10f : -0.2f, Mathf.Sin(a) * r - 10f), tall, broken ? (i % 2 == 0 ? 26f : -26f) : 0f, a * Mathf.Rad2Deg, light, lost && i % 4 == 1);
+            }
+
+            // Three steps, and the throne
+            for (int i = 0; i < 3; i++)
+            {
+                float wide = 7.4f - i * 1.3f, deep = 6.2f - i * 1.1f;
+                Worn(pen, Silver, 0.04f).Box(0f, 0.2f + i * 0.4f, -14.7f - i * 0.1f, wide, 0.4f, deep, 0.985f);
+                pen.Shine(Pen.Shade(light, 0.7f)).Box(0f, 0.36f + i * 0.4f, -14.7f - i * 0.1f + deep * 0.5f + 0.004f, wide * 0.96f, 0.025f, 0.02f);
+            }
+            pen.At(new Vector3(0f, 1.2f, -16.1f));
+            pen.Paint(Glass).Box(0f, 0.55f, 0.35f, 2.3f, 1.1f, 1.5f, 0.94f).Box(0f, 2.35f, -0.35f, 2.5f, 4.7f, 0.42f, 0.74f);
+            for (int s = -1; s <= 1; s += 2)
+            {
+                pen.Paint(Glass).Box(s * 1.22f, 1.35f, 0.35f, 0.34f, 0.55f, 1.5f, 0.9f);
+                pen.Paint(Silver).Box(s * 1.22f, 1.66f, 0.35f, 0.42f, 0.08f, 1.56f);
+                pen.Shine(light).Quad(new Vector3(s * 1.02f, 0.9f, -0.13f), new Vector3(s * 1.02f, 4.5f, -0.13f), new Vector3(s * 0.94f, 4.5f, -0.13f), new Vector3(s * 0.94f, 0.9f, -0.13f));
+                pen.Quad(new Vector3(s * 0.94f, 0.9f, -0.13f), new Vector3(s * 0.94f, 4.5f, -0.13f), new Vector3(s * 1.02f, 4.5f, -0.13f), new Vector3(s * 1.02f, 0.9f, -0.13f));
+            }
+            for (int k = -4; k <= 4; k++)
+            {
+                float lean = k * 0.17f, length = 2.6f - Mathf.Abs(k) * 0.22f;
+                var foot = new Vector3(k * 0.26f, 4.55f - Mathf.Abs(k) * 0.05f, -0.35f);
+                pen.Paint(Silver).Tube(foot, foot + new Vector3(Mathf.Sin(lean), Mathf.Cos(lean), -0.10f) * length, 0.17f, 0.01f, 7, false);
+            }
+            pen.Shine(light).Crystal(new Vector3(0f, 2.65f, -0.02f), Vector3.up, 0.20f, 0.85f);
+            pen.At(Vector3.zero);
+
+            for (int k = 0; k < 5; k++)
+                for (int s = -1; s <= 1; s += 2)
+                {
+                    float z = -11.4f + k * 4.5f;
+                    bool down = lost && (k * 2 + s + 1) % 5 == 2;
+                    pen.Paint(Silver).Box(s * 4.6f, 0.10f, z, 1.15f, 0.20f, 1.15f, 0.8f);
+                    pen.Shine(light).Box(s * 4.6f, 0.215f, z, 0.62f, 0.03f, 0.62f);
+                    if (down) pen.Paint(Glass).Block(new Vector3(s * 3.9f, 0.0f, z + 0.5f), new Vector3(s * 5.9f, 0.0f, z + 1.1f), new Vector3(s * 5.7f, 0.0f, z + 1.7f), new Vector3(s * 3.7f, 0.0f, z + 1.0f), new Vector3(s * 4.1f, 0.42f, z + 0.65f), new Vector3(s * 5.6f, 0.30f, z + 1.2f), new Vector3(s * 5.5f, 0.30f, z + 1.55f), new Vector3(s * 4.0f, 0.42f, z + 0.9f));
+                    else Obelisk(pen, new Vector3(s * 4.6f, 0.30f, z), 3.4f);
+                }
+        }
+
+        /// <summary>Eight sides that meet above and below.</summary>
+        static void Obelisk(Pen pen, Vector3 foot, float tall)
+        {
+            pen.Paint(Glass);
+            var belly = foot + new Vector3(0f, tall * 0.34f, 0f);
+            pen.Tube(foot, belly, 0.05f, 0.46f, 4, false).Tube(belly, foot + new Vector3(0f, tall, 0f), 0.46f, 0.01f, 4, false);
+        }
+
+        /// <summary>Five sides, which go once around on the way up, with a seam of light along one of the edges.</summary>
+        static void Spire(Pen pen, Vector3 foot, float tall, float lean, float turn, Color light, bool burning)
+        {
+            const int Rows = 9;
+            var way = Quaternion.Euler(0f, turn, lean);
+            Vector3 On(int side, int row, float more)
+            {
+                float k = row / (float)Rows, a = side * Mathf.PI * 0.4f + k * 2.6f, r = Mathf.Lerp(2.3f, 0.22f, Mathf.Pow(k, 0.8f)) + more;
+                return foot + way * new Vector3(Mathf.Cos(a) * r, k * tall, Mathf.Sin(a) * r);
+            }
+            for (int row = 0; row < Rows; row++)
+                for (int side = 0; side < 5; side++)
+                {
+                    pen.Paint(Pen.Shade(Glass, pen.Next(0.8f, 1.35f))).Quad(On(side, row, 0f), On(side, row + 1, 0f), On(side + 1, row + 1, 0f), On(side + 1, row, 0f));
+                    if (side % 5 != 0) continue;
+                    Vector3 a = On(side, row, 0.03f), b = On(side, row + 1, 0.03f), out_ = way * Vector3.up * 0.14f;
+                    pen.Shine(Pen.Shade(light, 0.75f)).Quad(a, a + out_, b + out_, b).Quad(b, b + out_, a + out_, a);
+                }
+            var top = foot + way * new Vector3(0f, tall, 0f);
+            pen.Shine(light).Crystal(top, way * Vector3.up, 0.24f, 1.3f);
+            // Windows in which it burns
+            if (burning) for (int i = 0; i < 9; i++)
+            {
+                int row = 1 + i % 6, side = i * 3 % 5;
+                Vector3 a = On(side, row, 0.02f), b = On(side + 1, row, 0.02f), c = On(side, row + 1, 0.02f), d = On(side + 1, row + 1, 0.02f);
+                float u = pen.Next(0.15f, 0.6f), v = pen.Next(0.1f, 0.6f);
+                Vector3 P(float x, float y) => Vector3.Lerp(Vector3.Lerp(a, b, x), Vector3.Lerp(c, d, x), y);
+                pen.Shine(new Color(1f, 0.55f, 0.16f)).Quad(P(u, v), P(u, v + 0.3f), P(u + 0.22f, v + 0.3f), P(u + 0.22f, v));
+            }
+        }
+
+        // ------------------------------------------------------------ a world of the Rim
+
+        /// <summary>From the head bone of an Oilkoumene 2.3 metres tall to the middle of the crown.</summary>
+        public static readonly Vector3 CrownAt = new Vector3(0f, 0.285f, 0.045f);
+
+        /// <summary>A band with seven points and a stone in the front.</summary>
+        public static void DrawCrown(Pen pen, Color gold)
+        {
+            const float R = 0.150f;
+            const int Sides = 28;
+            Vector3 On(float a, float y, float r) => new Vector3(Mathf.Sin(a) * r, y, Mathf.Cos(a) * r * 1.08f);
+            for (int i = 0; i < Sides; i++)
+            {
+                float a = i * Mathf.PI * 2f / Sides, b = (i + 1) * Mathf.PI * 2f / Sides;
+                pen.Paint(gold);
+                pen.Quad(On(b, 0f, R), On(b, 0.05f, R + 0.006f), On(a, 0.05f, R + 0.006f), On(a, 0f, R));
+                pen.Quad(On(a, 0f, R - 0.012f), On(a, 0.05f, R - 0.008f), On(b, 0.05f, R - 0.008f), On(b, 0f, R - 0.012f));
+                pen.Quad(On(a, 0.05f, R - 0.008f), On(a, 0.05f, R + 0.006f), On(b, 0.05f, R + 0.006f), On(b, 0.05f, R - 0.008f));
+            }
+            for (int i = 0; i < 7; i++)
+            {
+                float a = i * Mathf.PI * 2f / 7f, tall = i == 0 ? 0.135f : 0.095f;
+                pen.Paint(gold).Tube(On(a, 0.035f, R), On(a, 0.05f + tall, R + 0.022f), 0.030f, 0.002f, 5, false);
+            }
+            pen.Shine(new Color(0.85f, 0.45f, 0.10f)).Box(On(0f, 0.034f, R + 0.014f), new Vector3(0.030f, 0.030f, 0.014f));
+        }
+
+        /// <summary>The evening all around, with the last of the light behind the one who speaks.</summary>
+        static void Dusk(Transform root)
+        {
+            const int Round = 48, Rows = 24;
+            const float Far = 190f;
+            var points = new Vector3[(Round + 1) * (Rows + 1)];
+            var across = new Vector2[points.Length];
+            var triangles = new int[Round * Rows * 6];
+            for (int row = 0, t = 0; row <= Rows; row++)
+                for (int i = 0; i <= Round; i++)
+                {
+                    // Seen from inside, so the picture runs the other way.
+                    float u = i / (float)Round, v = row / (float)Rows, a = (u - 0.5f) * Mathf.PI * 2f, h = (v - 0.5f) * Mathf.PI;
+                    int k = row * (Round + 1) + i;
+                    points[k] = new Vector3(Mathf.Sin(a) * Mathf.Cos(h), Mathf.Sin(h), Mathf.Cos(a) * Mathf.Cos(h)) * Far;
+                    across[k] = new Vector2(u, v);
+                    if (row == Rows || i == Round) continue;
+                    foreach (int c in new[] { k, k + Round + 1, k + Round + 2, k, k + Round + 2, k + 1 }) triangles[t++] = c;
+                }
+            var dome = new Mesh { name = "Evening", vertices = points, uv = across, triangles = triangles };
+            dome.RecalculateNormals();
+            dome.RecalculateBounds();
+            Shown.Mesh(root, dome, Resources.Load<Material>("Nightmare/DuskSky"), "Evening", false).transform.localRotation = Quaternion.Euler(0f, 164f, 0f);
+        }
+
+        /// <summary>A plain of clay outside a city of domes. Three kings have come out to hear what somebody has to say.</summary>
+        static void DrawRim(Pen pen)
+        {
+            Color clay = Items.Hex(0x5B4636), wall = Items.Hex(0x7A6455), lit = new Color(1f, 0.62f, 0.26f);
+            float High(float x, float z)
+            {
+                float far = Mathf.Clamp01((new Vector2(x, z).magnitude - 10f) / 40f);
+                return far * (1.6f * Mathf.Sin(x * 0.09f + 0.7f) * Mathf.Cos(z * 0.08f) + 0.5f * Mathf.Sin(x * 0.31f + z * 0.2f)) - 0.6f * far;
+            }
+            const float Step = 5f;
+            for (int i = -26; i < 26; i++)
+                for (int k = -26; k < 26; k++)
+                {
+                    float x = i * Step, z = k * Step;
+                    Vector3 P(float u, float v) => new Vector3(u, High(u, v), v);
+                    Worn(pen, clay, 0.09f).Quad(P(x, z), P(x, z + Step), P(x + Step, z + Step), P(x + Step, z));
+                }
+            pen.Paint(Pen.Shade(clay, 0.8f)).Box(0f, -3.2f, 0f, 700f, 1f, 700f);
+            // An old round floor, where the Rim has always met
+            for (int ring = 0; ring < 4; ring++)
+            {
+                int count = 8 + ring * 7;
+                for (int i = 0; i < count; i++)
+                {
+                    float a0 = (i + 0.02f) / count * Mathf.PI * 2f, a1 = (i + 0.98f) / count * Mathf.PI * 2f, r0 = ring * 1.75f + 0.04f, r1 = (ring + 1) * 1.75f - 0.04f;
+                    Vector3 P(float a, float r) => new Vector3(Mathf.Sin(a) * r, 0.03f, Mathf.Cos(a) * r + 1.8f);
+                    Worn(pen, Pen.Shade(wall, 0.82f), 0.12f).Quad(P(a0, r0), P(a0, r1), P(a1, r1), P(a1, r0));
+                }
+            }
+            for (int i = 0; i < 11; i++)
+            {
+                float a = (i + 0.5f) / 11f * Mathf.PI * 2f, r = 9.4f;
+                Vector3 at = new Vector3(Mathf.Sin(a) * r, 0f, Mathf.Cos(a) * r + 1.8f);
+                pen.At(at, a * Mathf.Rad2Deg);
+                // Eleven stones, one for every world that pays
+                Worn(pen, wall, 0.12f).Box(0f, 1.5f, 0f, 1.05f, 3.0f, 0.62f, 0.78f);
+                pen.Paint(Gold).Box(0f, 2.35f, -0.30f, 0.46f, 0.46f, 0.05f, 0.7f);
+                pen.At(Vector3.zero);
+            }
+            // The city, near enough to see its lamps
+            for (int i = 0; i < 46; i++)
+            {
+                float a = i / 46f * Mathf.PI * 2f + pen.Next(-0.05f, 0.05f), r = pen.Next(74f, 118f), wide = pen.Next(2.6f, 6.5f), tall = pen.Next(5f, 26f);
+                Vector3 at = new Vector3(Mathf.Sin(a) * r, -1.5f, Mathf.Cos(a) * r), up = Vector3.up;
+                Worn(pen, Pen.Shade(wall, 0.42f), 0.15f).Tube(at, at + up * tall, wide, wide * 0.86f, 12, false);
+                Worn(pen, Pen.Shade(wall, 0.42f), 0.15f).Dome(at + up * tall, new Vector3(wide * 1.06f, wide * 1.1f, wide * 1.06f), 0f, 1f, 12, 5);
+                pen.Tube(at + up * (tall + wide), at + up * (tall + wide * 1.9f), wide * 0.10f, 0.02f, 5, false);
+                pen.Shine(lit);
+                var here = -new Vector3(at.x, 0f, at.z).normalized;
+                var side = Vector3.Cross(up, here);
+                for (int k = 0; k < 7; k++)
+                {
+                    float turn = pen.Next(-0.9f, 0.9f), h = pen.Next(0.25f, 0.95f) * tall, w = wide * Mathf.Lerp(1f, 0.86f, h / tall) + 0.05f;
+                    pen.Box(at + up * h + (here * Mathf.Cos(turn) + side * Mathf.Sin(turn)) * w, new Vector3(0.30f, 0.55f, 0.30f));
+                }
+            }
+        }
+
+        // ------------------------------------------------------------ over Obra-Spira
+
+        /// <summary>The world that burns below, and where the rift opens.</summary>
+        public static readonly Vector3 World = new Vector3(0f, -30f, -78f), RiftAt = new Vector3(0f, 1.95f, -3.7f);
+        public const float WorldSize = 34f;
+
+        /// <summary>A rock that nothing lives on, flat enough to stand and watch.</summary>
+        static void DrawRock(Pen pen)
+        {
+            Color stone = Items.Hex(0x2A2632);
+            const int Sides = 26, Rows = 7;
+            float[] rough = new float[Sides * (Rows + 1)];
+            for (int i = 0; i < rough.Length; i++) rough[i] = pen.Next(-1f, 1f);
+            Vector3 P(int side, int row)
+            {
+                side %= Sides;
+                float a = side / (float)Sides * Mathf.PI * 2f, n = rough[row * Sides + side];
+                float r = new[] { 0f, 2.0f, 3.7f, 5.1f, 5.6f, 4.6f, 2.6f, 0f }[row] * (row == 0 || row == Rows ? 0f : 1f + 0.11f * n * (row > 2 ? 1.5f : 0.6f));
+                float y = new[] { 0f, 0f, 0f, -0.16f, -1.0f, -2.4f, -4.2f, -5.6f }[row] + (row < 2 ? 0f : row == 2 ? 0.03f * n : 0.22f * n);
+                return new Vector3(Mathf.Sin(a) * r * 1.12f, y, Mathf.Cos(a) * r);
+            }
+            for (int row = 0; row < Rows; row++)
+                for (int side = 0; side < Sides; side++)
+                {
+                    Worn(pen, stone, 0.22f);
+                    if (row > 0) pen.Triangle(P(side, row), P(side + 1, row + 1), P(side + 1, row));
+                    if (row < Rows - 1) pen.Triangle(P(side, row), P(side, row + 1), P(side + 1, row + 1));
+                }
+            for (int i = 0; i < 12; i++)
+            {
+                float a = pen.Next(0f, Mathf.PI * 2f), size = pen.Next(0.10f, 0.42f);
+                pen.Paint(Pen.Shade(stone, 0.8f)).Boulder(new Vector3(Mathf.Sin(a) * 4.5f, 0f, Mathf.Cos(a) * 4.0f), new Vector3(size * 1.3f, size, size), 0.22f);
+            }
+            // What else is left of whatever it was a part of
+            for (int i = 0; i < 26; i++)
+            {
+                float a = pen.Next(0f, Mathf.PI * 2f), r = pen.Next(13f, 60f), size = pen.Next(0.3f, 2.2f);
+                pen.Paint(Pen.Shade(stone, 0.7f)).Boulder(new Vector3(Mathf.Sin(a) * r, pen.Next(-14f, 12f), Mathf.Cos(a) * r), new Vector3(size * 1.5f, size, size), 0.26f);
+            }
         }
 
         // ------------------------------------------------------------ the cabin

@@ -17,6 +17,11 @@ namespace Nostravector
         /// <summary>"orion" and "nico", in the cabin.</summary>
         public Line[] wake = Array.Empty<Line>();
 
+        /// <summary>Colours of its own, as "#RRGGBB", for those that are not red: the cards, the flash of a cut, and all that is seen.</summary>
+        public string ink = "", flare = "", tint = "";
+        /// <summary>From shot to shot within one place the cut is soft. Only a new place comes with a blow.</summary>
+        public bool gentle;
+
         [Serializable]
         public class Role
         {
@@ -30,6 +35,8 @@ namespace Nostravector
             public int hair, skin;
             /// <summary>What they hold, by the id of the item.</summary>
             public string arms = "";
+            /// <summary>What a crown is made of, for those who wear one.</summary>
+            public string crown = "";
             /// <summary>Phones do without them.</summary>
             public bool spare;
         }
@@ -39,9 +46,14 @@ namespace Nostravector
         public class Place
         {
             public string id = "";
-            public float x, z, yaw;
-            /// <summary>Empty for standing; or "knees", "kneel" for one knee, "down", or "aloft" with what they hold in the air.</summary>
+            public float x, y, z, yaw;
+            /// <summary>
+            /// Empty for standing; or "knees", "kneel" for one knee, "down", or "aloft" with what they hold in the air. With their arms:
+            /// "offer", "spread" or "point". "sky" for somebody who is yet to land.
+            /// </summary>
             public string pose = "";
+            /// <summary>They have put away what they hold.</summary>
+            public bool bare;
             public float hunch, pitch, turn;
             /// <summary>Where they walk, if they have a speed.</summary>
             public float toX, toZ, speed;
@@ -57,7 +69,10 @@ namespace Nostravector
             public bool loud;
         }
 
-        /// <summary>Something that happens so many seconds into a line. "strike" is all there is.</summary>
+        /// <summary>
+        /// Something that happens so many seconds into a line, or into a shot in which nobody speaks. "strike" with what they hold; "laugh";
+        /// "fire", which swallows them; "land", out of the sky; "open" and "shut" for the rift behind the rock.
+        /// </summary>
         [Serializable]
         public class Act
         {
@@ -79,6 +94,10 @@ namespace Nostravector
             public float angle = 40f, roll;
             public Place[] place = Array.Empty<Place>();
             public Line[] lines = Array.Empty<Line>();
+            /// <summary>A card over the picture: a small line and a big one.</summary>
+            public string small = "", big = "";
+            /// <summary>How long it is when nobody speaks.</summary>
+            public float seconds;
             public Act[] acts = Array.Empty<Act>();
 
             public Vector3 From => Point(from);

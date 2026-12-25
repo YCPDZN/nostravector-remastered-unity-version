@@ -1305,6 +1305,165 @@
           "modelHeight": 2.3,
           "lookRange": 0.7,
           "wind": false
+        },
+        {
+          "id": "tyronihlus",
+          "name": "Tyronihlus",
+          "title": "Vector of Order",
+          "chapter": 4,
+          "stance": "Order without conscience. Tyronihlus keeps rules perfectly; he has simply never asked whose rules they are, or what they are for.",
+          "facts": [
+            {
+              "label": "Origin",
+              "value": "The Big Bang · Cyrannus Galaxy, five galaxies from the Milky Way"
+            },
+            {
+              "label": "Father",
+              "value": "Lord Zark, the Prime Evil"
+            },
+            {
+              "label": "Grandfather",
+              "value": "The Prime Secretary"
+            },
+            {
+              "label": "Brothers",
+              "value": "The other Oilkoumene Vectors"
+            },
+            {
+              "label": "Serves",
+              "value": "Tyromairon, as his right hand"
+            },
+            {
+              "label": "Alignment",
+              "value": "Lawful Evil"
+            }
+          ],
+          "text": [
+            "Tyronihlus emerged from the Big Bang in the Cyrannus Galaxy, a son of Lord Zark and the Vector of Order. In his hands, order means one thing: obedience to whoever is strongest.",
+            "For billions of years that has meant his much older brother, Tyromairon. Tyronihlus is his right hand, his enforcer and, as the other Vectors put it less kindly, his lapdog. He carries out his brother’s will with perfect precision and has never once questioned it.",
+            "When the Oilkoumene Empire still ruled Cyrannus, Tyronihlus kept its laws, its calendars and its executions running on time. When it fell, he followed his brother into the shadows without complaint. Order, he says, does not need a throne. It only needs someone to obey.",
+            "Whether Tyronihlus wants anything for himself is the one question no one has been brave, or foolish, enough to ask him."
+          ],
+          "figure": "Tyronihlus",
+          "model": "Tyronihlus",
+          "height": 3.0,
+          "modelHeight": 2.3,
+          "lookRange": 0.9,
+          "wind": false
+        },
+        {
+          "id": "tyromairon",
+          "name": "Tyromairon",
+          "title": "Vector of Darkness",
+          "chapter": 4,
+          "stance": "Self-interest dressed as patience. Tyromairon keeps no laws and serves no cause except his own advantage, and he is very good at waiting for it.",
+          "facts": [
+            {
+              "label": "Origin",
+              "value": "The Big Bang · Cyrannus Galaxy, five galaxies from the Milky Way"
+            },
+            {
+              "label": "Father",
+              "value": "Lord Zark, the Prime Evil"
+            },
+            {
+              "label": "Grandfather",
+              "value": "The Prime Secretary"
+            },
+            {
+              "label": "Brothers",
+              "value": "The other Oilkoumene Vectors"
+            },
+            {
+              "label": "Once ruled",
+              "value": "The Oilkoumene Empire, across Cyrannus"
+            },
+            {
+              "label": "Right hand",
+              "value": "Tyronihlus"
+            },
+            {
+              "label": "Arch-enemy",
+              "value": "The Primercer, the Vector of Chaos"
+            },
+            {
+              "label": "Now",
+              "value": "A power broker in the shadows"
+            },
+            {
+              "label": "Alignment",
+              "value": "Neutral Evil"
+            }
+          ],
+          "text": [
+            "Tyromairon was among the first of the Vectors to emerge from the Big Bang, long before his younger brother Tyronihlus. Like all of them he is a son of Lord Zark. He is the Vector of Darkness.",
+            "Billions of years ago he ruled the Oilkoumene Empire, the greatest power the Vectors ever built, spread across the Cyrannus Galaxy. He lost it to his brother and arch-enemy, the Primercer, the Vector of Chaos, who turned Cyrannus against him, and the empire that bore his family’s name passed into history.",
+            "He did not disappear. Tyromairon became a power broker in the shadows, trading favours, secrets and debts, so that empires rise or fall depending on who owes him. He rarely appears in person; Tyronihlus speaks for him.",
+            "He is the Vector of Darkness not because he destroys things, but because nothing he does is ever seen until it is far too late."
+          ],
+          "figure": "Tyromairon",
+          "model": "Tyromairon",
+          "height": 3.05,
+          "modelHeight": 2.3,
+          "lookRange": 0.9,
+          "wind": false
+        },
+        {
+          "id": "primercer",
+          "name": "The Primercer",
+          "title": "Vector of Chaos",
+          "chapter": 4,
+          "stance": "Change for its own sake. The Primercer keeps no law and wants no throne. He breaks whatever is standing still, and he has never cared what grows back.",
+          "facts": [
+            {
+              "label": "Origin",
+              "value": "The Big Bang · Cyrannus Galaxy, five galaxies from the Milky Way"
+            },
+            {
+              "label": "Father",
+              "value": "Lord Zark, the Prime Evil"
+            },
+            {
+              "label": "Grandfather",
+              "value": "The Prime Secretary"
+            },
+            {
+              "label": "Brothers",
+              "value": "The other Oilkoumene Vectors"
+            },
+            {
+              "label": "Arch-enemy",
+              "value": "Tyromairon, the Vector of Darkness"
+            },
+            {
+              "label": "Brought down",
+              "value": "The Oilkoumene Empire, across Cyrannus"
+            },
+            {
+              "label": "Now",
+              "value": "Wherever things are falling apart"
+            },
+            {
+              "label": "Serves",
+              "value": "No one, and nothing for long"
+            },
+            {
+              "label": "Alignment",
+              "value": "Chaotic Neutral"
+            }
+          ],
+          "text": [
+            "The Primercer emerged from the Big Bang in the Cyrannus Galaxy, a son of Lord Zark and the Vector of Chaos. Among his brothers he is hard to miss: green-scaled where they are dark, in black armour that bristles with spikes no two alike, lit from within by an acid-green fire.",
+            "He is Tyromairon’s arch-enemy, and has been since before the first stars cooled. Tyromairon plans for millions of years and waits for his moment; the Primercer upsets the board. Tyronihlus, the Vector of Order, will not say his name aloud.",
+            "He is the reason the Oilkoumene Empire fell. No one saw him do it. The worlds of the Rim simply stopped paying, half of Cyrannus took up arms, and the fleets reached Obra-Spira before morning. By the time Tyromairon understood whose work it was, he had no empire left to defend.",
+            "The Primercer did not take the throne. He has never wanted one. Chaos, he says, is not a ruler; it is what happens to rulers. Tyromairon has been trying to collect on that debt ever since, and the Primercer has never stayed anywhere long enough to be found."
+          ],
+          "figure": "Primercer",
+          "model": "Primercer",
+          "height": 3.05,
+          "modelHeight": 2.3,
+          "lookRange": 0.9,
+          "wind": false
         }
       ]
     },
