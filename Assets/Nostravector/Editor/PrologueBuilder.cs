@@ -72,7 +72,7 @@ namespace Nostravector.EditorTools
         }
 
         static void ListScenes() =>
-            EditorBuildSettings.scenes = new[] { MenuScene, PrologueScene, StationScene, FrontierScene, ExpeditionScene }.Where(File.Exists).Select(path => new EditorBuildSettingsScene(path, true)).ToArray();
+            EditorBuildSettings.scenes = new[] { MenuScene, PrologueScene, StationScene, FrontierScene, NightmareScene, ExpeditionScene }.Where(File.Exists).Select(path => new EditorBuildSettingsScene(path, true)).ToArray();
 
         static void ConfigurePrologueImports()
         {

@@ -1,0 +1,172 @@
+{
+  "small": "THE NIGHTMARE OF",
+  "big": "SEVIRRUS",
+  "cast": [
+    { "id": "sev", "who": "SEVIRRUS", "file": "sevirrus", "arms": "weapon.sword.usurper" },
+    { "id": "jakal", "who": "JAKAL CHOMPJAK XVI", "file": "jakal" },
+    { "id": "damix", "who": "DAMIX CHOMPJAK", "file": "damix" },
+    { "id": "s2", "who": "SETTLER LEADER", "species": "Chompy", "beard": true, "hair": 6, "armour": "#8A7452", "trim": "#4A3A28" },
+    { "id": "s1", "species": "Chompy", "female": true, "hair": 3, "armour": "#6F7150", "trim": "#3B3A2C" },
+    { "id": "s3", "species": "Chompy", "beard": false, "hair": 2, "armour": "#6B6259", "trim": "#7A5A34", "spare": true },
+    { "id": "g1", "species": "Chompy", "beard": true, "hair": 1, "armour": "#3B1A52", "trim": "#C9A24A" },
+    { "id": "g2", "species": "Chompy", "female": true, "hair": 2, "armour": "#3B1A52", "trim": "#C9A24A", "spare": true }
+  ],
+  "shots": [
+    {
+      "set": "carax",
+      "from": [3.1, 0.95, 4.3], "to": [2.4, 1.05, 3.7], "at": [0.1, 1.55, -0.4], "angle": 46,
+      "place": [
+        { "id": "sev", "x": 0, "z": -5.0, "yaw": 0, "toX": 0, "toZ": -0.55, "speed": 1.15 },
+        { "id": "s2", "x": 0, "z": 1.0, "yaw": 180 },
+        { "id": "s1", "x": 2.3, "z": -0.7, "yaw": 290, "pose": "knees", "hunch": 16, "pitch": 16 },
+        { "id": "s3", "x": -2.0, "z": 1.5, "yaw": 165, "pose": "knees", "hunch": 12, "pitch": 20 }
+      ],
+      "lines": [
+        { "who": "s2", "text": "Turn back, prince. Carax will never kneel to you.", "clip": "Sev_0" },
+        { "who": "sev", "text": "Everyone kneels. Some of them just need help.", "clip": "Sev_1", "pause": 0.9 }
+      ],
+      "acts": [ { "line": 1, "at": 3.7, "act": "strike", "who": "sev", "whom": "s2", "then": "knees" } ]
+    },
+    {
+      "set": "carax",
+      "from": [0.95, 1.05, 2.1], "to": [0.62, 1.1, 1.75], "at": [-0.05, 1.62, -0.6], "angle": 42, "roll": -4,
+      "place": [
+        { "id": "sev", "x": 0, "z": -0.55, "yaw": 4, "pitch": 14 },
+        { "id": "s2", "x": 0.05, "z": 0.85, "yaw": 180, "pose": "knees", "hunch": 10, "pitch": -12 }
+      ],
+      "lines": [ { "who": "sev", "text": "Look at your hands. Empty. Like your homes will be by nightfall.", "clip": "Sev_8", "pause": 0.3 } ]
+    },
+    {
+      "set": "carax",
+      "from": [-4.2, 1.15, 4.4], "to": [-3.1, 1.3, 3.5], "at": [0, 1.15, 0.1], "angle": 44, "roll": 3,
+      "place": [
+        { "id": "sev", "x": 0, "z": -0.55, "yaw": 0, "pitch": 12 },
+        { "id": "s2", "x": 0, "z": 0.85, "yaw": 180, "pose": "knees", "hunch": 14, "pitch": 4 },
+        { "id": "s1", "x": 2.4, "z": 2.0, "yaw": 215, "pose": "knees", "hunch": 18, "pitch": 22 },
+        { "id": "s3", "x": -2.9, "z": -1.2, "yaw": 100, "pose": "knees", "hunch": 18, "pitch": 22 }
+      ],
+      "lines": [
+        { "who": "sev", "text": "Stay with me. I want you to hear your people scream.", "clip": "Sev_10", "pause": 1.0 },
+        { "who": "sev", "text": "Pity. You were the fun one.", "clip": "Sev_11", "pause": 0.4 }
+      ],
+      "acts": [ { "line": 0, "at": 4.4, "act": "strike", "who": "sev", "whom": "s2" } ]
+    },
+    {
+      "set": "alphinos",
+      "from": [0, 2.0, -3.4], "to": [0, 1.75, -7.4], "at": [0, 1.62, -11], "angle": 38,
+      "place": [ { "id": "jakal", "x": 0, "z": -11, "yaw": 0 } ],
+      "lines": [ { "who": "jakal", "text": "Hear me, Sevirrus, wherever you hide. You have no throne, no name, and no house. And when I find you, I will look you in the eye\u2026 and I will not look away.", "clip": "Sev_17", "pause": 0.3 } ]
+    },
+    {
+      "set": "alphinos",
+      "from": [2.5, 0.55, 0.9], "to": [1.8, 0.7, 1.3], "at": [0, 1.35, 4], "angle": 46, "roll": 5,
+      "place": [
+        { "id": "sev", "x": 0, "z": 4, "yaw": 172 },
+        { "id": "g1", "x": -0.9, "z": 5.6, "yaw": 275, "pose": "down" },
+        { "id": "g2", "x": 0.9, "z": 2.9, "yaw": 262, "pose": "down" }
+      ],
+      "lines": [
+        { "who": "sev", "text": "Look at him. Still surprised.", "clip": "Sev_50", "pause": 0.3 },
+        { "who": "sev", "text": "Bring me the head of Jakal Chompjak XVI.", "clip": "Sev_53", "pause": 0.3 }
+      ]
+    },
+    {
+      "set": "alphinos",
+      "from": [-0.95, 1.8, 4.5], "to": [-0.75, 1.74, 3.9], "at": [0.15, 1.45, -1.4], "angle": 34,
+      "place": [
+        { "id": "damix", "x": 0.35, "z": -1.4, "yaw": 0, "turn": -6 },
+        { "id": "sev", "x": 0, "z": 2.4, "yaw": 180 }
+      ],
+      "lines": [
+        { "who": "damix", "text": "Look at you, Hak. Still the little prince, playing monster in the dark.", "clip": "Sev_55", "pause": 0.3 },
+        { "who": "damix", "text": "You want my uncle? Come and take him.", "clip": "Sev_56", "pause": 0.3 }
+      ]
+    },
+    {
+      "set": "alphinos",
+      "from": [-4.4, 1.55, -5.4], "to": [-3.7, 1.6, -6.2], "at": [0.1, 1.35, -9.2], "angle": 46,
+      "place": [
+        { "id": "jakal", "x": 0, "z": -11.6, "yaw": 0 },
+        { "id": "damix", "x": 1.1, "z": -9.8, "yaw": -10 },
+        { "id": "sev", "x": 0, "z": -7, "yaw": 180 }
+      ],
+      "lines": [
+        { "who": "jakal", "text": "Hak. Put it down. You are still my son.", "clip": "Sev_75", "pause": 0.4 },
+        { "who": "sev", "text": "Your son died the day you chose the throne over him.", "clip": "Sev_76", "pause": 0.2 }
+      ]
+    },
+    {
+      "set": "alphinos",
+      "from": [2.9, 1.3, -5.9], "to": [2.4, 1.35, -6.4], "at": [0.15, 1.3, -8.7], "angle": 46, "roll": -5,
+      "place": [
+        { "id": "damix", "x": 0, "z": -10.6, "yaw": 0, "toX": 0, "toZ": -8.45, "speed": 3.4 },
+        { "id": "sev", "x": 0, "z": -7, "yaw": 180 },
+        { "id": "jakal", "x": -1.2, "z": -11.8, "yaw": -8 }
+      ],
+      "lines": [
+        { "who": "damix", "text": "You will not touch him!", "clip": "Sev_77", "pause": 0.7 },
+        { "who": "sev", "text": "Stay down, cousin.", "clip": "Sev_78", "pause": 0.1 },
+        { "who": "jakal", "text": "DAMIX!", "clip": "Sev_79", "pause": 0.4 }
+      ],
+      "acts": [ { "line": 0, "at": 1.7, "act": "strike", "who": "sev", "whom": "damix" } ]
+    },
+    {
+      "set": "alphinos",
+      "from": [0.95, 1.6, -5.2], "to": [0.8, 1.5, -5.6], "at": [-0.1, 1.05, -8.6], "angle": 40,
+      "place": [
+        { "id": "jakal", "x": 0, "z": -8.6, "yaw": 0, "pose": "knees", "pitch": -14 },
+        { "id": "sev", "x": 0, "z": -7, "yaw": 180, "pitch": 14 },
+        { "id": "damix", "x": 0.9, "z": -9.7, "yaw": 80, "pose": "down" }
+      ],
+      "lines": [ { "who": "jakal", "text": "\u2026I loved you.", "clip": "Sev_82", "pause": 0.5 } ]
+    },
+    {
+      "set": "alphinos",
+      "from": [0.28, 1.0, -8.7], "to": [0.2, 1.05, -8.45], "at": [0, 1.68, -7], "angle": 50, "roll": 4,
+      "place": [ { "id": "sev", "x": 0, "z": -7, "yaw": 180, "pitch": 16 } ],
+      "lines": [ { "who": "sev", "text": "I know. That\u2019s why it had to be you.", "clip": "Sev_83", "pause": 1.0 } ],
+      "acts": [ { "line": 0, "at": 3.35, "act": "strike", "who": "sev", "whom": "you" } ]
+    },
+    {
+      "set": "alphinos",
+      "from": [0.3, 0.75, -5.0], "to": [0.15, 0.95, -6.6], "at": [0, 1.5, -12], "angle": 44,
+      "place": [
+        { "id": "sev", "x": 0, "z": -11.2, "yaw": 0, "pose": "aloft", "pitch": -4 },
+        { "id": "jakal", "x": -0.7, "z": -10.2, "yaw": 285, "pose": "down" },
+        { "id": "damix", "x": 0.7, "z": -10.6, "yaw": 78, "pose": "down" }
+      ],
+      "lines": [ { "who": "sev", "text": "Long live the Emperor.", "clip": "Sev_84", "pause": 0.7 } ]
+    },
+    {
+      "set": "alphinos",
+      "from": [-1.8, 1.25, -8.2], "to": [-1.1, 1.15, -9.0], "at": [0, 0.98, -11.3], "angle": 40,
+      "place": [ { "id": "sev", "x": 0, "z": -11.3, "yaw": -14, "pose": "kneel", "hunch": 14, "pitch": 18 } ],
+      "lines": [ { "who": "sev", "text": "I took my father\u2019s head. I took Damix\u2019s heart. And Arixal rode away from me\u2026 whole.", "clip": "Sev_94", "pause": 0.2 } ]
+    },
+    {
+      "set": "alphinos",
+      "from": [0.35, 1.62, -8.6], "to": [0.18, 1.68, -9.25], "at": [0, 1.72, -11], "angle": 34, "roll": 7,
+      "place": [ { "id": "sev", "x": 0, "z": -11, "yaw": 4, "hunch": 10, "pitch": -4 } ],
+      "lines": [ { "who": "sev", "text": "WHO TOLD YOU TO LOOK AT ME?!", "clip": "Sev_95", "pause": 0.3, "loud": true } ]
+    },
+    {
+      "set": "alphinos",
+      "from": [1.7, 0.42, -7.9], "to": [1.1, 0.5, -8.6], "at": [0, 1.2, -11], "angle": 46, "roll": -9,
+      "place": [ { "id": "sev", "x": 0, "z": -11, "yaw": 14, "hunch": 6 } ],
+      "lines": [ { "who": "sev", "text": "No. No. NO. I am not weak. I am NOT WEAK!", "clip": "Sev_101", "pause": 0, "loud": true } ],
+      "acts": [
+        { "line": 0, "at": 0.1, "act": "strike", "who": "sev", "whom": "floor" },
+        { "line": 0, "at": 1.0, "act": "strike", "who": "sev", "whom": "floor" },
+        { "line": 0, "at": 1.9, "act": "strike", "who": "sev", "whom": "floor" },
+        { "line": 0, "at": 4.45, "act": "strike", "who": "sev", "whom": "floor" },
+        { "line": 0, "at": 4.9, "act": "strike", "who": "sev", "whom": "floor" }
+      ]
+    }
+  ],
+  "wake": [
+    { "who": "nico", "text": "You were screaming a name. Sevirrus.", "clip": "Wake_Chompy_1" },
+    { "who": "orion", "text": "Sevirrus? That\u2019s a name out of the history books.", "clip": "Wake_Chompy_2" },
+    { "who": "nico", "text": "Not to the Chompy. To them it\u2019s still an open wound.", "clip": "Wake_Chompy_3" },
+    { "who": "orion", "text": "Breathe. Whatever you saw, it was over long before you were born.", "clip": "Wake_Chompy_4" }
+  ]
+}

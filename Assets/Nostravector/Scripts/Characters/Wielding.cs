@@ -21,6 +21,8 @@ namespace Nostravector
         float striking;
         /// <summary>Where the left hand takes hold in a blow with both, along the shaft from the right one, and how firmly.</summary>
         float second, both;
+        /// <summary>1 with what they hold high over their head.</summary>
+        [System.NonSerialized] public float aloft;
 
         public Grip Grip => grip;
 
@@ -90,7 +92,7 @@ namespace Nostravector
             else way = new Vector3(0.12f, 0.74f, -0.66f);
             // Rolling, it lies across the body, where it stays clear of the ground.
             if (stunt == Stunt.Roll) way = new Vector3(0.96f, 0.16f, 0.22f);
-            float up = Mathf.Max(cheer, greet);
+            float up = Mathf.Max(aloft, Mathf.Max(cheer, greet));
             return up > 0f ? Vector3.Slerp(way, new Vector3(0.10f, 0.97f, 0.22f), up) : way;
         }
 
@@ -109,6 +111,7 @@ namespace Nostravector
             else if (Upright) { upper = new Vector3(-8f, 0f, 14f); fore = new Vector3(-62f, 0f, 0f); w = Mathf.Lerp(0.95f, 0.72f, moving); }
             else { upper = new Vector3(-16f, 0f, 12f); fore = new Vector3(-124f, 0f, 0f); w = Mathf.Lerp(0.95f, 0.86f, moving); }
             w *= free;
+            if (aloft > 0f) { upper = Vector3.Lerp(upper, new Vector3(-166f, 0f, 10f), aloft); fore = Vector3.Lerp(fore, new Vector3(-10f, 0f, 0f), aloft); w = Mathf.Lerp(w, 1f, aloft); }
             pose[ArmR] = Vector3.Lerp(pose[ArmR], upper, w);
             pose[ForearmR] = Vector3.Lerp(pose[ForearmR], fore, w);
             carried = Quaternion.Slerp(carried, Pointing(Rest()), 1f - Mathf.Exp(-dt * (stunt != Stunt.None || guard > 0f ? 24f : 11f)));

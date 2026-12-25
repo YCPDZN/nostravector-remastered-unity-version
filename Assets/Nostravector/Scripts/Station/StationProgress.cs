@@ -30,6 +30,8 @@ namespace Nostravector
         public List<string> asked = new List<string>();
         /// <summary>It all came back to them where it happened, or in New London; and they swore to find Croxian Mascar.</summary>
         public bool vision, vengeance;
+        /// <summary>Chapter III: they had the nightmare of their people. NightmareDirector.cs sets it.</summary>
+        public bool nightmare;
         /// <summary>Chapter III: Thomas Hawthorne is beaten, and the ridge is behind the main menu again. Nothing sets it yet; his last fight will.</summary>
         public bool hawthorneBeaten;
         /// <summary>They were out in the world before there was a ferry to take, so nothing is closed behind them again.</summary>

@@ -77,6 +77,17 @@ namespace Nostravector
         public void Place(bool on) => Show(place, on);
         public void Alert(bool on) => Show(alert, on);
         public void Chapter(bool on) => Show(chapter, on);
+        /// <summary>The same card with other words on it, in a colour of its own.</summary>
+        public void Card(string small, string big, Color ink)
+        {
+            foreach (var (style, text) in new[] { ("chapter__number", small), ("chapter__name", big) })
+            {
+                var label = chapter.Q<Label>(className: style);
+                label.text = text;
+                label.style.color = ink;
+            }
+            Chapter(true);
+        }
         public void Hint(bool on, string text = null) { Show(hint, on); if (text != null) hintText.text = text; }
 
         public float Temperature

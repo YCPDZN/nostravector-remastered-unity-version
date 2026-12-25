@@ -1362,6 +1362,62 @@
           "wind": false
         },
         {
+          "id": "jakal",
+          "name": "Jakal Chompjak XVI",
+          "title": "Emperor of the Chompy Empire",
+          "chapter": 3,
+          "stance": "He held the throne for five centuries. He told his son he would not look away, and he kept his word.",
+          "facts": [
+            {
+              "label": "Species",
+              "value": "Chompy"
+            },
+            {
+              "label": "Realm",
+              "value": "The Chompy Empire, until 1790 AD"
+            },
+            {
+              "label": "Seat",
+              "value": "Alphinos, capital city of Aridaxx"
+            },
+            {
+              "label": "Wife",
+              "value": "Hanaxa Chompjak"
+            },
+            {
+              "label": "Brother",
+              "value": "Jazmak Chompjak"
+            },
+            {
+              "label": "Son",
+              "value": "Hak Chompjak"
+            },
+            {
+              "label": "Ancestor",
+              "value": "Shakhak Chompjak"
+            },
+            {
+              "label": "Fought with",
+              "value": "The stars of Shakhak"
+            },
+            {
+              "label": "Died",
+              "value": "Alphinos, 1790 AD"
+            }
+          ],
+          "text": [
+            "Jakal Chompjak XVI sat on the throne of the Chompy Empire for five centuries, in the throne hall of Alphinos on Aridaxx. He called on Shakhak, the ancestor whose falling stars he fought with, and he expected the Empire to stand because it always had.",
+            "When Lord Sevirrus rose against him, the Emperor disowned him before the whole court: no throne, no name and no house. A month later Sevirrus was standing in that hall. Damix threw himself in the way and died there, and Jakal died after him.",
+            "He knew who was under the mask. The last thing he said to Sevirrus was that he had loved him."
+          ],
+          "figure": "Jakal",
+          "model": "Jakal",
+          "height": 2.0,
+          "modelHeight": 2.0,
+          "lookRange": 0.5,
+          "wind": false
+        },
+        {
           "id": "damix",
           "name": "Damix Chompjak",
           "title": "Cousin of the heir",
