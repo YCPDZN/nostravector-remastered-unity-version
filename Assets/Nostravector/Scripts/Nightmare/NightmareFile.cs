@@ -23,6 +23,8 @@ namespace Nostravector
         public string lit = "", dim = "";
         /// <summary>The music, by the name of a recording in Resources/Nightmare. Empty for the one that all of them have.</summary>
         public string song = "";
+        /// <summary>How much of the colour is left, from -100 for none of it. As it was made without a number.</summary>
+        public float faded = 4f;
         /// <summary>From shot to shot within one place the cut is soft. Only a new place comes with a blow.</summary>
         public bool gentle;
 
@@ -37,6 +39,18 @@ namespace Nostravector
             public string species = "", armour = "", trim = "";
             public bool female, beard;
             public int hair, skin;
+            /// <summary>Somebody who is only heard. Nobody stands there.</summary>
+            public bool voice;
+            /// <summary>Somebody as they were in the war: a model of its own, by its name in Resources/Nightmare/Cast.</summary>
+            public string model = "";
+            /// <summary>From the wardrobe of the Humans, by name: clothes, face and hair. Or the army whose uniform they wear.</summary>
+            public string outfit = "", face = "", style = "", army = "";
+            /// <summary>Whoever is dreaming, the way they look.</summary>
+            public bool self;
+            /// <summary>Only their outline is seen, and never who they are.</summary>
+            public bool shade;
+            /// <summary>What they carry in both hands: "war" or "pact" for the rifles of that time, or an army for the one of today.</summary>
+            public string rifle = "";
             /// <summary>What they hold, by the id of the item.</summary>
             public string arms = "";
             /// <summary>What a crown is made of, for those who wear one.</summary>
@@ -61,7 +75,8 @@ namespace Nostravector
             public float x, y, z, yaw;
             /// <summary>
             /// Empty for standing; or "knees", "kneel" for one knee, "down", or "aloft" with what they hold in the air. With their arms:
-            /// "offer", "spread" or "point". "sky" for somebody who is yet to land, "back" for somebody who was thrown on theirs,
+            /// "offer", "spread" or "point"; "aim" what they carry, "hug", "rage", "clutch" a hand over an eye, or "cradle", on their knees
+            /// with a child in their arms. "sky" for somebody who is yet to land, "back" for somebody who was thrown on theirs,
             /// and for those with wings "open", or "hover" over where they would stand.
             /// </summary>
             public string pose = "";
@@ -74,6 +89,9 @@ namespace Nostravector
             public float hunch, pitch, turn;
             /// <summary>Where they walk, if they have a speed.</summary>
             public float toX, toZ, speed;
+
+            /// <summary>The same with something else about it, for what changes during a shot.</summary>
+            public Place Now(Action<Place> change) { var p = (Place)MemberwiseClone(); change(p); return p; }
         }
 
         [Serializable]
@@ -94,6 +112,7 @@ namespace Nostravector
         /// For a duel: "leap" at somebody with a blow at the end of it; "slam" on the ground, and the wave goes to somebody; "lock", blade
         /// against blade for some seconds, until whoever it is done to is on one knee; "roll" and "hop", out of the way; "counter", a blow
         /// that comes at once; "slow", so many seconds in which time nearly stands still; "hail", for a lord with wings and a fire.
+        /// "boom", close by; "fall", for no reason that is seen; "rise" to their feet; "walk" to a place; "rage"; and "shatter", for a place of glass.
         /// Anywhere: "turn" to somebody; "bow", down on one knee; "ready", with their weapon up; and "omen", when the aurora turns red.
         /// </summary>
         [Serializable]
@@ -108,10 +127,12 @@ namespace Nostravector
             public string whom = "";
             /// <summary>
             /// "knees" if it only brings them down, "back" if it throws them on it, "guard" if they catch it, "parry" if they knock it aside,
-            /// "yield" if it takes the weapon out of their hand and puts them on their knees, "reel" if it drives them back, and "miss" for a bolt that finds nobody there.
+            /// "yield" if it takes the weapon out of their hand and puts them on their knees, "reel" if it drives them back, "out" for a fist that lays them flat, "eye" if it costs them one, and "miss" for a bolt that finds nobody there.
             /// </summary>
             public string then = "";
             public float seconds;
+            /// <summary>Where they walk to, and how fast if it is not as people walk.</summary>
+            public float x, z, speed;
         }
 
         /// <summary>The camera glides from one place to the other for as long as the shot takes.</summary>

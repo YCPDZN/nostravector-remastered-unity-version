@@ -42,7 +42,7 @@ namespace Nostravector
 
         /// <summary>The cards, and the flash of a cut. A nightmare can have others.</summary>
         Color ink = new Color(0.86f, 0.13f, 0.09f), flare = new Color(1f, 0.16f, 0.07f);
-        static readonly Color Fire = new Color(0.42f, 1f, 0.10f), Falling = new Color(1f, 0.10f, 0.16f);
+        static readonly Color Fire = new Color(0.42f, 1f, 0.10f), Falling = new Color(1f, 0.10f, 0.16f), Blast = new Color(1f, 0.48f, 0.16f);
         static readonly int StarsId = Shader.PropertyToID("_Stars");
         const float Knees = 0.45f, Fallen = 0.75f;
 
@@ -75,7 +75,9 @@ namespace Nostravector
             public bool still;
             /// <summary>Where they turn to, whether they go down on a knee, and whether what brings them down draws blood.</summary>
             public float? facing;
-            public bool bowing, unhurt;
+            public bool bowing, unhurt, rising;
+            /// <summary>What they carry in both hands, and the child that somebody holds.</summary>
+            public Transform gun, child;
             public Quaternion[] wings;
             public float beating, flap;
         }
@@ -85,6 +87,8 @@ namespace Nostravector
         PrologueView ui;
         NightmareFile file;
         readonly Dictionary<string, Part> parts = new Dictionary<string, Part>();
+        /// <summary>Those who are only heard, and what stands over their lines.</summary>
+        readonly Dictionary<string, string> heard = new Dictionary<string, string>();
         readonly Dictionary<string, Transform> sets = new Dictionary<string, Transform>();
         NightmareSets.Mood mood;
         PrologueActor wanderer, orion, nico;
@@ -211,8 +215,17 @@ namespace Nostravector
 
         void Cast(NightmareFile.Role role)
         {
+            if (role.voice) { heard[role.id] = role.who; return; }
             PrologueActor actor;
-            if (role.file.Length > 0)
+            if (role.self) actor = PrologueActor.Cast(role.id, save.look, catalog, transform);
+            else if (role.model.Length > 0)
+            {
+                var made = Resources.Load<GameObject>("Nightmare/Cast/" + role.model);
+                if (made == null || !made.TryGetComponent<WandererBody>(out var body)) { Debug.LogWarning($"The nightmare has no body for \"{role.model}\". Use Tools > Nostravector > Rebuild the war's people."); return; }
+                actor = PrologueActor.Cast(role.who, body, transform);
+                if (actor.Body.Painted) actor.Body.LetLimbsPart();
+            }
+            else if (role.file.Length > 0)
             {
                 WandererBody model = null;
                 foreach (var section in files.sections) foreach (var entry in section.entries) if (entry.id == role.file) model = entry.body;
@@ -227,16 +240,39 @@ namespace Nostravector
             {
                 Enum.TryParse(role.species, out Species kind);
                 var look = new WandererLook { species = kind, gender = role.female ? Gender.Female : Gender.Male, beard = role.beard, hair = role.hair, skin = role.skin };
+                if (role.army.Length > 0) look = catalog.Soldier(role.who.Length > 0 ? role.who : role.id, role.army, false, look.gender);
+                else if (role.outfit.Length > 0)
+                {
+                    var wardrobe = catalog[kind].WardrobeFor(look);
+                    look.outfit = Mathf.Max(0, Array.FindIndex(wardrobe.outfits, o => o.name == role.outfit));
+                    look.face = Mathf.Max(0, Array.FindIndex(wardrobe.faces, f => f.name == role.face));
+                    look.hairStyle = Mathf.Max(0, Array.FindIndex(wardrobe.hair, h => h.name == role.style));
+                }
                 actor = PrologueActor.Cast(role.who.Length > 0 ? role.who : role.id, look, catalog, transform);
                 if (ColorUtility.TryParseHtmlString(role.armour, out var cloth) && ColorUtility.TryParseHtmlString(role.trim, out var hem)) actor.Body.Dye(cloth, hem);
                 actor.Body.WearCape(false);
             }
             if (role.arms.Length > 0) actor.Wield(role.arms);
+            if (role.shade) actor.Body.Redact(true);
             Transform crown = null;
             if (ColorUtility.TryParseHtmlString(role.crown, out var gold)) crown = Crown(actor, gold);
             actor.gameObject.SetActive(false);
-            parts[role.id] = new Part { role = role, actor = actor, crown = crown, seed = parts.Count * 7.3f + 1f };
+            parts[role.id] = new Part { role = role, actor = actor, crown = crown, seed = parts.Count * 7.3f + 1f, gun = Rifle(role.rifle) };
             if (magic != null && ColorUtility.TryParseHtmlString(role.edge, out var edge)) { parts[role.id].sweep = new Sweep(magic.transform, edge); actor.traceless = true; }
+        }
+
+        /// <summary>What a soldier carries. Null for everybody else.</summary>
+        Transform Rifle(string of)
+        {
+            if (of.Length == 0) return null;
+            var o = new GameObject("Rifle").transform;
+            o.SetParent(transform, false);
+            o.gameObject.SetActive(false);
+            if (catalog.Rifle(of) is GameObject real) { Instantiate(real, o, false); return o; }
+            var pen = new Pen();
+            NightmareSets.DrawRifle(pen, of == "pact");
+            Shown.Under(o, pen, "Rifle");
+            return o;
         }
 
         /// <summary>In somebody else's clothes, who has the same shape.</summary>
@@ -277,7 +313,7 @@ namespace Nostravector
             grade = profile.Add<ColorAdjustments>();
             grade.colorFilter.Override(ColorUtility.TryParseHtmlString(file.tint, out var seen) ? seen : new Color(1f, 0.86f, 0.74f));
             grade.contrast.Override(24f);
-            grade.saturation.Override(4f);
+            grade.saturation.Override(file.faded);
             grade.postExposure.Override(0.35f);
             edge = profile.Add<Vignette>();
             edge.color.Override(new Color(0.05f, 0.004f, 0.004f));
@@ -548,7 +584,7 @@ namespace Nostravector
                 var due = Array.FindAll(shot.acts, a => a.line == n);
                 Array.Sort(due, (a, b) => When(a).CompareTo(When(b)));
                 if (speaker != null) speaker.speaking = true;
-                yield return Say(speaker?.role.who ?? "", line.text, clips[i], speaker?.actor.Body, line.pause, t =>
+                yield return Say(speaker?.role.who ?? (heard.TryGetValue(line.who, out var unseen) ? unseen : ""), line.text, clips[i], speaker?.actor.Body, line.pause, t =>
                 {
                     while (done < due.Length && t >= When(due[done])) Do(due[done++]);
                     if (line.loud) jolt = Mathf.Max(jolt, 0.14f + 0.10f * Mathf.PerlinNoise(t * 9f, 3f));
@@ -578,7 +614,9 @@ namespace Nostravector
             p.locking = 0f;
             p.bound = null;
             p.facing = null;
-            p.bowing = p.unhurt = false;
+            p.bowing = p.unhurt = p.rising = false;
+            a.raise = 0f;
+            if (p.gun != null) p.gun.gameObject.SetActive(!place.bare && place.pose != "sky");
             p.rest = Random.Range(0.1f, 0.9f);
             p.sweep?.End();
             if (p.role.arms.Length > 0) a.Wield(place.bare ? null : p.role.arms);
@@ -590,7 +628,8 @@ namespace Nostravector
             a.yaw = place.yaw;
             a.kneel = place.pose == "kneel" ? 1f : 0f;
             a.aloft = place.pose == "aloft" ? 1f : 0f;
-            a.collapse = place.pose == "knees" ? Knees : place.pose == "down" ? 1f : 0f;
+            a.collapse = place.pose == "knees" || place.pose == "cradle" ? Knees : place.pose == "down" ? 1f : 0f;
+            Hand_(p, place.pose == "cradle");
             a.supine = place.pose == "back" ? 1f : 0f;
             a.pace = a.collapse > 0f || a.supine > 0f ? -1f : 0f;
             a.Body.Bleed(Vector3.zero, 0f);
@@ -614,6 +653,13 @@ namespace Nostravector
             }
             if (p.facing.HasValue) a.yaw = Mathf.MoveTowardsAngle(a.yaw, p.facing.Value, dt * 270f);
             if (p.bowing) a.kneel = Mathf.MoveTowards(a.kneel, 1f, dt / 0.75f);
+            if (p.rising)
+            {
+                a.kneel = Mathf.MoveTowards(a.kneel, 0f, dt / 1.1f);
+                a.collapse = Mathf.MoveTowards(a.collapse, 0f, dt / 1.1f * Knees);
+                if (a.collapse <= 0f && a.pace < 0f) a.pace = 0f;
+                if (a.collapse <= 0f && a.kneel <= 0f) p.rising = false;
+            }
             if (p.falling)
             {
                 float goal = p.then == "knees" ? Knees : 1f, before = a.collapse;
@@ -697,6 +743,7 @@ namespace Nostravector
                 }
             }
             if (magic != null && a.Winged) Lord(p, dt); else a.Pose(dt);
+            Carry(p);
             if (p.falling && !p.unhurt) a.Body.Bleed(a.Bone("Chest").position, 0.24f);
             p.sweep?.Follow(a.Palm, a.Fist, p.whom != null || a.Attacking || p.leaping >= 0f, dt);
             if (p.whom == null) return;
@@ -708,8 +755,8 @@ namespace Nostravector
         /// <summary>What their arms are doing while they talk. Upper arm and forearm, the left one mirrored.</summary>
         void Gesture(Part p, float dt)
         {
-            if (p.place.pose != "offer" && p.place.pose != "spread" && p.place.pose != "point") return;
             var a = p.actor;
+            if (Array.IndexOf(Gestures, p.place.pose) < 0) { a.raise = p.gun != null && p.gun.gameObject.activeSelf ? 0.45f : 0f; return; }
             p.gesture = Mathf.MoveTowards(p.gesture, 1f, dt / 0.9f);
             float k = Mathf.SmoothStep(0f, 1f, p.gesture), t = Time.time + p.seed, small = Mathf.Sin(t * 1.3f) * 3f + (p.speaking ? Mathf.Sin(t * 3.7f) * 3f : 0f);
             if (p.place.pose == "spread")
@@ -722,7 +769,78 @@ namespace Nostravector
                 a.leftArm = (new Vector3(-34f + small, 0f, -20f), new Vector3(-58f - small, 0f, -14f), k);
                 a.rightArm = (new Vector3(-8f, 0f, 14f), new Vector3(-22f, 0f, 0f), k);
             }
+            else if (p.place.pose == "aim")
+            {
+                // The way the Federation's soldiers hold theirs in The Salt Lantern
+                a.raise = k;
+                a.leftArm = (new Vector3(-64f, 0f, 26f), new Vector3(-40f, 0f, 0f), k);
+                a.hunch += 4f * k;
+            }
+            else if (p.place.pose == "hug")
+            {
+                a.leftArm = (new Vector3(-54f + small * 0.5f, 0f, 11f), new Vector3(-46f, 0f, 0f), 1f);
+                a.rightArm = (new Vector3(-62f - small * 0.5f, 0f, -11f), new Vector3(-42f, 0f, 0f), 1f);
+                a.hunch += 4f;
+                a.headPitch += 3f;
+            }
+            else if (p.place.pose == "rage")
+            {
+                float shake = Mathf.Sin(t * 30f) * 4.5f * Calm;
+                a.leftArm = (new Vector3(-74f + shake, 0f, -20f), new Vector3(-46f, 0f, 0f), k);
+                a.rightArm = (new Vector3(-74f - shake, 0f, 20f), new Vector3(-46f, 0f, 0f), k);
+                a.hunch += 9f * k;
+                a.headPitch -= 5f * k;
+            }
+            else if (p.place.pose == "clutch")
+            {
+                // The palm over the eye that is gone. What that hand held is on the ground.
+                a.rightArm = (new Vector3(-66f, -3f, -3f), new Vector3(-105f, -42f, 0f), Mathf.Max(k, 0.6f));
+                a.hunch += 9f + Mathf.Sin(t * 7f) * 1.2f * Calm;
+                a.headPitch += 4f;
+            }
+            else if (p.place.pose == "cradle")
+            {
+                a.leftArm = (new Vector3(-30f, 0f, -4f), new Vector3(-74f, 42f, 0f), 1f);
+                a.rightArm = (new Vector3(-26f, 0f, 4f), new Vector3(-72f, -42f, 0f), 1f);
+                a.headPitch += 17f;
+                a.sway = Mathf.Sin(t * 1.1f) * 1.6f;
+            }
             else a.leftArm = (new Vector3(-84f + small * 0.4f, 0f, -6f), new Vector3(-8f, 0f, 0f), k);
+        }
+
+        /// <summary>Nobody goes anywhere with their arms around somebody.</summary>
+        static void LetGo(Part p)
+        {
+            if (p.place.pose != "hug") return;
+            p.place = p.place.Now(o => o.pose = "");
+            p.actor.leftArm.much = p.actor.rightArm.much = 0f;
+        }
+
+        static readonly string[] Gestures = { "offer", "spread", "point", "aim", "hug", "rage", "clutch", "cradle" };
+
+        /// <summary>The child is in their arms, or it is not there.</summary>
+        void Hand_(Part p, bool on)
+        {
+            if (on && p.child == null)
+            {
+                p.child = new GameObject("Child").transform;
+                p.child.SetParent(transform, false);
+                var pen = new Pen();
+                NightmareSets.DrawChild(pen);
+                Shown.Under(p.child, pen, "Child");
+            }
+            if (p.child != null) p.child.gameObject.SetActive(on);
+        }
+
+        /// <summary>What they carry goes where their hands have gone.</summary>
+        void Carry(Part p)
+        {
+            var a = p.actor;
+            if (p.gun != null && p.gun.gameObject.activeSelf)
+                p.gun.SetPositionAndRotation(a.Palm, Quaternion.Euler(0f, a.yaw, 0f) * (p.place.pose == "aim" ? Quaternion.Euler(-3f, 0f, 0f) : Quaternion.Euler(34f, -58f, 0f)));
+            if (p.child == null || !p.child.gameObject.activeSelf) return;
+            Vector3 l = a.PalmOf("L", new Vector3(0f, -0.6f, 0f)), r = a.PalmOf("R", new Vector3(0f, -0.6f, 0f));
+            p.child.SetPositionAndRotation(Vector3.Lerp(l, r, 0.5f) + new Vector3(0f, 0.10f, 0f) - a.transform.forward * 0.03f, Quaternion.LookRotation(a.transform.forward, Vector3.up) * Quaternion.Euler(-14f, 0f, 12f));
         }
 
         void Do(NightmareFile.Act act)
@@ -737,12 +855,41 @@ namespace Nostravector
             }
             if (act.act == "omen") { if (aurora != null) aurora.redTo = 1f; Sound(thunder, 0.7f); Sound(warp, 0.6f); jolt = Mathf.Max(jolt, 0.5f); return; }
             if (act.act == "slow") { slowed = act.seconds; return; }
+            if (act.act == "shatter")
+            {
+                if (!sets.TryGetValue(before, out var glass) || glass.GetComponentInChildren<Shatter>() is not Shatter columns) return;
+                columns.Break();
+                Sound(smash, 1f); Sound(parry, 0.9f); Sound(answer, 0.6f);
+                jolt = Mathf.Max(jolt, 0.8f);
+                red = Mathf.Max(red, 0.5f * Calm);
+                flash = flare;
+                return;
+            }
+            if (act.act == "boom")
+            {
+                Sound(thunder, 0.9f); Sound(smash, 0.8f); Sound(thud, 1f);
+                jolt = Mathf.Max(jolt, 0.9f);
+                red = Mathf.Max(red, 0.5f * Calm);
+                flash = Blast;
+                return;
+            }
             if (act.act == "song") { StartCoroutine(Change(act.whom)); return; }
             if (!parts.TryGetValue(act.who, out var one)) return;
             if (act.act == "land") { one.actor.gameObject.SetActive(true); one.landing = 0f; Sound(warp, 0.8f); return; }
             if (!one.actor.gameObject.activeSelf) return;
             if (act.act == "laugh") { one.laughing = 0.001f; return; }
             if (act.act == "raise") { one.raised = true; return; }
+            if (act.act == "rise") { one.rising = true; one.falling = one.bowing = false; return; }
+            if (act.act == "rage") { one.place = one.place.Now(p => p.pose = "rage"); one.gesture = 0f; Sound(thud, 0.5f); return; }
+            if (act.act == "fall") { one.falling = one.unhurt = true; one.then = ""; return; }
+            if (act.act == "walk")
+            {
+                one.place = one.place.Now(p => { p.toX = act.x; p.toZ = act.z; p.speed = act.speed > 0f ? act.speed : 1.6f; });
+                one.facing = Mathf.Atan2(act.x - one.actor.ground.x, act.z - one.actor.ground.z) * Mathf.Rad2Deg;
+                one.still = false;
+                LetGo(one);
+                return;
+            }
             if (act.act == "bow") { one.bowing = true; Sound(thud, 0.22f); return; }
             if (act.act == "ready") { one.actor.guarding = true; one.warding = 99f; Sound(clash, 0.14f); return; }
             if (act.act == "turn")
@@ -991,6 +1138,7 @@ namespace Nostravector
         void Hurl(Part who, Vector3 towards, float far)
         {
             if (far <= 0f) { who.actor.Reel(0.8f); return; }
+            LetGo(who);
             who.from = who.actor.ground;
             who.to = who.from - towards * far;
             who.thrown = 0f;
@@ -1150,6 +1298,20 @@ namespace Nostravector
                 flash = Obscure(driven) ? NightmareMagic.Light_ : flare;
                 return;
             }
+            if (p.then == "eye" && parts.TryGetValue(whom, out var hurt) && hurt.actor.gameObject.activeSelf)
+            {
+                // It is dark before anybody sees it
+                Sound(clash, 0.6f); Sound(thud, 1f); Sound(gasp, 0.6f);
+                jolt = 1f;
+                blood.Spray(hurt.actor.Head.position + new Vector3(0f, 0.08f, 0f), (hurt.actor.ground - p.actor.ground).normalized * 0.8f + Vector3.up * 0.9f, 14);
+                hurt.actor.Reel(0.9f);
+                hurt.actor.Wield(null);
+                hurt.place = hurt.place.Now(o => o.pose = "clutch");
+                hurt.gesture = 0.5f;
+                black = 1f;
+                Fade(0f, 1.5f);
+                return;
+            }
             if (magic != null && p.then == "back") held_ = 0.08f;
             Sound(thud, 1f);
             jolt = 0.9f;
@@ -1157,7 +1319,7 @@ namespace Nostravector
             flash = flare;
             if (whom == "you") { Darken(true); return; }
             if (!parts.TryGetValue(whom, out var v) || !v.actor.gameObject.activeSelf) return;
-            if (p.then == "back") { Hurl(v, (p.actor.ground - v.actor.ground).normalized, 3.0f); return; }
+            if (p.then == "back" || p.then == "out") { Hurl(v, (p.actor.ground - v.actor.ground).normalized, p.then == "out" ? 1.2f : 3.0f); return; }
             v.falling = true;
             v.then = p.then;
             v.actor.Body.Hush();
@@ -1304,7 +1466,13 @@ namespace Nostravector
         /// <summary>Empties the stage.</summary>
         void Clear()
         {
-            foreach (var p in parts.Values) { p.actor.gameObject.SetActive(false); p.whom = null; }
+            foreach (var p in parts.Values)
+            {
+                p.actor.gameObject.SetActive(false);
+                p.whom = null;
+                if (p.gun != null) p.gun.gameObject.SetActive(false);
+                if (p.child != null) p.child.gameObject.SetActive(false);
+            }
             foreach (var who in new[] { wanderer, orion, nico }) who.gameObject.SetActive(false);
             held_ = slowed = surge = 0f;
             going = 1f;

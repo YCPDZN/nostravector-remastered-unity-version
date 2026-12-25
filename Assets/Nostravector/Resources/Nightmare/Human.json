@@ -1,0 +1,487 @@
+{
+  "small": "THE NIGHTMARE OF",
+  "big": "NEW LONDON",
+  "ink": "#EFE6D8",
+  "flare": "#D9D0C4",
+  "tint": "#FFEBDC",
+  "faded": -52.0,
+  "gentle": true,
+  "cast": [
+    {"id": "nico", "who": "NICO", "file": "nico"},
+    {"id": "orion", "who": "ORION MASCAR", "file": "orion"},
+    {"id": "daniel", "species": "Human", "outfit": "Young Orion", "face": "Thomas", "style": "Short", "hair": 2, "skin": 4, "beard": true, "armour": "#6A7A4B", "trim": "#4A3A2A"},
+    {"id": "woman", "species": "Human", "female": true, "outfit": "Inés", "face": "Talina", "style": "Long", "hair": 1, "skin": 2, "armour": "#8F2F5A", "trim": "#2B2F36"},
+    {"id": "h1", "who": "HFOS OFFICER", "species": "Human", "army": "Federation", "rifle": "Federation"},
+    {"id": "h2", "species": "Human", "army": "Federation", "rifle": "Federation"},
+    {"id": "hawthorne", "who": "THOMAS HAWTHORNE", "species": "Human", "outfit": "Hawthorne", "face": "Hawthorne", "style": "Buzzed", "beard": true},
+    {"id": "darius", "who": "DARIUS ANCIN", "file": "darius"},
+    {"id": "crox", "who": "CROXIAN MASCAR", "file": "croxian", "arms": "weapon.scythe.mascar"},
+    {"id": "yOrion", "who": "ORION MASCAR", "model": "WarOrion", "arms": "weapon.sword.service"},
+    {"id": "yOrionE", "who": "ORION MASCAR", "model": "WarOrionEyepatch", "arms": "weapon.sword.service"},
+    {"id": "yThomas", "who": "THOMAS HAWTHORNE", "model": "WarThomas", "rifle": "war"},
+    {"id": "talina", "who": "TALINA ALVAREZ", "model": "WarTalina", "arms": "weapon.sword.service"},
+    {"id": "yi", "who": "MARSHAL YI LIANG", "model": "WarYiLiang", "rifle": "pact"},
+    {"id": "warden", "who": "THE IRON WARDEN", "voice": true},
+    {"id": "command", "who": "BRITISH COMMAND", "voice": true}
+  ],
+  "shots": [
+    {
+      "set": "nowhere",
+      "from": [-1.4, 1.5, 2.6],
+      "to": [-0.9, 1.55, 1.8],
+      "at": [0.0, 1.42, -1.0],
+      "angle": 40,
+      "place": [{"id": "nico", "x": 0.0, "z": -1.0, "yaw": 0.0}],
+      "lines": [{"who": "nico", "text": "My husband went into town yesterday for supplies. He should have been back by now.", "clip": "Human_1", "pause": 0.5}]
+    },
+    {
+      "set": "nowhere",
+      "from": [-3.0, 1.5, 2.2],
+      "to": [-2.4, 1.55, 1.5],
+      "at": [0.1, 1.4, -1.0],
+      "angle": 48,
+      "place": [
+        {"id": "daniel", "x": 0.25, "z": -1.5, "yaw": -51.566, "pose": "hug"},
+        {"id": "woman", "x": -0.25, "z": -1.2, "yaw": 131.78, "pose": "hug"},
+        {"id": "orion", "x": 1.7, "z": 2.1, "yaw": -158.062, "toX": 1.0, "toZ": -0.72, "speed": 1.0}
+      ],
+      "lines": [{"who": "orion", "text": "Your wife is lying in that farmhouse with your newborn son in her arms.", "clip": "Human_2", "pause": 0.3}]
+    },
+    {
+      "set": "nowhere",
+      "from": [-0.35, 1.5, 1.9],
+      "to": [-0.2, 1.45, 1.5],
+      "at": [0.45, 1.35, -1.2],
+      "angle": 46,
+      "look": [0.3, 1.05, -1.4],
+      "place": [{"id": "daniel", "x": 0.25, "z": -1.5, "yaw": -51.566, "pose": "hug"}, {"id": "woman", "x": -0.25, "z": -1.2, "yaw": 131.78, "pose": "hug"}, {"id": "orion", "x": 1.0, "z": -0.72, "yaw": -136.123}],
+      "lines": [{"who": "orion", "text": "And you are here.", "clip": "Human_3", "pause": 2.0}],
+      "acts": [{"line": 0, "at": 0.15, "act": "strike", "who": "orion", "whom": "daniel", "after": true, "then": "out"}, {"line": 0, "at": 0.75, "act": "walk", "who": "woman", "after": true, "x": -1.7, "z": -0.2, "speed": 2.2}]
+    },
+    {
+      "set": "nowhere",
+      "from": [0.0, 1.6, 2.0],
+      "to": [0.0, 1.6, 1.2],
+      "at": [0.0, 1.6, -2.0],
+      "angle": 48,
+      "place": [{"id": "h1", "x": 0.9, "z": -2.0, "yaw": -11.31, "pose": "aim"}, {"id": "h2", "x": -0.9, "z": -2.2, "yaw": 10.784, "pose": "aim"}],
+      "lines": [{"who": "h1", "text": "Federation Guard! Nobody move!", "clip": "Human_4", "pause": 0.5, "loud": true}]
+    },
+    {
+      "set": "nowhere",
+      "from": [-0.6, 1.75, 1.2],
+      "to": [-0.3, 1.72, 0.4],
+      "at": [0.0, 1.7, -1.6],
+      "angle": 40,
+      "place": [{"id": "hawthorne", "x": 0.0, "z": -1.6, "yaw": 0.0}],
+      "lines": [{"who": "hawthorne", "text": "Do stay where my guards can see you, though. For your own safety.", "clip": "Human_5", "pause": 0.5}]
+    },
+    {
+      "set": "alphinos",
+      "from": [-1.25, 1.9, -6.6],
+      "to": [-0.85, 1.85, -7.8],
+      "at": [0.05, 1.62, -12.0],
+      "angle": 44,
+      "place": [{"id": "darius", "x": 0.0, "z": -12.0, "yaw": 0.0}],
+      "lines": [{"who": "darius", "text": "Very well. On the charge of assault, this House finds you both… guilty.", "clip": "Human_6", "pause": 0.3}]
+    },
+    {
+      "set": "alphinos",
+      "from": [1.0, 1.65, -3.9],
+      "to": [1.2, 1.7, -4.6],
+      "at": [1.5, 1.72, -6.0],
+      "angle": 40,
+      "roll": -5,
+      "place": [{"id": "darius", "x": 0.0, "z": -12.0, "yaw": 0.0}, {"id": "hawthorne", "x": 1.5, "z": -6.0, "yaw": -22.918, "pose": "rage"}],
+      "lines": [{"who": "hawthorne", "text": "ENOUGH!", "clip": "Human_7", "pause": 0.9, "loud": true}]
+    },
+    {
+      "set": "london",
+      "from": [-0.9, 1.1, 7.0],
+      "to": [-0.5, 1.6, 4.6],
+      "at": [0.0, 7.6, -24.0],
+      "angle": 54,
+      "place": [{"id": "yOrion", "x": 0.55, "z": -1.2, "yaw": -20.054, "pose": "kneel", "bare": true}, {"id": "yThomas", "x": -0.75, "z": -0.4, "yaw": 121.608}],
+      "small": "NEW LONDON · NOVEMBER 2090",
+      "big": "THE THIRD WORLD WAR",
+      "seconds": 3.4
+    },
+    {
+      "set": "london",
+      "from": [1.5, 1.55, -3.0],
+      "to": [1.2, 1.55, -2.7],
+      "at": [-0.45, 1.42, -0.6],
+      "angle": 44,
+      "place": [{"id": "yOrion", "x": 0.55, "z": -1.2, "yaw": -58.392, "pose": "kneel", "bare": true, "pitch": -8}, {"id": "yThomas", "x": -0.75, "z": -0.4, "yaw": 121.608, "pitch": 8}],
+      "lines": [{"who": "yThomas", "text": "Commander! Orion, you’re awake. The dropship’s gone. The whole squad… it’s just us now.", "clip": "Human_8", "pause": 0.4}]
+    },
+    {
+      "set": "london",
+      "from": [-2.4, 1.3, 2.6],
+      "to": [-1.6, 1.25, 1.7],
+      "at": [0.0, 1.25, -1.0],
+      "angle": 50,
+      "place": [{"id": "yOrion", "x": 0.55, "z": -1.2, "yaw": -58.392, "pose": "kneel", "bare": true, "pitch": -4}, {"id": "yThomas", "x": -0.75, "z": -0.4, "yaw": 121.608}],
+      "lines": [{"who": "yOrion", "text": "Then we finish the job, Tom. British Command sent us to break this siege, and the Iron Warden still holds the cathedral.", "clip": "Human_9", "pause": 0.7}],
+      "acts": [{"line": 0, "at": 0.15, "act": "rise", "who": "yOrion"}]
+    },
+    {
+      "set": "london",
+      "from": [-0.4, 1.5, 6.2],
+      "to": [-0.2, 1.4, 4.4],
+      "at": [0.0, 8.5, -28.0],
+      "angle": 52,
+      "place": [{"id": "yOrion", "x": 0.8, "z": 1.5, "yaw": -180.0}, {"id": "yThomas", "x": -0.9, "z": 2.0, "yaw": -180.0, "pose": "aim"}],
+      "lines": [{"who": "warden", "text": "Intruder. London belongs to the Sino-Russian Pact now.", "clip": "Human_10", "pause": 1.3}],
+      "acts": [
+        {"line": 0, "at": 0.1, "act": "boom", "after": true},
+        {"line": 0, "at": 0.45, "act": "walk", "who": "yOrion", "after": true, "x": 0.8, "z": -3},
+        {"line": 0, "at": 0.6, "act": "walk", "who": "yThomas", "after": true, "x": -0.9, "z": -2.2}
+      ]
+    },
+    {
+      "set": "london",
+      "from": [-1.5, 1.35, -3.4],
+      "to": [-1.2, 1.45, -3.0],
+      "at": [0.5, 1.55, -0.3],
+      "angle": 44,
+      "place": [{"id": "yOrion", "x": 0.8, "z": -0.4, "yaw": -170.0}, {"id": "yThomas", "x": -0.9, "z": 0.5, "yaw": -180.0, "pose": "aim"}],
+      "lines": [{"who": "yOrion", "text": "Iron Warden. Ten years of war, and you’re all that stands between London and the dawn. Not for long.", "clip": "Human_11", "pause": 0.6}]
+    },
+    {
+      "set": "london",
+      "from": [-1.7, 1.6, -5.6],
+      "to": [-1.1, 1.6, -6.6],
+      "at": [0.0, 1.6, -8.8],
+      "angle": 50,
+      "place": [{"id": "yOrion", "x": 0.4, "z": -9.0, "yaw": -59.036}, {"id": "yThomas", "x": -0.6, "z": -8.4, "yaw": 120.964}],
+      "lines": [
+        {"who": "yThomas", "text": "…It’s down. We actually did it.", "clip": "Human_12", "pause": 0.45},
+        {"who": "yOrion", "text": "Ten years of war won’t end tonight, Tom. But tonight, London breathes.", "clip": "Human_13", "pause": 0.9}
+      ]
+    },
+    {
+      "set": "dover",
+      "from": [-3.4, 2.0, 6.4],
+      "to": [-2.6, 2.2, 5.0],
+      "at": [0.4, 4.6, -9.0],
+      "angle": 54,
+      "place": [{"id": "yOrion", "x": 0.2, "z": 1.5, "yaw": -180.0}, {"id": "talina", "x": 0.0, "z": -3.2, "yaw": 0.0}],
+      "small": "DOVER CASTLE · DECEMBER 2090",
+      "big": "ASHES OF DOVER",
+      "seconds": 3.4
+    },
+    {
+      "set": "dover",
+      "from": [-1.5, 1.8, 4.2],
+      "to": [-1.05, 1.75, 3.3],
+      "at": [0.0, 1.6, -3.0],
+      "angle": 50,
+      "place": [{"id": "yOrion", "x": 0.2, "z": 1.5, "yaw": -180.0}, {"id": "talina", "x": 0.0, "z": -3.2, "yaw": 0.0}],
+      "lines": [{"who": "yOrion", "text": "Talina Alvarez. You swore the same oath I did.", "clip": "Human_14", "pause": 0.4}]
+    },
+    {
+      "set": "dover",
+      "from": [-0.75, 1.5, -0.9],
+      "to": [-0.5, 1.52, -1.4],
+      "at": [0.0, 1.5, -3.2],
+      "angle": 40,
+      "place": [{"id": "talina", "x": 0.0, "z": -3.2, "yaw": 0.0}],
+      "lines": [{"who": "talina", "text": "And I watched London burn while Command hid underground. The Pact keeps its promises, Orion. Does Britain?", "clip": "Human_15", "pause": 0.5}]
+    },
+    {
+      "set": "dover",
+      "from": [-3.2, 1.2, -1.2],
+      "to": [-2.7, 1.4, -2.0],
+      "at": [0.1, 1.2, -2.2],
+      "angle": 48,
+      "seconds": 3.9,
+      "roll": 4,
+      "place": [{"id": "yOrion", "x": 0.2, "z": -1.35, "yaw": -180.0, "haste": 1.2}, {"id": "talina", "x": 0.05, "z": -2.95, "yaw": 0.0, "haste": 1.2}],
+      "acts": [
+        {"line": 0, "at": 0.35, "act": "strike", "who": "talina", "whom": "yOrion", "then": "guard"},
+        {"line": 0, "at": 1.15, "act": "strike", "who": "yOrion", "whom": "talina", "then": "guard"},
+        {"line": 0, "at": 1.95, "act": "strike", "who": "talina", "whom": "yOrion", "then": "guard"},
+        {"line": 0, "at": 2.75, "act": "strike", "who": "yOrion", "whom": "talina", "then": "reel"}
+      ]
+    },
+    {
+      "set": "dover",
+      "from": [2.7, 1.2, -1.5],
+      "to": [2.2, 1.25, -2.1],
+      "at": [0.0, 1.1, -2.5],
+      "angle": 48,
+      "place": [{"id": "talina", "x": 0.0, "z": -3.2, "yaw": 0.0, "pose": "kneel", "pitch": -10}, {"id": "yOrion", "x": 0.1, "z": -1.7, "yaw": -180.0, "pitch": 10}],
+      "lines": [
+        {"who": "yOrion", "text": "It’s over, Talina. Get up. You’re coming back to London to answer for this.", "clip": "Human_16", "pause": 0.45},
+        {"who": "talina", "text": "London? London is ash, Comandante. And you are a boy with a sword.", "clip": "Human_17", "pause": 0.45}
+      ]
+    },
+    {
+      "set": "dover",
+      "from": [2.0, 1.05, -1.5],
+      "to": [1.6, 1.15, -1.9],
+      "at": [0.05, 1.2, -2.5],
+      "angle": 44,
+      "roll": 3,
+      "place": [{"id": "talina", "x": 0.0, "z": -3.2, "yaw": 0.0, "pose": "kneel", "pitch": -10}, {"id": "yOrion", "x": 0.1, "z": -1.7, "yaw": -180.0, "pitch": 10}],
+      "lines": [
+        {"who": "yOrion", "text": "Last chance.", "clip": "Human_18", "pause": 0.6},
+        {"who": "talina", "text": "Then let me leave you something to remember me by.", "clip": "Human_19", "pause": 1.7},
+        {"who": "yOrion", "text": "Argh!", "clip": "Human_20", "pause": 0.7, "loud": true},
+        {"who": "talina", "text": "Hasta luego, Orion.", "clip": "Human_21", "pause": 0.9}
+      ],
+      "acts": [{"line": 1, "at": 0.05, "act": "strike", "who": "talina", "whom": "yOrion", "after": true, "then": "eye"}, {"line": 2, "at": 0.1, "act": "rise", "who": "talina", "after": true}]
+    },
+    {
+      "set": "dover",
+      "from": [-0.7, 1.65, 1.7],
+      "to": [-0.45, 1.65, 0.8],
+      "at": [-0.5, 1.45, -3.0],
+      "angle": 50,
+      "place": [{"id": "yOrionE", "x": 0.1, "z": -1.7, "yaw": -14.324, "pose": "clutch", "bare": true}, {"id": "talina", "x": -1.8, "z": -6.0, "yaw": -162.811}],
+      "lines": [
+        {"who": "yOrionE", "text": "Talina, wait.", "clip": "Human_22", "pause": 0.45},
+        {"who": "talina", "text": "…¿Qué?", "clip": "Human_23", "pause": 0.45},
+        {"who": "yOrionE", "text": "Since the academy. Since the day you put me on my back in the training hall… I’ve had a crush on you.", "clip": "Human_24", "pause": 0.4}
+      ],
+      "acts": [{"line": 0, "at": -0.3, "act": "turn", "who": "talina", "whom": "yOrionE", "after": true}]
+    },
+    {
+      "set": "dover",
+      "from": [-1.0, 1.55, -3.9],
+      "to": [-1.15, 1.55, -4.3],
+      "at": [-1.75, 1.5, -6.0],
+      "angle": 40,
+      "place": [{"id": "talina", "x": -1.8, "z": -6.0, "yaw": 23.839}],
+      "lines": [{"who": "talina", "text": "…You tell me this now? With my blade still warm? Idiota.", "clip": "Human_25", "pause": 0.6}, {"who": "talina", "text": "Go home, Orion. Before I change my mind.", "clip": "Human_26", "pause": 1.5}],
+      "acts": [{"line": 1, "at": 0.0, "act": "walk", "who": "talina", "after": true, "x": -5.2, "z": -7.4}]
+    },
+    {
+      "set": "dover",
+      "from": [-0.9, 1.35, 0.6],
+      "to": [-0.65, 1.2, 0.1],
+      "at": [0.05, 1.3, -1.7],
+      "angle": 42,
+      "look": [0.05, 1.0, -1.7],
+      "place": [{"id": "yOrionE", "x": 0.1, "z": -1.7, "yaw": -14.324, "pose": "clutch", "bare": true}],
+      "lines": [{"who": "yThomas", "text": "Commander? Commander, respond! …Orion! ORION!", "clip": "Human_27", "pause": 0.9, "loud": true}],
+      "acts": [{"line": 0, "at": 1.3, "act": "bow", "who": "yOrionE"}]
+    },
+    {
+      "set": "beach",
+      "from": [-4.6, 1.7, 8.0],
+      "to": [-3.2, 1.8, 6.2],
+      "at": [0.2, 4.4, -11.0],
+      "angle": 54,
+      "place": [{"id": "yThomas", "x": 0.0, "z": 1.0, "yaw": -180.0, "pose": "aim"}],
+      "small": "DOVER BEACH · DECEMBER 2090",
+      "big": "THE APPRENTICE",
+      "seconds": 3.4
+    },
+    {
+      "set": "beach",
+      "from": [-1.6, 1.4, 4.2],
+      "to": [-1.1, 1.4, 3.3],
+      "at": [0.0, 4.5, -12.0],
+      "angle": 52,
+      "place": [{"id": "yThomas", "x": 0.0, "z": 1.0, "yaw": -180.0, "pose": "aim"}],
+      "lines": [{"who": "yThomas", "text": "So you’re what’s been holding the beach. The Commander’s not here. You’ve got me instead.", "clip": "Human_28", "pause": 1.4}],
+      "acts": [{"line": 0, "at": 0.1, "act": "boom", "after": true}]
+    },
+    {
+      "set": "wreck",
+      "from": [5.0, 2.1, 0.6],
+      "to": [4.3, 1.9, -0.4],
+      "at": [-0.2, 1.6, -8.5],
+      "angle": 50,
+      "place": [{"id": "yThomas", "x": 1.2, "z": -5.4, "yaw": -151.352}],
+      "lines": [
+        {"who": "yThomas", "text": "It’s down… It’s down! Command, the beachhead’s broken!", "clip": "Human_29", "pause": 0.45},
+        {"who": "command", "text": "We see it, Hawthorne. The American fleet is turning for Dover. …He’d be proud of you, son.", "clip": "Human_30", "pause": 0.8}
+      ],
+      "acts": []
+    },
+    {
+      "set": "normandy",
+      "from": [-3.0, 1.8, 7.6],
+      "to": [-2.4, 2.0, 6.2],
+      "at": [0.0, 5.6, -13.0],
+      "angle": 54,
+      "place": [{"id": "yOrionE", "x": 0.6, "z": 1.4, "yaw": -28.648}, {"id": "yThomas", "x": -0.8, "z": 2.0, "yaw": 113.199}],
+      "small": "NORMANDY · JUNE 2091",
+      "big": "IRON TIDE",
+      "seconds": 3.4
+    },
+    {
+      "set": "normandy",
+      "from": [-2.2, 1.6, 4.6],
+      "to": [-1.5, 1.6, 3.8],
+      "at": [0.0, 1.6, 1.2],
+      "angle": 46,
+      "place": [{"id": "yOrionE", "x": 0.6, "z": 1.4, "yaw": -28.648}, {"id": "yThomas", "x": -0.8, "z": 2.0, "yaw": 113.199}],
+      "lines": [
+        {"who": "yThomas", "text": "Good to have you back, Commander. How’s the eye?", "clip": "Human_31", "pause": 0.45},
+        {"who": "yOrionE", "text": "Gone, Tom. The rest of me works fine. Light the beacon.", "clip": "Human_32", "pause": 0.7}
+      ],
+      "acts": [{"line": 0, "at": -0.2, "act": "turn", "who": "yOrionE", "whom": "yThomas", "after": true}]
+    },
+    {
+      "set": "normandy",
+      "from": [-1.3, 1.7, 1.8],
+      "to": [-0.9, 1.7, 0.8],
+      "at": [0.0, 1.9, -9.0],
+      "angle": 50,
+      "place": [{"id": "talina", "x": 0.0, "z": -9.0, "yaw": 0.0}, {"id": "yOrionE", "x": 0.4, "z": -2.4, "yaw": -180.0}, {"id": "yThomas", "x": -1.4, "z": -1.6, "yaw": -180.0, "pose": "aim"}],
+      "lines": [{"who": "yOrionE", "text": "You should have stayed gone, Talina.", "clip": "Human_33", "pause": 0.9}],
+      "acts": [{"line": 0, "at": 0.0, "act": "walk", "who": "yOrionE", "after": true, "x": 0.2, "z": -7, "speed": 1.8}]
+    },
+    {
+      "set": "normandy",
+      "from": [-0.7, 1.5, -6.7],
+      "to": [-0.45, 1.52, -7.2],
+      "at": [0.0, 1.5, -9.0],
+      "angle": 40,
+      "place": [{"id": "talina", "x": 0.0, "z": -9.0, "yaw": 0.0}],
+      "lines": [{"who": "talina", "text": "And miss this? Draw, Comandante. Let us finish the lesson.", "clip": "Human_34", "pause": 0.4}]
+    },
+    {
+      "set": "normandy",
+      "from": [3.1, 1.2, -7.0],
+      "to": [2.6, 1.4, -7.8],
+      "at": [0.1, 1.2, -8.0],
+      "angle": 48,
+      "seconds": 3.9,
+      "roll": 4,
+      "place": [{"id": "yOrionE", "x": 0.2, "z": -7.15, "yaw": -180.0, "haste": 1.2}, {"id": "talina", "x": 0.05, "z": -8.75, "yaw": 0.0, "haste": 1.2}],
+      "acts": [
+        {"line": 0, "at": 0.35, "act": "strike", "who": "talina", "whom": "yOrionE", "then": "guard"},
+        {"line": 0, "at": 1.15, "act": "strike", "who": "yOrionE", "whom": "talina", "then": "guard"},
+        {"line": 0, "at": 1.95, "act": "strike", "who": "talina", "whom": "yOrionE", "then": "guard"},
+        {"line": 0, "at": 2.75, "act": "strike", "who": "yOrionE", "whom": "talina", "then": "reel"}
+      ]
+    },
+    {
+      "set": "normandy",
+      "from": [2.7, 1.3, -6.0],
+      "to": [2.2, 1.35, -6.8],
+      "at": [0.0, 1.1, -8.3],
+      "angle": 48,
+      "place": [{"id": "talina", "x": 0.0, "z": -9.0, "yaw": 0.0, "pose": "kneel", "bare": true, "pitch": -9}, {"id": "yOrionE", "x": 0.15, "z": -7.4, "yaw": -180.0, "pitch": 9}, {"id": "yThomas", "x": -1.7, "z": -6.5, "yaw": 145.623}],
+      "lines": [{"who": "talina", "text": "Well, Comandante? You have beaten me twice now. Finish it, or don’t.", "clip": "Human_35", "pause": 0.45}]
+    },
+    {
+      "set": "normandy",
+      "from": [1.9, 1.15, -6.2],
+      "to": [1.6, 1.3, -6.5],
+      "at": [0.05, 1.25, -8.2],
+      "angle": 46,
+      "place": [
+        {"id": "talina", "x": 0.0, "z": -9.0, "yaw": 0.0, "pose": "kneel", "bare": true, "pitch": -9},
+        {"id": "yOrionE", "x": 0.15, "z": -7.4, "yaw": -180.0, "pose": "offer", "bare": true, "pitch": 9},
+        {"id": "yThomas", "x": -1.7, "z": -6.5, "yaw": 145.623}
+      ],
+      "lines": [
+        {"who": "yOrionE", "text": "Get up, Talina. You’re coming with me. Not as a prisoner.", "clip": "Human_36", "pause": 0.6},
+        {"who": "talina", "text": "…You are a fool, Orion Mascar. …Bien. I will come.", "clip": "Human_37", "pause": 0.9}
+      ],
+      "acts": [{"line": 0, "at": 0.0, "act": "rise", "who": "talina", "after": true}]
+    },
+    {
+      "set": "kaliningrad",
+      "from": [1.4, 1.7, 7.2],
+      "to": [0.9, 1.6, 5.4],
+      "at": [0.0, 3.2, -6.0],
+      "angle": 52,
+      "place": [
+        {"id": "talina", "x": -0.35, "z": -2.9, "yaw": 8.594, "pose": "cradle", "bare": true},
+        {"id": "yOrionE", "x": 0.55, "z": -2.45, "yaw": -116.565, "pose": "kneel", "bare": true},
+        {"id": "yThomas", "x": -1.9, "z": -3.4, "yaw": -14.324}
+      ],
+      "small": "KALININGRAD · WINTER 2094",
+      "big": "BORN UNDER SIEGE",
+      "seconds": 3.4
+    },
+    {
+      "set": "kaliningrad",
+      "from": [0.35, 1.2, 0.2],
+      "to": [0.0, 1.1, -0.7],
+      "at": [0.0, 0.85, -2.8],
+      "angle": 46,
+      "place": [
+        {"id": "talina", "x": -0.35, "z": -2.9, "yaw": 8.594, "pose": "cradle", "bare": true},
+        {"id": "yOrionE", "x": 0.55, "z": -2.45, "yaw": -116.565, "pose": "kneel", "bare": true, "pitch": 12},
+        {"id": "yThomas", "x": -1.9, "z": -3.4, "yaw": -14.324, "pitch": 10}
+      ],
+      "lines": [
+        {"who": "yOrionE", "text": "…Hello, little one.", "clip": "Human_38", "pause": 0.8},
+        {"who": "talina", "text": "Born in a siege. This one will see the war end.", "clip": "Human_39", "pause": 0.8},
+        {"who": "yOrionE", "text": "Then I’ll end it.", "clip": "Human_40", "pause": 1.2}
+      ]
+    },
+    {
+      "set": "harbin",
+      "from": [-2.2, 1.7, 8.4],
+      "to": [-1.7, 1.8, 7.0],
+      "at": [0.0, 7.0, -16.0],
+      "angle": 54,
+      "place": [{"id": "yi", "x": 0.0, "z": -9.0, "yaw": 0.0, "pose": "aim"}, {"id": "yOrionE", "x": 0.8, "z": 1.4, "yaw": -180.0}, {"id": "yThomas", "x": -0.9, "z": 1.8, "yaw": -180.0, "pose": "aim"}],
+      "small": "HARBIN · SPRING 2095",
+      "big": "THE LAST FORTRESS",
+      "seconds": 3.4
+    },
+    {
+      "set": "harbin",
+      "from": [-1.6, 1.5, 6.4],
+      "to": [-1.0, 1.4, 4.6],
+      "at": [0.0, 6.5, -16.0],
+      "angle": 52,
+      "place": [{"id": "yi", "x": 0.0, "z": -9.0, "yaw": 0.0, "pose": "aim"}, {"id": "yOrionE", "x": 0.8, "z": 1.4, "yaw": -180.0}, {"id": "yThomas", "x": -0.9, "z": 1.8, "yaw": -180.0, "pose": "aim"}],
+      "lines": [{"who": "command", "text": "Mascar. Harbin’s outer defences are down. Yi Liang is holding Saint Sophia’s square. End it.", "clip": "Human_41", "pause": 1.0}],
+      "acts": [{"line": 0, "at": -0.4, "act": "walk", "who": "yOrionE", "after": true, "x": 0.4, "z": -5.2}, {"line": 0, "at": -0.3, "act": "walk", "who": "yThomas", "after": true, "x": -1.2, "z": -4.4}]
+    },
+    {
+      "set": "harbin",
+      "from": [-0.95, 1.45, -6.3],
+      "to": [-0.65, 1.5, -6.8],
+      "at": [0.0, 1.5, -9.0],
+      "angle": 42,
+      "place": [{"id": "yi", "x": 0.0, "z": -9.0, "yaw": 0.0, "pose": "aim"}],
+      "lines": [{"who": "yi", "text": "You came too late. The Red Sun does not set.", "clip": "Human_42", "pause": 0.9}]
+    },
+    {
+      "set": "harbin",
+      "from": [2.9, 1.25, -5.2],
+      "to": [2.3, 1.35, -6.0],
+      "at": [-0.2, 1.1, -7.8],
+      "angle": 48,
+      "place": [{"id": "yi", "x": 0.0, "z": -8.6, "yaw": 0.0, "pose": "knees", "bare": true, "hunch": 10, "pitch": 8}, {"id": "yOrionE", "x": 0.5, "z": -6.9, "yaw": -171.406}, {"id": "yThomas", "x": -1.3, "z": -6.3, "yaw": 148.487}],
+      "lines": [{"who": "yi", "text": "The Red Sun… is setting…", "clip": "Human_43", "pause": 0.8}],
+      "acts": [{"line": 0, "at": 0.05, "act": "boom"}]
+    },
+    {
+      "set": "nowhere",
+      "from": [0.0, 1.6, 2.0],
+      "to": [0.0, 1.6, 1.4],
+      "at": [0.0, 1.7, -4.0],
+      "angle": 48,
+      "place": [{"id": "crox", "x": 0.0, "z": -6.0, "yaw": 0.0, "toX": 0.0, "toZ": -0.8, "speed": 1.9}, {"id": "hawthorne", "x": -2.5, "z": -9.0, "yaw": 17.189}],
+      "lines": [{"who": "crox", "text": "Hello again, wanderer.", "clip": "Human_47", "pause": 0.9}]
+    },
+    {
+      "set": "nowhere",
+      "from": [-2.0, 1.6, -6.6],
+      "to": [-2.25, 1.65, -7.2],
+      "at": [-2.5, 1.68, -9.0],
+      "angle": 42,
+      "roll": -4,
+      "place": [{"id": "hawthorne", "x": -2.5, "z": -9.0, "yaw": 17.189, "pose": "point"}],
+      "lines": [{"who": "hawthorne", "text": "Run, then! There is nowhere in this galaxy the Federation cannot reach you!", "clip": "Human_48", "pause": 1.0, "loud": true}]
+    }
+  ],
+  "wake": [
+    {"who": "orion", "text": "It’s the cantina again, isn’t it? The trial. Hawthorne.", "clip": "Wake_Human_1"},
+    {"who": "nico", "text": "Look at me. It’s over. We got out. All three of us.", "clip": "Wake_Human_2"},
+    {"who": "orion", "text": "He can’t reach us up here. Not today.", "clip": "Wake_Human_3"}
+  ]
+}

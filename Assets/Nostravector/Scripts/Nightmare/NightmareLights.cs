@@ -15,6 +15,8 @@ namespace Nostravector
         Vector3[] points;
         Mesh mesh;
         int most, drifting;
+        /// <summary>How fast they come down, for snow. 0 for what rises.</summary>
+        float falls;
         Bounds field;
         float seed;
 
@@ -41,10 +43,11 @@ namespace Nostravector
             return m;
         }
 
-        /// <summary>So many of them rise through this field, over and over.</summary>
-        public Motes Drift(int count, Bounds where)
+        /// <summary>So many of them rise through this field, over and over, or fall through it.</summary>
+        public Motes Drift(int count, Bounds where, float falling = 0f)
         {
             field = where;
+            falls = falling;
             drifting = Mathf.Min(count, most);
             for (int i = 0; i < drifting; i++) all.Add(Risen(Random.value));
             return this;
@@ -56,7 +59,7 @@ namespace Nostravector
             return new Mote
             {
                 at = new Vector3(low.x + Random.value * field.size.x, low.y + k * field.size.y, low.z + Random.value * field.size.z),
-                way = new Vector3(Random.Range(-0.2f, 0.2f), Random.Range(0.6f, 1.5f), Random.Range(-0.2f, 0.2f)), life = 1f, left = 1f, size = Random.Range(0.010f, 0.030f)
+                way = new Vector3(Random.Range(-0.2f, 0.2f), falls > 0f ? -falls * Random.Range(0.75f, 1.3f) : Random.Range(0.6f, 1.5f), Random.Range(-0.2f, 0.2f)), life = 1f, left = 1f, size = Random.Range(0.010f, 0.030f)
             };
         }
 
@@ -86,7 +89,7 @@ namespace Nostravector
                 if (i < drifting)
                 {
                     m.at += (m.way + new Vector3(Mathf.PerlinNoise(t * 0.7f + i, seed) - 0.5f, 0f, Mathf.PerlinNoise(seed, t * 0.7f + i) - 0.5f) * 1.4f) * dt;
-                    if (m.at.y > field.max.y) m = Risen(0f);
+                    if (falls > 0f ? m.at.y < field.min.y : m.at.y > field.max.y) m = Risen(falls > 0f ? 1f : 0f);
                 }
                 else
                 {
