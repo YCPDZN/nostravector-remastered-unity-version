@@ -59,7 +59,7 @@ namespace Nostravector.EditorTools
             var bodies = AssetDatabase.LoadAssetAtPath<SpeciesCatalog>(Root + "Data/SpeciesCatalog.asset").entries.SelectMany(e => new[] { e.male, e.female }).Where(b => b != null);
             if (bodies.Any(b => CapeFor(b.name) != null && !b.HasCape) || !WardrobesAreWhole()) RebuildSpecies();
 
-            if (War.Any(w => !WarIsWhole(w.model))) RebuildWar();
+            if (War.Any(w => !WarIsWhole(w.model))) BuildWar(true);
 
             if (!File.Exists(PrologueScene)) BuildPrologue();
             if (!File.Exists(FrontierScene)) BuildFrontier();

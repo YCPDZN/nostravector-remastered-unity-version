@@ -182,6 +182,7 @@ namespace Nostravector
                 magic = NightmareMagic.Begin(transform);
             }
 
+            Crowd.From(catalog);
             wanderer = PrologueActor.Cast("The wanderer", save.look, catalog, transform);
             orion = Friend("orion");
             nico = Friend("nico");
