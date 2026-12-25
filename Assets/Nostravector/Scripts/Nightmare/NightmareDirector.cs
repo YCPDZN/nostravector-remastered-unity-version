@@ -73,6 +73,9 @@ namespace Nostravector
             public float locking, spark, rest;
             public Part bound;
             public bool still;
+            /// <summary>Where they turn to, whether they go down on a knee, and whether what brings them down draws blood.</summary>
+            public float? facing;
+            public bool bowing, unhurt;
             public Quaternion[] wings;
             public float beating, flap;
         }
@@ -89,6 +92,7 @@ namespace Nostravector
         Motes green, crimson, gold, violet, ember;
         Light lava;
         Rift rift;
+        Aurora aurora;
         /// <summary>The fire of the rift in this place is violet and not green.</summary>
         bool dark;
         NightmareMagic magic;
@@ -144,12 +148,15 @@ namespace Nostravector
 
             AudioDirector.Instance?.FadeMusic(0f, 0.8f);
             voice = Source(false); effects = Source(false); score = Source(true); ring = Source(true);
+            if (file.song.Length > 0) theme = Resources.Load<AudioClip>("Nightmare/" + file.song) ?? theme;
             score.clip = theme;
             ring.clip = Sounds.Ringing();
             heart = Sounds.Heart(); swing = Sounds.Swing(); thud = Sounds.Thud(); smash = Sounds.Smash(); gasp = Sounds.Gasp(false);
             kindle = Sounds.Kindle(true); warp = Sounds.Warp(); clash = Sounds.Clash(); sear = Sounds.Sear(); answer = Sounds.Flash();
             parry = Sounds.Parry(); thunder = Sounds.Gunshot(); roar = Sounds.Roar(0);
             song = theme;
+            NightmareMagic.Light_ = ColorUtility.TryParseHtmlString(file.lit, out var lit) ? lit : NightmareMagic.Gold;
+            NightmareMagic.Dark = ColorUtility.TryParseHtmlString(file.dim, out var dim) ? dim : NightmareMagic.Violet;
             if (ColorUtility.TryParseHtmlString(file.ink, out var c)) ink = c;
             if (ColorUtility.TryParseHtmlString(file.flare, out c)) flare = c;
 
@@ -213,6 +220,7 @@ namespace Nostravector
                 if (model == null) { Debug.LogWarning($"The nightmare has nobody for \"{role.file}\". Rebuild the Nostrapedia."); return; }
                 actor = PrologueActor.Cast(role.who, model, transform, body => { body.EmptyHands(); if (role.limbs) Supple.Give(body); });
                 if (ColorUtility.TryParseHtmlString(role.armour, out var plate) && ColorUtility.TryParseHtmlString(role.trim, out var edging)) actor.Body.Dye(plate, edging);
+                if (role.wears.Length > 0) Dress(actor.Body, role.wears);
                 if (actor.Body.Painted) actor.Body.LetLimbsPart();
             }
             else
@@ -229,6 +237,19 @@ namespace Nostravector
             actor.gameObject.SetActive(false);
             parts[role.id] = new Part { role = role, actor = actor, crown = crown, seed = parts.Count * 7.3f + 1f };
             if (magic != null && ColorUtility.TryParseHtmlString(role.edge, out var edge)) parts[role.id].sweep = new Sweep(magic.transform, edge);
+        }
+
+        /// <summary>In somebody else's clothes, who has the same shape.</summary>
+        void Dress(WandererBody body, string whose)
+        {
+            foreach (var section in files.sections)
+                foreach (var entry in section.entries)
+                {
+                    if (entry.id != whose || entry.body == null) continue;
+                    var from = entry.body.GetComponentInChildren<SkinnedMeshRenderer>(true);
+                    var to = body.GetComponentInChildren<SkinnedMeshRenderer>(true);
+                    if (from != null && to != null) to.sharedMaterials = from.sharedMaterials;
+                }
         }
 
         /// <summary>Seven points on a band, around the horns of an Oilkoumene.</summary>
@@ -556,6 +577,8 @@ namespace Nostravector
             p.leaping = p.slamming = p.sliding = -1f;
             p.locking = 0f;
             p.bound = null;
+            p.facing = null;
+            p.bowing = p.unhurt = false;
             p.rest = Random.Range(0.1f, 0.9f);
             p.sweep?.End();
             if (p.role.arms.Length > 0) a.Wield(place.bare ? null : p.role.arms);
@@ -589,6 +612,8 @@ namespace Nostravector
                 a.ground = Vector3.MoveTowards(a.ground, goal, place.speed * dt);
                 a.pace = (goal - a.ground).sqrMagnitude > 1e-4f ? place.speed : 0f;
             }
+            if (p.facing.HasValue) a.yaw = Mathf.MoveTowardsAngle(a.yaw, p.facing.Value, dt * 270f);
+            if (p.bowing) a.kneel = Mathf.MoveTowards(a.kneel, 1f, dt / 0.75f);
             if (p.falling)
             {
                 float goal = p.then == "knees" ? Knees : 1f, before = a.collapse;
@@ -601,7 +626,7 @@ namespace Nostravector
                     Sound(thud, 0.7f);
                     jolt = Mathf.Max(jolt, 0.25f);
                     var under = a.Bone("Chest").position;
-                    blood.Pool(new Vector3(under.x, 0.03f, under.z), goal > Knees ? 1.9f : 0.8f, 5f);
+                    if (!p.unhurt) blood.Pool(new Vector3(under.x, 0.03f, under.z), goal > Knees ? 1.9f : 0.8f, 5f);
                 }
             }
             if (a.collapse >= 1f) { a.hunch = a.sway = 0f; a.headPitch = a.headYaw = 0f; }
@@ -672,7 +697,7 @@ namespace Nostravector
                 }
             }
             if (magic != null && a.Winged) Lord(p, dt); else a.Pose(dt);
-            if (p.falling) a.Body.Bleed(a.Bone("Chest").position, 0.24f);
+            if (p.falling && !p.unhurt) a.Body.Bleed(a.Bone("Chest").position, 0.24f);
             p.sweep?.Follow(a.Palm, a.Fist, p.whom != null || a.Attacking || p.leaping >= 0f, dt);
             if (p.whom == null) return;
             // The arm says when it lands. Somebody who has no arm to strike with is not waited for.
@@ -710,6 +735,7 @@ namespace Nostravector
                 if (!rift.opened) Swallow(rift.transform.position, 0.4f);
                 return;
             }
+            if (act.act == "omen") { if (aurora != null) aurora.redTo = 1f; Sound(thunder, 0.7f); Sound(warp, 0.6f); jolt = Mathf.Max(jolt, 0.5f); return; }
             if (act.act == "slow") { slowed = act.seconds; return; }
             if (act.act == "song") { StartCoroutine(Change(act.whom)); return; }
             if (!parts.TryGetValue(act.who, out var one)) return;
@@ -717,6 +743,17 @@ namespace Nostravector
             if (!one.actor.gameObject.activeSelf) return;
             if (act.act == "laugh") { one.laughing = 0.001f; return; }
             if (act.act == "raise") { one.raised = true; return; }
+            if (act.act == "bow") { one.bowing = true; Sound(thud, 0.22f); return; }
+            if (act.act == "ready") { one.actor.guarding = true; one.warding = 99f; Sound(clash, 0.14f); return; }
+            if (act.act == "turn")
+            {
+                if (!parts.TryGetValue(act.whom, out var other_)) return;
+                var to = other_.actor.ground - one.actor.ground;
+                one.facing = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg;
+                one.still = true;
+                Sound(swing, 0.25f);
+                return;
+            }
             if (act.act == "light") { Answer(one); return; }
             if (magic != null && Begins(act, one)) return;
             if (act.act == "bolt" || act.act == "beam")
@@ -797,7 +834,7 @@ namespace Nostravector
             }
         }
 
-        static bool Obscure(Part p) => p.role.id == "obs";
+        static bool Obscure(Part p) => p.role.dark;
 
         static void Slide(Part p, Vector3 way, float seconds)
         {
@@ -1085,6 +1122,20 @@ namespace Nostravector
                 flash = Color.white;
                 return;
             }
+            if (p.then == "yield" && parts.TryGetValue(whom, out var beaten) && beaten.actor.gameObject.activeSelf)
+            {
+                Sound(clash, 1f); Sound(parry, 0.8f); Sound(smash, 0.7f);
+                gold.Burst(Between(p, beaten), 140, 8f, 1.1f, 0.045f, 0.2f); violet.Burst(Heart(beaten), 110, 7f, 1.2f, 0.05f, 0.3f);
+                Break(p, beaten.actor.ground, 9f);
+                beaten.actor.Wield(null);
+                beaten.actor.Calm();
+                beaten.warding = 0f;
+                beaten.falling = beaten.unhurt = true;
+                beaten.then = "knees";
+                red = Mathf.Max(red, 0.45f * Calm);
+                flash = Color.white;
+                return;
+            }
             if (p.then == "reel" && parts.TryGetValue(whom, out var driven) && driven.actor.gameObject.activeSelf)
             {
                 var away = (driven.actor.ground - p.actor.ground).normalized;
@@ -1143,6 +1194,11 @@ namespace Nostravector
                 key.intensity = mood.power * (1f + 0.9f * warm + 0.35f * magic.war + 0.7f * magic.Flashing * magic.Flashing * Calm);
                 rim.color = Color.Lerp(mood.rim, NightmareMagic.Light_, warm);
                 other.color = Color.Lerp(mood.other, NightmareMagic.Light_, warm * 0.8f);
+                if (aurora != null && aurora.isActiveAndEnabled && aurora.red > 0f)
+                {
+                    var blood_ = new Color(1f, 0.12f, 0.14f);
+                    key.color = Color.Lerp(key.color, blood_, aurora.red * 0.55f); rim.color = Color.Lerp(rim.color, blood_, aurora.red); other.color = Color.Lerp(other.color, blood_, aurora.red);
+                }
             }
 
             if (lava != null)
@@ -1220,6 +1276,7 @@ namespace Nostravector
             if (!sets.ContainsKey(set))
             {
                 sets[set] = NightmareSets.Build(set, transform);
+                if (set == NightmareSets.Citadel) aurora = sets[set].GetComponentInChildren<Aurora>();
                 if (set == NightmareSets.Rock_) rift = Rift.Begin(sets[set], NightmareSets.RiftAt);
                 if (set == NightmareSets.Conqrix) rift = Rift.Begin(sets[set], NightmareSets.BreachAt, true);
                 if (set == NightmareSets.Conqrix)
@@ -1251,6 +1308,7 @@ namespace Nostravector
             foreach (var who in new[] { wanderer, orion, nico }) who.gameObject.SetActive(false);
             held_ = slowed = surge = 0f;
             going = 1f;
+            if (aurora != null) aurora.red = aurora.redTo = 0f;
             Time.timeScale = 1f;
             foreach (var p in parts.Values) p.sweep?.End();
             ember?.Quench();

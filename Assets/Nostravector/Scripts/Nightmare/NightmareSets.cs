@@ -19,7 +19,7 @@ namespace Nostravector
             public float side = 38f, high = 34f;
         }
 
-        public const string Carax = "carax", Alphinos = "alphinos", Cabin = "cabin", Spira = "spira", Fallen = "spiraFall", Rim = "rim", Rock_ = "void", Conqrix = "conqrix", Purge = "purge";
+        public const string Carax = "carax", Alphinos = "alphinos", Cabin = "cabin", Spira = "spira", Fallen = "spiraFall", Rim = "rim", Rock_ = "void", Conqrix = "conqrix", Purge = "purge", Eris = "eris", Citadel = "citadel";
 
         static readonly Mood
             Fields = new Mood
@@ -72,7 +72,19 @@ namespace Nostravector
                 key = new Color(1f, 0.84f, 0.72f), rim = new Color(1f, 0.32f, 0.12f), other = new Color(1f, 0.16f, 0.10f), power = 1.65f, rims = 58f, stars = 0.3f
             };
 
-        public static Mood Of(string set) => set switch { Conqrix => Young, Purge => Pyres, Carax => Fields, Alphinos => Hall, Spira => Throne_, Fallen => Lost, Rim => Evening, Rock_ => Dark_, _ => Ship };
+        static readonly Mood
+            Ice = new Mood
+            {
+                sky = new Color(0.200f, 0.300f, 0.480f), middle = new Color(0.170f, 0.300f, 0.380f), ground = new Color(0.230f, 0.250f, 0.400f),
+                key = new Color(0.86f, 0.94f, 1f), rim = new Color(0.30f, 1f, 0.74f), other = new Color(0.68f, 0.46f, 1f), power = 1.55f, rims = 60f, stars = 1.7f
+            },
+            Court = new Mood
+            {
+                sky = new Color(0.290f, 0.330f, 0.500f), middle = new Color(0.235f, 0.270f, 0.420f), ground = new Color(0.210f, 0.190f, 0.340f),
+                key = new Color(0.94f, 0.95f, 1f), rim = new Color(0.42f, 0.88f, 1f), other = new Color(0.72f, 0.44f, 1f), power = 1.25f, rims = 52f, stars = 1.7f
+            };
+
+        public static Mood Of(string set) => set switch { Eris => Ice, Citadel => Court, Conqrix => Young, Purge => Pyres, Carax => Fields, Alphinos => Hall, Spira => Throne_, Fallen => Lost, Rim => Evening, Rock_ => Dark_, _ => Ship };
 
         static readonly Color Soil = Items.Hex(0x4A2C17), Rock = Items.Hex(0x33200F), Shell = Items.Hex(0x6B5D4C), Stone = Items.Hex(0x3C3540), Pale = Items.Hex(0x6A6070), Gold = Items.Hex(0xB98532),
             Carpet = Items.Hex(0x5E0F16), Purple = Items.Hex(0x35124E), Dark = Items.Hex(0x17141B), Hull = Items.Hex(0x59626E), Deep = Items.Hex(0x262B33);
@@ -91,6 +103,8 @@ namespace Nostravector
             else if (set == Rock_) DrawRock(pen);
             else if (set == Conqrix) DrawConqrix(pen);
             else if (set == Purge) DrawPurge(pen);
+            else if (set == Eris) DrawEris(pen);
+            else if (set == Citadel) DrawCitadel(pen);
             else DrawCabin(pen);
             // Indoors only people throw shadows: the key light comes from behind the camera, straight through the roof.
             Shown.Under(root, pen, set, set == Carax);
@@ -110,6 +124,7 @@ namespace Nostravector
                 Motes.Begin(root, NightmareMagic.Dark, 160, "Sparks out of the ground").Drift(PhoneGraphics.Sparing ? 60 : 160, new Bounds(new Vector3(0f, 4f, 0f), new Vector3(36f, 9f, 34f)));
                 Motes.Begin(root, new Color(1f, 0.42f, 0.12f), 80, "Embers").Drift(PhoneGraphics.Sparing ? 30 : 80, new Bounds(CragAt + new Vector3(0f, 1.6f, 0f), new Vector3(9f, 7f, 6f)));
             }
+            if (set == Eris || set == Citadel) Northern(root, set == Eris);
             if (set == Purge)
             {
                 Dusk(root);
@@ -923,6 +938,256 @@ namespace Nostravector
                 if (i % 2 == 0) pen.Tube(way * (r * 0.20f), way * (r * 0.66f), r * 0.055f, r * 0.055f, 6, false);
             }
             pen.At(Vector3.zero);
+        }
+
+        // ------------------------------------------------------------ Eris
+
+        static readonly Color Lilac = Items.Hex(0xA79BD6), Frost = Items.Hex(0x8FA9D2), Midnight = Items.Hex(0x1C2350), Argent = Items.Hex(0xC4D2EE), Cold = new Color(0.42f, 0.86f, 1f), Teal_ = new Color(0.16f, 1f, 0.62f), Plum = new Color(0.60f, 0.26f, 1f);
+
+        /// <summary>The sky over the Citadel, and what glitters in the air below it.</summary>
+        static void Northern(Transform root, bool outside)
+        {
+            if (outside)
+                Aurora.Begin(root, (new Vector3(-150f, 34f, -96f), new Vector3(120f, 48f, -150f), 78f, Teal_, 1.5f), (new Vector3(-110f, 52f, -150f), new Vector3(150f, 36f, -120f), 92f, Plum, 1.3f),
+                    (new Vector3(130f, 40f, 90f), new Vector3(-120f, 46f, 140f), 80f, Teal_, 1.2f), (new Vector3(150f, 58f, -60f), new Vector3(110f, 44f, 120f), 84f, Plum, 1.0f), (new Vector3(-40f, 60f, -60f), new Vector3(46f, 66f, -70f), 50f, Cold, 0.7f));
+            else
+                Aurora.Begin(root, (new Vector3(-42f, 3f, -70f), new Vector3(-46f, 6f, 60f), 42f, Teal_, 1.35f), (new Vector3(48f, 5f, -66f), new Vector3(42f, 3f, 62f), 44f, Plum, 1.35f), (new Vector3(-60f, 6f, -64f), new Vector3(60f, 9f, -72f), 48f, Teal_, 1.5f),
+                    (new Vector3(-50f, 12f, -84f), new Vector3(56f, 6f, -80f), 60f, Plum, 1.1f), (new Vector3(50f, 5f, 70f), new Vector3(-52f, 8f, 66f), 46f, Cold, 1.1f), (new Vector3(-26f, 34f, -30f), new Vector3(22f, 38f, 30f), 26f, Teal_, 0.8f));
+            Motes.Begin(root, new Color(0.70f, 0.92f, 1f), 200, "Frost").Drift(PhoneGraphics.Sparing ? 70 : 200, new Bounds(new Vector3(0f, 4.5f, outside ? 4f : -2f), outside ? new Vector3(30f, 10f, 34f) : new Vector3(13f, 9f, 32f)));
+        }
+
+        /// <summary>A crystal that is lit from inside: a thin line of light runs up it.</summary>
+        static void Lit_(Pen pen, Vector3 foot, Vector3 way, float radius, float length, Color skin, float glow)
+        {
+            way = way.normalized;
+            Worn(pen, skin, 0.10f).Crystal(foot, way, radius, length);
+            if (glow <= 0f) return;
+            var side = Vector3.Cross(way, Vector3.forward).normalized;
+            for (int i = 0; i < 3; i++)
+            {
+                var out_ = Quaternion.AngleAxis(i * 120f + 30f, way) * side * (radius * 1.005f);
+                pen.Shine(Pen.Shade(i == 1 ? Plum : Cold, glow)).Tube(foot + out_, foot + out_ + way * (length * 0.71f), radius * 0.045f + 0.008f, radius * 0.035f + 0.006f, 4, false);
+            }
+        }
+
+        /// <summary>
+        /// The Citadel el Erisconos from outside: a great spire with six around it, a ring of blades with a gate, and a road over the ice
+        /// that leads there from +z.
+        /// </summary>
+        static void DrawEris(Pen pen)
+        {
+            float High(float x, float z)
+            {
+                float off = Mathf.Clamp01((Mathf.Abs(x) - 5f) / 16f), round = Mathf.Clamp01((new Vector2(x, z + 78f).magnitude - 40f) / 12f);
+                return off * round * (0.9f + 1.5f * Mathf.Sin(x * 0.13f + 1f) * Mathf.Cos(z * 0.11f) + 0.6f * Mathf.Sin(x * 0.31f + z * 0.23f)) - 0.02f;
+            }
+            Ground(pen, Frost, High, 4f, 32, 0.12f);
+            var middle = new Vector3(0f, 0f, -78f);
+            // The road
+            for (int i = 0; i < 44; i++) Worn(pen, Midnight, 0.18f).Box(0f, 0.02f, 34f - i * 1.9f, 4.4f, 0.06f, 1.84f);
+            for (int s = -1; s <= 1; s += 2)
+            {
+                pen.Shine(Pen.Shade(Cold, 0.7f)).Box(s * 2.12f, 0.055f, -7f, 0.05f, 0.02f, 84f);
+                for (int i = 0; i < 9; i++) Lit_(pen, new Vector3(s * 3.5f, -0.1f, 27f - i * 8f), new Vector3(s * -0.05f, 1f, 0f), 0.34f, 3.6f + (i & 1) * 0.7f, Lilac, 0.9f);
+            }
+            // A ring of blades that lean inwards, and in it a gate
+            for (int i = 0; i < 34; i++)
+            {
+                float a = i / 34f * Mathf.PI * 2f;
+                if (Mathf.Abs(Mathf.DeltaAngle(a * Mathf.Rad2Deg, 0f)) < 9f) continue;
+                var way = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a));
+                Lit_(pen, middle + way * 36f, -way * 0.16f + Vector3.up, pen.Next(1.5f, 2.3f), pen.Next(11f, 19f), Pen.Shade(Lilac, 0.8f), i % 2 == 0 ? 0.6f : 0f);
+            }
+            for (int s = -1; s <= 1; s += 2)
+            {
+                Lit_(pen, middle + new Vector3(s * 5.6f, 0f, 35.4f), new Vector3(s * -0.17f, 1f, 0f), 2.1f, 25f, Lilac, 1f);
+                Lit_(pen, middle + new Vector3(s * 9.2f, 0f, 34.8f), new Vector3(s * -0.10f, 1f, 0f), 1.6f, 17f, Lilac, 0.6f);
+            }
+            // The great spire, six that crown it, and the houses at their feet
+            Lit_(pen, middle, Vector3.up, 6.4f, 78f, Items.Hex(0xBDB2E6), 1f);
+            for (int i = 0; i < 6; i++)
+            {
+                float a = (i + 0.5f) / 6f * Mathf.PI * 2f;
+                var way = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a));
+                Lit_(pen, middle + way * 9.5f, way * 0.13f + Vector3.up, 3.5f, 44f + (i % 3) * 5f, Lilac, 0.9f);
+            }
+            for (int i = 0; i < 60; i++)
+            {
+                float a = pen.Next(0f, Mathf.PI * 2f), r = pen.Next(14f, 31f);
+                var at = middle + new Vector3(Mathf.Sin(a) * r, -0.3f, Mathf.Cos(a) * r);
+                if (Mathf.Abs(at.x) < 4f && at.z > middle.z) continue;
+                Lit_(pen, at, new Vector3(pen.Next(-0.08f, 0.08f), 1f, pen.Next(-0.08f, 0.08f)), pen.Next(0.8f, 2.0f), pen.Next(5f, 20f) * (1.25f - r / 40f), Pen.Shade(Lilac, pen.Next(0.6f, 1f)), i % 3 == 0 ? 0.7f : 0f);
+            }
+            // Shards that hang in the air, and ice that broke through the plain
+            for (int i = 0; i < 26; i++)
+            {
+                float a = pen.Next(0f, Mathf.PI * 2f), r = pen.Next(13f, 32f);
+                pen.Paint(Pen.Shade(Lilac, 1.1f)).Crystal(middle + new Vector3(Mathf.Sin(a) * r, pen.Next(26f, 60f), Mathf.Cos(a) * r), new Vector3(pen.Next(-0.3f, 0.3f), 1f, pen.Next(-0.3f, 0.3f)).normalized, pen.Next(0.3f, 0.8f), pen.Next(1.6f, 4.4f));
+            }
+            for (int i = 0; i < 90; i++)
+            {
+                float x = pen.Next(-60f, 60f), z = pen.Next(-46f, 58f);
+                if (Mathf.Abs(x) < 7f) continue;
+                pen.Paint(Pen.Shade(Frost, pen.Next(0.6f, 1.15f))).Crystal(new Vector3(x, High(x, z) - 0.2f, z), new Vector3(pen.Next(-0.7f, 0.7f), 1f, pen.Next(-0.7f, 0.7f)).normalized, pen.Next(0.25f, 0.9f), pen.Next(0.8f, 3.4f));
+            }
+            // The sun is one star among the others from here, only brighter
+            pen.Shine(Color.white).Dome(new Vector3(58f, 66f, -168f), Vector3.one * 0.75f, -1f, 1f, 10, 6);
+        }
+
+        const float Wide = 7.2f, Foot = -18f, Door = 15f, Tall = 13f, Bay = 4.4f;
+
+        /// <summary>
+        /// The Matriarch's hall. Its walls are windows, and it has no roof but ribs, so that whoever is judged here is judged under the
+        /// aurora. The throne is at -z, on three steps.
+        /// </summary>
+        static void DrawCitadel(Pen pen)
+        {
+            for (int i = -5; i < 5; i++)
+                for (float z = Foot; z < Door - 0.1f; z += 1.5f)
+                {
+                    float x = i * 1.44f + 0.72f;
+                    Worn(pen, Color.Lerp(Items.Hex(0x7F7AB2), Items.Hex(0x3A3868), Mathf.Abs(x) / Wide), (i & 1) == 0 ? 0.10f : 0.16f).Box(x, -0.05f, z + 0.75f, 1.42f, 0.10f, 1.47f);
+                }
+            pen.Shine(Pen.Shade(Cold, 0.16f)).Box(0f, -0.09f, (Foot + Door) * 0.5f, Wide * 2f, 0.06f, Door - Foot);
+            Worn(pen, Midnight, 0.06f).Box(0f, 0.008f, 0.6f, 2.8f, 0.016f, 26f);
+            for (int s = -1; s <= 1; s += 2) pen.Shine(Pen.Shade(Cold, 0.75f)).Box(s * 1.36f, 0.014f, 0.6f, 0.05f, 0.014f, 26f);
+            for (int i = 0; i < 6; i++)
+            {
+                // Stars of ice in the floor
+                pen.At(new Vector3(0f, 0.018f, 11f - i * 4.4f));
+                for (int k = 0; k < 6; k++)
+                {
+                    float a = k * Mathf.PI / 3f;
+                    var way = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a));
+                    pen.Shine(Pen.Shade(Cold, 0.45f)).Tube(way * 0.12f, way * 0.95f, 0.022f, 0.006f, 4, false);
+                }
+                pen.At(Vector3.zero);
+            }
+
+            for (int s = -1; s <= 1; s += 2)
+            {
+                for (int i = 0; i < 8; i++)
+                {
+                    float z = Foot + 1.1f + i * Bay;
+                    Pillar(pen, new Vector3(s * 5.3f, 0f, z), s);
+                    if (i < 7) Lancet(pen, new Vector3(s * Wide, 0f, z + Bay * 0.5f), new Vector3(0f, 0f, 1f), Bay * 0.5f, 1.32f, 1.3f, 6.6f, 10.2f);
+                    if (i > 0 && i < 7) Pennon(pen, new Vector3(s * (Wide - 0.12f), 0f, z), s);
+                }
+                Worn(pen, Lilac, 0.05f).Box(s * Wide, Tall * 0.5f, Foot + 0.55f, 0.4f, Tall, 1.1f).Box(s * Wide, Tall * 0.5f, Door - 0.55f, 0.4f, Tall, 1.1f);
+            }
+            // Behind the throne, and over the doors
+            Lancet(pen, new Vector3(0f, 0f, Foot), Vector3.right, Wide, 3.3f, 2.4f, 7.4f, 12.2f);
+            Lancet(pen, new Vector3(0f, 0f, Door), Vector3.right, Wide, 2.3f, 0f, 5.0f, 8.4f);
+            for (int s = -1; s <= 1; s += 2) Worn(pen, Argent, 0.05f).Box(s * 2.45f, 2.7f, Door - 1.2f, 0.12f, 5.4f, 2.2f);
+
+            // Three steps, and a crown of crystal over the seat
+            for (int i = 0; i < 3; i++)
+            {
+                Worn(pen, Items.Hex(0xA9A4D2), 0.05f).Box(0f, 0.10f + i * 0.20f, -14.8f - i * 0.25f, 8.4f - i * 0.9f, 0.20f, 6.0f - i * 0.5f);
+                pen.Shine(Pen.Shade(Cold, 0.7f)).Box(0f, 0.19f + i * 0.20f, -11.8f - i * 0.5f + 0.006f, 8.2f - i * 0.9f, 0.018f, 0.02f);
+            }
+            pen.At(new Vector3(0f, 0.6f, -15.9f));
+            Worn(pen, Argent, 0.04f).Box(0f, 0.25f, 0f, 1.5f, 0.50f, 1.1f, 0.94f).Box(0f, 1.35f, -0.46f, 1.35f, 1.9f, 0.2f, 0.8f);
+            pen.Paint(Midnight).Box(0f, 0.54f, 0.04f, 1.1f, 0.10f, 0.95f).Box(0f, 1.35f, -0.34f, 0.92f, 1.6f, 0.05f, 0.82f);
+            for (int s = -1; s <= 1; s += 2) Worn(pen, Argent, 0.04f).Box(s * 0.70f, 0.82f, 0.04f, 0.16f, 0.12f, 1.0f).Box(s * 0.70f, 0.62f, 0.46f, 0.14f, 0.32f, 0.12f);
+            for (int k = -5; k <= 5; k++)
+            {
+                float a = k * 15f * Mathf.Deg2Rad, long_ = 3.9f - Mathf.Abs(k) * 0.24f + (k & 1) * 0.35f;
+                var way = new Vector3(Mathf.Sin(a), Mathf.Cos(a), -0.05f);
+                Lit_(pen, new Vector3(0f, 1.15f, -0.70f) + way * 0.55f, way, 0.17f, long_, Items.Hex(0xCFC8F2), 1f);
+            }
+            pen.At(Vector3.zero);
+
+            // Shards in the air over them, and lamps of ice along the way
+            for (int i = 0; i < 22; i++)
+                pen.Paint(Pen.Shade(Lilac, pen.Next(0.9f, 1.3f))).Crystal(new Vector3(pen.Next(-3.8f, 3.8f), pen.Next(7.2f, 11.5f), pen.Next(Foot + 2f, Door - 2f)), new Vector3(pen.Next(-0.25f, 0.25f), 1f, pen.Next(-0.25f, 0.25f)).normalized, pen.Next(0.06f, 0.17f), pen.Next(0.5f, 1.5f));
+            for (int s = -1; s <= 1; s += 2)
+                for (int i = 0; i < 4; i++)
+                {
+                    var at = new Vector3(s * 4.0f, 0f, -9.4f + i * 6.6f);
+                    Worn(pen, Argent).Tube(at, at + Vector3.up * 1.05f, 0.05f, 0.04f, 8).Tube(at, at + Vector3.up * 0.08f, 0.26f, 0.22f, 10).Tube(at + Vector3.up * 1.05f, at + Vector3.up * 1.18f, 0.06f, 0.20f, 10);
+                    pen.Shine(Cold).Crystal(at + Vector3.up * 1.16f, Vector3.up, 0.10f, 0.52f);
+                }
+
+            // Outside
+            pen.Paint(Pen.Shade(Frost, 0.75f)).Box(0f, -0.65f, 0f, 260f, 0.8f, 260f);
+            for (int i = 0; i < 46; i++)
+            {
+                float a = pen.Next(0f, Mathf.PI * 2f), r = pen.Next(18f, 40f);
+                // Nothing stands before the doors or behind the throne
+                if (Mathf.Abs(Mathf.Sin(a) * r) < 6f) continue;
+                Lit_(pen, new Vector3(Mathf.Sin(a) * r, -0.4f, Mathf.Cos(a) * r - 2f), new Vector3(pen.Next(-0.1f, 0.1f), 1f, pen.Next(-0.1f, 0.1f)), pen.Next(0.8f, 2.0f), pen.Next(6f, 22f), Pen.Shade(Lilac, pen.Next(0.45f, 0.75f)), i % 3 == 0 ? 0.7f : 0f);
+            }
+        }
+
+        /// <summary>A column of crystal that turns as it climbs, with smaller ones at its foot, and the rib that springs from it.</summary>
+        static void Pillar(Pen pen, Vector3 at, int s)
+        {
+            const int Parts = 7;
+            const float Up = 9.4f;
+            for (int i = 0; i < Parts; i++)
+            {
+                float y0 = Up * i / Parts, y1 = Up * (i + 1) / Parts, r = Mathf.Lerp(0.50f, 0.34f, i / (float)Parts);
+                pen.At(at, i * 13f);
+                Worn(pen, Lilac, 0.09f).Tube(new Vector3(0f, y0, 0f), new Vector3(0f, y1, 0f), r, r * 0.95f, 6, false);
+                pen.Shine(Pen.Shade(Cold, 0.55f)).Tube(new Vector3(0f, y1 - 0.02f, 0f), new Vector3(0f, y1 + 0.02f, 0f), r * 0.99f, r * 0.99f, 6, false);
+            }
+            pen.At(at);
+            for (int k = 0; k < 6; k++)
+            {
+                float a = k * Mathf.PI / 3f + 0.3f;
+                var way = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a));
+                Worn(pen, Lilac, 0.15f).Crystal(way * 0.42f - Vector3.up * 0.05f, way * 0.35f + Vector3.up, 0.15f, pen.Next(0.6f, 1.25f));
+            }
+            // Up to the middle, where it meets the one from the other side
+            var from = new Vector3(0f, Up - 0.1f, 0f);
+            for (int i = 1; i <= 6; i++)
+            {
+                float u = i / 6f;
+                var to = new Vector3(-s * 5.3f * Mathf.Pow(u, 1.25f), Up + (Tall - Up) * Mathf.Sin(u * Mathf.PI * 0.5f), 0f);
+                Worn(pen, Lilac, 0.06f).Tube(from, to, 0.20f, 0.18f, 6, false);
+                from = to;
+            }
+            pen.At(Vector3.zero);
+        }
+
+        /// <summary>A wall with a pointed window in it: how wide the wall is to either side of its middle, the window, its sill, where the arch springs and where it ends.</summary>
+        static void Lancet(Pen pen, Vector3 middle, Vector3 along, float half, float open, float sill, float spring, float top)
+        {
+            const int Steps = 8;
+            Vector3 At(float u, float y) => middle + along * u + Vector3.up * y;
+            void Both(Vector3 a, Vector3 b, Vector3 c, Vector3 d) => Worn(pen, Lilac, 0.05f).Quad(a, b, c, d).Quad(d, c, b, a);
+            if (sill > 0f) Both(At(-half, 0f), At(-half, sill), At(half, sill), At(half, 0f));
+            Both(At(-half, top), At(-half, Tall), At(half, Tall), At(half, top));
+            float Arch(float k) => open * (1f - Mathf.Pow(k, 1.7f));
+            var back = Vector3.Cross(along, Vector3.up) * (middle.x + middle.z > 0f ? 0.02f : -0.02f);
+            for (int s = -1; s <= 1; s += 2)
+            {
+                Both(At(s * half, sill), At(s * half, spring), At(s * open, spring), At(s * open, sill));
+                for (int i = 0; i < Steps; i++)
+                {
+                    float k0 = i / (float)Steps, k1 = (i + 1) / (float)Steps, y0 = Mathf.Lerp(spring, top, k0), y1 = Mathf.Lerp(spring, top, k1);
+                    Both(At(s * half, y0), At(s * half, y1), At(s * Arch(k1), y1), At(s * Arch(k0), y0));
+                    pen.Paint(Argent).Tube(At(s * Arch(k0), y0) + back, At(s * Arch(k1), y1) + back, 0.07f, 0.07f, 5, false);
+                }
+                pen.Paint(Argent).Tube(At(s * open, sill) + back, At(s * open, spring) + back, 0.07f, 0.07f, 5, false);
+                pen.Shine(Pen.Shade(Cold, 0.6f)).Tube(At(s * (open + 0.16f), sill) + back * 3f, At(s * (open + 0.16f), spring) + back * 3f, 0.02f, 0.02f, 4, false);
+            }
+            if (sill <= 0f) return;
+            // Tracery
+            pen.Paint(Argent).Tube(At(0f, sill), At(0f, top), 0.045f, 0.045f, 5, false);
+            for (int s = -1; s <= 1; s += 2) pen.Tube(At(s * open * 0.5f, sill), At(s * open * 0.5f, spring), 0.03f, 0.03f, 5, false).Tube(At(s * open * 0.5f, spring), At(0f, Mathf.Lerp(spring, top, 0.55f)), 0.03f, 0.03f, 5, false);
+            pen.Tube(At(-open, sill), At(open, sill), 0.06f, 0.06f, 5);
+        }
+
+        /// <summary>A banner of the house: night blue, silver at the hem, and the crown of ice.</summary>
+        static void Pennon(Pen pen, Vector3 at, int s)
+        {
+            pen.Paint(Midnight).Box(at.x, 5.6f, at.z, 0.05f, 5.2f, 1.15f);
+            pen.Paint(Argent).Box(at.x - s * 0.02f, 3.05f, at.z, 0.06f, 0.10f, 1.15f).Box(at.x - s * 0.02f, 8.2f, at.z, 0.08f, 0.09f, 1.35f);
+            float x = at.x - s * 0.045f;
+            pen.Shine(Cold).Box(x, 5.6f, at.z, 0.02f, 0.07f, 0.66f);
+            for (int k = -2; k <= 2; k++) pen.Tube(new Vector3(x, 5.62f, at.z + k * 0.15f), new Vector3(x, 6.30f - Mathf.Abs(k) * 0.14f, at.z + k * 0.17f), 0.05f, 0.004f, 4, false);
         }
 
         // ------------------------------------------------------------ the cabin

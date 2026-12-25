@@ -117,6 +117,49 @@ namespace Nostravector
         void OnDestroy() => Destroy(mesh);
     }
 
+    /// <summary>Curtains of light over Eris. They sway, and they can turn red.</summary>
+    public class Aurora : MonoBehaviour
+    {
+        class Curtain { public Streak light; public Vector3 from, to; public float tall, bright, seed; public Color colour; public readonly Vector3[] low = new Vector3[Folds + 1], high = new Vector3[Folds + 1]; }
+
+        const int Folds = 40;
+        static readonly Color Blood = new Color(1f, 0.10f, 0.16f);
+        Curtain[] curtains = System.Array.Empty<Curtain>();
+        /// <summary>How red it is, and how red it is going to be.</summary>
+        public float red, redTo;
+
+        public static Aurora Begin(Transform parent, params (Vector3 from, Vector3 to, float tall, Color colour, float bright)[] all)
+        {
+            var a = new GameObject("Aurora").AddComponent<Aurora>();
+            a.transform.SetParent(parent, false);
+            a.curtains = new Curtain[all.Length];
+            for (int i = 0; i < all.Length; i++)
+                a.curtains[i] = new Curtain { light = Streak.Begin(a.transform, all[i].colour, Streak.Kind.Aurora, "Curtain", Folds), from = all[i].from, to = all[i].to, tall = all[i].tall, colour = all[i].colour, bright = all[i].bright, seed = i * 2.7f };
+            a.Update();
+            return a;
+        }
+
+        void Update()
+        {
+            float t = Time.time;
+            red = Mathf.MoveTowards(red, redTo, Time.deltaTime / 1.6f);
+            foreach (var c in curtains)
+            {
+                var along = c.to - c.from;
+                var out_ = Vector3.Cross(Vector3.up, along).normalized * (along.magnitude * 0.055f);
+                for (int i = 0; i <= Folds; i++)
+                {
+                    float u = i / (float)Folds;
+                    var at = c.from + along * u + out_ * (Mathf.Sin(u * 11f + c.seed + t * 0.42f) + 0.45f * Mathf.Sin(u * 26f - c.seed - t * 0.71f));
+                    c.low[i] = at + Vector3.up * (c.tall * 0.07f * Mathf.Sin(u * 8f + c.seed * 2f + t * 0.33f));
+                    c.high[i] = at + Vector3.up * (c.tall * (0.78f + 0.22f * Mathf.Sin(u * 17f + c.seed + t * 0.9f)));
+                }
+                c.light.Colour(Color.Lerp(c.colour, Blood, red));
+                c.light.Edges(c.low, c.high, c.bright * (0.85f + 0.15f * Mathf.Sin(t * 0.8f + c.seed)) * (1f + 0.5f * red));
+            }
+        }
+    }
+
     /// <summary>The way out that the Primercer takes, and Obsidnia before him: a ring of fire around a hole, which opens, waits, and falls shut behind them.</summary>
     public class Rift : MonoBehaviour
     {

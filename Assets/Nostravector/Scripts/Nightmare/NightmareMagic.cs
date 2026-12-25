@@ -9,11 +9,11 @@ namespace Nostravector
     /// </summary>
     public class Streak : MonoBehaviour
     {
-        /// <summary>What it looks like: a stripe, a ball, a ward with its rings, a wave on the ground, cracks in it, the sweep of a blade, or haze over a horizon.</summary>
-        public enum Kind { Stripe, Ball, Ward, Wave, Cracks, Sweep, Haze }
+        /// <summary>What it looks like: a stripe, a ball, a ward with its rings, a wave on the ground, cracks in it, the sweep of a blade, haze over a horizon, or a curtain of the aurora.</summary>
+        public enum Kind { Stripe, Ball, Ward, Wave, Cracks, Sweep, Haze, Aurora }
 
         static readonly int Picture = Shader.PropertyToID("_BaseMap"), Tint = Shader.PropertyToID("_Tint");
-        static readonly Texture2D[] pictures = new Texture2D[7];
+        static readonly Texture2D[] pictures = new Texture2D[8];
 
         Vector3[] points;
         Mesh mesh;
@@ -173,6 +173,13 @@ namespace Nostravector
                         pixels[y * Size + x] = new Color32(g, g, g, 255);
                         continue;
                     }
+                    else if (kind == Kind.Aurora)
+                    {
+                        // A sharp hem on the left, and rays that run up from it to the right
+                        float high = u * 0.5f + 0.5f, a = v * 0.5f + 0.5f;
+                        float rays = 0.52f + 0.22f * Mathf.Sin(a * 61f + 3f * Mathf.Sin(a * 9f)) + 0.16f * Mathf.Sin(a * 143f + 2f) + 0.10f * Mathf.Sin(a * 27f);
+                        k = Mathf.SmoothStep(0f, 1f, high * 14f) * Mathf.Exp(-high * Mathf.Lerp(5.2f, 2.3f, rays)) * (0.35f + 0.85f * rays) * Mathf.SmoothStep(0f, 1f, (1f - Mathf.Abs(v)) * 4f);
+                    }
                     else if (kind == Kind.Cracks)
                     {
                         // Eleven of them run out from where it hit, and none of them runs straight
@@ -242,7 +249,9 @@ namespace Nostravector
     /// </summary>
     public class NightmareMagic : MonoBehaviour
     {
-        public static readonly Color Light_ = new Color(1f, 0.80f, 0.38f), Dark = new Color(0.56f, 0.16f, 1f);
+        public static readonly Color Gold = new Color(1f, 0.80f, 0.38f), Violet = new Color(0.56f, 0.16f, 1f);
+        /// <summary>What the two of them look like in this nightmare.</summary>
+        public static Color Light_ = Gold, Dark = Violet;
 
         class Bolt { public Streak ball, tail; public Func from, to; public float gone = -1f; public System.Action lands; }
         /// <summary>Somewhere that moves.</summary>
@@ -326,7 +335,7 @@ namespace Nostravector
             foreach (var one in waves) if (one.gone < 0f || one.gone > w.gone && w.gone >= 0f) w = one;
             w.at = new Vector3(where.x, 0.05f, where.z);
             w.wide = wide; w.gone = 0f; w.turn = Random.value * 360f;
-            w.ring.Colour(light ? Light_ : new Color(0.72f, 0.36f, 1f));
+            w.ring.Colour(light ? Light_ : Color.Lerp(Dark, Color.white, 0.22f));
             w.cracks.Colour(light ? Light_ : Dark);
             foreach (var rock in rocks)
             {

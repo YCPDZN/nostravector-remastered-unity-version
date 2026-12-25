@@ -6,7 +6,7 @@
   "tint": "#E9E4FF",
   "gentle": true,
   "cast": [
-    {"id": "obs", "who": "OBSIDNIA", "file": "obsidnia", "arms": "weapon.sword.obsidian", "edge": "#B24DFF"},
+    {"id": "obs", "who": "OBSIDNIA", "file": "obsidnia", "dark": true, "arms": "weapon.sword.obsidian", "edge": "#B24DFF"},
     {"id": "king", "who": "TAREDESIBA I", "file": "timpur", "limbs": true, "arms": "weapon.sword.lunar", "edge": "#5CF4FF"},
     {"id": "horp", "who": "HORPMALA", "file": "horpmala"},
     {"id": "puri", "who": "TIMPUR I", "file": "timpur", "armour": "#332830", "trim": "#FF2A1C", "limbs": true, "arms": "weapon.scythe.ruby", "edge": "#FF3A22"},

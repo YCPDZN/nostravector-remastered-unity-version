@@ -19,6 +19,10 @@ namespace Nostravector
 
         /// <summary>Colours of its own, as "#RRGGBB", for those that are not red: the cards, the flash of a cut, and all that is seen.</summary>
         public string ink = "", flare = "", tint = "";
+        /// <summary>What magic looks like here, that of the one side and of the other. Gold and violet without them.</summary>
+        public string lit = "", dim = "";
+        /// <summary>The music, by the name of a recording in Resources/Nightmare. Empty for the one that all of them have.</summary>
+        public string song = "";
         /// <summary>From shot to shot within one place the cut is soft. Only a new place comes with a blow.</summary>
         public bool gentle;
 
@@ -41,6 +45,10 @@ namespace Nostravector
             public string edge = "";
             /// <summary>A model that was made to stand is given joints, so that it can fight.</summary>
             public bool limbs;
+            /// <summary>Whose clothes that model wears, by the id there, for sisters who were modelled as one.</summary>
+            public string wears = "";
+            /// <summary>Their magic is the second one.</summary>
+            public bool dark;
             /// <summary>Phones do without them.</summary>
             public bool spare;
         }
@@ -86,6 +94,7 @@ namespace Nostravector
         /// For a duel: "leap" at somebody with a blow at the end of it; "slam" on the ground, and the wave goes to somebody; "lock", blade
         /// against blade for some seconds, until whoever it is done to is on one knee; "roll" and "hop", out of the way; "counter", a blow
         /// that comes at once; "slow", so many seconds in which time nearly stands still; "hail", for a lord with wings and a fire.
+        /// Anywhere: "turn" to somebody; "bow", down on one knee; "ready", with their weapon up; and "omen", when the aurora turns red.
         /// </summary>
         [Serializable]
         public class Act
@@ -99,7 +108,7 @@ namespace Nostravector
             public string whom = "";
             /// <summary>
             /// "knees" if it only brings them down, "back" if it throws them on it, "guard" if they catch it, "parry" if they knock it aside,
-            /// "reel" if it drives them back, and "miss" for a bolt that finds nobody there.
+            /// "yield" if it takes the weapon out of their hand and puts them on their knees, "reel" if it drives them back, and "miss" for a bolt that finds nobody there.
             /// </summary>
             public string then = "";
             public float seconds;
