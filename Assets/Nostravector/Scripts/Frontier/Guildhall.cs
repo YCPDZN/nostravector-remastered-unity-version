@@ -235,7 +235,7 @@ namespace Nostravector
 
         // ------------------------------------------------------------ the page of the guild
 
-        /// <summary>A line in the pause menu, or the last line of the orders.</summary>
+        /// <summary>U, a line in the pause menu, or the last line of the orders.</summary>
         void ToggleGuild()
         {
             if (guilding && ui.Sheet.Open) { ui.CloseSheet(); return; }

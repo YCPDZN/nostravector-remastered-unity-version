@@ -128,6 +128,15 @@ namespace Nostravector
             Deed(-4, $"Intimidated {who.file.First}");
         }
 
+        /// <summary>The keys 6 and 7, for whoever stands closest.</summary>
+        void QuickDeed(bool kind)
+        {
+            var who = party.Beside;
+            if (who == null) { ui.Gain("None of your companions stands beside you", false); return; }
+            if (party.Open) ui.CloseSheet();
+            if (kind) Share(who); else Threaten(who);
+        }
+
         /// <summary>In a conversation: they will not be asked twice.</summary>
         bool Undecided => !Settled("met." + talkingTo.who.id);
 

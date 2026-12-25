@@ -365,7 +365,11 @@ namespace Nostravector
         struct Keys
         {
             public Vector2 move, turn;
-            public bool sprint, stroll, jump, hold, use, attack, map, craft, build, rotate, remove, orders, phone;
+            public bool sprint, stroll, jump, hold, use, attack, map, craft, build, rotate, remove, orders, align, phone, guild, home;
+            /// <summary>One of the orders by its number, from 1. 0 for none.</summary>
+            public int order;
+            /// <summary>1 to share with a companion, -1 to threaten them.</summary>
+            public int deed;
             /// <summary>The attack button is down, which holds a blow back; and the rest of what a fight takes.</summary>
             public bool draw, guard, dodge, look;
             /// <summary>The next piece or material, or the one before.</summary>
@@ -394,16 +398,21 @@ namespace Nostravector
             var keys = Read();
             Try(ref keys, dt);
             if (ui.Sheet.Writing) keys = default;
-            if (Embattled) { keys.map = keys.craft = keys.build = keys.use = keys.orders = keys.phone = false; }
+            if (Embattled) { keys.map = keys.craft = keys.build = keys.use = keys.orders = keys.align = keys.phone = keys.guild = keys.home = false; keys.order = keys.deed = 0; }
             if (Gamepad.current?.startButton.wasPressedThisFrame == true && !pause.Open) { Cancel(); free = false; }
             if (touch != null && touch.Menu.Pressed) { Cancel(); free = false; }
-            if (chartOf.Open) keys = default;
+            if (chartOf.Open) { if (keys.align && !chartOf.JustChanged) chartOf.Close(); keys = default; }
             if (mobile.Open) { if (keys.phone && !mobile.JustChanged && !mobile.Writing) mobile.Close(); keys = default; }
             chartOf.Tick(even);
             if (keys.phone && (free || party.Open) && !camp.Building) { OpenPhone(); free = false; }
+            if (keys.align && (free || party.Open) && !chartOf.JustChanged) { OpenChart(); free = false; }
+            if (keys.deed != 0 && (free || party.Asking) && !camp.Building) QuickDeed(keys.deed > 0);
             if (keys.map && !pause.Open && talkingTo == null && !story.Holds && !leaving && !jumping && !camp.SheetOpen) ToggleMap();
             if (keys.craft && (free || camp.SheetOpen)) { camp.Toggle(); free = false; }
             else if (keys.orders && (free || party.Open) && !camp.Building) { party.Toggle(); free = false; }
+            else if (keys.order > 0 && (free || party.Asking) && !camp.Building) party.Quick((Order)(keys.order - 1));
+            if (keys.guild && (free || party.Open || guilding && ui.Sheet.Open) && !camp.Building) { ToggleGuild(); free = false; }
+            if (keys.home && (free || party.Open || homing && ui.Sheet.Open) && !camp.Building) { ToggleHome(); free = false; }
             Hold((free || escape.Brawling && !pause.Open) && !Mobile.On);
             if (free)
             {
@@ -547,7 +556,7 @@ namespace Nostravector
             UnityEngine.Cursor.visible = !on;
         }
 
-        /// <summary>On the keyboard only what is needed while moving has a key of its own. Orders, guild, home and alignment are lines in the pause menu.</summary>
+        /// <summary>The screen names only the keys that are needed all the time. The others work without being shown; README.md lists them all.</summary>
         Keys Read()
         {
             var k = new Keys();
@@ -563,7 +572,7 @@ namespace Nostravector
                 k.use = keys.eKey.wasPressedThisFrame;
                 k.attack = keys.fKey.wasPressedThisFrame;
                 k.map = keys.mKey.wasPressedThisFrame;
-                k.craft = keys.cKey.wasPressedThisFrame;
+                k.craft = keys.cKey.wasPressedThisFrame || keys.iKey.wasPressedThisFrame || keys.tabKey.wasPressedThisFrame;
                 k.build = keys.bKey.wasPressedThisFrame;
                 k.rotate = keys.rKey.wasPressedThisFrame;
                 k.remove = keys.xKey.wasPressedThisFrame;
@@ -571,9 +580,26 @@ namespace Nostravector
                 k.skip = keys.rKey.wasPressedThisFrame;
                 k.swap = k.tune ? 1 : 0;
                 k.draw = keys.fKey.isPressed;
+                k.dodge = keys.vKey.wasPressedThisFrame;
                 k.matter = keys.tKey.wasPressedThisFrame ? 1 : 0;
+                k.orders = keys.gKey.wasPressedThisFrame;
+                k.align = keys.lKey.wasPressedThisFrame;
                 k.phone = keys.pKey.wasPressedThisFrame;
+                k.guild = keys.uKey.wasPressedThisFrame;
+                k.home = keys.hKey.wasPressedThisFrame;
+                if (!ui.MapOpen) k.deed = (keys.digit6Key.wasPressedThisFrame ? 1 : 0) - (keys.digit7Key.wasPressedThisFrame ? 1 : 0);
+                k.order = keys.digit1Key.wasPressedThisFrame ? 1 : keys.digit2Key.wasPressedThisFrame ? 2 : keys.digit3Key.wasPressedThisFrame ? 3 : keys.digit4Key.wasPressedThisFrame ? 4 : keys.digit5Key.wasPressedThisFrame ? 5 : 0;
                 k.piece = (keys.digit2Key.wasPressedThisFrame ? 1 : 0) - (keys.digit1Key.wasPressedThisFrame ? 1 : 0);
+                if (ui.MapOpen)
+                {
+                    if (keys.digit1Key.wasPressedThisFrame) ui.Toggle(0);
+                    if (keys.digit2Key.wasPressedThisFrame) ui.Toggle(1);
+                    if (keys.digit3Key.wasPressedThisFrame) ui.Toggle(2);
+                    if (keys.digit4Key.wasPressedThisFrame) ui.Toggle(3);
+                    if (keys.digit5Key.wasPressedThisFrame) ui.Toggle(4);
+                    if (keys.digit6Key.wasPressedThisFrame) ui.Toggle(5);
+                    if (keys.nKey.wasPressedThisFrame) ui.Toggle(FrontierView.Layers.Length);
+                }
             }
             var mouse = Mouse.current;
             if (mouse != null && locked)

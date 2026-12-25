@@ -58,7 +58,10 @@ namespace Nostravector
         /// <summary>The sheet that is open is this one.</summary>
         public bool Open => open && ui.Sheet.Open;
         bool open;
-        /// <summary>Who was given orders last. Null for everybody.</summary>
+        /// <summary>It shows the orders, which the number keys also give.</summary>
+        public bool Asking => Open && !trading;
+        bool trading;
+        /// <summary>Whom the number keys talk to. Null for everybody.</summary>
         Companion chosen;
         int tab;
 
@@ -206,6 +209,9 @@ namespace Nostravector
             return best;
         }
 
+        /// <summary>Whoever was spoken to last if they stand here, or else the closest.</summary>
+        public Companion Beside => chosen != null && chosen.Close ? chosen : All.Where(c => c.Close).OrderBy(c => (c.who.at - player.at).sqrMagnitude).FirstOrDefault();
+
         // ------------------------------------------------------------ levels
 
         public int LevelOf(Companion who) => Levels.Companion(save.growth, who.file);
@@ -255,7 +261,7 @@ namespace Nostravector
             if (mine.Count == 0) page.rows.Add(new CraftRow { label = "Nothing to trade", dim = true, about = "You have no other weapon in your bag. A stone sword can be made anywhere, of wood and stone." });
             page.rows.Add(new CraftRow { label = "Back to orders", chosen = () => Show(tab) });
             ui.Sheet.Show(page);
-            open = true;
+            open = trading = true;
         }
 
         void Swap(Companion who, string given)
@@ -317,6 +323,7 @@ namespace Nostravector
             page.rows.Add(new CraftRow { heading = true, label = "IN A LATER UPDATE" });
             if (Mate(CompanionFile.Irie) == null) page.rows.Add(new CraftRow { label = "MC Irie", note = "Chapter III", dim = true, about = IrieLater, chosen = () => ui.Gain(IrieLater, false) });
             page.rows.Add(new CraftRow { label = "More companions", note = "later", dim = true, about = Later, chosen = () => ui.Gain(Later, false) });
+            trading = false;
             ui.Sheet.Show(page);
             open = true;
         }
@@ -326,6 +333,15 @@ namespace Nostravector
             var bond = save.standing.Known(who.file.id) ?? new Bond();
             string rank = who.file.unread ? "unknown" : $"{Morals.Rank(bond.at).ToLowerInvariant()} ({Morals.Number(bond.at)})";
             return $"Alignment: {rank}.   Influence: {bond.influence:0}.";
+        }
+
+        /// <summary>The number keys: to whoever was spoken to last, or to everybody.</summary>
+        public void Quick(Order order)
+        {
+            var here = All.ToList();
+            if (here.Count == 0) return;
+            if (Open) ui.CloseSheet();
+            Give(chosen != null && here.Contains(chosen) ? chosen : here.Count == 1 ? here[0] : null, order);
         }
 
         public void Give(Companion one, Order order)
