@@ -1,0 +1,469 @@
+{
+  "small": "THE NIGHTMARE OF",
+  "big": "MINTROPOLIS",
+  "ink": "#FF8A3C",
+  "flare": "#FF4A12",
+  "tint": "#FFE8DC",
+  "lit": "#FFE6A8",
+  "dim": "#FF5A16",
+  "gentle": true,
+  "cast": [
+    {"id": "horp", "who": "HORPMALA", "species": "Minotaurus", "skin": 0, "hair": 0, "armour": "#3A2622", "trim": "#FF7A30", "dark": true},
+    {"id": "crown", "who": "HORPMALA", "file": "horpmala", "dark": true},
+    {"id": "obs", "who": "OBSIDNIA", "file": "obsidnia", "arms": "weapon.sword.obsidian", "edge": "#B24DFF"},
+    {"id": "king", "who": "TAREDESIBA I", "file": "timpur", "limbs": true, "arms": "weapon.sword.lunar", "edge": "#5CF4FF"},
+    {"id": "arch", "who": "", "file": "archamus"},
+    {"id": "ham", "species": "Hamadalian", "armour": "#7E1C1C", "trim": "#C9A24A", "arms": "weapon.spear.gold"},
+    {"id": "h1", "species": "Hamadalian", "armour": "#7E1C1C", "trim": "#8A6A34", "arms": "weapon.spear.gold"},
+    {"id": "c1", "species": "Conqrix", "armour": "#423932", "trim": "#774781", "arms": "weapon.axe.obsidian"},
+    {"id": "m1", "who": "ONE OF THE SCOURGE", "species": "Minotaurus", "skin": 1, "hair": 5, "armour": "#3A3F4B", "trim": "#FF7A30", "dark": true},
+    {"id": "m2", "species": "Minotaurus", "skin": 4, "hair": 1, "armour": "#1B2130", "trim": "#A9DCFF", "dark": true},
+    {"id": "m3", "species": "Minotaurus", "skin": 6, "hair": 0, "armour": "#534139", "trim": "#FF7A30", "dark": true, "spare": true},
+    {"id": "you", "self": true},
+    {"id": "t1", "species": "Taredesiban", "armour": "#35385A", "trim": "#59E7E1", "beard": true, "arms": "weapon.spear.lunar"},
+    {"id": "t2", "species": "Taredesiban", "armour": "#35385A", "trim": "#59E7E1", "arms": "weapon.sword.lunar"}
+  ],
+  "shots": [
+    {
+      "set": "steca", "small": "TWELVE BILLION YEARS AGO", "big": "THE SCOURGE COMES DOWN ON STECA", "seconds": 6.4,
+      "from": [9.6, 8.4, 18], "to": [6.6, 6.4, 13.4], "at": [-1.5, 1.2, -4], "angle": 50,
+      "place": [
+        {"id": "horp", "x": 0, "z": 3.6, "yaw": 180},
+        {"id": "m1", "x": -2.6, "z": 6.4, "yaw": 180},
+        {"id": "m2", "x": 2.7, "z": 6.8, "yaw": 180},
+        {"id": "m3", "x": -5, "z": 7.6, "yaw": 180},
+        {"id": "obs", "x": 0, "z": -4.4, "yaw": 0},
+        {"id": "c1", "x": -2.8, "z": -7, "yaw": 0},
+        {"id": "ham", "x": 2.6, "z": -6.2, "yaw": -6},
+        {"id": "h1", "x": 4.4, "z": -7.2, "yaw": 0}
+      ]
+    },
+    {
+      "set": "steca",
+      "from": [-1.7, 1.35, -0.9], "to": [-1.2, 1.5, -0.2], "at": [0, 1.75, 3.2], "angle": 44,
+      "place": [
+        {"id": "horp", "x": 0, "z": 3.6, "yaw": 180, "pitch": -2},
+        {"id": "m1", "x": -2.6, "z": 6.4, "yaw": 180},
+        {"id": "m2", "x": 2.7, "z": 6.8, "yaw": 180},
+        {"id": "m3", "x": -5, "z": 7.6, "yaw": 180}
+      ],
+      "lines": [
+        {"who": "horp", "text": "Blue grass. Red rivers. Two empires, and not one thing on fire. We can help with that.", "clip": "Mino_1", "pause": 0.5}
+      ]
+    },
+    {
+      "set": "steca",
+      "from": [1.7, 1.75, 0.7], "to": [1.2, 1.9, 0.0], "at": [0, 2.0, -3.2], "angle": 42,
+      "place": [
+        {"id": "obs", "x": 0, "z": -3.2, "yaw": 0, "pitch": 4},
+        {"id": "c1", "x": -2.8, "z": -6.4, "yaw": 0},
+        {"id": "ham", "x": 2.5, "z": -5.6, "yaw": -4},
+        {"id": "h1", "x": 4.2, "z": -6.6, "yaw": 0}
+      ],
+      "lines": [
+        {"who": "obs", "text": "Horpmala. The one we do not mention. Go home, before I have to explain you to somebody.", "clip": "Mino_2", "pause": 0.5}
+      ]
+    },
+    {
+      "set": "steca", "seconds": 3.2, "storm": 0.7,
+      "from": [5.8, 0.85, 3.4], "to": [4.6, 1.1, 2.0], "at": [-0.4, 1.5, 0.4], "angle": 54,
+      "place": [
+        {"id": "horp", "x": 0, "z": 8.6, "yaw": 180, "toX": 0, "toZ": 1.4, "speed": 6.4},
+        {"id": "obs", "x": 0, "z": -3.0, "yaw": 0},
+        {"id": "m1", "x": -4.4, "z": 9.6, "yaw": 180, "toX": -4.4, "toZ": -0.4, "speed": 6.4, "versus": "c1"},
+        {"id": "c1", "x": -4.4, "z": -9, "yaw": 0, "toX": -4.4, "toZ": -2.5, "speed": 5.2, "versus": "m1"},
+        {"id": "ham", "x": 3.4, "z": -5.4, "yaw": -10},
+        {"id": "h1", "x": 4.6, "z": -6.2, "yaw": -8}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.2, "act": "boom"}
+      ]
+    },
+    {
+      "set": "steca", "seconds": 3.3, "storm": 0.9,
+      "from": [4.6, 0.55, 2.4], "to": [3.7, 0.75, 1.1], "at": [0, 1.4, 3.6], "look": [0, 1.7, -0.9], "angle": 56,
+      "place": [
+        {"id": "obs", "x": 0, "z": -1.8, "yaw": 0},
+        {"id": "horp", "x": 0, "z": 8.4, "yaw": 180, "toX": 0, "toZ": 3.2, "speed": 7},
+        {"id": "m1", "x": -4.7, "z": 1.5, "yaw": 165, "versus": "c1"},
+        {"id": "c1", "x": -4.2, "z": -0.45, "yaw": -15, "versus": "m1"}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.75, "act": "leap", "who": "horp", "whom": "obs", "then": "guard"},
+        {"line": 0, "at": 1.1, "act": "slow", "seconds": 0.5}
+      ]
+    },
+    {
+      "set": "steca", "seconds": 3.4, "storm": 0.9, "roll": 4,
+      "from": [4.6, 1.0, 1.3], "to": [3.9, 1.2, 0.5], "at": [0, 1.65, -0.4], "angle": 50,
+      "place": [
+        {"id": "obs", "x": -0.2, "z": -1.8, "yaw": 6, "haste": 1.5},
+        {"id": "horp", "x": 0.05, "z": 1.05, "yaw": 186, "haste": 1.5},
+        {"id": "ham", "x": -2.7, "z": -1.6, "yaw": 46},
+        {"id": "m1", "x": 5.0, "z": -1.2, "yaw": 200, "versus": "c1"},
+        {"id": "c1", "x": 4.4, "z": -3.0, "yaw": 20, "versus": "m1"}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.15, "act": "strike", "who": "horp", "whom": "obs", "then": "guard"},
+        {"line": 0, "at": 0.7, "act": "strike", "who": "obs", "whom": "horp", "then": "guard"},
+        {"line": 0, "at": 1.25, "act": "strike", "who": "horp", "whom": "obs", "then": "guard"},
+        {"line": 0, "at": 1.75, "act": "strike", "who": "horp", "whom": "obs", "then": "guard"},
+        {"line": 0, "at": 2.35, "act": "strike", "who": "ham", "whom": "horp", "then": "guard"}
+      ]
+    },
+    {
+      "set": "steca", "seconds": 4.0, "storm": 0.9, "roll": -4,
+      "from": [-4.7, 0.95, 1.0], "to": [-4.1, 1.15, 1.6], "at": [0, 1.6, 0.5], "angle": 52,
+      "place": [
+        {"id": "obs", "x": 0, "z": -1.6, "yaw": 0},
+        {"id": "horp", "x": 0, "z": 1.2, "yaw": 180},
+        {"id": "ham", "x": 2.9, "z": -1.9, "yaw": -46},
+        {"id": "h1", "x": 4.3, "z": -0.9, "yaw": -65}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.25, "act": "strike", "who": "horp", "whom": "obs", "then": "parry"},
+        {"line": 0, "at": 1.35, "act": "counter", "who": "obs", "whom": "horp", "then": "back"},
+        {"line": 0, "at": 1.55, "act": "slow", "seconds": 0.6}
+      ]
+    },
+    {
+      "set": "steca", "storm": 0.25,
+      "from": [2.7, 1.9, 7.6], "to": [2.3, 1.95, 6.8], "at": [-0.05, 1.45, 1.3], "angle": 44,
+      "place": [
+        {"id": "obs", "x": 0, "z": 1.0, "yaw": 0, "pitch": 18, "hunch": 4},
+        {"id": "horp", "x": -0.1, "z": 3.4, "yaw": 180, "pose": "back"},
+        {"id": "ham", "x": 1.9, "z": -0.9, "yaw": -12},
+        {"id": "h1", "x": 3.4, "z": -1.8, "yaw": -10},
+        {"id": "c1", "x": -2.7, "z": -1.6, "yaw": 14}
+      ],
+      "lines": [
+        {"who": "obs", "text": "Two empires, brother. You came to fight two empires, and you brought horns.", "clip": "Mino_3", "pause": 0.5}
+      ]
+    },
+    {
+      "set": "steca",
+      "from": [-2.0, 0.95, -0.4], "to": [-1.6, 1.0, 0.2], "at": [0, 1.35, 3.2], "angle": 42,
+      "place": [
+        {"id": "horp", "x": 0, "z": 3.7, "yaw": 180, "pose": "knees", "pitch": -34}
+      ],
+      "lines": [
+        {"who": "horp", "text": "Count your dead first. Then tell me again how I lost.", "clip": "Mino_4", "pause": 0.7}
+      ]
+    },
+    {
+      "set": "steca",
+      "from": [1.5, 1.25, 3.6], "to": [1.1, 1.4, 2.8], "at": [0, 2.0, 0.4], "angle": 42,
+      "place": [
+        {"id": "obs", "x": 0, "z": 0.4, "yaw": 0, "pitch": 10, "pose": "offer"},
+        {"id": "ham", "x": 2.0, "z": -1.9, "yaw": -10},
+        {"id": "c1", "x": -2.5, "z": -2.2, "yaw": 12}
+      ],
+      "lines": [
+        {"who": "obs", "text": "I could bury you here. Or I could point you at somebody.", "clip": "Mino_5", "pause": 0.6}
+      ]
+    },
+    {
+      "set": "steca",
+      "from": [-1.0, 1.05, 0.5], "to": [-0.8, 1.1, 0.9], "at": [0, 1.4, 3.1], "angle": 36,
+      "place": [
+        {"id": "horp", "x": 0, "z": 3.7, "yaw": 180, "pose": "knees", "pitch": -32}
+      ],
+      "lines": [
+        {"who": "horp", "text": "…Who?", "clip": "Mino_6", "pause": 1.1}
+      ]
+    },
+    {
+      "set": "mintropolis", "small": "MINTROPOLIS", "big": "THE KING AT THE GATE", "seconds": 6.4,
+      "from": [-5.6, 10.6, 26], "to": [-3.2, 8.4, 20.5], "at": [0, 3.8, -9], "angle": 50,
+      "place": [
+        {"id": "crown", "x": 0, "z": -10, "yaw": 0, "y": 6.4, "pose": "open"},
+        {"id": "king", "x": 0, "z": 4.4, "yaw": 180},
+        {"id": "t1", "x": -2.4, "z": 7.4, "yaw": 180},
+        {"id": "t2", "x": 2.5, "z": 7.8, "yaw": 180}
+      ]
+    },
+    {
+      "set": "mintropolis",
+      "from": [-2.4, 7.5, -4.4], "to": [-1.7, 8.0, -5.4], "at": [0, 8.35, -10], "angle": 42,
+      "place": [
+        {"id": "crown", "x": 0, "z": -10, "yaw": 0, "y": 6.4, "pose": "open", "pitch": 5}
+      ],
+      "lines": [
+        {"who": "crown", "text": "My brother pointed me at a king. The king had a god. Nobody had mentioned the god.", "clip": "Mino_7", "pause": 0.6}
+      ]
+    },
+    {
+      "set": "mintropolis",
+      "from": [1.3, 1.35, 1.2], "to": [1.0, 1.45, 1.7], "at": [0, 1.7, 4.4], "angle": 40,
+      "place": [
+        {"id": "king", "x": 0, "z": 4.4, "yaw": 180, "pitch": -13},
+        {"id": "t1", "x": -2.4, "z": 7.4, "yaw": 180},
+        {"id": "t2", "x": 2.5, "z": 7.8, "yaw": 180}
+      ],
+      "lines": [
+        {"who": "king", "text": "Horpmala! Your brother has fled. Open this gate, and your people will live.", "clip": "Mino_8", "pause": 0.5}
+      ]
+    },
+    {
+      "set": "mintropolis",
+      "from": [1.9, 7.2, -5.6], "to": [1.4, 7.6, -6.5], "at": [0, 8.4, -10], "angle": 44,
+      "place": [
+        {"id": "crown", "x": 0, "z": -10, "yaw": 0, "y": 6.4, "pose": "open", "pitch": 11}
+      ],
+      "lines": [
+        {"who": "crown", "text": "My people are fireproof, little king. How are yours?", "clip": "Mino_9", "pause": 1.9}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.1, "act": "laugh", "who": "crown", "after": true}
+      ]
+    },
+    {
+      "set": "mintropolis", "seconds": 4.6, "storm": 0.8,
+      "from": [-5.6, 1.1, 8.6], "to": [-4.7, 1.3, 7.6], "at": [0.4, 3.5, -4], "angle": 58,
+      "place": [
+        {"id": "crown", "x": 0, "z": -10, "yaw": 0, "y": 6.4, "pose": "open"},
+        {"id": "king", "x": 0, "z": 2.6, "yaw": 180},
+        {"id": "t1", "x": -4.6, "z": 1.2, "yaw": 160, "versus": "m1"},
+        {"id": "m1", "x": -3.9, "z": -0.75, "yaw": -20, "versus": "t1"},
+        {"id": "t2", "x": 4.6, "z": 0.6, "yaw": 200, "versus": "m2"},
+        {"id": "m2", "x": 3.9, "z": -1.35, "yaw": 20, "versus": "t2"}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.3, "act": "bolt", "who": "crown", "whom": "king", "then": "guard"},
+        {"line": 0, "at": 1.3, "act": "bolt", "who": "crown", "whom": "king", "then": "miss"},
+        {"line": 0, "at": 1.4, "act": "roll", "who": "king"},
+        {"line": 0, "at": 2.7, "act": "bolt", "who": "crown", "whom": "king", "then": "guard"}
+      ]
+    },
+    {
+      "set": "mintropolis", "seconds": 3.4, "light": "king", "storm": 0.6,
+      "from": [4.2, 1.0, -1.0], "to": [3.5, 1.15, -1.6], "at": [0, 2.6, -7.2], "angle": 56,
+      "place": [
+        {"id": "king", "x": 0, "z": -5.2, "yaw": 180},
+        {"id": "crown", "x": 0, "z": -10, "yaw": 0, "y": 6.4, "pose": "open"}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.9, "act": "slam", "who": "king"},
+        {"line": 0, "at": 2.35, "act": "boom"}
+      ]
+    },
+    {
+      "set": "breach", "seconds": 3.8, "flare": "#FF4A12", "storm": 0.8,
+      "from": [5.4, 0.7, 4.2], "to": [4.5, 0.9, 3.2], "at": [0, 3.4, -5], "look": [0, 1.8, -0.6], "angle": 58,
+      "place": [
+        {"id": "crown", "x": 0, "z": -10, "yaw": 0, "y": 6.4, "pose": "open"},
+        {"id": "king", "x": 0, "z": 0.6, "yaw": 180},
+        {"id": "t1", "x": -3.4, "z": 4.2, "yaw": 180},
+        {"id": "t2", "x": 3.2, "z": 4.8, "yaw": 180}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.05, "act": "boom"},
+        {"line": 0, "at": 1.1, "act": "leap", "who": "crown", "whom": "king", "then": "guard"},
+        {"line": 0, "at": 1.6, "act": "slow", "seconds": 0.6}
+      ]
+    },
+    {
+      "set": "breach", "seconds": 4.9, "storm": 0.8, "roll": -3,
+      "from": [-2.8, 0.95, 2.3], "to": [-2.1, 1.15, 1.7], "at": [0, 1.8, -0.5], "angle": 52,
+      "place": [
+        {"id": "crown", "x": 0, "z": -1.75, "yaw": 0},
+        {"id": "king", "x": 0, "z": 0.7, "yaw": 180},
+        {"id": "t2", "x": 5, "z": -1, "yaw": 200, "versus": "m2"},
+        {"id": "m2", "x": 4.3, "z": -3, "yaw": 20, "versus": "t2"}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.1, "act": "lock", "who": "crown", "whom": "king", "seconds": 2.7},
+        {"line": 0, "at": 3.1, "act": "counter", "who": "king", "whom": "crown", "then": "back"},
+        {"line": 0, "at": 3.3, "act": "slow", "seconds": 0.6}
+      ]
+    },
+    {
+      "set": "breach", "storm": 0.2,
+      "from": [1.3, 1.65, -8.9], "to": [1.0, 1.7, -8.2], "at": [-0.05, 1.25, -1.6], "angle": 42,
+      "place": [
+        {"id": "king", "x": 0, "z": -1.4, "yaw": 180, "pitch": 16},
+        {"id": "crown", "x": -0.1, "z": -4.1, "yaw": 0, "y": 0.34, "pose": "back"},
+        {"id": "t1", "x": -2.4, "z": 2.0, "yaw": 180},
+        {"id": "t2", "x": 2.4, "z": 2.6, "yaw": 180}
+      ],
+      "lines": [
+        {"who": "king", "text": "It is finished. Yield, and put out your fires.", "clip": "Mino_10", "pause": 0.6}
+      ]
+    },
+    {
+      "set": "breach",
+      "from": [-1.9, 2.1, -2.6], "to": [-1.4, 2.0, -3.3], "at": [0, 0.75, -6.0], "angle": 46,
+      "place": [
+        {"id": "crown", "x": -0.1, "z": -4.1, "yaw": 0, "y": 0.34, "pose": "back", "pitch": 14}
+      ],
+      "lines": [
+        {"who": "crown", "text": "Put them out? Look around you, king. They were here before I was.", "clip": "Mino_11", "pause": 1.9}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.1, "act": "laugh", "who": "crown", "after": true}
+      ]
+    },
+    {
+      "set": "breach", "seconds": 4.4,
+      "from": [1.5, 1.2, -4.6], "to": [1.1, 1.3, -4.0], "at": [0, 1.5, -1.4], "angle": 44,
+      "place": [
+        {"id": "king", "x": 0, "z": -1.4, "yaw": 180, "pitch": -8},
+        {"id": "t1", "x": -2.4, "z": 2.0, "yaw": 180},
+        {"id": "t2", "x": 2.4, "z": 2.6, "yaw": 180}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.9, "act": "bow", "who": "king"},
+        {"line": 0, "at": 2.6, "act": "light", "who": "king"}
+      ]
+    },
+    {
+      "set": "vigil", "small": "AFTER THE KING", "big": "THE ONE IN THE HOOD", "seconds": 6.6, "light": "arch",
+      "from": [2.3, 3.3, -10.2], "to": [1.7, 2.9, -8.8], "at": [-0.2, 2.0, 6], "angle": 50,
+      "place": [
+        {"id": "arch", "x": 0, "z": 11.5, "yaw": 180, "pose": "still"},
+        {"id": "crown", "x": -1.6, "z": -5.2, "yaw": 0, "pose": "open"},
+        {"id": "you", "x": 3.3, "z": -4.4, "yaw": 8}
+      ],
+      "acts": [
+        {"line": 0, "at": 0, "act": "song", "whom": "LightEgg"}
+      ]
+    },
+    {
+      "set": "vigil", "seconds": 4.2, "light": "arch",
+      "from": [1.7, 0.6, -0.6], "to": [1.2, 0.7, 0.6], "at": [0, 2.0, 5.4], "angle": 46,
+      "place": [
+        {"id": "arch", "x": 0, "z": 5.6, "yaw": 180, "pose": "still"}
+      ]
+    },
+    {
+      "set": "vigil",
+      "from": [-1.5, 1.7, 1.7], "to": [-1.9, 1.75, 1.2], "at": [-4.0, 1.75, -1.5], "angle": 44,
+      "place": [
+        {"id": "m1", "x": -4.0, "z": -1.6, "yaw": 38},
+        {"id": "you", "x": -2.9, "z": -3.4, "yaw": 16},
+        {"id": "m3", "x": -6.2, "z": -0.6, "yaw": 60}
+      ],
+      "lines": [
+        {"who": "m1", "text": "My lord. The fires. They are going out.", "clip": "Mino_12", "pause": 0.7}
+      ]
+    },
+    {
+      "set": "vigil", "light": "arch",
+      "from": [2.2, 2.2, 4.4], "to": [1.9, 2.25, 3.7], "at": [-0.45, 1.95, -4.4], "angle": 37,
+      "place": [
+        {"id": "arch", "x": -1.0, "z": 0.8, "yaw": 180, "pose": "still"},
+        {"id": "crown", "x": 0, "z": -4.4, "yaw": 0, "pose": "open"}
+      ],
+      "lines": [
+        {"who": "crown", "text": "Well? Say something. The king at least shouted.", "clip": "Mino_13", "pause": 1.3}
+      ]
+    },
+    {
+      "set": "vigil", "seconds": 4.4, "light": "arch", "storm": 0.4,
+      "from": [1.9, 1.1, -1.9], "to": [1.5, 1.25, -1.1], "at": [0, 2.2, 2.4], "angle": 50,
+      "place": [
+        {"id": "arch", "x": 0, "z": 2.4, "yaw": 180, "pitch": 8, "pose": "still"},
+        {"id": "crown", "x": 0, "z": -3.4, "yaw": 0, "pose": "open"}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.3, "act": "bolt", "who": "crown", "whom": "arch", "then": "none"},
+        {"line": 0, "at": 1.2, "act": "bolt", "who": "crown", "whom": "arch", "then": "none"},
+        {"line": 0, "at": 1.9, "act": "bolt", "who": "crown", "whom": "arch", "then": "none"}
+      ]
+    },
+    {
+      "set": "vigil", "seconds": 4.4, "flare": "#FFF4D8", "storm": 0.3,
+      "from": [6.6, 1.2, 2.0], "to": [5.4, 1.4, 1.0], "at": [0, 1.9, -0.6], "angle": 54,
+      "place": [
+        {"id": "arch", "x": 0, "z": 2.4, "yaw": 180, "pitch": 8, "pose": "still"},
+        {"id": "crown", "x": 0, "z": -3.4, "yaw": 0, "pose": "open"}
+      ],
+      "acts": [
+        {"line": 0, "at": 1.3, "act": "smite", "who": "arch", "whom": "crown", "then": "back"}
+      ]
+    },
+    {
+      "set": "quenched", "small": "FOR THE FIRST TIME", "big": "MINTROPOLIS IS DARK", "seconds": 6.6, "ink": "#C9D6EA",
+      "from": [-3.6, 5.6, 9.6], "to": [-2.8, 4.4, 7.2], "at": [0, 2.6, -8], "angle": 52,
+      "place": [
+        {"id": "crown", "x": 0, "z": -4.8, "yaw": 0, "y": 0.34, "pose": "back"},
+        {"id": "you", "x": 2.7, "z": -1.8, "yaw": 196, "pose": "knees", "hunch": 8, "pitch": 10}
+      ]
+    },
+    {
+      "set": "quenched",
+      "from": [0.9, 0.85, 2.6], "to": [0.6, 0.95, 2.0], "at": [-0.05, 1.35, -1.4], "angle": 44,
+      "place": [
+        {"id": "m1", "x": -0.8, "z": -1.7, "yaw": 12, "pose": "knees", "pitch": -30},
+        {"id": "you", "x": 1.4, "z": -2.8, "yaw": -8, "pose": "knees", "hunch": 6, "pitch": 4}
+      ],
+      "lines": [
+        {"who": "m1", "text": "My lord, what is this? Is this… cold?", "clip": "Mino_14", "pause": 1.2}
+      ]
+    },
+    {
+      "set": "quenched", "seconds": 4.2,
+      "from": [-2.8, 1.0, -1.4], "to": [-2.3, 1.2, -1.7], "at": [0, 1.3, -4.6], "look": [0, 1.9, -4.4], "angle": 48,
+      "place": [
+        {"id": "crown", "x": 0, "z": -4.8, "yaw": 0, "y": 0.34, "pose": "back"}
+      ],
+      "acts": [
+        {"line": 0, "at": 1.3, "act": "rise", "who": "crown"}
+      ]
+    },
+    {
+      "set": "quenched",
+      "from": [-1.3, 1.7, -1.4], "to": [-0.9, 1.85, -2.0], "at": [0, 2.05, -4.8], "angle": 40,
+      "place": [
+        {"id": "crown", "x": 0, "z": -4.8, "yaw": 0, "pose": "open", "pitch": 4}
+      ],
+      "lines": [
+        {"who": "crown", "text": "He washed the walls. He washed the rivers. He missed one.", "clip": "Mino_15", "pause": 1.6}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.15, "act": "hail", "who": "crown", "after": true}
+      ]
+    },
+    {
+      "set": "vigil", "seconds": 5.0, "ink": "#FF8A3C", "flare": "#FF5A16",
+      "from": [0.6, 1.0, 8.4], "to": [0.3, 1.3, 6.4], "at": [0, 3.3, -8], "angle": 56,
+      "place": [
+        {"id": "crown", "x": 0, "z": -4.8, "yaw": 0, "pose": "hover"},
+        {"id": "m1", "x": -3.3, "z": -1.6, "yaw": 20},
+        {"id": "m2", "x": 3.3, "z": -1.2, "yaw": -20},
+        {"id": "m3", "x": -4.4, "z": 1.4, "yaw": 40}
+      ],
+      "acts": [
+        {"line": 0, "at": 0, "act": "song"},
+        {"line": 0, "at": 0.05, "act": "boom"},
+        {"line": 0, "at": 0.7, "act": "hail", "who": "crown"},
+        {"line": 0, "at": 2.0, "act": "boom"}
+      ]
+    },
+    {
+      "set": "vigil",
+      "from": [1.5, 1.6, -0.4], "to": [1.0, 1.75, -1.2], "at": [0, 2.05, -4.8], "angle": 42,
+      "place": [
+        {"id": "crown", "x": 0, "z": -4.8, "yaw": 0, "pose": "open", "pitch": 3}
+      ],
+      "lines": [
+        {"who": "crown", "text": "A king came to break my walls. A god came after him, to wash them clean. Ask me which of them is still in Mintropolis.", "clip": "Mino_16", "pause": 0.8}
+      ]
+    },
+    {
+      "set": "vigil",
+      "from": [0.35, 1.8, -2.0], "to": [0.2, 1.85, -2.6], "at": [0, 2.1, -4.8], "angle": 38,
+      "place": [
+        {"id": "crown", "x": 0, "z": -4.8, "yaw": 0, "pose": "open", "pitch": 7}
+      ],
+      "lines": [
+        {"who": "crown", "text": "Get up. The Scourge does not die lying down.", "clip": "Mino_17", "pause": 0.9}
+      ]
+    }
+  ],
+  "wake": [
+    {"who": "orion", "text": "Easy! Easy. You set fire to the blanket.", "clip": "Wake_Minotaurus_1"},
+    {"who": "nico", "text": "It’s out. Nobody’s angry. You kept telling us you were cold.", "clip": "Wake_Minotaurus_2"},
+    {"who": "orion", "text": "I didn’t think your people could be. Come here. Breathe.", "clip": "Wake_Minotaurus_3"}
+  ]
+}

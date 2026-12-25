@@ -631,7 +631,7 @@ namespace Nostravector
             a.collapse = place.pose == "knees" || place.pose == "cradle" ? Knees : place.pose == "down" ? 1f : 0f;
             Hand_(p, place.pose == "cradle");
             a.supine = place.pose == "back" ? 1f : 0f;
-            a.pace = a.collapse > 0f || a.supine > 0f ? -1f : 0f;
+            a.pace = a.collapse > 0f || a.supine > 0f || place.pose == "still" ? -1f : 0f;
             a.Body.Bleed(Vector3.zero, 0f);
             // Somebody who is still in the sky comes when they land.
             a.gameObject.SetActive(place.pose != "sky");
@@ -657,8 +657,16 @@ namespace Nostravector
             {
                 a.kneel = Mathf.MoveTowards(a.kneel, 0f, dt / 1.1f);
                 a.collapse = Mathf.MoveTowards(a.collapse, 0f, dt / 1.1f * Knees);
-                if (a.collapse <= 0f && a.pace < 0f) a.pace = 0f;
-                if (a.collapse <= 0f && a.kneel <= 0f) p.rising = false;
+                if (a.supine > 0f)
+                {
+                    // Up again after they were thrown on their back
+                    p.thrown = -1f;
+                    a.supine = Mathf.MoveTowards(a.supine, 0f, dt / 1.3f);
+                    if (Lordly(p)) a.ground.y = Mathf.MoveTowards(a.ground.y, 0f, dt * 0.3f);
+                    if (a.supine <= 0f) Settle(p);
+                }
+                if (a.collapse <= 0f && a.supine <= 0f && a.pace < 0f) a.pace = 0f;
+                if (a.collapse <= 0f && a.kneel <= 0f && a.supine <= 0f) p.rising = false;
             }
             if (p.falling)
             {
@@ -742,14 +750,14 @@ namespace Nostravector
                     crimson.Burst(a.ground + new Vector3(0f, 0.15f, 0f), 130, 9f, 1.3f, 0.06f, 0.5f);
                 }
             }
-            if (magic != null && a.Winged) Lord(p, dt); else a.Pose(dt);
+            if (magic != null && a.Winged && !a.HasLegs && p.thrown < 0f && p.leaping < 0f && a.supine <= 0f) Lord(p, dt); else a.Pose(dt);
             Carry(p);
             if (p.falling && !p.unhurt) a.Body.Bleed(a.Bone("Chest").position, 0.24f);
             p.sweep?.Follow(a.Palm, a.Fist, p.whom != null || a.Attacking || p.leaping >= 0f, dt);
             if (p.whom == null) return;
             // The arm says when it lands. Somebody who has no arm to strike with is not waited for.
             p.swinging += dt;
-            if (a.Struck || p.swinging > 0.9f) Land(p);
+            if (a.Struck || p.swinging > (Lordly(p) ? 0.22f : 0.9f)) Land(p);
         }
 
         /// <summary>What their arms are doing while they talk. Upper arm and forearm, the left one mirrored.</summary>
@@ -970,6 +978,19 @@ namespace Nostravector
                 case "roll": Slide(one, a.transform.forward * 2.3f, 0.55f); a.Dodge(true); Sound(swing, 0.5f); return true;
                 case "hop": Slide(one, a.transform.forward * -1.5f, 0.34f); a.Dodge(false); Sound(swing, 0.4f); return true;
                 case "counter": Strike(one, act.whom, act.then, true); Sound(answer, 0.7f); return true;
+                case "smite":
+                    // The light comes down on somebody who never asked for it. Whoever sends it has not moved.
+                    if (two == null || !two.actor.gameObject.activeSelf) return true;
+                    Answer(two);
+                    Sound(smash, 1f); Sound(thunder, 0.9f);
+                    magic.Break(two.actor.ground, true, 15f, 26);
+                    gold.Burst(Heart(two), 170, 9f, 1.5f, 0.06f, 0.5f); ember.Burst(Heart(two), 90, 6f, 1.3f, 0.06f, 0.5f);
+                    Hurl(two, (a.ground - two.actor.ground).normalized, act.then == "back" ? 2.6f : 0f);
+                    held_ = 0.10f;
+                    slowed = 0.8f;
+                    jolt = 1f;
+                    red = Mathf.Max(red, 0.75f * Calm);
+                    return true;
                 case "hail":
                     one.raised = true;
                     surge = 1f;
@@ -1014,7 +1035,7 @@ namespace Nostravector
                 a.pace = 0f;
                 // The arm needs a moment to come down, and it comes down when they do.
                 if (was < Air * 0.74f && p.leaping >= Air * 0.74f) { p.raised = false; p.heavy = true; Strike(p, p.wave, p.then); }
-                if (k >= 1f) { p.leaping = -1f; a.airborne = false; a.climb = 0f; a.squash = 1f; }
+                if (k >= 1f) { p.leaping = -1f; a.airborne = false; a.climb = 0f; a.squash = 1f; Settle(p); }
             }
             if (p.slamming >= 0f)
             {
@@ -1065,9 +1086,14 @@ namespace Nostravector
             p.beating = Mathf.MoveTowards(p.beating, up ? 1f : 0f, dt / 0.8f);
             p.flap = Mathf.Repeat(p.flap + dt * Mathf.Lerp(1.4f, 6.4f, p.beating), Mathf.PI * 2f);
             float high = Mathf.SmoothStep(0f, 1f, p.beating), lift = p.raised ? Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(p.beating * 1.4f)) : 0f;
-            a.ground = new Vector3(p.place.x, p.place.y + high * (1.15f - 0.16f * Mathf.Sin(p.flap)), p.place.z);
-            a.rightArm = (new Vector3(-52f, 0f, 16f), Vector3.zero, lift);
-            a.leftArm = (new Vector3(-30f, 0f, -34f), Vector3.zero, lift);
+            // He goes where he is sent, and never on foot.
+            var over = p.place.speed > 0f ? a.ground : new Vector3(p.place.x, 0f, p.place.z);
+            a.ground = new Vector3(over.x, p.place.y + high * (1.15f - 0.16f * Mathf.Sin(p.flap)), over.z);
+            if (p.casting <= 0f && Array.IndexOf(Gestures, p.place.pose) < 0)
+            {
+                a.rightArm = (new Vector3(-52f, 0f, 16f), Vector3.zero, lift);
+                a.leftArm = (new Vector3(-30f, 0f, -34f), Vector3.zero, lift);
+            }
             a.headPitch += 8f * high;
             Transform l = a.Bone("Wing_L"), r = a.Bone("Wing_R");
             // As they were modelled, which is open
@@ -1122,7 +1148,7 @@ namespace Nostravector
             {
                 var way = (from.actor.ground - to.actor.ground).normalized;
                 var at = Heart(to) + way * 0.75f;
-                bool through = then != "guard";
+                bool through = then != "guard" && then != "none";
                 magic.Ward(() => Heart(to) + way * 0.75f, () => way, through);
                 Sound(sear, 0.9f); Sound(clash, through ? 0.5f : 0.7f);
                 violet.Burst(at, through ? 90 : 44, 6f, 0.9f, 0.05f, 0.35f);
@@ -1130,7 +1156,7 @@ namespace Nostravector
                 jolt = Mathf.Max(jolt, through ? 0.9f : 0.42f);
                 red = Mathf.Max(red, (through ? 0.45f : 0.14f) * Calm);
                 flash = flare;
-                if (through) Hurl(to, way, then == "back" ? 3.1f : 0f); else to.actor.Flinch();
+                if (through) Hurl(to, way, then == "back" ? 3.1f : 0f); else if (then != "none") to.actor.Flinch();
             });
         }
 
@@ -1149,6 +1175,19 @@ namespace Nostravector
             who.actor.kneel = 0f;
             who.actor.Calm();
             who.actor.yaw = Mathf.Atan2(towards.x, towards.z) * Mathf.Rad2Deg;
+            // On top of his wings and not in them
+            if (Lordly(who)) who.to.y = who.place.y + 0.34f;
+        }
+
+        /// <summary>Somebody with wings and no legs to stand on: Horpmala, in his crown.</summary>
+        static bool Lordly(Part p) => p.actor.Winged && !p.actor.HasLegs;
+
+        /// <summary>From now on he belongs where he has come down, and not where the shot began with him.</summary>
+        static void Settle(Part p)
+        {
+            if (!Lordly(p)) return;
+            var here = p.actor.ground;
+            p.place = p.place.Now(o => { o.x = here.x; o.y = here.y; o.z = here.z; o.speed = 0f; });
         }
 
         /// <summary>The light comes down on somebody who called for it.</summary>

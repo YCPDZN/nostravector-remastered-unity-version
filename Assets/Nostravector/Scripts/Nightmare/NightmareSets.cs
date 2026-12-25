@@ -6,7 +6,8 @@ namespace Nostravector
     /// Where the nightmares of Chapter III take place, drawn with the pen: the plain of Carax under its black hole, the throne hall of
     /// Alphinos on Aridaxx, Obra-Spira before and after, a world of the Rim, a rock over Obra-Spira, a world of the Conqrix Empire, a city
     /// of the Grob that is being purged, and the cabin in which the wanderer wakes up. Thrones are at -z; the hole, the galaxy and the
-    /// burning world are there too. The war that the Humans remember is in NightmareWar.cs, and what the Grek see in NightmareProphecy.cs.
+    /// burning world are there too. The war that the Humans remember is in NightmareWar.cs, what the Grek see in
+    /// NightmareProphecy.cs, and Steca and Mintropolis in NightmareScourge.cs.
     /// </summary>
     public static partial class NightmareSets
     {
@@ -85,7 +86,7 @@ namespace Nostravector
             };
 
         public static Mood Of(string set) => set switch { Eris => Ice, Citadel => Court, Conqrix => Young, Purge => Pyres, Carax => Fields, Alphinos => Hall, Spira => Throne_, Fallen => Lost, Rim => Evening, Rock_ => Dark_,
-            Nowhere => Nothing, London => Blitz, Dover => Moonlit, Beach => Grey, Wreck => Grey, Normandy => Summer, Kaliningrad => Winter, Harbin => Neon, Stars => Void_, Black => Conquest, Shards => Glazed, _ => Ship };
+            Nowhere => Nothing, London => Blitz, Dover => Moonlit, Beach => Grey, Wreck => Grey, Normandy => Summer, Kaliningrad => Winter, Harbin => Neon, Stars => Void_, Black => Conquest, Shards => Glazed, Invasion => Plains, Mintropolis => Forge, Breach => Forge, Vigil => Forge, Quenched => Extinct, _ => Ship };
 
         static readonly Color Soil = Items.Hex(0x4A2C17), Rock = Items.Hex(0x33200F), Shell = Items.Hex(0x6B5D4C), Stone = Items.Hex(0x3C3540), Pale = Items.Hex(0x6A6070), Gold = Items.Hex(0xB98532),
             Carpet = Items.Hex(0x5E0F16), Purple = Items.Hex(0x35124E), Dark = Items.Hex(0x17141B), Hull = Items.Hex(0x59626E), Deep = Items.Hex(0x262B33);
@@ -116,12 +117,13 @@ namespace Nostravector
             else if (set == Stars) DrawStars(pen);
             else if (set == Black) DrawBlack(pen);
             else if (set == Shards) DrawShards(pen);
-            else DrawCabin(pen);
+            else if (!DrawScourge(pen, set)) DrawCabin(pen);
             // Indoors only people throw shadows: the key light comes from behind the camera, straight through the roof.
             Shown.Under(root, pen, set, set == Carax);
             if (set == Carax) Hole(root);
             Furnish(root, set);
             Foretell(root, set);
+            Smoulder(root, set);
             if (set == Cabin) Earth(root);
             if (set == Spira || set == Fallen) Galaxy(root, new Vector3(-14f, 46f, -95f), set == Spira ? 82f : 60f, -23f);
             if (set == Fallen)
@@ -694,10 +696,10 @@ namespace Nostravector
             }
         }
 
-        /// <summary>One of the Minotaurus: a soldier like the others, and horns.</summary>
-        static void Bull(Pen pen, Vector3 at, float turn, float tall, bool spear)
+        /// <summary>One of the Minotaurus: a soldier like the others, and horns. When they are cold, there is no fire in them.</summary>
+        static void Bull(Pen pen, Vector3 at, float turn, float tall, bool spear, bool cold = false)
         {
-            Soldier(pen, at, turn, tall, Items.Hex(0x4A2A1E), Items.Hex(0x6A1D10), new Color(1f, 0.42f, 0.10f), spear);
+            Soldier(pen, at, turn, tall, Items.Hex(cold ? 0x352C2B : 0x4A2A1E), Items.Hex(cold ? 0x3C2522 : 0x6A1D10), cold ? new Color(0.10f, 0.11f, 0.13f) : new Color(1f, 0.42f, 0.10f), spear);
             float s = tall / 2f;
             pen.At(at, turn);
             for (int k = -1; k <= 1; k += 2)

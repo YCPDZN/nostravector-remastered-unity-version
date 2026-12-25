@@ -77,7 +77,7 @@ namespace Nostravector
             /// Empty for standing; or "knees", "kneel" for one knee, "down", or "aloft" with what they hold in the air. With their arms:
             /// "offer", "spread" or "point"; "aim" what they carry, "hug", "rage", "clutch" a hand over an eye, or "cradle", on their knees
             /// with a child in their arms. "sky" for somebody who is yet to land, "back" for somebody who was thrown on theirs,
-            /// and for those with wings "open", or "hover" over where they would stand.
+            /// and for those with wings "open", or "hover" over where they would stand. "still" for somebody who was only made to stand.
             /// </summary>
             public string pose = "";
             /// <summary>Whom they fight in the background, for as long as the shot takes. Nobody wins.</summary>
@@ -111,7 +111,7 @@ namespace Nostravector
         /// the light wins in the end. "song" changes the music to a recording in Resources/Nightmare, named in "whom", or back without one.
         /// For a duel: "leap" at somebody with a blow at the end of it; "slam" on the ground, and the wave goes to somebody; "lock", blade
         /// against blade for some seconds, until whoever it is done to is on one knee; "roll" and "hop", out of the way; "counter", a blow
-        /// that comes at once; "slow", so many seconds in which time nearly stands still; "hail", for a lord with wings and a fire.
+        /// that comes at once; "slow", so many seconds in which time nearly stands still; "hail", for a lord with wings and a fire; "smite", when the light comes down on somebody and throws them.
         /// "boom", close by; "fall", for no reason that is seen; "rise" to their feet; "walk" to a place; "rage"; and "shatter", for a place of glass.
         /// Anywhere: "turn" to somebody; "bow", down on one knee; "ready", with their weapon up; and "omen", when the aurora turns red.
         /// </summary>
@@ -127,7 +127,7 @@ namespace Nostravector
             public string whom = "";
             /// <summary>
             /// "knees" if it only brings them down, "back" if it throws them on it, "guard" if they catch it, "parry" if they knock it aside,
-            /// "yield" if it takes the weapon out of their hand and puts them on their knees, "reel" if it drives them back, "out" for a fist that lays them flat, "eye" if it costs them one, and "miss" for a bolt that finds nobody there.
+            /// "yield" if it takes the weapon out of their hand and puts them on their knees, "reel" if it drives them back, "out" for a fist that lays them flat, "eye" if it costs them one, "miss" for a bolt that finds nobody there, and "none" for one that somebody does not even notice.
             /// </summary>
             public string then = "";
             public float seconds;
