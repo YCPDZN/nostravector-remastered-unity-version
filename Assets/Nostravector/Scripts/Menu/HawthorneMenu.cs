@@ -270,7 +270,8 @@ namespace Nostravector
                 look = Quaternion.Slerp(look, Quaternion.LookRotation(world - eye), e);
             }
             menuCamera.Held = (eye, look, Angle);
-            sky.SetVector(Behind, new Vector4(shift / far + 0.03f, 0.03f));
+            // Low, so his black cape stands out against the light.
+            sky.SetVector(Behind, new Vector4(shift / far + 0.03f, -0.08f));
         }
 
         void Stand(float dt)

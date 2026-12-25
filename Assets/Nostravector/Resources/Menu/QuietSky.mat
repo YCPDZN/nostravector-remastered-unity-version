@@ -28,7 +28,7 @@ Material:
     - _Stars: 1
     m_Colors:
     - _Dark: {r: 0.0028, g: 0.0042, b: 0.0085, a: 1}
-    - _Light: {r: 0.007, g: 0.026, b: 0.040, a: 1}
+    - _Light: {r: 0.011, g: 0.040, b: 0.061, a: 1}
     - _Behind: {r: 0.4, g: 0.05, b: 0, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

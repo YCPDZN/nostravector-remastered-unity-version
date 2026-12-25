@@ -5,7 +5,7 @@ Shader "Nostravector/Quiet Sky"
     Properties
     {
         [HDR] _Dark ("Space", Color) = (0.0028, 0.0042, 0.0085, 1)
-        [HDR] _Light ("Light behind them", Color) = (0.007, 0.026, 0.040, 1)
+        [HDR] _Light ("Light behind them", Color) = (0.011, 0.040, 0.061, 1)
         _Behind ("Where they stand on the picture ahead (xy)", Vector) = (0.4, 0.05, 0, 0)
         _Stars ("Star brightness", Range(0, 4)) = 1
     }
