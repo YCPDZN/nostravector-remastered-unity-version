@@ -47,7 +47,8 @@ namespace Nostravector
                     new Programme { file = "DariusDiss", title = "MC Irie: Fuck the HFOS", level = 0.72f }
                 }
             },
-            new RadioStation { id = "archamus", name = "Archamus Teachings", programmes = new[] { new Programme { file = "Archamus_1", title = "Episode 1: Intro" } } }
+            new RadioStation { id = "archamus", name = "Archamus Teachings", programmes = new[] { new Programme { file = "Archamus_1", title = "Episode 1: Intro" } } },
+            new RadioStation { id = "mildra", name = "Mildra Drama", level = 0.95f, programmes = new[] { new Programme { file = "MildraDrama_1", title = "Episode 1: The Chompy and the Grek" } } }
         };
 
         const float Fade = 0.5f;
