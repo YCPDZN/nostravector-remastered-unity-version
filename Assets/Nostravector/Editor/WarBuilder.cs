@@ -11,9 +11,12 @@ namespace Nostravector.EditorTools
     /// </summary>
     public static partial class ProjectBuilder
     {
-        static readonly (string model, float height, float lookRange)[] War =
+        /// <summary>The model, how tall they are, how far they look around, and whose textures they wear if they have none.</summary>
+        static readonly (string model, float height, float lookRange, string wears)[] War =
         {
-            ("WarOrion", 1.82f, 0.9f), ("WarOrionEyepatch", 1.82f, 0.9f), ("WarThomas", 1.82f, 1f), ("WarTalina", 1.72f, 0.8f), ("WarYiLiang", 1.82f, 0.8f)
+            ("WarOrion", 1.82f, 0.9f, ""), ("WarOrionEyepatch", 1.82f, 0.9f, ""), ("WarThomas", 1.82f, 1f, ""), ("WarTalina", 1.72f, 0.8f, ""), ("WarYiLiang", 1.82f, 0.8f, ""),
+            // A soldier of Hamadalia, for the nightmare of the Minotaurus: Flacario's model, with elbows and knees
+            ("Legionary", 2.02f, 0.8f, "Flacario")
         };
 
         static string WarPrefab(string model) => $"{Root}Resources/Nightmare/Cast/{model}.prefab";
@@ -26,12 +29,22 @@ namespace Nostravector.EditorTools
         }
 
         [UnityEditor.MenuItem("Tools/Nostravector/Rebuild the war's people")]
-        static void RebuildWar()
+        static void RebuildWar() => BuildWar(false);
+
+        /// <summary>All of them, or only those that are missing.</summary>
+        static void BuildWar(bool missing)
         {
-            foreach (var (model, height, lookRange) in War)
+            foreach (var (model, height, lookRange, wears) in War)
             {
                 string art = "Art/Cast/" + model;
-                if (!File.Exists($"{Root}{art}.fbx")) continue;
+                if (!File.Exists($"{Root}{art}.fbx") || missing && WarIsWhole(model)) continue;
+                if (wears.Length > 0)
+                {
+                    Model(art + ".fbx", ModelImporterAnimationType.Generic);
+                    var same = Load<Material>($"Settings/Cast/{wears}.mat");
+                    BuildFigure(art, "Resources/Nightmare/Cast/" + model, same, () => same, height, 1f, lookRange);
+                    continue;
+                }
                 Texture(art + "_Normal.png", t => t.textureType = TextureImporterType.NormalMap);
                 Texture(art + "_Surface.png", t => { t.sRGBTexture = false; t.alphaSource = TextureImporterAlphaSource.FromInput; t.alphaIsTransparency = false; t.textureCompression = TextureImporterCompression.CompressedHQ; });
                 Texture(art + "_BaseColor.jpg", t => t.textureCompression = TextureImporterCompression.CompressedHQ);

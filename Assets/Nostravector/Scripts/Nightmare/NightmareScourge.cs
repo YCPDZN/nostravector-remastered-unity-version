@@ -31,7 +31,7 @@ namespace Nostravector
                 key = new Color(0.82f, 0.89f, 1f), rim = new Color(0.62f, 0.76f, 1f), other = new Color(0.50f, 0.60f, 0.78f), power = 0.95f, rims = 30f
             };
 
-        static readonly Color Bluegrass = Items.Hex(0x474C92), Reds = Items.Hex(0xB8281A), Bronze_ = Items.Hex(0x8A6A34), Toga = Items.Hex(0x7E1C1C), Basalt = Items.Hex(0x352D2E), Cinder = Items.Hex(0x4A3D3E), Horn_ = Items.Hex(0xA8957A),
+        static readonly Color Bluegrass = Items.Hex(0x474C92), Reds = Items.Hex(0xB8281A), Basalt = Items.Hex(0x352D2E), Cinder = Items.Hex(0x4A3D3E), Horn_ = Items.Hex(0xA8957A),
             Lava_ = new Color(1f, 0.34f, 0.06f), Hot = new Color(1f, 0.62f, 0.20f), Crust = Items.Hex(0x3B3E45);
 
         /// <summary>Whether it is one of theirs.</summary>
@@ -58,7 +58,7 @@ namespace Nostravector
                     Glow(root, new Color(0.86f, 0.34f, 0.22f), 30f, 0.45f);
                     Drifts(new Color(1f, 0.46f, 0.14f), "Embers", 200, new Vector3(0f, 6f, 4f), new Vector3(30f, 13f, 26f));
                     Lit(-6.5f, 1.6f, 6.5f, 12f, 22f); Lit(7f, 1.6f, 8f, 12f, 22f);
-                    Swarm.Begin(root, new Vector3(0f, 15f, -6f), few ? 9 : 26);
+                    Swarm.Begin(root, new Vector3(0f, 15f, -6f), few ? 6 : 18);
                     break;
                 case Mintropolis:
                 case Breach:
@@ -70,7 +70,7 @@ namespace Nostravector
                     Drifts(new Color(1f, 0.36f, 0.08f), "Rain", 150, new Vector3(0f, 9f, -4f), new Vector3(34f, 18f, 34f), 6.5f);
                     foreach (int s in new[] { -1, 1 }) { Lit(s * 10.5f, 2.2f, -7f, 15f, 34f); Lit(s * 10f, 1.4f, 5f, 12f, 22f); }
                     Lit(0f, 4f, -16f, 16f, set == Mintropolis ? 0f : 30f);
-                    if (set != Vigil) Swarm.Begin(root, new Vector3(0f, 21f, -24f), few ? 6 : 16);
+                    if (set != Vigil) Swarm.Begin(root, new Vector3(0f, 21f, -24f), few ? 5 : 12);
                     break;
                 case Quenched:
                     Sky(root, (0f, 0x0B0E15), (0.5f, 0x465162), (0.54f, 0x363F4E), (0.66f, 0x1C222D), (1f, 0x080A10));
@@ -150,14 +150,14 @@ namespace Nostravector
                 pen.Paint(Items.Hex(0x1C1A34)).Tube(foot + new Vector3(0f, tall, 0f), foot + new Vector3(0f, tall * 1.22f, 0f), wide * 0.34f, 0.05f, 6, false);
             }
 
-            for (int row = 0; row < 5; row++)
-                for (int i = 0; i < 9; i++)
+            for (int row = 0; row < 4; row++)
+                for (int i = 0; i < 8; i++)
                 {
-                    float z = -11.5f - row * 2.2f + pen.Next(-0.25f, 0.25f), x = -2.4f - i * 1.2f - (i > 4 ? 1f : 0f) + pen.Next(-0.3f, 0.3f) - (row & 1) * 1.1f;
-                    Soldier(pen, new Vector3(x, High(x, z), z), pen.Next(-7f, 7f), pen.Next(2.3f, 2.6f), Iron, Brass, Violet, i % 2 == 0);
-                    x = 2.8f + i * 1.7f + (row & 1) * 0.8f;
-                    z = -11f - row * 2.1f;
-                    Legionary(pen, new Vector3(x, High(x, z), z), pen.Next(-3f, 3f));
+                    float z = -11.5f - row * 2.6f + pen.Next(-0.25f, 0.25f), x = -2.8f - i * 2.1f + pen.Next(-0.2f, 0.2f) - (row & 1) * 1.0f;
+                    Muster(pen, Army.Conqrix, new Vector3(x, High(x, z), z), pen.Next(-7f, 7f), 0.96f, 1.06f, (i + row) % 3 == 1 ? "StandB" : "StandA", i % 3 == 2 ? "weapon.spear.obsidian" : "weapon.axe.obsidian");
+                    x = 2.8f + i * 1.8f + (row & 1) * 0.9f;
+                    z = -11f - row * 2.2f;
+                    Muster(pen, Army.Hamadalian, new Vector3(x, High(x, z), z), pen.Next(-3f, 3f), 0.96f, 1.02f, row == 0 ? "StandB" : "StandA", "weapon.spear.gold");
                 }
             for (int i = 0; i < 3; i++) Eagle(pen, new Vector3(4.4f + i * 5.2f, 0f, -10.1f - i * 0.3f));
 
@@ -167,87 +167,29 @@ namespace Nostravector
                 pen.Paint(Coal).Ring(new Vector3(x, High(x, z) - 0.02f, z), 0f, size * 2.6f, 0.05f, 11);
                 Fire(pen, new Vector3(x, High(x, z), z), size);
             }
-            for (int row = 0; row < 4; row++)
-                for (int i = 0; i < 11; i++)
+            for (int row = 0; row < 3; row++)
+                for (int i = 0; i < 9; i++)
                 {
-                    float x = (i - 5) * 2.9f + pen.Next(-0.5f, 0.5f) + (row & 1) * 1.4f, z = 10.8f + row * 3f + pen.Next(-0.5f, 0.5f);
+                    float x = (i - 4) * 3.3f + pen.Next(-0.4f, 0.4f) + (row & 1) * 1.6f, z = 11.2f + row * 3.5f + pen.Next(-0.5f, 0.5f);
                     // Not in the river, and not in front of the camera
                     if (x < -11.5f) continue;
-                    Fiend(pen, new Vector3(x, High(x, z), z), 180f + pen.Next(-14f, 14f), pen.Next(2.4f, 2.8f), i % 3 == 0, row < 2);
+                    Muster(pen, Army.Minotaurus, new Vector3(x, High(x, z), z), 180f + pen.Next(-14f, 14f), 0.98f, 1.12f, Mood_(i + row * 2));
                 }
         }
 
-        /// <summary>One of the legions of Hamadalia: bronze, crimson, and a shield nearly as tall as he is.</summary>
-        static void Legionary(Pen pen, Vector3 at, float turn)
-        {
-            Soldier(pen, at, turn, 1.95f, Bronze_, Toga, new Color(0.95f, 0.70f, 0.28f), true);
-            pen.At(at, turn);
-            pen.Paint(Items.Hex(0x4F7A3A)).Box(0f, 1.74f, 0.13f, 0.17f, 0.17f, 0.06f);
-            Worn(pen, Toga, 0.12f).Box(-0.12f, 0.84f, 0.42f, 0.78f, 1.36f, 0.07f, 0.94f);
-            pen.Paint(Gold).Box(-0.12f, 0.84f, 0.46f, 0.10f, 1.20f, 0.03f).Box(-0.12f, 0.90f, 0.465f, 0.30f, 0.30f, 0.05f, 0.7f);
-            pen.At(Vector3.zero);
-        }
+        /// <summary>Some roar, and the others wait.</summary>
+        static string Mood_(int i) => (i % 4) switch { 0 => "StandB", 1 => "StandA", 2 => "Roar", _ => "StandA" };
 
         /// <summary>What the legions carry in front of them.</summary>
         static void Eagle(Pen pen, Vector3 at)
         {
             pen.At(at);
             pen.Paint(Dark).Tube(Vector3.zero, new Vector3(0f, 4.3f, 0f), 0.05f, 0.04f, 6);
-            pen.Paint(Toga).Box(0f, 3.35f, 0.05f, 0.86f, 0.80f, 0.04f, 0.92f);
+            pen.Paint(Items.Hex(0x22325E)).Box(0f, 3.35f, 0.05f, 0.86f, 0.80f, 0.04f, 0.92f);
             pen.Paint(Gold).Box(0f, 3.80f, 0.05f, 1.05f, 0.07f, 0.08f).Crystal(new Vector3(0f, 4.25f, 0f), Vector3.up, 0.12f, 0.46f);
             for (int s = -1; s <= 1; s += 2)
                 for (int k = 0; k < 4; k++) pen.Tube(new Vector3(s * 0.05f, 4.48f, 0f), new Vector3(s * (0.66f - k * 0.10f), 4.86f - k * 0.17f, -0.03f), 0.05f, 0.012f, 4, false);
             pen.At(Vector3.zero);
-        }
-
-        /// <summary>One of the Scourge from far enough away: horns, and wings that are half open.</summary>
-        static void Fiend(Pen pen, Vector3 at, float turn, float tall, bool spear, bool wings, bool cold = false)
-        {
-            Bull(pen, at, turn, tall, spear, cold);
-            if (!wings) return;
-            pen.At(at, turn);
-            Wing(pen, tall / 2f, new Vector3(0f, 1.45f, -0.16f) * (tall / 2f), 0f, -1);
-            Wing(pen, tall / 2f, new Vector3(0f, 1.45f, -0.16f) * (tall / 2f), 0f, 1);
-            pen.At(Vector3.zero);
-        }
-
-        /// <summary>Four fingers and the skin between them, seen from both sides.</summary>
-        static void Wing(Pen pen, float s, Vector3 root, float open, int side)
-        {
-            var tips = new[] { new Vector3(0.62f, 0.95f, -0.15f), new Vector3(1.20f, 0.62f, -0.28f), new Vector3(1.24f, -0.05f, -0.34f), new Vector3(0.92f, -0.55f, -0.30f), new Vector3(0.42f, -0.70f, -0.18f) };
-            Vector3 T(int i) => root + new Vector3(tips[i].x * side * (1f + open * 0.45f), tips[i].y * (1f - open * 0.35f), tips[i].z) * s;
-            for (int i = 0; i < tips.Length - 1; i++)
-            {
-                Vector3 a = T(i), b = T(i + 1), dip = Vector3.Lerp(Vector3.Lerp(a, b, 0.5f), root, 0.20f);
-                Worn(pen, Items.Hex(0x5A1A12), 0.2f).Triangle(root, a, dip).Triangle(root, dip, a).Triangle(root, dip, b).Triangle(root, b, dip);
-                pen.Paint(Items.Hex(0x261412)).Tube(root, a, 0.045f * s, 0.012f * s, 4, false);
-            }
-        }
-
-        /// <summary>One that flies, in two parts: what stays as it is, and a wing that beats.</summary>
-        public static void DrawFlyer(Pen pen, int part)
-        {
-            if (part == 0)
-            {
-                Color hide = Items.Hex(0x4A1A14);
-                pen.Paint(hide).Box(0f, 0f, 0f, 0.62f, 0.44f, 1.05f, 0.8f).Box(0f, 0.10f, 0.72f, 0.30f, 0.30f, 0.36f);
-                for (int s = -1; s <= 1; s += 2)
-                {
-                    pen.Paint(Horn_).Tube(new Vector3(s * 0.12f, 0.22f, 0.72f), new Vector3(s * 0.38f, 0.44f, 0.86f), 0.06f, 0.006f, 5, false);
-                    pen.Paint(hide).Tube(new Vector3(s * 0.18f, -0.05f, -0.45f), new Vector3(s * 0.24f, -0.22f, -1.35f), 0.13f, 0.05f, 5);
-                    pen.Shine(Hot).Box(s * 0.07f, 0.13f, 0.91f, 0.05f, 0.03f, 0.02f);
-                }
-                pen.Paint(hide).Tube(new Vector3(0f, 0f, -0.5f), new Vector3(0f, -0.10f, -2.0f), 0.08f, 0.01f, 5, false);
-                return;
-            }
-            Vector3 root = Vector3.zero;
-            var tips = new[] { new Vector3(1.7f, 0f, 0.55f), new Vector3(2.35f, 0f, -0.25f), new Vector3(1.65f, 0f, -0.95f), new Vector3(0.75f, 0f, -1.05f), new Vector3(0f, 0f, -0.55f) };
-            for (int i = 0; i < tips.Length - 1; i++)
-            {
-                Vector3 a = tips[i], b = tips[i + 1], dip = Vector3.Lerp((a + b) * 0.5f, root, 0.18f);
-                pen.Paint(Pen.Shade(Items.Hex(0x5A1A12), 1f + i * 0.08f)).Triangle(root, a, dip).Triangle(root, dip, a).Triangle(root, dip, b).Triangle(root, b, dip);
-                pen.Paint(Items.Hex(0x261412)).Tube(root, a, 0.05f, 0.012f, 4, false);
-            }
         }
 
         // ------------------------------------------------------------ Mintropolis
@@ -389,21 +331,26 @@ namespace Nostravector
             // Whoever is outside
             if (host)
             {
-                for (int row = 0; row < 5; row++)
+                for (int row = 0; row < 4; row++)
                     for (int i = 0; i < 8; i++)
                     {
-                        float x = (i - 3.5f) * 2.3f + pen.Next(-0.25f, 0.25f) + (row & 1) * 0.8f, z = 12f + row * 2.4f + pen.Next(-0.3f, 0.3f);
-                        Soldier(pen, new Vector3(x, 0f, z), 180f + pen.Next(-6f, 6f), pen.Next(1.86f, 2.05f), Indigo, Teal, Lit, row < 3 && i % 2 == 0);
+                        float x = (i - 3.5f) * 2.3f + pen.Next(-0.2f, 0.2f) + (row & 1) * 0.8f, z = 12f + row * 2.5f + pen.Next(-0.3f, 0.3f);
+                        Muster(pen, Army.Taredesiban, new Vector3(x, 0f, z), 180f + pen.Next(-6f, 6f), 0.96f, 1.04f, (i + row) % 3 == 0 ? "StandB" : "StandA", i % 3 == 1 ? "weapon.sword.lunar" : "weapon.spear.lunar");
                     }
                 for (int i = 0; i < 6; i++) Standard(pen, new Vector3((i - 2.5f) * 3.3f, 0f, 11f + (i & 1) * 4f), 180f, Teal, Lit, 6.4f);
-                if (!broken) for (int i = 0; i < 14; i++) Fiend(pen, new Vector3((i < 7 ? -1f : 1f) * (8.2f + i % 7 * 2.3f), 8.0f, GateAt - 0.6f), pen.Next(-10f, 10f), pen.Next(2.4f, 2.8f), i % 2 == 0, true);
+                if (!broken) for (int i = 0; i < 12; i++) Muster(pen, Army.Minotaurus, new Vector3((i < 6 ? -1f : 1f) * (8.4f + i % 6 * 2.7f), 8.25f, GateAt - 0.9f), pen.Next(-10f, 10f), 0.98f, 1.10f, Mood_(i));
                 return;
             }
             // His own, along both sides
             for (int s = -1; s <= 1; s += 2)
                 for (int row = 0; row < 2; row++)
-                    for (int i = 0; i < 8; i++)
-                        Fiend(pen, new Vector3(s * (6.6f + row * 1.3f) + pen.Next(-0.2f, 0.2f), 0f, -6.2f + i * 2.7f + row * 1.2f), s * -90f + pen.Next(-10f, 10f), pen.Next(2.35f, 2.75f), (i + row) % 3 == 0, row == 1, cold);
+                    for (int i = 0; i < 8 - row; i++)
+                    {
+                        float x = s * (6.7f + row * 1.9f), z = -6.4f + i * 2.8f + row * 1.4f;
+                        // Not on top of a post of the road
+                        if (row == 1 && Mathf.Abs(Mathf.Repeat(z + 2.5f + 3.5f, 7f) - 3.5f) < 0.9f) continue;
+                        Muster(pen, Army.Minotaurus, new Vector3(x, 0f, z), s * -90f + pen.Next(-10f, 10f), 0.97f, 1.10f, cold ? "Low" : Mood_(i + row), "", cold);
+                    }
         }
 
         /// <summary>A horn as tall as a house, or what is left of one.</summary>
@@ -424,7 +371,7 @@ namespace Nostravector
     /// <summary>The Scourge in the air: they come over in a loose circle, and every one of them beats its wings to its own time.</summary>
     public class Swarm : MonoBehaviour
     {
-        class Flyer { public Transform it, left, right; public float round, wide, high, speed, seed, size; }
+        class Flyer { public Transform it, left, right; public float round, wide, high, speed, seed; }
 
         Flyer[] all;
         Vector3 middle;
@@ -438,25 +385,14 @@ namespace Nostravector
             var pen = new Pen().Seed(count);
             for (int i = 0; i < count; i++)
             {
-                var f = swarm.all[i] = new Flyer { round = i * 2.399f, wide = pen.Next(12f, 34f), high = pen.Next(-3f, 9f), speed = pen.Next(6f, 9f), seed = pen.Next(0f, 9f), size = pen.Next(1f, 1.5f) };
-                f.it = Part("One of them", swarm.transform, 0);
-                f.right = Part("Wing", f.it, 1);
-                f.left = Part("Wing", f.it, 1);
-                f.right.localPosition = new Vector3(0.16f, 0.16f, 0.15f);
-                f.left.localPosition = new Vector3(-0.16f, 0.16f, 0.15f);
-                f.it.localScale = Vector3.one * f.size;
+                var it = new GameObject("One of them").transform;
+                it.SetParent(swarm.transform, false);
+                // Without the models there is nobody in the sky.
+                if (!(Crowd.Flyer(it, i % 5) is (Transform left, Transform right))) { swarm.all = System.Array.Empty<Flyer>(); return; }
+                var f = swarm.all[i] = new Flyer { it = it, left = left, right = right, round = i * 2.399f, wide = pen.Next(12f, 34f), high = pen.Next(-3f, 9f), speed = pen.Next(6f, 9f), seed = pen.Next(0f, 9f) };
+                it.localScale = Vector3.one * pen.Next(1f, 1.25f);
             }
             swarm.Update();
-        }
-
-        static Transform Part(string name, Transform under, int part)
-        {
-            var o = new GameObject(name).transform;
-            o.SetParent(under, false);
-            var pen = new Pen();
-            NightmareSets.DrawFlyer(pen, part);
-            Shown.Under(o, pen, name, false);
-            return o;
         }
 
         void Update()
@@ -467,10 +403,8 @@ namespace Nostravector
                 float a = f.round + t * f.speed / f.wide, beat = Mathf.Sin(t * 5.2f + f.seed * 3f);
                 f.it.localPosition = middle + new Vector3(Mathf.Sin(a) * f.wide, f.high + Mathf.Sin(t * 0.6f + f.seed) * 1.2f - beat * 0.22f, Mathf.Cos(a) * f.wide * 0.7f);
                 f.it.localRotation = Quaternion.LookRotation(new Vector3(Mathf.Cos(a), 0f, -Mathf.Sin(a) * 0.7f)) * Quaternion.Euler(-6f, 0f, -16f);
-                f.right.localRotation = Quaternion.Euler(0f, 0f, 14f + 34f * beat);
-                // The other one is the same wing turned over
-                f.left.localRotation = Quaternion.Euler(0f, 0f, -14f - 34f * beat);
-                f.left.localScale = new Vector3(-1f, 1f, 1f);
+                f.right.localRotation = Quaternion.Euler(0f, 0f, 6f + 30f * beat);
+                f.left.localRotation = Quaternion.Euler(0f, 0f, -6f - 30f * beat);
             }
         }
     }

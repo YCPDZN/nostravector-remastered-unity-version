@@ -97,6 +97,7 @@ namespace Nostravector
             var root = new GameObject(set).transform;
             root.SetParent(parent, false);
             var pen = new Pen().Seed(set.Length * 31);
+            Posts.Clear();
             if (set == Carax) DrawCarax(pen);
             else if (set == Alphinos) DrawAlphinos(pen);
             else if (set == Spira) DrawSpira(pen, false);
@@ -120,6 +121,7 @@ namespace Nostravector
             else if (!DrawScourge(pen, set)) DrawCabin(pen);
             // Indoors only people throw shadows: the key light comes from behind the camera, straight through the roof.
             Shown.Under(root, pen, set, set == Carax);
+            Crowd.Begin(root, Posts);
             if (set == Carax) Hole(root);
             Furnish(root, set);
             Foretell(root, set);
@@ -688,23 +690,11 @@ namespace Nostravector
                 pen.Shine(lava).Quad(low - side, top - side * 0.6f, top + side * 0.6f, low + side);
             }
             for (int k = -1; k <= 1; k += 2) Fire(pen, foot + new Vector3(k * 2.9f + 0.6f, 0.2f, 1.7f), 0.55f);
-            for (int i = 0; i < 9; i++)
+            for (int i = 0; i < 7; i++)
             {
-                float a = Mathf.Lerp(-1.9f, 1.9f, i / 8f), r = i % 2 == 0 ? 4.3f : 5.4f;
-                var at = foot + new Vector3(Mathf.Sin(a) * r, 0.2f, 1.6f - Mathf.Cos(a) * r * 0.45f);
-                Bull(pen, at, pen.Next(8f, 30f), pen.Next(2.5f, 2.8f), i % 2 == 0);
+                float a = Mathf.Lerp(-1.9f, 1.9f, i / 6f), r = i % 2 == 0 ? 4.6f : 5.8f;
+                Muster(pen, Army.Minotaurus, foot + new Vector3(Mathf.Sin(a) * r, 0.2f, 1.6f - Mathf.Cos(a) * r * 0.45f), pen.Next(8f, 30f), 0.98f, 1.10f, Mood_(i));
             }
-        }
-
-        /// <summary>One of the Minotaurus: a soldier like the others, and horns. When they are cold, there is no fire in them.</summary>
-        static void Bull(Pen pen, Vector3 at, float turn, float tall, bool spear, bool cold = false)
-        {
-            Soldier(pen, at, turn, tall, Items.Hex(cold ? 0x352C2B : 0x4A2A1E), Items.Hex(cold ? 0x3C2522 : 0x6A1D10), cold ? new Color(0.10f, 0.11f, 0.13f) : new Color(1f, 0.42f, 0.10f), spear);
-            float s = tall / 2f;
-            pen.At(at, turn);
-            for (int k = -1; k <= 1; k += 2)
-                pen.Paint(Items.Hex(0xB9A68A)).Tube(new Vector3(k * 0.10f, 1.90f, 0.02f) * s, new Vector3(k * 0.34f, 1.98f, 0.06f) * s, 0.060f * s, 0.048f * s, 6).Tube(new Vector3(k * 0.33f, 1.97f, 0.06f) * s, new Vector3(k * 0.42f, 2.30f, 0.14f) * s, 0.048f * s, 0.004f, 6, false);
-            pen.At(Vector3.zero);
         }
 
         /// <summary>
@@ -767,15 +757,15 @@ namespace Nostravector
             }
 
             // Two hosts, for as far as anybody can see
-            for (int row = 0; row < 5; row++)
-                for (int i = 0; i < 15; i++)
+            for (int row = 0; row < 4; row++)
+                for (int i = 0; i < 13; i++)
                 {
-                    float x = (i - 7) * 2.5f + pen.Next(-0.35f, 0.35f) + (row & 1) * 1.2f, z = 12.4f + row * 2.5f + pen.Next(-0.3f, 0.3f);
-                    Soldier(pen, new Vector3(x, High(x, z), z), 180f + pen.Next(-7f, 7f), pen.Next(1.86f, 2.05f), Indigo, Teal, Lit, row < 3 && i % 2 == 0);
-                    z = -13.0f - row * 2.8f + pen.Next(-0.3f, 0.3f);
+                    float x = (i - 6) * 2.6f + pen.Next(-0.3f, 0.3f) + (row & 1) * 1.3f, z = 12.6f + row * 2.7f + pen.Next(-0.3f, 0.3f);
+                    Muster(pen, Army.Taredesiban, new Vector3(x, High(x, z), z), 180f + pen.Next(-7f, 7f), 0.96f, 1.04f, (i + row) % 3 == 0 ? "StandB" : "StandA", i % 3 == 1 ? "weapon.sword.lunar" : "weapon.spear.lunar");
+                    z = -13.2f - row * 3.0f + pen.Next(-0.3f, 0.3f);
                     // The Minotaurus stand there
-                    if (row < 2 && Mathf.Abs(x - CragAt.x) < 6.2f) continue;
-                    Soldier(pen, new Vector3(x, High(x, z), z), pen.Next(-7f, 7f), pen.Next(2.3f, 2.6f), Iron, Brass, Violet, row < 3 && i % 2 == 1);
+                    if (row < 2 && Mathf.Abs(x - CragAt.x) < 6.4f) continue;
+                    Muster(pen, Army.Conqrix, new Vector3(x, High(x, z), z), pen.Next(-7f, 7f), 0.96f, 1.06f, (i + row) % 3 == 1 ? "StandB" : "StandA", i % 3 == 2 ? "weapon.spear.obsidian" : "weapon.axe.obsidian");
                 }
             DrawCrag(pen);
             for (int i = 0; i < 8; i++)
@@ -796,29 +786,6 @@ namespace Nostravector
                     Worn(pen, of, worn).Quad(P(x, z), P(x, z + step), P(x + step, z + step), P(x + step, z));
                 }
             pen.Paint(Pen.Shade(of, 0.6f)).Box(0f, -4.4f, 0f, 600f, 1f, 600f);
-        }
-
-        /// <summary>One of many, from far enough away: armour, a cape, two points of light, and a spear or not.</summary>
-        static void Soldier(Pen pen, Vector3 at, float turn, float tall, Color plate, Color cloth, Color light, bool spear)
-        {
-            pen.At(at, turn);
-            float s = tall / 2f;
-            for (int k = -1; k <= 1; k += 2)
-            {
-                pen.Paint(Pen.Shade(plate, 0.8f)).Box(k * 0.15f * s, 0.46f * s, 0f, 0.20f * s, 0.92f * s, 0.24f * s, 0.86f);
-                Worn(pen, plate).Box(k * 0.37f * s, 1.55f * s, 0f, 0.30f * s, 0.24f * s, 0.36f * s, 0.7f);
-                pen.Paint(Pen.Shade(plate, 0.85f)).Box(k * 0.41f * s, 1.15f * s, 0.03f * s, 0.15f * s, 0.72f * s, 0.18f * s, 1.15f);
-            }
-            Worn(pen, plate).Box(0f, 1.24f * s, 0f, 0.56f * s, 0.70f * s, 0.34f * s, 1.18f);
-            Worn(pen, plate).Dome(new Vector3(0f, 1.80f * s, 0f), new Vector3(0.13f, 0.20f, 0.15f) * s, -1f, 1f, 8, 4);
-            Worn(pen, cloth, 0.16f).Box(0f, 0.92f * s, -0.22f * s, 0.74f * s, 1.30f * s, 0.05f * s, 0.7f);
-            pen.Shine(light).Box(0f, 1.36f * s, 0.215f * s, 0.10f * s, 0.10f * s, 0.02f);
-            if (spear)
-            {
-                pen.Paint(Dark).Tube(new Vector3(0.50f, 0f, 0.16f) * s, new Vector3(0.50f, 2.55f, 0.16f) * s, 0.022f, 0.022f, 5, false);
-                pen.Shine(light).Tube(new Vector3(0.50f, 2.50f, 0.16f) * s, new Vector3(0.50f, 2.92f, 0.16f) * s, 0.055f, 0.004f, 5, false);
-            }
-            pen.At(Vector3.zero);
         }
 
         /// <summary>A long banner on a pole, with the crown of nine points that Timpur has carried ever since.</summary>
@@ -872,7 +839,7 @@ namespace Nostravector
                     for (int i = 0; i < 8; i++)
                     {
                         float x = s * (8.6f + row * 1.7f), z = -14f + i * 2.3f + (row & 1) * 1.1f;
-                        Soldier(pen, new Vector3(x, 0f, z), s * -90f + pen.Next(-8f, 8f), pen.Next(1.9f, 2.06f), Items.Hex(0x141014), Items.Hex(0x6A0D12), Blood_, row == 0 || i % 2 == 0);
+                        Muster(pen, Army.Zealot, new Vector3(x, 0f, z), s * -90f + pen.Next(-8f, 8f), 0.96f, 1.04f, (i + row) % 4 == 1 ? "StandB" : "StandA", i % 3 == 1 ? "weapon.sword.ruby" : "weapon.spear.ruby");
                     }
                 // Pyres, further off
                 for (int k = 0; k < 3; k++) Fire(pen, new Vector3(s * (15f + k * 6f), 0f, -20f + k * 12f), 1.7f + k * 0.4f);
@@ -906,7 +873,7 @@ namespace Nostravector
             foreach (var (x, y, z, r, turn) in new[] { (-6.6f, 1.6f, 13.6f, 2.3f, 18f), (6.9f, 1.1f, 13.0f, 1.8f, -24f), (-10.5f, 2.6f, 17f, 3.4f, 8f), (10.8f, 3.0f, 18f, 3.7f, -10f) }) Gear(pen, new Vector3(x, y, z), r, turn);
             for (int row = 0; row < 2; row++)
                 for (int i = 0; i < 9; i++)
-                    if (Mathf.Abs(i - 4) > 0) Soldier(pen, new Vector3((i - 4) * 2.3f + row * 1.1f, 0f, 17.5f + row * 2.4f), 180f + pen.Next(-8f, 8f), pen.Next(1.8f, 2.0f), Items.Hex(0x3A3F48), Items.Hex(0x2A2C34), new Color(0.25f, 0.75f, 0.45f), i % 2 == 0);
+                    if (i != 4) Muster(pen, Army.Grob, new Vector3((i - 4) * 2.3f + row * 1.1f, 0f, 17.5f + row * 2.4f), 180f + pen.Next(-8f, 8f), 0.96f, 1.05f, (i + row) % 3 == 0 ? "StandB" : "StandA", new[] { "weapon.axe.metal", "weapon.spear.metal", "weapon.sword.metal" }[i % 3]);
         }
 
         /// <summary>Four black steps, a bowl of fire, and behind it a wall with the crown on it.</summary>

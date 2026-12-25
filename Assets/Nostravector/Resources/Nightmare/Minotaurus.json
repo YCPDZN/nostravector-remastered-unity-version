@@ -13,8 +13,8 @@
     {"id": "obs", "who": "OBSIDNIA", "file": "obsidnia", "arms": "weapon.sword.obsidian", "edge": "#B24DFF"},
     {"id": "king", "who": "TAREDESIBA I", "file": "timpur", "limbs": true, "arms": "weapon.sword.lunar", "edge": "#5CF4FF"},
     {"id": "arch", "who": "", "file": "archamus"},
-    {"id": "ham", "species": "Hamadalian", "armour": "#7E1C1C", "trim": "#C9A24A", "arms": "weapon.spear.gold"},
-    {"id": "h1", "species": "Hamadalian", "armour": "#7E1C1C", "trim": "#8A6A34", "arms": "weapon.spear.gold"},
+    {"id": "ham", "model": "Legionary", "arms": "weapon.spear.gold"},
+    {"id": "h1", "model": "Legionary", "arms": "weapon.spear.gold"},
     {"id": "c1", "species": "Conqrix", "armour": "#423932", "trim": "#774781", "arms": "weapon.axe.obsidian"},
     {"id": "m1", "who": "ONE OF THE SCOURGE", "species": "Minotaurus", "skin": 1, "hair": 5, "armour": "#3A3F4B", "trim": "#FF7A30", "dark": true},
     {"id": "m2", "species": "Minotaurus", "skin": 4, "hair": 1, "armour": "#1B2130", "trim": "#A9DCFF", "dark": true},
@@ -174,7 +174,7 @@
     },
     {
       "set": "mintropolis", "small": "MINTROPOLIS", "big": "THE KING AT THE GATE", "seconds": 6.4,
-      "from": [-5.6, 10.6, 26], "to": [-3.2, 8.4, 20.5], "at": [0, 3.8, -9], "angle": 50,
+      "from": [-6.6, 8.6, 31], "to": [-4.2, 6.4, 26], "at": [0, 3.6, -4], "angle": 50,
       "place": [
         {"id": "crown", "x": 0, "z": -10, "yaw": 0, "y": 6.4, "pose": "open"},
         {"id": "king", "x": 0, "z": 4.4, "yaw": 180},
