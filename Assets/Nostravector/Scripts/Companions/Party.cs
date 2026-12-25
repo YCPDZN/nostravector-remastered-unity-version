@@ -58,10 +58,7 @@ namespace Nostravector
         /// <summary>The sheet that is open is this one.</summary>
         public bool Open => open && ui.Sheet.Open;
         bool open;
-        /// <summary>It shows the orders, which the number keys also give.</summary>
-        public bool Asking => Open && !trading;
-        bool trading;
-        /// <summary>Whom the number keys talk to. Null for everybody.</summary>
+        /// <summary>Who was given orders last. Null for everybody.</summary>
         Companion chosen;
         int tab;
 
@@ -209,9 +206,6 @@ namespace Nostravector
             return best;
         }
 
-        /// <summary>Whoever was spoken to last if they stand here, or else the closest.</summary>
-        public Companion Beside => chosen != null && chosen.Close ? chosen : All.Where(c => c.Close).OrderBy(c => (c.who.at - player.at).sqrMagnitude).FirstOrDefault();
-
         // ------------------------------------------------------------ levels
 
         public int LevelOf(Companion who) => Levels.Companion(save.growth, who.file);
@@ -261,7 +255,7 @@ namespace Nostravector
             if (mine.Count == 0) page.rows.Add(new CraftRow { label = "Nothing to trade", dim = true, about = "You have no other weapon in your bag. A stone sword can be made anywhere, of wood and stone." });
             page.rows.Add(new CraftRow { label = "Back to orders", chosen = () => Show(tab) });
             ui.Sheet.Show(page);
-            open = trading = true;
+            open = true;
         }
 
         void Swap(Companion who, string given)
@@ -304,7 +298,7 @@ namespace Nostravector
                 bool now = chosen != null ? chosen.Now == order : here.All(c => c.Now == order);
                 page.rows.Add(new CraftRow
                 {
-                    label = Orders[i].label, note = now ? "now" : Mobile.On || i > 4 ? "" : (i + 1).ToString(), about = Orders[i].about,
+                    label = Orders[i].label, note = now ? "now" : "", about = Orders[i].about,
                     chosen = () => { ui.CloseSheet(); Give(chosen, order); }
                 });
             }
@@ -314,16 +308,15 @@ namespace Nostravector
                 string carries = WeaponOf(rival);
                 page.rows.Add(new CraftRow { item = carries, label = "Trade weapons", note = carries != null ? Items.Called(carries) : "empty hands", about = "Give them a weapon out of your bag for the one they carry. They fight with whatever you give them, and what they had is yours to hold.", chosen = () => ShowTrade(rival) });
                 page.rows.Add(new CraftRow { label = "Care to spar?", about = "A friendly bout. Nobody is hurt.", chosen = () => { ui.CloseSheet(); spar(rival); } });
-                page.rows.Add(new CraftRow { label = "Share your supplies", note = Mobile.On ? "" : "6", about = "Two pieces of cloth or coal, or some wood, to keep warm. A good deed: +4.", chosen = () => { ui.CloseSheet(); Shared(rival); } });
-                page.rows.Add(new CraftRow { label = "Intimidate", note = Mobile.On ? "" : "7", about = "Remind them who gives the orders. An evil deed: \u22124.", chosen = () => { ui.CloseSheet(); Threatened(rival); } });
+                page.rows.Add(new CraftRow { label = "Share your supplies", about = "Two pieces of cloth or coal, or some wood, to keep warm. A good deed: +4.", chosen = () => { ui.CloseSheet(); Shared(rival); } });
+                page.rows.Add(new CraftRow { label = "Intimidate", about = "Remind them who gives the orders. An evil deed: \u22124.", chosen = () => { ui.CloseSheet(); Threatened(rival); } });
             }
-            page.rows.Add(new CraftRow { label = "Alignment", note = Mobile.On ? "" : "L", about = "Where you stand between hero and villain, and what your companions have become beside you.", chosen = () => Charted() });
-            page.rows.Add(new CraftRow { label = "Guild", note = Mobile.On ? "" : "U", about = "Those who go where you go, and live where you want to live.", chosen = () => Guild() });
-            page.rows.Add(new CraftRow { label = "Home and rent", note = Mobile.On ? "" : "H", about = "Your roommates, your tenants and what they owe you, and the room you rent in a city.", chosen = () => { ui.CloseSheet(); open = false; Home(); } });
+            page.rows.Add(new CraftRow { label = "Alignment", about = "Where you stand between hero and villain, and what your companions have become beside you.", chosen = () => Charted() });
+            page.rows.Add(new CraftRow { label = "Guild", about = "Those who go where you go, and live where you want to live.", chosen = () => Guild() });
+            page.rows.Add(new CraftRow { label = "Home and rent", about = "Your roommates, your tenants and what they owe you, and the room you rent in a city.", chosen = () => { ui.CloseSheet(); open = false; Home(); } });
             page.rows.Add(new CraftRow { heading = true, label = "IN A LATER UPDATE" });
             if (Mate(CompanionFile.Irie) == null) page.rows.Add(new CraftRow { label = "MC Irie", note = "Chapter III", dim = true, about = IrieLater, chosen = () => ui.Gain(IrieLater, false) });
             page.rows.Add(new CraftRow { label = "More companions", note = "later", dim = true, about = Later, chosen = () => ui.Gain(Later, false) });
-            trading = false;
             ui.Sheet.Show(page);
             open = true;
         }
@@ -333,15 +326,6 @@ namespace Nostravector
             var bond = save.standing.Known(who.file.id) ?? new Bond();
             string rank = who.file.unread ? "unknown" : $"{Morals.Rank(bond.at).ToLowerInvariant()} ({Morals.Number(bond.at)})";
             return $"Alignment: {rank}.   Influence: {bond.influence:0}.";
-        }
-
-        /// <summary>The number keys: to whoever was spoken to last, or to everybody.</summary>
-        public void Quick(Order order)
-        {
-            var here = All.ToList();
-            if (here.Count == 0) return;
-            if (Open) ui.CloseSheet();
-            Give(chosen != null && here.Contains(chosen) ? chosen : here.Count == 1 ? here[0] : null, order);
         }
 
         public void Give(Companion one, Order order)

@@ -7,7 +7,7 @@ namespace Nostravector
     public partial class FrontierView
     {
         VisualElement plan, heatBox, heat, done;
-        Label level, more, planTitle, planPrice, planWhy, heatText, stormText, swapHint, dodgeKey, dodgeHint;
+        Label level, more, planTitle, planPrice, planWhy, heatText, stormText, swapHint, trackKey, trackHint;
         string whyNow;
         float whyUntil, moreUntil;
         int learnt;
@@ -21,7 +21,8 @@ namespace Nostravector
             level = root.Q<Label>("level"); done = root.Q("levelDone"); more = root.Q<Label>("levelMore");
             plan = root.Q("plan"); heatBox = root.Q("heatBox"); heat = root.Q("heat");
             planTitle = root.Q<Label>("planTitle"); planPrice = root.Q<Label>("planPrice"); planWhy = root.Q<Label>("planWhy");
-            heatText = root.Q<Label>("heatText"); stormText = root.Q<Label>("stormText"); swapHint = root.Q<Label>("swapHint"); dodgeKey = root.Q<Label>("dodgeKey"); dodgeHint = root.Q<Label>("dodgeHint");
+            heatText = root.Q<Label>("heatText"); stormText = root.Q<Label>("stormText"); swapHint = root.Q<Label>("swapHint"); trackKey = root.Q<Label>("trackKey"); trackHint = root.Q<Label>("trackHint");
+            Seated(false);
         }
 
         /// <summary>The wanderer's level, and how far it is to the next.</summary>
@@ -51,12 +52,11 @@ namespace Nostravector
             while (entries.Count > LogLines) Drop();
         }
 
-        /// <summary>In a rover the key that changes weapons turns the radio, and there is something to skip instead of to dodge.</summary>
+        /// <summary>In a rover the key that changes weapons turns the radio, and there is something to skip.</summary>
         public void Seated(bool driving)
         {
             swapHint.text = driving ? "Station" : "Weapon";
-            dodgeKey.text = driving ? "R" : "V";
-            dodgeHint.text = driving ? "Next track" : "Dodge";
+            trackKey.style.display = trackHint.style.display = driving ? DisplayStyle.Flex : DisplayStyle.None;
         }
 
         public void CloseSheet()

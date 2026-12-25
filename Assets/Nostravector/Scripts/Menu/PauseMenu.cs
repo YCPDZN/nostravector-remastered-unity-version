@@ -28,7 +28,8 @@ namespace Nostravector
         /// <param name="guild">Opens the page of the guild, where there can be one.</param>
         /// <param name="home">Opens the page about tenants and rent, where there is one.</param>
         /// <param name="phone">The same for the Nostraphone.</param>
-        public PauseMenu(VisualElement root, Func<ExpeditionSave> current, Action resumed, Action leave, Action chart = null, Action phone = null, Action guild = null, Action home = null)
+        /// <param name="orders">Opens the orders for the companions, where they have no button on the glass.</param>
+        public PauseMenu(VisualElement root, Func<ExpeditionSave> current, Action resumed, Action leave, Action chart = null, Action phone = null, Action guild = null, Action home = null, Action orders = null)
         {
             this.resumed = resumed;
             // The style sheets may sit on the screen beside this rather than on the root above it.
@@ -41,6 +42,7 @@ namespace Nostravector
             title.AddToClassList("view__title");
             list.Add(title);
             Add("RESUME", Close);
+            if (orders != null) Add("ORDERS", () => { Close(); orders(); });
             if (chart != null) Add("ALIGNMENT", () => { Close(); chart(); });
             if (phone != null) Add("NOSTRAPHONE", () => { Close(); phone(); });
             if (guild != null) Add("GUILD", () => { Close(); guild(); });

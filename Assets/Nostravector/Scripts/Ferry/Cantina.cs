@@ -277,7 +277,7 @@ namespace Nostravector
 
         static string Hands => Gamepad.current != null && Gamepad.current.wasUpdatedThisFrame
             ? "X  PUNCH     Y  UPPERCUT     B  GRAB AND SLAM     LT  BLOCK     RT  RAGE"
-            : "WASD  MOVE     J / LEFT CLICK  PUNCH     K / RIGHT CLICK  UPPERCUT     E  GRAB AND SLAM     SHIFT  BLOCK     F  RAGE, WHEN IT IS FULL";
+            : "WASD  MOVE     CLICK  PUNCH     RIGHT CLICK  UPPERCUT     E  GRAB AND SLAM     SHIFT  BLOCK     F  RAGE, WHEN IT IS FULL";
 
         Fists ReadFists()
         {

@@ -32,10 +32,10 @@ A sci-fi game made in Unity: the Unity version of Nostravector Remastered.
 - The whole Earth: Antarctica is one end of a planet 1,000 km around with the real continents, seas and climates. It can be crossed on foot, by jetpack and swimming, with a 40-minute day. The world has a time of its own, shown under the name of the place: it only goes on while you play, and it is kept in the save. The Nostraphone shows the real time. The map (M) shows where you are and how many of the seven continents you have reached
 - Finding James: his tracks lead from the station to a meeting with Silas Brennan, an armoured officer of Terra Imperia. Speak to him afterwards and he comes along
 - Levels, as in the browser game: a wanderer learns from the story, from new places and continents, from mining, felling, crafting, building and walking, and from sparring, more so against somebody better. The first level takes 200 XP, the highest is 100, and the difficulty has its say. Each level brings 2 more health and 1% harder blows, in a bout as well as against Croxian and the lions. Levels 20, 50 and 80 make mining and felling faster. The level and its bar are in the corner of the screen. Companions come with a level of their own and rise with you from the day you met. A save from before there were levels gets what its wanderer has already lived through, and a wanderer who is sent into the world goes on from the level they had
-- Give orders: every companion takes them, James, Thomas, Javek and Sevirrus alike. Press G (d-pad left, or ORDERS on a phone), or walk up to one of them and press E. Mine, Explore, Meet me back at base, Wander around, Follow me, or Build a house near me; keys 1 to 5 give the first five straight away. Orders go to one of them or to everyone, and each answers in their own voice. What they dig up goes into your bag. *More companions will be added in a later update*
+- Give orders: every companion takes them, James, Thomas, Javek and Sevirrus alike. Walk up to one of them and press E, or choose **Orders** in the pause menu (d-pad left, or ORDERS on a phone). Mine, Explore, Meet me back at base, Wander around, Follow me, or Build a house near me. Orders go to one of them or to everyone, and each answers in their own voice. What they dig up goes into your bag. *More companions will be added in a later update*
 - Trading weapons: every companion can carry whatever the wanderer can, in the same way. Each brings a weapon of their own: James an ice axe, Thomas a service sabre, Javek the Collective glaive, Sevirrus his black sword and Orion the Lion of Harbin, an energy sword with a blade of blue light as in Nostra Tactics 2. Choose "Trade weapons" in a companion's orders to give them one out of your bag for the one they carry, theirs included, and hold it yourself. They draw when you do. Against the lions of Chapter II everybody who came along fights with what they carry. In sparring a companion's weapon counts as made of the same stuff as yours, so a bout stays fair. When James leaves, or somebody imported is let go, what you gave them is back in your bag and their own weapon goes with them
 - Combat lines: companions speak when a bout begins, when they are hit, when they win one, when you are in trouble and when you win. Heroes and villains have different ones, and which a companion uses follows their alignment. James has a single set in Chapter I
-- Alignment, as in Knights of the Old Republic: you and your companions start neutral, and what you do moves you between Awakened Villain (−100) and Enlightened Hero (+100). Sharing supplies, giving to somebody who is cold and leaving lights are good deeds; intimidating, robbing and hitting harmless animals are evil ones. Heroic companions approve of good deeds and villainous ones of evil deeds. If they approve they move towards your side, if not they move away from it. Clothes darken on the way down. Press L for the chart, or choose Alignment in the pause menu or the orders. Nobody can read James
+- Alignment, as in Knights of the Old Republic: you and your companions start neutral, and what you do moves you between Awakened Villain (−100) and Enlightened Hero (+100). Sharing supplies, giving to somebody who is cold and leaving lights are good deeds; intimidating, robbing and hitting harmless animals are evil ones. Heroic companions approve of good deeds and villainous ones of evil deeds. If they approve they move towards your side, if not they move away from it. Clothes darken on the way down. For the chart, choose Alignment in the pause menu or the orders. Nobody can read James
 - Moving: walk (Ctrl), run, sprint (Shift), jump (Space), jetpack (hold Space), swim, and a three-hit attack (click or F) that breaks stones. The same moves work for all ten species
 - Crafting: hit rocks, bushes, trees, ore and supply crates, open the bag (C) and make tools, furniture, armour, a teleporter or a rover. Most things need a crafting table or a furnace in reach
 - Ore: coal, iron, frost crystal, obsidian, lapis, gold, emerald, ruby, sapphire, diamond, sunstone, lunar ore and bedrock, each in the parts of the Earth that suit it, and each needing a good enough pickaxe. What is mined comes back after some hours. Carax ore makes the best of everything, but it is only found on Carax, which cannot be reached yet
@@ -73,7 +73,7 @@ A sci-fi game made in Unity: the Unity version of Nostravector Remastered.
 - Tenants are people from the cities: talk to somebody there "About a room…" and ask "Do you want to rent a room from me?", for a low, fair or high rent. They move to the player's house, which needs a bed for them. Rent comes together every half hour, but nobody pays until you ask: there, by text ("rent"), or on the page **Home and rent** (H, the pause menu, or the end of the orders). The dearer the room, the more often they are short, and then you can give them time, take half, or threaten to put them out. It goes into the chest of the house, in goods
 - Landlords are people from the cities too: about every second one has a room when asked "Do you have a room to rent?". The first rent is due at once and the next ones every half hour that you play. The landlord is always found at the same corner, "Your room" is on the map, and the player can sleep there. Pay in a conversation, by text or on the same page, or work it off; the price can be talked down once. Three rents may stay open. After that you are put out
 - A home: a tenant stays for good if you say "I want you to stay for good", unless you have threatened them and not made up for it. Being good to them (a low rent or none, a rent on you, more time) gets there by itself, at six kindnesses. From then on they never leave, are never short, wait for a new bed when theirs is gone (roommates do too), and bring a present every two hours or so. Only you can still put them out, and that is an evil deed
-- Guilds: press U, choose **Guild** in the pause menu or at the end of the orders, or ask anybody you talk to. Up to twelve members: your residents always say yes, people you meet in towns and on the road mostly do. **Follow me** makes them beam over and walk along (six beside you, three on a phone or on Low); while you drive, swim or fly they wait and then catch up. When you like a place, **Make this our base** moves the whole guild there: they bring their houses along, put them up around a lantern within a few minutes, and live there from then on. Move again as often as you like, or back to Antarctica
+- Guilds: choose **Guild** in the pause menu or at the end of the orders, or ask anybody you talk to. Up to twelve members: your residents always say yes, people you meet in towns and on the road mostly do. **Follow me** makes them beam over and walk along (six beside you, three on a phone or on Low); while you drive, swim or fly they wait and then catch up. When you like a place, **Make this our base** moves the whole guild there: they bring their houses along, put them up around a lantern within a few minutes, and live there from then on. Move again as often as you like, or back to Antarctica
 - The Nostraphone (P, d-pad down, or PHONE on a touch screen), in the open world. **Messages**: write whatever you like to your companions, your residents and the friends you have made. Everybody answers in their own way, tells you where they really are, and sometimes writes first. Companions take orders by text. To make a friend, ask "Can I have your number?" in a conversation. **NostraTube**: short videos that play in the phone, from penguins, pranksters, people with theories and your own residents, with likes, subscriptions and comments by fans, trolls, haters and bots
 - Your own NostraTube channel: choose one of fifteen kinds of video, who is in it, and whether the title is honest or clickbait, and hit the mark in three takes. Better takes, company, new places and new ideas bring more views, which go on coming in while you play or are away. Answer trolls and haters kindly, clap back or hide them. 100, 1,000, 10,000 and 100,000 subscribers win a penguin and a parcel of materials
 - The leaders of the galaxy have channels of their own at the top of NostraTube: Hak, Vishara, President Ancin, Thomas Hawthorne, Am-Grek, the traveller and Timpur IV, with five videos each. They cook, fish, speak to citizens (Hawthorne only to Humans) and inspect kitchens, where there are rats and no mercy. They appear as themselves, in the bodies they have in the game, with subtitles and no voices
@@ -121,27 +121,27 @@ A sci-fi game made in Unity: the Unity version of Nostravector Remastered.
 
 | | Keyboard and mouse | Gamepad |
 | --- | --- | --- |
-| Bag, crafting, armour | C, I or Tab | D-pad up |
+| Bag, crafting, armour | C | D-pad up |
 | Build, and stop building | B | D-pad right, D-pad left |
-| Give orders | G, E beside a companion, or 1 to 5 | D-pad left |
-| Guild | U | Start, then Guild |
-| Home and rent | H | Start, then Home and rent |
+| Give orders | E beside a companion, or Esc, then Orders | D-pad left |
+| Guild | Esc, then Guild | Start, then Guild |
+| Home and rent | Esc, then Home and rent | Start, then Home and rent |
 | Change what you hold | Q or the wheel | Left shoulder |
 | In a rover: next radio station, or off | Q | Left shoulder |
 | In a rover: next episode or song on that station | R | X |
 | Strike, or hold back for a heavy blow | Click or F | X or right trigger |
 | Guard | Hold the right mouse button | Hold the left trigger |
-| Dodge | V, or Space in a bout | B |
+| Dodge | Space in a fight | B |
 | Look away from an opponent, and back | Middle mouse button | Press the right stick |
 | Place | Click or F | X or right trigger |
 | Other piece | Wheel, or 1 and 2 | D-pad up and down |
 | Other material, turn, take down | T, R, X | D-pad right, left shoulder, left trigger |
 | Use, talk, get into or out of the rover | E | Y |
-| Alignment chart | L | Start, then Alignment |
-| Share supplies with a companion, or intimidate them | 6, 7 | D-pad left, then the list |
+| Alignment chart | Esc, then Alignment | Start, then Alignment |
+| Share supplies with a companion, or intimidate them | E beside them, then the list | D-pad left, then the list |
 | Pause | Esc | Start |
 | Nostraphone, and put it away | P | D-pad down, B |
-| Map | M, then 1 to 4 for its layers and N for nearby | Select |
+| Map | M, then click its layers, or choose them with the arrows and Enter | Select |
 
 ### In The Salt Lantern, as Orion
 

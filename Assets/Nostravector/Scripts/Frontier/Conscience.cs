@@ -34,6 +34,13 @@ namespace Nostravector
             Darken();
         }
 
+        /// <summary>The line in the pause menu.</summary>
+        void OpenOrders()
+        {
+            if (Embattled || escape.Mine) { ui.Gain("Not now", false); return; }
+            party.Toggle();
+        }
+
         // ------------------------------------------------------------ the chart
 
         void OpenChart()
@@ -119,15 +126,6 @@ namespace Nostravector
             if (!Settle("threat." + who.file.id, Soon)) { ui.Gain($"{who.file.First} is already wary of you"); return; }
             shake = Mathf.Max(shake, 0.35f);
             Deed(-4, $"Intimidated {who.file.First}");
-        }
-
-        /// <summary>The keys 6 and 7, for whoever stands closest.</summary>
-        void QuickDeed(bool kind)
-        {
-            var who = party.Beside;
-            if (who == null) { ui.Gain("None of your companions stands beside you", false); return; }
-            if (party.Open) ui.CloseSheet();
-            if (kind) Share(who); else Threaten(who);
         }
 
         /// <summary>In a conversation: they will not be asked twice.</summary>

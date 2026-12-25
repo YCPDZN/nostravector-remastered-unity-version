@@ -70,10 +70,10 @@ namespace Nostravector
         {
             for (int i = 0; i < Layers.Length; i++)
             {
-                chip[i].label = Mobile.On ? Layers[i] : $"{i + 1}  {Layers[i]}";
+                chip[i].label = Layers[i];
                 chip[i].EnableInClassList("is-chosen", LayerOn(i));
             }
-            chip[Layers.Length].label = (Mobile.On ? "" : "N  ") + (MapNear ? "Show the Earth" : "Show nearby");
+            chip[Layers.Length].label = MapNear ? "Show the Earth" : "Show nearby";
         }
 
         /// <summary>One of the layers, or with the number after them Earth and nearby.</summary>
