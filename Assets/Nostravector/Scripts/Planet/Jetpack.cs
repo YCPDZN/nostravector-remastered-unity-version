@@ -126,14 +126,15 @@ namespace Nostravector
             if (burn > 0f && !sound.isPlaying) sound.Play();
             if (burn <= 0f && sound.isPlaying) sound.Stop();
             streak.transform.position = who.Fist;
-            streak.emitting = who.Attacking;
+            // A blade leaves a trail of its own (Wielding.cs); this one is for fists.
+            streak.emitting = who.Attacking && who.Grip == Grip.None;
             var wake = who.Wake;
             streak.startColor = wake;
             streak.endColor = new Color(wake.r, wake.g, wake.b, 0f);
         }
 
         /// <summary>The scene was laid against another place: the streak must not stretch across it.</summary>
-        public void Jumped() => streak.Clear();
+        public void Jumped() { streak.Clear(); who.Untraced(); }
 
         void OnDestroy() { if (streak != null) Destroy(streak.gameObject); }
     }

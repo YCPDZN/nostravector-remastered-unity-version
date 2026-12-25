@@ -77,7 +77,8 @@ namespace Nostravector
             var entry = catalog[look.species];
             bool known = !string.IsNullOrEmpty(look.person);
             var actor = Cast(name, catalog.BodyFor(look), parent, body => { body.Apply(look, entry); if (known) body.EmptyHands(); });
-            if (known && actor.body.Painted) actor.body.LetLimbsPart();
+            // Whatever still joins a hand to a hip is hidden from here on (Editor/ModelMender.cs marks it).
+            if (actor.body.Painted) actor.body.LetLimbsPart();
             return actor;
         }
 

@@ -48,15 +48,29 @@ namespace Nostravector
             s.mesh.triangles = triangles;
             s.mesh.bounds = new Bounds(Vector3.zero, Vector3.one * 400f);
             o.GetComponent<MeshFilter>().sharedMesh = s.mesh;
-            // The galaxy's material, which is added to the sky, with a picture of its own.
-            s.skin = new Material(Resources.Load<Material>("Nightmare/CyrannusSky")) { name = name };
-            s.skin.SetTexture(Picture, Of(kind));
+            s.skin = Skin(kind, name);
             s.view = o.GetComponent<MeshRenderer>();
             s.view.sharedMaterial = s.skin;
             s.view.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             s.view.receiveShadows = false;
             s.view.enabled = false;
             return s;
+        }
+
+        /// <summary>The galaxy's material, which is added to what is behind it, with a picture of its own.</summary>
+        public static Material Skin(Kind kind, string name)
+        {
+            var skin = new Material(Resources.Load<Material>("Nightmare/CyrannusSky")) { name = name };
+            skin.SetTexture(Picture, Of(kind));
+            return skin;
+        }
+
+        /// <summary>Colours such a material, so bright.</summary>
+        public static void Lit(Material skin, Color colour, float bright)
+        {
+            var c = colour.linear * bright;
+            c.a = 1f;
+            skin.SetColor(Tint, c);
         }
 
         /// <summary>From here to there, so wide and so bright. No brightness hides it.</summary>
@@ -218,16 +232,39 @@ namespace Nostravector
         readonly Vector3[] near = new Vector3[Pieces + 1], far = new Vector3[Pieces + 1];
         readonly Streak shown;
         float t, bright;
+        Vector3 lastHand, lastWay;
+        bool swung;
 
         public Sweep(Transform parent, Color colour) => shown = Streak.Begin(parent, colour, Streak.Kind.Sweep, "Sweep", Pieces);
 
-        public void End() { been.Clear(); bright = 0f; shown.Hide(); }
+        public void End() { been.Clear(); bright = 0f; if (shown != null) shown.Hide(); }
+        /// <summary>Gone for good.</summary>
+        public void Drop() { if (shown != null) Object.Destroy(shown.gameObject); }
+        /// <summary>Something of it can still be seen.</summary>
+        public bool Shown => bright > 0f;
 
-        public void Follow(Vector3 hand, Vector3 point, bool swings, float dt)
+        public void Follow(Vector3 hand, Vector3 point, bool swings, float dt, float light = 4.6f)
         {
+            if (shown == null) return;
             t += dt;
             bright = Mathf.MoveTowards(bright, swings ? 1f : 0f, dt / (swings ? 0.05f : 0.16f));
-            been.Insert(0, (Vector3.Lerp(hand, point, 0.30f), point, t));
+            // It stays where the cut was, and does not follow the blade back.
+            var way = point - hand;
+            if (swings && !swung) been.Clear();
+            swung = swings;
+            // A slow picture skips most of a blow. What lies between two of them goes round the hand, and not straight across.
+            if (been.Count > 0 && swings && dt > 0.009f)
+            {
+                int more = Mathf.Min(Mathf.CeilToInt(dt * 120f), 8);
+                for (int i = 1; i < more; i++)
+                {
+                    float u = (float)i / more;
+                    Vector3 at = Vector3.Lerp(lastHand, hand, u), to = at + Vector3.Slerp(lastWay, way, u);
+                    been.Insert(0, (Vector3.Lerp(at, to, 0.30f), to, t - dt * (1f - u)));
+                }
+            }
+            (lastHand, lastWay) = (hand, way);
+            if (swings || been.Count == 0) been.Insert(0, (Vector3.Lerp(hand, point, 0.30f), point, t));
             while (been.Count > 2 && t - been[been.Count - 1].at > Lasts * 1.5f) been.RemoveAt(been.Count - 1);
             if (bright <= 0f) { shown.Hide(); return; }
             for (int i = 0, k = 0; i <= Pieces; i++)
@@ -236,10 +273,16 @@ namespace Nostravector
                 while (k < been.Count - 2 && been[k + 1].at > then) k++;
                 if (been.Count < 2) { near[i] = been[0].near; far[i] = been[0].far; continue; }
                 float u = Mathf.Clamp01(Mathf.InverseLerp(been[k].at, been[k + 1].at, then));
-                near[i] = Vector3.Lerp(been[k].near, been[k + 1].near, u); far[i] = Vector3.Lerp(been[k].far, been[k + 1].far, u);
+                // Round, however few pictures a second there are.
+                var (a, b, c, d) = (been[Mathf.Max(k - 1, 0)], been[k], been[k + 1], been[Mathf.Min(k + 2, been.Count - 1)]);
+                near[i] = Bend(a.near, b.near, c.near, d.near, u); far[i] = Bend(a.far, b.far, c.far, d.far, u);
             }
-            shown.Edges(near, far, 4.6f * bright);
+            shown.Edges(near, far, light * bright);
         }
+
+        /// <summary>From b to c, on a curve that also comes from a and goes on to d.</summary>
+        static Vector3 Bend(Vector3 a, Vector3 b, Vector3 c, Vector3 d, float u) =>
+            b + 0.5f * u * (c - a + u * (2f * a - 5f * b + 4f * c - d + u * (3f * (b - c) + d - a)));
     }
 
     /// <summary>

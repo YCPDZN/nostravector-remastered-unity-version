@@ -6,9 +6,10 @@ namespace Nostravector
     /// <summary>What a brawl adds to the screen: two names with their health, the rage of whoever is played, a count of blows, and the keys.</summary>
     public partial class FrontierView
     {
-        VisualElement brawl, brawlMine, brawlTheirs, brawlRage;
+        VisualElement brawl;
+        Gauge brawlMine, brawlTheirs, brawlRage;
         Label brawlCombo, brawlKeys;
-        float comboUntil;
+        float comboUntil, comboAge = 9f, brawlAt;
 
         void FindBrawl()
         {
@@ -20,27 +21,21 @@ namespace Nostravector
                 parent.Add(e);
                 return e;
             }
-            Label Text(VisualElement parent, string style, string text)
-            {
-                var l = new Label(text) { pickingMode = PickingMode.Ignore };
-                l.AddToClassList(style);
-                parent.Add(l);
-                return l;
-            }
+            Gauge Bar(VisualElement parent, string style) { var g = new Gauge(style); parent.Add(g); return g; }
             brawl = new VisualElement { pickingMode = PickingMode.Ignore };
             brawl.AddToClassList("brawl");
             screen.Insert(screen.IndexOf(speech), brawl);
             var bars = Box(brawl, "brawl__bars");
             var left = Box(bars, "brawl__side");
             Text(left, "brawl__name", "ORION MASCAR");
-            brawlMine = Box(Box(left, "brawl__track"), "brawl__left");
-            var rage = Box(left, "brawl__track brawl__track--rage");
-            brawlRage = Box(rage, "brawl__left");
+            brawlMine = Bar(left, "brawl__health");
+            brawlRage = Bar(left, "brawl__rage");
             Text(left, "brawl__note", "RAGE");
             Text(bars, "brawl__versus", "VS");
             var right = Box(bars, "brawl__side brawl__side--right");
             Text(right, "brawl__name", "DANIEL BROWN");
-            brawlTheirs = Box(Box(right, "brawl__track brawl__track--right"), "brawl__left brawl__left--foe");
+            brawlTheirs = Bar(right, "brawl__health");
+            brawlTheirs.turned = true;
             brawlCombo = Text(brawl, "brawl__combo", "");
             brawlKeys = Text(brawl, "brawl__keys", "");
         }
@@ -63,9 +58,13 @@ namespace Nostravector
         public void Brawling(float mine, float theirs, float rage)
         {
             FindBrawl();
-            brawlMine.style.width = Length.Percent(Mathf.Clamp01(mine) * 100f);
-            brawlTheirs.style.width = Length.Percent(Mathf.Clamp01(theirs) * 100f);
-            brawlRage.style.width = Length.Percent(Mathf.Clamp01(rage) * 100f);
+            float dt = Mathf.Clamp(clock - brawlAt, 0f, 0.1f);
+            brawlAt = clock;
+            brawlMine.Show(mine, Color.Lerp(Mine, Low, Mathf.InverseLerp(0.4f, 0.1f, mine)));
+            brawlTheirs.Show(theirs, Theirs);
+            brawlRage.Show(rage, rage >= 1f ? new Color(1f, 0.50f, 0.19f) : new Color(0.69f, 0.36f, 0.20f));
+            brawlMine.Tick(dt); brawlTheirs.Tick(dt); brawlRage.Tick(dt);
+            if (comboAge < 1f) Swell(brawlCombo, GameSettings.ReducedMotion ? 1f : Mathf.Lerp(1.45f, 1f, 1f - Mathf.Pow(1f - Mathf.Clamp01((comboAge += dt) / 0.18f), 3f)));
             brawl.EnableInClassList("is-raging", rage >= 1f);
             if (clock > comboUntil) Show(brawlCombo, false);
         }
@@ -75,7 +74,8 @@ namespace Nostravector
             FindBrawl();
             Show(brawlCombo, hits > 1);
             if (hits < 2) return;
-            brawlCombo.text = $"{hits} HIT COMBO";
+            brawlCombo.text = $"{hits}<size=45%> HITS</size>";
+            comboAge = 0f;
             comboUntil = clock + 1.1f;
         }
     }

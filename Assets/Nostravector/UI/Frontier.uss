@@ -558,74 +558,120 @@
     background-color: rgba(4, 5, 10, 0.34);
 }
 
-/* ---------- a bout */
+/* ---------- a bout. The bars and the mark are drawn in Scripts/Combat/BoutParts.cs. */
 .duel {
     position: absolute;
     left: 50%;
-    align-items: center;
+    padding: 8px 18px 14px 18px;
+    background-color: rgba(4, 5, 10, 0.5);
+    align-items: stretch;
     opacity: 0;
-    transition-property: opacity;
+    translate: 0 -16px;
+    transition-property: opacity, translate;
     transition-duration: 0.3s;
+    transition-timing-function: ease-out;
+}
+
+.duel--own {
+    translate: 0 16px;
 }
 
 .duel.is-on {
     opacity: 1;
+    translate: 0 0;
 }
 
 .duel--foe {
     top: 104px;
-    width: 560px;
-    margin-left: -280px;
+    width: 756px;
+    margin-left: -378px;
 }
 
 .duel--own {
-    bottom: 132px;
-    width: 460px;
-    margin-left: -230px;
+    bottom: 112px;
+    width: 636px;
+    margin-left: -318px;
+}
+
+.duel__head {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 6px;
+    padding: 0 2px 0 10px;
 }
 
 .duel__name {
-    margin-bottom: 7px;
-    font-size: 21px;
-    letter-spacing: 5px;
+    font-size: 27px;
+    letter-spacing: 8px;
     color: var(--frost);
-    text-shadow: 0 1px 5px rgba(4, 5, 10, 0.9);
+    text-shadow: 0 1px 6px rgba(4, 5, 10, 0.95);
     -unity-font-definition: var(--regular);
+}
+
+.duel__level,
+.duel__holding {
+    margin-bottom: 2px;
+    font-size: 18px;
+    letter-spacing: 5px;
+    white-space: nowrap;
+    color: var(--silver);
+    text-shadow: 0 1px 5px rgba(4, 5, 10, 0.95);
+    -unity-font-definition: var(--regular);
+}
+
+.duel__points {
+    font-size: 24px;
+    letter-spacing: 2px;
+    color: var(--frost);
+    text-shadow: 0 1px 5px rgba(4, 5, 10, 0.95);
+    -unity-font-definition: var(--regular);
+}
+
+.duel--own.is-low .duel__points {
+    color: rgb(255, 150, 92);
+}
+
+.duel__health {
+    height: 20px;
+}
+
+.duel__breath {
+    height: 8px;
+    margin-top: 5px;
+}
+
+.duel--foe .duel__breath {
+    width: 62%;
+    align-self: center;
+}
+
+.duel--own .duel__breath {
+    width: 74%;
+    margin-left: -5px;
 }
 
 /* The second of two, under the first. */
 .duel--two {
-    top: 176px;
+    top: 206px;
 }
 
-.duel--two .duel__left {
-    width: 100%;
+/* What is announced in a bout stands below their bars. */
+.notice.notice--duel {
+    top: 236px;
 }
 
 .notice.notice--low {
-    top: 252px;
+    top: 300px;
 }
 
-/* To the right of the health bar, one under the other, where no notice gets in their way. */
-.duel__level {
-    position: absolute;
-    left: 100%;
-    top: -8px;
-    margin-left: 14px;
-    font-size: 19px;
-    letter-spacing: 4px;
-    white-space: nowrap;
-    color: var(--frost);
-    text-shadow: 0 1px 5px rgba(4, 5, 10, 0.9);
-    -unity-font-definition: var(--regular);
-}
-
+/* Beside the bars, where no notice gets in its way. */
 .duel__warning {
     display: none;
     position: absolute;
     left: 100%;
-    top: 18px;
-    margin-left: 14px;
+    bottom: 0;
+    margin-left: 18px;
     font-size: 19px;
     letter-spacing: 3px;
     white-space: nowrap;
@@ -634,90 +680,108 @@
     -unity-font-definition: var(--regular);
 }
 
-.duel__track {
-    width: 100%;
-    margin-bottom: 4px;
-    background-color: rgba(4, 5, 10, 0.6);
-    border-width: 1px;
-    border-color: rgba(127, 137, 156, 0.45);
-}
-
-.duel__track--health {
-    height: 13px;
-}
-
-.duel__track--breath {
-    width: 72%;
-    height: 7px;
-}
-
-.duel__left {
-    height: 100%;
-    background-color: rgb(241, 244, 250);
-    transition-property: width;
-    transition-duration: 0.12s;
-}
-
-.duel__track--breath > .duel__left {
-    background-color: rgb(143, 182, 255);
-}
-
-.duel--foe .duel__track--health > .duel__left {
-    background-color: rgb(238, 128, 120);
-}
-
-.duel--own.is-low .duel__track--health > .duel__left {
-    background-color: rgb(255, 178, 122);
-}
-
 .duel__mark {
     position: absolute;
     width: 0;
     height: 0;
     opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.15s;
 }
 
 .duel__mark.is-on {
     opacity: 1;
 }
 
-.duel__point {
+.duel__reticle {
     position: absolute;
-    left: -5px;
-    top: -5px;
-    width: 10px;
-    height: 10px;
-    border-width: 1px;
-    border-color: rgba(4, 5, 10, 0.7);
-    background-color: rgb(241, 244, 250);
-    rotate: 45deg;
+    left: -75px;
+    top: -75px;
+    width: 150px;
+    height: 150px;
 }
 
-.duel__mark.is-open > .duel__point {
-    background-color: rgb(255, 178, 122);
-    scale: 1.7 1.7;
+.duel__numbers,
+.duel__pain {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
 }
 
-.duel__mark.is-now > .duel__point {
-    background-color: rgb(255, 255, 255);
-    scale: 3 3;
+.duel__pain {
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+/* What a blow took. BoutView.cs moves it. */
+.duel__number {
+    position: absolute;
+    translate: -50% -50%;
+    padding: 0;
+    font-size: 52px;
+    letter-spacing: 1px;
+    color: var(--frost);
+    -unity-text-outline-width: 2px;
+    -unity-text-outline-color: rgba(4, 5, 10, 0.85);
+    text-shadow: 0 2px 6px rgba(4, 5, 10, 0.95);
+    -unity-font-definition: var(--regular);
+}
+
+/* Blows in a row. */
+.duel__score {
+    position: absolute;
+    right: 110px;
+    top: 40%;
+    align-items: flex-end;
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.18s;
+}
+
+.duel__score.is-on {
+    opacity: 1;
+}
+
+.duel__count {
+    font-size: 82px;
+    letter-spacing: 2px;
+    color: rgb(255, 206, 122);
+    transform-origin: right center;
+    -unity-text-outline-width: 2px;
+    -unity-text-outline-color: rgba(4, 5, 10, 0.7);
+    text-shadow: 0 2px 10px rgba(4, 5, 10, 0.95);
+    -unity-font-definition: var(--regular);
+}
+
+.duel__taken {
+    margin-top: -10px;
+    font-size: 26px;
+    letter-spacing: 5px;
+    color: var(--frost);
+    -unity-text-outline-width: 2px;
+    -unity-text-outline-color: rgba(4, 5, 10, 0.7);
+    text-shadow: 0 1px 6px rgba(4, 5, 10, 0.95);
+    -unity-font-definition: var(--regular);
 }
 
 .duel__word {
     position: absolute;
     left: 50%;
     translate: -50% 0;
-    bottom: 330px;
-    padding: 4px 14px 6px 30px;
-    background-color: rgba(4, 5, 10, 0.42);
-    font-size: 34px;
-    letter-spacing: 16px;
+    bottom: 262px;
+    padding: 0 0 0 20px;
+    font-size: 58px;
+    letter-spacing: 20px;
+    white-space: nowrap;
     -unity-text-align: middle-center;
     color: var(--frost);
-    text-shadow: 0 2px 10px rgba(4, 5, 10, 0.95);
+    -unity-text-outline-width: 2px;
+    -unity-text-outline-color: rgba(4, 5, 10, 0.8);
+    text-shadow: 0 3px 16px rgba(4, 5, 10, 0.95);
     opacity: 0;
     transition-property: opacity;
-    transition-duration: 0.12s;
+    transition-duration: 0.14s;
     -unity-font-definition: var(--regular);
 }
 
@@ -728,7 +792,7 @@
 /* What a companion calls out in a bout sits above your own bars, and is small enough to fight behind. */
 .speech.speech--duel {
     min-height: 0;
-    bottom: 178px;
+    bottom: 216px;
     width: 940px;
     margin-left: -470px;
     padding: 11px 24px 14px 24px;
@@ -962,8 +1026,8 @@
 
 .brawl__name {
     margin-bottom: 8px;
-    font-size: 24px;
-    letter-spacing: 6px;
+    font-size: 27px;
+    letter-spacing: 8px;
     color: var(--frost);
     text-shadow: 0 1px 5px rgba(4, 5, 10, 0.9);
     -unity-font-definition: var(--regular);
@@ -978,41 +1042,15 @@
     -unity-font-definition: var(--regular);
 }
 
-.brawl__track {
+.brawl__health {
     width: 100%;
-    height: 18px;
-    background-color: rgba(4, 5, 10, 0.6);
-    border-width: 1px;
-    border-color: rgba(127, 137, 156, 0.45);
+    height: 22px;
 }
 
-.brawl__track--right {
-    align-items: flex-end;
-}
-
-.brawl__track--rage {
+.brawl__rage {
     width: 62%;
-    height: 9px;
-    margin-top: 5px;
-}
-
-.brawl__left {
-    height: 100%;
-    background-color: rgb(241, 244, 250);
-    transition-property: width;
-    transition-duration: 0.14s;
-}
-
-.brawl__left--foe {
-    background-color: rgb(238, 128, 120);
-}
-
-.brawl__track--rage > .brawl__left {
-    background-color: rgb(176, 92, 52);
-}
-
-.is-raging .brawl__track--rage > .brawl__left {
-    background-color: rgb(255, 126, 48);
+    height: 10px;
+    margin-top: 6px;
 }
 
 .brawl__note {
@@ -1029,11 +1067,12 @@
 
 .brawl__combo {
     position: absolute;
-    left: 78px;
-    top: 230px;
-    font-size: 34px;
-    letter-spacing: 5px;
-    color: rgb(255, 208, 138);
+    left: 110px;
+    top: 34%;
+    font-size: 78px;
+    letter-spacing: 2px;
+    transform-origin: left center;
+    color: rgb(255, 214, 142);
     text-shadow: 0 2px 8px rgba(4, 5, 10, 0.95);
     opacity: 0;
     transition-property: opacity;

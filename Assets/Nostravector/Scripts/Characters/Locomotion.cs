@@ -104,6 +104,10 @@ namespace Nostravector
             if (attack >= 0 && attackTime < 0.56f || !Recovered) return false;
             // Out of a roll they come up with the backhand.
             combo = stunt == Stunt.Roll ? 1 : sinceAttack < 0.45f || attack >= 0 ? (combo + 1) % 3 : 0;
+            // One blow runs into the next: the arm goes from where it is, and not by way of rest.
+            chained = attack >= 0 || stunt != Stunt.None;
+            if (chained) Cut(0.13f);
+            bounce = 0f;
             stunt = Stunt.None;
             attack = combo;
             attackTime = charge = delay = 0f;
@@ -182,7 +186,9 @@ namespace Nostravector
                 pose[ArmL] += new Vector3(12f, 0f, -26f) * s;
                 pose[ArmR] += new Vector3(12f, 0f, 26f) * s;
             }
+            step_ = dt;
             Bear(dt);
+            Ready(dt, onFoot);
             Shield(dt, onFoot);
             Strike(dt, ref lift);
             float spin = Perform(dt, onFoot, ref lift);
@@ -191,7 +197,7 @@ namespace Nostravector
 
             transform.SetPositionAndRotation(transform.position + new Vector3(0f, lift, 0f), transform.rotation * Quaternion.Euler(pitch, 0f, bank * (1f - afloat)));
             if (spin > 0f) Tumble(spin);
-            standing = Mathf.Max(Mathf.Max(going, guard), squash > 0f || attack >= 0 || stunt != Stunt.None ? 1f : 0f) * onFoot;
+            standing = Mathf.Max(Mathf.Max(going, Mathf.Max(guard, poise)), squash > 0f || attack >= 0 || stunt != Stunt.None ? 1f : 0f) * onFoot;
             planted = onFoot * (1f - Mathf.Max(Mathf.Max(kneel, seated), collapse));
 
             var speed = (ground - lastPlace) / Mathf.Max(dt, 0.001f);
@@ -202,6 +208,8 @@ namespace Nostravector
             if (body != null) body.Drift(drift);
         }
         float standing, planted;
+        /// <summary>Seconds that this frame lasts for them.</summary>
+        float step_;
 
         /// <summary>Walk, run and sprint, mixed by speed. Returns how far the stride lifts the whole body.</summary>
         float Step(float dt, float onFoot)
@@ -328,18 +336,22 @@ namespace Nostravector
             Struck = before < Hit && attackTime >= Hit;
             if (attackTime >= 1f) { attack = -1; sinceAttack = 0f; flash = false; return; }
             float u = attackTime;
-            float ready = Mathf.SmoothStep(0f, 1f, Mathf.Min(u / 0.20f, 1f)), swing = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.24f, Hit, u)), done = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.66f, 1f, u));
-            float W(float a, float b) => Mathf.Lerp(a, b, swing);
+            float ready = chained ? 1f : Mathf.SmoothStep(0f, 1f, Mathf.Min(u / 0.17f, 1f)), done = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.68f, 1f, u));
+            // The hips go first, then the shoulders, then the arm.
+            float swing = Whip(0f), hips = Whip(0.045f), chest = Whip(0.022f);
+            float W(float a, float b) => Mathf.LerpUnclamped(a, b, swing);
+            float H(float a, float b) => Mathf.LerpUnclamped(a, b, hips);
+            float C(float a, float b) => Mathf.LerpUnclamped(a, b, chest);
             Clear();
-            if (grip != Grip.None) lift += Blow(swing, u, Hit, done);
+            if (grip != Grip.None) lift += Blow(swing, hips, chest, u, Hit, done);
             else if (attack == 2)
             {
-                Lay(Hips, W(-6f, 14f)); Lay(Chest, W(-16f, 34f)); Lay(Head_, W(6f, -20f));
+                Lay(Hips, H(-9f, 16f)); Lay(Chest, C(-20f, 36f)); Lay(Head_, C(8f, -20f));
                 Lay(ArmL, W(-150f, -52f), 0f, W(-10f, 2f)); Lay(ArmR, W(-150f, -52f), 0f, W(10f, -2f));
-                Lay(ForearmL, W(-46f, -8f)); Lay(ForearmR, W(-46f, -8f));
-                Lay(ThighL, W(-6f, -44f)); Lay(ShinL, W(10f, 52f)); Lay(FootL, W(0f, -10f));
-                Lay(ThighR, W(6f, -8f)); Lay(ShinR, W(10f, 56f)); Lay(FootR, W(8f, -10f));
-                lift += 0.16f * Mathf.Sin(Mathf.InverseLerp(Drawn, Hit + 0.04f, u) * Mathf.PI) * (1f - done);
+                Lay(ForearmL, W(-50f, -8f)); Lay(ForearmR, W(-50f, -8f));
+                Lay(ThighL, H(-8f, -48f)); Lay(ShinL, H(14f, 56f)); Lay(FootL, H(0f, -10f));
+                Lay(ThighR, H(8f, -6f)); Lay(ShinR, H(14f, 58f)); Lay(FootR, H(8f, -14f));
+                lift += 0.20f * Mathf.Sin(Mathf.InverseLerp(Drawn, Hit + 0.04f, u) * Mathf.PI) * (1f - done);
             }
             else
             {
@@ -347,11 +359,11 @@ namespace Nostravector
                 bool left = attack == 1;
                 float m = left ? -1f : 1f, wide = left ? 30f : 8f;
                 int near = left ? ArmL : ArmR, far = left ? ArmR : ArmL, nearFore = near + 2, farFore = far + 2;
-                Lay(Hips, 5f, m * W(14f, -18f)); Lay(Chest, W(4f, 12f), m * W(32f, -36f)); Lay(Head_, -8f, m * W(-26f, 40f));
+                Lay(Hips, H(3f, 9f), m * H(20f, -24f)); Lay(Chest, C(4f, 14f), m * C(34f, -36f), m * C(4f, -7f)); Lay(Head_, -8f, m * C(-34f, 46f));
                 Lay(near, W(-34f, -88f), 0f, m * W(16f + wide, left ? 14f : 2f)); Lay(nearFore, W(-112f, left ? -36f : -6f));
                 Lay(far, W(-46f, -30f), 0f, -m * 12f); Lay(farFore, -108f);
-                Lay(left ? ThighR : ThighL, W(-20f, -34f)); Lay(left ? ShinR : ShinL, W(24f, 34f)); Lay(left ? FootR : FootL, W(-4f, 0f));
-                Lay(left ? ThighL : ThighR, W(2f, 20f)); Lay(left ? ShinL : ShinR, W(20f, 12f)); Lay(left ? FootL : FootR, W(-16f, -18f));
+                Lay(left ? ThighR : ThighL, H(-20f, -40f)); Lay(left ? ShinR : ShinL, H(28f, 42f)); Lay(left ? FootR : FootL, H(-6f, 0f));
+                Lay(left ? ThighL : ThighR, H(4f, 24f)); Lay(left ? ShinL : ShinR, H(26f, 14f)); Lay(left ? FootL : FootR, H(-20f, -22f));
             }
             float w = ready * (1f - done), legs = w * (1f - Mathf.Clamp01(pace / 2.4f)) * (1f - Mathf.Max(flying, Mathf.Max(floating, afloat)));
             Blend(w, Hips, ThighL);

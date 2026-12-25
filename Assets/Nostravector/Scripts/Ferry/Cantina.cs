@@ -367,7 +367,7 @@ namespace Nostravector
                 brawl = new Brawl(o, d, his, theirs, Town(AdNostra.Ring.x, AdNostra.Ring.y), 3.1f, InTheRoom, sound)
                 {
                     Shout = (about, now) => { noise = 1f; Cry(about, now); },
-                    Word = ui.Word,
+                    Word = (text, seconds) => ui.Word(text, seconds),
                     Combo = ui.Combo,
                     Landed = (at, hard) => blood.Spray(at, new Vector3(Random.Range(-1f, 1f), 0.5f + hard, Random.Range(-1f, 1f)), 3 + (int)(11f * hard), 0.45f)
                 };

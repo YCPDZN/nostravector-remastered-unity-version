@@ -40,35 +40,29 @@
             </ui:VisualElement>
             <ui:Label name="stormText" class="heat__storm" picking-mode="Ignore" />
         </ui:VisualElement>
-        <ui:VisualElement name="foeMark" class="duel__mark" picking-mode="Ignore">
-            <ui:VisualElement class="duel__point" picking-mode="Ignore" />
-        </ui:VisualElement>
+        <ui:VisualElement name="foeMark" class="duel__mark" picking-mode="Ignore" />
         <ui:VisualElement name="foe" class="duel duel--foe" picking-mode="Ignore">
-            <ui:Label name="foeName" class="duel__name" picking-mode="Ignore" />
-            <ui:VisualElement class="duel__track duel__track--health" picking-mode="Ignore">
-                <ui:VisualElement name="foeHealth" class="duel__left" picking-mode="Ignore" />
+            <ui:VisualElement class="duel__head" picking-mode="Ignore">
+                <ui:Label name="foeName" class="duel__name" picking-mode="Ignore" />
                 <ui:Label name="foeLevel" class="duel__level" picking-mode="Ignore" />
-                <ui:Label name="foeWarning" class="duel__warning" text="DANGER: ABOVE YOUR LEVEL!" picking-mode="Ignore" />
             </ui:VisualElement>
-            <ui:VisualElement class="duel__track duel__track--breath" picking-mode="Ignore">
-                <ui:VisualElement name="foeBreath" class="duel__left" picking-mode="Ignore" />
-            </ui:VisualElement>
+            <ui:VisualElement name="foeBars" class="duel__bars" picking-mode="Ignore" />
+            <ui:Label name="foeWarning" class="duel__warning" text="DANGER: ABOVE YOUR LEVEL!" picking-mode="Ignore" />
         </ui:VisualElement>
         <ui:VisualElement name="foeTwo" class="duel duel--foe duel--two" picking-mode="Ignore">
-            <ui:Label name="foeTwoName" class="duel__name" picking-mode="Ignore" />
-            <ui:VisualElement class="duel__track duel__track--health" picking-mode="Ignore">
-                <ui:VisualElement class="duel__left" picking-mode="Ignore" />
+            <ui:VisualElement class="duel__head" picking-mode="Ignore">
+                <ui:Label name="foeTwoName" class="duel__name" picking-mode="Ignore" />
                 <ui:Label name="foeTwoLevel" class="duel__level" picking-mode="Ignore" />
-                <ui:Label name="foeTwoWarning" class="duel__warning" text="DANGER: ABOVE YOUR LEVEL!" picking-mode="Ignore" />
             </ui:VisualElement>
+            <ui:VisualElement name="foeTwoBars" class="duel__bars" picking-mode="Ignore" />
+            <ui:Label name="foeTwoWarning" class="duel__warning" text="DANGER: ABOVE YOUR LEVEL!" picking-mode="Ignore" />
         </ui:VisualElement>
         <ui:VisualElement name="own" class="duel duel--own" picking-mode="Ignore">
-            <ui:VisualElement class="duel__track duel__track--health" picking-mode="Ignore">
-                <ui:VisualElement name="ownHealth" class="duel__left" picking-mode="Ignore" />
+            <ui:VisualElement class="duel__head" picking-mode="Ignore">
+                <ui:Label name="holding" class="duel__holding" picking-mode="Ignore" />
+                <ui:Label name="healthLeft" class="duel__points" picking-mode="Ignore" />
             </ui:VisualElement>
-            <ui:VisualElement class="duel__track duel__track--breath" picking-mode="Ignore">
-                <ui:VisualElement name="ownBreath" class="duel__left" picking-mode="Ignore" />
-            </ui:VisualElement>
+            <ui:VisualElement name="ownBars" class="duel__bars" picking-mode="Ignore" />
         </ui:VisualElement>
         <ui:Label name="word" class="duel__word" picking-mode="Ignore" />
         <ui:VisualElement name="plan" class="plan" picking-mode="Ignore">

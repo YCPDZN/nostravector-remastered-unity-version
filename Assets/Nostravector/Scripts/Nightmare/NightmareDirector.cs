@@ -236,7 +236,7 @@ namespace Nostravector
             if (ColorUtility.TryParseHtmlString(role.crown, out var gold)) crown = Crown(actor, gold);
             actor.gameObject.SetActive(false);
             parts[role.id] = new Part { role = role, actor = actor, crown = crown, seed = parts.Count * 7.3f + 1f };
-            if (magic != null && ColorUtility.TryParseHtmlString(role.edge, out var edge)) parts[role.id].sweep = new Sweep(magic.transform, edge);
+            if (magic != null && ColorUtility.TryParseHtmlString(role.edge, out var edge)) { parts[role.id].sweep = new Sweep(magic.transform, edge); actor.traceless = true; }
         }
 
         /// <summary>In somebody else's clothes, who has the same shape.</summary>

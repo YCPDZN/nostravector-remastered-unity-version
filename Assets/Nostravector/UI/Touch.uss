@@ -1088,56 +1088,102 @@
     border-radius: 46px;
 }
 
+.touch .duel {
+    padding: 4px 9px 7px 9px;
+}
+
 .touch .duel--foe {
-    top: 66px;
-    width: 260px;
-    margin-left: -130px;
+    top: 58px;
+    width: 300px;
+    margin-left: -150px;
 }
 
 .touch .duel--own {
-    bottom: 24px;
-    width: 280px;
-    margin-left: -140px;
+    bottom: 22px;
+    width: 300px;
+    margin-left: -150px;
+}
+
+.touch .duel__head {
+    margin-bottom: 3px;
+    padding: 0 2px 0 6px;
 }
 
 .touch .duel__name {
-    margin-bottom: 4px;
     font-size: 16px;
+    letter-spacing: 3px;
 }
 
 .touch .duel--two {
-    top: 110px;
+    top: 112px;
+}
+
+.touch .notice.notice--duel {
+    top: 124px;
 }
 
 .touch .notice.notice--low {
     top: 168px;
 }
 
-.touch .duel__level {
-    top: -6px;
-    margin-left: 8px;
+.touch .duel__level,
+.touch .duel__holding {
+    margin-bottom: 0;
     font-size: 13px;
     letter-spacing: 1px;
 }
 
+.touch .duel__points {
+    font-size: 15px;
+    letter-spacing: 0;
+}
+
 .touch .duel__warning {
-    top: 11px;
     margin-left: 8px;
     font-size: 13px;
     letter-spacing: 0;
 }
 
-.touch .duel__track--health {
-    height: 9px;
+.touch .duel__health {
+    height: 11px;
 }
 
-.touch .duel__track--breath {
+.touch .duel__breath {
     height: 5px;
+    margin-top: 3px;
+}
+
+.touch .duel__reticle {
+    left: -50px;
+    top: -50px;
+    width: 100px;
+    height: 100px;
+}
+
+.touch .duel__number {
+    font-size: 32px;
+}
+
+.touch .duel__score {
+    right: 26px;
+    top: 26%;
+}
+
+.touch .duel__count {
+    font-size: 44px;
+}
+
+.touch .duel__taken {
+    margin-top: -5px;
+    font-size: 13px;
+    letter-spacing: 2px;
 }
 
 .touch .duel__word {
-    bottom: 160px;
-    font-size: 24px;
+    bottom: 118px;
+    font-size: 32px;
+    letter-spacing: 9px;
+    padding: 0 0 0 9px;
 }
 
 .touch .speech.speech--duel {
@@ -1367,12 +1413,13 @@
     font-size: 18px;
 }
 
-.touch .brawl__track {
-    height: 11px;
+.touch .brawl__health {
+    height: 12px;
 }
 
-.touch .brawl__track--rage {
+.touch .brawl__rage {
     height: 6px;
+    margin-top: 3px;
 }
 
 .touch .brawl__note {

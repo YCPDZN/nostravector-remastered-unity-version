@@ -69,7 +69,9 @@ namespace Nostravector
 
         void Start()
         {
-            save = SaveSystem.Load();
+            bool trial = false;
+            Trying(ref trial);
+            save = trial ? null : SaveSystem.Load();
             real = save != null;
             save ??= new ExpeditionSave();
             save.station ??= new StationProgress();
@@ -394,6 +396,7 @@ namespace Nostravector
             if (touch != null) Buttons();
             if (Gamepad.current?.buttonEast.isPressed == true) rolledAt = Time.unscaledTime;
             var keys = Read();
+            Try(ref keys, dt);
             if (ui.Sheet.Writing) keys = default;
             if (Embattled) { keys.map = keys.craft = keys.build = keys.use = keys.orders = keys.align = keys.phone = keys.guild = keys.home = false; keys.order = keys.deed = 0; }
             if (Gamepad.current?.startButton.wasPressedThisFrame == true && !pause.Open) { Cancel(); free = false; }
@@ -801,6 +804,7 @@ namespace Nostravector
                 focus += turn * new Vector3(shoulder * size, 0f, 0f);
                 blend = 1f - Mathf.Exp(-dt * 26f);
                 angle = Mathf.Lerp(50f, 66f, fast);
+                if (!GameSettings.ReducedMotion) angle -= 7f * bout.Close;
             }
             if (talkingTo == null) wanted = camp.town.Clear(focus, life.Around(wanted, 0.45f));
             // Between the hills: come closer rather than sink into the snow.
@@ -819,7 +823,7 @@ namespace Nostravector
             var towards = Towards(focusAt - eye, talkingTo != null ? view.transform.rotation : Quaternion.Euler(tilt, orbit, 0f));
             if (shake > 0f) towards *= Quaternion.Euler(Mathf.Sin(Time.time * 71f) * shake, Mathf.Sin(Time.time * 57f) * shake, 0f);
             view.transform.SetPositionAndRotation(eye, placed && talkingTo != null ? Quaternion.Slerp(view.transform.rotation, towards, blend) : towards);
-            view.fieldOfView = Mathf.Lerp(view.fieldOfView, angle, placed ? 1f - Mathf.Exp(-dt * 6f) : 1f);
+            view.fieldOfView = Mathf.Lerp(view.fieldOfView, angle, placed ? 1f - Mathf.Exp(-dt * (6f + 26f * bout.Close)) : 1f);
             placed = true;
         }
 

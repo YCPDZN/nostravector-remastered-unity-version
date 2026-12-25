@@ -38,6 +38,10 @@ namespace Nostravector
             var (kind, matter) = Arms.Of(id);
             if (matter == null || !Rigged) return;
             grip = kind;
+            // Light keeps its colour. Steel and stone only cut the air.
+            wake = matter.glow.maxColorComponent > 0f ? matter.glow : Color.Lerp(matter.body, new Color(0.72f, 0.84f, 1f), 0.7f);
+            trace?.Drop();
+            trace = null;
             armSize = Mathf.Clamp(body.Height / 1.85f, 0.85f, Arms.Vast(matter) ? 1.6f : 1.25f);
             arm = new GameObject("Arm") { layer = gameObject.layer }.transform;
             arm.localScale = Vector3.one * armSize;
@@ -73,7 +77,8 @@ namespace Nostravector
         /// <summary>What they hold is an energy sword.</summary>
         public bool Burning => beam != null;
         /// <summary>The colour of the streak behind a blow.</summary>
-        public Color Wake => beam != null ? shine.color : Color.white;
+        public Color Wake => wake;
+        Color wake = Color.white;
 
         /// <summary>The end of what they hold, for the streak behind it.</summary>
         Vector3 End => arm.position + arm.forward * (Arms.Length(grip) * 0.82f * armSize);
@@ -114,7 +119,8 @@ namespace Nostravector
             if (aloft > 0f) { upper = Vector3.Lerp(upper, new Vector3(-166f, 0f, 10f), aloft); fore = Vector3.Lerp(fore, new Vector3(-10f, 0f, 0f), aloft); w = Mathf.Lerp(w, 1f, aloft); }
             pose[ArmR] = Vector3.Lerp(pose[ArmR], upper, w);
             pose[ForearmR] = Vector3.Lerp(pose[ForearmR], fore, w);
-            carried = Quaternion.Slerp(carried, Pointing(Rest()), 1f - Mathf.Exp(-dt * (stunt != Stunt.None || guard > 0f ? 24f : 11f)));
+            float set = Mathf.SmoothStep(0f, 1f, poise) * free * (1f - Mathf.InverseLerp(4.2f, 6.5f, pace)) * (stunt == Stunt.Roll ? 0f : 1f) * (1f - aloft);
+            carried = Quaternion.Slerp(carried, Pointing(set > 0f ? Vector3.Slerp(Rest(), Aim, set) : Rest()), 1f - Mathf.Exp(-dt * (stunt != Stunt.None || guard > 0f ? 24f : 11f)));
         }
 
         /// <summary>Seconds that a blow takes.</summary>
@@ -133,11 +139,14 @@ namespace Nostravector
         /// One blow with whatever is held, laid over the pose. Swords and axes cut down from the right, back from the left and then from
         /// above with both hands; naginatas and scythes sweep from side to side in both hands; spears are thrust; a pickaxe always comes down from above.
         /// </summary>
-        /// <param name="swing">0 with the arm drawn back, 1 when it has landed.</param>
+        /// <param name="swing">0 with the arm drawn back, 1 when it has landed. It goes a little beyond both.</param>
+        /// <param name="hips">The same for the hips and legs, which are ahead of it, and for the shoulders in between.</param>
         /// <returns>How far the feet leave the ground.</returns>
-        float Blow(float swing, float u, float hit, float done)
+        float Blow(float swing, float hips, float chest, float u, float hit, float done)
         {
-            float W(float a, float b) => Mathf.Lerp(a, b, swing);
+            float W(float a, float b) => Mathf.LerpUnclamped(a, b, swing);
+            float H(float a, float b) => Mathf.LerpUnclamped(a, b, hips);
+            float C(float a, float b) => Mathf.LerpUnclamped(a, b, chest);
             Vector3 from, over, to;
             float lift = 0f;
             both = attack == 2 || grip == Grip.Pick || Arms.Long(grip) ? 1f : 0f;
@@ -145,59 +154,59 @@ namespace Nostravector
             if (attack == 2 || grip == Grip.Pick)
             {
                 float deep = grip == Grip.Pick ? 0.62f : 1f;
-                Lay(Hips, W(-6f, 14f * deep)); Lay(Chest, W(-14f, 32f * deep)); Lay(Head_, W(6f, -18f * deep));
+                Lay(Hips, H(-9f, 17f * deep), H(8f * deep, -6f * deep)); Lay(Chest, C(-19f, 35f * deep), C(10f * deep, -8f * deep)); Lay(Head_, C(8f, -19f * deep), C(-14f * deep, 10f * deep));
                 Lay(ArmL, W(-146f, -56f), 0f, W(16f, 20f)); Lay(ArmR, W(-148f, -54f), 0f, W(-4f, -12f));
-                Lay(ForearmL, W(-58f, -20f)); Lay(ForearmR, W(-62f, -12f));
-                Lay(ThighL, W(-6f, -44f * deep)); Lay(ShinL, W(10f, 52f * deep)); Lay(FootL, W(0f, -10f * deep));
-                Lay(ThighR, W(6f, -8f * deep)); Lay(ShinR, W(10f, 56f * deep)); Lay(FootR, W(8f, -10f * deep));
-                lift = (grip == Grip.Pick ? 0.03f : 0.14f) * Mathf.Sin(Mathf.InverseLerp(Drawn, hit + 0.04f, u) * Mathf.PI) * (1f - done);
-                from = new Vector3(0f, 0.42f, -0.91f); over = new Vector3(0f, 0.88f, 0.47f); to = new Vector3(0f, -0.42f, 0.91f);
+                Lay(ForearmL, W(-62f, -18f)); Lay(ForearmR, W(-66f, -10f));
+                Lay(ThighL, H(-10f, -50f * deep)); Lay(ShinL, H(16f, 58f * deep)); Lay(FootL, H(-2f, -10f * deep));
+                Lay(ThighR, H(9f, -2f * deep)); Lay(ShinR, H(16f, 58f * deep)); Lay(FootR, H(4f, -20f * deep));
+                lift = (grip == Grip.Pick ? 0.03f : 0.19f + 0.08f * Charged) * Mathf.Sin(Mathf.InverseLerp(Drawn - 0.03f, hit + 0.03f, u) * Mathf.PI) * (1f - done);
+                from = new Vector3(0.10f, 0.30f, -0.95f); over = new Vector3(0.03f, 0.90f, 0.43f); to = new Vector3(-0.06f, -0.46f, 0.89f);
             }
             else
             {
                 if (grip == Grip.Spear)
                 {
                     bool low = attack == 1;
-                    Lay(Hips, 6f, W(16f, -16f)); Lay(Chest, W(2f, 14f), W(34f, -34f)); Lay(Head_, -8f, W(-32f, 34f));
-                    Lay(ArmR, W(36f, low ? -66f : -84f), 0f, W(10f, -4f)); Lay(ForearmR, W(-106f, -6f));
-                    Lay(ArmL, W(-62f, -22f), 0f, W(20f, -14f)); Lay(ForearmL, W(-40f, -70f));
-                    from = over = new Vector3(0.02f, low ? 0.02f : 0.10f, 1f); to = new Vector3(-0.05f, low ? -0.16f : 0.03f, 1f);
+                    Lay(Hips, H(3f, 10f), H(24f, -22f)); Lay(Chest, C(0f, 17f), C(34f, -34f)); Lay(Head_, -8f, C(-42f, 42f));
+                    Lay(ArmR, W(40f, low ? -66f : -84f), 0f, W(10f, -4f)); Lay(ForearmR, W(-110f, -4f));
+                    Lay(ArmL, W(-62f, -22f), 0f, W(20f, -14f)); Lay(ForearmL, W(-34f, -72f));
+                    from = over = new Vector3(0.02f, low ? 0.04f : 0.12f, 1f); to = new Vector3(-0.05f, low ? -0.18f : 0.03f, 1f);
                 }
                 else if (Arms.Long(grip))
                 {
                     // Out to one side and all the way round to the other. A scythe goes low, with more of the body behind it.
                     bool reaps = grip == Grip.Scythe;
                     float m = attack == 0 ? 1f : -1f, far = reaps ? 1.2f : 1f;
-                    Lay(Hips, reaps ? 10f : 6f, m * W(18f, -22f) * far); Lay(Chest, W(4f, reaps ? 20f : 12f), m * W(34f, -36f) * far); Lay(Head_, -8f, m * W(-36f, 42f));
-                    if (attack == 0) { Lay(ArmR, W(-26f, -58f), 0f, W(38f, -24f)); Lay(ForearmR, W(-74f, -26f)); }
-                    else { Lay(ArmR, W(-70f, -64f), 0f, W(-40f, 40f)); Lay(ForearmR, W(-78f, -18f)); }
+                    Lay(Hips, H(4f, reaps ? 14f : 9f), m * H(24f, -28f) * far, m * H(3f, -5f)); Lay(Chest, C(2f, reaps ? 23f : 14f), m * C(35f, -36f) * far, m * C(6f, -9f)); Lay(Head_, -8f, m * C(-44f, 50f));
+                    if (attack == 0) { Lay(ArmR, W(-26f, -58f), 0f, W(40f, -26f)); Lay(ForearmR, W(-78f, -22f)); }
+                    else { Lay(ArmR, W(-70f, -64f), 0f, W(-42f, 42f)); Lay(ForearmR, W(-82f, -14f)); }
                     Lay(ArmL, W(-54f, -50f), 0f, W(18f, -18f)); Lay(ForearmL, -52f);
-                    if (attack == 0) { from = new Vector3(0.86f, reaps ? 0.22f : 0.30f, -0.42f); over = new Vector3(0.42f, reaps ? -0.26f : 0.02f, 0.88f); to = new Vector3(-0.86f, reaps ? -0.18f : -0.10f, 0.46f); }
-                    else { from = new Vector3(-0.88f, reaps ? 0.34f : -0.24f, 0.02f); over = new Vector3(-0.22f, reaps ? 0.06f : 0.06f, 0.97f); to = new Vector3(0.90f, reaps ? -0.06f : 0.32f, 0.30f); }
+                    if (attack == 0) { from = new Vector3(0.84f, reaps ? 0.24f : 0.36f, -0.50f); over = new Vector3(0.42f, reaps ? -0.26f : 0.02f, 0.88f); to = new Vector3(-0.90f, reaps ? -0.18f : -0.14f, 0.36f); }
+                    else { from = new Vector3(-0.90f, reaps ? 0.34f : -0.26f, -0.06f); over = new Vector3(-0.22f, reaps ? 0.06f : 0.06f, 0.97f); to = new Vector3(0.92f, reaps ? -0.06f : 0.38f, 0.20f); }
                 }
                 else if (attack == 0)
                 {
-                    Lay(Hips, 5f, W(14f, -18f)); Lay(Chest, W(-2f, 15f), W(34f, -38f)); Lay(Head_, -8f, W(-28f, 38f));
-                    Lay(ArmR, W(-140f, -58f), 0f, W(32f, -28f)); Lay(ForearmR, W(-78f, -12f));
-                    Lay(ArmL, W(-46f, -26f), 0f, -14f); Lay(ForearmL, W(-96f, -80f));
-                    from = new Vector3(0.38f, 0.62f, -0.68f); over = new Vector3(0.42f, 0.46f, 0.78f); to = new Vector3(-0.72f, -0.40f, 0.56f);
+                    Lay(Hips, H(2f, 9f), H(22f, -24f), H(3f, -5f)); Lay(Chest, C(-6f, 18f), C(36f, -38f), C(7f, -10f)); Lay(Head_, -8f, C(-38f, 46f));
+                    Lay(ArmR, W(-142f, -56f), 0f, W(34f, -30f)); Lay(ForearmR, W(-86f, -8f));
+                    Lay(ArmL, W(-56f, -14f), 0f, W(-8f, -26f)); Lay(ForearmL, W(-90f, -74f));
+                    from = new Vector3(0.36f, 0.56f, -0.75f); over = new Vector3(0.42f, 0.46f, 0.78f); to = new Vector3(-0.76f, -0.46f, 0.46f);
                 }
                 else
                 {
-                    Lay(Hips, 5f, W(-16f, 14f)); Lay(Chest, W(6f, 8f), W(-38f, 32f)); Lay(Head_, -6f, W(34f, -28f));
-                    Lay(ArmR, W(-74f, -80f), 0f, W(-42f, 46f)); Lay(ForearmR, W(-92f, -8f));
-                    Lay(ArmL, W(-20f, 18f), 0f, -20f); Lay(ForearmL, W(-60f, -46f));
-                    from = new Vector3(-0.82f, 0.34f, -0.46f); over = new Vector3(-0.10f, 0.12f, 0.99f); to = new Vector3(0.90f, -0.02f, 0.44f);
+                    Lay(Hips, H(4f, 7f), H(-22f, 20f), H(-3f, 4f)); Lay(Chest, C(8f, 6f), C(-40f, 34f), C(-7f, 8f)); Lay(Head_, -6f, C(44f, -36f));
+                    Lay(ArmR, W(-74f, -26f), 0f, W(-44f, 52f)); Lay(ForearmR, W(-98f, -14f));
+                    Lay(ArmL, W(-26f, 22f), 0f, W(-12f, -30f)); Lay(ForearmL, W(-66f, -42f));
+                    from = new Vector3(-0.80f, 0.28f, -0.54f); over = new Vector3(-0.10f, 0.12f, 0.99f); to = new Vector3(0.93f, 0.06f, 0.34f);
                 }
-                Lay(ThighL, W(-18f, -32f)); Lay(ShinL, W(24f, 34f)); Lay(FootL, W(-4f, 0f));
-                Lay(ThighR, W(2f, 18f)); Lay(ShinR, W(20f, 12f)); Lay(FootR, W(-16f, -18f));
+                Lay(ThighL, H(-20f, -40f), 0f, -3f); Lay(ShinL, H(30f, 42f)); Lay(FootL, H(-6f, 0f));
+                Lay(ThighR, H(4f, 24f), 0f, 4f); Lay(ShinR, H(28f, 15f)); Lay(FootR, H(-20f, -24f));
             }
 
             from.Normalize(); over.Normalize(); to.Normalize();
-            Vector3 Way(float t) => t < 0.5f ? Vector3.Slerp(from, over, t * 2f) : Vector3.Slerp(over, to, t * 2f - 1f);
+            Vector3 Way(float t) => t < 0.5f ? Vector3.SlerpUnclamped(from, over, t * 2f) : Vector3.SlerpUnclamped(over, to, t * 2f - 1f);
             var way = Way(swing);
             // The edge goes first.
-            var course = Way(Mathf.Min(swing + 0.04f, 1f)) - Way(Mathf.Max(swing - 0.04f, 0f));
+            var course = Way(swing + 0.04f) - Way(swing - 0.04f);
             struck = grip == Grip.Spear && attack < 2 || course.sqrMagnitude < 1e-6f ? Pointing(way) : Quaternion.LookRotation(way, -course);
             return lift;
         }
@@ -219,11 +228,32 @@ namespace Nostravector
                 shine.intensity = grown * (2.4f + 0.25f * Mathf.Sin(Time.time * 37f));
             }
             float ward = guard * (1f - striking);
-            held = Quaternion.Slerp(ward > 0f ? Quaternion.Slerp(carried, Pointing(Ward), ward) : carried, struck, striking);
+            // A blow on the guard knocks the weapon back towards whoever holds it.
+            held = Quaternion.Slerp(ward > 0f ? Quaternion.Slerp(carried, Pointing(Vector3.Slerp(Ward, new Vector3(-0.30f, 0.90f, -0.30f), 0.5f * jar * jar)), ward) : carried, struck, striking);
+            if (cut > 0f) held = Quaternion.Slerp(held, gone, Mathf.SmoothStep(0f, 1f, cut));
             arm.SetPositionAndRotation(hand.position + (hand.position - fore.position).normalized * (0.085f * armSize), transform.rotation * held);
-            float grasp = Mathf.Max(both * striking, ward);
-            if (grasp > 0.01f) Grasp(arm.position + arm.forward * (Mathf.Lerp(Warding, second, both * striking / grasp) * armSize), grasp);
+            float set = TwoHanded && stunt == Stunt.None ? steady * (1f - striking) * (1f - ward) : 0f, blow = both * striking, grasp = Mathf.Max(Mathf.Max(blow, ward), set);
+            if (grasp > 0.01f) Grasp(arm.position + arm.forward * ((blow * second + ward * Warding + set * Aiming) / (blow + ward + set) * armSize), grasp);
+            Trace();
         }
+
+        Sweep trace;
+        /// <summary>What a blade leaves in the air behind it.</summary>
+        void Trace()
+        {
+            if (traceless || grip == Grip.None || beam == null && grip == Grip.Pick) { trace?.End(); return; }
+            bool cuts = attack >= 0 && attackTime > Drawn && attackTime < 0.60f;
+            if (trace == null)
+            {
+                if (!cuts || transform.parent == null) return;
+                trace = new Sweep(transform.parent, Wake);
+            }
+            if (cuts || trace.Shown) trace.Follow(arm.position, End + arm.forward * (0.16f * armSize), cuts, step_, beam != null ? 4.6f : 2.2f + 2f * Charged);
+        }
+
+        /// <summary>Lets go of it when the world moves under them.</summary>
+        public void Untraced() => trace?.End();
+        void OnDestroy() => trace?.Drop();
 
         /// <summary>Brings the left hand to a spot by bending its elbow, as far as the arm is long.</summary>
         void Grasp(Vector3 spot, float w)

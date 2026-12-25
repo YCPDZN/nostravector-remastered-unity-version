@@ -41,7 +41,7 @@ namespace Nostravector
         readonly AudioClip clash = Sounds.Clash(), parry = Sounds.Parry(), thud = Sounds.Thud(), flash = Sounds.Flash(), swing = Sounds.Swing();
         readonly Side me = new Side(), them = new Side();
         Foe foe;
-        Sparks sparks;
+        Impacts sparks;
         Stage stage;
         float time, slowFor, slowTo = 1f, act, circle, around, wards, leap;
         int seen, chain;
@@ -72,6 +72,11 @@ namespace Nostravector
         /// <summary>For the camera: how hard something just hit. It is told once.</summary>
         public float TakeJolt() { float j = jolt; jolt = 0f; return j; }
         float jolt;
+        /// <summary>For the camera: 1 when something heavy lands, and gone soon after. The picture closes in by that much.</summary>
+        public float Close { get; private set; }
+        /// <summary>Blows that got through one after the other, and what they took. A blow of the other one ends it.</summary>
+        int streak, taken;
+        float streakFor;
         public Vector3 Target => foe.At;
         /// <summary>Enough breath for a blow or a roll, and nothing in the way.</summary>
         public bool Able => stage != Stage.Over && me.stamina > 0f;
@@ -116,8 +121,10 @@ namespace Nostravector
             me.body.Flash();
             Tire(me, 6f);
             sound(flash, 0.9f);
-            Hurt(me, them, Damage(me) * Through, "FLASH COUNTER");
+            sparks.Hit(Chest(foe.At), Along(me, player.heading), Impacts.Cold, 1f);
+            Hurt(me, them, Damage(me) * Through, "FLASH COUNTER", Blow.Flash);
             them.body.Reel(1.25f);
+            Close = 1f;
             Slow(0.55f, 0.20f);
             ui.Flare();
             return true;
@@ -145,7 +152,9 @@ namespace Nostravector
             around = Random.value < 0.5f ? 1f : -1f;
             Locked = true;
             won = sharp = false;
-            if (sparks == null) sparks = Sparks.Begin();
+            streak = taken = 0; streakFor = Close = 0f;
+            them.body.poised = true;
+            if (sparks == null) sparks = Impacts.Begin();
             ui.Notice("SPARRING WITH", other.name.ToUpperInvariant(), ReadyFor);
         }
 
@@ -162,7 +171,7 @@ namespace Nostravector
         {
             stage = Stage.None;
             Locked = false;
-            leap = slowFor = 0f;
+            leap = slowFor = Close = 0f;
             me.body.Calm();
             them.body.kneel = them.body.cheer = 0f;
             foe.End(theirs);
@@ -178,7 +187,11 @@ namespace Nostravector
         float Far => Flat(foe.At - player.at).magnitude;
 
         /// <summary>Before anything else moves. In real seconds.</summary>
-        public void Breathe(float seconds) { if (slowFor > 0f) slowFor -= seconds; }
+        public void Breathe(float seconds)
+        {
+            if (slowFor > 0f) slowFor -= seconds;
+            Close = Mathf.MoveTowards(Close, 0f, seconds * 3.2f);
+        }
 
         /// <summary>After the player has moved.</summary>
         public void Tick(float dt, Camera view)
@@ -194,6 +207,8 @@ namespace Nostravector
 
             time += dt;
             leap -= dt;
+            if (streak > 0 && (streakFor -= dt) <= 0f) { streak = taken = 0; ui.Streak(0, 0); }
+            them.body.poised = stage != Stage.Over;
             if (stage == Stage.Ready && time >= ReadyFor) { stage = Stage.Fight; time = 0f; ui.Word("BEGIN", 0.9f); }
             if (stage == Stage.Fight)
             {
@@ -215,7 +230,9 @@ namespace Nostravector
             Think(dt);
             // A hint of when to strike, for those who asked for an easier game.
             bool hint = Tier < 0.5f && Moment;
-            ui.Duel(foe.name, them.Left, them.stamina / Breath, me.Left, me.stamina / Breath, them.body.Back.position, Locked && stage == Stage.Fight, hint, them.open > 0f, view);
+            string held = hand();
+            ui.Hold(string.IsNullOrEmpty(held) ? "Bare hands" : Items.Name(held), Mathf.CeilToInt(me.health), Mathf.CeilToInt(me.most));
+            ui.Duel(foe.name, them.Left, them.stamina / Breath, me.Left, me.stamina / Breath, them.body.Back.position, Locked && stage == Stage.Fight, hint, them.open > 0f, view, foe.level, foe.level);
         }
 
         void Rest(Side s, float dt)
@@ -236,6 +253,18 @@ namespace Nostravector
             return Arms.Bite(grip, matter) * weight * (by.body.Combo == 2 ? 1.35f : 1f) * (by == me ? Levels.Might(growth.Level - 1) : foe.might);
         }
 
+        /// <summary>The way a blade goes through somebody, as seen by whoever holds it.</summary>
+        static Vector3 Along(Side by, float heading)
+        {
+            var turn = Quaternion.Euler(0f, heading, 0f);
+            bool thrust = by.body.Grip == Grip.Spear && by.body.Combo < 2;
+            return turn * (thrust ? new Vector3(0.15f, -0.1f, 1f) : by.body.Combo switch { 0 => new Vector3(-0.88f, -0.46f, 0.1f), 1 => new Vector3(0.97f, 0.22f, 0.1f), _ => new Vector3(-0.10f, -0.98f, 0.15f) }).normalized;
+        }
+
+        /// <summary>The colour of what somebody strikes with, or that of cold air.</summary>
+        static Color Shine(Side by) => by.body.Grip == Grip.None ? Impacts.Cold : Color.Lerp(by.body.Wake, Color.white, 0.15f);
+        Vector3 Chest(Vector3 feet) => feet + new Vector3(0f, 1.18f, 0f);
+
         void Land(Side by, Side on)
         {
             bool mine = by == me;
@@ -246,20 +275,24 @@ namespace Nostravector
             if (on.body.Untouchable)
             {
                 // Slipping under a blow gives some breath back.
-                if (!mine) { me.stamina = Mathf.Min(Breath, me.stamina + 12f); ui.Word("DODGED", 0.6f); }
+                if (!mine) { me.stamina = Mathf.Min(Breath, me.stamina + 12f); ui.Word("DODGED", 0.6f, Impacts.Cold); }
                 return;
             }
             float hurt = Damage(by);
-            var between = Vector3.Lerp(from, to, 0.62f) + new Vector3(0f, 1.18f, 0f);
+            var between = Chest(Vector3.Lerp(from, to, 0.62f));
+            // From here on: how heavy it is, 0 to 1, and which way it goes.
+            float hard = Mathf.Clamp01((mine ? by.body.Charged : by.heavy ? 0.8f : 0f) + (by.body.Combo == 2 ? 0.45f : 0f));
+            var along = Along(by, heading);
             if (on.open > 0f && on.body.Shaken)
             {
                 on.open = 0f;
-                sparks.Burst(between, 16, Palette.Ember);
+                sparks.Hit(between, along, mine ? Impacts.Hot : Impacts.Red, 1f);
                 sound(thud, 1f);
                 sound(parry, 0.35f);
                 Slow(0.16f, 0.15f);
-                Hurt(by, on, hurt * Critical, mine ? "OPENING" : null);
-                on.body.Flinch();
+                Close = 1f;
+                Hurt(by, on, hurt * Critical, mine ? "OPENING" : null, Blow.Opening);
+                on.body.Flinch(by.body.Slant, 1f);
                 return;
             }
             if (on.body.Guarded && Mathf.Abs(Mathf.DeltaAngle(facing, Angle(-way))) < 80f)
@@ -267,46 +300,64 @@ namespace Nostravector
                 if (mine ? sharp : on.body.GuardedFor <= ParryWindow)
                 {
                     sharp = false;
-                    sparks.Burst(between, 22, Color.white);
+                    sparks.Parry(between);
+                    on.body.Jar(0.7f);
                     sound(parry, 0.9f);
                     by.body.Reel(1.5f);
                     by.open = 1.5f;
                     chain = 0;
                     if (!mine) me.stamina = Mathf.Min(Breath, me.stamina + 20f);
-                    ui.Word(mine ? "PARRIED BY " + foe.name.ToUpperInvariant() : "PARRY", 0.9f);
+                    ui.Word(mine ? "PARRIED BY " + foe.name.ToUpperInvariant() : "PARRY", 0.9f, mine ? Impacts.Red : Impacts.Cold);
                     Slow(0.24f, 0.25f);
                     jolt = 0.5f;
+                    Close = 0.7f;
                     return;
                 }
                 bool armed = on.body.Grip != Grip.None;
-                sparks.Burst(between, 9, Palette.Ember);
+                sparks.Block(between, along, hard);
+                on.body.Jar(0.75f + 0.25f * hard);
+                by.body.Bounce();
                 sound(clash, 0.6f);
                 jolt = 0.25f;
                 Tire(on, 6f + hurt * (by.heavy || by.body.Charged > 0.5f ? 1.3f : 0.9f));
-                Hurt(by, on, hurt * (armed ? 0.12f : 0.4f), null);
+                Hurt(by, on, hurt * (armed ? 0.12f : 0.4f), null, Blow.Blocked);
                 if (on.stamina > 0f || stage != Stage.Fight) return;
                 on.body.Reel(1.3f);
                 on.open = 1.3f;
-                ui.Word("GUARD BROKEN", 0.9f);
+                sparks.Break(between);
+                Close = 0.6f;
+                ui.Word("GUARD BROKEN", 0.9f, Impacts.Hot);
                 return;
             }
-            sparks.Burst(between, 7, new Color(0.62f, 0.80f, 1f));
-            sound(thud, 0.8f);
-            Slow(0.06f, 0.10f);
-            jolt = mine ? 0.35f : 0.9f;
+            sparks.Hit(between, along, mine ? Shine(by) : Color.Lerp(Shine(by), Impacts.Red, 0.45f), hard);
+            sound(thud, 0.8f + 0.2f * hard);
+            Slow(0.06f + 0.07f * hard, 0.08f);
+            jolt = (mine ? 0.35f : 0.9f) + 0.35f * hard;
+            if (mine) Close = Mathf.Max(Close, hard * 0.8f);
             // Somebody in the middle of a swing with something heavy keeps swinging.
             bool steady = (on.body.Grip == Grip.Axe || on.body.Grip == Grip.Scythe) && on.body.Attacking && !on.body.Charging && hurt < 26f;
-            if (!steady) { on.body.Flinch(); if (on == them) chain = 0; }
+            if (!steady) { on.body.Flinch(by.body.Slant, hard); if (on == them) chain = 0; }
             on.inRow++;
             by.inRow = 0;
-            Hurt(by, on, hurt, null);
+            Hurt(by, on, hurt, null, hard > 0.4f ? Blow.Heavy : Blow.Plain);
         }
 
-        void Hurt(Side by, Side on, float raw, string word)
+        void Hurt(Side by, Side on, float raw, string word, Blow how)
         {
             raw *= 1f - on.armour;
-            on.health -= by == me ? Difficulties.DamageDealt(raw) : Difficulties.DamageTaken(raw);
-            if (word != null) ui.Word(word, 1f);
+            int much = by == me ? Difficulties.DamageDealt(raw) : Difficulties.DamageTaken(raw);
+            on.health -= much;
+            if (by == me)
+            {
+                ui.Hurt(them.body.Head.position, much, how);
+                if (how != Blow.Blocked) { streak++; taken += much; streakFor = 2.2f; ui.Streak(streak, taken); }
+            }
+            else
+            {
+                ui.Pain(much / me.most);
+                if (how != Blow.Blocked && streak > 0) { streak = taken = 0; ui.Streak(0, 0); }
+            }
+            if (word != null) ui.Word(word, 1f, how == Blow.Flash ? Impacts.Cold : Impacts.Hot);
             if (on.health > 0f) return;
             on.health = 0f;
             stage = Stage.Over;
@@ -314,6 +365,7 @@ namespace Nostravector
             won = by == me;
             foreach (var s in new[] { me, them }) { s.body.guarding = s.body.holding = false; s.open = 0f; }
             Slow(0.7f, 0.25f);
+            Close = 1f;
             ui.Notice(won ? "THE BOUT IS YOURS" : foe.name.ToUpperInvariant() + " WINS", won ? "WELL FOUGHT" : "BETTER LUCK NEXT TIME", OverFor - 0.4f);
         }
 
@@ -418,72 +470,6 @@ namespace Nostravector
             chain = 0;
             Tire(them, roll ? RollCost : HopCost);
             act = Mathf.Min(act, Random.Range(0.25f, 0.9f));
-        }
-    }
-
-    /// <summary>A handful of sparks that fly where metal met metal.</summary>
-    public class Sparks : MonoBehaviour
-    {
-        const int Count = 48;
-        readonly Transform[] all = new Transform[Count];
-        readonly Vector3[] speed = new Vector3[Count];
-        readonly float[] left = new float[Count];
-        int next;
-        float light_;
-        Light glow;
-
-        public static Sparks Begin()
-        {
-            var s = new GameObject("Sparks").AddComponent<Sparks>();
-            for (int i = 0; i < Count; i++)
-            {
-                var pen = new Pen();
-                pen.Shine(new Color(1f, 0.80f, 0.52f)).Box(0f, 0f, 0f, 0.010f, 0.010f, 0.13f, 0.4f);
-                var one = new GameObject("Spark").transform;
-                one.SetParent(s.transform, false);
-                Shown.Under(one, pen, "Spark", false);
-                one.gameObject.SetActive(false);
-                s.all[i] = one;
-            }
-            s.glow = new GameObject("Glow").AddComponent<Light>();
-            s.glow.transform.SetParent(s.transform, false);
-            s.glow.type = LightType.Point;
-            s.glow.range = 6f;
-            s.glow.enabled = false;
-            return s;
-        }
-
-        public void Burst(Vector3 where, int count, Color colour)
-        {
-            for (int i = 0; i < count; i++)
-            {
-                next = (next + 1) % Count;
-                var out_ = Random.onUnitSphere;
-                out_.y = Mathf.Abs(out_.y) * 0.8f + 0.1f;
-                speed[next] = out_ * Random.Range(2.2f, 6.5f);
-                left[next] = Random.Range(0.18f, 0.42f);
-                all[next].position = where + out_ * 0.14f;
-                all[next].gameObject.SetActive(true);
-            }
-            glow.transform.position = where;
-            glow.color = colour;
-            light_ = 0.4f + count * 0.03f;
-        }
-
-        public void Tick(float dt)
-        {
-            light_ = Mathf.MoveTowards(light_, 0f, dt * 5f);
-            glow.enabled = light_ > 0f;
-            glow.intensity = light_ * 2.6f;
-            for (int i = 0; i < Count; i++)
-            {
-                if (left[i] <= 0f) continue;
-                if ((left[i] -= dt) <= 0f) { all[i].gameObject.SetActive(false); continue; }
-                speed[i] += new Vector3(0f, -11f * dt, 0f);
-                all[i].position += speed[i] * dt;
-                all[i].rotation = Quaternion.LookRotation(speed[i]);
-                all[i].localScale = new Vector3(1f, 1f, Mathf.Clamp01(left[i] * 5f));
-            }
         }
     }
 }

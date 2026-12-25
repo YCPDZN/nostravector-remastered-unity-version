@@ -87,6 +87,7 @@ namespace Nostravector
             float towards = locked ? Angle(Flat(player.at), Flat(bout.Target)) : orbit + aslant;
             var way = keys.move.sqrMagnitude > 0.04f && wish.way.sqrMagnitude > 0f ? wish.way.normalized : Vector2.zero;
             body.holding = keys.draw && able;
+            body.poised = duel ? !bout.Over : escape.Fights;
             body.guarding = keys.guard && feet && able && !camp.Building;
             if (!feet) { dodgeWish = 0f; return; }
             if (bout.Down) wish.way = Vector2.zero;

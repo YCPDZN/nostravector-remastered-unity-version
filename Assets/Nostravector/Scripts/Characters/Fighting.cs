@@ -24,10 +24,18 @@ namespace Nostravector
         public float haste = 1f;
         /// <summary>Degrees between where they look and where they walk, for whoever circles somebody.</summary>
         public float stray;
+        /// <summary>Ready for a fight: knees bent, one side turned to the other one, and the weapon between them. For as long as it is set.</summary>
+        [NonSerialized] public bool poised;
+        /// <summary>Somebody else draws what their blade leaves in the air.</summary>
+        [NonSerialized] public bool traceless;
 
         Stunt stunt;
         float stuntTime, stuntLength = 1f, guard, guarded, charge, delay, aside, cut;
-        bool flash;
+        bool flash, chained;
+        /// <summary>How far into the stance they are; how hard their guard was just hit; how much of their own blow was thrown back; and how a blow that got through pushed them.</summary>
+        float poise, jar, bounce, pushed, shaken;
+        float cutFor = 0.10f;
+        Quaternion gone = Quaternion.identity;
         readonly Vector3[] shown = new Vector3[Count], kept = new Vector3[Count];
 
         // ------------------------------------------------------------ what they are up to
@@ -66,7 +74,7 @@ namespace Nostravector
         {
             Stunt.Roll => 6.6f * (1.5f - stuntTime),
             Stunt.Hop => 5.4f * (1.6f - 1.2f * stuntTime),
-            Stunt.Flinch => stuntTime < 0.5f ? 1.7f : 0f,
+            Stunt.Flinch => stuntTime < 0.5f ? 1.7f + 2.2f * shaken * (1f - 2f * stuntTime) : 0f,
             Stunt.Reel => stuntTime < 0.22f ? 1.8f : 0f,
             _ => attack < 0 || attackTime < Drawn || attackTime > Hit || grip == Grip.Pick ? 0f : 6f * (1f + 0.8f * Charged)
         };
@@ -85,7 +93,21 @@ namespace Nostravector
         }
 
         /// <summary>A blow got through.</summary>
-        public void Flinch() => Begin(Stunt.Flinch, 0.36f);
+        /// <param name="side">Which way it pushed them: 1 to their right, -1 to their left, 0 straight down or back.</param>
+        /// <param name="hard">0 for a plain one, 1 for the heaviest.</param>
+        public void Flinch(float side = 0f, float hard = 0f)
+        {
+            Begin(Stunt.Flinch, 0.36f + 0.14f * hard);
+            pushed = side;
+            shaken = hard;
+        }
+
+        /// <summary>Their guard held, and they feel it.</summary>
+        public void Jar(float how) => jar = Mathf.Max(jar, how);
+        /// <summary>Their blow hit something that did not give way.</summary>
+        public void Bounce() => bounce = 1f;
+        /// <summary>To which side the blow goes that they strike now, as whoever they face feels it: 1 to that one's right.</summary>
+        public float Slant => attack == 0 ? 1f : attack == 1 ? -1f : 0f;
         /// <summary>Their guard or their blow was knocked aside. They stand open for a while.</summary>
         public void Reel(float seconds) => Begin(Stunt.Reel, seconds);
 
@@ -96,6 +118,8 @@ namespace Nostravector
             stunt = Stunt.None;
             attack = combo = 1;
             attackTime = Drawn;
+            chained = false;
+            bounce = 0f;
             charge = delay = 0f;
             flash = true;
             Blows++;
@@ -110,7 +134,7 @@ namespace Nostravector
         }
 
         /// <summary>Lets go of everything at once.</summary>
-        public void Calm() { guarding = holding = false; haste = 1f; stray = 0f; delay = 0f; }
+        public void Calm() { guarding = holding = poised = false; haste = 1f; stray = 0f; delay = 0f; }
 
         void Begin(Stunt what, float seconds)
         {
@@ -125,23 +149,101 @@ namespace Nostravector
         }
 
         /// <summary>The next pose takes over from this one within a few frames instead of at once.</summary>
-        void Cut()
+        void Cut(float seconds = 0.10f)
         {
             Array.Copy(shown, kept, Count);
             cut = 1f;
-            carried = held;
+            cutFor = seconds;
+            carried = gone = held;
         }
 
         void Smooth(float dt)
         {
             if (cut > 0f)
             {
-                cut = Mathf.MoveTowards(cut, 0f, dt / 0.10f);
+                cut = Mathf.MoveTowards(cut, 0f, dt / cutFor);
                 float k = Mathf.SmoothStep(0f, 1f, cut);
                 for (int i = 0; i < Count; i++) pose[i] = Vector3.Lerp(pose[i], kept[i], k);
             }
             Array.Copy(pose, shown, Count);
         }
+
+        // ------------------------------------------------------------ ready
+
+        /// <summary>
+        /// How far a blow has come, for one part of the body. It creeps back a little further, whips through, goes on past where it was
+        /// meant to stop and settles. The hips are ahead of the shoulders and the shoulders of the arm; that is all there is to weight.
+        /// </summary>
+        /// <param name="ahead">How much earlier than the arm.</param>
+        float Whip(float ahead)
+        {
+            float u = attackTime + ahead;
+            float back = -0.09f * Mathf.Sin(Mathf.InverseLerp(0.08f, 0.27f, u) * Mathf.PI) - 0.12f * Charged * (1f - Mathf.InverseLerp(Drawn, 0.30f, attackTime));
+            if (Charging) back += 0.012f * Charged * Mathf.Sin(Time.time * 47f);
+            float through = Mathf.Pow(Mathf.InverseLerp(0.23f, Hit, u), 2.1f);
+            float past = u > Hit ? 0.17f * Mathf.Sin(Mathf.InverseLerp(Hit, 0.70f, u) * Mathf.PI) : 0f;
+            // Thrown back from a guard it does not get there.
+            if (bounce > 0f && u > Hit) { past = 0f; through -= 0.62f * bounce * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(Hit, 0.56f, u)); }
+            return back + through + past;
+        }
+
+        /// <summary>Where a weapon points while they wait for their moment, and where the left hand has it then.</summary>
+        Vector3 Aim => grip switch
+        {
+            Grip.Sword => new Vector3(-0.16f, 0.52f, 0.84f),
+            Grip.Spear => new Vector3(-0.16f, 0.10f, 0.98f),
+            Grip.Naginata => new Vector3(-0.24f, 0.30f, 0.92f),
+            Grip.Scythe => new Vector3(-0.62f, 0.62f, 0.48f),
+            _ => new Vector3(-0.42f, 0.78f, 0.46f)
+        };
+        float Aiming => Arms.Long(grip) ? 0.42f : grip == Grip.Sword ? -0.11f : 0.24f;
+        /// <summary>Swords are held in one hand while nothing happens; everything heavier in two.</summary>
+        bool TwoHanded => arm != null && grip != Grip.Sword;
+
+        /// <summary>The stance of somebody who expects a blow. It never stands quite still.</summary>
+        void Ready(float dt, float onFoot)
+        {
+            poise = Mathf.MoveTowards(poise, poised && stunt != Stunt.Roll ? 1f : 0f, dt / (poised ? 0.22f : 0.35f));
+            steady = 0f;
+            if (poise <= 0f) return;
+            float t = Time.time * 3.3f + cycle, sink = Mathf.Sin(t), sway = Mathf.Sin(t * 0.5f), run = Mathf.InverseLerp(4.2f, 6.5f, pace);
+            float w = Mathf.SmoothStep(0f, 1f, poise) * onFoot * (1f - Mathf.Clamp01(kneel * 2f)) * (1f - cheer) * (1f - Mathf.Clamp01(collapse * 3f));
+            Clear();
+            Lay(Hips, 7f, 22f + 2f * sway, 1.5f * sway); Lay(Chest, 11f + 1.6f * sink, -2f - 3f * sway); Lay(Head_, -10f - 1.2f * sink, -18f + sway);
+            Lay(ThighL, -31f - 3f * sink, 0f, -5f); Lay(ShinL, 37f + 6f * sink); Lay(FootL, -6f - 3f * sink);
+            Lay(ThighR, 9f - 3f * sink, 0f, 7f); Lay(ShinR, 33f + 6f * sink); Lay(FootR, -26f - 2f * sink);
+            float lift = 2.2f * sink;
+            if (arm == null)
+            {
+                // Fists up, the left one ahead.
+                Lay(ArmL, -58f - lift, 0f, 10f); Lay(ForearmL, -86f + 3f * sway);
+                Lay(ArmR, -36f - lift, 0f, -12f); Lay(ForearmR, -118f + 3f * sway);
+            }
+            else if (grip == Grip.Sword)
+            {
+                Lay(ArmR, -36f - lift, 0f, 6f); Lay(ForearmR, -58f + 2f * sway);
+                Lay(ArmL, -8f - lift, 0f, -30f); Lay(ForearmL, -64f);
+            }
+            else if (Arms.Long(grip))
+            {
+                bool reaps = grip == Grip.Scythe;
+                Lay(ArmR, (reaps ? -26f : -4f) - lift, 0f, 16f); Lay(ForearmR, (reaps ? -72f : -76f) + 2f * sway);
+                Lay(ArmL, -54f - lift, 0f, 10f); Lay(ForearmL, -46f);
+            }
+            else
+            {
+                Lay(ArmR, -30f - lift, 0f, 6f); Lay(ForearmR, -78f + 2f * sway);
+                Lay(ArmL, -44f - lift, 0f, 8f); Lay(ForearmL, -66f);
+            }
+            float still = 1f - going;
+            // On the move the legs walk and only the trunk stays turned; at a run nothing of it is left but the arms.
+            Blend(w * Mathf.Lerp(0.75f, 1f, still) * (1f - run), Hips, ThighL);
+            Blend(w * still, ThighL, ArmL);
+            Blend(w * (1f - 0.75f * run), ArmL, Count);
+            steady = w * (1f - run);
+        }
+        /// <summary>How much of the stance is left in the arms, for the weapon in them.</summary>
+        float steady;
 
         // ------------------------------------------------------------ guarding
 
@@ -152,6 +254,7 @@ namespace Nostravector
 
         void Shield(float dt, float onFoot)
         {
+            jar = Mathf.MoveTowards(jar, 0f, dt / 0.26f);
             bool up = guarding && attack < 0 && stunt == Stunt.None;
             guard = Mathf.MoveTowards(guard, up ? 1f : 0f, dt / (up ? 0.09f : 0.16f));
             guarded = up ? guarded + dt : 0f;
@@ -171,6 +274,15 @@ namespace Nostravector
             }
             Lay(ThighL, -30f); Lay(ShinL, 34f); Lay(FootL, -4f);
             Lay(ThighR, 6f); Lay(ShinR, 28f); Lay(FootR, -20f);
+            if (jar > 0f)
+            {
+                // The blow goes through the arms into the shoulders and the knees.
+                float j = jar * jar;
+                layer[Chest] += new Vector3(-17f, 7f, 0f) * j; layer[Hips] += new Vector3(-6f, 4f, 0f) * j; layer[Head_] += new Vector3(12f, 0f, 0f) * j;
+                layer[ArmR] += new Vector3(20f, 0f, 6f) * j; layer[ArmL] += new Vector3(20f, 0f, -6f) * j;
+                layer[ForearmR].x -= 22f * j; layer[ForearmL].x -= 22f * j;
+                layer[ShinL].x += 14f * j; layer[ShinR].x += 16f * j; layer[ThighL].x -= 8f * j; layer[ThighR].x += 7f * j;
+            }
             float w = Mathf.SmoothStep(0f, 1f, guard) * onFoot;
             Blend(w, Hips, ThighL);
             Blend(w * (1f - going), ThighL, ArmL);
@@ -211,14 +323,19 @@ namespace Nostravector
                     Blend(w);
                     break;
                 case Stunt.Flinch:
-                    w = Part(0f, 0.16f) * (1f - Part(0.45f, 1f));
-                    Lay(Hips, -6f, -8f); Lay(Chest, -20f, -18f); Lay(Head_, 18f, 12f);
-                    Lay(ThighL, -20f); Lay(ShinL, 26f); Lay(FootL, 0f);
-                    Lay(ThighR, 14f); Lay(ShinR, 24f); Lay(FootR, -20f);
-                    Lay(ArmL, -26f, 0f, -36f); Lay(ForearmL, -58f);
-                    Lay(ArmR, -12f, 0f, 38f); Lay(ForearmR, -44f);
+                {
+                    // Thrown the way the blow went. The head is flung round first and comes back late, and the arms are left behind.
+                    w = Part(0f, 0.13f) * (1f - Part(0.45f, 1f));
+                    float p = pushed, f = 1f + 0.45f * shaken, down = 1f - Mathf.Abs(p), fling = 1f - Part(0.10f, 0.55f), after = Part(0.05f, 0.40f);
+                    Lay(Hips, Mathf.Lerp(-7f, 10f, down) * f, 16f * p * f, -5f * p); Lay(Chest, Mathf.Lerp(-17f, 24f, down) * f, 30f * p * f, -10f * p * f);
+                    Lay(Head_, Mathf.Lerp(12f, 26f, down), Mathf.Lerp(-14f, 42f, fling) * p, Mathf.Lerp(-4f, -20f, fling) * p);
+                    Lay(ThighL, -24f - 8f * shaken); Lay(ShinL, 32f + 16f * shaken); Lay(FootL, -4f);
+                    Lay(ThighR, 15f + 6f * shaken); Lay(ShinR, 28f + 12f * shaken); Lay(FootR, -22f);
+                    Lay(ArmL, Mathf.Lerp(-44f, -20f, after), 0f, (-34f + 16f * p) * f); Lay(ForearmL, -56f);
+                    Lay(ArmR, Mathf.Lerp(-36f, -10f, after), 0f, (34f + 16f * p) * f); Lay(ForearmR, -44f);
                     Blend(w);
                     break;
+                }
                 default:
                     w = Part(0f, Mathf.Min(0.5f, 0.12f / stuntLength)) * (1f - Part(Mathf.Max(0.5f, 1f - 0.30f / stuntLength), 1f));
                     float away = 1f - Part(0f, 0.35f), rock = Mathf.Sin(Time.time * 7f) * (1f - away);
