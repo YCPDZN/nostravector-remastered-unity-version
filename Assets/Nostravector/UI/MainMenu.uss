@@ -1036,3 +1036,49 @@
 .is-nightmare .menu-item:focus {
     color: rgb(255, 226, 219);
 }
+
+/* ---------- Thomas Hawthorne's menu, in Chapter III. The title and the menu keep their colours. */
+.imperarch {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+}
+
+.imperarch__line,
+.imperarch__name {
+    position: absolute;
+    left: 53%;
+    width: 41%;
+    -unity-text-align: upper-center;
+    white-space: normal;
+}
+
+.imperarch__line {
+    top: 80%;
+    padding: 12px 26px 40px 26px;
+    font-size: 32px;
+    color: rgb(95, 242, 255);
+    background-color: rgba(2, 7, 13, 0.55);
+    border-radius: 18px;
+    text-shadow: 0 0 14px rgba(40, 220, 255, 0.55);
+}
+
+.imperarch__name {
+    bottom: 2.5%;
+    font-size: 19px;
+    letter-spacing: 6px;
+    color: rgb(143, 233, 255);
+    text-shadow: 0 0 10px rgba(0, 0, 0, 0.95);
+}
+
+.touch .imperarch__line {
+    top: 78%;
+    padding: 6px 16px 8px 16px;
+    font-size: 22px;
+}
+
+.touch .imperarch__name {
+    font-size: 14px;
+}

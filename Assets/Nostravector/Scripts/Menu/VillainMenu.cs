@@ -27,11 +27,8 @@ namespace Nostravector
         VisualElement screen;
         List<VisualElement> menu;
 
-        readonly List<Renderer> shapes = new List<Renderer>();
-        readonly List<Behaviour> lamps = new List<Behaviour>();
-        Material sky, skyBefore, earth;
-        Color above, around, below;
-        float mirrored;
+        Ridge ridge;
+        Material sky, earth;
         Transform globe;
         Light front, under, left, right;
         readonly Renderer[] pupils = new Renderer[4];
@@ -85,21 +82,13 @@ namespace Nostravector
             if (on == On) return;
             On = on;
             screen.EnableInClassList("is-nightmare", on);
-            foreach (var s in shapes) if (s != null) s.enabled = !on;
-            foreach (var l in lamps) if (l != null) l.enabled = !on;
             overlay?.Clear();
             if (overlay != null) overlay.Shown = on;
             if (globe != null) globe.parent.gameObject.SetActive(on);
             if (grade != null) grade.enabled = on;
             if (on)
             {
-                skyBefore = RenderSettings.skybox;
-                (above, around, below, mirrored) = (RenderSettings.ambientSkyColor, RenderSettings.ambientEquatorColor, RenderSettings.ambientGroundColor, RenderSettings.reflectionIntensity);
-                RenderSettings.skybox = sky;
-                RenderSettings.ambientSkyColor = new Color(0.016f, 0.005f, 0.006f);
-                RenderSettings.ambientEquatorColor = new Color(0.024f, 0.006f, 0.005f);
-                RenderSettings.ambientGroundColor = new Color(0.040f, 0.009f, 0.004f);
-                RenderSettings.reflectionIntensity = 0.12f;
+                ridge.Hide(sky, new Color(0.016f, 0.005f, 0.006f), new Color(0.024f, 0.006f, 0.005f), new Color(0.040f, 0.009f, 0.004f), 0.12f);
                 AudioDirector.Instance?.Haunt(Resources.Load<AudioClip>("Menu/Theme_Villain"), 0.72f);
                 Tear(0.5f);
                 lights = 0f;
@@ -109,8 +98,7 @@ namespace Nostravector
             else
             {
                 Truth();
-                RenderSettings.skybox = skyBefore;
-                (RenderSettings.ambientSkyColor, RenderSettings.ambientEquatorColor, RenderSettings.ambientGroundColor, RenderSettings.reflectionIntensity) = (above, around, below, mirrored);
+                ridge.Show();
                 menuCamera.Held = null;
                 if (villain != null) villain.Release();
                 villain = null;
@@ -147,15 +135,7 @@ namespace Nostravector
 
         void Build()
         {
-            // Whatever belongs to the ridge.
-            foreach (var root in stage.gameObject.scene.GetRootGameObjects())
-            {
-                if (root == stage.gameObject) continue;
-                foreach (var r in root.GetComponentsInChildren<Renderer>()) if (r.enabled) shapes.Add(r);
-                foreach (var l in root.GetComponentsInChildren<Light>()) if (l.enabled) lamps.Add(l);
-                foreach (var p in root.GetComponentsInChildren<ReflectionProbe>()) if (p.enabled) lamps.Add(p);
-            }
-
+            ridge = new Ridge(stage);
             book = VillainLines.Load();
             overlay = new VillainOverlay(screen);
             sky = new Material(Resources.Load<Material>("Menu/Nightmare"));
@@ -212,7 +192,7 @@ namespace Nostravector
             heart = Clip("Heart"); snap = Clip("Snap"); hiss = Clip("Static"); whisper = Clip("Whisper"); crunch = Clip("Crunch"); dread = Clip("Dread"); breathing = Clip("Breath");
         }
 
-        static Light Lamp(string name, LightType type, Color colour, bool shadows, Transform set)
+        public static Light Lamp(string name, LightType type, Color colour, bool shadows, Transform set)
         {
             var l = new GameObject(name).AddComponent<Light>();
             l.transform.SetParent(set, false);
@@ -467,7 +447,7 @@ namespace Nostravector
             earth.SetFloat(Beat, beat);
         }
 
-        static void Rim(Light lamp, Vector3 from, Vector3 at, float power)
+        public static void Rim(Light lamp, Vector3 from, Vector3 at, float power)
         {
             lamp.transform.SetPositionAndRotation(from, Quaternion.LookRotation(at - from));
             lamp.intensity = power;

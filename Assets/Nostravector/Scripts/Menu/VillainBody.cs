@@ -226,39 +226,9 @@ namespace Nostravector
             var hand = World + touch * (Size * (1f - 0.3f * Squeeze) + 0.05f * length) - transform.forward * (0.16f * length) - transform.up * (0.04f * length);
             float gone = way == side ? reaching : 0f;
             if (gone > 0f) hand = Vector3.Lerp(hand, from + (Watcher + (outward * 0.10f - transform.up * 0.16f) * body.Height - from).normalized * (length * 0.96f), gone);
-            Bend(of, way, hand, Vector3.Lerp(outward * 0.8f - transform.up * 0.75f - transform.forward * 0.25f, outward * 0.3f - transform.up, gone), 1f - gone);
+            WorldGrip.Bend(bones["Arm_" + of], bones["Forearm_" + of], bones["Hand_" + of], outward, World, hand, Vector3.Lerp(outward * 0.8f - transform.up * 0.75f - transform.forward * 0.25f, outward * 0.3f - transform.up, gone), 1f - gone);
             // The palm turns up at whoever is watching.
             if (gone > 0f) { var wrist = bones["Hand_" + of]; wrist.rotation = Quaternion.AngleAxis(-55f * gone, transform.right) * wrist.rotation; }
-        }
-
-        /// <summary>Puts a hand somewhere: the elbow bends towards "hint", and the palm turns to the world.</summary>
-        void Bend(string of, float way, Vector3 hand, Vector3 hint, float grip)
-        {
-            Transform upper = bones["Arm_" + of], fore = bones["Forearm_" + of], wrist = bones["Hand_" + of];
-            Vector3 s = upper.position, e = fore.position, w = wrist.position;
-            float a = (e - s).magnitude, b = (w - e).magnitude;
-            var along = (w - e).normalized;
-            var palm = Vector3.ProjectOnPlane(-transform.right * way, along).normalized;     // modelled with the palms to the thighs
-            var line = hand - s;
-            float far = Mathf.Clamp(line.magnitude, Mathf.Abs(a - b) * 1.05f, (a + b) * 0.995f);
-            line = line.normalized;
-            float on = (a * a - b * b + far * far) / (2f * far);
-            var elbow = s + line * on + Vector3.ProjectOnPlane(hint, line).normalized * Mathf.Sqrt(Mathf.Max(a * a - on * on, 0f));
-            hand = s + line * far;
-
-            var q = Quaternion.FromToRotation(e - s, elbow - s);
-            upper.rotation = q * upper.rotation;
-            palm = q * palm;
-            q = Quaternion.FromToRotation(wrist.position - elbow, hand - elbow);
-            fore.rotation = q * fore.rotation;
-            palm = q * palm;
-
-            along = (hand - elbow).normalized;
-            var towards = Vector3.ProjectOnPlane(World - hand, along);
-            if (towards.sqrMagnitude < 1e-6f || grip <= 0f) return;
-            float twist = Mathf.Clamp(Vector3.SignedAngle(Vector3.ProjectOnPlane(palm, along), towards, along), -80f, 80f) * grip;
-            fore.rotation = Quaternion.AngleAxis(twist * 0.45f, along) * fore.rotation;
-            wrist.rotation = Quaternion.AngleAxis(twist * 0.55f, along) * wrist.rotation;
         }
 
         // x leans ahead, y turns to their right, z hangs over to their left.

@@ -1,0 +1,133 @@
+{
+ "general": [
+  "Sol is mine. You are simply standing in it.",
+  "You escaped New London. Nobody escapes the rest of Sol.",
+  "I have landed on Mars. Next, I land on you.",
+  "Terra Imperia does not chase. It arrives.",
+  "You made a fool of me in the Commons once. Once.",
+  "Every world in this system will kneel. Yours first.",
+  "I am the Grand Imperarch. You are a rumour with a ship.",
+  "Run to your hermit, your robots, your princess. Run.",
+  "Order is coming to Sol, wanderer. You are disorder.",
+  "The Exploration Division is finished. You simply have not been told.",
+  "Your little ship cannot outfly an empire.",
+  "Every ally you gather is another name on my list.",
+  "I offered the Commons peace. They chose me instead.",
+  "Britain rose from the ashes once. Under me, Sol will rise from yours.",
+  "You think you are a hero. History will call you a footnote.",
+  "I do not hate you. I simply do not need you.",
+  "Mars was the first. There will be no last.",
+  "The old Federation is a corpse that has not stopped walking. I will finish it.",
+  "My legions march in step. You stumble alone.",
+  "Kneel, and I may let you keep your ship.",
+  "Every broadcast in Sol carries my voice. Every one.",
+  "I built Terra Imperia from the rubble of a world war. You are not even rubble.",
+  "You cannot hide in a system I own.",
+  "Your friends will sell you to me for a pardon. Wait and see.",
+  "I have spent my life making order out of chaos. You are only a little more chaos.",
+  "Sol bends. Sol always bends.",
+  "I am patient. Empires are patient.",
+  "Fly, wanderer. My fleet enjoys the exercise.",
+  "Every flag you raise, I will take down and fold neatly.",
+  "Earth is mine. Mars is mine. Soon the dark between them is mine.",
+  "The age of wanderers is over. The age of order has begun.",
+  "They cheered for me in New London. Did anyone cheer for you?",
+  "I do not lose. I postpone.",
+  "You are brave. Brave men fill my prisons.",
+  "Terra Imperia remembers every insult. I have a very long memory.",
+  "Surrender now and history will be kind to you. I will write it.",
+  "I have no rivals in Sol. Only resistance, and resistance ends.",
+  "Look up. Every light in the sky is one of my ships.",
+  "Your courage is touching. It will look lovely on a memorial.",
+  "One Imperium. One Sol. One Imperarch.",
+  "I will not chase you forever. I will simply own everywhere you run to.",
+  "Every planet you visit already belongs to me. They just have not signed yet.",
+  "The Commons was a debating society. I am the end of the debate.",
+  "Your rebellion has a little ship and a great many hopes. I have a great many ships.",
+  "You stand on the edge of my empire, wanderer. The edge is getting closer.",
+  "Strength is not cruelty. It is certainty. I am certain.",
+  "There is a cell in New London with your name on the door.",
+  "Every hand you shake will one day shake mine.",
+  "I conquered Mars in a week. Imagine what I can do with a month.",
+  "Sol has waited a century for someone to rule it properly. It has waited long enough.",
+  "Your ship is called hope by the people who help you. My fleet calls it target practice.",
+  "You may win a battle. I will still own the war.",
+  "Order. Discipline. Hawthorne. Remember them in that order.",
+  "Do not mistake my silence for absence. I am everywhere in Sol.",
+  "You were never meant to be part of this. Leave, while I allow it.",
+  "They will build statues of me on every world in Sol. Yours will be smaller.",
+  "Mars was easy. You will be easier.",
+  "I am not your enemy, wanderer. I am your future.",
+  "I have already won Sol. You are the last to hear.",
+  "Kneel to Terra Imperia, or be buried by it."
+ ],
+ "boy": [
+  "You travel with a boy who has my face. Keep him close. He will need a teacher, and you are a poor one.",
+  "I hear the boy fights beside you. He fought beside Mascar too. Neither of you will keep him.",
+  "Ask him about Harbin, wanderer. Ask him what he thought he was ending.",
+  "My younger self, in your crew. I would laugh, if I remembered how.",
+  "He still believes in the rules. So did I. Then I learned who writes them."
+ ],
+ "races": [
+  {
+   "species": "Human",
+   "lines": [
+    "A human, fighting the only human who ever united us. Pathetic.",
+    "Your people survived a world war to be ruled. I am simply the one who rules them.",
+    "Every human in Sol will carry the Imperium’s papers. Yours are already printed.",
+    "Humanity needs a firm hand. Mine is very firm.",
+    "You were born on Earth. Earth belongs to me."
+   ]
+  },
+  {
+   "species": "Chompy",
+   "lines": [
+    "A Chompy in Sol? Your emperor has no claim here. Nor do you.",
+    "Go home to Aridaxx, little Chompy, before Terra Imperia follows you there.",
+    "Your empire is old and tired. Mine is young and hungry.",
+    "I have read your histories. Your emperors fall. I do not.",
+    "A Chompy wanderer. I will have you stuffed and mounted in New London."
+   ]
+  },
+  {
+   "species": "Erisian",
+   "lines": [
+    "An Erisian. Your Matriarch would be wise to kneel before I ask.",
+    "Eris is the edge of my system. Edges get trimmed.",
+    "Your people are patient. I am faster.",
+    "Cold, silent, loyal. I could use a servant like you.",
+    "Eris has always served someone. It will serve me."
+   ]
+  },
+  {
+   "species": "Grek",
+   "lines": [
+    "A Grek, so far from your station. Lost, are we?",
+    "Your people tend their station like a garden. Sol is my garden.",
+    "Slow to anger, the Grek. Too slow to stop me.",
+    "Broad shoulders, sharp tusks, no fleet. Sit down.",
+    "The Order cannot save you in my system."
+   ]
+  },
+  {
+   "species": "Taredesiban",
+   "lines": [
+    "A Taredesiban, at the edge of the galaxy and the edge of my patience.",
+    "Your king wears a crown and calls it a republic. I wear none and own a system.",
+    "Pray to your light, Taredesiban. It does not shine in Sol.",
+    "Blue as the deep. You will look very small at the bottom of it.",
+    "Your people are far from home. So far nobody will notice when you vanish."
+   ]
+  },
+  {
+   "species": "Oilkoumene",
+   "lines": [
+    "A dragon in my system. How exotic. How alone.",
+    "Whatever empire your people once had, it is not here. Mine is.",
+    "Ancient, you call yourselves. I call you outnumbered.",
+    "Old wings, young empire. I know which wins.",
+    "You are a very long way from home, dragon. Stay lost."
+   ]
+  }
+ ]
+}

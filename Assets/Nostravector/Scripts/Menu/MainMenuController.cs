@@ -36,6 +36,7 @@ namespace Nostravector
         ImportView imports;
         SlotsView slots;
         VillainMenu nightmare;
+        HawthorneMenu imperarch;
 
         readonly List<VisualElement> mainLines = new List<VisualElement>();
         readonly List<VisualElement> creditLines = new List<VisualElement>();
@@ -153,6 +154,7 @@ namespace Nostravector
             }
             dialog.AddToClassList("is-gone");
             nightmare = VillainMenu.Begin(stage, menuCamera, screen, mainLines);
+            imperarch = HawthorneMenu.Begin(stage, menuCamera, screen);
             view = mainView;
             lines = mainLines;
 
@@ -176,6 +178,11 @@ namespace Nostravector
                 // While the scene is being left, the light already belongs to the next one.
                 if (gameObject.scene.isLoaded) nightmare.Turn(false, save);
                 Destroy(nightmare.gameObject);
+            }
+            if (imperarch != null)
+            {
+                if (gameObject.scene.isLoaded) imperarch.Turn(false, save);
+                Destroy(imperarch.gameObject);
             }
             mainLines.Clear();
             creditLines.Clear();
@@ -241,13 +248,13 @@ namespace Nostravector
             bool full = !introPlayed && !GameSettings.ReducedMotion;
             introPlayed = true;
             AudioDirector.Instance?.FadeMusic(1f, full ? 5f : 2f);
-            bool dark = Villainous;
-            menuCamera.Cut(full && !dark ? MenuShot.Arrival : MenuShot.Main);
+            var behind = Behind;
+            menuCamera.Cut(full && behind == Backdrop.Ridge ? MenuShot.Arrival : MenuShot.Main);
             field.Reveal = 0f;
             yield return null;
             yield return null;
             menuCamera.SubjectHeight = stage.Height;
-            if (dark) nightmare.Turn(true, save);
+            if (behind != Backdrop.Ridge) Stand(behind);
             else if (full) menuCamera.Move(MenuShot.Main);
             StartCoroutine(Fade(0f, full ? 2.6f : 0.9f));
 
@@ -399,7 +406,7 @@ namespace Nostravector
             if (screen?.panel == null) return;
             float dt = Time.unscaledDeltaTime;
 
-            nightmare.Quiet = view != mainView || lines == dialogLines;
+            nightmare.Quiet = imperarch.Quiet = view != mainView || lines == dialogLines;
 
             var pad = UnityEngine.InputSystem.Gamepad.current;
             if (OnShow && !locked && pad != null) stage.Turn(-pad.rightStick.x.ReadValue() * 150f * dt);
@@ -423,26 +430,44 @@ namespace Nostravector
             AudioDirector.Instance?.Play(cue);
             stage.FrontView = next != mainView && next != creditsView && (next != slotsPanel || slots.Keeping);
             StartCoroutine(Swap(next));
-            // The ridge is for heroes and everybody who has not made up their mind, and for looking at other people.
-            bool villain = Villainous, dark = villain && (!stage.FrontView || next == settingsPanel), cut = dark || nightmare.On;
-            nightmare.Turn(dark, save);
-            if (!villain) nightmare.Forget();
+            // Looking at the wanderer, or at other people, is for the ridge.
+            var behind = Behind;
+            var wanted = !stage.FrontView || next == settingsPanel ? behind : Backdrop.Ridge;
+            bool cut = wanted != Backdrop.Ridge || nightmare.On || imperarch.On;
+            Stand(wanted);
+            if (behind != Backdrop.Villain) nightmare.Forget();
             if (cut) menuCamera.Cut(shot); else menuCamera.Move(shot);
         }
 
-        /// <summary>Whoever is being played has turned to evil.</summary>
-        bool Villainous
+        /// <summary>What is behind the main menu: the ridge, Thomas Hawthorne in Chapter III, or, in any chapter, the dark of somebody who has turned to evil.</summary>
+        enum Backdrop { Ridge, Hawthorne, Villain }
+
+        Backdrop Behind
         {
             get
             {
 #if UNITY_EDITOR
-                if (UnityEditor.SessionState.GetBool(VillainPreview, false)) return true;
+                if (UnityEditor.SessionState.GetBool(VillainPreview, false)) return Backdrop.Villain;
+                if (UnityEditor.SessionState.GetBool(HawthornePreview, false)) return Backdrop.Hawthorne;
 #endif
-                return save?.standing != null && save.standing.Side == Alignment.Villain;
+                if (save?.standing != null && save.standing.Side == Alignment.Villain) return Backdrop.Villain;
+                return save != null && save.chapter == HawthorneMenu.Chapter ? Backdrop.Hawthorne : Backdrop.Ridge;
             }
         }
+
+        /// <summary>One goes before the other comes: each puts the ridge away, and brings back what it found.</summary>
+        void Stand(Backdrop wanted)
+        {
+            if (wanted != Backdrop.Villain) nightmare.Turn(false, save);
+            if (wanted != Backdrop.Hawthorne) imperarch.Turn(false, save);
+            if (wanted == Backdrop.Villain) nightmare.Turn(true, save);
+            if (wanted == Backdrop.Hawthorne) imperarch.Turn(true, save);
+        }
+
         /// <summary>Tools > Nostravector > Preview the villain's menu.</summary>
         public const string VillainPreview = "Nostravector.VillainPreview";
+        /// <summary>Tools > Nostravector > Preview Hawthorne's menu.</summary>
+        public const string HawthornePreview = "Nostravector.HawthornePreview";
 
         IEnumerator Swap(VisualElement next)
         {
@@ -695,7 +720,7 @@ namespace Nostravector
             pulse = 1f;
             field.Form(FieldShape.Gate);
             foreach (var element in new[] { view, detail, hints, wordmark, division }) element.AddToClassList("is-leaving");
-            if (nightmare.On) nightmare.Fall(); else menuCamera.Move(MenuShot.Launch);
+            if (nightmare.On) nightmare.Fall(); else if (imperarch.On) imperarch.Enter(); else menuCamera.Move(MenuShot.Launch);
 
             const float seconds = 5.6f;
             bool fading = false;

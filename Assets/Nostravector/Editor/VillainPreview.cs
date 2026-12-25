@@ -8,7 +8,12 @@ namespace Nostravector.EditorTools
         const string Entry = "Tools/Nostravector/Preview the villain's menu";
 
         [UnityEditor.MenuItem(Entry)]
-        static void Toggle() => SessionState.SetBool(MainMenuController.VillainPreview, !SessionState.GetBool(MainMenuController.VillainPreview, false));
+        static void Toggle()
+        {
+            bool on = !SessionState.GetBool(MainMenuController.VillainPreview, false);
+            SessionState.SetBool(MainMenuController.VillainPreview, on);
+            if (on) SessionState.SetBool(MainMenuController.HawthornePreview, false);
+        }
 
         [UnityEditor.MenuItem(Entry, true)]
         static bool Check()

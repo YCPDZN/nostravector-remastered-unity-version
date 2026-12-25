@@ -151,6 +151,14 @@ namespace Nostravector
             Send();
         }
 
+        /// <summary>A cape in a colour of its own.</summary>
+        public void DyeCape(Color colour)
+        {
+            cloth ??= new MaterialPropertyBlock();
+            cloth.SetColor(TrimTint, colour);
+            Send();
+        }
+
         /// <summary>The clothes of somebody who turns to evil: 0 as they were made, 1 nearly black.</summary>
         public void Darken(float how)
         {

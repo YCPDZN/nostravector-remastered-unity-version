@@ -1,0 +1,320 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.UIElements;
+
+namespace Nostravector
+{
+    /// <summary>
+    /// The main menu of Chapter III. Thomas Hawthorne stands in the quiet of space with the Earth between his hands, in its own colours,
+    /// and says what he thinks of it. Silas Brennan, Croxian Mascar and Malia de Toro guard him. It is calm: nobody jumps at anybody, and
+    /// the music is the one that always plays. The villain's menu (VillainMenu.cs) goes before it. Built when it is first needed.
+    /// </summary>
+    [DefaultExecutionOrder(600)]        // before FaceMotion, which follows the head
+    public class HawthorneMenu : MonoBehaviour
+    {
+        /// <summary>The chapter this menu belongs to.</summary>
+        public const int Chapter = 3;
+
+        const float Tall = 1.9f, Angle = 42f, Away = 1.53f, Eyes = 0.70f, Aim = 0.735f, Aside = 0.30f, Letter = 0.055f, Stop = 0.16f, Fade = 0.6f, Entering = 5.6f;
+        /// <summary>How far ahead of the ridge they stand, so that the wanderer is behind the camera.</summary>
+        const float Ahead = 60f;
+        static readonly int Behind = Shader.PropertyToID("_Behind");
+        static readonly Color Cape = new Color32(0x15, 0x16, 0x1B, 0xFF);
+
+        class Guard { public PrologueActor who; public Vector2 spot; public float seed; }
+
+        WandererStage stage;
+        MenuCamera menuCamera;
+        Camera view;
+        VisualElement screen, words;
+        Label line, signed;
+
+        Ridge ridge;
+        HawthorneLines book;
+        Material sky;
+        GameObject set;
+        PrologueActor him;
+        readonly List<Guard> guards = new List<Guard>();
+        Transform globe;
+        Light key, glow, left, right;
+
+        Vector3 ground, world;
+        float length, size, spin, glance, entering = -1f;
+
+        List<string> lines = new List<string>();
+        string saying = "";
+        int next, shown;
+        float letterIn, stays, pause;
+        bool quiet;
+
+        public bool On { get; private set; }
+        /// <summary>The player is reading something else. He holds the Earth, and says nothing.</summary>
+        public bool Quiet { get => quiet || entering >= 0f; set => quiet = value; }
+
+        public static HawthorneMenu Begin(WandererStage stage, MenuCamera menuCamera, VisualElement screen)
+        {
+            var m = new GameObject("Hawthorne's Menu").AddComponent<HawthorneMenu>();
+            m.stage = stage; m.menuCamera = menuCamera; m.screen = screen;
+            m.view = menuCamera.GetComponent<Camera>();
+            return m;
+        }
+
+        /// <summary>From the ridge to him, or back. Any other backdrop has to be off before this one goes on.</summary>
+        public void Turn(bool on, ExpeditionSave save)
+        {
+            if (on)
+            {
+                if (set == null) Build();
+                lines = book.For(save);
+                next = 0;
+                Silence(2.2f);
+            }
+            if (on == On) return;
+            On = on;
+            set.SetActive(on);
+            words.style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
+            entering = -1f;
+            if (on)
+            {
+                ridge.Hide(sky, new Color(0.050f, 0.070f, 0.105f), new Color(0.034f, 0.046f, 0.066f), new Color(0.016f, 0.021f, 0.030f), 1f);
+                Frame(0f);
+                Stand(0f);
+            }
+            else
+            {
+                ridge.Show();
+                menuCamera.Held = null;
+            }
+        }
+
+        /// <summary>The game begins: slowly towards the Earth.</summary>
+        public void Enter()
+        {
+            if (!On) return;
+            Silence(0f);
+            entering = 0f;
+        }
+
+        void OnDestroy()
+        {
+            words?.RemoveFromHierarchy();
+            if (On && menuCamera != null) menuCamera.Held = null;
+            if (sky != null) Destroy(sky);
+        }
+
+        // ------------------------------------------------------------ putting it together
+
+        void Build()
+        {
+            ridge = new Ridge(stage);
+            book = HawthorneLines.Load();
+            sky = new Material(Resources.Load<Material>("Menu/QuietSky"));
+            ground = stage.transform.position + new Vector3(0f, 0f, Ahead);
+
+            words = new VisualElement { pickingMode = PickingMode.Ignore };
+            words.AddToClassList("imperarch");
+            screen.Insert(1, words);            // under the menu
+            line = Text("imperarch__line");
+            signed = Text("imperarch__name");
+
+            set = new GameObject("Hawthorne and his Guards");
+            set.transform.SetParent(transform, false);
+            var catalog = stage.Catalog;
+
+            him = PrologueActor.Cast("Thomas Hawthorne", Hawthorne(catalog), catalog, set.transform);
+            him.Body.WearCape(true);
+            him.Body.DyeCape(Cape);
+            him.pace = 0f;
+            him.ground = ground;
+            Vector3 upper = him.Bone("Arm_L").position, fore = him.Bone("Forearm_L").position, hand = him.Bone("Hand_L").position;
+            length = (fore - upper).magnitude + (hand - fore).magnitude;
+            size = 0.38f * length;
+
+            // Silas at his right hand, where he always is. The scythe stands on the far side, clear of the title.
+            var silas = JamesMeeting.SilasBrennan(catalog, set.transform);
+            silas.Wield(Arms.Id(Grip.Sword, System.Array.Find(Items.Blades, b => b.id == "lunar")));
+            Post(silas, -0.95f, 0.70f);
+            Post(Mate("croxian", 1.06f), 0.95f, 0.88f);
+            Post(Mate("malia", 1f), 1.48f, 0.70f);
+
+            var ball = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            Destroy(ball.GetComponent<Collider>());
+            ball.name = "The Earth";
+            globe = ball.transform;
+            globe.SetParent(set.transform, false);
+            globe.localScale = Vector3.one * (size * 2f);
+            var skin = ball.GetComponent<MeshRenderer>();
+            skin.sharedMaterial = Resources.Load<Material>("Menu/EarthInHand");
+            skin.shadowCastingMode = ShadowCastingMode.Off;
+
+            // Four, which is as many as a phone gives to one body.
+            key = VillainMenu.Lamp("Daylight", LightType.Spot, new Color(1f, 0.95f, 0.88f), true, set.transform);
+            glow = VillainMenu.Lamp("Earthlight", LightType.Point, new Color(0.55f, 0.78f, 1f), false, set.transform);
+            left = VillainMenu.Lamp("Left Rim", LightType.Spot, new Color(0.35f, 0.85f, 1f), false, set.transform);
+            right = VillainMenu.Lamp("Right Rim", LightType.Spot, new Color(0.35f, 0.85f, 1f), false, set.transform);
+            var middle = ground + new Vector3(0f, 1.3f, 0.4f);
+            VillainMenu.Rim(key, ground + new Vector3(-2.6f, 3.4f, -3.2f), middle, 34f);
+            VillainMenu.Rim(left, ground + new Vector3(-2.4f, 2.9f, 3.2f), middle, 22f);
+            VillainMenu.Rim(right, ground + new Vector3(2.9f, 2.7f, 2.9f), middle, 22f);
+            glow.intensity = 0.45f;
+
+            PrologueActor Mate(string id, float scale)
+            {
+                var file = CompanionFile.Get(id);
+                var who = PrologueActor.Cast(file.name, file.Look(catalog), catalog, set.transform);
+                who.Body.WearCape(false);
+                who.transform.localScale = Vector3.one * scale;
+                who.Wield(file.arms);
+                return who;
+            }
+        }
+
+        static WandererLook Hawthorne(SpeciesCatalog catalog)
+        {
+            var wardrobe = catalog[Species.Human].maleWardrobe;
+            return new WandererLook
+            {
+                callsign = "THOMAS HAWTHORNE", species = Species.Human, gender = Gender.Male,
+                outfit = Mathf.Max(0, System.Array.FindIndex(wardrobe.outfits, o => o.name == "Hawthorne")),
+                face = Mathf.Max(0, System.Array.FindIndex(wardrobe.faces, f => f.name == "Hawthorne")),
+                hairStyle = Mathf.Max(0, System.Array.FindIndex(wardrobe.hair, h => h.name == "Buzzed"))
+            };
+        }
+
+        void Post(PrologueActor who, float x, float z)
+        {
+            who.pace = 0f;
+            who.ground = ground + new Vector3(x, 0f, z);
+            guards.Add(new Guard { who = who, spot = new Vector2(x, z), seed = 17.3f * (guards.Count + 1) });
+        }
+
+        Label Text(string of)
+        {
+            var label = new Label { pickingMode = PickingMode.Ignore };
+            label.AddToClassList(of);
+            words.Add(label);
+            return label;
+        }
+
+        // ------------------------------------------------------------ his lines
+
+        void Silence(float seconds)
+        {
+            saying = "";
+            pause = seconds;
+            line.text = signed.text = "";
+            line.style.opacity = signed.style.opacity = 0f;
+            him.Body.Hush();
+        }
+
+        void Speak(float dt)
+        {
+            if (saying.Length == 0)
+            {
+                if ((pause -= dt) > 0f || lines.Count == 0) return;
+                saying = lines[next];
+                next = (next + 1) % lines.Count;
+                shown = 0;
+                letterIn = 0f;
+                stays = 3.6f + 0.03f * saying.Length;
+                signed.text = "\u2014 Thomas Hawthorne";
+                line.style.opacity = signed.style.opacity = 1f;
+                float takes = 0f;
+                foreach (char c in saying) takes += After(c);
+                him.Body.Speak(null, saying, takes);
+            }
+            if (shown < saying.Length)
+            {
+                if ((letterIn -= dt) > 0f) return;
+                while (letterIn <= 0f && shown < saying.Length) letterIn += After(saying[shown++]);
+                // The rest is there already, unseen, so the lines do not jump.
+                line.text = saying.Substring(0, shown) + "<alpha=#00>" + saying.Substring(shown);
+                return;
+            }
+            stays -= dt;
+            line.style.opacity = signed.style.opacity = Mathf.Clamp01(1f + stays / Fade);
+            if (stays < -Fade) Silence(1.5f);
+        }
+
+        static float After(char letter) => letter == '.' ? Stop : Letter;
+
+        // ------------------------------------------------------------ every frame
+
+        void Update()
+        {
+            if (!On) return;
+            float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+            if (!Quiet) Speak(dt);
+            else if (saying.Length > 0) Silence(1.5f);
+            Frame(dt);
+        }
+
+        void LateUpdate() { if (On) Stand(Mathf.Min(Time.unscaledDeltaTime, 0.05f)); }
+
+        /// <summary>How far the camera stands to the left of him, so he has the right side of the picture to himself.</summary>
+        float Shift => Aside * Mathf.Tan(Angle * 0.5f * Mathf.Deg2Rad) * view.aspect * Away * Tall;
+
+        void Frame(float dt)
+        {
+            float shift = Shift, far = Away * Tall;
+            var eye = ground + new Vector3(-shift, Eyes * Tall, -far);
+            var look = Quaternion.LookRotation(ground + new Vector3(-shift, Aim * Tall, 0f) - eye);
+            if (entering >= 0f)
+            {
+                entering += dt;
+                float k = Mathf.Clamp01(entering / Entering), e = k * k * (3f - 2f * k);
+                eye = Vector3.Lerp(eye, world - (world - eye).normalized * (size * 1.7f), k * e);
+                look = Quaternion.Slerp(look, Quaternion.LookRotation(world - eye), e);
+            }
+            menuCamera.Held = (eye, look, Angle);
+            sky.SetVector(Behind, new Vector4(shift / far + 0.03f, 0.03f));
+        }
+
+        void Stand(float dt)
+        {
+            float shift = Shift, far = Away * Tall, t = Time.unscaledTime, calm = GameSettings.ReducedMotion ? 0.4f : 1f;
+            float Towards(float x, float z) => Mathf.Atan2(-shift - x, -far - z) * Mathf.Rad2Deg;
+            float Drift(float seed, float speed) => (Mathf.PerlinNoise(t * speed, seed) - 0.5f) * 2f;
+
+            // He looks at whoever is there while he talks, and at the Earth in between.
+            glance = Mathf.MoveTowards(glance, saying.Length > 0 || Quiet ? 0f : 1f, dt / 1.1f);
+            him.yaw = Towards(0f, 0f);
+            him.headPitch = Mathf.Lerp(4f, 19f, Mathf.SmoothStep(0f, 1f, glance)) + 1.5f * calm * Drift(3f, 0.21f);
+            him.headYaw = 3f * calm * Drift(8f, 0.17f);
+            him.Pose(dt);
+            Hold();
+
+            // The guards watch everything else.
+            foreach (var g in guards)
+            {
+                g.who.yaw = Towards(g.spot.x, g.spot.y) * 0.75f;
+                g.who.headYaw = 26f * calm * Drift(g.seed, 0.11f);
+                g.who.headPitch = 2f + 4f * calm * Drift(g.seed + 5f, 0.13f);
+                g.who.Pose(dt);
+            }
+
+            spin += dt * 5f * calm;
+            globe.SetPositionAndRotation(world, Quaternion.Euler(0f, 0f, -23f) * Quaternion.Euler(0f, -spin, 0f));     // eastwards
+            glow.transform.position = world + him.transform.forward * (size * 1.5f) + Vector3.up * (size * 0.2f);
+        }
+
+        /// <summary>The Earth in front of his chest, and a hand under each side of it.</summary>
+        void Hold()
+        {
+            Vector3 right = him.transform.right, up = him.transform.up, fwd = him.transform.forward;
+            var middle = (him.Bone("Arm_L").position + him.Bone("Arm_R").position) * 0.5f;
+            middle += right * Vector3.Dot(him.Bone("Chest").position - middle, right);
+            world = middle - up * (0.51f * length) + fwd * (0.68f * length);
+            Grasp("L", -right);
+            Grasp("R", right);
+
+            void Grasp(string of, Vector3 outward)
+            {
+                var touch = (outward * 0.86f - up * 0.48f - fwd * 0.02f).normalized;
+                var hand = world + touch * (size + 0.05f * length) - fwd * (0.08f * length) - up * (0.03f * length);
+                WorldGrip.Bend(him.Bone("Arm_" + of), him.Bone("Forearm_" + of), him.Bone("Hand_" + of), outward, world, hand, outward * 0.8f - up * 0.75f - fwd * 0.25f, 1f);
+            }
+        }
+    }
+}
