@@ -14,6 +14,21 @@ namespace Nostravector.EditorTools
         [UnityEditor.MenuItem(Entry + "Erisian")] static void Erisian() => Show(Species.Erisian);
         [UnityEditor.MenuItem(Entry + "Erisian", true)] static bool CanErisian() => Can(Species.Erisian);
 
+        [UnityEditor.MenuItem(Entry + "Grek")] static void Grek() => Show(Species.Grek);
+        [UnityEditor.MenuItem(Entry + "Grek", true)] static bool CanGrek() => Can(Species.Grek);
+
+        [UnityEditor.MenuItem(Entry + "Human")] static void Human() => Show(Species.Human);
+        [UnityEditor.MenuItem(Entry + "Human", true)] static bool CanHuman() => Can(Species.Human);
+
+        [UnityEditor.MenuItem(Entry + "Human, from the Third World War")] static void War() => Show(Species.Human, NightmareSets.London);
+        [UnityEditor.MenuItem(Entry + "Human, from the Third World War", true)] static bool CanWar() => Can(Species.Human);
+
+        [UnityEditor.MenuItem(Entry + "Minotaurus")] static void Minotaurus() => Show(Species.Minotaurus);
+        [UnityEditor.MenuItem(Entry + "Minotaurus", true)] static bool CanMinotaurus() => Can(Species.Minotaurus);
+
+        [UnityEditor.MenuItem(Entry + "Minotaurus, from Mintropolis")] static void Gate() => Show(Species.Minotaurus, NightmareSets.Mintropolis);
+        [UnityEditor.MenuItem(Entry + "Minotaurus, from Mintropolis", true)] static bool CanGate() => Can(Species.Minotaurus);
+
         [UnityEditor.MenuItem(Entry + "Oilkoumene")] static void Oilkoumene() => Show(Species.Oilkoumene);
         [UnityEditor.MenuItem(Entry + "Oilkoumene", true)] static bool CanOilkoumene() => Can(Species.Oilkoumene);
 

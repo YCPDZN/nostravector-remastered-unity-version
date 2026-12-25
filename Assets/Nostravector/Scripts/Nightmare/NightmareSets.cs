@@ -6,9 +6,10 @@ namespace Nostravector
     /// Where the nightmares of Chapter III take place, drawn with the pen: the plain of Carax under its black hole, the throne hall of
     /// Alphinos on Aridaxx, Obra-Spira before and after, a world of the Rim, a rock over Obra-Spira, a world of the Conqrix Empire, a city
     /// of the Grob that is being purged, and the cabin in which the wanderer wakes up. Thrones are at -z; the hole, the galaxy and the
-    /// burning world are there too.
+    /// burning world are there too. The war that the Humans remember is in NightmareWar.cs, what the Grek see in
+    /// NightmareProphecy.cs, and Steca and Mintropolis in NightmareScourge.cs.
     /// </summary>
-    public static class NightmareSets
+    public static partial class NightmareSets
     {
         /// <summary>How a place is lit. The two lights behind people follow the camera; the key comes over its shoulder.</summary>
         public class Mood
@@ -84,7 +85,8 @@ namespace Nostravector
                 key = new Color(0.94f, 0.95f, 1f), rim = new Color(0.42f, 0.88f, 1f), other = new Color(0.72f, 0.44f, 1f), power = 1.25f, rims = 52f, stars = 1.7f
             };
 
-        public static Mood Of(string set) => set switch { Eris => Ice, Citadel => Court, Conqrix => Young, Purge => Pyres, Carax => Fields, Alphinos => Hall, Spira => Throne_, Fallen => Lost, Rim => Evening, Rock_ => Dark_, _ => Ship };
+        public static Mood Of(string set) => set switch { Eris => Ice, Citadel => Court, Conqrix => Young, Purge => Pyres, Carax => Fields, Alphinos => Hall, Spira => Throne_, Fallen => Lost, Rim => Evening, Rock_ => Dark_,
+            Nowhere => Nothing, London => Blitz, Dover => Moonlit, Beach => Grey, Wreck => Grey, Normandy => Summer, Kaliningrad => Winter, Harbin => Neon, Stars => Void_, Black => Conquest, Shards => Glazed, Invasion => Plains, Mintropolis => Forge, Breach => Forge, Vigil => Forge, Quenched => Extinct, _ => Ship };
 
         static readonly Color Soil = Items.Hex(0x4A2C17), Rock = Items.Hex(0x33200F), Shell = Items.Hex(0x6B5D4C), Stone = Items.Hex(0x3C3540), Pale = Items.Hex(0x6A6070), Gold = Items.Hex(0xB98532),
             Carpet = Items.Hex(0x5E0F16), Purple = Items.Hex(0x35124E), Dark = Items.Hex(0x17141B), Hull = Items.Hex(0x59626E), Deep = Items.Hex(0x262B33);
@@ -105,10 +107,23 @@ namespace Nostravector
             else if (set == Purge) DrawPurge(pen);
             else if (set == Eris) DrawEris(pen);
             else if (set == Citadel) DrawCitadel(pen);
-            else DrawCabin(pen);
+            else if (set == Nowhere) DrawNowhere(pen);
+            else if (set == London) DrawLondon(pen);
+            else if (set == Dover) DrawDover(pen);
+            else if (set == Beach || set == Wreck) DrawBeach(pen, set == Wreck);
+            else if (set == Normandy) DrawNormandy(pen);
+            else if (set == Kaliningrad) DrawKaliningrad(pen);
+            else if (set == Harbin) DrawHarbin(pen);
+            else if (set == Stars) DrawStars(pen);
+            else if (set == Black) DrawBlack(pen);
+            else if (set == Shards) DrawShards(pen);
+            else if (!DrawScourge(pen, set)) DrawCabin(pen);
             // Indoors only people throw shadows: the key light comes from behind the camera, straight through the roof.
             Shown.Under(root, pen, set, set == Carax);
             if (set == Carax) Hole(root);
+            Furnish(root, set);
+            Foretell(root, set);
+            Smoulder(root, set);
             if (set == Cabin) Earth(root);
             if (set == Spira || set == Fallen) Galaxy(root, new Vector3(-14f, 46f, -95f), set == Spira ? 82f : 60f, -23f);
             if (set == Fallen)
@@ -499,7 +514,10 @@ namespace Nostravector
         }
 
         /// <summary>The evening all around, with the last of the light behind the one who speaks.</summary>
-        static void Dusk(Transform root)
+        static void Dusk(Transform root) => Dome(root, Resources.Load<Material>("Nightmare/DuskSky"), "Evening", 164f);
+
+        /// <summary>A picture all the way around, seen from inside.</summary>
+        static Transform Dome(Transform root, Material skin, string name, float turn)
         {
             const int Round = 48, Rows = 24;
             const float Far = 190f;
@@ -517,10 +535,12 @@ namespace Nostravector
                     if (row == Rows || i == Round) continue;
                     foreach (int c in new[] { k, k + Round + 1, k + Round + 2, k, k + Round + 2, k + 1 }) triangles[t++] = c;
                 }
-            var dome = new Mesh { name = "Evening", vertices = points, uv = across, triangles = triangles };
+            var dome = new Mesh { name = name, vertices = points, uv = across, triangles = triangles };
             dome.RecalculateNormals();
             dome.RecalculateBounds();
-            Shown.Mesh(root, dome, Resources.Load<Material>("Nightmare/DuskSky"), "Evening", false).transform.localRotation = Quaternion.Euler(0f, 164f, 0f);
+            var it = Shown.Mesh(root, dome, skin, name, false).transform;
+            it.localRotation = Quaternion.Euler(0f, turn, 0f);
+            return it;
         }
 
         /// <summary>A plain of clay outside a city of domes. Three kings have come out to hear what somebody has to say.</summary>
@@ -676,10 +696,10 @@ namespace Nostravector
             }
         }
 
-        /// <summary>One of the Minotaurus: a soldier like the others, and horns.</summary>
-        static void Bull(Pen pen, Vector3 at, float turn, float tall, bool spear)
+        /// <summary>One of the Minotaurus: a soldier like the others, and horns. When they are cold, there is no fire in them.</summary>
+        static void Bull(Pen pen, Vector3 at, float turn, float tall, bool spear, bool cold = false)
         {
-            Soldier(pen, at, turn, tall, Items.Hex(0x4A2A1E), Items.Hex(0x6A1D10), new Color(1f, 0.42f, 0.10f), spear);
+            Soldier(pen, at, turn, tall, Items.Hex(cold ? 0x352C2B : 0x4A2A1E), Items.Hex(cold ? 0x3C2522 : 0x6A1D10), cold ? new Color(0.10f, 0.11f, 0.13f) : new Color(1f, 0.42f, 0.10f), spear);
             float s = tall / 2f;
             pen.At(at, turn);
             for (int k = -1; k <= 1; k += 2)

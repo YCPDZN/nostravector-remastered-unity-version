@@ -1,0 +1,74 @@
+{
+  "small": "THE PROPHECY",
+  "big": "IN THE DARK",
+  "ink": "#A6FFCB",
+  "flare": "#7AFFB0",
+  "tint": "#DCFFE8",
+  "gentle": true,
+  "cast": [
+    {"id": "voice", "who": "A VOICE IN THE DARK", "voice": true},
+    {"id": "man", "species": "Human", "outfit": "Hawthorne", "face": "Hawthorne", "style": "Buzzed", "beard": true, "shade": true},
+    {"id": "you", "self": true, "shade": true}
+  ],
+  "shots": [
+    {
+      "set": "stars",
+      "from": [0.0, 3.0, 12.0],
+      "to": [0.0, 4.0, 6.0],
+      "at": [0.0, 8.0, -30.0],
+      "angle": 52,
+      "lines": [{"who": "voice", "text": "Hear it, child of the ice. The stars are already burning.", "clip": "Grek_1", "pause": 0.7}]
+    },
+    {
+      "set": "nowhere",
+      "from": [-2.5, 1.4, 2.5],
+      "to": [-1.6, 1.4, 1.4],
+      "at": [0.0, 1.4, -2.0],
+      "angle": 50,
+      "look": [0.0, 0.8, -2.0],
+      "place": [{"id": "man", "x": 0, "z": -2, "yaw": 0}],
+      "acts": [{"line": 0, "at": 3.35, "act": "fall", "who": "man"}],
+      "lines": [{"who": "voice", "text": "A man who carries a federation on his back will fall. And no one will catch him.", "clip": "Grek_2", "pause": 0.7}]
+    },
+    {
+      "set": "banner",
+      "from": [6.0, 2.0, 8.0],
+      "to": [4.0, 3.0, 4.0],
+      "at": [0.0, 8.2, -12.0],
+      "angle": 55,
+      "lines": [{"who": "voice", "text": "A black banner will rise where the golden one was torn down, and ships beyond counting will darken the sky.", "clip": "Grek_3", "pause": 0.7}]
+    },
+    {
+      "set": "glass",
+      "from": [0.0, 4.0, 12.0],
+      "to": [0.0, 3.0, 8.0],
+      "at": [0.0, 3.0, -3.0],
+      "angle": 52,
+      "acts": [{"line": 0, "at": 1.75, "act": "shatter"}],
+      "lines": [{"who": "voice", "text": "An empire of glass will break, and its land will be given to one who never asked for it.", "clip": "Grek_4", "pause": 0.7}]
+    },
+    {
+      "set": "carax",
+      "from": [0.0, 1.8, 10.0],
+      "to": [0.0, 5.5, 4.0],
+      "at": [-4.5, 17.0, -66.0],
+      "angle": 52,
+      "lines": [{"who": "voice", "text": "The red world at the heart of the stars will burn beneath the boots of its friends.", "clip": "Grek_5", "pause": 0.7}]
+    },
+    {
+      "set": "stars",
+      "from": [0.0, 1.15, 4.0],
+      "to": [0.0, 1.35, 9.5],
+      "at": [0.0, 1.6, 0.0],
+      "angle": 48,
+      "look": [0.0, 3.6, -6.0],
+      "place": [{"id": "you", "x": 0, "z": 0, "yaw": 180}],
+      "lines": [{"who": "voice", "text": "And at the end of it all, you will stand alone at the centre of everything… and you will choose.", "clip": "Grek_6", "pause": 1.6}]
+    }
+  ],
+  "wake": [
+    {"who": "orion", "text": "You were talking in riddles. A man falling. A black banner. An empire of glass.", "clip": "Wake_Grek_1"},
+    {"who": "nico", "text": "The Grek say their dreams come true.", "clip": "Wake_Grek_2"},
+    {"who": "orion", "text": "Then let’s hope this one’s wrong.", "clip": "Wake_Grek_3"}
+  ]
+}
