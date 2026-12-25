@@ -3,8 +3,8 @@ using UnityEngine;
 
 namespace Nostravector
 {
-    /// <summary>Those who send armies into a nightmare. Every people has a file of its own in Resources/Nightmare/Crowd. The zealots are Taredesibans in black and red.</summary>
-    public enum Army { Minotaurus, Conqrix, Hamadalian, Taredesiban, Zealot, Grob }
+    /// <summary>Those who send armies into a nightmare. Every people has a file of its own in Resources/Nightmare/Crowd. The zealots are Taredesibans in black and red, and the tribes are the Conqrix before they had an empire: bronze and steel, with amber in the pipes.</summary>
+    public enum Army { Minotaurus, Conqrix, Hamadalian, Taredesiban, Zealot, Grob, Oilkoumene, Tribes }
 
     /// <summary>Somebody in the ranks: who, where, how large they are next to the others of their people, and what they do.</summary>
     public struct Post
@@ -12,7 +12,7 @@ namespace Nostravector
         public Army army;
         public Vector3 at;
         public float turn, size;
-        /// <summary>Which of the colours of their people they have, and how they stand: "StandA", "StandB", and for the Minotaurus "Roar" and "Low".</summary>
+        /// <summary>Which of the colours of their people they have, and how they stand: "StandA", "StandB", and for the Minotaurus "Roar" and "Low", for the Conqrix "Kneel".</summary>
         public int look;
         public string pose, arms;
         /// <summary>The fire in them is out.</summary>
@@ -48,7 +48,7 @@ namespace Nostravector
         /// <summary>Has to be told where the species are before the first place is built.</summary>
         public static void From(SpeciesCatalog all) { catalog = all; kits.Clear(); }
 
-        static GameObject Models(Army army) => Resources.Load<GameObject>("Nightmare/Crowd/" + (army == Army.Zealot ? Army.Taredesiban : army));
+        static GameObject Models(Army army) => Resources.Load<GameObject>("Nightmare/Crowd/" + (army switch { Army.Zealot => Army.Taredesiban, Army.Tribes => Army.Conqrix, _ => army }));
 
         public static void Begin(Transform parent, List<Post> posts)
         {
@@ -131,7 +131,7 @@ namespace Nostravector
             }
             else
             {
-                var kind = army switch { Army.Minotaurus => Species.Minotaurus, Army.Conqrix => Species.Conqrix, Army.Grob => Species.Grob, _ => Species.Taredesiban };
+                var kind = army switch { Army.Minotaurus => Species.Minotaurus, Army.Conqrix or Army.Tribes => Species.Conqrix, Army.Grob => Species.Grob, Army.Oilkoumene => Species.Oilkoumene, _ => Species.Taredesiban };
                 var who = new WandererLook { species = kind, beard = kit.beard };
                 // The Minotaurus come in every colour that rock and flame can make, and most of them are red.
                 if (army == Army.Minotaurus) { who.skin = new[] { 0, 5, 0, 1, 6 }[look % 5]; who.hair = new[] { 0, 1, 4, 5, 3 }[look % 5]; }
@@ -143,6 +143,8 @@ namespace Nostravector
                     Army.Minotaurus => (0x3A2C28, 0xFF7A30),
                     Army.Conqrix => (look % 2 == 0 ? 0x423932 : 0x3A3F4B, 0x774781),
                     Army.Zealot => (0x1A1418, 0xC81A18),
+                    Army.Oilkoumene => (look % 2 == 0 ? 0x24202E : 0x2C2438, 0x8A4DFF),
+                    Army.Tribes => (look % 3 == 0 ? 0x6E5444 : look % 3 == 1 ? 0x5A5148 : 0x5E6470, 0xE8962E),
                     Army.Grob => (look % 2 == 0 ? 0x2A2C34 : 0x33363E, 0x4C8E67),
                     _ => (0x35385A, 0x59E7E1)
                 };
@@ -164,7 +166,8 @@ namespace Nostravector
         /// <summary>Where the right hand is in each pose, in metres: to the side, up, and forward.</summary>
         static Vector3 Palm(Army army, bool ready) => army switch
         {
-            Army.Conqrix => ready ? new Vector3(0.821f, 1.673f, 0.334f) : new Vector3(0.776f, 1.410f, 0.244f),
+            Army.Oilkoumene => ready ? new Vector3(0.530f, 1.104f, 0.361f) : new Vector3(0.478f, 0.976f, 0.189f),
+            Army.Conqrix or Army.Tribes => ready ? new Vector3(0.821f, 1.673f, 0.334f) : new Vector3(0.776f, 1.410f, 0.244f),
             Army.Hamadalian => ready ? new Vector3(0.506f, 1.154f, 0.472f) : new Vector3(0.455f, 0.979f, 0.353f),
             Army.Grob => ready ? new Vector3(0.474f, 1.077f, 0.459f) : new Vector3(0.538f, 0.912f, 0.206f),
             Army.Taredesiban or Army.Zealot => ready ? new Vector3(0.422f, 1.070f, 0.479f) : new Vector3(0.478f, 0.913f, 0.231f),
@@ -190,7 +193,7 @@ namespace Nostravector
             var arm = Instantiate(first, man, false);
             arm.localPosition = Palm(post.army, ready);
             arm.localRotation = grip == Grip.Spear ? Quaternion.LookRotation(ready ? new Vector3(0.06f, 0.80f, 0.60f) : new Vector3(0.05f, 0.99f, 0.08f), Vector3.back) : Quaternion.LookRotation(new Vector3(0.10f, ready ? 0.55f : -0.40f, 0.85f), Vector3.up);
-            arm.localScale = Vector3.one * (post.army == Army.Conqrix ? 1.25f : 1.05f);
+            arm.localScale = Vector3.one * (post.army == Army.Conqrix || post.army == Army.Tribes ? 1.25f : 1.05f);
             arm.gameObject.SetActive(true);
         }
 

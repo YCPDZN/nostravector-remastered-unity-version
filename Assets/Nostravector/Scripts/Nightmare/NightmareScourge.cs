@@ -92,42 +92,10 @@ namespace Nostravector
             }
             Ground(pen, Bluegrass, High, 4f, 26, 0.14f);
             // One river behind the two empires, and an arm of it that comes past the field on the left
-            void River(System.Func<float, Vector2> way, float wide, int steps)
-            {
-                Vector3 On(int i, float side)
-                {
-                    float t = i / (float)steps;
-                    Vector2 at = way(t), to = way(t + 0.01f) - at;
-                    to.Normalize();
-                    at += new Vector2(-to.y, to.x) * side;
-                    return new Vector3(at.x, High(at.x, at.y) + 0.07f, at.y);
-                }
-                for (int i = 0; i < steps; i++)
-                {
-                    float w = wide * (1f + 0.18f * Mathf.Sin(i * 0.9f));
-                    pen.Paint(Pen.Shade(Bluegrass, 0.42f)).Quad(On(i, -w - 0.5f), On(i, w + 0.5f), On(i + 1, w + 0.5f), On(i + 1, -w - 0.5f)).Quad(On(i + 1, -w - 0.5f), On(i + 1, w + 0.5f), On(i, w + 0.5f), On(i, -w - 0.5f));
-                    Vector3 up = Vector3.up * 0.04f;
-                    pen.Shine(Pen.Shade(Reds, 0.48f + 0.08f * (i % 3))).Quad(On(i, -w) + up, On(i, w) + up, On(i + 1, w) + up, On(i + 1, -w) + up).Quad(On(i + 1, -w) + up, On(i + 1, w) + up, On(i, w) + up, On(i, -w) + up);
-                }
-            }
-            River(t => new Vector2(-90f + 180f * t, -28f + 3f * Mathf.Sin(t * 9f)), 5.2f, 46);
-            River(t => new Vector2(-17f + 4f * Mathf.Sin(t * 7f + 1f) + 2f * t, -30f + 78f * t), 2.6f, 36);
+            Stream(pen, High, t => new Vector2(-90f + 180f * t, -28f + 3f * Mathf.Sin(t * 9f)), 5.2f, 46);
+            Stream(pen, High, t => new Vector2(-17f + 4f * Mathf.Sin(t * 7f + 1f) + 2f * t, -30f + 78f * t), 2.6f, 36);
 
-            // Grass, in tufts that lean with the wind
-            for (int i = 0; i < 620; i++)
-            {
-                float x = pen.Next(-34f, 34f), z = pen.Next(-30f, 34f), tall = pen.Next(0.16f, 0.46f);
-                // Short where they fight
-                if (Mathf.Abs(x) < 6f && Mathf.Abs(z) < 8f) tall *= 0.4f;
-                var foot = new Vector3(x, High(x, z), z);
-                pen.Paint(Pen.Shade(Bluegrass, pen.Next(0.8f, 1.7f)));
-                for (int k = 0; k < 3; k++)
-                {
-                    float a = pen.Next(0f, Mathf.PI * 2f);
-                    Vector3 side = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * 0.05f, tip = foot + new Vector3(0.18f * tall + side.z * 2f, tall, side.x * 2f);
-                    pen.Triangle(foot - side, tip, foot + side).Triangle(foot + side, tip, foot - side);
-                }
-            }
+            Meadow(pen, High, 620);
             for (int i = 0; i < 40; i++)
             {
                 float a = pen.Next(0f, Mathf.PI * 2f), r = pen.Next(12f, 44f), size = pen.Next(0.3f, 1.1f);

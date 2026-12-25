@@ -11,6 +11,12 @@ namespace Nostravector.EditorTools
         [UnityEditor.MenuItem(Entry + "Chompy")] static void Chompy() => Show(Species.Chompy);
         [UnityEditor.MenuItem(Entry + "Chompy", true)] static bool CanChompy() => Can(Species.Chompy);
 
+        [UnityEditor.MenuItem(Entry + "Conqrix")] static void Conqrix() => Show(Species.Conqrix);
+        [UnityEditor.MenuItem(Entry + "Conqrix", true)] static bool CanConqrix() => Can(Species.Conqrix);
+
+        [UnityEditor.MenuItem(Entry + "Conqrix, from the empire")] static void Empire() => Show(Species.Conqrix, NightmareSets.Empire);
+        [UnityEditor.MenuItem(Entry + "Conqrix, from the empire", true)] static bool CanEmpire() => Can(Species.Conqrix);
+
         [UnityEditor.MenuItem(Entry + "Erisian")] static void Erisian() => Show(Species.Erisian);
         [UnityEditor.MenuItem(Entry + "Erisian", true)] static bool CanErisian() => Can(Species.Erisian);
 

@@ -26,7 +26,7 @@ namespace Nostravector
 
         static (Grip, Matter) Known(Grip grip, string matter)
         {
-            var m = Array.Find(Named, n => n.matter.id == matter).matter ?? Array.Find(Items.Blades, b => b.id == matter) ?? Array.Find(Vectors, v => v.id == matter);
+            var m = Array.Find(Named, n => n.matter.id == matter).matter ?? Array.Find(Items.Blades, b => b.id == matter) ?? Array.Find(Vectors, v => v.id == matter) ?? (matter == Tribal.id ? Tribal : null);
             return m != null ? (grip, m) : (Grip.None, null);
         }
 
@@ -55,6 +55,9 @@ namespace Nostravector
         public static readonly Matter
             Hermit = new Matter { id = "hermit", item = "", name = "Hermit", body = new Color(0.37f, 0.35f, 0.33f), edge = new Color(0.54f, 0.35f, 0.17f), glow = new Color(1.00f, 0.42f, 0.12f), guard = 28 },
             Cutter = new Matter { id = "cutter", item = "", name = "Cutter", body = new Color(0.60f, 0.63f, 0.66f), edge = new Color(0.85f, 0.55f, 0.12f), guard = 22 };
+
+        /// <summary>The great hammer of Gor'er'garen'dur, who led the Conqrix when they were tribes. It is only ever seen in a dream.</summary>
+        public static readonly Matter Tribal = new Matter { id = "tribal", item = "", name = "Tribal", body = new Color(0.27f, 0.25f, 0.25f), edge = new Color(0.66f, 0.48f, 0.24f), glow = new Color(1f, 0.56f, 0.16f), guard = 40 };
 
         /// <summary>
         /// Weapons there is only one of. Companions bring them along ("arms" in CompanionLines.json) and trade them; nobody can make one. In
@@ -172,6 +175,25 @@ namespace Nostravector
                     pen.Box(0f, 0f, 0.528f, 0.060f, 0.060f, 0.026f).Box(0f, 0f, 0.380f, 0.056f, 0.056f, 0.026f);
                     pen.Shine(m.glow);
                     foreach (float s in Both) pen.Box(0f, s * 0.052f, 0.455f, 0.116f, 0.010f, 0.084f);
+                    break;
+                case Grip.Axe when m == Tribal:
+                    pen.Paint(Items.Hex(0x3A3634)).Tube(new Vector3(0f, 0f, -0.42f), new Vector3(0f, 0f, 0.66f), 0.027f, 0.030f, 10);
+                    pen.Paint(leather).Tube(new Vector3(0f, 0f, -0.16f), new Vector3(0f, 0f, 0.16f), 0.032f, 0.032f, 10);
+                    pen.Paint(m.edge);
+                    foreach (float z in new[] { -0.44f, -0.19f, 0.18f, 0.36f }) pen.Tube(new Vector3(0f, 0f, z), new Vector3(0f, 0f, z + 0.035f), 0.041f, 0.041f, 10);
+                    // A block of iron as long as an arm, with a face of bronze at both ends
+                    pen.Paint(body).Box(0f, 0f, 0.62f, 0.170f, 0.30f, 0.190f);
+                    foreach (float s in Both)
+                    {
+                        pen.Paint(light).Box(0f, s * 0.185f, 0.62f, 0.205f, 0.120f, 0.228f);
+                        pen.Paint(m.edge).Box(0f, s * 0.258f, 0.62f, 0.222f, 0.036f, 0.246f).Box(0f, s * 0.118f, 0.62f, 0.216f, 0.020f, 0.240f);
+                        pen.Paint(body).Box(0f, s * 0.290f, 0.62f, 0.176f, 0.034f, 0.198f);
+                        foreach (float x in Both) foreach (float z in Both) pen.Paint(m.edge).Box(x * 0.066f, s * 0.309f, 0.62f + z * 0.074f, 0.026f, 0.012f, 0.026f);
+                    }
+                    pen.Paint(m.edge).Box(0f, 0f, 0.735f, 0.085f, 0.110f, 0.045f).Box(0f, 0f, 0.505f, 0.085f, 0.110f, 0.045f);
+                    // The same fire as in their pipes
+                    pen.Shine(m.glow);
+                    foreach (float x in Both) for (int k = -1; k <= 1; k++) pen.Box(x * 0.086f, k * 0.062f, 0.62f, 0.008f, 0.024f, 0.120f);
                     break;
                 case Grip.Axe when m == Cutter:
                 {
