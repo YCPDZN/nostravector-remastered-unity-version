@@ -247,6 +247,10 @@
           "stance": "A constitutionalist to the bone. Timpur IV keeps the Republic’s laws to the letter, even the ones that bind it to Aridaxx, because he believes a law broken once is never whole again.",
           "facts": [
             {
+              "label": "Also called",
+              "value": "Timpur the Younger"
+            },
+            {
               "label": "Species",
               "value": "Taredesiban"
             },
@@ -271,8 +275,16 @@
               "value": "Timpur IV, First Consul"
             },
             {
+              "label": "Head of the faith",
+              "value": "Timpur IV, First Consul"
+            },
+            {
               "label": "Head of government",
-              "value": "The Senate of Timpur, under the First Consul"
+              "value": "The Primarch of Timpur, with the Senate"
+            },
+            {
+              "label": "Descended from",
+              "value": "Taredesiba I, Taredesiba IV and Timpur I"
             },
             {
               "label": "Capital",
@@ -285,8 +297,9 @@
           ],
           "text": [
             "The Taredesibans are a tall, long-lived people from the very edge of the Milky Way: the tip of its outer spiral arm, beyond Janira Proxima, on the far side of the galaxy from Sol. Their skin is pale blue, their ears sweep back to points, and they go armoured in dark indigo plate lit with teal, engraved by hand and handed down from parent to child. Most of them never leave the Republic’s 38 systems; a Taredesiban in Sol is a rare sight.",
-            "Twelve billion years ago their first king, Taredesiba I, led an offensive against Obsidnia of the Conqrix Empire and called on Archamus, the Prime Good, when it was nearly lost. The light answered, and the Taredesibans have worshipped Archamus ever since, as the Grek do. Their empire, one of the galaxy’s few democracies, fell around 8 billion BC, and its successor, the zealous Confederation of Timpur, lasted until shortly after 1000 AD. In 1900 AD the last king of Timpur, Timpur the Elder, gave up the throne of his own free will and handed power to an elected senate, founding the Republic of Timpur, but the Taredesibans would not let the crown go to waste. Ever since, the First Consul the senate chooses takes the name Timpur and wears the old gold crown of nine points, with the crimson stone at the brow. A king’s crown on an elected head: Taredesibans call it the Republic’s promise and its warning.",
-            "Timpur IV was born in 1912 AD on Timpur Prime and spent seventy years in the senate before it chose him as First Consul, the fourth to wear the crown. He is patient, formal and very hard to hurry, and he wears the Consul’s gold chain over armour older than most human nations.",
+            "Twelve billion years ago their first king, Taredesiba I, led an offensive against Obsidnia of the Conqrix Empire and called on Archamus, the Prime Good, when it was nearly lost. The light answered, and the Taredesibans have worshipped Archamus ever since, as the Grek do. Their empire, one of the galaxy’s few democracies, fell around 8 billion BC. Its successor was the zealous Confederation of Timpur, whose Timpur I, called Timpur the Purifier, wore the same crown and purged the Grob in Archamus’s name. He was the son of Taredesiba IV and a descendant of Taredesiba I, and his own son was Timpur II, called Timpur the Steadfast. The Confederation lasted until shortly after 1000 AD.",
+            "In 1900 AD the last king of Timpur, Timpur the Elder, the third of that name, gave up the throne of his own free will, and the Republic of Timpur was founded. An elected senate makes its laws, and a Primarch leads its government. Above them stands the First Consul, whom the senate chooses: the head of state, and the head of the faith of Archamus on every Taredesiban world. The Taredesibans would not let the crown go to waste either. Every First Consul wears the old gold crown of nine points, with the crimson stone at the brow. A king’s crown on an elected head: Taredesibans call it the Republic’s promise and its warning.",
+            "Timpur IV, called Timpur the Younger, was born in 1912 AD on Timpur Prime and spent seventy years in the senate before it chose him as First Consul. He is the fourth to bear the name Timpur, after the Purifier, the Steadfast and the Elder, and he has it by blood: his line goes back through Timpur the Purifier to Taredesiba I. He is proud of Taredesiba, and keeps no portrait of the Purifier. He is patient, formal and very hard to hurry, and he wears the Consul’s gold chain over armour older than most human nations.",
             "He also knows exactly how little his crown is worth. The Republic of Timpur has been a puppet of the Chompy Empire for as long as anyone can remember: Timpur elects its senate and its First Consul and keeps its own laws, but Aridaxx decides its wars and its treaties, and the Republic Guard sails in Chompy ships. Timpur IV serves Emperor Hak Chompjak V faithfully, and argues with him, in private, more than anyone else in the galaxy dares to."
           ],
           "figure": "TimpurIV",
@@ -1175,7 +1188,7 @@
             "Archamus is the Prime Good, the god of the Grek Empire. No Grek has ever seen his face. When he appears at all, it is as a tall hooded figure at the very edge of sight, and he is gone before anyone can be sure he was there.",
             "The Grek seek his guidance before every journey, every war and every vow. Am-Grek built both his faith and his empire on that guidance, and many Grek believe Carax itself was taken at Archamus’s word.",
             "Scholars aboard Archiostal still argue about what Archamus is: a god, the last of some older species, or something stranger than either. The Grek themselves do not argue. They simply listen.",
-            "The Grek are not his only faithful, nor his oldest. At the far edge of the galaxy the Taredesibans of Timpur have worshipped him for twelve billion years, ever since Taredesiba I, their first king, called on his light against Obsidnia of the Conqrix Empire and was answered. The Taredesibans keep no Order and no priesthood: every First Consul who wears the crown of Timpur swears to remember whose light it was, and that is their whole faith. The Grek and the Taredesibans have never quite agreed on whose god he is.",
+            "The Grek are not his only faithful, nor his oldest. At the far edge of the galaxy the Taredesibans of Timpur have worshipped him for twelve billion years, ever since Taredesiba I, their first king, called on his light against Obsidnia of the Conqrix Empire and was answered. The Taredesibans keep no Order. Their faith is led by the First Consul of the Republic, who wears the crown of Timpur and swears to remember whose light it was. The Grek and the Taredesibans have never quite agreed on whose god he is.",
             "His priesthood, the Order of Archamus, controls Archiostal itself, and through the station it holds the Grek Empire as its puppet state. The High Hierarch rules the Grek, but the Order tells him what Archamus wants.",
             "The oldest Grek texts add one more detail, and priests rarely read it aloud. Archamus is not alone. He shares a father with Lord Zark, the Prime Evil, and that father is named in the texts only by a title: the Prime Secretary."
           ],

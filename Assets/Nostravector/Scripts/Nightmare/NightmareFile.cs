@@ -28,7 +28,7 @@ namespace Nostravector
             public string id = "";
             /// <summary>What stands over their lines.</summary>
             public string who = "";
-            /// <summary>Somebody from the Nostrapedia, by the id there. Empty for one of a playable species, in colours of their own.</summary>
+            /// <summary>Somebody from the Nostrapedia, by the id there, in colours of their own if any are given. Empty for one of a playable species.</summary>
             public string file = "";
             public string species = "", armour = "", trim = "";
             public bool female, beard;
@@ -37,6 +37,10 @@ namespace Nostravector
             public string arms = "";
             /// <summary>What a crown is made of, for those who wear one.</summary>
             public string crown = "";
+            /// <summary>The colour that their weapon leaves in the air, for those who fight a duel.</summary>
+            public string edge = "";
+            /// <summary>A model that was made to stand is given joints, so that it can fight.</summary>
+            public bool limbs;
             /// <summary>Phones do without them.</summary>
             public bool spare;
         }
@@ -49,9 +53,14 @@ namespace Nostravector
             public float x, y, z, yaw;
             /// <summary>
             /// Empty for standing; or "knees", "kneel" for one knee, "down", or "aloft" with what they hold in the air. With their arms:
-            /// "offer", "spread" or "point". "sky" for somebody who is yet to land.
+            /// "offer", "spread" or "point". "sky" for somebody who is yet to land, "back" for somebody who was thrown on theirs,
+            /// and for those with wings "open", or "hover" over where they would stand.
             /// </summary>
             public string pose = "";
+            /// <summary>Whom they fight in the background, for as long as the shot takes. Nobody wins.</summary>
+            public string versus = "";
+            /// <summary>How fast they strike, if it is not 1.</summary>
+            public float haste;
             /// <summary>They have put away what they hold.</summary>
             public bool bare;
             public float hunch, pitch, turn;
@@ -71,18 +80,29 @@ namespace Nostravector
 
         /// <summary>
         /// Something that happens so many seconds into a line, or into a shot in which nobody speaks. "strike" with what they hold; "laugh";
-        /// "fire", which swallows them; "land", out of the sky; "open" and "shut" for the rift behind the rock.
+        /// "fire", which swallows them; "land", out of the sky; "raise", what they hold, over their heads; "open" and "shut" for the rift
+        /// of the place. "bolt" throws dark magic at somebody, "light" comes down on whoever it is, and "beam" is light against dark, which
+        /// the light wins in the end. "song" changes the music to a recording in Resources/Nightmare, named in "whom", or back without one.
+        /// For a duel: "leap" at somebody with a blow at the end of it; "slam" on the ground, and the wave goes to somebody; "lock", blade
+        /// against blade for some seconds, until whoever it is done to is on one knee; "roll" and "hop", out of the way; "counter", a blow
+        /// that comes at once; "slow", so many seconds in which time nearly stands still; "hail", for a lord with wings and a fire.
         /// </summary>
         [Serializable]
         public class Act
         {
             public int line;
             public float at;
+            /// <summary>Counted from the end of the line and not from its beginning, however long its recording is.</summary>
+            public bool after;
             public string act = "", who = "";
             /// <summary>Somebody; "floor"; or "you", for whoever is dreaming.</summary>
             public string whom = "";
-            /// <summary>"knees" if it only brings them down.</summary>
+            /// <summary>
+            /// "knees" if it only brings them down, "back" if it throws them on it, "guard" if they catch it, "parry" if they knock it aside,
+            /// "reel" if it drives them back, and "miss" for a bolt that finds nobody there.
+            /// </summary>
             public string then = "";
+            public float seconds;
         }
 
         /// <summary>The camera glides from one place to the other for as long as the shot takes.</summary>
@@ -92,6 +112,12 @@ namespace Nostravector
             public string set = "";
             public float[] from = Array.Empty<float>(), to = Array.Empty<float>(), at = Array.Empty<float>();
             public float angle = 40f, roll;
+            /// <summary>Where the camera looks in the end, if it is somewhere else.</summary>
+            public float[] look = Array.Empty<float>();
+            /// <summary>Whom it goes along with, over whatever they do.</summary>
+            public string follow = "";
+            /// <summary>How much of a war there is around it, 0 to 1.</summary>
+            public float storm;
             public Place[] place = Array.Empty<Place>();
             public Line[] lines = Array.Empty<Line>();
             /// <summary>A card over the picture: a small line and a big one.</summary>
@@ -99,10 +125,15 @@ namespace Nostravector
             /// <summary>How long it is when nobody speaks.</summary>
             public float seconds;
             public Act[] acts = Array.Empty<Act>();
+            /// <summary>Who the light from above is on from the start.</summary>
+            public string light = "";
+            /// <summary>Colours for the cards and the blows from this shot on, where a nightmare goes from one time to another.</summary>
+            public string ink = "", flare = "";
 
             public Vector3 From => Point(from);
             public Vector3 To => to != null && to.Length > 2 ? Point(to) : From;
             public Vector3 At => Point(at);
+            public Vector3? Look => look != null && look.Length > 2 ? Point(look) : (Vector3?)null;
             static Vector3 Point(float[] p) => new Vector3(p[0], p[1], p[2]);
         }
 

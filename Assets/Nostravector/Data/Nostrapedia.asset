@@ -149,6 +149,8 @@ MonoBehaviour:
       body: {fileID: 6641592090510232419, guid: d8cec2dba40f5d548b8850468985ccd3, type: 3}
       stance: "A constitutionalist to the bone. Timpur IV keeps the Republic\u2019s laws to the letter, even the ones that bind it to Aridaxx, because he believes a law broken once is never whole again."
       facts:
+      - label: Also called
+        value: Timpur the Younger
       - label: Species
         value: Taredesiban
       - label: Born
@@ -161,16 +163,21 @@ MonoBehaviour:
         value: Hak Chompjak V, Emperor of the Chompy Empire
       - label: Head of state
         value: Timpur IV, First Consul
+      - label: Head of the faith
+        value: Timpur IV, First Consul
       - label: Head of government
-        value: The Senate of Timpur, under the First Consul
+        value: The Primarch of Timpur, with the Senate
+      - label: Descended from
+        value: Taredesiba I, Taredesiba IV and Timpur I
       - label: Capital
         value: Timpur Prime
       - label: Alignment
         value: Lawful Neutral
       text:
       - "The Taredesibans are a tall, long-lived people from the very edge of the Milky Way: the tip of its outer spiral arm, beyond Janira Proxima, on the far side of the galaxy from Sol. Their skin is pale blue, their ears sweep back to points, and they go armoured in dark indigo plate lit with teal, engraved by hand and handed down from parent to child. Most of them never leave the Republic\u2019s 38 systems; a Taredesiban in Sol is a rare sight."
-      - "Twelve billion years ago their first king, Taredesiba I, led an offensive against Obsidnia of the Conqrix Empire and called on Archamus, the Prime Good, when it was nearly lost. The light answered, and the Taredesibans have worshipped Archamus ever since, as the Grek do. Their empire, one of the galaxy\u2019s few democracies, fell around 8 billion BC, and its successor, the zealous Confederation of Timpur, lasted until shortly after 1000 AD. In 1900 AD the last king of Timpur, Timpur the Elder, gave up the throne of his own free will and handed power to an elected senate, founding the Republic of Timpur, but the Taredesibans would not let the crown go to waste. Ever since, the First Consul the senate chooses takes the name Timpur and wears the old gold crown of nine points, with the crimson stone at the brow. A king\u2019s crown on an elected head: Taredesibans call it the Republic\u2019s promise and its warning."
-      - "Timpur IV was born in 1912 AD on Timpur Prime and spent seventy years in the senate before it chose him as First Consul, the fourth to wear the crown. He is patient, formal and very hard to hurry, and he wears the Consul\u2019s gold chain over armour older than most human nations."
+      - "Twelve billion years ago their first king, Taredesiba I, led an offensive against Obsidnia of the Conqrix Empire and called on Archamus, the Prime Good, when it was nearly lost. The light answered, and the Taredesibans have worshipped Archamus ever since, as the Grek do. Their empire, one of the galaxy\u2019s few democracies, fell around 8 billion BC. Its successor was the zealous Confederation of Timpur, whose Timpur I, called Timpur the Purifier, wore the same crown and purged the Grob in Archamus\u2019s name. He was the son of Taredesiba IV and a descendant of Taredesiba I, and his own son was Timpur II, called Timpur the Steadfast. The Confederation lasted until shortly after 1000 AD."
+      - "In 1900 AD the last king of Timpur, Timpur the Elder, the third of that name, gave up the throne of his own free will, and the Republic of Timpur was founded. An elected senate makes its laws, and a Primarch leads its government. Above them stands the First Consul, whom the senate chooses: the head of state, and the head of the faith of Archamus on every Taredesiban world. The Taredesibans would not let the crown go to waste either. Every First Consul wears the old gold crown of nine points, with the crimson stone at the brow. A king\u2019s crown on an elected head: Taredesibans call it the Republic\u2019s promise and its warning."
+      - "Timpur IV, called Timpur the Younger, was born in 1912 AD on Timpur Prime and spent seventy years in the senate before it chose him as First Consul. He is the fourth to bear the name Timpur, after the Purifier, the Steadfast and the Elder, and he has it by blood: his line goes back through Timpur the Purifier to Taredesiba I. He is proud of Taredesiba, and keeps no portrait of the Purifier. He is patient, formal and very hard to hurry, and he wears the Consul\u2019s gold chain over armour older than most human nations."
       - 'He also knows exactly how little his crown is worth. The Republic of Timpur has been a puppet of the Chompy Empire for as long as anyone can remember: Timpur elects its senate and its First Consul and keeps its own laws, but Aridaxx decides its wars and its treaties, and the Republic Guard sails in Chompy ships. Timpur IV serves Emperor Hak Chompjak V faithfully, and argues with him, in private, more than anyone else in the galaxy dares to.'
     - id: flandra
       name: Flandra
@@ -576,7 +583,7 @@ MonoBehaviour:
       - label: Alignment
         value: Lawful Neutral
       text:
-      - "Malia de Toro is a general under Thomas Hawthorne, one of the youngest Terra Imperia has ever had. She earned the rank through organisation rather than bravado: her campaigns run on time, and her soldiers come home."
+      - 'Malia de Toro is a general under Thomas Hawthorne, one of the youngest Terra Imperia has ever had. She earned the rank through organisation rather than bravado: her campaigns run on time, and her soldiers come home.'
       - "She serves alongside Croxian Mascar, her partner, and the two are known across Terra Imperia as Hawthorne\u2019s most reliable commanders."
     - id: croxian
       name: Croxian Mascar
@@ -634,7 +641,7 @@ MonoBehaviour:
       - Archamus is the Prime Good, the god of the Grek Empire. No Grek has ever seen his face. When he appears at all, it is as a tall hooded figure at the very edge of sight, and he is gone before anyone can be sure he was there.
       - "The Grek seek his guidance before every journey, every war and every vow. Am-Grek built both his faith and his empire on that guidance, and many Grek believe Carax itself was taken at Archamus\u2019s word."
       - 'Scholars aboard Archiostal still argue about what Archamus is: a god, the last of some older species, or something stranger than either. The Grek themselves do not argue. They simply listen.'
-      - 'The Grek are not his only faithful, nor his oldest. At the far edge of the galaxy the Taredesibans of Timpur have worshipped him for twelve billion years, ever since Taredesiba I, their first king, called on his light against Obsidnia of the Conqrix Empire and was answered. The Taredesibans keep no Order and no priesthood: every First Consul who wears the crown of Timpur swears to remember whose light it was, and that is their whole faith. The Grek and the Taredesibans have never quite agreed on whose god he is.'
+      - "The Grek are not his only faithful, nor his oldest. At the far edge of the galaxy the Taredesibans of Timpur have worshipped him for twelve billion years, ever since Taredesiba I, their first king, called on his light against Obsidnia of the Conqrix Empire and was answered. The Taredesibans keep no Order. Their faith is led by the First Consul of the Republic, who wears the crown of Timpur and swears to remember whose light it was. The Grek and the Taredesibans have never quite agreed on whose god he is."
       - His priesthood, the Order of Archamus, controls Archiostal itself, and through the station it holds the Grek Empire as its puppet state. The High Hierarch rules the Grek, but the Order tells him what Archamus wants.
       - 'The oldest Grek texts add one more detail, and priests rarely read it aloud. Archamus is not alone. He shares a father with Lord Zark, the Prime Evil, and that father is named in the texts only by a title: the Prime Secretary.'
   - title: Vectors
@@ -700,6 +707,90 @@ MonoBehaviour:
       - He came to Steca, a world of blue plains cut by red rivers, and took it from the Conqrix Tribes who lived there. Then he led them. For more than a billion years he ruled the Conqrix Empire with Alenia beside him, and the Minotaurus and the Hamadalians answered when he called. Twelve billion years ago Taredesiba I marched against him and very nearly lost, until he called on Archamus and the light answered. Obsidnia fled through a rift, and the Taredesibans have worshipped Archamus ever since.
       - 'To hold it all he built the Grob Robotic Collective: machine servants that never tired, never questioned and never stopped. Eleven billion years ago they overthrew him. The Vector of Destruction was cast down by his own creations, and his empire became theirs.'
       - He is back on Steca, though not as he would have liked. He sits in chains in a cell on a rock above the plains, with bars in the window and a view of the ruins of his own citadel. Who turned the key is not something that anybody who knows will say. The Conqrix dream of him there. He says that he can wait, and that chains rust.
+    - id: tyronihlus
+      name: Tyronihlus
+      title: Vector of Order
+      chapter: 4
+      body: {fileID: 8073334517537201836, guid: 8f5161dbb206a4f47a7d317acf872553, type: 3}
+      stance: Order without conscience. Tyronihlus keeps rules perfectly; he has simply never asked whose rules they are, or what they are for.
+      facts:
+      - label: Origin
+        value: "The Big Bang \xB7 Cyrannus Galaxy, five galaxies from the Milky Way"
+      - label: Father
+        value: Lord Zark, the Prime Evil
+      - label: Grandfather
+        value: The Prime Secretary
+      - label: Brothers
+        value: The other Oilkoumene Vectors
+      - label: Serves
+        value: Tyromairon, as his right hand
+      - label: Alignment
+        value: Lawful Evil
+      text:
+      - 'Tyronihlus emerged from the Big Bang in the Cyrannus Galaxy, a son of Lord Zark and the Vector of Order. In his hands, order means one thing: obedience to whoever is strongest.'
+      - "For billions of years that has meant his much older brother, Tyromairon. Tyronihlus is his right hand, his enforcer and, as the other Vectors put it less kindly, his lapdog. He carries out his brother\u2019s will with perfect precision and has never once questioned it."
+      - When the Oilkoumene Empire still ruled Cyrannus, Tyronihlus kept its laws, its calendars and its executions running on time. When it fell, he followed his brother into the shadows without complaint. Order, he says, does not need a throne. It only needs someone to obey.
+      - Whether Tyronihlus wants anything for himself is the one question no one has been brave, or foolish, enough to ask him.
+    - id: tyromairon
+      name: Tyromairon
+      title: Vector of Darkness
+      chapter: 4
+      body: {fileID: 4546423177616216653, guid: 5b7a8ae9b11c4bc429d116e2423e3fcf, type: 3}
+      stance: Self-interest dressed as patience. Tyromairon keeps no laws and serves no cause except his own advantage, and he is very good at waiting for it.
+      facts:
+      - label: Origin
+        value: "The Big Bang \xB7 Cyrannus Galaxy, five galaxies from the Milky Way"
+      - label: Father
+        value: Lord Zark, the Prime Evil
+      - label: Grandfather
+        value: The Prime Secretary
+      - label: Brothers
+        value: The other Oilkoumene Vectors
+      - label: Once ruled
+        value: The Oilkoumene Empire, across Cyrannus
+      - label: Right hand
+        value: Tyronihlus
+      - label: Arch-enemy
+        value: The Primercer, the Vector of Chaos
+      - label: Now
+        value: A power broker in the shadows
+      - label: Alignment
+        value: Neutral Evil
+      text:
+      - Tyromairon was among the first of the Vectors to emerge from the Big Bang, long before his younger brother Tyronihlus. Like all of them he is a son of Lord Zark. He is the Vector of Darkness.
+      - "Billions of years ago he ruled the Oilkoumene Empire, the greatest power the Vectors ever built, spread across the Cyrannus Galaxy. He lost it to his brother and arch-enemy, the Primercer, the Vector of Chaos, who turned Cyrannus against him, and the empire that bore his family\u2019s name passed into history."
+      - He did not disappear. Tyromairon became a power broker in the shadows, trading favours, secrets and debts, so that empires rise or fall depending on who owes him. He rarely appears in person; Tyronihlus speaks for him.
+      - He is the Vector of Darkness not because he destroys things, but because nothing he does is ever seen until it is far too late.
+    - id: primercer
+      name: The Primercer
+      title: Vector of Chaos
+      chapter: 4
+      body: {fileID: 4202431118806632752, guid: fb2412402a1da7f438f00ac94fd5723d, type: 3}
+      stance: Change for its own sake. The Primercer keeps no law and wants no throne. He breaks whatever is standing still, and he has never cared what grows back.
+      facts:
+      - label: Origin
+        value: "The Big Bang \xB7 Cyrannus Galaxy, five galaxies from the Milky Way"
+      - label: Father
+        value: Lord Zark, the Prime Evil
+      - label: Grandfather
+        value: The Prime Secretary
+      - label: Brothers
+        value: The other Oilkoumene Vectors
+      - label: Arch-enemy
+        value: Tyromairon, the Vector of Darkness
+      - label: Brought down
+        value: The Oilkoumene Empire, across Cyrannus
+      - label: Now
+        value: Wherever things are falling apart
+      - label: Serves
+        value: No one, and nothing for long
+      - label: Alignment
+        value: Chaotic Neutral
+      text:
+      - 'The Primercer emerged from the Big Bang in the Cyrannus Galaxy, a son of Lord Zark and the Vector of Chaos. Among his brothers he is hard to miss: green-scaled where they are dark, in black armour that bristles with spikes no two alike, lit from within by an acid-green fire.'
+      - "He is Tyromairon\u2019s arch-enemy, and has been since before the first stars cooled. Tyromairon plans for millions of years and waits for his moment; the Primercer upsets the board. Tyronihlus, the Vector of Order, will not say his name aloud."
+      - He is the reason the Oilkoumene Empire fell. No one saw him do it. The worlds of the Rim simply stopped paying, half of Cyrannus took up arms, and the fleets reached Obra-Spira before morning. By the time Tyromairon understood whose work it was, he had no empire left to defend.
+      - The Primercer did not take the throne. He has never wanted one. Chaos, he says, is not a ruler; it is what happens to rulers. Tyromairon has been trying to collect on that debt ever since, and the Primercer has never stayed anywhere long enough to be found.
   - title: History
     secret: 0
     entries:
@@ -729,6 +820,35 @@ MonoBehaviour:
       - 'Those who survived his reign whisper that he did not fall alone: something calling itself Lord Zark had his ear long before he reached for the crown. For more than ten years Sevirrus ruled the empire through fear.'
       - "His reign ended in 1800 AD at Alphinos, the capital city of Aridaxx, where Arixal Chompjak defeated him and placed Sevirrus\u2019s mother, Hanaxa, on the throne he had stolen. In the same war the Grek took the fortress world of Carax."
       - He carried a black sword, and had an unsettling habit of snapping his neck to one side mid-stare, like a slasher-film villain who had not yet decided whether to stop.
+    - id: jakal
+      name: Jakal Chompjak XVI
+      title: Emperor of the Chompy Empire
+      chapter: 3
+      body: {fileID: 5878871881086373494, guid: 76615319923b4a243b39f06b2d82fee4, type: 3}
+      stance: He held the throne for five centuries. He told his son he would not look away, and he kept his word.
+      facts:
+      - label: Species
+        value: Chompy
+      - label: Realm
+        value: The Chompy Empire, until 1790 AD
+      - label: Seat
+        value: Alphinos, capital city of Aridaxx
+      - label: Wife
+        value: Hanaxa Chompjak
+      - label: Brother
+        value: Jazmak Chompjak
+      - label: Son
+        value: Hak Chompjak
+      - label: Ancestor
+        value: Shakhak Chompjak
+      - label: Fought with
+        value: The stars of Shakhak
+      - label: Died
+        value: Alphinos, 1790 AD
+      text:
+      - Jakal Chompjak XVI sat on the throne of the Chompy Empire for five centuries, in the throne hall of Alphinos on Aridaxx. He called on Shakhak, the ancestor whose falling stars he fought with, and he expected the Empire to stand because it always had.
+      - 'When Lord Sevirrus rose against him, the Emperor disowned him before the whole court: no throne, no name and no house. A month later Sevirrus was standing in that hall. Damix threw himself in the way and died there, and Jakal died after him.'
+      - He knew who was under the mask. The last thing he said to Sevirrus was that he had loved him.
     - id: damix
       name: Damix Chompjak
       title: Cousin of the heir

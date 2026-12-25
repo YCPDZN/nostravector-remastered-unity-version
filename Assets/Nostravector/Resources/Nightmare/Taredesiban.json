@@ -1,0 +1,546 @@
+{
+  "small": "THE NIGHTMARE OF",
+  "big": "TIMPUR",
+  "ink": "#FFD27A",
+  "flare": "#9A40FF",
+  "tint": "#E9E4FF",
+  "gentle": true,
+  "cast": [
+    {"id": "obs", "who": "OBSIDNIA", "file": "obsidnia", "arms": "weapon.sword.obsidian", "edge": "#B24DFF"},
+    {"id": "king", "who": "TAREDESIBA I", "file": "timpur", "limbs": true, "arms": "weapon.sword.lunar", "edge": "#5CF4FF"},
+    {"id": "horp", "who": "HORPMALA", "file": "horpmala"},
+    {"id": "puri", "who": "TIMPUR I", "file": "timpur", "armour": "#332830", "trim": "#FF2A1C", "limbs": true, "arms": "weapon.scythe.ruby", "edge": "#FF3A22"},
+    {"id": "z1", "who": "A ZEALOT OF TIMPUR", "species": "Taredesiban", "armour": "#1A1418", "trim": "#C81A18", "arms": "weapon.sword.ruby"},
+    {"id": "z2", "species": "Taredesiban", "armour": "#1A1418", "trim": "#C81A18", "beard": true, "arms": "weapon.sword.ruby"},
+    {"id": "z3", "species": "Taredesiban", "armour": "#1A1418", "trim": "#C81A18", "arms": "weapon.spear.ruby"},
+    {"id": "z4", "species": "Taredesiban", "armour": "#1A1418", "trim": "#C81A18", "beard": true, "arms": "weapon.spear.ruby", "spare": true},
+    {"id": "her", "who": "A TAREDESIBAN", "species": "Taredesiban", "armour": "#35385A", "trim": "#59E7E1"},
+    {"id": "jav", "who": "JAVEK", "file": "javek", "arms": "weapon.naginata.collective"},
+    {"id": "g1", "species": "Grob", "armour": "#2A2C34", "trim": "#4C8E67", "arms": "weapon.axe.metal"},
+    {"id": "g2", "species": "Grob", "armour": "#33363E", "trim": "#4C8E67", "skin": 1, "arms": "weapon.sword.metal"},
+    {"id": "g3", "species": "Grob", "armour": "#2A2C34", "trim": "#4C8E67", "skin": 3, "arms": "weapon.spear.metal"},
+    {"id": "g4", "species": "Grob", "armour": "#33363E", "trim": "#4C8E67", "arms": "weapon.sword.metal"},
+    {"id": "t1", "species": "Taredesiban", "armour": "#35385A", "trim": "#59E7E1", "beard": true, "arms": "weapon.spear.lunar"},
+    {"id": "t2", "species": "Taredesiban", "armour": "#35385A", "trim": "#59E7E1", "arms": "weapon.spear.lunar"},
+    {"id": "t3", "species": "Taredesiban", "armour": "#35385A", "trim": "#59E7E1", "arms": "weapon.sword.lunar", "spare": true},
+    {"id": "t4", "species": "Taredesiban", "armour": "#35385A", "trim": "#59E7E1", "beard": true, "arms": "weapon.spear.lunar", "spare": true},
+    {"id": "c1", "species": "Conqrix", "armour": "#423932", "trim": "#774781", "arms": "weapon.axe.obsidian"},
+    {"id": "c2", "species": "Conqrix", "armour": "#423932", "trim": "#774781", "arms": "weapon.axe.obsidian"},
+    {"id": "c3", "species": "Conqrix", "armour": "#3A3F4B", "trim": "#774781", "arms": "weapon.axe.obsidian", "spare": true}
+  ],
+  "shots": [
+    {
+      "set": "conqrix", "small": "TWELVE BILLION YEARS AGO", "big": "THE LIGHT THAT ANSWERED", "seconds": 6.0,
+      "from": [15, 6.4, 15.5], "to": [9.4, 4.0, 11.5], "at": [0, 1.7, -0.6], "angle": 46,
+      "place": [
+        {"id": "obs", "x": 0, "z": -3.2, "yaw": 0},
+        {"id": "king", "x": 0, "z": 3.2, "yaw": 180},
+        {"id": "t1", "x": -2.3, "z": 8.2, "yaw": 180},
+        {"id": "t2", "x": 2.2, "z": 8.6, "yaw": 180},
+        {"id": "t3", "x": -4.6, "z": 9.4, "yaw": 180},
+        {"id": "t4", "x": 4.7, "z": 9.7, "yaw": 180},
+        {"id": "c1", "x": 4.7, "z": -8.8, "yaw": 0},
+        {"id": "c2", "x": 2.7, "z": -9.4, "yaw": 0},
+        {"id": "c3", "x": 6.4, "z": -10.0, "yaw": 0},
+        {"id": "horp", "x": -8, "y": 2.1, "z": -11.5, "yaw": 33, "pose": "open"}
+      ]
+    },
+    {
+      "set": "conqrix",
+      "from": [1.7, 1.8, 0.9], "to": [1.2, 2.0, 0.1], "at": [0, 2.25, -3.2], "angle": 40,
+      "place": [
+        {"id": "obs", "x": 0, "z": -3.2, "yaw": 0, "pitch": 8},
+        {"id": "c1", "x": 4.7, "z": -8.8, "yaw": 0},
+        {"id": "c2", "x": 2.7, "z": -9.4, "yaw": 0},
+        {"id": "c3", "x": 6.4, "z": -10.0, "yaw": 0},
+        {"id": "horp", "x": -8, "y": 2.1, "z": -11.5, "yaw": 33, "pose": "open"}
+      ],
+      "lines": [
+        {"who": "obs", "text": "Taredesiba. King of a few cold rocks at the edge of nothing. You have marched a very long way to die on my doorstep.", "clip": "Tared_1", "pause": 0.4}
+      ]
+    },
+    {
+      "set": "conqrix",
+      "from": [-1.3, 1.7, 0.5], "to": [-1.0, 1.78, 1.0], "at": [0, 1.72, 3.2], "angle": 38,
+      "place": [
+        {"id": "king", "x": 0, "z": 3.2, "yaw": 180, "pitch": -6},
+        {"id": "t1", "x": -2.3, "z": 8.2, "yaw": 180},
+        {"id": "t2", "x": 2.2, "z": 8.6, "yaw": 180},
+        {"id": "t3", "x": -4.6, "z": 9.4, "yaw": 180},
+        {"id": "t4", "x": 4.7, "z": 9.7, "yaw": 180}
+      ],
+      "lines": [
+        {"who": "king", "text": "The Conqrix Empire ends today, Obsidnia. Every world you burned is marching behind me.", "clip": "Tared_2", "pause": 0.4}
+      ]
+    },
+    {
+      "set": "conqrix",
+      "from": [2.5, 1.35, 1.9], "to": [1.7, 1.75, 0.3], "at": [0, 2.2, -3.2], "look": [-2.2, 2.6, -5.4], "angle": 46,
+      "place": [
+        {"id": "obs", "x": 0, "z": -3.2, "yaw": 0, "pitch": 9, "pose": "point"},
+        {"id": "c1", "x": 4.7, "z": -8.8, "yaw": 0},
+        {"id": "c2", "x": 2.7, "z": -9.4, "yaw": 0},
+        {"id": "c3", "x": 6.4, "z": -10.0, "yaw": 0},
+        {"id": "horp", "x": -8, "y": 2.1, "z": -11.5, "yaw": 33, "pose": "open"}
+      ],
+      "lines": [
+        {"who": "obs", "text": "Behind you? Ha! Look behind ME, little king. I have the Minotaurus and the Hamadalians on speed dial. One word, and they wipe you, your crown and your whole pitiful people off the face of the Milky Way. And I will not hesitate.", "clip": "Tared_3", "pause": 0.3}
+      ],
+      "acts": [
+        {"line": 0, "at": 4.4, "act": "hail", "who": "horp"}
+      ]
+    },
+    {
+      "set": "conqrix",
+      "from": [1.3, 1.55, 0.7], "to": [1.0, 1.65, 1.1], "at": [0, 1.75, 3.2], "angle": 36,
+      "place": [
+        {"id": "king", "x": 0, "z": 3.2, "yaw": 180, "pitch": -7},
+        {"id": "t1", "x": -2.3, "z": 8.2, "yaw": 180},
+        {"id": "t2", "x": 2.2, "z": 8.6, "yaw": 180}
+      ],
+      "lines": [
+        {"who": "king", "text": "Then say your word. We did not come all this way to be afraid of it.", "clip": "Tared_4", "pause": 0.5}
+      ]
+    },
+    {
+      "set": "conqrix", "seconds": 3.2,
+      "from": [3.3, 1.0, 6.0], "to": [2.7, 1.25, 4.8], "at": [-2.0, 2.7, -7], "angle": 48, "storm": 0.8,
+      "place": [
+        {"id": "obs", "x": 0, "z": -3.2, "yaw": 0, "pose": "point"},
+        {"id": "king", "x": 0, "z": 3.2, "yaw": 180},
+        {"id": "horp", "x": -8, "y": 2.1, "z": -11.5, "yaw": 33, "pose": "open"},
+        {"id": "t1", "x": -4.0, "z": 8.6, "yaw": 182, "toX": -4.3, "toZ": -0.6, "speed": 6.2, "versus": "c1"},
+        {"id": "c1", "x": -5.0, "z": -9.6, "yaw": 5, "toX": -4.3, "toZ": -2.5, "speed": 5.4, "versus": "t1"},
+        {"id": "t2", "x": 5.0, "z": 9.5, "yaw": 182, "toX": 4.6, "toZ": -1.6, "speed": 6.2, "versus": "c2"},
+        {"id": "c2", "x": 4.4, "z": -10, "yaw": 0, "toX": 4.6, "toZ": -3.5, "speed": 5.4, "versus": "t2"}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.3, "act": "hail", "who": "horp"}
+      ]
+    },
+    {
+      "set": "conqrix", "seconds": 4.5,
+      "from": [-5.8, 1.35, 2.2], "to": [-5.0, 1.45, 1.9], "at": [0, 1.5, 0.8], "angle": 54, "storm": 0.8,
+      "place": [
+        {"id": "obs", "x": 0, "z": -3.2, "yaw": 0},
+        {"id": "king", "x": 0, "z": 3.2, "yaw": 180},
+        {"id": "t2", "x": 5.72, "z": -0.31, "yaw": 200, "versus": "c2"},
+        {"id": "c2", "x": 5.08, "z": -2.09, "yaw": 20, "versus": "t2"},
+        {"id": "t4", "x": 6.2, "z": 5.46, "yaw": 155, "versus": "c1"},
+        {"id": "c1", "x": 7.0, "z": 3.74, "yaw": -25, "versus": "t4"}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.3, "act": "bolt", "who": "obs", "whom": "king", "then": "guard"},
+        {"line": 0, "at": 1.15, "act": "bolt", "who": "obs", "whom": "king", "then": "miss"},
+        {"line": 0, "at": 1.22, "act": "roll", "who": "king"},
+        {"line": 0, "at": 2.35, "act": "bolt", "who": "obs", "whom": "king", "then": "back"},
+        {"line": 0, "at": 2.66, "act": "slow", "seconds": 0.45}
+      ]
+    },
+    {
+      "set": "conqrix",
+      "from": [1.5, 1.7, 0.4], "to": [1.1, 1.95, -0.3], "at": [0, 2.3, -3.2], "angle": 40, "storm": 0.45,
+      "place": [
+        {"id": "obs", "x": 0, "z": -3.2, "yaw": 0, "pitch": 14},
+        {"id": "c2", "x": 2.7, "z": -9.4, "yaw": 0},
+        {"id": "horp", "x": -8, "y": 2.1, "z": -11.5, "yaw": 33, "pose": "hover"}
+      ],
+      "lines": [
+        {"who": "obs", "text": "Is that all your little light can do? Flicker?", "clip": "Tared_5", "pause": 0.3}
+      ]
+    },
+    {
+      "set": "conqrix", "seconds": 3.3,
+      "from": [4.4, 0.55, 2.6], "to": [3.5, 0.75, 1.2], "at": [0, 1.3, 4.6], "look": [0, 1.7, -0.9], "angle": 56, "storm": 0.9,
+      "place": [
+        {"id": "obs", "x": 0, "z": -1.6, "yaw": 0},
+        {"id": "king", "x": 0, "z": 9.0, "yaw": 180, "toX": 0, "toZ": 0, "speed": 7.0},
+        {"id": "t1", "x": -5.45, "z": 2.32, "yaw": 165, "versus": "c3"},
+        {"id": "c3", "x": -4.95, "z": 0.48, "yaw": -15, "versus": "t1"}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.8, "act": "leap", "who": "king", "whom": "obs", "then": "guard"},
+        {"line": 0, "at": 1.12, "act": "slow", "seconds": 0.55}
+      ]
+    },
+    {
+      "set": "conqrix", "seconds": 2.9,
+      "from": [0.2, 1.2, 3.7], "to": [0.55, 1.3, 3.1], "at": [-0.65, 1.95, -1.2], "angle": 50, "roll": 5, "storm": 0.9,
+      "place": [
+        {"id": "obs", "x": -0.4, "z": -1.3, "yaw": 41, "haste": 1.55},
+        {"id": "king", "x": 0.9, "z": 0.2, "yaw": 221, "haste": 1.55},
+        {"id": "horp", "x": -8, "y": 2.1, "z": -11.5, "yaw": 33, "pose": "hover"}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.15, "act": "strike", "who": "king", "whom": "obs", "then": "guard"},
+        {"line": 0, "at": 0.65, "act": "strike", "who": "obs", "whom": "king", "then": "guard"},
+        {"line": 0, "at": 1.15, "act": "strike", "who": "king", "whom": "obs", "then": "guard"},
+        {"line": 0, "at": 1.6, "act": "strike", "who": "king", "whom": "obs", "then": "guard"},
+        {"line": 0, "at": 2.15, "act": "strike", "who": "obs", "whom": "king", "then": "guard"}
+      ]
+    },
+    {
+      "set": "conqrix", "seconds": 3.0,
+      "from": [-2.5, 1.15, 1.9], "to": [-1.9, 1.35, 1.2], "at": [0, 1.65, -0.5], "angle": 50, "roll": -4, "storm": 0.9,
+      "place": [
+        {"id": "obs", "x": 0, "z": -1.3, "yaw": 0},
+        {"id": "king", "x": 0, "z": 0.55, "yaw": 180},
+        {"id": "t2", "x": 5.27, "z": -0.58, "yaw": 210, "versus": "c2"},
+        {"id": "c2", "x": 4.33, "z": -2.22, "yaw": 30, "versus": "t2"},
+        {"id": "t4", "x": 7.0, "z": 2.55, "yaw": 180, "versus": "c1"},
+        {"id": "c1", "x": 7.0, "z": 0.65, "yaw": 0, "versus": "t4"}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.25, "act": "strike", "who": "obs", "whom": "king", "then": "parry"},
+        {"line": 0, "at": 1.15, "act": "counter", "who": "king", "whom": "obs", "then": "reel"}
+      ]
+    },
+    {
+      "set": "conqrix", "seconds": 3.7,
+      "from": [2.1, 0.55, 2.7], "to": [1.75, 0.7, 2.2], "at": [-1.0, 2.25, -2.4], "angle": 58, "storm": 1.0,
+      "place": [
+        {"id": "obs", "x": 0, "z": -2.4, "yaw": 0},
+        {"id": "king", "x": 0.75, "z": 1.25, "yaw": 195},
+        {"id": "horp", "x": -8, "y": 2.1, "z": -11.5, "yaw": 33, "pose": "hover"}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.25, "act": "slam", "who": "obs", "whom": "king", "then": "back"},
+        {"line": 0, "at": 1.0, "act": "slow", "seconds": 0.7}
+      ]
+    },
+    {
+      "set": "conqrix", "seconds": 5.4,
+      "from": [-2.4, 0.75, 1.7], "to": [-1.6, 0.95, 1.15], "at": [0, 1.6, -0.05], "angle": 46, "roll": -3, "storm": 0.8,
+      "place": [
+        {"id": "obs", "x": 0, "z": -0.8, "yaw": 0},
+        {"id": "king", "x": 0, "z": 0.8, "yaw": 180},
+        {"id": "t2", "x": 5.16, "z": 1.24, "yaw": 190, "versus": "c2"},
+        {"id": "c2", "x": 4.84, "z": -0.64, "yaw": 10, "versus": "t2"},
+        {"id": "t4", "x": 6.48, "z": -2.51, "yaw": 160, "versus": "c1"},
+        {"id": "c1", "x": 7.12, "z": -4.29, "yaw": -20, "versus": "t4"}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.1, "act": "lock", "who": "obs", "whom": "king", "seconds": 3.3},
+        {"line": 0, "at": 3.55, "act": "strike", "who": "obs", "whom": "king", "then": "back"},
+        {"line": 0, "at": 3.72, "act": "slow", "seconds": 0.5}
+      ]
+    },
+    {
+      "set": "conqrix",
+      "from": [1.5, 0.75, 5.5], "to": [1.2, 0.8, 5.0], "at": [-0.05, 1.5, 1.4], "angle": 52, "storm": 0.35,
+      "place": [
+        {"id": "obs", "x": 0, "z": 1.3, "yaw": 0, "pitch": 20, "hunch": 5},
+        {"id": "king", "x": -0.1, "z": 3.5, "yaw": 180, "pose": "back"},
+        {"id": "horp", "x": -8, "y": 2.1, "z": -11.5, "yaw": 33, "pose": "hover"}
+      ],
+      "lines": [
+        {"who": "obs", "text": "Kneel, Taredesiba. Kneel, and I might let your children keep their names.", "clip": "Tared_6", "pause": 0.5}
+      ]
+    },
+    {
+      "set": "conqrix",
+      "from": [1.25, 0.95, 1.1], "to": [0.9, 1.1, 1.7], "at": [0, 1.25, 3.4], "angle": 40,
+      "place": [
+        {"id": "king", "x": 0, "z": 3.4, "yaw": 180, "pose": "kneel", "pitch": -34},
+        {"id": "t1", "x": -2.3, "z": 8.2, "yaw": 180},
+        {"id": "t2", "x": 2.2, "z": 8.6, "yaw": 180},
+        {"id": "t3", "x": -4.6, "z": 9.4, "yaw": 180},
+        {"id": "t4", "x": 4.7, "z": 9.7, "yaw": 180}
+      ],
+      "lines": [
+        {"who": "king", "text": "Archamus! Prime Good, who answers the faithful at the edge of every dark! Lend me your light!", "clip": "Tared_7", "pause": 1.6}
+      ],
+      "acts": [
+        {"line": 0, "at": 0, "act": "song", "whom": "LightEgg"},
+        {"line": 0, "at": 0.05, "after": true, "act": "light", "who": "king"}
+      ]
+    },
+    {
+      "set": "conqrix", "seconds": 6.9,
+      "from": [5.7, 1.4, 1.7], "to": [4.8, 1.6, 0.8], "at": [0, 1.7, 0.2], "angle": 56, "storm": 1.0,
+      "place": [
+        {"id": "obs", "x": 0, "z": -2.7, "yaw": 0},
+        {"id": "king", "x": 0, "z": 3.0, "yaw": 180},
+        {"id": "t1", "x": -2.3, "z": 8.2, "yaw": 180},
+        {"id": "t2", "x": 2.2, "z": 8.6, "yaw": 180},
+        {"id": "t3", "x": -4.6, "z": 9.4, "yaw": 180},
+        {"id": "t4", "x": 4.7, "z": 9.7, "yaw": 180},
+        {"id": "horp", "x": -8, "y": 2.1, "z": -11.5, "yaw": 33, "pose": "hover"}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.35, "act": "beam", "who": "king", "whom": "obs", "then": "back"}
+      ]
+    },
+    {
+      "set": "conqrix",
+      "from": [1.9, 1.2, -1.5], "to": [1.35, 1.35, -2.2], "at": [0, 1.55, -5.4], "angle": 42,
+      "place": [
+        {"id": "obs", "x": 0, "z": -5.4, "yaw": 0, "pose": "knees", "pitch": -10},
+        {"id": "c1", "x": 4.7, "z": -8.8, "yaw": 0},
+        {"id": "c2", "x": 2.7, "z": -9.4, "yaw": 0},
+        {"id": "c3", "x": 6.4, "z": -10.0, "yaw": 0},
+        {"id": "horp", "x": -8, "y": 2.1, "z": -11.5, "yaw": 33, "pose": "open"}
+      ],
+      "lines": [
+        {"who": "obs", "text": "You think your god saved you? Archamus is a candle, and I am the night it burns in. Keep your rocks, Taredesiba. I will come back for your children’s children.", "clip": "Tared_8", "pause": 0.4}
+      ]
+    },
+    {
+      "set": "conqrix", "seconds": 5.4,
+      "from": [2.9, 2.2, 4.4], "to": [2.3, 2.05, 3.2], "at": [-0.8, 1.8, -6], "angle": 48,
+      "place": [
+        {"id": "obs", "x": 0, "z": -5.4, "yaw": 180, "toX": 0, "toZ": -9.1, "speed": 1.75},
+        {"id": "king", "x": 0.5, "z": 1.0, "yaw": 180, "pose": "kneel"},
+        {"id": "horp", "x": -8, "y": 2.1, "z": -11.5, "yaw": 33, "pose": "open"}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.2, "act": "open"},
+        {"line": 0, "at": 2.45, "act": "fire", "who": "obs"},
+        {"line": 0, "at": 2.75, "act": "shut"},
+        {"line": 0, "at": 3.7, "act": "fire", "who": "horp"}
+      ]
+    },
+    {
+      "set": "conqrix", "light": "king",
+      "from": [1.35, 1.15, 0.9], "to": [1.05, 1.25, 1.4], "at": [0, 1.2, 3.4], "angle": 38,
+      "place": [
+        {"id": "king", "x": 0, "z": 3.4, "yaw": 180, "pose": "kneel", "pitch": -4},
+        {"id": "t1", "x": -2.3, "z": 8.2, "yaw": 180},
+        {"id": "t2", "x": 2.2, "z": 8.6, "yaw": 180},
+        {"id": "t3", "x": -4.6, "z": 9.4, "yaw": 180},
+        {"id": "t4", "x": 4.7, "z": 9.7, "yaw": 180}
+      ],
+      "lines": [
+        {"who": "king", "text": "Let him run. Timpur stands. And for as long as one of us wears this crown, we will remember whose light this was.", "clip": "Tared_9", "pause": 0.6}
+      ]
+    },
+    {
+      "set": "conqrix", "light": "king", "seconds": 5.0,
+      "from": [0, 2.4, -2.6], "to": [0, 5.6, -7.4], "at": [0, 1.0, 6.5], "angle": 46,
+      "place": [
+        {"id": "king", "x": 0, "z": 3.4, "yaw": 180, "pose": "aloft"},
+        {"id": "t1", "x": -2.3, "z": 8.2, "yaw": 180, "pose": "aloft"},
+        {"id": "t2", "x": 2.2, "z": 8.6, "yaw": 180, "pose": "aloft"},
+        {"id": "t3", "x": -4.6, "z": 9.4, "yaw": 180, "pose": "aloft"},
+        {"id": "t4", "x": 4.7, "z": 9.7, "yaw": 180, "pose": "aloft"}
+      ]
+    },
+    {
+      "set": "purge", "small": "FIVE BILLION YEARS LATER · THE CONFEDERATION OF TIMPUR", "big": "THE BLOOD PURGES", "ink": "#FF3A22", "flare": "#FF2410", "seconds": 6.4,
+      "from": [0, 7.4, 16], "to": [0, 4.4, 9.6], "at": [0, 2.9, -7], "angle": 48,
+      "place": [
+        {"id": "puri", "x": 0, "z": -3.6, "yaw": 0},
+        {"id": "g1", "x": -1.7, "z": 0.3, "yaw": 180, "pose": "knees", "pitch": 16, "hunch": 8, "bare": true},
+        {"id": "g2", "x": 0, "z": 0.6, "yaw": 180, "pose": "knees", "pitch": 12, "hunch": 6, "bare": true},
+        {"id": "g3", "x": 1.7, "z": 0.3, "yaw": 180, "pose": "knees", "pitch": 18, "hunch": 10, "bare": true},
+        {"id": "z1", "x": -3.5, "z": -1.4, "yaw": 70},
+        {"id": "z2", "x": 3.5, "z": -1.4, "yaw": -70},
+        {"id": "z3", "x": -3.7, "z": 1.9, "yaw": 115},
+        {"id": "z4", "x": 3.8, "z": 2.2, "yaw": -115}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.1, "act": "song"}
+      ]
+    },
+    {
+      "set": "purge",
+      "from": [-1.6, 1.55, 0.3], "to": [-1.2, 1.7, -0.5], "at": [0, 1.72, -3.6], "angle": 40,
+      "place": [
+        {"id": "puri", "x": 0, "z": -3.6, "yaw": 0, "pose": "offer"},
+        {"id": "z2", "x": 3.5, "z": -1.4, "yaw": -70}
+      ],
+      "lines": [
+        {"who": "puri", "text": "Taredesiba called, and the light answered. Once. We have made certain that it never stopped burning.", "clip": "Tared_10", "pause": 0.4}
+      ]
+    },
+    {
+      "set": "purge",
+      "from": [2.7, 1.25, 3.4], "to": [2.1, 1.4, 2.8], "at": [-0.1, 1.45, -1.6], "angle": 44,
+      "place": [
+        {"id": "puri", "x": 0, "z": -2.5, "yaw": 0, "pitch": 14},
+        {"id": "g1", "x": -1.7, "z": 0.3, "yaw": 180, "pose": "knees", "pitch": 16, "hunch": 8, "bare": true},
+        {"id": "g2", "x": 0, "z": 0.6, "yaw": 180, "pose": "knees", "pitch": 12, "hunch": 6, "bare": true},
+        {"id": "g3", "x": 1.7, "z": 0.3, "yaw": 180, "pose": "knees", "pitch": 18, "hunch": 10, "bare": true},
+        {"id": "z1", "x": -3.5, "z": -1.4, "yaw": 70},
+        {"id": "z2", "x": 3.5, "z": -1.4, "yaw": -70}
+      ],
+      "lines": [
+        {"who": "puri", "text": "Half of a Grob is machine. Archamus only wants the half that bleeds.", "clip": "Tared_11", "pause": 0.5}
+      ]
+    },
+    {
+      "set": "purge",
+      "from": [3.0, 1.35, 3.0], "to": [2.5, 1.45, 2.6], "at": [-0.5, 1.35, 0.2], "angle": 44,
+      "place": [
+        {"id": "puri", "x": 0, "z": -3.6, "yaw": 0},
+        {"id": "z1", "x": -1.35, "z": 1.45, "yaw": 122},
+        {"id": "g1", "x": -1.7, "z": 0.3, "yaw": 180, "pose": "knees", "pitch": 16, "hunch": 8, "bare": true},
+        {"id": "g2", "x": 0, "z": 0.6, "yaw": 180, "pose": "knees", "pitch": 12, "hunch": 6, "bare": true},
+        {"id": "g3", "x": 1.7, "z": 0.3, "yaw": 180, "pose": "knees", "pitch": 18, "hunch": 10, "bare": true}
+      ],
+      "lines": [
+        {"who": "z1", "text": "Blood for the light! Blood for the Prime Good!", "clip": "Tared_12", "pause": 1.5}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.05, "after": true, "act": "strike", "who": "z1", "whom": "g2"}
+      ]
+    },
+    {
+      "set": "purge",
+      "from": [-0.1, 1.55, 0.1], "to": [-0.4, 1.62, 0.6], "at": [-1.3, 1.66, 3.6], "angle": 40,
+      "place": [
+        {"id": "her", "x": -1.5, "z": 5.4, "yaw": 172, "toX": -1.3, "toZ": 3.6, "speed": 1.2},
+        {"id": "z3", "x": -3.7, "z": 4.6, "yaw": 140},
+        {"id": "z4", "x": 2.4, "z": 6.2, "yaw": 190}
+      ],
+      "lines": [
+        {"who": "her", "text": "They had already laid down their arms! This is not what the king was shown!", "clip": "Tared_13", "pause": 0.4}
+      ]
+    },
+    {
+      "set": "purge",
+      "from": [-0.9, 1.6, -0.6], "to": [-0.7, 1.68, -1.1], "at": [0, 1.75, -3.6], "angle": 34,
+      "place": [
+        {"id": "puri", "x": 0, "z": -3.6, "yaw": 0, "pitch": 2},
+        {"id": "z2", "x": 3.5, "z": -1.4, "yaw": -70}
+      ],
+      "lines": [
+        {"who": "puri", "text": "The king was shown a light. We are what it casts.", "clip": "Tared_14", "pause": 0.6}
+      ]
+    },
+    {
+      "set": "purge",
+      "from": [3.9, 1.55, -0.2], "to": [3.2, 1.5, 0.0], "at": [0, 1.4, 0.2], "angle": 46,
+      "place": [
+        {"id": "puri", "x": 0, "z": -0.75, "yaw": 0, "pitch": 8},
+        {"id": "her", "x": 0, "z": 1.05, "yaw": 180},
+        {"id": "z3", "x": -3.4, "z": 2.4, "yaw": 115},
+        {"id": "z4", "x": -3.2, "z": -1.8, "yaw": 75},
+        {"id": "g2", "x": -1.6, "z": 2.6, "yaw": 100, "pose": "down", "bare": true}
+      ],
+      "lines": [
+        {"who": "puri", "text": "You pity the machine. Then kneel beside it.", "clip": "Tared_15", "pause": 1.7}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.1, "after": true, "act": "strike", "who": "puri", "whom": "her"}
+      ]
+    },
+    {
+      "set": "purge", "small": "BEYOND THE FIRE", "big": "THE GROB COLLECTIVE", "ink": "#6FE08A", "seconds": 5.4,
+      "from": [-6.0, 3.2, 3.4], "to": [-3.8, 2.6, 5.6], "at": [0, 1.7, 12.4], "angle": 48,
+      "place": [
+        {"id": "jav", "x": 0, "z": 12.2, "yaw": 180},
+        {"id": "g1", "x": -2.6, "z": 11.9, "yaw": 184},
+        {"id": "g2", "x": 2.5, "z": 12.0, "yaw": 176},
+        {"id": "g3", "x": -4.4, "z": 12.9, "yaw": 188},
+        {"id": "g4", "x": 4.3, "z": 12.8, "yaw": 172}
+      ]
+    },
+    {
+      "set": "purge",
+      "from": [1.2, 1.6, 9.2], "to": [0.9, 1.66, 9.7], "at": [0, 1.68, 12.2], "angle": 36,
+      "place": [
+        {"id": "jav", "x": 0, "z": 12.2, "yaw": 180, "pitch": 2},
+        {"id": "g1", "x": -2.6, "z": 11.9, "yaw": 184},
+        {"id": "g2", "x": 2.5, "z": 12.0, "yaw": 176}
+      ],
+      "lines": [
+        {"who": "jav", "text": "They burn their own faster than we can reach them. It is almost efficient.", "clip": "Tared_16", "pause": 0.4}
+      ]
+    },
+    {
+      "set": "purge",
+      "from": [-1.1, 1.55, 10.0], "to": [-0.85, 1.6, 10.4], "at": [0, 1.7, 12.2], "angle": 32,
+      "place": [
+        {"id": "jav", "x": 0, "z": 12.2, "yaw": 180},
+        {"id": "g1", "x": -2.6, "z": 11.9, "yaw": 184},
+        {"id": "g2", "x": 2.5, "z": 12.0, "yaw": 176},
+        {"id": "g3", "x": -4.4, "z": 12.9, "yaw": 188},
+        {"id": "g4", "x": 4.3, "z": 12.8, "yaw": 172}
+      ],
+      "lines": [
+        {"who": "jav", "text": "Every part in its place. Hold the line. They will run out of heretics long before I run out of patience.", "clip": "Tared_17", "pause": 0.5}
+      ]
+    },
+    {
+      "set": "purge", "ink": "#FF3A22",
+      "from": [0, 1.1, 2.4], "to": [0, 1.3, 1.4], "at": [0, 2.1, -3.6], "angle": 50,
+      "place": [
+        {"id": "puri", "x": 0, "z": -2.4, "yaw": 0},
+        {"id": "z1", "x": -1.7, "z": -3.2, "yaw": 0},
+        {"id": "z2", "x": 1.7, "z": -3.2, "yaw": 0},
+        {"id": "z3", "x": -3.4, "z": -4.4, "yaw": 0},
+        {"id": "z4", "x": 3.4, "z": -4.4, "yaw": 0}
+      ],
+      "lines": [
+        {"who": "puri", "text": "No peace! No prisoners! No unbelievers! Timpur is the light, and everything else is the dark!", "clip": "Tared_18", "pause": 1.4}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.2, "act": "raise", "who": "puri"},
+        {"line": 0, "at": 0.05, "after": true, "act": "raise", "who": "z1"},
+        {"line": 0, "at": 0.12, "after": true, "act": "raise", "who": "z2"},
+        {"line": 0, "at": 0.2, "after": true, "act": "raise", "who": "z3"},
+        {"line": 0, "at": 0.26, "after": true, "act": "raise", "who": "z4"}
+      ]
+    },
+    {
+      "set": "purge", "seconds": 6.0,
+      "from": [-8.2, 2.4, 9.4], "to": [-6.4, 1.9, 7.4], "at": [0.2, 1.35, 5.4], "angle": 50,
+      "place": [
+        {"id": "z1", "x": -2.2, "z": 0.6, "yaw": 0, "toX": -2.2, "toZ": 4.6, "speed": 4.6},
+        {"id": "z2", "x": 2.2, "z": 0.2, "yaw": 0, "toX": 2.2, "toZ": 4.8, "speed": 4.6},
+        {"id": "z3", "x": -4.2, "z": -0.6, "yaw": 0, "toX": -4.4, "toZ": 6.0, "speed": 4.6},
+        {"id": "puri", "x": 0, "z": -1.0, "yaw": 0, "toX": 0, "toZ": 4.2, "speed": 4.6},
+        {"id": "g1", "x": -2.2, "z": 6.2, "yaw": 180},
+        {"id": "g2", "x": 2.2, "z": 6.4, "yaw": 180},
+        {"id": "g3", "x": -4.4, "z": 7.6, "yaw": 180},
+        {"id": "g4", "x": 0, "z": 5.8, "yaw": 180}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.95, "act": "strike", "who": "z1", "whom": "g1", "then": "guard"},
+        {"line": 0, "at": 1.1, "act": "strike", "who": "puri", "whom": "g4"},
+        {"line": 0, "at": 1.25, "act": "strike", "who": "g2", "whom": "z2", "then": "guard"},
+        {"line": 0, "at": 1.7, "act": "strike", "who": "z3", "whom": "g3", "then": "guard"},
+        {"line": 0, "at": 2.1, "act": "strike", "who": "z1", "whom": "g1"},
+        {"line": 0, "at": 2.4, "act": "strike", "who": "z2", "whom": "g2", "then": "guard"},
+        {"line": 0, "at": 2.9, "act": "strike", "who": "g3", "whom": "z3"},
+        {"line": 0, "at": 3.4, "act": "strike", "who": "z2", "whom": "g2"},
+        {"line": 0, "at": 4.2, "act": "raise", "who": "puri"}
+      ]
+    },
+    {
+      "set": "purge",
+      "from": [0.5, 1.6, 5.6], "to": [0.25, 1.7, 4.6], "at": [0, 1.72, 0.4], "angle": 40,
+      "place": [
+        {"id": "puri", "x": 0, "z": -2.3, "yaw": 0, "toX": 0, "toZ": 1.4, "speed": 0.95},
+        {"id": "g1", "x": -1.9, "z": 1.6, "yaw": 60, "pose": "down"},
+        {"id": "g4", "x": 1.9, "z": 0.4, "yaw": -70, "pose": "down"},
+        {"id": "z3", "x": -2.6, "z": -1.7, "yaw": 20, "pose": "down"},
+        {"id": "her", "x": 2.4, "z": -2.6, "yaw": 110, "pose": "down"}
+      ],
+      "lines": [
+        {"who": "puri", "text": "And you, child of Timpur. You wear our verses on your armour. Did you think they were only decoration?", "clip": "Tared_19", "pause": 0.5}
+      ]
+    },
+    {
+      "set": "purge",
+      "from": [0, 1.68, 3.0], "to": [0, 1.7, 2.75], "at": [0, 1.76, 1.1], "angle": 44,
+      "place": [
+        {"id": "puri", "x": 0, "z": 1.1, "yaw": 0, "pitch": 3},
+        {"id": "g1", "x": -1.9, "z": 1.6, "yaw": 60, "pose": "down"},
+        {"id": "g4", "x": 1.9, "z": 0.4, "yaw": -70, "pose": "down"}
+      ],
+      "lines": [
+        {"who": "puri", "text": "Bleed for the light.", "clip": "Tared_20", "pause": 1.3}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.15, "after": true, "act": "strike", "who": "puri", "whom": "you"}
+      ]
+    }
+  ],
+  "wake": [
+    {"who": "orion", "text": "You were shouting at a king. Taredesiba. And at something with a dragon’s face.", "clip": "Wake_Taredesiban_1"},
+    {"who": "nico", "text": "Taredesiba the First? That was twelve billion years ago. Before Sol had even started burning.", "clip": "Wake_Taredesiban_2"},
+    {"who": "orion", "text": "Then it can’t hurt you now. Breathe. You’re here, with us.", "clip": "Wake_Taredesiban_3"}
+  ]
+}

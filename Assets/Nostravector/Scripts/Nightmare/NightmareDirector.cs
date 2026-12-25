@@ -26,6 +26,9 @@ namespace Nostravector
 
         /// <summary>Tools > Nostravector > Preview a nightmare: whose it is. Nothing of it is saved.</summary>
         public const string Preview = "Nostravector.NightmarePreview";
+        /// <summary>And the place it starts in, for whoever only wants to see the second half. Empty for all of it.</summary>
+        public const string PreviewFrom = Preview + ".From";
+        string from = "";
 
         /// <summary>This wanderer still has it before them. Whatever takes them out into space in Chapter III asks, and loads Here.</summary>
         public static bool Due(ExpeditionSave save) => save != null && save.chapter == Chapter && !save.station.nightmare && NightmareFile.Exists(save.look.species);
@@ -55,7 +58,23 @@ namespace Nostravector
             public float swinging, seed;
             /// <summary>How far their arms have come to where the shot wants them. Seconds that they have been laughing. Seconds since they fell out of the sky, or below 0.</summary>
             public float gesture, laughing, landing = -1f;
+            /// <summary>Seconds since a blow threw them, or below 0, and from where to where. How long they keep up their guard, and an arm that throws or pushes magic.</summary>
+            public float thrown = -1f, warding, casting;
+            public Vector3 from, to;
+            public bool raised;
             public Transform crown;
+            /// <summary>What their blade leaves behind it, for a duellist, and whether this blow breaks the ground.</summary>
+            public Sweep sweep;
+            public bool heavy;
+            /// <summary>Seconds since they leapt, or lifted their weapon to bring it down on the ground, or below 0; whom the wave goes to.</summary>
+            public float leaping = -1f, slamming = -1f, sliding = -1f, slideIn = 0.4f;
+            public string wave;
+            /// <summary>Seconds that their blade still binds somebody else's, and until the next blow of a fight in the background. They no longer walk.</summary>
+            public float locking, spark, rest;
+            public Part bound;
+            public bool still;
+            public Quaternion[] wings;
+            public float beating, flap;
         }
 
         ExpeditionSave save;
@@ -67,15 +86,22 @@ namespace Nostravector
         NightmareSets.Mood mood;
         PrologueActor wanderer, orion, nico;
         Blood blood;
-        Motes green, crimson;
+        Motes green, crimson, gold, violet, ember;
+        Light lava;
         Rift rift;
+        /// <summary>The fire of the rift in this place is violet and not green.</summary>
+        bool dark;
+        NightmareMagic magic;
+        AudioClip song;
         string before;
         Color flash;
         Material sky;
         Light rim, other, fill;
 
         AudioSource voice, effects, score, ring;
-        AudioClip heart, swing, thud, smash, gasp, kindle, warp;
+        AudioClip heart, swing, thud, smash, gasp, kindle, warp, clash, sear, answer, parry, thunder, roar;
+        /// <summary>Real seconds for which time stands still, or nearly, and how fast it goes just now.</summary>
+        float held_, slowed, going = 1f, surge;
         float loudness, louder;
 
         Volume lens;
@@ -100,6 +126,8 @@ namespace Nostravector
 #if UNITY_EDITOR
             int chosen = UnityEditor.SessionState.GetInt(Preview, -1);
             UnityEditor.SessionState.EraseInt(Preview);
+            if (rehearsal && chosen >= 0) from = UnityEditor.SessionState.GetString(PreviewFrom, "");
+            UnityEditor.SessionState.EraseString(PreviewFrom);
             if (rehearsal && chosen >= 0) whose = (Species)chosen;
 #endif
             if (rehearsal && (save == null || save.look.species != whose)) save = new ExpeditionSave { look = new WandererLook { species = whose } };
@@ -119,7 +147,9 @@ namespace Nostravector
             score.clip = theme;
             ring.clip = Sounds.Ringing();
             heart = Sounds.Heart(); swing = Sounds.Swing(); thud = Sounds.Thud(); smash = Sounds.Smash(); gasp = Sounds.Gasp(false);
-            kindle = Sounds.Kindle(true); warp = Sounds.Warp();
+            kindle = Sounds.Kindle(true); warp = Sounds.Warp(); clash = Sounds.Clash(); sear = Sounds.Sear(); answer = Sounds.Flash();
+            parry = Sounds.Parry(); thunder = Sounds.Gunshot(); roar = Sounds.Roar(0);
+            song = theme;
             if (ColorUtility.TryParseHtmlString(file.ink, out var c)) ink = c;
             if (ColorUtility.TryParseHtmlString(file.flare, out c)) flare = c;
 
@@ -133,6 +163,13 @@ namespace Nostravector
             blood = Blood.Begin(_ => 0f);
             green = Motes.Begin(transform, Fire, 420, "Green fire");
             crimson = Motes.Begin(transform, Falling, 260, "Red fire");
+            if (Array.Exists(file.shots, s => Array.Exists(s.acts, a => a.act == "bolt" || a.act == "beam" || a.act == "light" || a.then == "guard")))
+            {
+                gold = Motes.Begin(transform, NightmareMagic.Light_, 460, "Sparks of light");
+                violet = Motes.Begin(transform, NightmareMagic.Dark, 460, "Sparks of dark");
+                ember = Motes.Begin(transform, new Color(1f, 0.44f, 0.12f), 260, "Lava");
+                magic = NightmareMagic.Begin(transform);
+            }
 
             wanderer = PrologueActor.Cast("The wanderer", save.look, catalog, transform);
             orion = Friend("orion");
@@ -143,6 +180,7 @@ namespace Nostravector
 
         void OnDestroy()
         {
+            Time.timeScale = 1f;
             if (sky != null) Destroy(sky);
             if (profile != null) Destroy(profile);
         }
@@ -173,7 +211,8 @@ namespace Nostravector
                 foreach (var section in files.sections) foreach (var entry in section.entries) if (entry.id == role.file) model = entry.body;
                 // Somebody whose model is missing is left out, and the rest goes on without them.
                 if (model == null) { Debug.LogWarning($"The nightmare has nobody for \"{role.file}\". Rebuild the Nostrapedia."); return; }
-                actor = PrologueActor.Cast(role.who, model, transform, body => body.EmptyHands());
+                actor = PrologueActor.Cast(role.who, model, transform, body => { body.EmptyHands(); if (role.limbs) Supple.Give(body); });
+                if (ColorUtility.TryParseHtmlString(role.armour, out var plate) && ColorUtility.TryParseHtmlString(role.trim, out var edging)) actor.Body.Dye(plate, edging);
                 if (actor.Body.Painted) actor.Body.LetLimbsPart();
             }
             else
@@ -189,6 +228,7 @@ namespace Nostravector
             if (ColorUtility.TryParseHtmlString(role.crown, out var gold)) crown = Crown(actor, gold);
             actor.gameObject.SetActive(false);
             parts[role.id] = new Part { role = role, actor = actor, crown = crown, seed = parts.Count * 7.3f + 1f };
+            if (magic != null && ColorUtility.TryParseHtmlString(role.edge, out var edge)) parts[role.id].sweep = new Sweep(magic.transform, edge);
         }
 
         /// <summary>Seven points on a band, around the horns of an Oilkoumene.</summary>
@@ -235,10 +275,16 @@ namespace Nostravector
         {
             ui.Letterbox(true);
             ui.Hint(true, "Skip");
-            yield return Taken();
-            if (!skip) yield return Title();
+            int first = from.Length > 0 ? Mathf.Max(0, Array.FindIndex(file.shots, s => s.set == from)) : 0;
+            if (first > 0) { score.Play(); louder = 1f; }
+            else
+            {
+                yield return Taken();
+                if (!skip) yield return Title();
+            }
             foreach (var shot in file.shots)
             {
+                if (first-- > 0) continue;
                 if (skip) break;
                 yield return Remember(shot);
             }
@@ -432,14 +478,19 @@ namespace Nostravector
             before = shot.set;
             Enter(shot.set);
             Clear();
+            if (ColorUtility.TryParseHtmlString(shot.ink, out var c)) ink = c;
+            if (ColorUtility.TryParseHtmlString(shot.flare, out c)) flare = c;
             bool card = shot.big.Length > 0;
             if (card) ui.Card(shot.small, shot.big, ink); else ui.Chapter(false);
             foreach (var place in shot.place) if (parts.TryGetValue(place.id, out var p)) Put(p, place);
+            if (magic != null && parts.TryGetValue(shot.light, out var blessed)) magic.Shine(() => blessed.actor.ground, true);
             float length = shot.lines.Length == 0 ? shot.seconds : 0f;
             var clips = new AudioClip[shot.lines.Length];
             for (int i = 0; i < clips.Length; i++) { clips[i] = Resources.Load<AudioClip>("Nightmare/" + shot.lines[i].clip); length += Length(clips[i], shot.lines[i].text) + shot.lines[i].pause; }
             stage = dt => { foreach (var p in parts.Values) if (p.actor.gameObject.activeSelf) Act(p, dt); };
-            Glide(shot.From, shot.To, shot.At, shot.angle, length);
+            parts.TryGetValue(shot.follow, out var followed);
+            Glide(shot.From, shot.To, shot.At, shot.angle, length, shot.Look, followed);
+            if (magic != null) magic.war = shot.storm;
             roll = shot.roll * Calm;
             Darken(false);
             if (same) { Sound(swing, 0.16f); jolt = 0.12f; red = 0f; }
@@ -471,12 +522,14 @@ namespace Nostravector
                 var line = shot.lines[i];
                 parts.TryGetValue(line.who, out var speaker);
                 int n = i, done = 0;
+                float said = Length(clips[i], line.text);
+                float When(NightmareFile.Act a) => a.after ? said + a.at : a.at;
                 var due = Array.FindAll(shot.acts, a => a.line == n);
-                Array.Sort(due, (a, b) => a.at.CompareTo(b.at));
+                Array.Sort(due, (a, b) => When(a).CompareTo(When(b)));
                 if (speaker != null) speaker.speaking = true;
                 yield return Say(speaker?.role.who ?? "", line.text, clips[i], speaker?.actor.Body, line.pause, t =>
                 {
-                    while (done < due.Length && t >= due[done].at) Do(due[done++]);
+                    while (done < due.Length && t >= When(due[done])) Do(due[done++]);
                     if (line.loud) jolt = Mathf.Max(jolt, 0.14f + 0.10f * Mathf.PerlinNoise(t * 9f, 3f));
                 });
                 if (speaker != null) speaker.speaking = false;
@@ -497,16 +550,26 @@ namespace Nostravector
             p.whom = null;
             p.gesture = 0f;
             p.laughing = 0f;
-            p.landing = -1f;
+            p.landing = p.thrown = -1f;
+            p.warding = p.casting = 0f;
+            p.raised = p.heavy = p.still = false;
+            p.leaping = p.slamming = p.sliding = -1f;
+            p.locking = 0f;
+            p.bound = null;
+            p.rest = Random.Range(0.1f, 0.9f);
+            p.sweep?.End();
             if (p.role.arms.Length > 0) a.Wield(place.bare ? null : p.role.arms);
             a.leftArm.much = a.rightArm.much = 0f;
             a.Calm();
+            if (place.haste > 0f) a.haste = place.haste;
+            a.airborne = false;
             a.ground = new Vector3(place.x, place.y, place.z);
             a.yaw = place.yaw;
             a.kneel = place.pose == "kneel" ? 1f : 0f;
             a.aloft = place.pose == "aloft" ? 1f : 0f;
             a.collapse = place.pose == "knees" ? Knees : place.pose == "down" ? 1f : 0f;
-            a.pace = a.collapse > 0f ? -1f : 0f;
+            a.supine = place.pose == "back" ? 1f : 0f;
+            a.pace = a.collapse > 0f || a.supine > 0f ? -1f : 0f;
             a.Body.Bleed(Vector3.zero, 0f);
             // Somebody who is still in the sky comes when they land.
             a.gameObject.SetActive(place.pose != "sky");
@@ -520,7 +583,7 @@ namespace Nostravector
         {
             var a = p.actor;
             var place = p.place;
-            if (place.speed > 0f && a.collapse <= 0f)
+            if (place.speed > 0f && a.collapse <= 0f && p.thrown < 0f && !p.still)
             {
                 var goal = new Vector3(place.toX, place.y, place.toZ);
                 a.ground = Vector3.MoveTowards(a.ground, goal, place.speed * dt);
@@ -550,6 +613,35 @@ namespace Nostravector
                 a.headYaw += place.turn;
             }
             Gesture(p, dt);
+            bool up = p.raised || place.pose == "aloft";
+            a.aloft = Mathf.MoveTowards(a.aloft, up ? 1f : 0f, dt / (up ? 0.32f : 0.14f));
+            if (magic != null) Duel(p, dt);
+            if (p.warding > 0f && (p.warding -= dt) <= 0f) a.guarding = false;
+            if (p.casting > 0f)
+            {
+                p.casting -= dt;
+                float much = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(p.casting * 6f));
+                a.leftArm = (new Vector3(-86f, 0f, -4f), new Vector3(-4f, 0f, 0f), much);
+                a.hunch += 6f * much;
+            }
+            if (p.thrown >= 0f)
+            {
+                const float Air = 0.62f;
+                float was = p.thrown;
+                p.thrown += dt;
+                float k = Mathf.Clamp01(p.thrown / Air);
+                a.pace = -1f;
+                a.supine = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(k * 1.35f));
+                a.ground = Vector3.Lerp(p.from, p.to, 1f - (1f - k) * (1f - k)) + Vector3.up * (Mathf.Sin(k * Mathf.PI) * 0.85f);
+                a.leftArm.much = 0f;
+                if (was < Air && k >= 1f)
+                {
+                    Sound(thud, 1f); Sound(smash, 0.55f);
+                    jolt = Mathf.Max(jolt, 0.75f);
+                    (violet ?? crimson).Burst(a.ground + new Vector3(0f, 0.12f, 0f), 46, 3.6f, 0.9f, 0.035f, 0.8f);
+                    magic?.Break(a.ground, false, 4.4f, 9);
+                }
+            }
             if (p.laughing > 0f)
             {
                 // Their head goes back, and it shakes all of them.
@@ -579,8 +671,9 @@ namespace Nostravector
                     crimson.Burst(a.ground + new Vector3(0f, 0.15f, 0f), 130, 9f, 1.3f, 0.06f, 0.5f);
                 }
             }
-            a.Pose(dt);
+            if (magic != null && a.Winged) Lord(p, dt); else a.Pose(dt);
             if (p.falling) a.Body.Bleed(a.Bone("Chest").position, 0.24f);
+            p.sweep?.Follow(a.Palm, a.Fist, p.whom != null || a.Attacking || p.leaping >= 0f, dt);
             if (p.whom == null) return;
             // The arm says when it lands. Somebody who has no arm to strike with is not waited for.
             p.swinging += dt;
@@ -614,13 +707,24 @@ namespace Nostravector
                 if (rift == null) return;
                 rift.opened = act.act == "open";
                 Sound(warp, 0.7f);
-                if (!rift.opened) Swallow(NightmareSets.RiftAt, 0.4f);
+                if (!rift.opened) Swallow(rift.transform.position, 0.4f);
                 return;
             }
+            if (act.act == "slow") { slowed = act.seconds; return; }
+            if (act.act == "song") { StartCoroutine(Change(act.whom)); return; }
             if (!parts.TryGetValue(act.who, out var one)) return;
             if (act.act == "land") { one.actor.gameObject.SetActive(true); one.landing = 0f; Sound(warp, 0.8f); return; }
             if (!one.actor.gameObject.activeSelf) return;
             if (act.act == "laugh") { one.laughing = 0.001f; return; }
+            if (act.act == "raise") { one.raised = true; return; }
+            if (act.act == "light") { Answer(one); return; }
+            if (magic != null && Begins(act, one)) return;
+            if (act.act == "bolt" || act.act == "beam")
+            {
+                if (magic == null || !parts.TryGetValue(act.whom, out var two) || !two.actor.gameObject.activeSelf) return;
+                if (act.act == "bolt") Bolt(one, two, act.then); else Push(one, two, act.then);
+                return;
+            }
             if (act.act == "fire")
             {
                 Swallow(one.actor.Bone("Chest").position, 0.75f);
@@ -629,20 +733,299 @@ namespace Nostravector
                 return;
             }
             if (act.act != "strike" || !parts.TryGetValue(act.who, out var p) || !p.actor.gameObject.activeSelf) return;
-            p.whom = act.whom;
-            p.then = act.then;
-            p.swinging = 0f;
-            p.actor.Attack();
+            Strike(p, act.whom, act.then);
         }
 
-        /// <summary>Green fire, and nobody where it was.</summary>
+        void Strike(Part p, string whom, string then, bool at_once = false)
+        {
+            p.whom = whom;
+            p.then = then;
+            p.swinging = 0f;
+            if ((then == "guard" || then == "parry") && parts.TryGetValue(whom, out var ready)) { ready.actor.guarding = true; ready.warding = 1.1f; }
+            if (at_once) p.actor.Flash(); else p.actor.Attack();
+        }
+
+        // ------------------------------------------------------------ a duel
+
+        /// <summary>What only happens where two fight who are more than people. False if it is something else.</summary>
+        bool Begins(NightmareFile.Act act, Part one)
+        {
+            parts.TryGetValue(act.whom, out var two);
+            var a = one.actor;
+            switch (act.act)
+            {
+                case "leap":
+                    if (two == null) return true;
+                    one.from = a.ground;
+                    one.to = two.actor.ground + (a.ground - two.actor.ground).normalized * 1.75f;
+                    one.to.y = 0f;
+                    one.whom = null;
+                    one.leaping = 0f;
+                    one.wave = act.whom; one.then = act.then;
+                    one.raised = one.still = true;
+                    Sound(swing, 1f); Sound(warp, 0.3f);
+                    magic.Break(a.ground, one.sweep != null && !Obscure(one), 2.6f, 7);
+                    return true;
+                case "slam":
+                    one.slamming = 0f;
+                    one.wave = act.whom; one.then = act.then;
+                    one.raised = true;
+                    Sound(kindle, 1f);
+                    return true;
+                case "lock":
+                    if (two == null) return true;
+                    one.locking = act.seconds;
+                    one.bound = two;
+                    one.whom = null;
+                    two.warding = 0f;
+                    a.guarding = two.actor.guarding = true;
+                    one.still = two.still = true;
+                    Sound(clash, 1f); Sound(sear, 0.8f);
+                    jolt = Mathf.Max(jolt, 0.5f);
+                    return true;
+                case "roll": Slide(one, a.transform.forward * 2.3f, 0.55f); a.Dodge(true); Sound(swing, 0.5f); return true;
+                case "hop": Slide(one, a.transform.forward * -1.5f, 0.34f); a.Dodge(false); Sound(swing, 0.4f); return true;
+                case "counter": Strike(one, act.whom, act.then, true); Sound(answer, 0.7f); return true;
+                case "hail":
+                    one.raised = true;
+                    surge = 1f;
+                    Sound(roar, 0.9f); Sound(kindle, 0.8f);
+                    ember.Burst(one.actor.ground + new Vector3(0f, 0.4f, 0f), 150, 6.5f, 1.9f, 0.07f, 1.4f);
+                    jolt = Mathf.Max(jolt, 0.4f);
+                    return true;
+                default: return false;
+            }
+        }
+
+        static bool Obscure(Part p) => p.role.id == "obs";
+
+        static void Slide(Part p, Vector3 way, float seconds)
+        {
+            p.from = p.actor.ground;
+            p.to = p.from + new Vector3(way.x, 0f, way.z);
+            p.sliding = 0f;
+            p.slideIn = seconds;
+            p.still = true;
+        }
+
+        void Duel(Part p, float dt)
+        {
+            var a = p.actor;
+            if (p.sliding >= 0f && p.thrown < 0f)
+            {
+                p.sliding += dt;
+                float k = Mathf.Clamp01(p.sliding / p.slideIn);
+                a.ground = Vector3.Lerp(p.from, p.to, 1f - (1f - k) * (1f - k));
+                if (k >= 1f) p.sliding = -1f;
+            }
+            if (p.leaping >= 0f)
+            {
+                const float Air = 0.86f;
+                float was = p.leaping;
+                p.leaping += dt;
+                float k = Mathf.Clamp01(p.leaping / Air);
+                a.ground = Vector3.Lerp(p.from, p.to, k) + Vector3.up * (4f * 2.3f * k * (1f - k));
+                a.airborne = k < 0.96f;
+                a.climb = 5f * (1f - 2f * k);
+                a.pace = 0f;
+                // The arm needs a moment to come down, and it comes down when they do.
+                if (was < Air * 0.74f && p.leaping >= Air * 0.74f) { p.raised = false; p.heavy = true; Strike(p, p.wave, p.then); }
+                if (k >= 1f) { p.leaping = -1f; a.airborne = false; a.climb = 0f; a.squash = 1f; }
+            }
+            if (p.slamming >= 0f)
+            {
+                const float Lifts = 0.62f;
+                float was = p.slamming;
+                p.slamming += dt;
+                a.hunch -= 9f * a.aloft;
+                if (was < 0.34f && p.slamming >= 0.34f)
+                {
+                    // It calls the lightning down into the blade first.
+                    magic.Lightning(a.Fist + new Vector3(Random.Range(-5f, 5f), 34f, Random.Range(-14f, -8f)), a.Fist, 0.10f);
+                    Sound(thunder, 0.8f);
+                    violet.Burst(a.Fist, 60, 5f, 0.8f, 0.045f, 0.2f);
+                    jolt = Mathf.Max(jolt, 0.5f);
+                }
+                if (p.slamming >= Lifts) { p.slamming = -1f; p.raised = false; p.heavy = true; Strike(p, "floor", p.then); }
+            }
+            if (p.locking > 0f)
+            {
+                var b = p.bound.actor;
+                p.locking -= dt;
+                a.guarding = b.guarding = true;
+                b.kneel = Mathf.MoveTowards(b.kneel, 1f, dt / 2.6f);
+                a.hunch += 10f; a.headPitch += 12f;
+                b.hunch += 6f; b.headPitch -= 14f;
+                jolt = Mathf.Max(jolt, 0.24f + 0.08f * Mathf.Sin(time * 13f));
+                if ((p.spark -= dt) <= 0f)
+                {
+                    p.spark = 0.07f;
+                    var at = Between(p, p.bound);
+                    gold.Burst(at, 7, 5f, 0.5f, 0.03f, 0.06f); violet.Burst(at, 5, 4.4f, 0.5f, 0.03f, 0.06f);
+                    if (Random.value < 0.16f) Sound(sear, 0.35f);
+                }
+                if (p.locking <= 0f) { a.guarding = false; p.bound.warding = 0.2f; p.bound = null; }
+            }
+            // Those further back keep each other busy.
+            if (p.place.versus.Length == 0 || p.whom != null || p.thrown >= 0f || !parts.TryGetValue(p.place.versus, out var foe) || !foe.actor.gameObject.activeSelf) return;
+            if ((p.rest -= dt) > 0f || (foe.actor.ground - a.ground).sqrMagnitude > 9f) return;
+            p.rest = foe.whom != null ? 0.25f : Random.Range(0.9f, 1.9f);
+            if (foe.whom == null) Strike(p, p.place.versus, "guard");
+        }
+
+        /// <summary>Somebody with wings who watches from above: they are open, and they beat while he hovers. His arm is one piece with what he holds.</summary>
+        void Lord(Part p, float dt)
+        {
+            var a = p.actor;
+            bool up = p.raised || p.place.pose == "hover";
+            p.beating = Mathf.MoveTowards(p.beating, up ? 1f : 0f, dt / 0.8f);
+            p.flap = Mathf.Repeat(p.flap + dt * Mathf.Lerp(1.4f, 6.4f, p.beating), Mathf.PI * 2f);
+            float high = Mathf.SmoothStep(0f, 1f, p.beating), lift = p.raised ? Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(p.beating * 1.4f)) : 0f;
+            a.ground = new Vector3(p.place.x, p.place.y + high * (1.15f - 0.16f * Mathf.Sin(p.flap)), p.place.z);
+            a.rightArm = (new Vector3(-52f, 0f, 16f), Vector3.zero, lift);
+            a.leftArm = (new Vector3(-30f, 0f, -34f), Vector3.zero, lift);
+            a.headPitch += 8f * high;
+            Transform l = a.Bone("Wing_L"), r = a.Bone("Wing_R");
+            // As they were modelled, which is open
+            p.wings ??= new[] { l.localRotation, r.localRotation };
+            a.Pose(dt);
+            float beat = Mathf.Lerp(3f * Mathf.Sin(p.flap), 6f + 27f * Mathf.Sin(p.flap), high), sweep = Mathf.Cos(p.flap) * 9f * high;
+            Vector3 ahead = a.transform.forward, rises = a.transform.up;
+            float side = Mathf.Sign(Vector3.Dot(l.position - a.transform.position, a.transform.right));
+            l.localRotation = p.wings[0]; r.localRotation = p.wings[1];
+            l.rotation = Quaternion.AngleAxis(beat * side, ahead) * Quaternion.AngleAxis(sweep * side, rises) * l.rotation;
+            r.rotation = Quaternion.AngleAxis(-beat * side, ahead) * Quaternion.AngleAxis(-sweep * side, rises) * r.rotation;
+            if (p.beating > 0.3f && Random.value < dt * 9f) ember.Burst(a.ground + new Vector3(0f, 1f, 0f), 2, 1.4f, 1.6f, 0.05f, 1.4f);
+        }
+
+        /// <summary>Where two blades meet.</summary>
+        static Vector3 Between(Part p, Part held) => Vector3.Lerp(Heart(p), Heart(held), 0.55f) + new Vector3(0f, 0.18f, 0f);
+
+        /// <summary>The ground breaks under a blow. Whoever the wave is meant for is thrown by it, or only shaken.</summary>
+        void Break(Part by, Vector3 at, float wide)
+        {
+            bool light = !Obscure(by);
+            magic.Break(at, light, wide, light ? 14 : 22);
+            (light ? gold : violet).Burst(at + new Vector3(0f, 0.15f, 0f), 110, 8.5f, 1.2f, 0.05f, 0.5f);
+            Sound(smash, 1f); Sound(thunder, 0.65f);
+            jolt = 1f;
+            held_ = 0.09f;
+        }
+
+        // ------------------------------------------------------------ light and dark
+
+        static Vector3 Heart(Part p) => p.actor.Bone("Chest").position + new Vector3(0f, 0.12f, 0f);
+        static Vector3 Hand(Part p) => p.actor.PalmOf("L", new Vector3(0f, -0.6f, 0f)) + p.actor.transform.forward * 0.16f;
+
+        /// <summary>From one hand to the other's heart. "guard": a ward catches it. "back": it goes through, and throws them.</summary>
+        void Bolt(Part from, Part to, string then)
+        {
+            from.casting = 0.55f;
+            Sound(kindle, 0.5f); Sound(swing, 0.8f);
+            if (then == "miss")
+            {
+                var stood = to.actor.ground;
+                magic.Throw(() => Hand(from), () => stood, () =>
+                {
+                    magic.Break(stood, false, 5.5f, 12);
+                    violet.Burst(stood + new Vector3(0f, 0.15f, 0f), 90, 6.5f, 1f, 0.05f, 0.4f);
+                    Sound(smash, 0.9f); Sound(sear, 0.7f);
+                    jolt = Mathf.Max(jolt, 0.7f);
+                });
+                return;
+            }
+            magic.Throw(() => Hand(from), () => Heart(to), () =>
+            {
+                var way = (from.actor.ground - to.actor.ground).normalized;
+                var at = Heart(to) + way * 0.75f;
+                bool through = then != "guard";
+                magic.Ward(() => Heart(to) + way * 0.75f, () => way, through);
+                Sound(sear, 0.9f); Sound(clash, through ? 0.5f : 0.7f);
+                violet.Burst(at, through ? 90 : 44, 6f, 0.9f, 0.05f, 0.35f);
+                gold.Burst(at, through ? 60 : 30, 4.5f, 0.7f, 0.04f, 0.35f);
+                jolt = Mathf.Max(jolt, through ? 0.9f : 0.42f);
+                red = Mathf.Max(red, (through ? 0.45f : 0.14f) * Calm);
+                flash = flare;
+                if (through) Hurl(to, way, then == "back" ? 3.1f : 0f); else to.actor.Flinch();
+            });
+        }
+
+        /// <summary>Off their feet and onto their back, away from whatever hit them.</summary>
+        void Hurl(Part who, Vector3 towards, float far)
+        {
+            if (far <= 0f) { who.actor.Reel(0.8f); return; }
+            who.from = who.actor.ground;
+            who.to = who.from - towards * far;
+            who.thrown = 0f;
+            who.warding = who.locking = 0f;
+            who.leaping = who.slamming = who.sliding = -1f;
+            who.raised = false;
+            who.actor.airborne = false;
+            who.actor.kneel = 0f;
+            who.actor.Calm();
+            who.actor.yaw = Mathf.Atan2(towards.x, towards.z) * Mathf.Rad2Deg;
+        }
+
+        /// <summary>The light comes down on somebody who called for it.</summary>
+        void Answer(Part on)
+        {
+            if (magic == null) return;
+            magic.Shine(() => on.actor.ground, false);
+            Sound(answer, 0.9f); Sound(warp, 0.4f);
+            gold.Burst(on.actor.ground + new Vector3(0f, 0.3f, 0f), 120, 5f, 1.6f, 0.05f, 1.2f);
+            jolt = Mathf.Max(jolt, 0.35f);
+            red = Mathf.Max(red, 0.32f * Calm);
+            flash = NightmareMagic.Light_;
+        }
+
+        /// <summary>A beam from each, point blank.</summary>
+        void Push(Part light, Part dark, string then)
+        {
+            light.casting = dark.casting = 5f;
+            Sound(kindle, 1f); Sound(sear, 0.8f);
+            jolt = Mathf.Max(jolt, 0.6f);
+            magic.Push(() => Hand(light), () => Hand(dark), () => Answer(light), () =>
+            {
+                light.casting = Mathf.Min(light.casting, 0.5f);
+                dark.casting = 0f;
+                var way = (light.actor.ground - dark.actor.ground).normalized;
+                gold.Burst(Heart(dark), 170, 9f, 1.5f, 0.06f, 0.5f);
+                violet.Burst(Heart(dark), 80, 7f, 1.2f, 0.05f, 0.5f);
+                Sound(smash, 1f); Sound(answer, 1f); Sound(thunder, 0.8f);
+                magic.Break(dark.actor.ground, true, 17f, 30);
+                slowed = 0.9f;
+                held_ = 0.10f;
+                jolt = 1f;
+                red = Mathf.Max(red, 0.7f * Calm);
+                flash = NightmareMagic.Light_;
+                Hurl(dark, way, then == "back" ? 3.4f : 0f);
+            });
+        }
+
+        /// <summary>The music sinks away, and something else comes up in its place.</summary>
+        IEnumerator Change(string to)
+        {
+            var next = to.Length > 0 ? Resources.Load<AudioClip>("Nightmare/" + to) : theme;
+            if (next == null || next == song) yield break;
+            song = next;
+            louder = 0f;
+            while (loudness > 0.02f) yield return null;
+            // It may have been over in the meantime.
+            if (heartRate <= 0f || song != next) yield break;
+            score.clip = next;
+            score.time = 0f;
+            score.Play();
+            louder = 1f;
+        }
+
+        /// <summary>Green or violet fire, and nobody where it was.</summary>
         void Swallow(Vector3 where, float bright)
         {
             Sound(kindle, 1f); Sound(swing, 0.8f);
-            green.Burst(where, 190, 7.5f, 1.8f, 0.075f, 1.1f);
+            (dark && violet != null ? violet : green).Burst(where, 190, 7.5f, 1.8f, 0.075f, 1.1f);
             jolt = Mathf.Max(jolt, 0.4f);
             red = Mathf.Max(red, bright * Calm);
-            flash = Fire;
+            flash = dark ? NightmareMagic.Dark : Fire;
         }
 
         void Land(Part p)
@@ -650,6 +1033,15 @@ namespace Nostravector
             string whom = p.whom;
             p.whom = null;
             Sound(swing, 0.9f);
+            if (whom == "floor" && magic != null)
+            {
+                Break(p, p.actor.ground + p.actor.transform.forward * 1.3f, 11f);
+                red = Mathf.Max(red, 0.30f * Calm);
+                flash = flare;
+                p.heavy = false;
+                if (parts.TryGetValue(p.wave ?? "", out var far) && far.actor.gameObject.activeSelf) Hurl(far, (p.actor.ground - far.actor.ground).normalized, p.then == "back" ? 3.4f : 0f);
+                return;
+            }
             if (whom == "floor")
             {
                 Sound(smash, 0.7f);
@@ -658,12 +1050,63 @@ namespace Nostravector
                 flash = flare;
                 return;
             }
+            if (p.then == "guard" && parts.TryGetValue(whom, out var held) && held.actor.gameObject.activeSelf)
+            {
+                var between = Between(p, held);
+                if (p.place.versus == whom)
+                {
+                    Sound(clash, 0.16f);
+                    gold?.Burst(between, 12, 4.5f, 0.5f, 0.03f, 0.1f);
+                    return;
+                }
+                if (p.heavy) { p.heavy = false; Break(p, Vector3.Lerp(p.actor.ground, held.actor.ground, 0.6f), 8f); }
+                else if (magic != null) held_ = 0.045f;
+                // Steel on steel, and a step back
+                Sound(clash, 0.9f);
+                gold?.Burst(between, 46, 5.5f, 0.55f, 0.032f, 0.12f);
+                violet?.Burst(between, 20, 4.5f, 0.6f, 0.032f, 0.12f);
+                jolt = Mathf.Max(jolt, 0.45f);
+                red = Mathf.Max(red, 0.07f * Calm);
+                flash = Color.white;
+                return;
+            }
+            if (p.then == "parry" && parts.TryGetValue(whom, out var quick) && quick.actor.gameObject.activeSelf)
+            {
+                // Knocked aside, and for a moment they stand open
+                Sound(parry, 1f); Sound(clash, 0.8f);
+                gold.Burst(Between(p, quick), 120, 8f, 0.9f, 0.04f, 0.1f);
+                p.actor.Reel(1.1f);
+                quick.actor.guarding = false;
+                quick.warding = 0f;
+                held_ = 0.12f;
+                slowed = 0.55f;
+                jolt = 0.6f;
+                red = Mathf.Max(red, 0.30f * Calm);
+                flash = Color.white;
+                return;
+            }
+            if (p.then == "reel" && parts.TryGetValue(whom, out var driven) && driven.actor.gameObject.activeSelf)
+            {
+                var away = (driven.actor.ground - p.actor.ground).normalized;
+                Sound(clash, 0.9f); Sound(sear, 0.9f); Sound(thud, 0.8f);
+                (Obscure(driven) ? violet : gold)?.Burst(Heart(driven), 90, 6.5f, 1f, 0.05f, 0.3f);
+                Slide(driven, away * 1.5f, 0.45f);
+                driven.actor.guarding = false;
+                driven.actor.Reel(1.0f);
+                held_ = 0.08f;
+                jolt = 0.9f;
+                red = Mathf.Max(red, 0.34f * Calm);
+                flash = Obscure(driven) ? NightmareMagic.Light_ : flare;
+                return;
+            }
+            if (magic != null && p.then == "back") held_ = 0.08f;
             Sound(thud, 1f);
             jolt = 0.9f;
             red = Mathf.Max(red, 0.55f * Calm);
             flash = flare;
             if (whom == "you") { Darken(true); return; }
             if (!parts.TryGetValue(whom, out var v) || !v.actor.gameObject.activeSelf) return;
+            if (p.then == "back") { Hurl(v, (p.actor.ground - v.actor.ground).normalized, 3.0f); return; }
             v.falling = true;
             v.then = p.then;
             v.actor.Body.Hush();
@@ -680,18 +1123,42 @@ namespace Nostravector
         {
             if (file == null) return;
             float dt = Mathf.Min(Time.deltaTime, 0.05f);
+            float real = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
             time += dt;
+            if (magic != null)
+            {
+                held_ -= real; slowed -= real;
+                going = Mathf.MoveTowards(going, slowed > 0f ? 0.24f : 1f, real * (slowed > 0f ? 9f : 3.2f));
+                Time.timeScale = held_ > 0f ? 0.03f : going;
+            }
             stage?.Invoke(dt);
             blood.Tick(dt);
+            magic?.Tick(dt);
+            if (magic != null)
+            {
+                if (magic.Pushing > 0.4f) jolt = Mathf.Max(jolt, 0.22f);
+                // Whoever stands in it is lit by it.
+                float warm = magic.Shining;
+                key.color = Color.Lerp(mood.key, new Color(1f, 0.84f, 0.56f), warm);
+                key.intensity = mood.power * (1f + 0.9f * warm + 0.35f * magic.war + 0.7f * magic.Flashing * magic.Flashing * Calm);
+                rim.color = Color.Lerp(mood.rim, NightmareMagic.Light_, warm);
+                other.color = Color.Lerp(mood.other, NightmareMagic.Light_, warm * 0.8f);
+            }
 
-            jolt = Mathf.MoveTowards(jolt, 0f, dt * 2.2f);
-            red = Mathf.MoveTowards(red, 0f, dt * 2.4f);
+            if (lava != null)
+            {
+                surge = Mathf.MoveTowards(surge, 0f, dt / 1.8f);
+                lava.intensity = 34f + 5f * Mathf.Sin(time * 5.3f) + 3f * Mathf.Sin(time * 13.1f) + 60f * surge;
+            }
+
+            jolt = Mathf.MoveTowards(jolt, 0f, real * 2.2f);
+            red = Mathf.MoveTowards(red, 0f, real * 2.4f);
             black = Mathf.MoveTowards(black, blackTo, dt / Mathf.Max(blackIn, 0.001f));
             beat = Mathf.MoveTowards(beat, 0f, dt * 4.2f);
             if (heartRate > 0f && (nextBeat -= dt) <= 0f) { nextBeat = 1f / heartRate; beat = 1f; Sound(heart, 0.8f); }
             loudness = Mathf.MoveTowards(loudness, louder, dt / 0.35f);
             float music = GameSettings.Master * GameSettings.Music;
-            score.volume = loudness * 0.62f * music * music * (voice.isPlaying ? 0.62f : 1f);
+            score.volume = loudness * 0.62f * music * music * (voice.isPlaying ? 0.62f : 1f) * Mathf.Lerp(0.55f, 1f, going);
 
             // One sheet does for both: red while something hits, black for the rest.
             ui.FadeColour = red > 0f && black < 1f ? Color.Lerp(flash, Color.black, black) : Color.black;
@@ -703,19 +1170,22 @@ namespace Nostravector
             camera_?.Invoke(dt);
         }
 
-        void Glide(Vector3 from, Vector3 to, Vector3 at, float angle, float seconds, Vector3? atLast = null)
+        void Glide(Vector3 from, Vector3 to, Vector3 at, float angle, float seconds, Vector3? atLast = null, Part along = null)
         {
             float t = 0f;
+            var start = along != null ? along.actor.ground : Vector3.zero;
+            var gone = Vector3.zero;
             camera_ = dt =>
             {
                 t += dt;
                 float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / Mathf.Max(seconds, 0.1f)) * 0.5f + 0.25f) * 1.4545f - 0.2273f;
                 if (Calm <= 0f) k = 1f;
-                Aim(Vector3.Lerp(from, to, k), atLast.HasValue ? Vector3.Lerp(at, atLast.Value, k) : at, angle);
+                if (along != null) gone = Vector3.Lerp(gone, along.actor.ground - start, 1f - Mathf.Exp(-dt * 9f));
+                Aim(Vector3.Lerp(from, to, k) + gone * 0.55f, (atLast.HasValue ? Vector3.Lerp(at, atLast.Value, k) : at) + gone * 0.85f, angle, at + gone * 0.85f);
             };
         }
 
-        void Aim(Vector3 from, Vector3 at, float angle)
+        void Aim(Vector3 from, Vector3 at, float angle, Vector3? lit = null)
         {
             float t = Time.time;
             var turn = Quaternion.LookRotation(at - from, Vector3.up) * Quaternion.Euler(0f, 0f, roll);
@@ -725,7 +1195,8 @@ namespace Nostravector
             turn *= Quaternion.Euler(Noise(0.9f, 2f) * held + Noise(17f, 5f) * hard, Noise(0.8f, 8f) * held + Noise(16f, 11f) * hard, Noise(0.6f, 14f) * held + Noise(15f, 17f) * hard);
             view.transform.SetPositionAndRotation(from, turn);
             view.fieldOfView = angle;
-            Shine(from, at);
+            // Whoever it is about stays in the light when the camera looks past them.
+            Shine(from, lit ?? at);
         }
 
         /// <summary>The light goes with the camera, so nobody ever has their face in the dark.</summary>
@@ -750,8 +1221,16 @@ namespace Nostravector
             {
                 sets[set] = NightmareSets.Build(set, transform);
                 if (set == NightmareSets.Rock_) rift = Rift.Begin(sets[set], NightmareSets.RiftAt);
+                if (set == NightmareSets.Conqrix) rift = Rift.Begin(sets[set], NightmareSets.BreachAt, true);
+                if (set == NightmareSets.Conqrix)
+                {
+                    lava = VillainMenu.Lamp("Lava", LightType.Point, new Color(1f, 0.42f, 0.12f), false, sets[set]);
+                    lava.transform.position = NightmareSets.CragAt + new Vector3(1.5f, 1.3f, 2.3f);
+                    lava.range = 13f;
+                }
             }
             foreach (var pair in sets) pair.Value.gameObject.SetActive(pair.Key == set);
+            dark = set == NightmareSets.Conqrix;
             mood = NightmareSets.Of(set);
             RenderSettings.ambientMode = AmbientMode.Trilight;
             RenderSettings.ambientSkyColor = mood.sky;
@@ -770,10 +1249,18 @@ namespace Nostravector
         {
             foreach (var p in parts.Values) { p.actor.gameObject.SetActive(false); p.whom = null; }
             foreach (var who in new[] { wanderer, orion, nico }) who.gameObject.SetActive(false);
+            held_ = slowed = surge = 0f;
+            going = 1f;
+            Time.timeScale = 1f;
+            foreach (var p in parts.Values) p.sweep?.End();
+            ember?.Quench();
             blood.Clean();
             foreach (var p in parts.Values) if (p.laughing > 0f) { p.actor.Body.Possess(0f, false); p.laughing = 0f; }
             green?.Quench();
             crimson?.Quench();
+            gold?.Quench();
+            violet?.Quench();
+            magic?.End();
             stage = null;
         }
 

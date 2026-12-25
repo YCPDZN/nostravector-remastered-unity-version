@@ -117,19 +117,21 @@ namespace Nostravector
         void OnDestroy() => Destroy(mesh);
     }
 
-    /// <summary>The way out that the Primercer takes: a ring of green fire around a hole, which opens, waits, and falls shut behind him.</summary>
+    /// <summary>The way out that the Primercer takes, and Obsidnia before him: a ring of fire around a hole, which opens, waits, and falls shut behind them.</summary>
     public class Rift : MonoBehaviour
     {
         /// <summary>From its middle to the fire.</summary>
         public const float Wide = 1.75f;
-        static readonly Color Fire = new Color(0.45f, 1f, 0.12f), Heart = new Color(0.86f, 1f, 0.55f);
+        static readonly Color Fire = new Color(0.45f, 1f, 0.12f), Heart = new Color(0.86f, 1f, 0.55f), Hole = new Color(0.012f, 0.045f, 0.008f);
+        /// <summary>The same in the colours of the dark.</summary>
+        static readonly Color DarkFire = new Color(0.56f, 0.16f, 1f), DarkHeart = new Color(0.90f, 0.70f, 1f), DarkHole = new Color(0.030f, 0.006f, 0.050f);
 
         readonly Transform[] rings = new Transform[3];
         Light glow;
         float open;
         public bool opened;
 
-        public static Rift Begin(Transform parent, Vector3 at)
+        public static Rift Begin(Transform parent, Vector3 at, bool dark = false)
         {
             var rift = new GameObject("Rift").AddComponent<Rift>();
             rift.transform.SetParent(parent, false);
@@ -140,28 +142,28 @@ namespace Nostravector
                 ring.SetParent(rift.transform, false);
                 ring.localPosition = new Vector3(0f, 0f, (i - 1) * 0.03f);
                 var pen = new Pen().Seed(40 + i);
-                Draw(pen, i);
+                Draw(pen, i, dark);
                 Shown.Under(ring, pen, "Fire", false);
             }
             rift.glow = new GameObject("Glow").AddComponent<Light>();
             rift.glow.transform.SetParent(rift.transform, false);
             rift.glow.type = LightType.Point;
-            rift.glow.color = Fire;
+            rift.glow.color = dark ? DarkFire : Fire;
             rift.glow.range = 9f;
             rift.transform.localScale = Vector3.zero;
             return rift;
         }
 
         /// <summary>Tongues of fire around the edge, longer and fewer from ring to ring. The first has the hole in it as well.</summary>
-        public static void Draw(Pen pen, int ring)
+        public static void Draw(Pen pen, int ring, bool dark = false)
         {
             if (ring == 0)
             {
-                pen.Shine(new Color(0.012f, 0.045f, 0.008f));
+                pen.Shine(dark ? DarkHole : Hole);
                 for (int i = 0; i < 40; i++) Both(pen, Vector3.zero, On(i / 40f, Wide), On((i + 1) / 40f, Wide));
             }
             int count = new[] { 54, 34, 22 }[ring];
-            pen.Shine(ring == 1 ? Heart : Fire);
+            pen.Shine(dark ? (ring == 1 ? DarkHeart : DarkFire) : ring == 1 ? Heart : Fire);
             for (int i = 0; i < count; i++)
             {
                 float a = i / (float)count, step = 1f / count, inner = Wide - 0.10f - 0.05f * ring, high = pen.Next(0.10f, 0.26f) * (ring == 1 ? 0.6f : 1f + ring * 0.55f), lean = pen.Next(0.6f, 2.4f) * step;

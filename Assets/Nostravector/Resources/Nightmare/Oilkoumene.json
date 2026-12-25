@@ -38,7 +38,7 @@
         {"id": "r3", "x": -2.3, "z": 4.3, "yaw": 166, "pose": "knees", "pitch": -2}
       ],
       "lines": [
-        {"who": "prim", "text": "Eleven worlds of the Rim. Eleven little crowns, all paying my brother for the honour of kneeling.", "pause": 0.4}
+        {"who": "prim", "text": "Eleven worlds of the Rim. Eleven little crowns, all paying my brother for the honour of kneeling.", "clip": "Oilk_18", "pause": 0.4}
       ]
     },
     {
@@ -48,7 +48,7 @@
         {"id": "prim", "x": 0, "z": 0, "yaw": 0, "pose": "spread"}
       ],
       "lines": [
-        {"who": "prim", "text": "So stop paying him. Just stop. And see what happens.", "pause": 0.5}
+        {"who": "prim", "text": "So stop paying him. Just stop. And see what happens.", "clip": "Oilk_19", "pause": 0.5}
       ]
     },
     {
@@ -60,7 +60,7 @@
         {"id": "r3", "x": -2.3, "z": 4.3, "yaw": 166, "pose": "knees", "pitch": -2}
       ],
       "lines": [
-        {"who": "r2", "text": "And when the Emperor comes for us?", "pause": 0.6}
+        {"who": "r2", "text": "And when the Emperor comes for us?", "clip": "Oilk_20", "pause": 0.6}
       ]
     },
     {
@@ -70,11 +70,11 @@
         {"id": "prim", "x": 0, "z": 0, "yaw": 0}
       ],
       "lines": [
-        {"who": "prim", "text": "Oh, he will not have time for you. I promise.", "pause": 2.7}
+        {"who": "prim", "text": "Oh, he will not have time for you. I promise.", "clip": "Oilk_21", "pause": 2.7}
       ],
       "acts": [
-        {"line": 0, "at": 3.5, "act": "laugh", "who": "prim"},
-        {"line": 0, "at": 5.6, "act": "fire", "who": "prim"}
+        {"line": 0, "at": 4.6, "act": "laugh", "who": "prim"},
+        {"line": 0, "at": 6.7, "act": "fire", "who": "prim"}
       ]
     },
     {
@@ -272,7 +272,10 @@
         {"id": "prim", "x": 0, "z": -0.6, "yaw": 180, "pitch": 8}
       ],
       "lines": [
-        {"who": "prim", "text": "There it goes. The first world he ever took.", "pause": 0.5}
+        {"who": "prim", "text": "There it goes. The first world he ever took.", "clip": "Oilk_22", "pause": 0.5}
+      ],
+      "acts": [
+        {"line": 0, "at": 5.4, "act": "laugh", "who": "prim"}
       ]
     },
     {
@@ -282,10 +285,10 @@
         {"id": "prim", "x": 0, "z": -0.6, "yaw": 14, "pitch": 3, "pose": "spread"}
       ],
       "lines": [
-        {"who": "prim", "text": "Chaos is not a ruler, brother. It is what happens to rulers.", "pause": 1.9}
+        {"who": "prim", "text": "Chaos is not a ruler, brother. It is what happens to rulers.", "clip": "Oilk_23", "pause": 1.9}
       ],
       "acts": [
-        {"line": 0, "at": 4.4, "act": "laugh", "who": "prim"}
+        {"line": 0, "at": 8.3, "act": "laugh", "who": "prim"}
       ]
     },
     {
@@ -305,7 +308,7 @@
         {"id": "mair", "x": 0, "z": -0.6, "yaw": -14}
       ],
       "lines": [
-        {"who": "mair", "text": "Primercer! I know whose work this was.", "pause": 0.6}
+        {"who": "mair", "text": "Primercer! I know whose work this was.", "clip": "Oilk_24", "pause": 0.6}
       ]
     },
     {
@@ -315,7 +318,7 @@
         {"id": "mair", "x": 0, "z": -0.6, "yaw": 20, "pose": "point"}
       ],
       "lines": [
-        {"who": "mair", "text": "Run, then. Wherever you go, I will collect what you owe me.", "pause": 1.1}
+        {"who": "mair", "text": "Run, then. Wherever you go, I will collect what you owe me.", "clip": "Oilk_25", "pause": 1.1}
       ]
     },
     {

@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &2467403367066663112
+--- !u!1 &5142738885997654765
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,9 +8,7 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 7908110173969355506}
-  - component: {fileID: 3006939526214499414}
-  - component: {fileID: 5058143886986032678}
+  - component: {fileID: 7603691304789441395}
   m_Layer: 0
   m_Name: Helmet
   m_TagString: Untagged
@@ -18,13 +16,48 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &7908110173969355506
+--- !u!4 &7603691304789441395
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2467403367066663112}
+  m_GameObject: {fileID: 5142738885997654765}
+  serializedVersion: 2
+  m_LocalRotation: {x: -2.735696e-10, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.12500066, z: 0.011999967}
+  m_LocalScale: {x: 1, y: 0.9999998, z: 0.9999998}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1589936620268524795}
+  - {fileID: 19545843151862373}
+  m_Father: {fileID: 1398178328070081258}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &5498314489191720828
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1589936620268524795}
+  - component: {fileID: 715074631421718224}
+  - component: {fileID: 2593433338154920745}
+  m_Layer: 0
+  m_Name: Helmet
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1589936620268524795
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5498314489191720828}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -0, y: 0, z: 0}
@@ -33,21 +66,21 @@ Transform:
   m_Children: []
   m_Father: {fileID: 7603691304789441395}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &3006939526214499414
+--- !u!33 &715074631421718224
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2467403367066663112}
+  m_GameObject: {fileID: 5498314489191720828}
   m_Mesh: {fileID: 6041377522765385347, guid: a0d8706abe3c0c84c953e598d36e57e9, type: 3}
---- !u!23 &5058143886986032678
+--- !u!23 &2593433338154920745
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2467403367066663112}
+  m_GameObject: {fileID: 5498314489191720828}
   m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1
@@ -90,39 +123,6 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &5142738885997654765
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 7603691304789441395}
-  m_Layer: 0
-  m_Name: Helmet
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &7603691304789441395
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5142738885997654765}
-  serializedVersion: 2
-  m_LocalRotation: {x: -2.735696e-10, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.12500066, z: 0.011999967}
-  m_LocalScale: {x: 1, y: 0.9999998, z: 0.9999998}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 7908110173969355506}
-  - {fileID: 19545843151862373}
-  m_Father: {fileID: 1398178328070081258}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &6174404361348444830
 GameObject:
   m_ObjectHideFlags: 0
@@ -365,6 +365,6 @@ MonoBehaviour:
   shaven: {fileID: 0}
   cape: {fileID: 0}
   neck: {fileID: 0}
-  helmet: {fileID: 5058143886986032678}
+  helmet: {fileID: 2593433338154920745}
   visor: {fileID: 4758817234681678073}
   packed: 0

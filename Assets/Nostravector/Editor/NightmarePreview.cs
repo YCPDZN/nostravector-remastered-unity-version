@@ -14,10 +14,17 @@ namespace Nostravector.EditorTools
         [UnityEditor.MenuItem(Entry + "Oilkoumene")] static void Oilkoumene() => Show(Species.Oilkoumene);
         [UnityEditor.MenuItem(Entry + "Oilkoumene", true)] static bool CanOilkoumene() => Can(Species.Oilkoumene);
 
+        [UnityEditor.MenuItem(Entry + "Taredesiban")] static void Taredesiban() => Show(Species.Taredesiban);
+        [UnityEditor.MenuItem(Entry + "Taredesiban", true)] static bool CanTaredesiban() => Can(Species.Taredesiban);
+
+        [UnityEditor.MenuItem(Entry + "Taredesiban, from the Confederation of Timpur")] static void Timpur() => Show(Species.Taredesiban, NightmareSets.Purge);
+        [UnityEditor.MenuItem(Entry + "Taredesiban, from the Confederation of Timpur", true)] static bool CanTimpur() => Can(Species.Taredesiban);
+
         static bool Can(Species whose) => NightmareFile.Exists(whose) && AssetDatabase.LoadAssetAtPath<SceneAsset>(Scene) != null && !EditorApplication.isPlayingOrWillChangePlaymode;
 
-        static void Show(Species whose)
+        static void Show(Species whose, string from = "")
         {
+            SessionState.SetString(NightmareDirector.PreviewFrom, from);
             SessionState.SetInt(NightmareDirector.Preview, (int)whose);
             EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(Scene);
             EditorApplication.EnterPlaymode();
