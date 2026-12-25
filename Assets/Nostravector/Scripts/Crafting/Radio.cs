@@ -43,6 +43,7 @@ namespace Nostravector
                     new Programme { file = "MrPolite", title = "MC Irie: Mr. Polite", level = 0.75f },
                     new Programme { file = "AdNostra_2", title = "Episode 2: Hawthorne's Mistress Issues", level = 0.61f },
                     new Programme { file = "LifeAfterDeath", title = "MC Irie: Life After Death", level = 0.67f },
+                    new Programme { file = "AdNostra_3", title = "Episode 3: Galactic Meeting Gone Wrong" },
                     new Programme { file = "DariusDiss", title = "MC Irie: Fuck the HFOS", level = 0.72f }
                 }
             },
