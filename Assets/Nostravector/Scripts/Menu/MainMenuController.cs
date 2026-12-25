@@ -439,7 +439,7 @@ namespace Nostravector
             if (cut) menuCamera.Cut(shot); else menuCamera.Move(shot);
         }
 
-        /// <summary>What is behind the main menu: the ridge, Thomas Hawthorne in Chapter III, or, in any chapter, the dark of somebody who has turned to evil.</summary>
+        /// <summary>What is behind the main menu: the ridge, Thomas Hawthorne in Chapter III until he is beaten, or, in any chapter, the dark of somebody who has turned to evil.</summary>
         enum Backdrop { Ridge, Hawthorne, Villain }
 
         Backdrop Behind
@@ -451,7 +451,7 @@ namespace Nostravector
                 if (UnityEditor.SessionState.GetBool(HawthornePreview, false)) return Backdrop.Hawthorne;
 #endif
                 if (save?.standing != null && save.standing.Side == Alignment.Villain) return Backdrop.Villain;
-                return save != null && save.chapter == HawthorneMenu.Chapter ? Backdrop.Hawthorne : Backdrop.Ridge;
+                return HawthorneMenu.Holds(save) ? Backdrop.Hawthorne : Backdrop.Ridge;
             }
         }
 

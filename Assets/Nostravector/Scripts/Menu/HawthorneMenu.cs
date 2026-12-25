@@ -14,7 +14,10 @@ namespace Nostravector
     public class HawthorneMenu : MonoBehaviour
     {
         /// <summary>The chapter this menu belongs to.</summary>
-        public const int Chapter = 3;
+        const int Chapter = 3;
+
+        /// <summary>He holds the Earth until this wanderer has beaten him.</summary>
+        public static bool Holds(ExpeditionSave save) => save != null && save.chapter == Chapter && !(save.station?.hawthorneBeaten ?? false);
 
         const float Tall = 1.9f, Angle = 42f, Away = 1.53f, Eyes = 0.70f, Aim = 0.735f, Aside = 0.30f, Letter = 0.055f, Stop = 0.16f, Fade = 0.6f, Entering = 5.6f;
         /// <summary>How far ahead of the ridge they stand, so that the wanderer is behind the camera.</summary>
