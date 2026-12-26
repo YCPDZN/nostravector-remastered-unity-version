@@ -65,6 +65,7 @@ namespace Nostravector.EditorTools
             if (!File.Exists(FrontierScene)) BuildFrontier();
             if (!File.Exists(StationScene) && AssetDatabase.LoadAssetAtPath<GameObject>(Root + "Art/Station/Station.fbx") != null) BuildStation();
             if (!File.Exists(NightmareScene) && File.Exists(Generated + "Prologue/SpaceSky.mat")) BuildNightmare();
+            if (!File.Exists(SpaceScene) && File.Exists(Generated + "Prologue/SpaceSky.mat")) BuildSpace();
         }
 
         /// <summary>A model that came with a normal map after its material was made.</summary>
@@ -147,6 +148,7 @@ namespace Nostravector.EditorTools
             BuildFrontier();
             BuildStation();
             BuildNightmare();
+            BuildSpace();
             AssetDatabase.SaveAssets();
         }
 

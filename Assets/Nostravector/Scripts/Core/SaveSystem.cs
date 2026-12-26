@@ -39,6 +39,8 @@ namespace Nostravector
         public Growth growth = new Growth();
         /// <summary>Their messages, their friends and their NostraTube channel.</summary>
         public Handset phone = new Handset();
+        /// <summary>Their ships, their credits, and where among the stars they are.</summary>
+        public SpaceSave space = new SpaceSave();
         public List<Wanderer> others = new List<Wanderer>();
         /// <summary>Wanderers who were sent into the world for good.</summary>
         public List<Resident> residents = new List<Resident>();
@@ -50,7 +52,7 @@ namespace Nostravector
         public Works works = new Works();
         public DateTime SavedAt => new DateTime(savedAtUtcTicks, DateTimeKind.Utc).ToLocalTime();
 
-        public Wanderer Playing => new Wanderer { id = id, look = look, chapter = chapter, location = location, station = station, place = place, belongings = belongings, standing = standing, growth = growth, phone = phone };
+        public Wanderer Playing => new Wanderer { id = id, look = look, chapter = chapter, location = location, station = station, place = place, belongings = belongings, standing = standing, growth = growth, phone = phone, space = space };
         public int Wanderers => 1 + others.Count;
         /// <summary>Somebody always has to stay playable.</summary>
         public bool CanSend => others.Count > 0 && residents.Count < Residents.Most;
@@ -100,7 +102,7 @@ namespace Nostravector
 
         void Become(Wanderer w)
         {
-            id = w.id; look = w.look; chapter = w.chapter; location = w.location; station = w.station ?? new StationProgress(); place = w.place ?? new Place(); belongings = w.belongings ?? new Belongings(); standing = w.standing ?? new Standing(); growth = w.growth ?? new Growth(); phone = w.phone ?? new Handset();
+            id = w.id; look = w.look; chapter = w.chapter; location = w.location; station = w.station ?? new StationProgress(); place = w.place ?? new Place(); belongings = w.belongings ?? new Belongings(); standing = w.standing ?? new Standing(); growth = w.growth ?? new Growth(); phone = w.phone ?? new Handset(); space = w.space ?? new SpaceSave();
         }
     }
 
@@ -232,6 +234,9 @@ namespace Nostravector
 
         /// <summary>The scene a game goes on in.</summary>
         public static string SceneFor(ExpeditionSave save) =>
-            save == null || save.chapter < 1 ? "Prologue" : !save.station.left || save.station.dreaming ? "Station" : "Antarctica";
+            save == null || save.chapter < 1 ? "Prologue" : !save.station.left || save.station.dreaming ? "Station" : InSpace(save) ? SpaceDirector.Here : "Antarctica";
+
+        /// <summary>They have got away from New London, and have not set down on Earth since.</summary>
+        public static bool InSpace(ExpeditionSave save) => save != null && save.station != null && save.station.fled && save.place != null && save.place.scene == SpaceDirector.Here;
     }
 }

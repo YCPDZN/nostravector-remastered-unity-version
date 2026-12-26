@@ -54,7 +54,7 @@ namespace Nostravector
         {
             get
             {
-                if (Told.summoned) return "To be continued. Explore the seven continents";
+                if (Told.summoned) return FlightGoal;
                 if (Told.daniel)
                 {
                     if (Off(london) > Abroad) return "Return to New London";
@@ -71,7 +71,8 @@ namespace Nostravector
         {
             get
             {
-                if (Told.summoned || playing != null) return null;
+                if (Told.summoned) return FlightMark;
+                if (playing != null) return null;
                 if (Told.daniel) return Off(london) > Abroad ? ((Vector3, string)?)null : (Westminster(Cities.Parliament.x, Cities.Parliament.y), "PARLIAMENT");
                 if (Off(harbour) > Abroad) return null;
                 if (Told.clue) return (Town(AdNostra.RoomDoor, AdNostra.RoomFront), "THE SALT LANTERN");
@@ -96,7 +97,8 @@ namespace Nostravector
 
         void TownTick(float dt, bool free)
         {
-            if (Told.summoned || !Told.nico) return;
+            if (Told.summoned) { FlightTick(dt, free); return; }
+            if (!Told.nico) return;
             if (Told.arrested) { LondonTick(dt, free); return; }
             // Saved, or thrown out of the game, between the fight and the arrest.
             if (Told.daniel) { if (playing == null && free) playing = StartCoroutine(Transported()); return; }
@@ -111,8 +113,8 @@ namespace Nostravector
             if (Told.clue) Lantern(dt, free, here, q);
         }
 
-        string TownOffer => Told.arrested && !Told.summoned ? LondonOffer : null;
-        void TownUse() { if (TownOffer != null) playing = StartCoroutine(Reports()); }
+        string TownOffer => Told.summoned ? FlightOffer : Told.arrested ? LondonOffer : null;
+        void TownUse() { if (Told.summoned) FlightUse(); else if (TownOffer != null) playing = StartCoroutine(Reports()); }
 
         // ------------------------------------------------------------ people who are only here for a scene
 

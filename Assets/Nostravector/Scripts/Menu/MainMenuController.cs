@@ -739,6 +739,8 @@ namespace Nostravector
             bool begin = (save == null || save.chapter < 1) && Application.CanStreamedLevelBeLoaded(prologueScene);
             // Then the research station, until they have gone out through its hatch.
             bool inside = !begin && save != null && !save.station.left && Application.CanStreamedLevelBeLoaded(stationScene);
+            // Or among the stars, if that is where they are.
+            if (!begin && !inside && SaveSystem.InSpace(save) && Application.CanStreamedLevelBeLoaded(SpaceDirector.Here)) { yield return SceneManager.LoadSceneAsync(SpaceDirector.Here); yield break; }
             yield return SceneManager.LoadSceneAsync(begin ? prologueScene : inside ? stationScene : Application.CanStreamedLevelBeLoaded(worldScene) ? worldScene : expeditionScene);
         }
 

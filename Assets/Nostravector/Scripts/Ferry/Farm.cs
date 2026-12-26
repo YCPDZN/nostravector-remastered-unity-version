@@ -296,7 +296,8 @@ namespace Nostravector
         // ------------------------------------------------------------ the lions
 
         /// <summary>There are lions around the player, and they are on the ground among them.</summary>
-        public bool Fights => lions != null && lions.Left > 0 && playing == null && !Mine && !camp.Driving && Off(farm) < Yard && player.Above < 2.5f;
+        public bool Fights => Among || Cornered;
+        bool Among => lions != null && lions.Left > 0 && playing == null && !Mine && !camp.Driving && Off(farm) < Yard && player.Above < 2.5f;
 
         void Prowl(float dt)
         {
@@ -305,7 +306,7 @@ namespace Nostravector
             if (lions == null) return;
             if (!Standing(farm) || off > 420.0) { lions.Remove(); lions = null; EndFight(); Sheathe(); return; }
 
-            bool fights = Fights;
+            bool fights = Among;
             lions.Tick(dt, fights ? player : null);
             left = Mathf.Max(lions.Left, Told.lions ? 0 : 1);
             clawed -= dt;
@@ -349,7 +350,7 @@ namespace Nostravector
 
         void Bitten(float raw, Vector3 from)
         {
-            if (!Fights || clawed > 0f) return;
+            if (!Among || clawed > 0f) return;
             if (player.actor.Untouchable) { ui.Word("DODGED", 0.7f); return; }
             clawed = 0.9f;
             if (Wound(raw, from)) playing = StartCoroutine(Mauled());
@@ -359,7 +360,8 @@ namespace Nostravector
         /// <returns>False when there was no lion in the way.</returns>
         public bool Struck(float further)
         {
-            if (!Fights) return false;
+            if (Cornered) return Strikes_(further);
+            if (!Among) return false;
             var (grip, matter) = Arms.Of(camp.InHand);
             float hurt = Difficulties.DamageDealt(8f + Arms.Bite(grip, matter) * (1f + 1.15f * player.actor.Charged) * (player.actor.Combo == 2 ? 1.35f : 1f) * Levels.Might(save.growth.Level - 1));
             if (!(lions.Struck(player.at, player.heading, further, hurt) is Vector3 at)) return false;

@@ -29,6 +29,13 @@ namespace Nostravector
         /// <summary>And the place it starts in, for whoever only wants to see the second half. Empty for all of it.</summary>
         public const string PreviewFrom = Preview + ".From";
         string from = "";
+        /// <summary>What to show instead of a nightmare: the name of a file in Resources/Nightmare. Whoever loads this scene for it sets it first, and it is asked once.</summary>
+        public static string Showing;
+        /// <summary>The same for Tools > Nostravector.</summary>
+        public const string PreviewFilm = Preview + ".Film";
+        /// <summary>The trial in the House of Commons, at the end of Chapter II.</summary>
+        public const string Trial = "Trial";
+        string showing;
 
         /// <summary>This wanderer still has it before them. Whatever takes them out into space in Chapter III asks, and loads Here.</summary>
         public static bool Due(ExpeditionSave save) => save != null && save.chapter == Chapter && !save.station.nightmare && NightmareFile.Exists(save.look.species);
@@ -148,7 +155,14 @@ namespace Nostravector
             if (rehearsal && chosen >= 0) whose = (Species)chosen;
 #endif
             if (rehearsal && (save == null || save.look.species != whose)) save = new ExpeditionSave { look = new WandererLook { species = whose } };
-            file = NightmareFile.Of(whose);
+            showing = Showing;
+            Showing = null;
+#if UNITY_EDITOR
+            string shown = UnityEditor.SessionState.GetString(PreviewFilm, "");
+            UnityEditor.SessionState.EraseString(PreviewFilm);
+            if (rehearsal && shown.Length > 0) showing = shown;
+#endif
+            file = showing != null ? NightmareFile.Named(showing) : NightmareFile.Of(whose);
             if (rehearsal && file == null) file = NightmareFile.Of(Species.Chompy);
             if (file == null) { Leave(); return; }
 
@@ -167,7 +181,7 @@ namespace Nostravector
             heart = Sounds.Heart(); swing = Sounds.Swing(); thud = Sounds.Thud(); smash = Sounds.Smash(); gasp = Sounds.Gasp(false);
             kindle = Sounds.Kindle(true); warp = Sounds.Warp(); clash = Sounds.Clash(); sear = Sounds.Sear(); answer = Sounds.Flash();
             parry = Sounds.Parry(); thunder = Sounds.Gunshot(); roar = Sounds.Roar(0);
-            song = theme;
+            song = file.plain ? null : theme;
             NightmareMagic.Light_ = ColorUtility.TryParseHtmlString(file.lit, out var lit) ? lit : NightmareMagic.Gold;
             NightmareMagic.Dark = ColorUtility.TryParseHtmlString(file.dim, out var dim) ? dim : NightmareMagic.Violet;
             if (ColorUtility.TryParseHtmlString(file.ink, out var c)) ink = c;
@@ -346,7 +360,7 @@ namespace Nostravector
             ui.Hint(true, "Skip");
             int first = from.Length > 0 ? Mathf.Max(0, Array.FindIndex(file.shots, s => s.set == from)) : 0;
             if (first > 0) { score.Play(); louder = 1f; }
-            else
+            else if (!file.plain)
             {
                 yield return Taken();
                 if (!skip) yield return Title();
@@ -356,6 +370,19 @@ namespace Nostravector
                 if (first-- > 0) continue;
                 if (skip) break;
                 yield return Remember(shot);
+            }
+            if (file.plain)
+            {
+                // Whoever skips it is where it would have ended.
+                louder = 0f;
+                voice.Stop();
+                ui.Hush();
+                ui.Hint(false);
+                Fade(1f, 0.6f);
+                skip = false;
+                yield return Wait(0.8f);
+                Finish();
+                yield break;
             }
             yield return Black();
             skip = false;
@@ -367,7 +394,8 @@ namespace Nostravector
         {
             if (!rehearsal)
             {
-                save.station.nightmare = true;
+                if (showing == Trial) save.station.tried = true;
+                else save.station.nightmare = true;
                 SaveSystem.Write(save);
             }
             Leave();
@@ -561,11 +589,12 @@ namespace Nostravector
             Glide(shot.From, shot.To, shot.At, shot.angle, length, shot.Look, followed);
             if (magic != null) magic.war = shot.storm;
             roll = shot.roll * Calm;
-            Darken(false);
-            if (same) { Sound(swing, 0.16f); jolt = 0.12f; red = 0f; }
+            if (file.plain && black > 0.5f) Fade(0f, 1.1f); else Darken(false);
+            if (file.plain) { jolt = red = 0f; }
+            else if (same) { Sound(swing, 0.16f); jolt = 0.12f; red = 0f; }
             else Cut(0.35f);
-            heartRate = file.gentle ? 1.1f : 1.62f;
-            dreaming = 1f;
+            heartRate = file.plain ? 0f : file.gentle ? 1.1f : 1.62f;
+            dreaming = file.plain ? 0.35f : 1f;
 
             if (shot.lines.Length == 0)
             {
@@ -897,6 +926,13 @@ namespace Nostravector
             if (act.act == "song") { StartCoroutine(Change(act.whom)); return; }
             if (act.act == "ebb") { if (tide != null) tide.Ebb(act.seconds); return; }
             if (act.act == "hush") { louder = 0f; return; }
+            if (act.act == "doors")
+            {
+                if (sets.TryGetValue(before, out var house) && house.GetComponentInChildren<Portal>() is Portal doors) doors.Open();
+                Sound(smash, 0.8f); Sound(thud, 1f);
+                jolt = Mathf.Max(jolt, 0.8f);
+                return;
+            }
             if (act.act == "press")
             {
                 if (reckoning != null) reckoning.Press();

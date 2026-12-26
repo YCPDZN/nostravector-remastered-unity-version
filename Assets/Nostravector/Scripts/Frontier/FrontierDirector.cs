@@ -398,7 +398,7 @@ namespace Nostravector
             var keys = Read();
             Try(ref keys, dt);
             if (ui.Sheet.Writing) keys = default;
-            if (Embattled) { keys.map = keys.craft = keys.build = keys.use = keys.orders = keys.align = keys.phone = keys.guild = keys.home = false; keys.order = keys.deed = 0; }
+            if (Embattled) { keys.use &= escape.Fights && escape.Offer != null; keys.map = keys.craft = keys.build = keys.orders = keys.align = keys.phone = keys.guild = keys.home = false; keys.order = keys.deed = 0; }
             if (Gamepad.current?.startButton.wasPressedThisFrame == true && !pause.Open) { Cancel(); free = false; }
             if (touch != null && touch.Menu.Pressed) { Cancel(); free = false; }
             if (chartOf.Open) { if (keys.align && !chartOf.JustChanged) chartOf.Close(); keys = default; }

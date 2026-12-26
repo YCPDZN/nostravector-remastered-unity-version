@@ -6,7 +6,7 @@ namespace Nostravector
 {
     /// <summary>
     /// New London. The Federation has brought the wanderer and Orion here over the fight in The Salt Lantern. They report at Parliament and are sent away
-    /// again, Thomas Hawthorne comes out to have a look at them, and in the end they are called for their trial. That is where Chapter II stops for now.
+    /// again, Thomas Hawthorne comes out to have a look at them, and in the end they are called for their trial. That, and how they get away, is in Flight.cs.
     /// Words and recordings are from the browser game; the recording of the summons, London_5.mp3, was made for this one.
     /// </summary>
     public partial class Escape
@@ -312,22 +312,11 @@ namespace Nostravector
             Told.summoned = true;
             Changed?.Invoke();
             save.chapter = Mathf.Max(save.chapter, 2);
-            ui.Card("TO BE CONTINUED", "THE LION OF HARBIN", "The Council has called the wanderer and Orion Mascar for their trial.");
-            Film(false);
-            Shot = (Steps(2.4f, 10.6f, 3.6f), Steps(0f, 0f, 3.2f), 44f);
-            for (float t = 0f; t < 7.5f && !(t > 2.5f && Onward()); t += Time.deltaTime) yield return null;
-            ui.Card(null);
+            // In through the doors, and they stand before the House (Flight.cs).
             Leaves();
             o.gameObject.SetActive(false);
-            Release();
             Friend?.who.Put(his, Outwards);
-            player.Put(mine, Outwards);
-            party.Absent = Quiet = false;
-            Shot = null;
-            Face?.Invoke(Outwards);
-            playing = null;
-            Tell?.Invoke("THE TRIAL COMES IN A LATER UPDATE", "THE WORLD IS OPEN");
-            yield return Darken(0f, 2f);
+            yield return ToTheHouse();
         }
     }
 }
