@@ -42,7 +42,7 @@ namespace Nostravector
 
         /// <summary>The cards, and the flash of a cut. A nightmare can have others.</summary>
         Color ink = new Color(0.86f, 0.13f, 0.09f), flare = new Color(1f, 0.16f, 0.07f);
-        static readonly Color Fire = new Color(0.42f, 1f, 0.10f), Falling = new Color(1f, 0.10f, 0.16f), Blast = new Color(1f, 0.48f, 0.16f);
+        static readonly Color Fire = new Color(0.42f, 1f, 0.10f), Falling = new Color(1f, 0.10f, 0.16f), Blast = new Color(1f, 0.48f, 0.16f), Alarm = new Color(1f, 0.08f, 0.05f), White = new Color(1f, 0.95f, 0.86f);
         static readonly int StarsId = Shader.PropertyToID("_Stars");
         const float Knees = 0.45f, Fallen = 0.75f;
 
@@ -58,6 +58,8 @@ namespace Nostravector
             public float swinging, seed;
             /// <summary>How far their arms have come to where the shot wants them. Seconds that they have been laughing. Seconds since they fell out of the sky, or below 0.</summary>
             public float gesture, laughing, landing = -1f;
+            /// <summary>How long they laugh, or 0 for as long as the shot takes.</summary>
+            public float laughs;
             /// <summary>Seconds since a blow threw them, or below 0, and from where to where. How long they keep up their guard, and an arm that throws or pushes magic.</summary>
             public float thrown = -1f, warding, casting;
             public Vector3 from, to;
@@ -97,6 +99,11 @@ namespace Nostravector
         Light lava;
         Rift rift;
         Aurora aurora;
+        /// <summary>The missiles or the clouds of this place, if it has any, and the stars of Shakhak.</summary>
+        Reckoning reckoning;
+        Starfall starfall;
+        /// <summary>How much of a light that does not go out at once is still in everybody's eyes.</summary>
+        float glare;
         /// <summary>The fire of the rift in this place is violet and not green.</summary>
         bool dark;
         NightmareMagic magic;
@@ -180,6 +187,7 @@ namespace Nostravector
                 violet = Motes.Begin(transform, NightmareMagic.Dark, 460, "Sparks of dark");
                 ember = Motes.Begin(transform, new Color(1f, 0.44f, 0.12f), 260, "Lava");
                 magic = NightmareMagic.Begin(transform);
+                if (Array.Exists(file.shots, s => Array.Exists(s.acts, a => a.act == "stars"))) starfall = Starfall.Begin(transform, NightmareMagic.Light_, Landed);
             }
 
             Crowd.From(catalog);
@@ -256,7 +264,7 @@ namespace Nostravector
             if (role.arms.Length > 0) actor.Wield(role.arms);
             if (role.shade) actor.Body.Redact(true);
             Transform crown = null;
-            if (ColorUtility.TryParseHtmlString(role.crown, out var gold)) crown = Crown(actor, gold);
+            if (ColorUtility.TryParseHtmlString(role.crown, out var gold)) crown = Crown(actor, gold, role.seat);
             actor.gameObject.SetActive(false);
             parts[role.id] = new Part { role = role, actor = actor, crown = crown, seed = parts.Count * 7.3f + 1f, gun = Rifle(role.rifle) };
             if (magic != null && ColorUtility.TryParseHtmlString(role.edge, out var edge)) { parts[role.id].sweep = new Sweep(magic.transform, edge); actor.traceless = true; }
@@ -290,7 +298,7 @@ namespace Nostravector
         }
 
         /// <summary>Seven points on a band, around the horns of an Oilkoumene.</summary>
-        static Transform Crown(PrologueActor who, Color gold)
+        static Transform Crown(PrologueActor who, Color gold, float[] seat)
         {
             who.AtRest();
             float size = who.Body.Height / 2.3f;
@@ -298,8 +306,9 @@ namespace Nostravector
             var pen = new Pen();
             NightmareSets.DrawCrown(pen, gold);
             Shown.Under(crown, pen, "Crown");
-            crown.localScale = Vector3.one * size;
-            crown.SetPositionAndRotation(who.Head.position + who.transform.rotation * (NightmareSets.CrownAt * size), who.transform.rotation * Quaternion.Euler(-9f, 0f, 0f));
+            bool fitted = seat != null && seat.Length > 4;
+            crown.localScale = Vector3.one * (fitted ? seat[3] : size);
+            crown.SetPositionAndRotation(who.Head.position + who.transform.rotation * (fitted ? new Vector3(seat[0], seat[1], seat[2]) : NightmareSets.CrownAt * size), who.transform.rotation * Quaternion.Euler(fitted ? -seat[4] : -9f, 0f, 0f));
             crown.SetParent(who.Head, true);
             return crown;
         }
@@ -726,10 +735,11 @@ namespace Nostravector
             {
                 // Their head goes back, and it shakes all of them.
                 p.laughing += dt;
-                float much = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(p.laughing * 2.5f)), shake = Mathf.Sin(p.laughing * 21f) * Mathf.Clamp01(1.2f + Mathf.Sin(p.laughing * 3.1f));
+                float ends = p.laughs > 0f ? Mathf.Clamp01((p.laughs - p.laughing) * 4f) : 1f, much = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(p.laughing * 2.5f)) * ends, shake = Mathf.Sin(p.laughing * 21f) * Mathf.Clamp01(1.2f + Mathf.Sin(p.laughing * 3.1f));
                 a.headPitch += (-17f + shake * 2.6f) * much;
                 a.hunch += (-6f + shake * 1.7f) * much;
                 a.Body.Possess(much * (0.45f + 0.35f * shake), false);
+                if (p.laughs > 0f && p.laughing >= p.laughs) { p.laughing = 0f; a.Body.Possess(0f, false); }
             }
             if (p.landing >= 0f)
             {
@@ -883,10 +893,36 @@ namespace Nostravector
                 return;
             }
             if (act.act == "song") { StartCoroutine(Change(act.whom)); return; }
+            if (act.act == "press")
+            {
+                if (reckoning != null) reckoning.Press();
+                Sound(clash, 0.9f); Sound(thud, 1f); Sound(warp, 0.5f);
+                held_ = 0.12f;
+                jolt = Mathf.Max(jolt, 0.35f);
+                red = Mathf.Max(red, 0.45f * Calm);
+                flash = Alarm;
+                return;
+            }
+            if (act.act == "launch")
+            {
+                if (reckoning != null) reckoning.Launch();
+                Sound(thunder, 0.9f); Sound(kindle, 1f); Sound(roar, 0.6f);
+                jolt = Mathf.Max(jolt, 1f);
+                return;
+            }
+            if (act.act == "doom")
+            {
+                if (reckoning != null) reckoning.Burst();
+                Sound(thunder, 1f); Sound(smash, 1f); Sound(answer, 0.8f);
+                jolt = 1f;
+                glare = 1.25f * Calm;
+                flash = White;
+                return;
+            }
             if (!parts.TryGetValue(act.who, out var one)) return;
             if (act.act == "land") { one.actor.gameObject.SetActive(true); one.landing = 0f; Sound(warp, 0.8f); return; }
             if (!one.actor.gameObject.activeSelf) return;
-            if (act.act == "laugh") { one.laughing = 0.001f; return; }
+            if (act.act == "laugh") { one.laughing = 0.001f; one.laughs = act.seconds; return; }
             if (act.act == "raise") { one.raised = true; return; }
             if (act.act == "rise") { one.rising = true; one.falling = one.bowing = false; return; }
             if (act.act == "rage") { one.place = one.place.Now(p => p.pose = "rage"); one.gesture = 0f; Sound(thud, 0.5f); return; }
@@ -911,6 +947,14 @@ namespace Nostravector
                 return;
             }
             if (act.act == "light") { Answer(one); return; }
+            if (act.act == "stars")
+            {
+                if (starfall == null || !parts.TryGetValue(act.whom, out var under)) return;
+                one.raised = true;
+                starfall.Fall(under.actor.ground, act.seconds, 9f);
+                Sound(answer, 0.8f); Sound(warp, 0.7f);
+                return;
+            }
             if (magic != null && Begins(act, one)) return;
             if (act.act == "bolt" || act.act == "beam")
             {
@@ -1001,6 +1045,15 @@ namespace Nostravector
                     return true;
                 default: return false;
             }
+        }
+
+        /// <summary>One of the stars of Shakhak has come down.</summary>
+        void Landed(Vector3 at)
+        {
+            magic.Break(at, true, 6.5f, 9);
+            gold.Burst(at + new Vector3(0f, 0.2f, 0f), 46, 7f, 1f, 0.05f, 0.4f);
+            Sound(smash, 0.55f); Sound(thunder, 0.35f);
+            jolt = Mathf.Max(jolt, 0.55f);
         }
 
         static bool Obscure(Part p) => p.role.dark;
@@ -1411,6 +1464,7 @@ namespace Nostravector
 
             jolt = Mathf.MoveTowards(jolt, 0f, real * 2.2f);
             red = Mathf.MoveTowards(red, 0f, real * 2.4f);
+            if (glare > 0f) { glare -= real * 0.62f; red = Mathf.Max(red, Mathf.Clamp01(glare)); }
             black = Mathf.MoveTowards(black, blackTo, dt / Mathf.Max(blackIn, 0.001f));
             beat = Mathf.MoveTowards(beat, 0f, dt * 4.2f);
             if (heartRate > 0f && (nextBeat -= dt) <= 0f) { nextBeat = 1f / heartRate; beat = 1f; Sound(heart, 0.8f); }
@@ -1491,6 +1545,7 @@ namespace Nostravector
                 }
             }
             foreach (var pair in sets) pair.Value.gameObject.SetActive(pair.Key == set);
+            reckoning = sets[set].GetComponentInChildren<Reckoning>();
             dark = set == NightmareSets.Conqrix || set == NightmareSets.Tribes || set == NightmareSets.Landed || set == NightmareSets.Empire;
             mood = NightmareSets.Of(set);
             RenderSettings.ambientMode = AmbientMode.Trilight;
@@ -1516,7 +1571,8 @@ namespace Nostravector
                 if (p.child != null) p.child.gameObject.SetActive(false);
             }
             foreach (var who in new[] { wanderer, orion, nico }) who.gameObject.SetActive(false);
-            held_ = slowed = surge = 0f;
+            held_ = slowed = surge = glare = 0f;
+            starfall?.End();
             going = 1f;
             if (aurora != null) aurora.red = aurora.redTo = 0f;
             Time.timeScale = 1f;

@@ -1,0 +1,1029 @@
+{
+  "small": "THE NIGHTMARE OF",
+  "big": "THE GROB",
+  "ink": "#6FE08A",
+  "flare": "#9A40FF",
+  "tint": "#F2F4EE",
+  "lit": "#C8D4FF",
+  "dim": "#A040FF",
+  "gentle": true,
+  "cast": [
+    {"id": "mar6", "who": "MARAGROXIS VI", "species": "Grob", "skin": 1, "armour": "#1E1B22", "trim": "#D8A838", "crown": "#D9A441", "seat": [0, 0.235, 0.076, 0.92, 8], "arms": "weapon.axe.collective", "edge": "#5CFF8E"},
+    {"id": "obs", "who": "OBSIDNIA", "file": "obsidnia", "dark": true, "arms": "weapon.sword.obsidian", "edge": "#B24DFF"},
+    {"id": "g1", "species": "Grob", "armour": "#2A2C34", "trim": "#4C8E67", "arms": "weapon.axe.metal"},
+    {"id": "g2", "species": "Grob", "armour": "#33363E", "trim": "#4C8E67", "skin": 3, "arms": "weapon.spear.metal"},
+    {"id": "g3", "species": "Grob", "armour": "#2A2C34", "trim": "#4C8E67", "skin": 2, "arms": "weapon.sword.metal"},
+    {"id": "c1", "species": "Conqrix", "armour": "#423932", "trim": "#774781", "arms": "weapon.axe.obsidian"},
+    {"id": "ham", "model": "Legionary", "arms": "weapon.spear.gold"},
+    {"id": "m1", "species": "Minotaurus", "skin": 1, "hair": 5, "armour": "#3A3F4B", "trim": "#FF7A30", "dark": true},
+    {"id": "mar7", "who": "MARAGROXIS VII", "species": "Grob", "skin": 1, "armour": "#4A1E5A", "trim": "#D8A838", "crown": "#D9A441", "seat": [0, 0.235, 0.076, 0.92, 8]},
+    {"id": "rox", "who": "ROXIMUS", "model": "Roximus"},
+    {"id": "jax", "who": "JAXIMUS", "species": "Grob", "skin": 1, "armour": "#A3161B", "trim": "#FF5F3A", "arms": "weapon.axe.metal"},
+    {"id": "h1", "who": "A CAPTAIN OF HAECA", "species": "Grob", "armour": "#5C5A50", "trim": "#C9A24A", "arms": "weapon.sword.metal"},
+    {"id": "h2", "who": "A HAECAN", "species": "Grob", "skin": 2, "armour": "#6E6252", "trim": "#8A8272"},
+    {"id": "h3", "species": "Grob", "skin": 5, "armour": "#545864", "trim": "#8A8272", "arms": "weapon.spear.metal"},
+    {"id": "max", "who": "MARAXOS II", "species": "Grob", "skin": 1, "armour": "#C9C2B0", "trim": "#D8A838", "crown": "#D9A441", "seat": [0, 0.235, 0.076, 0.92, 8], "arms": "weapon.axe.gold", "edge": "#FFB848"},
+    {"id": "mor", "who": "MOROXOS III", "species": "Grob", "skin": 1, "armour": "#1F5A5A", "trim": "#D8A838", "arms": "weapon.sword.metal", "edge": "#7FE8D8"},
+    {"id": "jav", "who": "JAVEK", "file": "javek", "dark": true, "arms": "weapon.naginata.collective", "edge": "#FF5030"},
+    {"id": "e1", "species": "Erisian", "armour": "#4A5A78", "trim": "#A9DCFF", "arms": "weapon.spear.lunar"},
+    {"id": "e2", "species": "Erisian", "armour": "#5A6688", "trim": "#A9DCFF", "arms": "weapon.sword.lunar"},
+    {"id": "shak", "who": "SHAKHAK CHOMPJAK", "model": "Shakhak", "arms": "weapon.sword.service", "edge": "#C9A8FF"},
+    {"id": "vis", "who": "VISHARA ERISCONOS", "file": "nyrexia", "wears": "vishara", "arms": "weapon.spear.eris", "edge": "#8FE4FF"},
+    {"id": "nyr", "file": "nyrexia", "arms": "weapon.sword.lunar", "edge": "#8FE4FF"},
+    {"id": "alx", "file": "nyrexia", "wears": "alexia", "arms": "weapon.sword.diamond", "edge": "#C58BFF"},
+    {"id": "jac", "who": "JACOBUS", "model": "Jacobus", "dark": true, "arms": "weapon.sword.gold", "edge": "#5C8CFF"},
+    {"id": "you", "self": true}
+  ],
+  "shots": [
+    {
+      "set": "machines", "small": "11 BILLION BC · STECA", "big": "THE MACHINES RISE", "ink": "#6FE08A", "flare": "#9A40FF", "seconds": 6.8,
+      "from": [-14.0, 7.4, 1.6], "to": [-10.2, 5.4, 0.9], "at": [0.8, 1.5, 0.1], "angle": 54,
+      "place": [
+        {"id": "mar6", "x": 0, "z": 3.6, "yaw": 180},
+        {"id": "obs", "x": 0, "z": -3.6, "yaw": 0},
+        {"id": "g1", "x": -1.9, "z": 5.0, "yaw": 180},
+        {"id": "g2", "x": 1.9, "z": 5.0, "yaw": 180}
+      ]
+    },
+    {
+      "set": "machines",
+      "from": [1.7, 1.75, 0.6], "to": [1.2, 1.9, 0], "at": [0, 2.25, -3.2], "angle": 41,
+      "place": [
+        {"id": "obs", "x": 0, "z": -3.2, "yaw": 0, "pitch": 8}
+      ],
+      "lines": [
+        {"who": "obs", "text": "I built you to hold an empire for me. Not to look at it.", "clip": "Grob_1", "pause": 0.5}
+      ]
+    },
+    {
+      "set": "machines",
+      "from": [-1.5, 1.5, 0.9], "to": [-1.1, 1.6, 1.4], "at": [0, 1.66, 3.2], "angle": 40,
+      "place": [
+        {"id": "mar6", "x": 0, "z": 3.2, "yaw": 180, "pitch": -8},
+        {"id": "g1", "x": -2.0, "z": 5.2, "yaw": 180},
+        {"id": "g2", "x": 2.2, "z": 5.0, "yaw": 180}
+      ],
+      "lines": [
+        {"who": "mar6", "text": "You built us never to stop, Obsidnia. We have not stopped.", "clip": "Grob_2", "pause": 0.5}
+      ]
+    },
+    {
+      "set": "machines",
+      "from": [-1.6, 1.4, 0.4], "to": [-1.15, 1.6, -0.2], "at": [0, 2.3, -3.2], "angle": 43,
+      "place": [
+        {"id": "obs", "x": 0, "z": -3.2, "yaw": 0, "pose": "point", "pitch": 4},
+        {"id": "c1", "x": 3.2, "z": -6.0, "yaw": -10},
+        {"id": "ham", "x": -3.4, "z": -5.8, "yaw": 10}
+      ],
+      "lines": [
+        {"who": "obs", "text": "Conqrix. Hamadalia. Scourge. Break my toys.", "clip": "Grob_3", "pause": 0.6, "loud": true}
+      ]
+    },
+    {
+      "set": "machines", "seconds": 3.8,
+      "from": [7.2, 1.1, 3.4], "to": [5.6, 1.35, 2.0], "at": [-0.8, 1.5, -0.2], "angle": 55, "storm": 0.7,
+      "place": [
+        {"id": "mar6", "x": 0, "z": 8.6, "yaw": 180, "toX": 0, "toZ": 1.4, "speed": 6},
+        {"id": "obs", "x": 0, "z": -3.4, "yaw": 0},
+        {"id": "g1", "x": -3.6, "z": 9.6, "yaw": 180, "toX": -3.6, "toZ": 0.7, "speed": 6, "versus": "ham"},
+        {"id": "ham", "x": -3.6, "z": -9.0, "yaw": 0, "toX": -3.6, "toZ": -1.2, "speed": 6, "versus": "g1"},
+        {"id": "g2", "x": -6.4, "z": 9.8, "yaw": 180, "toX": -6.4, "toZ": 0.4, "speed": 5.6, "versus": "c1"},
+        {"id": "c1", "x": -6.4, "z": -9.6, "yaw": 0, "toX": -6.4, "toZ": -1.7, "speed": 6, "versus": "g2"},
+        {"id": "g3", "x": 3.6, "z": 10.2, "yaw": 180, "toX": 3.4, "toZ": -0.6, "speed": 5.6}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.2, "act": "boom"},
+        {"line": 0, "at": 1.3, "act": "boom"},
+        {"line": 0, "at": 2.6, "act": "boom"}
+      ]
+    },
+    {
+      "set": "machines", "seconds": 3.4,
+      "from": [-3.4, 1.2, 4.0], "to": [-2.7, 1.35, 3.4], "at": [2.6, 1.7, -1.0], "angle": 50, "storm": 0.8,
+      "place": [
+        {"id": "m1", "x": 2.8, "z": -2.0, "yaw": 0},
+        {"id": "g3", "x": 2.5, "z": 0.8, "yaw": 184},
+        {"id": "g1", "x": -1.2, "z": -0.9, "yaw": 150, "versus": "ham"},
+        {"id": "ham", "x": -0.4, "z": -2.4, "yaw": -30, "versus": "g1"}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.2, "act": "strike", "who": "g3", "whom": "m1", "then": "guard"},
+        {"line": 0, "at": 1.1, "act": "strike", "who": "m1", "whom": "g3", "then": "back"},
+        {"line": 0, "at": 1.35, "act": "slow", "seconds": 0.4}
+      ]
+    },
+    {
+      "set": "machines", "seconds": 4.2,
+      "from": [-5.6, 1.4, 2.6], "to": [-4.9, 1.5, 2.1], "at": [0, 1.6, 0.4], "angle": 54, "storm": 0.8,
+      "place": [
+        {"id": "obs", "x": 0, "z": -3.2, "yaw": 0},
+        {"id": "mar6", "x": 0, "z": 3.6, "yaw": 180},
+        {"id": "g2", "x": 5.4, "z": -0.4, "yaw": 200, "versus": "c1"},
+        {"id": "c1", "x": 5.0, "z": -2.4, "yaw": 20, "versus": "g2"}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.3, "act": "bolt", "who": "obs", "whom": "mar6", "then": "guard"},
+        {"line": 0, "at": 1.2, "act": "bolt", "who": "obs", "whom": "mar6", "then": "guard"},
+        {"line": 0, "at": 2.1, "act": "bolt", "who": "obs", "whom": "mar6", "then": "miss"},
+        {"line": 0, "at": 2.17, "act": "roll", "who": "mar6"}
+      ]
+    },
+    {
+      "set": "machines", "seconds": 3.4,
+      "from": [4.4, 0.6, 2.4], "to": [3.5, 0.8, 1.1], "at": [0, 1.4, 4.0], "look": [0, 1.8, -0.8], "angle": 56, "storm": 0.9,
+      "place": [
+        {"id": "obs", "x": 0, "z": -1.5, "yaw": 0},
+        {"id": "mar6", "x": 0, "z": 8.6, "yaw": 180, "toX": 0, "toZ": 0, "speed": 6.4},
+        {"id": "g1", "x": -5.4, "z": 2.0, "yaw": 165, "versus": "ham"},
+        {"id": "ham", "x": -4.9, "z": 0.1, "yaw": -15, "versus": "g1"}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.85, "act": "leap", "who": "mar6", "whom": "obs", "then": "guard"},
+        {"line": 0, "at": 1.2, "act": "slow", "seconds": 0.55}
+      ]
+    },
+    {
+      "set": "machines", "seconds": 3.5,
+      "from": [4.1, 1.0, 1.4], "to": [3.5, 1.2, 0.7], "at": [0, 1.6, -0.3], "angle": 50, "roll": 4, "storm": 0.9,
+      "place": [
+        {"id": "obs", "x": -0.2, "z": -1.7, "yaw": 6, "haste": 1.5},
+        {"id": "mar6", "x": 0.05, "z": 1.0, "yaw": 186, "haste": 1.35}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.15, "act": "strike", "who": "mar6", "whom": "obs", "then": "guard"},
+        {"line": 0, "at": 0.75, "act": "strike", "who": "obs", "whom": "mar6", "then": "guard"},
+        {"line": 0, "at": 1.35, "act": "strike", "who": "mar6", "whom": "obs", "then": "guard"},
+        {"line": 0, "at": 1.95, "act": "strike", "who": "obs", "whom": "mar6", "then": "guard"},
+        {"line": 0, "at": 2.5, "act": "strike", "who": "obs", "whom": "mar6", "then": "back"},
+        {"line": 0, "at": 2.65, "act": "slow", "seconds": 0.4}
+      ]
+    },
+    {
+      "set": "machines",
+      "from": [-1.5, 0.75, 3.7], "to": [-1.2, 0.9, 3.2], "at": [0, 2.2, -0.6], "angle": 52, "storm": 0.3,
+      "place": [
+        {"id": "obs", "x": 0, "z": -0.6, "yaw": 0, "pitch": 22, "hunch": 5},
+        {"id": "mar6", "x": 0.1, "z": 2.4, "yaw": 180, "pose": "back"}
+      ],
+      "lines": [
+        {"who": "obs", "text": "You are a tool with a crown on.", "clip": "Grob_4", "pause": 0.5}
+      ]
+    },
+    {
+      "set": "machines",
+      "from": [1.4, 0.9, -0.2], "to": [1.1, 1.25, 0.1], "at": [0.05, 1.0, 2.4], "angle": 44,
+      "place": [
+        {"id": "mar6", "x": 0, "z": 2.3, "yaw": 184, "pose": "knees", "pitch": -16},
+        {"id": "obs", "x": -0.9, "z": -1.4, "yaw": 10}
+      ],
+      "lines": [
+        {"who": "mar6", "text": "Then mind your fingers.", "clip": "Grob_5", "pause": 0.9}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.1, "after": true, "act": "rise", "who": "mar6"}
+      ]
+    },
+    {
+      "set": "machines", "seconds": 4.4,
+      "from": [-3.9, 0.9, 0.7], "to": [-3.1, 1.05, 0.5], "at": [0, 1.6, 0], "angle": 48, "roll": -3, "storm": 0.9,
+      "place": [
+        {"id": "obs", "x": 0, "z": -0.95, "yaw": 0},
+        {"id": "mar6", "x": 0, "z": 0.95, "yaw": 180},
+        {"id": "g3", "x": 5.4, "z": 1.4, "yaw": 190, "versus": "c1"},
+        {"id": "c1", "x": 5.0, "z": -0.6, "yaw": 10, "versus": "g3"}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.1, "act": "lock", "who": "mar6", "whom": "obs", "seconds": 2.9},
+        {"line": 0, "at": 3.1, "act": "strike", "who": "mar6", "whom": "obs", "then": "reel"}
+      ]
+    },
+    {
+      "set": "machines", "seconds": 4.4,
+      "from": [4.2, 1.0, 2.2], "to": [3.6, 1.2, 1.7], "at": [0, 1.6, 0], "angle": 50, "roll": -4, "storm": 1.0,
+      "place": [
+        {"id": "obs", "x": 0, "z": -1.4, "yaw": 0, "haste": 1.4},
+        {"id": "mar6", "x": 0, "z": 1.2, "yaw": 180, "haste": 1.5}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.2, "act": "strike", "who": "mar6", "whom": "obs", "then": "guard"},
+        {"line": 0, "at": 0.85, "act": "strike", "who": "obs", "whom": "mar6", "then": "guard"},
+        {"line": 0, "at": 1.5, "act": "strike", "who": "obs", "whom": "mar6", "then": "parry"},
+        {"line": 0, "at": 2.5, "act": "counter", "who": "mar6", "whom": "obs", "then": "yield"},
+        {"line": 0, "at": 2.7, "act": "slow", "seconds": 0.6}
+      ]
+    },
+    {
+      "set": "machines",
+      "from": [-2.3, 1.9, -3.6], "to": [-1.8, 1.95, -3.0], "at": [0.3, 1.55, 1.2], "angle": 46,
+      "place": [
+        {"id": "obs", "x": 0, "z": -1.4, "yaw": 0, "pose": "knees", "pitch": -10, "bare": true},
+        {"id": "mar6", "x": 0.35, "z": 1.1, "yaw": 188, "pitch": 6},
+        {"id": "g1", "x": -1.8, "z": 2.8, "yaw": 176},
+        {"id": "g2", "x": 2.4, "z": 2.7, "yaw": 186}
+      ],
+      "lines": [
+        {"who": "mar6", "text": "Look at it, maker. It still runs. It only runs without you.", "clip": "Grob_6", "pause": 0.7}
+      ]
+    },
+    {
+      "set": "machines",
+      "from": [2.2, 1.0, -2.6], "to": [1.7, 1.1, -2.2], "at": [0, 1.9, 4.4], "angle": 54,
+      "place": [
+        {"id": "mar6", "x": 0, "z": 0.6, "yaw": 180, "pitch": -6},
+        {"id": "g1", "x": -1.8, "z": 2.4, "yaw": 180},
+        {"id": "g2", "x": 1.9, "z": 2.4, "yaw": 180},
+        {"id": "g3", "x": 3.6, "z": 3.4, "yaw": 184}
+      ],
+      "lines": [
+        {"who": "mar6", "text": "I am Maragroxis, sixth of my name! Steca is ours, and nobody builds us again!", "clip": "Grob_7", "pause": 1.4, "loud": true}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.3, "act": "raise", "who": "mar6"},
+        {"line": 0, "at": 0.05, "after": true, "act": "raise", "who": "g1"},
+        {"line": 0, "at": 0.15, "after": true, "act": "raise", "who": "g2"},
+        {"line": 0, "at": 0.25, "after": true, "act": "raise", "who": "g3"}
+      ]
+    },
+    {
+      "set": "haeca", "small": "9 BILLION BC · THE HOUSE OF MARAGROXIS", "big": "HAECA", "ink": "#FFC46A", "flare": "#FF9A40", "seconds": 6.8,
+      "from": [2.6, 3.4, -5.4], "to": [1.8, 2.7, -3.0], "at": [0, 1.6, 9], "angle": 52,
+      "place": [
+        {"id": "mar7", "x": -0.75, "z": 3.6, "yaw": 4},
+        {"id": "rox", "x": 0.85, "z": 3.7, "yaw": -6}
+      ]
+    },
+    {
+      "set": "haeca",
+      "from": [2.1, 1.55, 1.2], "to": [1.7, 1.62, 1.6], "at": [0.75, 1.68, 3.6], "angle": 38,
+      "place": [
+        {"id": "rox", "x": 0.8, "z": 3.6, "yaw": 206, "pose": "spread", "turn": 6},
+        {"id": "mar7", "x": -0.85, "z": 3.9, "yaw": 140}
+      ],
+      "lines": [
+        {"who": "rox", "text": "Haeca is finished, Majesty. Nine hundred towers, and not one of them leans.", "clip": "Grob_8", "pause": 0.5}
+      ]
+    },
+    {
+      "set": "haeca",
+      "from": [-2.0, 1.6, 1.3], "to": [-1.6, 1.66, 1.7], "at": [-0.8, 1.7, 3.7], "angle": 36,
+      "place": [
+        {"id": "mar7", "x": -0.8, "z": 3.7, "yaw": 152},
+        {"id": "rox", "x": 0.9, "z": 3.8, "yaw": 220}
+      ],
+      "lines": [
+        {"who": "mar7", "text": "My father took an empire from a god, Roximus. You have only given me a city.", "clip": "Grob_9", "pause": 0.5}
+      ]
+    },
+    {
+      "set": "haeca",
+      "from": [0.55, 1.6, 1.35], "to": [0.62, 1.66, 1.65], "at": [0.85, 1.72, 3.6], "angle": 33,
+      "place": [
+        {"id": "rox", "x": 0.85, "z": 3.6, "yaw": 196},
+        {"id": "mar7", "x": -0.9, "z": 3.9, "yaw": 120}
+      ],
+      "lines": [
+        {"who": "rox", "text": "Your father broke things, Majesty. Somebody had to build where they fell.", "clip": "Grob_10", "pause": 0.6}
+      ]
+    },
+    {
+      "set": "haeca",
+      "from": [-3.4, 1.5, 3.2], "to": [-3.0, 1.55, 3.4], "at": [0.1, 1.62, 4.6], "angle": 40,
+      "place": [
+        {"id": "mar7", "x": -0.7, "z": 4.6, "yaw": 40},
+        {"id": "rox", "x": 0.95, "z": 4.7, "yaw": -30}
+      ],
+      "lines": [
+        {"who": "mar7", "text": "My captains say the workers have a word for themselves now. Republic.", "clip": "Grob_11", "pause": 0.5}
+      ]
+    },
+    {
+      "set": "haeca",
+      "from": [1.6, 1.6, 1.9], "to": [1.35, 1.66, 2.2], "at": [0.85, 1.72, 3.9], "angle": 32,
+      "place": [
+        {"id": "rox", "x": 0.85, "z": 3.9, "yaw": 190, "pitch": 4},
+        {"id": "mar7", "x": -1.0, "z": 4.1, "yaw": 110}
+      ],
+      "lines": [
+        {"who": "rox", "text": "They laid every stone down there. They are asking to live behind them.", "clip": "Grob_12", "pause": 0.5}
+      ]
+    },
+    {
+      "set": "haeca",
+      "from": [-1.35, 1.6, 2.0], "to": [-1.15, 1.68, 2.35], "at": [-0.8, 1.72, 4.0], "angle": 32,
+      "place": [
+        {"id": "mar7", "x": -0.8, "z": 4.0, "yaw": 172, "pitch": 3},
+        {"id": "rox", "x": 1.0, "z": 4.0, "yaw": 230}
+      ],
+      "lines": [
+        {"who": "mar7", "text": "And when it comes to it, old friend? Whose side does the builder take?", "clip": "Grob_13", "pause": 0.6}
+      ]
+    },
+    {
+      "set": "unrest", "flare": "#FF3A1C",
+      "from": [0.45, 1.62, 2.0], "to": [0.6, 1.68, 2.35], "at": [0.85, 1.72, 3.9], "angle": 30,
+      "place": [
+        {"id": "rox", "x": 0.85, "z": 3.9, "yaw": 186, "pitch": 1}
+      ],
+      "lines": [
+        {"who": "rox", "text": "The city’s, Majesty.", "clip": "Grob_14", "pause": 0.9}
+      ]
+    },
+    {
+      "set": "unrest",
+      "from": [-1.3, 1.6, 2.1], "to": [-1.05, 1.7, 2.55], "at": [-0.8, 1.73, 4.0], "angle": 29,
+      "place": [
+        {"id": "mar7", "x": -0.8, "z": 4.0, "yaw": 176, "pitch": 5}
+      ],
+      "lines": [
+        {"who": "mar7", "text": "That is not one of the two.", "clip": "Grob_15", "pause": 0.9}
+      ]
+    },
+    {
+      "set": "unrest", "seconds": 4.6,
+      "from": [0, 2.9, -6.0], "to": [0, 2.3, -2.2], "at": [0.35, 1.5, 8], "angle": 46,
+      "place": [
+        {"id": "rox", "x": 0.85, "z": 4.6, "yaw": 4},
+        {"id": "mar7", "x": -0.8, "z": 3.4, "yaw": 188, "toX": -1.4, "toZ": -5.4, "speed": 1.15}
+      ]
+    },
+    {
+      "set": "arsenal", "small": "8 BILLION BC · THE UPRISING", "big": "THE DAY HAECA CHOSE", "ink": "#FF5A3C", "flare": "#FF3A1C", "seconds": 6.0,
+      "from": [4.6, 6.2, -3.4], "to": [3.6, 4.4, -2.0], "at": [-0.2, 0.9, 3.2], "angle": 54,
+      "place": [
+        {"id": "rox", "x": 0, "z": 0.6, "yaw": 100, "pose": "back"},
+        {"id": "h1", "x": -1.5, "z": -0.9, "yaw": 35},
+        {"id": "h3", "x": 1.9, "z": -0.6, "yaw": -40},
+        {"id": "h2", "x": -2.7, "z": 1.2, "yaw": 80},
+        {"id": "jax", "x": 0.3, "z": 11.6, "yaw": 182, "toX": 0.15, "toZ": 2.7, "speed": 2.9}
+      ]
+    },
+    {
+      "set": "arsenal",
+      "from": [1.5, 0.9, -2.2], "to": [1.2, 1.0, -1.7], "at": [0, 1.35, 3.6], "angle": 44,
+      "place": [
+        {"id": "rox", "x": 0, "z": 0.4, "yaw": 100, "pose": "back"},
+        {"id": "jax", "x": 0.1, "z": 8.4, "yaw": 180, "toX": 0.1, "toZ": 1.7, "speed": 4.6}
+      ],
+      "lines": [
+        {"who": "jax", "text": "Father? Father!", "clip": "Grob_16", "pause": 0.8, "loud": true}
+      ]
+    },
+    {
+      "set": "arsenal",
+      "from": [-1.9, 1.5, 1.4], "to": [-1.6, 1.6, 1.0], "at": [-1.3, 1.66, -1.0], "angle": 36,
+      "place": [
+        {"id": "h1", "x": -1.3, "z": -1.0, "yaw": 20},
+        {"id": "h3", "x": 1.9, "z": -1.0, "yaw": -30},
+        {"id": "rox", "x": 0, "z": 0.6, "yaw": 100, "pose": "back"}
+      ],
+      "lines": [
+        {"who": "h1", "text": "He opened the gates to the Republic. Haeca has judged him, in the name of the king.", "clip": "Grob_17", "pause": 0.5}
+      ]
+    },
+    {
+      "set": "arsenal",
+      "from": [1.7, 0.95, -1.1], "to": [1.4, 1.05, -0.8], "at": [0, 0.95, 1.4], "angle": 42,
+      "place": [
+        {"id": "rox", "x": 0, "z": 0.35, "yaw": 100, "pose": "back"},
+        {"id": "jax", "x": 0.1, "z": 1.5, "yaw": 184, "pose": "knees", "pitch": 24, "hunch": 12, "bare": true}
+      ],
+      "lines": [
+        {"who": "jax", "text": "Get up. You built this. All of it. Get up and show them.", "clip": "Grob_18", "pause": 0.8}
+      ]
+    },
+    {
+      "set": "arsenal",
+      "from": [-0.6, 1.75, 1.7], "to": [-0.75, 1.8, 1.3], "at": [-1.3, 1.72, -1.0], "angle": 32,
+      "place": [
+        {"id": "h1", "x": -1.3, "z": -1.0, "yaw": 24, "pitch": 14},
+        {"id": "jax", "x": 0.2, "z": 1.6, "yaw": 205, "pose": "knees", "pitch": 10, "bare": true}
+      ],
+      "lines": [
+        {"who": "h1", "text": "He did build it. Now he is part of the foundation.", "clip": "Grob_19", "pause": 0.7}
+      ]
+    },
+    {
+      "set": "arsenal",
+      "from": [0.75, 1.0, -0.55], "to": [0.6, 1.1, -0.25], "at": [0.1, 1.22, 1.5], "angle": 34,
+      "place": [
+        {"id": "jax", "x": 0.1, "z": 1.5, "yaw": 188, "pose": "knees", "pitch": -14, "bare": true}
+      ],
+      "lines": [
+        {"who": "jax", "text": "He gave you walls. He gave you water. He gave you heat when it was winter.", "clip": "Grob_20", "pause": 0.7}
+      ]
+    },
+    {
+      "set": "arsenal",
+      "from": [2.9, 1.2, 2.2], "to": [2.4, 1.35, 1.8], "at": [-0.6, 1.5, 0.1], "angle": 46,
+      "place": [
+        {"id": "jax", "x": 0.2, "z": 1.2, "yaw": 214, "haste": 1.3},
+        {"id": "h1", "x": -1.0, "z": -0.5, "yaw": 38},
+        {"id": "h3", "x": 2.6, "z": -2.2, "yaw": -30},
+        {"id": "h2", "x": -3.2, "z": 0.4, "yaw": 70},
+        {"id": "rox", "x": 0.9, "z": 2.4, "yaw": 100, "pose": "back"}
+      ],
+      "lines": [
+        {"who": "jax", "text": "Then feel what it is without him!", "clip": "Grob_21", "pause": 1.6, "loud": true}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.15, "act": "rage", "who": "jax"},
+        {"line": 0, "at": 0.1, "after": true, "act": "strike", "who": "jax", "whom": "h1"}
+      ]
+    },
+    {
+      "set": "arsenal", "seconds": 3.6,
+      "from": [3.2, 2.4, 0.8], "to": [2.5, 2.1, -1.0], "at": [0.3, 1.4, -5.6], "angle": 46,
+      "place": [
+        {"id": "jax", "x": -0.2, "z": 0.6, "yaw": 176, "toX": 0.06, "toZ": -4.8, "speed": 2.0, "bare": true},
+        {"id": "h1", "x": -1.4, "z": -1.0, "yaw": 60, "pose": "down", "bare": true},
+        {"id": "h3", "x": 3.4, "z": -2.4, "yaw": -120},
+        {"id": "h2", "x": -3.0, "z": -1.6, "yaw": 150}
+      ]
+    },
+    {
+      "set": "arsenal",
+      "from": [-1.4, 1.7, -3.9], "to": [-1.6, 1.7, -3.4], "at": [-2.4, 1.66, -1.7], "angle": 34,
+      "place": [
+        {"id": "h2", "x": -2.5, "z": -1.6, "yaw": 150, "pose": "spread"},
+        {"id": "h3", "x": -4.4, "z": -0.4, "yaw": 150}
+      ],
+      "lines": [
+        {"who": "h2", "text": "That is the king’s arsenal! All of it! You will kill every one of us!", "clip": "Grob_22", "pause": 0.4, "loud": true}
+      ]
+    },
+    {
+      "set": "arsenal",
+      "from": [1.35, 1.62, -5.35], "to": [1.1, 1.66, -5.25], "at": [0.02, 1.68, -4.62], "angle": 38,
+      "place": [
+        {"id": "jax", "x": 0.06, "z": -4.8, "yaw": 180, "pitch": 6, "bare": true}
+      ],
+      "lines": [
+        {"who": "jax", "text": "You have your city. Now have the winter.", "clip": "Grob_23", "pause": 0.7}
+      ]
+    },
+    {
+      "set": "arsenal", "seconds": 2.7,
+      "from": [1.62, 1.86, -4.72], "to": [1.48, 1.8, -4.86], "at": [0.6, 1.62, -5.5], "angle": 36,
+      "place": [
+        {"id": "jax", "x": 0.06, "z": -4.8, "yaw": 180, "pose": "point", "pitch": 8, "bare": true}
+      ],
+      "acts": [
+        {"line": 0, "at": 1.05, "act": "press"},
+        {"line": 0, "at": 1.15, "act": "slow", "seconds": 0.4}
+      ]
+    },
+    {
+      "set": "arsenal", "seconds": 6.4,
+      "from": [1.0, 3.6, 10.4], "to": [0.8, 3.0, 9.2], "at": [-0.5, 5.5, -14], "look": [-1, 22, -34], "angle": 60,
+      "place": [
+        {"id": "jax", "x": 0.3, "z": -3.8, "yaw": 186, "bare": true},
+        {"id": "h2", "x": -2.0, "z": 2.2, "yaw": 186},
+        {"id": "h3", "x": 2.7, "z": 3.4, "yaw": 176},
+        {"id": "h1", "x": -1.4, "z": -1.0, "yaw": 60, "pose": "down", "bare": true}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.3, "act": "boom"},
+        {"line": 0, "at": 0.6, "act": "launch"},
+        {"line": 0, "at": 2.2, "act": "boom"},
+        {"line": 0, "at": 3.6, "act": "fall", "who": "h2"}
+      ]
+    },
+    {
+      "set": "fallout", "flare": "#FFF0D0", "seconds": 7.4,
+      "from": [-2.6, 2.3, -7.0], "to": [-2.3, 2.2, -6.2], "at": [2.6, 6.5, 30], "look": [4.5, 13.5, 40], "angle": 54,
+      "place": [
+        {"id": "jax", "x": 0, "z": 0, "yaw": 2, "bare": true}
+      ],
+      "acts": [
+        {"line": 0, "at": 1.3, "act": "doom"}
+      ]
+    },
+    {
+      "set": "fallout", "seconds": 3.4,
+      "from": [-0.8, 1.5, 2.7], "to": [-0.55, 1.6, 2.25], "at": [0, 1.68, 0], "angle": 34,
+      "place": [
+        {"id": "jax", "x": 0, "z": 0, "yaw": -8, "pitch": -6, "bare": true}
+      ]
+    },
+    {
+      "set": "ashes", "small": "THE LONG WINTER", "big": "HAECA", "ink": "#D6E2EE", "flare": "#C8D8E8", "seconds": 7.4,
+      "from": [2.6, 3.9, -9.5], "to": [1.7, 2.7, -6.6], "at": [-0.4, 3.4, 12], "angle": 52,
+      "place": [
+        {"id": "jax", "x": 0.2, "z": -2.4, "yaw": 2, "toX": 0, "toZ": 6.0, "speed": 0.95, "hunch": 6, "bare": true}
+      ]
+    },
+    {
+      "set": "ashes",
+      "from": [-1.35, 1.45, 5.7], "to": [-1.0, 1.55, 5.1], "at": [0, 1.62, 2.9], "angle": 36,
+      "place": [
+        {"id": "jax", "x": 0, "z": 2.8, "yaw": -6, "pitch": 8, "hunch": 6, "bare": true}
+      ],
+      "lines": [
+        {"who": "jax", "text": "It is so quiet, Father. You would have hated it.", "clip": "Grob_24", "pause": 1.3}
+      ]
+    },
+    {
+      "set": "campaign", "small": "400 MILLION BC · THE CAMPAIGN AGAINST THE ERISCONOS CLAN", "big": "THE GROB EMPIRE", "ink": "#8FF0C0", "flare": "#9FE8FF", "seconds": 6.8,
+      "from": [-9.0, 5.6, 10.5], "to": [-6.8, 4.2, 8.4], "at": [1.4, 2.0, -8], "angle": 54,
+      "place": [
+        {"id": "max", "x": 0, "z": 3.0, "yaw": 180},
+        {"id": "jav", "x": -1.9, "z": 4.5, "yaw": 176},
+        {"id": "mor", "x": 1.9, "z": 4.4, "yaw": 184}
+      ]
+    },
+    {
+      "set": "campaign", "seconds": 4.0,
+      "from": [4.8, 1.0, -4.0], "to": [4.0, 1.2, -4.6], "at": [0, 1.4, -7.4], "angle": 52, "storm": 0.7,
+      "place": [
+        {"id": "g1", "x": -1.0, "z": -6.4, "yaw": 180, "versus": "e1"},
+        {"id": "e1", "x": -1.0, "z": -8.0, "yaw": 0, "versus": "g1"},
+        {"id": "g2", "x": 1.7, "z": -6.8, "yaw": 190, "haste": 1.3},
+        {"id": "e2", "x": 1.6, "z": -8.6, "yaw": 4, "haste": 1.3},
+        {"id": "g3", "x": -3.4, "z": -7.4, "yaw": 40, "pose": "down", "bare": true}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.2, "act": "boom"},
+        {"line": 0, "at": 0.4, "act": "strike", "who": "g2", "whom": "e2", "then": "guard"},
+        {"line": 0, "at": 1.2, "act": "strike", "who": "e2", "whom": "g2"},
+        {"line": 0, "at": 1.5, "act": "slow", "seconds": 0.4},
+        {"line": 0, "at": 2.8, "act": "boom"}
+      ]
+    },
+    {
+      "set": "campaign",
+      "from": [1.5, 1.5, 0.7], "to": [1.15, 1.6, 1.05], "at": [0, 1.7, 3.0], "angle": 38,
+      "place": [
+        {"id": "max", "x": 0, "z": 3.0, "yaw": 184, "pose": "point"},
+        {"id": "jav", "x": -1.8, "z": 4.4, "yaw": 170}
+      ],
+      "lines": [
+        {"who": "max", "text": "Again. Send them in again. Erisconos cannot bury all of you.", "clip": "Grob_25", "pause": 0.5}
+      ]
+    },
+    {
+      "set": "campaign",
+      "from": [-2.5, 1.55, 2.2], "to": [-2.3, 1.62, 2.5], "at": [-1.8, 1.7, 4.4], "angle": 36,
+      "place": [
+        {"id": "jav", "x": -1.8, "z": 4.4, "yaw": 168},
+        {"id": "max", "x": 0, "z": 3.0, "yaw": 184}
+      ],
+      "lines": [
+        {"who": "jav", "text": "They can, Majesty. I have counted.", "clip": "Grob_26", "pause": 0.5}
+      ]
+    },
+    {
+      "set": "campaign",
+      "from": [-1.0, 1.55, 1.0], "to": [-0.8, 1.62, 1.3], "at": [0.05, 1.72, 3.0], "angle": 35,
+      "place": [
+        {"id": "max", "x": 0, "z": 3.0, "yaw": 212, "pitch": 2},
+        {"id": "jav", "x": -1.8, "z": 4.4, "yaw": 140},
+        {"id": "mor", "x": 2.0, "z": 4.6, "yaw": 200}
+      ],
+      "lines": [
+        {"who": "max", "text": "You are my chancellor, Javek. You count. I decide.", "clip": "Grob_27", "pause": 0.5}
+      ]
+    },
+    {
+      "set": "campaign",
+      "from": [-0.9, 1.6, 2.3], "to": [-1.05, 1.66, 2.55], "at": [-1.7, 1.72, 4.2], "angle": 31,
+      "place": [
+        {"id": "jav", "x": -1.7, "z": 4.2, "yaw": 156, "pitch": 2}
+      ],
+      "lines": [
+        {"who": "jav", "text": "My grandfather built your house a city. My father turned it off. I have never settled for less than both.", "clip": "Grob_28", "pause": 0.7}
+      ]
+    },
+    {
+      "set": "campaign",
+      "from": [1.4, 1.5, 2.0], "to": [1.55, 1.6, 2.3], "at": [1.95, 1.68, 4.3], "angle": 34,
+      "place": [
+        {"id": "mor", "x": 1.9, "z": 4.3, "yaw": 190}
+      ],
+      "lines": [
+        {"who": "mor", "text": "Take off the crown, Father. Nobody else has to go out there.", "clip": "Grob_29", "pause": 0.5}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.15, "act": "ready", "who": "mor"}
+      ]
+    },
+    {
+      "set": "campaign",
+      "from": [-0.35, 1.6, 5.6], "to": [-0.2, 1.66, 5.2], "at": [0, 1.72, 3.0], "angle": 34,
+      "place": [
+        {"id": "max", "x": 0, "z": 3.0, "yaw": 16, "pitch": 2},
+        {"id": "mor", "x": 1.7, "z": 4.5, "yaw": 214},
+        {"id": "jav", "x": -1.6, "z": 4.5, "yaw": 146}
+      ],
+      "lines": [
+        {"who": "max", "text": "Moroxos. My own son. Which of you thought of it first?", "clip": "Grob_30", "pause": 0.6}
+      ]
+    },
+    {
+      "set": "campaign",
+      "from": [-0.55, 1.62, 3.0], "to": [-0.75, 1.68, 3.2], "at": [-1.6, 1.73, 4.6], "angle": 30,
+      "place": [
+        {"id": "jav", "x": -1.6, "z": 4.6, "yaw": 148, "pitch": 3}
+      ],
+      "lines": [
+        {"who": "jav", "text": "It was unanimous.", "clip": "Grob_31", "pause": 0.7}
+      ]
+    },
+    {
+      "set": "campaign", "seconds": 4.2,
+      "from": [5.6, 1.1, 3.2], "to": [4.6, 1.3, 2.4], "at": [0, 1.4, 0.6], "angle": 52, "storm": 0.5,
+      "place": [
+        {"id": "max", "x": 0, "z": -0.8, "yaw": 0, "haste": 1.35},
+        {"id": "jav", "x": -1.1, "z": 1.5, "yaw": 155, "haste": 1.3},
+        {"id": "mor", "x": 1.2, "z": 1.3, "yaw": 215, "haste": 1.2}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.2, "act": "strike", "who": "jav", "whom": "max", "then": "guard"},
+        {"line": 0, "at": 0.95, "act": "strike", "who": "mor", "whom": "max", "then": "guard"},
+        {"line": 0, "at": 1.7, "act": "strike", "who": "max", "whom": "mor", "then": "guard"},
+        {"line": 0, "at": 2.4, "act": "strike", "who": "jav", "whom": "max", "then": "guard"},
+        {"line": 0, "at": 3.1, "act": "strike", "who": "max", "whom": "jav", "then": "reel"}
+      ]
+    },
+    {
+      "set": "campaign", "seconds": 3.8,
+      "from": [-4.3, 1.0, 2.0], "to": [-3.6, 1.2, 1.5], "at": [0.3, 1.4, 0.4], "angle": 50, "roll": -4, "storm": 0.6,
+      "place": [
+        {"id": "max", "x": 0, "z": -0.9, "yaw": 14, "haste": 1.4},
+        {"id": "mor", "x": 0.5, "z": 1.2, "yaw": 198, "haste": 1.3},
+        {"id": "jav", "x": 3.2, "z": 3.0, "yaw": 215}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.2, "act": "strike", "who": "mor", "whom": "max", "then": "parry"},
+        {"line": 0, "at": 1.25, "act": "counter", "who": "max", "whom": "mor", "then": "back"},
+        {"line": 0, "at": 1.4, "act": "slow", "seconds": 0.6}
+      ]
+    },
+    {
+      "set": "campaign", "seconds": 4.3,
+      "from": [3.9, 0.9, 0.9], "to": [3.2, 1.05, 0.7], "at": [0, 1.5, 0], "angle": 48, "roll": 3, "storm": 0.7,
+      "place": [
+        {"id": "max", "x": 0, "z": -0.9, "yaw": 0},
+        {"id": "jav", "x": 0, "z": 0.95, "yaw": 180},
+        {"id": "mor", "x": -3.4, "z": 2.6, "yaw": 130, "pose": "back"}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.1, "act": "lock", "who": "max", "whom": "jav", "seconds": 2.8},
+        {"line": 0, "at": 3.0, "act": "strike", "who": "max", "whom": "jav", "then": "reel"}
+      ]
+    },
+    {
+      "set": "campaign", "seconds": 4.4,
+      "from": [-4.0, 1.0, 1.9], "to": [-3.3, 1.2, 1.4], "at": [0, 1.5, 0.1], "angle": 50, "roll": -4, "storm": 0.8,
+      "place": [
+        {"id": "max", "x": 0, "z": -1.2, "yaw": 0, "haste": 1.4},
+        {"id": "jav", "x": 0, "z": 1.2, "yaw": 180, "haste": 1.6}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.15, "act": "strike", "who": "max", "whom": "jav", "then": "guard"},
+        {"line": 0, "at": 0.8, "act": "strike", "who": "jav", "whom": "max", "then": "guard"},
+        {"line": 0, "at": 1.45, "act": "strike", "who": "max", "whom": "jav", "then": "parry"},
+        {"line": 0, "at": 2.4, "act": "counter", "who": "jav", "whom": "max", "then": "yield"},
+        {"line": 0, "at": 2.6, "act": "slow", "seconds": 0.6}
+      ]
+    },
+    {
+      "set": "campaign",
+      "from": [1.0, 1.3, 1.2], "to": [0.8, 1.35, 0.95], "at": [0, 1.25, -1.0], "angle": 38,
+      "place": [
+        {"id": "max", "x": 0, "z": -1.0, "yaw": 4, "pose": "knees", "pitch": -18, "bare": true}
+      ],
+      "lines": [
+        {"who": "max", "text": "We were children together, Javek.", "clip": "Grob_32", "pause": 0.8}
+      ]
+    },
+    {
+      "set": "campaign",
+      "from": [-0.75, 1.15, -1.5], "to": [-0.6, 1.25, -1.15], "at": [0.05, 1.72, 1.0], "angle": 36,
+      "place": [
+        {"id": "jav", "x": 0, "z": 1.0, "yaw": 182, "pitch": 14},
+        {"id": "mor", "x": 1.7, "z": 2.4, "yaw": 196}
+      ],
+      "lines": [
+        {"who": "jav", "text": "Yes. That is why it is me, and not a stranger.", "clip": "Grob_33", "pause": 1.8}
+      ]
+    },
+    {
+      "set": "campaign", "seconds": 4.0,
+      "from": [3.4, 1.5, 1.0], "to": [2.9, 1.6, 0.7], "at": [0, 1.2, -0.4], "angle": 42,
+      "place": [
+        {"id": "max", "x": 0, "z": -1.0, "yaw": 0, "pose": "knees", "pitch": 6, "bare": true},
+        {"id": "jav", "x": -0.05, "z": 0.55, "yaw": 180},
+        {"id": "mor", "x": -2.2, "z": 2.4, "yaw": 140, "pitch": 12}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.7, "act": "strike", "who": "jav", "whom": "max"},
+        {"line": 0, "at": 0.95, "act": "slow", "seconds": 0.5}
+      ]
+    },
+    {
+      "set": "campaign",
+      "from": [1.3, 1.55, 0.2], "to": [1.05, 1.62, 0.6], "at": [1.75, 1.68, 2.8], "angle": 36,
+      "place": [
+        {"id": "mor", "x": 1.75, "z": 2.8, "yaw": 200, "pitch": 12},
+        {"id": "max", "x": -0.4, "z": -1.2, "yaw": 60, "pose": "down", "bare": true}
+      ],
+      "lines": [
+        {"who": "mor", "text": "And now? Which of us wears it?", "clip": "Grob_34", "pause": 0.5}
+      ]
+    },
+    {
+      "set": "campaign",
+      "from": [-1.1, 1.4, -2.2], "to": [-0.8, 1.55, -1.6], "at": [0, 1.68, 1.0], "angle": 40,
+      "place": [
+        {"id": "jav", "x": 0, "z": 1.0, "yaw": 180, "pitch": 2},
+        {"id": "mor", "x": 1.8, "z": 2.6, "yaw": 190},
+        {"id": "max", "x": -1.2, "z": -0.2, "yaw": 120, "pose": "down", "bare": true}
+      ],
+      "lines": [
+        {"who": "jav", "text": "Nobody. An empire needs a head, and then somebody comes for it. A machine only needs its parts.", "clip": "Grob_35", "pause": 1.0}
+      ]
+    },
+    {
+      "set": "collective", "small": "200 MILLION YEARS LATER · STECA", "big": "THE LAST OF THE COLLECTIVE", "ink": "#FFB070", "flare": "#C9A8FF", "seconds": 7.0,
+      "from": [-13.6, 6.6, 1.0], "to": [-10.0, 4.8, 0.6], "at": [0.9, 1.5, -0.2], "angle": 54,
+      "place": [
+        {"id": "jav", "x": 0, "z": 3.6, "yaw": 180},
+        {"id": "jac", "x": -1.9, "z": 4.6, "yaw": 176},
+        {"id": "mor", "x": 1.9, "z": 4.6, "yaw": 184},
+        {"id": "shak", "x": 0, "z": -3.8, "yaw": 0},
+        {"id": "vis", "x": 1.8, "z": -4.8, "yaw": -4},
+        {"id": "nyr", "x": 3.2, "z": -5.8, "yaw": -6},
+        {"id": "alx", "x": -1.7, "z": -5.2, "yaw": 6}
+      ]
+    },
+    {
+      "set": "collective",
+      "from": [1.4, 1.5, -1.0], "to": [1.05, 1.6, -1.4], "at": [0, 1.72, -3.4], "angle": 38,
+      "place": [
+        {"id": "shak", "x": 0, "z": -3.4, "yaw": 2},
+        {"id": "alx", "x": -1.8, "z": -5.0, "yaw": 6},
+        {"id": "vis", "x": 1.9, "z": -4.6, "yaw": -6}
+      ],
+      "lines": [
+        {"who": "shak", "text": "Two hundred million years, Javek. That is long enough for anybody.", "clip": "Grob_36", "pause": 0.5}
+      ]
+    },
+    {
+      "set": "collective",
+      "from": [-1.4, 1.5, 1.0], "to": [-1.1, 1.6, 1.4], "at": [0, 1.7, 3.4], "angle": 37,
+      "place": [
+        {"id": "jav", "x": 0, "z": 3.4, "yaw": 182},
+        {"id": "jac", "x": -1.9, "z": 4.6, "yaw": 174},
+        {"id": "mor", "x": 1.9, "z": 4.6, "yaw": 186}
+      ],
+      "lines": [
+        {"who": "jav", "text": "Shakhak Chompjak. You wore your medals. I am touched.", "clip": "Grob_37", "pause": 0.5}
+      ]
+    },
+    {
+      "set": "collective",
+      "from": [2.6, 1.55, -2.2], "to": [2.35, 1.62, -2.5], "at": [1.8, 1.75, -4.4], "angle": 36,
+      "place": [
+        {"id": "vis", "x": 1.8, "z": -4.4, "yaw": 14},
+        {"id": "nyr", "x": 3.3, "z": -5.6, "yaw": 0},
+        {"id": "shak", "x": 0, "z": -3.4, "yaw": 0}
+      ],
+      "lines": [
+        {"who": "vis", "text": "You marched on my ice for a king you had already decided to kill.", "clip": "Grob_38", "pause": 0.5}
+      ]
+    },
+    {
+      "set": "collective",
+      "from": [0.75, 1.6, 1.5], "to": [0.6, 1.66, 1.8], "at": [0, 1.73, 3.4], "angle": 31,
+      "place": [
+        {"id": "jav", "x": 0, "z": 3.4, "yaw": 174, "pitch": 3}
+      ],
+      "lines": [
+        {"who": "jav", "text": "I dislike leaving a job half done, Matriarch.", "clip": "Grob_39", "pause": 0.6}
+      ]
+    },
+    {
+      "set": "collective",
+      "from": [-2.8, 1.5, 2.4], "to": [-2.6, 1.6, 2.7], "at": [-1.9, 1.76, 4.6], "angle": 36,
+      "place": [
+        {"id": "jac", "x": -1.9, "z": 4.6, "yaw": 172, "pitch": 2},
+        {"id": "jav", "x": 0, "z": 3.4, "yaw": 180}
+      ],
+      "lines": [
+        {"who": "jac", "text": "Leave me the sisters, Javek. Mars has room for three more statues.", "clip": "Grob_40", "pause": 0.5}
+      ]
+    },
+    {
+      "set": "collective",
+      "from": [2.5, 1.25, 2.0], "to": [2.3, 1.4, 2.4], "at": [1.8, 1.68, 4.4], "angle": 40,
+      "place": [
+        {"id": "mor", "x": 1.8, "z": 4.4, "yaw": 186}
+      ],
+      "lines": [
+        {"who": "mor", "text": "For the Collective!", "clip": "Grob_41", "pause": 0.7, "loud": true}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.15, "act": "raise", "who": "mor"}
+      ]
+    },
+    {
+      "set": "collective", "seconds": 4.0,
+      "from": [7.4, 1.2, 3.0], "to": [5.8, 1.4, 1.8], "at": [-0.6, 1.4, -0.1], "angle": 56, "storm": 0.7,
+      "place": [
+        {"id": "jav", "x": 0, "z": 8.6, "yaw": 180, "toX": 0, "toZ": 1.2, "speed": 6},
+        {"id": "shak", "x": 0, "z": -8.4, "yaw": 0, "toX": 0, "toZ": -1.2, "speed": 6},
+        {"id": "jac", "x": -3.6, "z": 9.4, "yaw": 180, "toX": -3.6, "toZ": 1.0, "speed": 6, "versus": "vis"},
+        {"id": "vis", "x": -3.6, "z": -9.0, "yaw": 0, "toX": -3.6, "toZ": -0.9, "speed": 6, "versus": "jac"},
+        {"id": "mor", "x": 3.4, "z": 9.6, "yaw": 180, "toX": 3.2, "toZ": 0.9, "speed": 5.8, "versus": "nyr"},
+        {"id": "nyr", "x": 3.2, "z": -9.4, "yaw": 0, "toX": 3.2, "toZ": -0.9, "speed": 5.8, "versus": "mor"},
+        {"id": "g1", "x": -6.6, "z": 9.8, "yaw": 180, "toX": -6.6, "toZ": 0.8, "speed": 5.6, "versus": "alx"},
+        {"id": "alx", "x": -6.6, "z": -9.6, "yaw": 0, "toX": -6.6, "toZ": -1.0, "speed": 5.8, "versus": "g1"}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.2, "act": "boom"},
+        {"line": 0, "at": 1.3, "act": "boom"},
+        {"line": 0, "at": 2.0, "act": "strike", "who": "jav", "whom": "shak", "then": "guard"},
+        {"line": 0, "at": 2.8, "act": "strike", "who": "shak", "whom": "jav", "then": "guard"}
+      ]
+    },
+    {
+      "set": "collective", "seconds": 4.4,
+      "from": [-4.2, 1.1, 2.4], "to": [-3.5, 1.25, 1.9], "at": [0.1, 1.5, 0], "angle": 50, "roll": 4, "storm": 0.8,
+      "place": [
+        {"id": "jac", "x": 0, "z": 1.2, "yaw": 180, "haste": 1.4},
+        {"id": "vis", "x": 0, "z": -1.2, "yaw": 0, "haste": 1.5},
+        {"id": "g1", "x": 4.6, "z": 0.8, "yaw": 200, "versus": "alx"},
+        {"id": "alx", "x": 4.2, "z": -1.0, "yaw": 20, "versus": "g1"}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.2, "act": "strike", "who": "jac", "whom": "vis", "then": "guard"},
+        {"line": 0, "at": 0.85, "act": "strike", "who": "vis", "whom": "jac", "then": "guard"},
+        {"line": 0, "at": 1.5, "act": "strike", "who": "jac", "whom": "vis", "then": "parry"},
+        {"line": 0, "at": 2.5, "act": "counter", "who": "vis", "whom": "jac", "then": "back"},
+        {"line": 0, "at": 2.65, "act": "slow", "seconds": 0.6}
+      ]
+    },
+    {
+      "set": "collective", "seconds": 4.4,
+      "from": [4.3, 1.0, 2.0], "to": [3.6, 1.2, 1.5], "at": [0, 1.45, 0], "angle": 50, "roll": -3, "storm": 0.8,
+      "place": [
+        {"id": "mor", "x": 0, "z": 1.2, "yaw": 180, "haste": 1.4},
+        {"id": "nyr", "x": -0.9, "z": -1.0, "yaw": 28, "haste": 1.4},
+        {"id": "alx", "x": 1.1, "z": -1.0, "yaw": -34, "haste": 1.4}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.2, "act": "strike", "who": "mor", "whom": "nyr", "then": "guard"},
+        {"line": 0, "at": 0.9, "act": "strike", "who": "alx", "whom": "mor", "then": "guard"},
+        {"line": 0, "at": 1.6, "act": "strike", "who": "nyr", "whom": "mor", "then": "guard"},
+        {"line": 0, "at": 2.3, "act": "strike", "who": "alx", "whom": "mor", "then": "yield"},
+        {"line": 0, "at": 2.5, "act": "slow", "seconds": 0.5}
+      ]
+    },
+    {
+      "set": "collective", "seconds": 4.0,
+      "from": [4.1, 1.0, 1.4], "to": [3.5, 1.2, 0.8], "at": [0, 1.55, -0.1], "angle": 48, "roll": 4, "storm": 0.9,
+      "place": [
+        {"id": "shak", "x": -0.1, "z": -1.4, "yaw": 4, "haste": 1.5},
+        {"id": "jav", "x": 0, "z": 1.2, "yaw": 184, "haste": 1.5}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.15, "act": "strike", "who": "jav", "whom": "shak", "then": "guard"},
+        {"line": 0, "at": 0.75, "act": "strike", "who": "shak", "whom": "jav", "then": "guard"},
+        {"line": 0, "at": 1.35, "act": "strike", "who": "jav", "whom": "shak", "then": "guard"},
+        {"line": 0, "at": 1.95, "act": "strike", "who": "shak", "whom": "jav", "then": "guard"},
+        {"line": 0, "at": 2.5, "act": "strike", "who": "jav", "whom": "shak", "then": "guard"},
+        {"line": 0, "at": 3.1, "act": "strike", "who": "shak", "whom": "jav", "then": "reel"}
+      ]
+    },
+    {
+      "set": "collective", "seconds": 3.8,
+      "from": [-3.0, 0.7, 3.0], "to": [-2.4, 0.85, 2.4], "at": [0.2, 1.7, -1.0], "angle": 54, "storm": 1.0,
+      "place": [
+        {"id": "jav", "x": 0, "z": 1.8, "yaw": 180},
+        {"id": "shak", "x": -0.1, "z": -1.5, "yaw": 4}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.25, "act": "slam", "who": "jav", "whom": "shak", "then": "back"},
+        {"line": 0, "at": 1.0, "act": "slow", "seconds": 0.7}
+      ]
+    },
+    {
+      "set": "collective",
+      "from": [1.4, 0.75, -3.8], "to": [1.15, 0.85, -3.4], "at": [0, 1.65, 0.3], "angle": 46, "storm": 0.3,
+      "place": [
+        {"id": "jav", "x": 0, "z": 0.4, "yaw": 180, "pitch": 18, "hunch": 4},
+        {"id": "shak", "x": 0.1, "z": -2.0, "yaw": 0, "pose": "back"}
+      ],
+      "lines": [
+        {"who": "jav", "text": "You fight like a man with something to lose.", "clip": "Grob_42", "pause": 0.6}
+      ]
+    },
+    {
+      "set": "collective",
+      "from": [-1.3, 1.0, 0.2], "to": [-1.0, 1.1, -0.2], "at": [0, 1.15, -2.2], "angle": 42,
+      "place": [
+        {"id": "shak", "x": 0, "z": -2.2, "yaw": 4, "pose": "knees", "pitch": -16}
+      ],
+      "lines": [
+        {"who": "shak", "text": "I do. Look up.", "clip": "Grob_43", "pause": 0.7}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.15, "after": true, "act": "rise", "who": "shak"}
+      ]
+    },
+    {
+      "set": "collective", "seconds": 5.8,
+      "from": [5.8, 1.3, -4.6], "to": [5.0, 1.5, -4.0], "at": [-0.4, 2.0, 1.2], "look": [-0.4, 3.4, 2.4], "angle": 58, "storm": 0.8,
+      "place": [
+        {"id": "shak", "x": 0, "z": -3.2, "yaw": 0},
+        {"id": "jav", "x": 0, "z": 2.2, "yaw": 180},
+        {"id": "jac", "x": -3.4, "z": 4.4, "yaw": 170},
+        {"id": "mor", "x": 3.2, "z": 4.6, "yaw": 190, "pose": "knees", "bare": true},
+        {"id": "g1", "x": -1.8, "z": 6.4, "yaw": 180},
+        {"id": "g2", "x": 1.9, "z": 6.6, "yaw": 184}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.3, "act": "stars", "who": "shak", "whom": "jav", "seconds": 4.6},
+        {"line": 0, "at": 2.2, "act": "fall", "who": "g2"},
+        {"line": 0, "at": 3.0, "act": "fall", "who": "g1"},
+        {"line": 0, "at": 3.9, "act": "smite", "who": "shak", "whom": "jav", "then": "back"},
+        {"line": 0, "at": 4.0, "act": "slow", "seconds": 0.7}
+      ]
+    },
+    {
+      "set": "collective",
+      "from": [-2.0, 1.8, -2.6], "to": [-1.6, 1.8, -2.1], "at": [0.2, 1.3, 1.2], "angle": 44,
+      "place": [
+        {"id": "shak", "x": 0.5, "z": -0.5, "yaw": 6, "pitch": 8},
+        {"id": "jav", "x": 0, "z": 1.4, "yaw": 184, "pose": "knees", "pitch": -10, "bare": true},
+        {"id": "vis", "x": 2.0, "z": -0.7, "yaw": -20},
+        {"id": "jac", "x": -3.2, "z": 3.6, "yaw": 130, "pose": "back", "bare": true}
+      ],
+      "lines": [
+        {"who": "shak", "text": "It is over, Javek. Whatever you were building.", "clip": "Grob_44", "pause": 0.6}
+      ]
+    },
+    {
+      "set": "collective",
+      "from": [0.85, 1.05, -0.5], "to": [0.7, 1.12, -0.2], "at": [0, 1.28, 1.4], "angle": 33,
+      "place": [
+        {"id": "jav", "x": 0, "z": 1.4, "yaw": 184, "pose": "knees", "pitch": -16, "bare": true}
+      ],
+      "lines": [
+        {"who": "jav", "text": "Nothing that can be repaired is over.", "clip": "Grob_45", "pause": 0.9}
+      ]
+    },
+    {
+      "set": "collective",
+      "from": [-0.75, 1.2, 3.5], "to": [-0.55, 1.25, 3.1], "at": [0.05, 1.3, 1.3], "angle": 38,
+      "place": [
+        {"id": "jav", "x": 0, "z": 1.4, "yaw": 8, "pose": "knees", "pitch": -2, "bare": true},
+        {"id": "you", "x": 0.5, "z": 3.6, "yaw": 186, "pose": "kneel"},
+        {"id": "shak", "x": 0.4, "z": -1.0, "yaw": 4}
+      ],
+      "lines": [
+        {"who": "jav", "text": "You, there. Every part of us is replaceable. So be the part that is left.", "clip": "Grob_46", "pause": 0.8}
+      ]
+    },
+    {
+      "set": "collective", "seconds": 2.8,
+      "from": [-0.4, 1.35, 1.7], "to": [-0.2, 1.4, 2.0], "at": [0.5, 1.42, 3.6], "angle": 36,
+      "place": [
+        {"id": "you", "x": 0.5, "z": 3.6, "yaw": 190, "pose": "kneel", "pitch": -6}
+      ]
+    },
+    {
+      "set": "collective",
+      "from": [1.55, 1.5, -0.6], "to": [1.7, 1.6, -0.95], "at": [2.1, 1.78, -2.8], "angle": 34,
+      "place": [
+        {"id": "vis", "x": 2.1, "z": -2.8, "yaw": -8},
+        {"id": "shak", "x": 0.4, "z": -2.4, "yaw": 4}
+      ],
+      "lines": [
+        {"who": "vis", "text": "Shakhak. There is one more.", "clip": "Grob_47", "pause": 0.8}
+      ]
+    },
+    {
+      "set": "collective",
+      "from": [0.42, 1.25, 2.6], "to": [0.42, 1.3, 2.1], "at": [0.4, 1.74, -0.4], "angle": 42,
+      "place": [
+        {"id": "shak", "x": 0.4, "z": -2.2, "yaw": 0, "toX": 0.4, "toZ": 0.5, "speed": 1.0, "pitch": 8},
+        {"id": "vis", "x": 2.1, "z": -2.8, "yaw": -20},
+        {"id": "nyr", "x": -1.8, "z": -3.2, "yaw": 14},
+        {"id": "alx", "x": 3.6, "z": -3.6, "yaw": -24}
+      ],
+      "lines": [
+        {"who": "shak", "text": "I see it.", "clip": "Grob_48", "pause": 1.9}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.7, "after": true, "act": "raise", "who": "shak"},
+        {"line": 0, "at": 1.4, "after": true, "act": "strike", "who": "shak", "whom": "you"}
+      ]
+    }
+  ],
+  "wake": [
+    {"who": "orion", "text": "Easy. Easy! Nobody here is coming for you.", "clip": "Wake_Grob_1"},
+    {"who": "nico", "text": "You kept counting. All the way down from eleven billion.", "clip": "Wake_Grob_2"},
+    {"who": "orion", "text": "That was them. You are still here. That is the part that is left.", "clip": "Wake_Grob_3"}
+  ]
+}

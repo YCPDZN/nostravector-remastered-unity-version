@@ -3,8 +3,8 @@ using UnityEngine;
 
 namespace Nostravector
 {
-    /// <summary>Those who send armies into a nightmare. Every people has a file of its own in Resources/Nightmare/Crowd. The zealots are Taredesibans in black and red, and the tribes are the Conqrix before they had an empire: bronze and steel, with amber in the pipes.</summary>
-    public enum Army { Minotaurus, Conqrix, Hamadalian, Taredesiban, Zealot, Grob, Oilkoumene, Tribes }
+    /// <summary>Those who send armies into a nightmare. Every people has a file of its own in Resources/Nightmare/Crowd. The zealots are Taredesibans in black and red, and the tribes are the Conqrix before they had an empire: bronze and steel, with amber in the pipes. The Haecans are the Grob of one city, in what they wore to work.</summary>
+    public enum Army { Minotaurus, Conqrix, Hamadalian, Taredesiban, Zealot, Grob, Oilkoumene, Tribes, Haecan, Chompy, Erisian }
 
     /// <summary>Somebody in the ranks: who, where, how large they are next to the others of their people, and what they do.</summary>
     public struct Post
@@ -48,7 +48,7 @@ namespace Nostravector
         /// <summary>Has to be told where the species are before the first place is built.</summary>
         public static void From(SpeciesCatalog all) { catalog = all; kits.Clear(); }
 
-        static GameObject Models(Army army) => Resources.Load<GameObject>("Nightmare/Crowd/" + (army switch { Army.Zealot => Army.Taredesiban, Army.Tribes => Army.Conqrix, _ => army }));
+        static GameObject Models(Army army) => Resources.Load<GameObject>("Nightmare/Crowd/" + (army switch { Army.Zealot => Army.Taredesiban, Army.Tribes => Army.Conqrix, Army.Haecan => Army.Grob, _ => army }));
 
         public static void Begin(Transform parent, List<Post> posts)
         {
@@ -118,7 +118,7 @@ namespace Nostravector
         static Kit Of(Army army, int look)
         {
             if (kits.TryGetValue((army, look), out var known)) return known;
-            var kit = new Kit { beard = (army == Army.Taredesiban || army == Army.Zealot) && look % 2 == 1 };
+            var kit = new Kit { beard = army == Army.Chompy || (army == Army.Taredesiban || army == Army.Zealot) && look % 2 == 1 };
             GameObject model = null;
             WandererBody body = null;
             // Asleep, so nothing on them wakes up: they are only here to be looked at.
@@ -131,11 +131,13 @@ namespace Nostravector
             }
             else
             {
-                var kind = army switch { Army.Minotaurus => Species.Minotaurus, Army.Conqrix or Army.Tribes => Species.Conqrix, Army.Grob => Species.Grob, Army.Oilkoumene => Species.Oilkoumene, _ => Species.Taredesiban };
+                var kind = army switch { Army.Minotaurus => Species.Minotaurus, Army.Conqrix or Army.Tribes => Species.Conqrix, Army.Grob or Army.Haecan => Species.Grob, Army.Oilkoumene => Species.Oilkoumene, Army.Chompy => Species.Chompy, Army.Erisian => Species.Erisian, _ => Species.Taredesiban };
                 var who = new WandererLook { species = kind, beard = kit.beard };
                 // The Minotaurus come in every colour that rock and flame can make, and most of them are red.
                 if (army == Army.Minotaurus) { who.skin = new[] { 0, 5, 0, 1, 6 }[look % 5]; who.hair = new[] { 0, 1, 4, 5, 3 }[look % 5]; }
                 if (army == Army.Grob) who.skin = new[] { 0, 1, 0, 3, 2 }[look % 5];
+                if (army == Army.Haecan) who.skin = new[] { 0, 2, 1, 5, 0 }[look % 5];
+                if (army == Army.Chompy) who.hair = new[] { 0, 1, 2, 4, 0 }[look % 5];
                 body = Instantiate(catalog.BodyFor(who), room.transform);
                 body.Apply(who, catalog[kind]);
                 var (plate, trim) = army switch
@@ -146,6 +148,9 @@ namespace Nostravector
                     Army.Oilkoumene => (look % 2 == 0 ? 0x24202E : 0x2C2438, 0x8A4DFF),
                     Army.Tribes => (look % 3 == 0 ? 0x6E5444 : look % 3 == 1 ? 0x5A5148 : 0x5E6470, 0xE8962E),
                     Army.Grob => (look % 2 == 0 ? 0x2A2C34 : 0x33363E, 0x4C8E67),
+                    Army.Haecan => (new[] { 0x6E6252, 0x5C5A50, 0x7A6A4E, 0x545864, 0x66503E }[look % 5], 0x8A8272),
+                    Army.Chompy => (look % 2 == 0 ? 0x2A2434 : 0x3A2A4E, 0xC9A24A),
+                    Army.Erisian => (look % 2 == 0 ? 0x4A5A78 : 0x5A6688, 0xA9DCFF),
                     _ => (0x35385A, 0x59E7E1)
                 };
                 body.Dye(Items.Hex(plate), Items.Hex(trim));
@@ -169,7 +174,9 @@ namespace Nostravector
             Army.Oilkoumene => ready ? new Vector3(0.530f, 1.104f, 0.361f) : new Vector3(0.478f, 0.976f, 0.189f),
             Army.Conqrix or Army.Tribes => ready ? new Vector3(0.821f, 1.673f, 0.334f) : new Vector3(0.776f, 1.410f, 0.244f),
             Army.Hamadalian => ready ? new Vector3(0.506f, 1.154f, 0.472f) : new Vector3(0.455f, 0.979f, 0.353f),
-            Army.Grob => ready ? new Vector3(0.474f, 1.077f, 0.459f) : new Vector3(0.538f, 0.912f, 0.206f),
+            Army.Chompy => ready ? new Vector3(0.380f, 1.275f, 0.551f) : new Vector3(0.380f, 1.037f, 0.396f),
+            Army.Erisian => ready ? new Vector3(0.343f, 1.258f, 0.591f) : new Vector3(0.343f, 1.021f, 0.441f),
+            Army.Grob or Army.Haecan => ready ? new Vector3(0.474f, 1.077f, 0.459f) : new Vector3(0.538f, 0.912f, 0.206f),
             Army.Taredesiban or Army.Zealot => ready ? new Vector3(0.422f, 1.070f, 0.479f) : new Vector3(0.478f, 0.913f, 0.231f),
             _ => new Vector3(0.535f, 0.917f, 0.764f)
         };
