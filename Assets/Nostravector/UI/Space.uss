@@ -36,7 +36,7 @@
 
 .space__dash {
     position: absolute;
-    left: 0; right: 0; bottom: 54px;
+    left: 0; right: 0; bottom: 40px;
     align-items: center;
 }
 .space__speed {
@@ -63,14 +63,31 @@
     background-color: rgb(241, 244, 250);
 }
 
-.space__aim {
+.space__fill--push { background-color: rgb(143, 182, 255); }
+.space__fill--shield { background-color: rgb(104, 196, 255); }
+.space__life { margin-top: 12px; }
+.space__lifeline { flex-direction: row; align-items: center; margin-top: 5px; }
+.space__lifename { width: 74px; font-size: 13px; letter-spacing: 4px; color: var(--slate); }
+.space__lifetrack { width: 266px; height: 6px; background-color: rgba(205, 210, 220, 0.18); }
+.space__lifetrack .space__fill { height: 6px; }
+.space__fill.is-low { background-color: rgb(255, 92, 74); }
+.space__arms { margin-top: 12px; font-size: 15px; letter-spacing: 3px; color: var(--silver); }
+
+/* A red edge around everything while the hull is hit. */
+.space__pain {
     position: absolute;
-    left: 50%; top: 50%;
-    width: 34px; height: 34px;
-    translate: -50% -50%;
-    border-width: 1.5px;
-    border-color: rgba(241, 244, 250, 0.5);
-    border-radius: 17px;
+    left: 0; right: 0; top: 0; bottom: 0;
+    opacity: 0;
+    border-width: 26px;
+    border-color: rgba(214, 44, 28, 0.42);
+}
+.glass__text {
+    position: absolute;
+    left: 0; top: 0;
+    width: 200px;
+    font-size: 14px;
+    letter-spacing: 2px;
+    -unity-text-align: upper-center;
 }
 
 .space__mark {
@@ -93,7 +110,7 @@
 
 .space__prompt {
     position: absolute;
-    left: 0; right: 0; bottom: 210px;
+    left: 0; right: 0; bottom: 270px;
     align-items: center;
 }
 .space__prompttext {
@@ -140,7 +157,7 @@
 
 .space__speech {
     position: absolute;
-    left: 0; right: 0; bottom: 150px;
+    left: 0; right: 0; bottom: 330px;
     align-items: center;
 }
 .space__speaker { font-size: 16px; letter-spacing: 9px; color: var(--signal); }

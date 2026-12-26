@@ -20,6 +20,16 @@ namespace Nostravector
         public bool Any => to.Length > 0;
     }
 
+    /// <summary>A ship on the ground of a world: which one, and in which direction from its middle.</summary>
+    [Serializable]
+    public class Grounded
+    {
+        public string world = "";
+        public float x, y = 1f, z, yaw;
+        public bool Any => world.Length > 0;
+        public Vector3 Way => new Vector3(x, y, z).normalized;
+    }
+
     /// <summary>A wanderer's life in space: what they fly, what they have, and where they are. Kept in the save.</summary>
     [Serializable]
     public class SpaceSave
@@ -38,7 +48,20 @@ namespace Nostravector
         /// <summary>Seconds they have flown, which is how long the nightmare lets them.</summary>
         public float flown;
         public Parcel parcel = new Parcel();
+        /// <summary>The systems they have been to.</summary>
         public List<string> visited = new List<string>();
+        /// <summary>Which station of the system they are in: empty for the great one.</summary>
+        public string port = "";
+        /// <summary>The world they stand on, or stood on when they went to bed: where their ship is, and which way it looks.</summary>
+        public Grounded ground = new Grounded();
+        public int rockets = 4;
+        /// <summary>How often the guns and the shields have been made better, 0 to 3.</summary>
+        public int guns, shields;
+        /// <summary>Pirates they have shot down, and the systems whose den has given up.</summary>
+        public int kills;
+        public List<string> cleared = new List<string>();
+        /// <summary>What they have picked up from worlds, so nobody finds it twice.</summary>
+        public List<string> dug = new List<string>();
     }
 
     /// <summary>
@@ -95,8 +118,14 @@ namespace Nostravector
 
         static ShipDesign Herself() => new ShipDesign
         {
-            name = "Nostra", kind = "LEGEND", make = Make.Flagship, grade = 2, engine = Items.Hex(0x6FD0FF), speed = 260f, pulse = 9000f, turn = 62f, armour = 140f, range = 3000
+            name = "Nostra", kind = "LEGEND", make = Make.Flagship, grade = 2, engine = Items.Hex(0x6FD0FF), speed = 260f, pulse = 9000f * Pulse, turn = 62f, armour = 140f, range = 3000
         };
+
+        /// <summary>The worlds are further apart here than they were in the browser game, and the drives are faster for it.</summary>
+        const float Pulse = 2.6f;
+        /// <summary>The great stations came first. From this number on they are the ships of the outposts, a few at each.</summary>
+        public const int PerOutpost = 3;
+        public static int Outer => Galaxy.Systems.Length * Berths + 1;
 
         static ShipDesign Built(int number)
         {
@@ -105,7 +134,16 @@ namespace Nostravector
             T Pick<T>(T[] of) => of[luck.Next(of.Length)];
             // A walk through all pairs of names that comes back to none before it has been to every one.
             int pair = (int)(((long)number * 1999 + 77) % (First.Length * Second.Length));
-            var d = new ShipDesign { number = number, name = First[pair % First.Length] + " " + Second[pair / First.Length], make = (Make)luck.Next(5) };
+            string name = First[pair % First.Length] + " " + Second[pair / First.Length];
+            if (number >= Outer)
+            {
+                // A ship from an outpost is called after the world it hangs over. Some worlds share a name, and then their ships go on in the same row of first names.
+                var (world, before) = SpaceStation.WorldOf((number - Outer) / PerOutpost);
+                int from = 0;
+                foreach (char c in world) from = (from * 31 + c) & 0xFFFFFF;
+                name = First[(from + (before * PerOutpost + (number - Outer) % PerOutpost) * 19) % First.Length] + " of " + world;
+            }
+            var d = new ShipDesign { number = number, name = name, make = (Make)luck.Next(5) };
             double roll = luck.NextDouble();
             d.grade = roll < 0.42 ? 0 : roll < 0.75 ? 1 : roll < 0.94 ? 2 : 3;
             d.kind = Makes[(int)d.make];
@@ -138,19 +176,52 @@ namespace Nostravector
                     break;
             }
             if (!d.inner && !d.outer) d.inner = true;
-            d.speed *= better; d.pulse *= better; d.turn *= 1f + 0.06f * d.grade; d.armour *= better;
+            d.speed *= better; d.pulse *= better * Pulse; d.turn *= 1f + 0.06f * d.grade; d.armour *= better;
             d.range = Mathf.RoundToInt(d.range * (1f + 0.34f * d.grade) / 50f) * 50;
             d.price = Mathf.RoundToInt(d.price * new[] { 1f, 1.7f, 3.1f, 6.2f }[d.grade] * Next(0.92f, 1.10f) / 100f) * 100;
             return d;
         }
 
-        /// <summary>The ships on the pads of a station: always the same six, whoever comes.</summary>
+        /// <summary>The ships of an outpost, by its place among all outposts.</summary>
+        public static int[] Sold(int outpost)
+        {
+            var all = new int[PerOutpost];
+            for (int i = 0; i < PerOutpost; i++) all[i] = Outer + outpost * PerOutpost + i;
+            return all;
+        }
+
+        /// <summary>The ships on the pads of a great station: always the same six, whoever comes.</summary>
         public static int[] Sold(StarSystem at)
         {
             int n = Array.IndexOf(Galaxy.Systems, at);
             var all = new int[Berths];
             for (int i = 0; i < Berths; i++) all[i] = 1 + n * Berths + i;
             return all;
+        }
+    }
+
+    /// <summary>The ships nobody sells: those that come for yours.</summary>
+    public static class Raiders
+    {
+        static readonly string[] Bosses = { "Mother Ruin", "Old Tallow", "Captain Skarn", "The Widow Hesk", "Grinning Jak", "Two-Knives Ovell", "Lady Cinder", "Bonewhistle", "The Deacon", "Rook Marrow", "Saint Vermin", "Harrow Finn", "Ma Brindle", "Quiet Osric", "Red Sabel", "The Undertaker" };
+        public static string Boss(int seed) => Bosses[Mathf.Abs(seed) % Bosses.Length];
+
+        /// <summary>One of the hull that all of them have, painted so that nobody asks who it belongs to.</summary>
+        public static ShipDesign Of(int seed, bool captain)
+        {
+            var luck = new System.Random(seed * 31 + 3);
+            float Next(float a, float b) => a + (b - a) * (float)luck.NextDouble();
+            var hulls = new[] { 0x2A2624, 0x3A2A26, 0x1E2022, 0x43352C };
+            var trims = new[] { 0xB02A1C, 0xD0581A, 0x8A1420, 0xC9A02A };
+            var d = new ShipDesign
+            {
+                number = -1 - Mathf.Abs(seed % 100000), make = captain ? ShipDesign.Make.Flagship : ShipDesign.Make.Interceptor, grade = captain ? 3 : luck.Next(3), livery = 1 + luck.Next(4), kind = captain ? "WARSHIP" : "RAIDER",
+                name = captain ? Boss(seed) : "Raider", hull = Items.Hex(hulls[luck.Next(4)]), trim = Items.Hex(trims[luck.Next(4)]), engine = Items.Hex(luck.Next(3) == 0 ? 0xFFA03A : 0xFF4A3A),
+                shape = captain ? new Vector3(1.75f, 1.55f, 1.7f) : new Vector3(Next(0.80f, 1.05f), Next(0.72f, 0.9f), Next(0.66f, 0.88f)), extras = captain ? 13 : 4 + luck.Next(2) * 8
+            };
+            d.outer = captain || luck.Next(2) == 0;
+            d.speed = captain ? 190f : Next(225f, 300f); d.turn = captain ? 34f : Next(58f, 80f); d.armour = captain ? 520f : 62f + 22f * d.grade;
+            return d;
         }
     }
 
@@ -168,7 +239,7 @@ namespace Nostravector
         {
             this.save = save;
             save.space ??= new SpaceSave();
-            save.space.parcel ??= new Parcel();
+            save.space.parcel ??= new Parcel(); save.space.ground ??= new Grounded(); save.space.cleared ??= new List<string>(); save.space.dug ??= new List<string>();
             // The Nostra is always there. She came with the story, and she is not for sale.
             if (!Space.ships.Exists(s => s.number == ShipDesign.Nostra)) Space.ships.Insert(0, new OwnedShip());
             Space.flying = Mathf.Clamp(Space.flying, 0, Space.ships.Count - 1);
@@ -217,6 +288,14 @@ namespace Nostravector
             return true;
         }
 
+        // ------------------------------------------------------------ made better
+
+        public const int Best = 3, Rockets = 12;
+        public static int Upgrade(int from) => new[] { 9000, 28000, 75000 }[Mathf.Clamp(from, 0, 2)];
+        /// <summary>What her shield holds, and what one bolt of hers does.</summary>
+        public float Shield => (55f + Flown.armour * 0.45f) * (1f + 0.35f * Space.shields);
+        public float Bolt => 13f * (1f + 0.22f * Flown.grade) * (Flown.make == ShipDesign.Make.Interceptor ? 1.15f : 1f) * (1f + 0.30f * Space.guns);
+
         public void Fly(int slot) { if (slot < Count) Space.flying = slot; }
         public void Earn(int credits) => Space.credits += credits;
         public bool Pay(int credits)
@@ -245,6 +324,7 @@ namespace Nostravector
             if (Jumps(to) != null) return false;
             Space.cells -= Cells(Galaxy.Distance(Galaxy.Get(Space.system) ?? Galaxy.Sol, to));
             Space.system = to.id;
+            Space.port = "";
             Space.docked = false;
             return true;
         }

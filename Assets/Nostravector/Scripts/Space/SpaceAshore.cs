@@ -1,0 +1,470 @@
+using System.Collections;
+using System.Linq;
+using Unity.Mathematics;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+using Random = UnityEngine.Random;
+
+namespace Nostravector
+{
+    /// <summary>
+    /// Down onto a world, on foot there, and up again, all without leaving space. While they walk, the scene is turned so that up is up
+    /// for them, and laid out again around their feet every few steps, because the ground they walk on is round.
+    /// </summary>
+    public partial class SpaceDirector
+    {
+        Heavens.Body on;
+        double3 shipAt;
+        Quaternion shipTurn;
+        float height, rising, fuel = 1f;
+        Transform camp;
+        Light torch, fill;
+
+        static bool Landable(Heavens.Body b) => b != null && !b.relief.gas && !b.pictured;
+
+        /// <summary>Somewhere under her that is dry and nearly level, or nothing.</summary>
+        Vector3? Spot(Heavens.Body b)
+        {
+            var below = (Vector3)(float3)math.normalize(here - b.at);
+            var a = Vector3.Cross(below, heading * Vector3.right).normalized;
+            var c = Vector3.Cross(a, below);
+            for (int ring = 0; ring < 5; ring++)
+                for (int i = 0; i < (ring == 0 ? 1 : 8); i++)
+                {
+                    float turn = i * Mathf.PI * 0.25f, far = ring * 22f / b.radius;
+                    var way = (below + (a * Mathf.Cos(turn) + c * Mathf.Sin(turn)) * far).normalized;
+                    if (Level(b, way)) return way;
+                }
+            return null;
+        }
+
+        static bool Level(Heavens.Body b, Vector3 way)
+        {
+            var r = b.relief;
+            float h = r.Height(way);
+            if (r.wet && h < 1.2f) return false;
+            var a = Vector3.Cross(way, Mathf.Abs(way.y) < 0.9f ? Vector3.up : Vector3.right).normalized;
+            var c = Vector3.Cross(a, way);
+            for (int i = 0; i < 6; i++)
+            {
+                float t = i * Mathf.PI / 3f, q = r.Height((way + (a * Mathf.Cos(t) + c * Mathf.Sin(t)) * (9f / r.radius)).normalized);
+                if (Mathf.Abs(q - h) > 3.4f) return false;
+            }
+            return true;
+        }
+
+        double3 Ground(Heavens.Body b, Vector3 way) => b.at + (double3)(float3)way * (double)(b.radius + b.relief.Height(way));
+
+        // ------------------------------------------------------------ down
+
+        IEnumerator Touch(Heavens.Body b, Vector3 way)
+        {
+            doing = Doing.Lands;
+            pulsing = false;
+            ui.Letterbox(true);
+            foreach (var h in burning) h.Hide();
+            Sound(motor, 0.4f);
+            if (ship.transform.Find("Legs") == null) SpaceStation.Legs(ship.transform, Ship);
+            var from = here;
+            var goal = Ground(b, way) + (double3)(float3)way * (double)SpaceStation.Stand;
+            var had = heading;
+            var flat = Vector3.ProjectOnPlane(heading * Vector3.forward, way);
+            var turn = Quaternion.LookRotation(flat.sqrMagnitude > 0.01f ? flat : Vector3.Cross(way, Vector3.right), way);
+            var eye0 = eyeAt;
+            float far = (float)math.length(goal - from), long_ = Mathf.Clamp(far / 24f, 3.2f, 7f), start = view.fieldOfView, puff = 0f;
+            NoDust();
+            Color soil = Galaxy.Colour(b.world.low, Color.gray);
+            for (float t = 0f; t < long_ + 0.5f; t += Time.deltaTime)
+            {
+                float dt = Time.deltaTime, u = Mathf.Clamp01(t / long_), across = Mathf.SmoothStep(0f, 1f, Mathf.Min(1f, u * 1.6f)), sink = 1f - Mathf.Pow(1f - u, 2.2f);
+                // First over the spot, then straight down onto it
+                var hover = goal + (double3)(float3)way * (double)(math.dot(from - goal, (double3)(float3)way) * (1f - sink));
+                here = math.lerp(from + (hover - goal) - (double3)(float3)way * math.dot(from - goal, (double3)(float3)way), hover, across);
+                heading = Quaternion.Slerp(had, turn, Mathf.SmoothStep(0f, 1f, Mathf.Min(1f, u * 1.5f)));
+                float above = (float)math.length(here - goal);
+                ship.transform.SetPositionAndRotation(Vector3.zero, heading * Quaternion.Euler(Mathf.Sin(u * Mathf.PI) * -4f, 0f, Mathf.Sin(t * 1.3f) * 1.4f * (1f - u)));
+                ship.thrust = Mathf.Lerp(0.75f, 0f, Mathf.Clamp01((u - 0.72f) / 0.28f));
+                engine.volume = 0.26f * (1f - u * 0.8f) * GameSettings.Master * GameSettings.Effects;
+                engine.pitch = 0.6f + 0.2f * (1f - u);
+                if (above < 34f && u < 1f && (puff -= dt) <= 0f)
+                {
+                    puff = 0.09f;
+                    float a = Random.value * 6.283f;
+                    var side = turn * new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                    blasts.Puff(goal + (double3)(float3)(side * Random.Range(5f, 13f) - way * 1f), Random.Range(4f, 8f), side * Random.Range(7f, 15f) + way * 1.5f, soil);
+                }
+                var eye = turn * new Vector3(Mathf.Lerp(8f, 27f, u), Mathf.Lerp(13f, 6.5f, u), Mathf.Lerp(-50f, -36f, u)) + (Vector3)(float3)(goal - here) * (0.35f * u);
+                eyeAt = Vector3.Lerp(eye0, eye, Mathf.SmoothStep(0f, 1f, Mathf.Min(1f, u * 2f)));
+                eyeAt = Above(b, eyeAt, way, 2.5f);
+                view.transform.SetPositionAndRotation(eyeAt, Quaternion.LookRotation(heading * ship.Heart - eyeAt, Vector3.Slerp(had * Vector3.up, way, u * 1.6f)));
+                view.fieldOfView = Mathf.Lerp(start, 54f, u);
+                if (t >= long_ && t - dt < long_) { Sound(thud, 0.7f, 0.6f); }
+                yield return null;
+            }
+            shipAt = goal; shipTurn = turn;
+            space.ground = new Grounded { world = b.world.id, x = way.x, y = way.y, z = way.z, yaw = Yaw(way, turn) };
+            for (; black < 1f; black = Mathf.MoveTowards(black, 1f, Time.deltaTime / 0.35f)) { ui.Black = black; yield return null; }
+            Ashore(b, true);
+        }
+
+        /// <summary>A direction on the ground as one number, so that it can be kept: degrees from where the north pole is.</summary>
+        static Quaternion Facing(Vector3 up, float yaw)
+        {
+            var north = Vector3.ProjectOnPlane(Mathf.Abs(up.y) < 0.99f ? Vector3.up : Vector3.forward, up).normalized;
+            return Quaternion.LookRotation(Quaternion.AngleAxis(yaw, up) * north, up);
+        }
+        static float Yaw(Vector3 up, Quaternion turn)
+        {
+            var north = Vector3.ProjectOnPlane(Mathf.Abs(up.y) < 0.99f ? Vector3.up : Vector3.forward, up).normalized;
+            return Vector3.SignedAngle(north, turn * Vector3.forward, up);
+        }
+
+        /// <summary>A point of the scene, lifted out of the ground if it is in it.</summary>
+        Vector3 Above(Heavens.Body b, Vector3 p, Vector3 up, float least)
+        {
+            var at = here + (double3)(float3)p;
+            var way = (Vector3)(float3)math.normalize(at - b.at);
+            float room = (float)(math.length(at - b.at) - b.radius) - Mathf.Max(b.relief.Height(way), b.relief.wet ? 0f : -9999f);
+            return room < least ? p + up * (least - room) : p;
+        }
+
+        /// <summary>They went to bed on a world, and there they are.</summary>
+        IEnumerator Awake(Heavens.Body b)
+        {
+            doing = Doing.Lands;
+            NoDust();
+            var way = space.ground.Way;
+            shipAt = Ground(b, way) + (double3)(float3)way * (double)SpaceStation.Stand;
+            shipTurn = Facing(way, space.ground.yaw);
+            here = shipAt;
+            ship.thrust = 0f;
+            SpaceStation.Legs(ship.transform, Ship);
+            black = 1f;
+            // Until there is ground to stand on
+            for (float t = 0f; t < 12f; t += Time.deltaTime) { ui.Black = 1f; if (t > 1.2f && b.land != null && b.land.Ready && b.land.Tiles > 30) break; yield return null; }
+            Ashore(b, false);
+        }
+
+        // ------------------------------------------------------------ on foot
+
+        void Ashore(Heavens.Body b, bool fresh)
+        {
+            on = b;
+            doing = Doing.Ashore;
+            ui.Letterbox(false);
+            ui.Flying(false);
+            var up = (Vector3)(float3)math.normalize(shipAt - b.at);
+            var way = ((Vector3)(float3)(shipAt - b.at) + shipTurn * new Vector3(9.5f, 0f, 2f)).normalized;
+            here = Ground(b, way);
+            transform.rotation = Quaternion.identity;
+            Upright(way);
+            if (camp == null) camp = new GameObject("Ashore").transform;
+            walker = PrologueActor.Cast("Wanderer", save.look, catalog, camp);
+            Armoury.Dress(walker, save.look, catalog, save.belongings);
+            Jetpack.Wear(walker, save.look);
+            walker.pace = 0f;
+            walker.terrain = (x, z) => Onto(new Vector3(x, 0f, z)).at.y;
+            feet = Vector3.zero;
+            height = rising = 0f;
+            var to = transform.rotation * (shipTurn * Vector3.forward);
+            facing = orbit = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg + 35f;
+            tilt = 5f;
+            placed = false;
+            engine.volume = 0f;
+            black = 1f;
+            Stands();
+            var w = b.world;
+            if (fresh)
+            {
+                ui.Notice("YOU ARE STANDING ON", w.name.ToUpperInvariant(), 7f, string.Join("  \u00b7  ", new[] { w.type, w.weather, w.Temperature }.Where(t => !string.IsNullOrEmpty(t))) + (Mobile.On ? "" : "\nSpace jumps, and hold it to fly.  Shift runs.  E picks things up"));
+                Snapshot();
+            }
+        }
+
+        /// <summary>Turns everything so that this direction of the world points up, and as little as possible otherwise.</summary>
+        void Upright(Vector3 way)
+        {
+            var had = transform.rotation;
+            transform.rotation = Quaternion.FromToRotation(had * way, Vector3.up) * had;
+        }
+
+        /// <summary>The ground under a place of the scene, and how high it lies above the sea.</summary>
+        (Vector3 at, Vector3 way, float high) Onto(Vector3 p)
+        {
+            var from = here - on.at;
+            var back = Quaternion.Inverse(transform.rotation);
+            var to = from + (double3)(float3)(back * new Vector3(p.x, 0f, p.z));
+            var way = (Vector3)(float3)math.normalize(to);
+            float h = on.relief.Height(way);
+            var ground = (double3)(float3)way * (double)(on.radius + h);
+            return (transform.rotation * (Vector3)(float3)(ground - from), way, h);
+        }
+
+        void Stands()
+        {
+            ship.transform.localPosition = (Vector3)(float3)(shipAt - here);
+            ship.transform.localRotation = shipTurn;
+            ship.thrust = 0f;
+        }
+
+        void Stroll(Keys keys, float dt)
+        {
+            orbit += keys.turn.x * 1.5f;
+            tilt = Mathf.Clamp(tilt - keys.turn.y * 1.5f, -38f, 70f);
+            float a = orbit * Mathf.Deg2Rad, size = walker.Body.Height / 1.85f;
+            var way = new Vector3(keys.move.x * Mathf.Cos(a) + keys.move.y * Mathf.Sin(a), 0f, keys.move.y * Mathf.Cos(a) - keys.move.x * Mathf.Sin(a));
+            float pace = way.magnitude * (keys.sprint ? 8.4f : 4.4f) * size;
+            walker.pace = Mathf.MoveTowards(walker.pace, pace, dt * (height > 0f ? 8f : 24f));
+            if (way.sqrMagnitude > 0.01f)
+            {
+                facing = Mathf.MoveTowardsAngle(facing, Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg, 640f * dt);
+                var (now, _, _) = Onto(feet);
+                var step = feet + way.normalized * (walker.pace * dt);
+                var (then, _, deep) = Onto(step);
+                // Not up a wall, and not into deep water
+                float run = Mathf.Max(0.001f, walker.pace * dt), climbs = (then.y - now.y) / run;
+                if (height > 0.3f || !(climbs > 1.5f) && !(on.relief.wet && deep < -0.7f && deep < on.relief.Height(Onto(feet).way))) feet = new Vector3(then.x, 0f, then.z);
+                else walker.pace = Mathf.Min(walker.pace, 1f);
+            }
+            // The smaller the world, the less it holds on to them
+            float pull = 9.8f * Mathf.Lerp(0.28f, 1f, Mathf.InverseLerp(700f, 7000f, on.radius));
+            bool grounded = height <= 0f;
+            if (grounded && keys.jump) { rising = 4.6f; height = 0.01f; Sound(thud, 0.12f, 1.4f); }
+            bool flies = !grounded && keys.hold && fuel > 0f && rising < 4f;
+            fuel = Mathf.MoveTowards(fuel, flies ? 0f : 1f, dt * (flies ? 0.30f : grounded ? 0.8f : 0f));
+            if (!grounded || rising > 0f)
+            {
+                rising += (flies ? 17f : -pull) * dt;
+                rising = Mathf.Clamp(rising, -24f, 7f);
+                height += rising * dt;
+                if (height <= 0f) { if (rising < -4f) Sound(thud, Mathf.Clamp01(-rising / 18f), 0.8f); walker.squash = Mathf.Clamp01(-rising / 12f); height = 0f; rising = 0f; }
+            }
+            walker.airborne = height > 0.05f;
+            walker.climb = rising;
+            walker.thrust = flies ? 1f : 0f;
+            var (ground, up, _) = Onto(feet);
+            feet = ground;
+            walker.ground = feet + new Vector3(0f, height, 0f);
+            walker.yaw = facing;
+            walker.Pose(dt);
+            if (walker.Stepped && height <= 0f) Sound(thud, 0.05f, 1.7f);
+            Behind(size, dt);
+
+            // The ground is round. Every few steps it is laid out again around them.
+            if (feet.x * feet.x + feet.z * feet.z > 20f * 20f)
+            {
+                var had = transform.rotation;
+                var was = feet;
+                here = Ground(on, up);
+                Upright(up);
+                var turned = transform.rotation * Quaternion.Inverse(had);
+                eye = turned * (eye - was); focusAt = turned * (focusAt - was);
+                feet = Vector3.zero;
+                walker.ground = new Vector3(0f, height, 0f);
+                walker.transform.position = turned * (walker.transform.position - was);
+                view.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(focusAt - eye));
+                Stands();
+            }
+
+            string offer = null;
+            System.Action does = null;
+            float toShip = Vector3.ProjectOnPlane((Vector3)(float3)(shipAt - here) - Quaternion.Inverse(transform.rotation) * feet, up).magnitude;
+            var find = on.land != null && height < 1f ? on.land.Near(up, 3.4f) : null;
+            if (find != null) { offer = $"Dig out {find.many} {Items.Called(find.id)}"; does = () => Dig(find); }
+            else if (toShip < 13f) { offer = $"Take off in the {Ship.name}"; does = () => StartCoroutine(Rise()); }
+            ui.Prompt(offer);
+            if (keys.use && does != null) { ui.Prompt(null); does(); }
+
+            ui.MarksBegin();
+            if (toShip > 40f) ui.Mark(view, ship.transform.TransformPoint(ship.Heart + new Vector3(0f, 6f, 0f)), Ship.name.ToUpperInvariant(), $"{toShip:N0} m", Ship.engine);
+            ui.MarksEnd();
+        }
+
+        void Behind(float size, float dt)
+        {
+            var focus = walker.ground + new Vector3(0f, 1.42f * size, 0f);
+            reach = Mathf.Lerp(reach, (4.6f + 0.25f * walker.pace) * size, 1f - Mathf.Exp(-dt * 3f));
+            var turn = Quaternion.Euler(tilt, orbit, 0f);
+            focus += turn * new Vector3(0.35f * size, 0f, 0f);
+            var wanted = focus - turn * new Vector3(0f, 0f, reach);
+            wanted.y = Mathf.Max(wanted.y, Mathf.Max(Onto(wanted).at.y, on.relief.wet ? Onto(wanted).at.y - Onto(wanted).high : -9999f) + 0.45f);
+            if (!placed) { focusAt = focus; eye = wanted; placed = true; }
+            eye += focus - focusAt;
+            focusAt = focus;
+            eye = Vector3.Lerp(eye, wanted, 1f - Mathf.Exp(-dt * 20f));
+            view.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(focusAt - eye));
+            view.fieldOfView = Mathf.Lerp(view.fieldOfView, 58f, 1f - Mathf.Exp(-dt * 6f));
+            walker.Body.gameObject.SetActive((walker.ground + new Vector3(0f, 1.3f, 0f) - eye).sqrMagnitude > 0.65f);
+        }
+
+        // ------------------------------------------------------------ what lies there
+
+        string Key(Heavens.Body b, WorldLand.Deposit d) => $"{heavens.system.id}/{b.world.id}/{Mathf.RoundToInt(d.way.x * 30000f)},{Mathf.RoundToInt(d.way.y * 30000f)},{Mathf.RoundToInt(d.way.z * 30000f)}";
+        bool Dug(Heavens.Body b, WorldLand.Deposit d) => space.dug.Contains(Key(b, d));
+
+        void Dig(WorldLand.Deposit d)
+        {
+            space.dug.Add(Key(on, d));
+            // By the time somebody has found so many, the first may have grown again
+            if (space.dug.Count > 300) space.dug.RemoveAt(0);
+            on.land.Take(d);
+            save.belongings.Add(d.id, d.many);
+            ui.Gain($"+{d.many}  {Items.Called(d.id)}");
+            Sound(smash, 0.35f, 1.3f);
+            Sound(ping, 0.3f, 1.4f);
+        }
+
+        // ------------------------------------------------------------ and up
+
+        IEnumerator Rise()
+        {
+            doing = Doing.Rises;
+            ui.Prompt(null);
+            ui.MarksBegin(); ui.MarksEnd();
+            for (; black < 1f; black = Mathf.MoveTowards(black, 1f, Time.deltaTime / 0.3f)) { ui.Black = black; yield return null; }
+            Destroy(walker.gameObject);
+            walker = null;
+            ui.Letterbox(true);
+            transform.rotation = Quaternion.identity;
+            here = shipAt;
+            heading = shipTurn;
+            rate = Vector2.zero; rolling = 0f;
+            var up = (Vector3)(float3)math.normalize(shipAt - on.at);
+            Sound(motor, 0.5f);
+            Color soil = Galaxy.Colour(on.world.low, Color.gray);
+            var from = heading * new Vector3(24f, 5f, -34f);
+            float puff = 0f;
+            const float Long = 4.2f;
+            for (float t = 0f; t < Long; t += Time.deltaTime)
+            {
+                float dt = Time.deltaTime, u = t / Long, lift = u * u * 95f, away = Mathf.Pow(Mathf.Clamp01((u - 0.45f) / 0.55f), 2f) * 80f;
+                here = shipAt + (double3)(float3)(up * lift + shipTurn * Vector3.forward * away);
+                heading = shipTurn * Quaternion.Euler(-16f * Mathf.SmoothStep(0f, 1f, (u - 0.35f) / 0.5f), 0f, 0f);
+                ship.transform.SetPositionAndRotation(Vector3.zero, heading);
+                ship.thrust = Mathf.Lerp(0.35f, 1f, u);
+                engine.volume = (0.14f + 0.22f * u) * GameSettings.Master * GameSettings.Effects;
+                engine.pitch = 0.6f + 0.35f * u;
+                if (lift < 26f && (puff -= dt) <= 0f)
+                {
+                    puff = 0.08f;
+                    float a = Random.value * 6.283f; var side = shipTurn * new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                    blasts.Puff(shipAt + (double3)(float3)(side * Random.Range(4f, 12f) - up * 2f), Random.Range(4f, 8f), side * Random.Range(8f, 17f) + up * 1.5f, soil);
+                }
+                eyeAt = Vector3.Lerp(from + (Vector3)(float3)(shipAt - here) * 0.5f, heading * new Vector3(0f, 9f, -52f), Mathf.SmoothStep(0f, 1f, u));
+                eyeAt = Above(on, eyeAt, up, 2.5f);
+                view.transform.SetPositionAndRotation(eyeAt, Quaternion.LookRotation(heading * Vector3.Lerp(ship.Heart, new Vector3(0f, 7f, 90f), u * u) - eyeAt, up));
+                view.fieldOfView = 58f;
+                black = Mathf.Clamp01(1f - t / 0.4f);
+                ui.Black = black;
+                yield return null;
+            }
+            var legs = ship.transform.Find("Legs");
+            if (legs != null) Destroy(legs.gameObject);
+            on = null;
+            space.ground = new Grounded();
+            speed = 70f;
+            push = 0.7f;
+            ui.Letterbox(false);
+            ui.Flying(true);
+            doing = Doing.Flies;
+            Snapshot();
+        }
+
+        // ------------------------------------------------------------ light
+
+        static readonly int TorchId = Shader.PropertyToID("_NVTorch"), TorchColour = Shader.PropertyToID("_NVTorchColour");
+
+        void Lamps()
+        {
+            torch = new GameObject("Torch").AddComponent<Light>();
+            torch.type = LightType.Point; torch.shadows = LightShadows.None; torch.color = new Color(1f, 0.86f, 0.66f); torch.range = 14f; torch.enabled = false;
+            // The gas all around shines a little on the side the star does not see
+            fill = new GameObject("Fill").AddComponent<Light>();
+            fill.type = LightType.Directional; fill.shadows = LightShadows.None; fill.intensity = 0f;
+        }
+
+        /// <summary>The star as it stands here: behind a world it is night, low in the air it is red, and in the dark somebody has a lamp.</summary>
+        void Daylight()
+        {
+            if (inside != null) { torch.enabled = false; fill.intensity = 0f; Shader.SetGlobalVector(TorchColour, Vector4.zero); return; }
+            var up = Vector3.up;
+            float day = 1f;
+            var toStar = -key.transform.forward;
+            var c = heavens.light;
+            if (heavens.Within != null)
+            {
+                up = transform.rotation * (Vector3)(float3)math.normalize(here - heavens.Within.at);
+                float mu = Vector3.Dot(up, toStar);
+                day = Mathf.Lerp(1f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.06f, 0.10f, mu)), heavens.Depth);
+                if (heavens.Within.relief.air) c = Color.Lerp(c, new Color(1f, 0.46f, 0.22f), heavens.Depth * Mathf.InverseLerp(0.36f, 0f, mu) * 0.8f);
+            }
+            key.color = c;
+            key.intensity = Sunlight * heavens.Lightness * day;
+            fill.transform.rotation = Quaternion.LookRotation(toStar + new Vector3(0.2f, -0.5f, 0.1f));
+            fill.color = Color.Lerp(RenderSettings.ambientEquatorColor, Color.white, 0.25f);
+            fill.intensity = 0.42f * (1f - 0.7f * heavens.Depth);
+
+            float dark = 1f - heavens.Lightness * day;
+            bool walks = doing == Doing.Ashore;
+            torch.enabled = walks && dark > 0.35f;
+            var at = Vector3.zero;
+            float far = 0f, strong = 0f;
+            if (walks && walker != null)
+            {
+                at = walker.ground + Quaternion.Euler(0f, facing, 0f) * new Vector3(0.3f, 2.1f, 0.9f);
+                far = 17f; strong = 26f * dark;
+                torch.transform.position = at + new Vector3(0f, 0.4f, 0f);
+                torch.intensity = 16f * dark;
+            }
+            else if (heavens.Within != null && doing is Doing.Flies or Doing.Lands or Doing.Rises)
+            {
+                at = ship.transform.position + ship.transform.rotation * new Vector3(0f, 1f, 22f);
+                far = 210f; strong = 5200f * dark * dark;
+            }
+            Shader.SetGlobalVector(TorchId, new Vector4(at.x, at.y, at.z, far));
+            Shader.SetGlobalVector(TorchColour, new Vector4(strong, strong * 0.84f, strong * 0.62f, 0f));
+        }
+
+        // ------------------------------------------------------------ the picture as a whole
+
+        VolumeProfile look;
+        Bloom bloom;
+        ChromaticAberration fringe;
+        LensDistortion bend;
+        float shadows;
+
+        /// <summary>Space glows more than the rest of the game, and shadows reach further: a ship is longer than a room.</summary>
+        void Eye()
+        {
+            look = ScriptableObject.CreateInstance<VolumeProfile>();
+            bloom = look.Add<Bloom>();
+            bloom.threshold.Override(0.95f); bloom.intensity.Override(0.85f); bloom.scatter.Override(0.74f);
+            fringe = look.Add<ChromaticAberration>();
+            fringe.intensity.Override(0f);
+            bend = look.Add<LensDistortion>();
+            bend.intensity.Override(0f);
+            var grade = look.Add<ColorAdjustments>();
+            grade.contrast.Override(12f); grade.saturation.Override(10f); grade.postExposure.Override(0.35f);
+            var v = new GameObject("Space grade").AddComponent<Volume>();
+            v.isGlobal = true; v.priority = 5f; v.sharedProfile = look;
+            if (UniversalRenderPipeline.asset != null) { shadows = UniversalRenderPipeline.asset.shadowDistance; UniversalRenderPipeline.asset.shadowDistance = PhoneGraphics.Sparing ? 90f : 190f; }
+        }
+
+        void Lens(float fast, float jolt)
+        {
+            if (fringe == null) return;
+            bool calm = GameSettings.ReducedMotion;
+            fringe.intensity.value = calm ? 0f : Mathf.Clamp01(0.55f * fast + 0.5f * jolt);
+            bend.intensity.value = calm ? 0f : -0.24f * fast;
+        }
+
+        void Closes()
+        {
+            if (shadows > 0f && UniversalRenderPipeline.asset != null) UniversalRenderPipeline.asset.shadowDistance = shadows;
+            shadows = 0f;
+            Shader.SetGlobalVector(TorchColour, Vector4.zero);
+            if (look != null) Destroy(look);
+        }
+    }
+}

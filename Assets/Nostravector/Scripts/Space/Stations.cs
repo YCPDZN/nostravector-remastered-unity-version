@@ -5,8 +5,9 @@ using UnityEngine;
 namespace Nostravector
 {
     /// <summary>
-    /// Every system has a space station, and none is called like another. What it is called, who keeps it, what it pays and in what light it
-    /// lies follows from the system, so nothing of it is saved. Outside it is a long keel with a lit mouth in it and two wheels around it;
+    /// Every system has a great space station, every other world in it a smaller one, and in some systems pirates keep one of their own.
+    /// None is called like another. What a station is called, who keeps it, what it pays and in what light it lies follows from the system
+    /// and the world, so nothing of it is saved. Outside it is a long keel with a lit mouth in it and two wheels around it;
     /// inside is one great hall with landing pads, and a terrace at its end.
     /// </summary>
     public class SpaceStation
@@ -17,6 +18,15 @@ namespace Nostravector
         static readonly string[] Moods = { "Calm", "Watchful", "Uneasy", "Contested" };
         static readonly int[] Lights = { 0xFF7AB8, 0x5AD8FF, 0xFFB45A, 0x8CFF9A, 0xB48CFF, 0xFF6A5A, 0x6AFFE0, 0xFFE27A };
 
+        static readonly string[] Small = { "Platform", "Depot", "Relay", "Spindle", "Perch", "Post", "Tether", "Yard", "Stopover", "Lookout", "Mooring", "Span" };
+        static readonly string[] Foul = { "Black", "Gutted", "Broken", "Rusted", "Crooked", "Drowned", "Hollow", "Hanged", "Burnt", "Blind", "Red", "Starved", "Splintered", "Nameless", "Bitter", "Severed", "Howling", "Last", "Tarnished", "Salted", "Cold", "Cursed", "Ragged", "Sunken" };
+        static readonly string[] Lairs = { "Maw", "Crown", "Anchor", "Tooth", "Gallows", "Lantern", "Nest", "Hook", "Throne", "Knuckle", "Cradle", "Wake", "Coffin", "Bargain", "Eye", "Hand", "Mercy", "Rib", "Chapel", "Spur", "Talon", "Kettle", "Noose", "Fortune" };
+
+        public enum Kind { Great, Outpost, Den }
+        public readonly Kind kind;
+        /// <summary>Which of the stations of its system it is: empty for the great one, the world it belongs to, or "den".</summary>
+        public readonly string id = "";
+        public readonly StarWorld world;
         public readonly StarSystem system;
         public readonly string name, realm, trade, mood;
         /// <summary>0 to 3.</summary>
@@ -29,31 +39,102 @@ namespace Nostravector
         public readonly int seed;
 
         static readonly Dictionary<string, SpaceStation> known = new Dictionary<string, SpaceStation>();
-        public static SpaceStation Of(StarSystem system)
+        public static SpaceStation Of(StarSystem system) => known.TryGetValue(system.id, out var s) ? s : known[system.id] = new SpaceStation(system, null, Kind.Great);
+        /// <summary>The one at a world that is not where the great one is.</summary>
+        public static SpaceStation At(StarSystem system, StarWorld world) => known.TryGetValue(system.id + "/" + world.id, out var s) ? s : known[system.id + "/" + world.id] = new SpaceStation(system, world, Kind.Outpost);
+        /// <summary>The pirates of that system, or null. They like it where nobody looks after things.</summary>
+        public static SpaceStation Den(StarSystem system)
         {
-            if (known.TryGetValue(system.id, out var s)) return s;
-            return known[system.id] = new SpaceStation(system);
+            if (known.TryGetValue(system.id + "/den", out var s)) return s;
+            int seed = Of(system).seed;
+            bool lives = system.id == "sol" || (seed / 7) % 100 < (Of(system).realm == "Unclaimed" ? 58 : 26);
+            return known[system.id + "/den"] = lives ? new SpaceStation(system, null, Kind.Den) : null;
         }
 
-        SpaceStation(StarSystem system)
+        /// <summary>Some worlds are called like others far away, so all names are given out once, in the same order for everybody.</summary>
+        static Dictionary<string, (string name, int number)> names;
+        static (string name, int number) Named(StarSystem system, StarWorld world)
+        {
+            if (names == null)
+            {
+                names = new Dictionary<string, (string, int)>();
+                var used = new HashSet<string>();
+                foreach (var y in Galaxy.Systems) used.Add(Of(y).name);
+                int number = 0;
+                foreach (var y in Galaxy.Systems)
+                    foreach (var w in y.worlds)
+                    {
+                        if (w.kind == "station" || w.minor) continue;
+                        int k = w.seed;
+                        string name = $"{w.name} {Small[k % Small.Length]}";
+                        while (!used.Add(name)) name = $"{w.name} {Small[++k % Small.Length]}";
+                        names[y.id + "/" + w.id] = (name, number++);
+                    }
+            }
+            return names.TryGetValue(system.id + "/" + world.id, out var n) ? n : (world.name + " Station", 0);
+        }
+        /// <summary>The world that outpost hangs over, and how many before it hang over another one of the same name.</summary>
+        public static (string name, int before) WorldOf(int outpost)
+        {
+            if (worlds == null)
+            {
+                Named(Galaxy.Sol, Galaxy.Sol.worlds[0]);
+                worlds = new (string, int)[names.Count];
+                var met = new Dictionary<string, int>();
+                foreach (var y in Galaxy.Systems)
+                    foreach (var w in y.worlds)
+                    {
+                        if (!names.TryGetValue(y.id + "/" + w.id, out var n)) continue;
+                        met.TryGetValue(w.name, out int before);
+                        met[w.name] = before + 1;
+                        worlds[n.number] = (w.name, before);
+                    }
+            }
+            return worlds[outpost % worlds.Length];
+        }
+        static (string name, int before)[] worlds;
+        /// <summary>For an outpost: the how many-th of all of them it is.</summary>
+        public int Number => kind == Kind.Outpost ? Named(system, world).number : 0;
+        public static int Outposts { get { Named(Galaxy.Sol, Galaxy.Sol.worlds[0]); return names.Count; } }
+
+        SpaceStation(StarSystem system, StarWorld world, Kind kind)
         {
             this.system = system;
+            this.world = world;
+            this.kind = kind;
+            id = kind == Kind.Den ? "den" : world?.id ?? "";
             seed = 31;
-            foreach (char c in system.id) seed = unchecked(seed * 131 + c) & 0x7FFFFFF;
+            foreach (char c in system.id + (id.Length > 0 ? "/" + id : "")) seed = unchecked(seed * 131 + c) & 0x7FFFFFF;
             var luck = new System.Random(seed);
+            if (kind == Kind.Den)
+            {
+                // A walk through all pairs of words that comes back to none before it has been to every one.
+                int pair = (Array.IndexOf(Galaxy.Systems, system) * 139 + 11) % (Foul.Length * Lairs.Length);
+                name = $"The {Foul[pair % Foul.Length]} {Lairs[pair / Foul.Length]}";
+                realm = "Pirates"; trade = "Black market"; mood = "Lawless";
+                wealth = 1 + luck.Next(3);
+                // They ask nothing about where it comes from, and warp cells cost what they cost
+                gives = 1.34f + 0.12f * (float)luck.NextDouble(); asks = 1.45f + 0.2f * (float)luck.NextDouble();
+                light = Items.Hex(0xFF4A32); other = Items.Hex(luck.Next(2) == 0 ? 0xFFA03A : 0x9CFF5A);
+                return;
+            }
             // One of them is in the browser game already.
-            var real = Array.Find(system.worlds, w => w.kind == "station");
-            name = real != null ? real.name : system.id == "sol" ? "Sol Reach" : $"{system.name} {Kinds[luck.Next(Kinds.Length)]}";
-            realm = Galaxy.Realm(system.Flag(3));
+            var real = kind == Kind.Great ? Array.Find(system.worlds, w => w.kind == "station") : null;
+            name = kind == Kind.Outpost ? Named(system, world).name : real != null ? real.name : system.id == "sol" ? "Sol Reach" : $"{system.name} {Kinds[luck.Next(Kinds.Length)]}";
+            realm = Galaxy.Realm(kind == Kind.Outpost ? world.Flag(3) : system.Flag(3));
             if (realm.Length == 0) realm = "Unclaimed";
             trade = Trades[luck.Next(Trades.Length)];
-            wealth = Mathf.Clamp(luck.Next(4) + (Galaxy.Banner(realm).HasValue ? 1 : 0) - (luck.Next(3) == 0 ? 1 : 0), 0, 3);
+            wealth = Mathf.Clamp(luck.Next(4) + (Galaxy.Banner(realm).HasValue ? 1 : 0) - (luck.Next(3) == 0 ? 1 : 0) - (kind == Kind.Outpost ? 1 : 0), 0, 3);
             mood = Moods[system.id == "sol" ? 3 : luck.Next(4)];
             gives = 0.82f + 0.13f * wealth + 0.10f * (float)luck.NextDouble();
             asks = 1.20f - 0.09f * wealth + 0.08f * (float)luck.NextDouble();
             light = Galaxy.Banner(realm) is Color32 banner ? Color.Lerp(banner, Color.white, 0.18f) : Items.Hex(Lights[luck.Next(Lights.Length)]);
             other = Items.Hex(Lights[luck.Next(Lights.Length)]);
         }
+        /// <summary>0 to 3: how likely it is that somebody jumps on a ship here.</summary>
+        public int Danger => kind == Kind.Den ? 3 : Array.IndexOf(Moods, mood);
+        /// <summary>The ships on its pads.</summary>
+        public int[] Sold => kind == Kind.Great ? ShipDesign.Sold(system) : kind == Kind.Outpost ? ShipDesign.Sold(Number) : Array.Empty<int>();
 
         // ------------------------------------------------------------ what it buys
 
@@ -64,7 +145,7 @@ namespace Nostravector
         };
         public int Pays(string id) => Mathf.Max(1, Mathf.RoundToInt(Array.Find(Goods, g => g.id == id).worth * gives));
         public int Cell => Mathf.RoundToInt(850f * asks / 10f) * 10;
-        public int Repair => 40;
+        public int Rocket => Mathf.RoundToInt(320f * asks / 10f) * 10;
 
         // ============================================================ outside
 
@@ -77,10 +158,12 @@ namespace Nostravector
             var root = new GameObject(name).transform;
             root.SetParent(parent, false);
             var pen = new Pen().Seed(seed);
-            Color plate = Color.Lerp(Items.Hex(0x7C848E), light, 0.10f), dark = Items.Hex(0x343A44), deep = Items.Hex(0x14171E);
+            bool lair = kind == Kind.Den, small = kind == Kind.Outpost;
+            Color plate = lair ? Items.Hex(0x57443A) : Color.Lerp(Items.Hex(0x9AA2AC), light, 0.10f), dark = lair ? Items.Hex(0x2A2220) : Items.Hex(0x3C434E), deep = Items.Hex(0x14171E);
+            int lengths = small ? 3 : 6;
             float w = MouthWide * 0.5f + 22f, h = MouthHigh * 0.5f + 20f;
-            // The keel, in six segments that get thinner towards the stern
-            for (int i = 0; i < 6; i++)
+            // The keel, in segments that get thinner towards the stern
+            for (int i = 0; i < lengths; i++)
             {
                 float z1 = Mouth - 12f - i * 108f, z0 = z1 - 104f, a = 1f - i * 0.085f, b = 1f - (i + 1) * 0.085f;
                 Hull(pen, z0, z1, w * b, h * b, w * a, h * a, Pen.Shade(plate, 0.92f + 0.12f * pen.Next()));
@@ -109,32 +192,121 @@ namespace Nostravector
             pen.Shine(Pen.Shade(light, 0.55f)).Box(0f, 0f, Mouth - 38f, MouthWide * 0.92f, MouthHigh * 0.82f, 1f);
             for (int i = 0; i < 5; i++) pen.Shine(Pen.Shade(light, 0.75f)).Box(0f, -MouthHigh * 0.5f + 0.5f, Mouth - 32f + i * 8f, MouthWide * 0.3f, 0.6f, 1.2f);
             // A tower on its back, and masts at the stern
-            pen.Paint(plate).Box(0f, h * 0.8f + 34f, 40f, 34f, 70f, 74f, 0.62f).Paint(dark).Box(0f, h * 0.8f + 74f, 36f, 26f, 14f, 50f, 0.8f);
-            pen.Shine(Items.Hex(0xFFE2AE)).Box(0f, h * 0.8f + 75f, 36f, 26.8f, 3f, 50.8f);
-            foreach (int s in new[] { -1, 0, 1 }) pen.Paint(dark).Tube(new Vector3(s * 18f, s == 0 ? 14f : 0f, -330f), new Vector3(s * 26f, s == 0 ? 22f : -4f, -430f - 40f * (s == 0 ? 1f : 0f)), 2.2f, 0.5f, 8);
-            pen.Shine(Items.Hex(0xFF4030)).Dome(new Vector3(0f, 22f, -472f), Vector3.one * 2.4f, -1f, 1f, 8, 4);
-            Shown.Under(root, pen, "Keel");
-            // Two wheels that turn around it, one this way and one that
-            for (int i = 0; i < 2; i++)
+            // What a keel gathers on its back and belly in fifty years: boxes, pipes, tanks and dishes
+            for (int i = 0; i < lengths * 9; i++)
             {
-                pen = new Pen().Seed(seed + i * 77);
-                float r = i == 0 ? 236f : 172f, thick = i == 0 ? 15f : 11f;
-                const int Pieces = 40;
-                for (int k = 0; k < Pieces; k++)
-                {
-                    float a = k / (float)Pieces * Mathf.PI * 2f, b = (k + 1) / (float)Pieces * Mathf.PI * 2f;
-                    Vector3 p = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f) * r, q = new Vector3(Mathf.Cos(b), Mathf.Sin(b), 0f) * r;
-                    pen.Paint(Pen.Shade(k % 5 == 0 ? dark : plate, 0.9f + 0.2f * pen.Next())).Tube(p, q, thick, thick, 8, false);
-                    if (k % 5 != 0) { var m = (p + q) * 0.5f; pen.Shine(k % 2 == 0 ? light : Items.Hex(0xFFE2AE)).Tube(p * (1f - (thick - 0.2f) / r), q * (1f - (thick - 0.2f) / r), 1.1f, 1.1f, 4, false); pen.Shine(light).Tube(m + new Vector3(0f, 0f, thick - 0.4f), m * 1.002f + new Vector3(0f, 0f, thick + 0.8f), 2f, 2f, 6); }
-                }
-                for (int k = 0; k < 4; k++) { float a = (k + 0.5f) * Mathf.PI * 0.5f; var way = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f); pen.Paint(dark).Tube(way * 40f, way * r, 5.5f, 4f, 8, false); }
-                var wheel = new GameObject("Wheel").transform;
-                wheel.SetParent(root, false);
-                wheel.localPosition = new Vector3(0f, 0f, i == 0 ? 90f : -120f);
-                Shown.Under(wheel, pen, "Wheel");
-                wheel.gameObject.AddComponent<Turning>().pace = i == 0 ? 2.2f : -3.1f;
+                float z = Mouth - 40f - pen.Next() * (lengths * 108f - 70f), t = 1f - (Mouth - 12f - z) / 108f * 0.085f, y = pen.Next() < 0.62f ? 1f : -1f, x = (pen.Next() - 0.5f) * w * 1.05f * t, high = pen.Next(2f, 9f);
+                pen.Paint(Pen.Shade(pen.Next() < 0.4f ? dark : plate, pen.Next(0.7f, 1.05f))).Box(x, y * (h * t + high * 0.4f), z, pen.Next(5f, 20f), high, pen.Next(8f, 34f), 0.92f);
+                if (i % 4 == 0) pen.Paint(dark).Tube(new Vector3(x, y * (h * t + 1.5f), z - 30f), new Vector3(x, y * (h * t + 1.5f), z + 30f), 1.4f, 1.4f, 8);
+                if (i % 5 == 0) pen.Shine(lair ? light : Items.Hex(0xFFE2AE)).Box(x, y * (h * t + high * 0.9f + 0.2f), z, 3f, 0.6f, 3f);
             }
+            pen.Paint(plate).Box(0f, h * 0.8f + 34f, 40f, 34f, 70f, 74f, 0.62f).Paint(dark).Box(0f, h * 0.8f + 74f, 36f, 26f, 14f, 50f, 0.8f);
+            pen.Shine(lair ? light : Items.Hex(0xFFE2AE)).Box(0f, h * 0.8f + 75f, 36f, 26.8f, 3f, 50.8f);
+            foreach (int s in new[] { -1, 0, 1 }) pen.Paint(dark).Tube(new Vector3(s * 18f, s == 0 ? 14f : 0f, Stern), new Vector3(s * 26f, s == 0 ? 22f : -4f, Stern - 100f - 40f * (s == 0 ? 1f : 0f)), 2.2f, 0.5f, 8);
+            pen.Shine(Items.Hex(0xFF4030)).Dome(new Vector3(0f, 22f, Stern - 142f), Vector3.one * 2.4f, -1f, 1f, 8, 4);
+            Shown.Under(root, pen, "Keel");
+            if (lair) Lair(root);
+            else if (small)
+            {
+                Wheel(root, 0, 128f, 9f, 170f, 3.4f, plate, dark);
+                // Four wings that drink the light
+                pen = new Pen().Seed(seed + 3);
+                foreach (int s in new[] { -1, 1 })
+                    for (int k = 0; k < 2; k++)
+                    {
+                        float z = 40f - k * 0f, y = (k == 0 ? 1f : -1f) * 34f;
+                        pen.Paint(dark).Tube(new Vector3(s * 40f, 0f, z), new Vector3(s * 250f, y * 2.2f, z), 3f, 1.6f, 8);
+                        for (int q = 0; q < 6; q++)
+                        {
+                            float u = 0.24f + q * 0.135f; var c = Vector3.Lerp(new Vector3(s * 40f, 0f, z), new Vector3(s * 250f, y * 2.2f, z), u);
+                            pen.Paint(new Color(0.07f, 0.12f, 0.30f)).Box(c.x, c.y + 2.2f, z - 34f, 25f, 0.8f, 58f).Box(c.x, c.y + 2.2f, z + 34f, 25f, 0.8f, 58f);
+                            pen.Paint(plate).Box(c.x, c.y + 1.6f, z - 34f, 26.6f, 0.8f, 60f).Box(c.x, c.y + 1.6f, z + 34f, 26.6f, 0.8f, 60f);
+                        }
+                    }
+                Shown.Under(root, pen, "Wings");
+            }
+            else
+            {
+                // Two wheels that turn around it, one this way and one that
+                Wheel(root, 0, 236f, 15f, 90f, 2.2f, plate, dark);
+                Wheel(root, 1, 172f, 11f, -120f, -3.1f, plate, dark);
+            }
+            SpaceSkins.Plated(root, 9f, lair ? 0.95f : 0.42f, 0.6f, lair ? 0.36f : 0.52f);
             return root;
+        }
+        /// <summary>Where its keel ends.</summary>
+        public float Stern => Mouth - 12f - (kind == Kind.Outpost ? 3 : 6) * 108f;
+
+        void Wheel(Transform root, int i, float r, float thick, float z, float pace, Color plate, Color dark)
+        {
+            var pen = new Pen().Seed(seed + i * 77);
+            const int Pieces = 80;
+            for (int k = 0; k < Pieces; k++)
+            {
+                float a = k / (float)Pieces * Mathf.PI * 2f, b = (k + 1) / (float)Pieces * Mathf.PI * 2f;
+                Vector3 p = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f) * r, q = new Vector3(Mathf.Cos(b), Mathf.Sin(b), 0f) * r;
+                bool joint = k % 10 == 0;
+                pen.Paint(Pen.Shade(joint ? dark : plate, 0.9f + 0.2f * pen.Next())).Tube(p, q, joint ? thick * 1.12f : thick, joint ? thick * 1.12f : thick, 14, false);
+                if (joint) continue;
+                var m = (p + q) * 0.5f;
+                pen.Shine(k % 4 < 2 ? light : Items.Hex(0xFFE2AE)).Tube(p * (1f - (thick - 0.2f) / r), q * (1f - (thick - 0.2f) / r), 0.9f, 0.9f, 4, false);
+                foreach (int s in new[] { -1, 1 }) if (pen.Next() < 0.8f) pen.Shine(pen.Next() < 0.7f ? Items.Hex(0xFFE2AE) : light).Box(m + new Vector3(0f, 0f, s * (thick - 0.2f)), new Vector3(2.6f, 2.6f, 1.2f));
+            }
+            for (int k = 0; k < 6; k++)
+            {
+                float a = (k + 0.5f) * Mathf.PI / 3f; var way = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f); var across = new Vector3(-way.y, way.x, 0f) * (thick * 0.45f);
+                pen.Paint(dark).Tube(way * 40f + across, way * r + across, thick * 0.22f, thick * 0.18f, 8, false).Tube(way * 40f - across, way * r - across, thick * 0.22f, thick * 0.18f, 8, false);
+                for (int q = 1; q < 6; q++) { var c = way * Mathf.Lerp(46f, r, q / 6f); pen.Paint(plate).Tube(c + across, c - across, thick * 0.12f, thick * 0.12f, 6, false); }
+            }
+            var wheel = new GameObject("Wheel").transform;
+            wheel.SetParent(root, false);
+            wheel.localPosition = new Vector3(0f, 0f, z);
+            Shown.Under(wheel, pen, "Wheel");
+            wheel.gameObject.AddComponent<Turning>().pace = pace;
+        }
+
+        /// <summary>Where the guns of a den stand.</summary>
+        public static readonly Vector3[] Guns = { new Vector3(92f, 74f, 210f), new Vector3(-92f, 74f, 210f), new Vector3(104f, -78f, -40f), new Vector3(-104f, -78f, -40f) };
+
+        /// <summary>What makes a den of it: a hulk grown into a rock, half a wheel that somebody else once turned, spikes and too many red lamps.</summary>
+        void Lair(Transform root)
+        {
+            var luck = new System.Random(seed + 9);
+            float Next(float a, float b) => a + (b - a) * (float)luck.NextDouble();
+            for (int i = 0; i < 7; i++)
+            {
+                float a = i * 2.4f, z = Mathf.Lerp(150f, -300f, i / 6f), size = Next(150f, 300f) * (i == 3 ? 1.35f : 1f);
+                var o = new GameObject("Rock", typeof(MeshFilter), typeof(MeshRenderer));
+                o.transform.SetParent(root, false);
+                o.transform.localPosition = new Vector3(Mathf.Cos(a) * (62f + size * 0.30f), Mathf.Sin(a) * (44f + size * 0.26f), z);
+                o.transform.localRotation = Quaternion.Euler(Next(0f, 360f), Next(0f, 360f), 0f);
+                o.transform.localScale = Vector3.one * size;
+                o.GetComponent<MeshFilter>().sharedMesh = SpaceSkins.Lump(seed + i, new Color(0.30f, 0.25f, 0.23f), new Color(0.42f, 0.22f, 0.15f));
+                o.GetComponent<MeshRenderer>().sharedMaterial = SpaceSkins.Stone;
+                o.AddComponent<Drawn>();
+            }
+            var pen = new Pen().Seed(seed + 21);
+            Color rust = Items.Hex(0x6A4636), dark = Items.Hex(0x2A2220);
+            for (int k = 0; k < 46; k++)
+            {
+                if (k is 9 or 10 or 23 or 24 or 25 or 38) continue;
+                float a = k / 80f * Mathf.PI * 2f + 0.4f, b = (k + 1) / 80f * Mathf.PI * 2f + 0.4f;
+                Vector3 p = new Vector3(Mathf.Cos(a) * 205f, Mathf.Sin(a) * 205f, 30f), q = new Vector3(Mathf.Cos(b) * 205f, Mathf.Sin(b) * 205f, 30f);
+                pen.Paint(Pen.Shade(k % 7 == 0 ? dark : rust, pen.Next(0.7f, 1.15f))).Tube(p, q, 13f, 13f, 10, false);
+                if (k % 6 == 0) pen.Paint(dark).Tube(p * 0.18f + new Vector3(0f, 0f, 24f), p, 4f, 3f, 7, false);
+                if (k % 5 == 0) pen.Shine(light).Box(p * 0.93f, new Vector3(3f, 3f, 5f));
+            }
+            for (int i = 0; i < 26; i++)
+            {
+                float a = pen.Next() * 6.283f, z = pen.Next(-300f, 300f), far = pen.Next(50f, 150f);
+                var foot = new Vector3(Mathf.Cos(a) * 58f, Mathf.Sin(a) * 40f, z);
+                pen.Paint(Pen.Shade(rust, pen.Next(0.5f, 1f))).Tube(foot, foot + new Vector3(Mathf.Cos(a) * far, Mathf.Sin(a) * far, pen.Next(-30f, 50f)), 3.4f, 0.3f, 6, false);
+            }
+            foreach (var g in Guns) pen.Paint(dark).Tube(new Vector3(g.x * 0.4f, g.y * 0.4f, g.z), g, 7f, 5f, 8, false).Paint(rust).Tube(g + new Vector3(0f, -4f * Mathf.Sign(g.y), 0f), g + new Vector3(0f, 3f * Mathf.Sign(g.y), 0f), 13f, 11f, 14);
+            // A grin over the mouth, in case anybody was still wondering
+            foreach (int s in new[] { -1, 1 }) for (int i = 0; i < 5; i++) pen.Paint(Items.Hex(0xB8A890)).Crystal(new Vector3((i - 2) * 17f, s * (MouthHigh * 0.5f + 2f), Mouth + 12f), new Vector3(0f, -s, 0.25f).normalized, 4.5f, 17f);
+            foreach (int s in new[] { -1, 1 }) pen.Shine(light).Dome(new Vector3(s * 27f, MouthHigh * 0.5f + 32f, Mouth + 8f), new Vector3(11f, 7f, 5f), -1f, 1f, 14, 7);
+            Shown.Under(root, pen, "Lair");
         }
 
         /// <summary>A length of the keel: eight sides, wider than it is high.</summary>
@@ -175,7 +347,8 @@ namespace Nostravector
             var root = new GameObject(name + ", inside").transform;
             root.SetParent(parent, false);
             var pen = new Pen().Seed(seed);
-            Color wall = Color.Lerp(Items.Hex(0x8A93A0), light, 0.10f), pale = Color.Lerp(Items.Hex(0xC4CAD2), light, 0.08f), dark = Items.Hex(0x343A45), floor = Items.Hex(0x707987), gold = Items.Hex(0xC79A50);
+            bool lair = kind == Kind.Den;
+            Color wall = lair ? Items.Hex(0x6A5145) : Color.Lerp(Items.Hex(0xA4ACB8), light, 0.10f), pale = lair ? Items.Hex(0x8A7462) : Color.Lerp(Items.Hex(0xD8DDE4), light, 0.06f), dark = lair ? Items.Hex(0x2C2422) : Items.Hex(0x3C434F), floor = lair ? Items.Hex(0x51463F) : Items.Hex(0x868F9D), gold = Items.Hex(0xC79A50);
             // The floor, in plates, with a runway down the middle
             for (int x = -6; x < 6; x++) for (int z = 0; z < 15; z++)
             {
@@ -273,6 +446,7 @@ namespace Nostravector
             foreach (int s in new[] { -1, 1 }) pen.Shine(light).Box(s * (Half - 0.4f), 6f, Front + 0.6f, 0.4f, 12f, 0.4f);
             pen.Shine(light).Box(0f, 0.05f, Front + 0.6f, Half * 2f - 1f, 0.12f, 0.5f);
             Shown.Under(root, pen, "Hall", false);
+            SpaceSkins.Plated(root, 3.8f, lair ? 0.95f : 0.30f, 0.5f, lair ? 0.40f : 0.66f);
             // What lights it
             void Lamp(Vector3 at, Color c, float far, float strong)
             {
@@ -281,12 +455,13 @@ namespace Nostravector
                 l.transform.localPosition = at;
                 l.type = LightType.Point; l.range = far; l.intensity = strong; l.color = c; l.shadows = LightShadows.None;
             }
-            var warm = new Color(1f, 0.90f, 0.76f);
-            Lamp(new Vector3(0f, 22f, 60f), Color.Lerp(light, warm, 0.35f), 90f, 520f);
-            Lamp(new Vector3(0f, 22f, 16f), Color.Lerp(light, warm, 0.6f), 90f, 520f);
-            Lamp(new Vector3(0f, 17f, -26f), warm, 70f, 360f);
-            Lamp(new Vector3(-24f, 8f, -44f), light, 36f, 70f);
-            Lamp(new Vector3(24f, 8f, -44f), other, 36f, 70f);
+            // Lamps in two rows under the arches, and pools of the station's own colour along the walls
+            var warm = lair ? new Color(1f, 0.62f, 0.38f) : new Color(1f, 0.93f, 0.82f);
+            for (int i = 0; i < 4; i++) Lamp(new Vector3(i % 2 == 0 ? -9f : 9f, 23f, 68f - i * 29f), Color.Lerp(light, warm, 0.72f), 62f, lair ? 380f : 620f);
+            foreach (int s in new[] { -1, 1 }) for (int i = 0; i < 3; i++) Lamp(new Vector3(s * 39f, 5f, 58f - i * 34f), i % 2 == 0 ? light : other, 30f, 150f);
+            Lamp(new Vector3(0f, 15f, -40f), warm, 56f, 420f);
+            Lamp(new Vector3(-24f, 6f, -44f), light, 30f, 90f);
+            Lamp(new Vector3(24f, 6f, -44f), other, 30f, 90f);
             return root;
         }
 

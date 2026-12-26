@@ -18,11 +18,6 @@ namespace Nostravector
         readonly List<Streak> dust = new List<Streak>();
         readonly List<(Vector3 at, float life)> specks = new List<(Vector3, float)>();
 
-        class Bolt { public Streak look; public Vector3 at, way; public float left; }
-        readonly List<Bolt> bolts = new List<Bolt>();
-        class Burst { public Streak ball; public double3 at; public float age, size; }
-        readonly List<Burst> bursts = new List<Burst>();
-
         ShipDesign Ship => hangar.Flown;
 
         void Bring()
@@ -38,9 +33,13 @@ namespace Nostravector
             heavens = Heavens.Begin(transform, Galaxy.Get(space.system));
             key.color = heavens.light;
             whole = 1f;
+            heavens.Taken = Dug;
             Bring();
+            NewSky();
             var earth = heavens.bodies.Find(b => b.world.id == "earth");
-            if (docked) { Enter(false); return; }
+            if (docked) { heavens.port = heavens.Find(space.port); Enter(false); return; }
+            if (space.ground.Any && heavens.bodies.Find(b => b.world.id == space.ground.world) is Heavens.Body on && Landable(on)) { StartCoroutine(Awake(on)); return; }
+            space.ground = new Grounded();
             var mouth = heavens.stationTurn * Vector3.forward;
             if (FromEarth && earth != null)
             {
@@ -64,7 +63,7 @@ namespace Nostravector
             if (!space.taught)
             {
                 space.taught = true;
-                ui.Notice("THE NOSTRA IS YOURS", "FLY", 11f, Mobile.On ? "Your right thumb steers. Your left thumb pushes and brakes. Hold PULSE to cross from world to world." : "The mouse steers.  W and S push and brake.  A and D roll.  Hold Shift for the pulse drive.  F fires.  M opens the galaxy.");
+                ui.Notice("THE NOSTRA IS YOURS", "FLY", 11f, Mobile.On ? "Your right thumb steers. Your left thumb pushes and brakes. Hold PULSE to cross from world to world." : "The mouse steers.  W and S push and brake.  A and D roll.  Hold Shift for the pulse drive.  Left mouse fires.  M opens the galaxy.");
             }
         }
 
@@ -81,48 +80,65 @@ namespace Nostravector
             rate = Vector2.Lerp(rate, wish, 1f - Mathf.Exp(-dt * 5.5f));
             rolling = Mathf.Lerp(rolling, keys.roll * Ship.turn * 1.5f, 1f - Mathf.Exp(-dt * 6f));
             heading = heading * Quaternion.Euler(-rate.y * dt, rate.x * dt, rolling * dt);
+            // Near a world, up is away from it
+            var (near, room, name) = Closest();
+            var up = Vector3.up;
+            if (near != null) up = Vector3.Slerp(up, (Vector3)(float3)math.normalize(here - near.at), Mathf.InverseLerp(near.radius * 0.55f, near.radius * 0.12f, room));
             if (Mathf.Abs(keys.roll) < 0.05f)
             {
                 // She levels out by herself, unless she flies straight up or down
-                var level = Quaternion.LookRotation(heading * Vector3.forward, Vector3.up);
-                float steep = 1f - Mathf.Abs(Vector3.Dot(heading * Vector3.forward, Vector3.up));
+                var level = Quaternion.LookRotation(heading * Vector3.forward, up);
+                float steep = 1f - Mathf.Abs(Vector3.Dot(heading * Vector3.forward, up));
                 heading = Quaternion.Slerp(heading, level, dt * 0.7f * Mathf.Clamp01(steep * 3f));
             }
 
-            var (near, room, name) = Closest();
-            bool may = room > 900f;
-            if (keys.pulse && !may && !pulsing) slowed = Mathf.Max(slowed, 0.4f);
+            bool hunted = foes.Exists(f => math.length(f.at - here) < 6500.0), may = room > 900f && !hunted;
+            // While somebody is after her the drive is jammed, but the engines can still give all they have for a moment
+            bool burst = keys.pulse && hunted && spare > 0f && !winded;
+            spare = Mathf.MoveTowards(spare, burst ? 0f : 1f, dt * (burst ? 0.30f : 0.22f));
+            if (spare <= 0f) winded = true; else if (spare > 0.45f) winded = false;
+            if (keys.pulse && !may && !hunted && !pulsing) slowed = Mathf.Max(slowed, 0.4f);
             pulsing = keys.pulse && may;
             if (keys.push != 0f) push = Mathf.Clamp(push + keys.push * dt * 0.8f, 0f, 1f);
             if (keys.brake) push = Mathf.MoveTowards(push, 0f, dt * 1.6f);
             // Never faster than she could still stop before whatever is nearest
-            float top = pulsing ? Mathf.Min(Ship.pulse, 260f + room * 0.85f) : Ship.speed * push;
-            speed = Mathf.Lerp(speed, top, 1f - Mathf.Exp(-dt * (speed > top ? 2.6f : pulsing ? 0.9f : 1.6f)));
+            float low = near != null && Landable(near) ? room : float.PositiveInfinity;
+            float top = pulsing ? Mathf.Min(Ship.pulse, 260f + room * 0.85f) : burst ? Ship.speed * 1.75f : Mathf.Min(Ship.speed * push, 55f + low * 1.1f);
+            speed = Mathf.Lerp(speed, top, 1f - Mathf.Exp(-dt * (speed > top ? 2.6f : pulsing ? 0.9f : burst ? 3f : 1.6f)));
             here += (double3)(float3)(heading * Vector3.forward * (speed * dt));
             slowed -= dt;
+            heavens.Nearest(here);
 
             // Nobody flies through a world, or into a star
-            foreach (var b in heavens.bodies) Keep(b.at, b.radius * 1.045f + 26f);
+            foreach (var b in heavens.bodies) if (Landable(b)) Skim(b, dt); else Keep(b.at, b.radius * 1.02f + 26f);
             Keep(default, heavens.starRadius * 1.25f);
             if (math.length(here) < heavens.starRadius * 2.1) { Hurt(9f * dt, false); if (slowed <= 0f) { slowed = 3f; ui.Notice("TOO CLOSE TO THE STAR", "TURN AWAY", 2.4f); } }
             Bump();
             if (whole <= 0f) { StartCoroutine(Lost()); return; }
-            whole = Mathf.Min(1f, whole + dt * 0.006f);
+            whole = Mathf.Min(1f, whole + dt * (foes.Count > 0 ? 0.002f : 0.012f));
+            Burn(dt);
 
             ship.transform.SetPositionAndRotation(Vector3.zero, heading * Quaternion.Euler(-rate.y * 0.10f, 0f, -rate.x * 0.34f));
-            ship.thrust = pulsing ? 1.9f : 0.12f + 0.88f * push;
+            ship.thrust = pulsing ? 1.9f : burst ? 1.6f : 0.12f + 0.88f * push;
             engine.volume = (0.10f + 0.24f * push + (pulsing ? 0.2f : 0f)) * GameSettings.Master * GameSettings.Effects;
             engine.pitch = 0.55f + 0.35f * push + (pulsing ? 0.55f : 0f);
             Look(dt);
             Dust(dt);
             if (keys.fire && Time.time > coolUntil && !pulsing) Fire();
+            Fight(keys, dt);
+            if (doing != Doing.Flies) return;
 
-            ui.Dash(speed, pulsing ? "PULSE DRIVE" : slowed > 0f && keys.pulse ? "TOO CLOSE FOR PULSE" : speed < 3f ? "ADRIFT" : "THRUST", pulsing ? 1f : push, whole);
+            string high = near != null && room < near.radius * 0.5f && Landable(near) ? $"{Mathf.Max(0f, room - 3f):N0} m above ground" : "";
+            ui.Dash(speed, pulsing ? "PULSE DRIVE" : burst ? "BURST" : winded && keys.pulse ? "ENGINES TOO HOT" : slowed > 0f && keys.pulse ? "TOO CLOSE FOR PULSE" : hunted ? "DRIVE JAMMED" : speed < 3f ? "HOLDING" : "THRUST", pulsing ? 1f : burst ? spare : push, whole, guard / hangar.Shield, space.rockets, high);
             Marks();
+            Glass();
             Offer(keys, near, room);
             // Sooner or later they sleep, and then it comes. Not in the middle of anything.
-            if (real && space.flown > 100f && !leaving && !pulsing && NightmareDirector.Due(save) && Application.CanStreamedLevelBeLoaded(NightmareDirector.Here)) StartCoroutine(Sleeps());
+            if (real && space.flown > 100f && !leaving && !pulsing && foes.Count == 0 && heavens.Depth < 0.05f && doing == Doing.Flies && NightmareDirector.Due(save) && Application.CanStreamedLevelBeLoaded(NightmareDirector.Here)) StartCoroutine(Sleeps());
         }
+
+        float spare = 1f;
+        bool winded;
 
         /// <summary>The nearest world or the station, and the metres to its surface.</summary>
         (Heavens.Body body, float room, string name) Closest()
@@ -133,6 +149,8 @@ namespace Nostravector
             foreach (var b in heavens.bodies)
             {
                 double far = math.length(b.at - here) - b.radius;
+                // Close to the ground it is the ground that counts, and not the sea
+                if (far < b.radius * 0.3 && Landable(b)) { float h = b.relief.Height((Vector3)(float3)math.normalize(here - b.at)); far -= b.relief.wet ? Mathf.Max(0f, h) : h; }
                 if (far < room) { room = far; best = b; name = b.world.name; }
             }
             double star = math.length(here) - heavens.starRadius * 1.6;
@@ -149,13 +167,52 @@ namespace Nostravector
             speed = Mathf.MoveTowards(speed, 40f, Time.deltaTime * 400f);
         }
 
+        /// <summary>Over the ground of a world: she never quite touches it, and whoever dives at it is pulled up, not without paying.</summary>
+        void Skim(Heavens.Body b, float dt)
+        {
+            double far = math.length(here - b.at);
+            if (far > b.radius * 1.3) return;
+            var up = (Vector3)(float3)((here - b.at) / far);
+            float h = b.relief.Height(up);
+            // Also what comes in a moment: hills are flown over and not into
+            var soon = (Vector3)(float3)math.normalize(here + (double3)(float3)(heading * Vector3.forward * (speed * 0.35f)) - b.at);
+            float floor = Mathf.Max(h, b.relief.Height(soon)), least = b.radius + (b.relief.wet ? Mathf.Max(0f, floor) : floor) + 7f;
+            if (far >= least) return;
+            float into = -Vector3.Dot(heading * Vector3.forward, up) * speed;
+            here = b.at + (double3)(float3)up * math.lerp(far, least, 1f - math.exp(-dt * 9.0));
+            if (math.length(here - b.at) < least - 4f) here = b.at + (double3)(float3)up * (double)(least - 4f);
+            if (into > 45f && Time.time > scraped) { scraped = Time.time + 1f; Hurt(into * 0.22f, true, -up); }
+            var flat = Vector3.ProjectOnPlane(heading * Vector3.forward, up);
+            if (flat.sqrMagnitude > 0.01f && into > 0f) heading = Quaternion.Slerp(heading, Quaternion.LookRotation(flat + up * 0.08f, up), 1f - Mathf.Exp(-dt * 4f));
+        }
+        float scraped;
+
+        /// <summary>Fast into the air of a world: the bow glows, and everything shakes.</summary>
+        void Burn(float dt)
+        {
+            float hot = Mathf.Clamp01((speed - 240f) / 500f) * Mathf.Clamp01(heavens.Depth * 3f);
+            if (burning.Count == 0) for (int i = 0; i < 10; i++) burning.Add(Streak.Begin(transform, new Color(1f, 0.52f, 0.20f), Streak.Kind.Stripe, "Heat"));
+            var way = heading * Vector3.forward;
+            for (int i = 0; i < burning.Count; i++)
+            {
+                if (hot <= 0.01f) { burning[i].Hide(); continue; }
+                float a = i * 0.628f, w = 5f + 3f * Mathf.PerlinNoise(i * 3.1f, Time.time * 7f);
+                var at = heading * (ship.Heart + new Vector3(Mathf.Cos(a) * w * Ship.shape.x, Mathf.Sin(a) * w * 0.55f, ShipModel.Length * 0.42f));
+                burning[i].Between(at, at - way * (24f + 26f * Mathf.PerlinNoise(i * 5.7f, Time.time * 9f)), 3.2f, hot * (0.5f + 0.7f * Mathf.PerlinNoise(i * 9.3f, Time.time * 13f)));
+            }
+            shake = Mathf.Max(shake, hot * 0.35f);
+        }
+        readonly List<Streak> burning = new List<Streak>();
+
         void Bump()
         {
-            // The station is as solid as it looks: its keel, and the mouth is opened only by the harbour master
+            // A station is as solid as it looks: its keel, and the mouth is opened only by the harbour master
             var q = Quaternion.Inverse(heavens.stationTurn) * (Vector3)(float3)(here - heavens.stationAt);
-            if (Mathf.Abs(q.x) < 84f && Mathf.Abs(q.y) < 58f && q.z > -345f && q.z < SpaceStation.Mouth + 24f)
+            bool lair_ = heavens.port == heavens.den;
+            float wide = lair_ ? 170f : 84f, tall = lair_ ? 145f : 58f;
+            if (Mathf.Abs(q.x) < wide && Mathf.Abs(q.y) < tall && q.z > heavens.station.Stern - 15f && q.z < SpaceStation.Mouth + 24f)
             {
-                float x = 84f - Mathf.Abs(q.x), y = 58f - Mathf.Abs(q.y), z = SpaceStation.Mouth + 24f - q.z;
+                float x = wide - Mathf.Abs(q.x), y = tall - Mathf.Abs(q.y), z = SpaceStation.Mouth + 24f - q.z;
                 if (z < x && z < y) q.z += z; else if (x < y) q.x += Mathf.Sign(q.x) * x; else q.y += Mathf.Sign(q.y) * y;
                 here = heavens.stationAt + (double3)(float3)(heavens.stationTurn * q);
                 if (speed > 60f) { Hurt(speed * 0.10f, true); speed = 20f; push = 0f; }
@@ -172,22 +229,19 @@ namespace Nostravector
             }
         }
 
-        void Hurt(float much, bool loud)
-        {
-            whole -= much / Ship.armour;
-            if (!loud) return;
-            Sound(smash, 0.9f, 0.7f);
-            shake = 1f;
-        }
-
         /// <summary>She breaks up. Somebody tows what is left to the station, and that costs something.</summary>
         IEnumerator Lost()
         {
             doing = Doing.Leaves;
             Sound(smash, 1f, 0.5f);
-            Flash(here, 90f);
+            blasts.Boom(here, 34f, Moving, Ship.hull, 14);
+            Sound(blast, 1f, 0.8f);
             ship.gameObject.SetActive(false);
-            for (float t = 0f; t < 1.6f; t += Time.deltaTime) { black = Mathf.Clamp01(t - 0.6f); ui.Black = black; yield return null; }
+            NoDust();
+            for (float t = 0f; t < 2.6f; t += Time.deltaTime) { black = Mathf.Clamp01(t - 1.6f); ui.Black = black; yield return null; }
+            NewSky();
+            foreach (var b in burning) b.Hide();
+            if (heavens.port == heavens.den) heavens.port = heavens.ports[0];
             int bill = Mathf.Min(space.credits, 2500);
             space.credits -= bill;
             whole = 1f;
@@ -211,6 +265,7 @@ namespace Nostravector
             var up = heading * Vector3.up;
             view.transform.SetPositionAndRotation(eyeAt, Quaternion.LookRotation(heading * new Vector3(0f, 7f, 90f) - eyeAt, up) * Quaternion.Euler(Mathf.Sin(Time.time * 63f) * jolt, Mathf.Sin(Time.time * 51f) * jolt, 0f));
             view.fieldOfView = Mathf.Lerp(58f, GameSettings.ReducedMotion ? 64f : 78f, zoom) + 4f * push;
+            Lens(zoom, shake);
         }
 
         /// <summary>Specks that rush past, so that one can see how fast it goes.</summary>
@@ -247,7 +302,13 @@ namespace Nostravector
                 if (speed > 50f && far > 2000.0) { int s = (int)(far / speed); how += s < 60 ? $"  \u00b7  {s} s" : $"  \u00b7  {s / 60} min"; }
                 ui.Mark(view, Heavens.Drawn(what, here).at, name.ToUpperInvariant(), how, c);
             }
-            On(heavens.stationAt, 330f, heavens.station.name, heavens.station.light);
+            bool below = heavens.Depth > 0.3f;
+            foreach (var p in heavens.ports)
+            {
+                double far = math.length(p.at - here);
+                if (p == heavens.den) { bool met = far < 30000.0 || space.cleared.Contains(space.system); if (!below) On(p.at, 330f, met ? p.station.name : "Unknown signal", new Color(1f, 0.36f, 0.26f)); }
+                else if (p == heavens.ports[0] ? !below : p == heavens.port && far < 90000.0) On(p.at, 330f, p.station.name, p.station.light);
+            }
             // The worlds one could mean: those the ship points at, and the nearest
             var way = heading * Vector3.forward;
             Heavens.Body meant = null;
@@ -265,77 +326,33 @@ namespace Nostravector
         {
             double far = math.length(heavens.stationAt - here);
             string offer = null;
-            bool dock = far < 2600.0 && !pulsing;
-            bool earth = near != null && near.world.id == "earth" && heavens.system.id == "sol" && room < near.radius * 0.45f && !pulsing;
-            if (dock) offer = $"Dock at {heavens.station.name}";
-            else if (earth) offer = "Set down in New London";
-            else if (near != null && room < near.radius * 0.25f && !pulsing) offer = null;
+            System.Action does = null;
+            bool friends = heavens.port != heavens.den || Peace;
+            Den(keys, ref offer, ref does);
+            if (offer != null) { }
+            else if (far < 2600.0 && !pulsing && friends && !(foes.Count > 0 && far > 900.0)) { offer = $"Dock at {heavens.station.name}"; does = () => StartCoroutine(Dock()); }
+            else if (near != null && near.pictured && room < near.radius * 0.30f && !pulsing && foes.Count == 0) { offer = "Set down in New London"; does = () => StartCoroutine(Land()); }
+            else if (near != null && Landable(near) && room < 190f && !pulsing && foes.Count == 0)
+            {
+                // Only looked for now and then: it is a good deal of ground
+                if (Time.time > searched) { searched = Time.time + 0.25f; spot = Spot(near); }
+                if (spot is Vector3 on) { offer = $"Land on {near.world.name}"; does = () => StartCoroutine(Touch(near, on)); }
+                else ui.Mode(near.relief.wet && near.relief.Drowned((Vector3)(float3)math.normalize(here - near.at)) ? near.world.seaGlow ? "THAT WOULD MELT HER" : "NOTHING BUT WATER" : "TOO STEEP TO LAND");
+            }
             ui.Prompt(offer);
-            if (!keys.use || offer == null) return;
+            if (!keys.use || does == null) return;
             ui.Prompt(null);
-            if (dock) StartCoroutine(Dock());
-            else StartCoroutine(Land());
+            does();
         }
+        float searched;
+        Vector3? spot;
 
-        // ------------------------------------------------------------ guns
-
-        int side;
-        void Fire()
-        {
-            coolUntil = Time.time + (Ship.make == ShipDesign.Make.Interceptor ? 0.11f : 0.17f);
-            side = -side;
-            if (side == 0) side = 1;
-            var from = ship.transform.TransformPoint(new Vector3(side * 0.112f * Ship.shape.x, 0.058f * Ship.shape.y, 0.2f * Ship.shape.z) * ShipModel.Length);
-            // They meet far ahead, where the ship points
-            var goal = heading * new Vector3(0f, 0f, 1600f);
-            var bolt_ = bolts.Find(b => b.left <= 0f);
-            if (bolt_ == null) bolts.Add(bolt_ = new Bolt { look = Streak.Begin(transform, Ship.engine, Streak.Kind.Stripe, "Bolt") });
-            bolt_.at = from; bolt_.way = (goal - from).normalized; bolt_.left = 1.4f;
-            Sound(bolt, 0.22f, Random.Range(1.5f, 1.7f));
-        }
-
-        void Shots(float dt)
-        {
-            var moved = doing == Doing.Flies ? heading * Vector3.forward * (speed * dt) : Vector3.zero;
-            foreach (var b in bolts)
-            {
-                if (b.left <= 0f) continue;
-                b.left -= dt;
-                float step = (1500f + speed) * dt;
-                var rock = heavens.Hit(here + (double3)(float3)b.at, b.way, step, out float far);
-                if (rock != null)
-                {
-                    var at = here + (double3)(float3)(b.at + b.way * far);
-                    b.left = 0f;
-                    b.look.Hide();
-                    rock.heart -= 14f * (1f + 0.25f * Ship.grade);
-                    Flash(at, rock.heart <= 0f ? rock.size * 1.5f : 9f);
-                    if (rock.heart <= 0f) Broken(rock, true); else Sound(thud, 0.18f, 1.6f);
-                    continue;
-                }
-                b.at += b.way * step - moved;
-                if (b.left <= 0f) b.look.Hide(); else b.look.Between(b.at, b.at + b.way * 26f, 0.9f, 1.6f);
-            }
-            foreach (var f in bursts)
-            {
-                if (f.age >= 1f) { f.ball.Hide(); continue; }
-                f.age += dt * 1.9f;
-                var (at, s) = Heavens.Drawn(f.at, here);
-                f.ball.Around(at, f.size * s * (0.6f + 1.5f * Mathf.Sqrt(f.age)), 1.7f * (1f - f.age));
-            }
-        }
-
-        void Flash(double3 at, float size)
-        {
-            var f = bursts.Find(b => b.age >= 1f);
-            if (f == null) bursts.Add(f = new Burst { ball = Streak.Begin(transform, new Color(1f, 0.72f, 0.42f), Streak.Kind.Ball, "Burst") });
-            f.at = at; f.size = size; f.age = 0f;
-        }
+        // ------------------------------------------------------------ rocks
 
         void Broken(Heavens.Rock rock, bool shot)
         {
-            Sound(smash, 0.6f, Random.Range(0.55f, 0.75f));
-            Flash(rock.at, rock.size * 1.7f);
+            Near(smash, rock.at, 0.8f, Random.Range(0.55f, 0.75f));
+            blasts.Boom(rock.at, rock.size * 0.55f, Vector3.zero, Color.gray, 6);
             var (id, many) = heavens.Break(rock);
             if (!shot) return;
             save.belongings.Add(id, many);
@@ -356,6 +373,9 @@ namespace Nostravector
             // She draws the stars together, and is through
             var lines = new List<Streak>();
             for (int i = 0; i < 70; i++) lines.Add(Streak.Begin(transform, i % 3 == 0 ? heavens.station.light : new Color(0.72f, 0.86f, 1f), Streak.Kind.Stripe, "Line"));
+            var tube = SpaceSkins.Fire(3, new Color(0.75f, 0.92f, 1f), Color.Lerp(Ship.engine, new Color(0.25f, 0.45f, 1f), 0.5f));
+            var walls = SpaceSkins.Put(transform, SpaceSkins.Pipe, tube, "Tunnel");
+            foreach (var b in burning) b.Hide();
             const float Long = 4.6f;
             bool there = false;
             for (float t = 0f; t < Long; t += Time.deltaTime)
@@ -367,6 +387,11 @@ namespace Nostravector
                 view.fieldOfView = Mathf.Lerp(62f, GameSettings.ReducedMotion ? 70f : 104f, k * end);
                 float jolt = GameSettings.ReducedMotion ? 0f : 0.35f * k * end;
                 view.transform.rotation = Quaternion.LookRotation(way * 90f + heading * new Vector3(0f, 7f, 0f) - eyeAt, heading * Vector3.up) * Quaternion.Euler(Mathf.Sin(t * 60f) * jolt, Mathf.Sin(t * 47f) * jolt, 0f);
+                walls.transform.localRotation = heading;
+                walls.transform.localPosition = way * -120f;
+                walls.transform.localScale = new Vector3(95f, 95f, 1500f);
+                tube.SetFloat("_Power", 1.7f * k * k * end);
+                Lens(0.4f + 0.6f * k * end, 0f);
                 for (int i = 0; i < lines.Count; i++)
                 {
                     float a = i * 2.39996f, r = 26f + 150f * Mathf.Repeat(i * 0.618f, 1f), z = 420f - Mathf.Repeat(t * (900f + 900f * k) + i * 97f, 560f);
@@ -382,7 +407,11 @@ namespace Nostravector
                     var keep = heading;
                     Destroy(heavens.gameObject);
                     heavens = Heavens.Begin(transform, to);
+                    heavens.Taken = Dug;
                     key.color = heavens.light;
+                    truce = "";
+                    space.ground = new Grounded();
+                    NewSky();
                     // Out of it a little way before the station, and looking at it
                     var mouth = heavens.stationTurn * Vector3.forward;
                     here = heavens.stationAt + (double3)(float3)(mouth * 5200f + heavens.stationTurn * new Vector3(900f, 420f, 0f));
@@ -396,6 +425,8 @@ namespace Nostravector
                 yield return null;
             }
             foreach (var l in lines) Destroy(l.gameObject);
+            Destroy(walls.gameObject);
+            Destroy(tube);
             speed = Ship.speed * 0.6f;
             push = 0.5f;
             pulsing = false;
@@ -404,7 +435,7 @@ namespace Nostravector
             doing = Doing.Flies;
             ui.Flying(true);
             var s = heavens.station;
-            ui.Notice(s.realm.ToUpperInvariant(), heavens.system.name.ToUpperInvariant(), 5f, $"{s.name}  \u00b7  {s.trade}  \u00b7  {s.Wealth}");
+            ui.Notice(s.realm.ToUpperInvariant(), heavens.system.name.ToUpperInvariant(), 5f, $"{s.name}  \u00b7  {s.trade}  \u00b7  {s.Wealth}" + (heavens.den != null && !space.cleared.Contains(space.system) ? "\nPirates have a station in this system" : ""));
         }
 
         // ------------------------------------------------------------ away from here

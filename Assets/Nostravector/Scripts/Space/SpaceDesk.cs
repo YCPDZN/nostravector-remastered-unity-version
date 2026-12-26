@@ -18,7 +18,7 @@ namespace Nostravector
 
         static (string, float, string)[] Stats(ShipDesign d) => new[]
         {
-            ("SPEED", d.speed / 520f, $"{d.speed:0} m/s"), ("PULSE", d.pulse / 18500f, $"{d.pulse / 1000f:0.0} km/s"), ("HANDLING", d.turn / 118f, $"{d.turn:0}\u00b0/s"), ("HULL", d.armour / 320f, $"{d.armour:0}"), ("JUMP", d.range / 12500f, $"{d.range:N0} ly")
+            ("SPEED", d.speed / 520f, $"{d.speed:0} m/s"), ("PULSE", d.pulse / 48000f, $"{d.pulse / 1000f:0.0} km/s"), ("HANDLING", d.turn / 118f, $"{d.turn:0}\u00b0/s"), ("HULL", d.armour / 320f, $"{d.armour:0}"), ("JUMP", d.range / 12500f, $"{d.range:N0} ly")
         };
         static string Words(ShipDesign d) => d.number == ShipDesign.Nostra
             ? "The ship that was standing in the square. She has carried heads of state and she has carried you out of New London, and she is not for sale to anybody."
@@ -32,7 +32,8 @@ namespace Nostravector
         void Dealership()
         {
             var page = new SheetPage { title = "SHIPS", sub = $"{heavens.station.name}  \u00b7  {Purse}", foot = "Enter to look at one closely  \u00b7  Esc to go back" };
-            foreach (int number in ShipDesign.Sold(heavens.system))
+            if (heavens.station.Sold.Length == 0) page.rows.Add(new SheetRow { label = "Nothing on the pads", dim = true, about = "Nobody here sells a ship that is theirs to sell." });
+            foreach (int number in heavens.station.Sold)
             {
                 var d = ShipDesign.Of(number);
                 var row = Line(d, hangar.Has(number) ? "yours" : $"{d.kind.ToLowerInvariant()}  {d.Grade}   {d.price:N0}");
@@ -105,6 +106,19 @@ namespace Nostravector
                 row.chosen = () => Berth(slot);
                 page.rows.Add(row);
             }
+            page.rows.Add(new SheetRow { heading = true, label = "WORKSHOP" });
+            void Better(string name, int now, string about, System.Action done)
+            {
+                bool best = now >= Hangar.Best;
+                int cost = Hangar.Upgrade(now);
+                page.rows.Add(new SheetRow
+                {
+                    label = $"{name}  {now} of {Hangar.Best}", side = best ? "as good as they get" : $"{cost:N0} credits", dim = best || cost > hangar.Credits, title = name.ToUpperInvariant(), about = about + " It goes with you into every ship you fly.",
+                    chosen = () => { if (best || !hangar.Pay(cost)) return; done(); Sound(warp, 0.3f, 1.4f); Snapshot(); Berths(); }
+                });
+            }
+            Better("Better guns", space.guns, "Every bolt does a third more.", () => space.guns++);
+            Better("Better shields", space.shields, "The shield holds a third more, and comes back as quickly.", () => space.shields++);
             ui.Open(page, space.flying);
         }
 
@@ -164,6 +178,11 @@ namespace Nostravector
                     chosen = () => { if (!hangar.Pay(cost)) return; space.cells += many; Sound(beep, 0.3f, 1.2f); Market(ui.Row); }
                 });
             }
+            page.rows.Add(new SheetRow
+            {
+                label = "A rocket", side = space.rockets >= Hangar.Rockets ? "full" : $"{s.Rocket:N0}", dim = space.rockets >= Hangar.Rockets || s.Rocket > hangar.Credits, title = "ROCKETS", about = $"It finds its own way to whatever you are aiming at. You have {space.rockets} of {Hangar.Rockets}.",
+                chosen = () => { if (space.rockets >= Hangar.Rockets || !hangar.Pay(s.Rocket)) return; space.rockets++; Sound(beep, 0.3f, 1.2f); Market(ui.Row); }
+            });
             page.rows.Add(new SheetRow { heading = true, label = "SELL" });
             bool any = false;
             int all = 0;
@@ -195,6 +214,7 @@ namespace Nostravector
 
         void Work()
         {
+            if (heavens.station.kind == SpaceStation.Kind.Den) { var no = new SheetPage { title = "WORK", sub = heavens.station.name }; no.rows.Add(new SheetRow { label = "They have nothing for you", dim = true, about = "The kind of work they have, they do themselves." }); no.rows.Add(new SheetRow { label = "Leave", chosen = () => ui.CloseSheet() }); ui.Open(no); return; }
             var page = new SheetPage { title = "COURIER", sub = heavens.station.name, foot = "One parcel at a time" };
             var p = space.parcel;
             if (p.Any && p.to == space.system)
