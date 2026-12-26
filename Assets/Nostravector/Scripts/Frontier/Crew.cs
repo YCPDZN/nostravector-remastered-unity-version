@@ -72,7 +72,7 @@ namespace Nostravector
             foreach (var c in new[] { crowd, band })
             {
                 // Nobody vanishes in the middle of a bout.
-                if (c.Rival != null && c.Rival.who == h.who) return false;
+                if (c.Fights(h.who.id)) return false;
                 if (c.Vanish(h.who) is Vector3 stood) Beam.Flash(stood);
             }
             return true;

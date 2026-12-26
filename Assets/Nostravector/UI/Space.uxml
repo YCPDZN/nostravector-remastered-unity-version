@@ -1,4 +1,5 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:nv="Nostravector">
+    <ui:Template name="Frontier" src="project://database/Assets/Nostravector/UI/Frontier.uxml" />
     <ui:Style src="project://database/Assets/Nostravector/UI/MainMenu.uss" />
     <ui:Style src="project://database/Assets/Nostravector/UI/Prologue.uss" />
     <ui:Style src="project://database/Assets/Nostravector/UI/Frontier.uss" />
@@ -11,5 +12,6 @@
         <ui:VisualElement name="barTop" class="bar bar--top" picking-mode="Ignore" />
         <ui:VisualElement name="barBottom" class="bar bar--bottom" picking-mode="Ignore" />
         <ui:VisualElement name="over" class="space" picking-mode="Ignore" />
+        <ui:Instance template="Frontier" name="folk" class="space" picking-mode="Ignore" />
     </ui:VisualElement>
 </ui:UXML>

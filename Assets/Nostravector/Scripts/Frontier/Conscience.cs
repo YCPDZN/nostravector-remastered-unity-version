@@ -13,12 +13,6 @@ namespace Nostravector
         /// <summary>Seconds before the same thing counts again: for a companion, for somebody met on the way, for a blow at an animal.</summary>
         const float Soon = 90f, Later = 600f, Again = 12f;
 
-        /// <summary>What warms somebody on the ice, and how much of it makes a gift.</summary>
-        static readonly (string item, int count)[] Gifts = { ("cloth", 2), ("coal", 2), ("wood", 4) };
-        static readonly (string item, int count)[] Pockets = { ("scrap", 2), ("coal", 2), ("cloth", 1) };
-        static readonly string[] Thanks = { "Thank you, friend.", "That\u2019s kind of you. Really.", "I don\u2019t know what to say. Archamus bless you.", "\u2026You mean it? Thank you. Thank you so much." };
-        static readonly string[] Robbed = { "Take it, then. Just leave me be.", "Fine. Fine! Take it.", "I\u2019ll remember your face." };
-
         AlignmentView chartOf;
         readonly Dictionary<string, float> settled = new Dictionary<string, float>();
 
@@ -107,7 +101,7 @@ namespace Nostravector
         /// <summary>What the player can give away. Null without anything of use.</summary>
         (string item, int count)? Gift()
         {
-            foreach (var (item, count) in Gifts) if (save.belongings.Count(item) >= count) return (item, count);
+            foreach (var (item, count) in Kindness.Gifts) if (save.belongings.Count(item) >= count) return (item, count);
             ui.Gain("Nothing to share. Cloth, coal or wood would do", false);
             return null;
         }
@@ -146,7 +140,7 @@ namespace Nostravector
             Settle("met." + talkingTo.who.id, Later);
             save.belongings.Take(gift.item, gift.count);
             string name = Speech.Name(talkingTo.who.look.callsign);
-            Offer(Thanks[Random.Range(0, Thanks.Length)]);
+            Offer(Kindness.Thanks[Random.Range(0, Kindness.Thanks.Length)]);
             Deed(2, $"Gave {name} {Items.List(new[] { gift })}");
         }
 
@@ -154,11 +148,11 @@ namespace Nostravector
         {
             var who = talkingTo;
             Settle("met." + who.who.id, Later);
-            var (item, count) = Pockets[Random.Range(0, Pockets.Length)];
+            var (item, count) = Kindness.Pockets[Random.Range(0, Kindness.Pockets.Length)];
             string name = Speech.Name(who.who.look.callsign);
             talkingTo = null;
             ui.StopTalking();
-            CrowdOf(who).Dismiss(who.who.alignment == Alignment.Villain ? "You\u2019ll regret that." : Robbed[Random.Range(0, Robbed.Length)]);
+            CrowdOf(who).Dismiss(who.who.alignment == Alignment.Villain ? "You\u2019ll regret that." : Kindness.Robbed[Random.Range(0, Kindness.Robbed.Length)]);
             save.belongings.Add(item, count);
             ui.Gain($"+{count} {Items.Called(item)}");
             Deed(-3, $"Robbed {name}");

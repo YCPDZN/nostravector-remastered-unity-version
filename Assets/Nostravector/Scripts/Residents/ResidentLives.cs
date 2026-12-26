@@ -15,7 +15,7 @@ namespace Nostravector
     /// <summary>Where somebody is right now and what they are at.</summary>
     public struct Stop
     {
-        public enum Kind { Station, House, Going, There, Returning }
+        public enum Kind { Station, House, Going, There, Returning, Space }
         public Kind kind;
         /// <summary>Where they travel to. At home it is the player's house for a roommate, the base for a member of the guild when it has one, and null for everybody else.</summary>
         public Landmark landmark;
@@ -26,6 +26,8 @@ namespace Nostravector
         /// <summary>The one they went with, or null.</summary>
         public Resident with;
         public bool Away => kind >= Kind.Going;
+        /// <summary>In space: they are at their base, and not on the way up or down.</summary>
+        public bool aboard;
     }
 
     /// <summary>
@@ -33,7 +35,7 @@ namespace Nostravector
     /// All of it is worked out from the clock, their ids and who they are, so the map, the menu, the sign at their door and the people
     /// themselves always agree, and it goes on while the game is closed.
     /// </summary>
-    public class ResidentLives
+    public partial class ResidentLives
     {
         /// <summary>Minutes: how long a journey takes with the way there and back, how long the way is, and how often they change places by the station.</summary>
         public const double Trip = 40, Way = 5, Slot = 4;
@@ -155,6 +157,7 @@ namespace Nostravector
 
         bool Sets(Resident r, long trip)
         {
+            if (Flies(r, trip)) return false;
             var m = Mind(r);
             float often = m.Loves("exploring") || m.Loves("flying") ? 0.42f : m.Is("curious") || m.Is("bold") ? 0.32f : m.Is("lazy") ? 0.12f : 0.22f;
             // They have to have been here for the whole of it.
@@ -167,6 +170,7 @@ namespace Nostravector
         /// <summary>Where they are off to in one of the slots, and who leads the way. Null for staying.</summary>
         (Landmark to, Resident with) Journey(Resident r, long trip, DateTime utc)
         {
+            if (Flies(r, trip)) return (null, null);
             if (Sets(r, trip)) return (Goal(r, trip), null);
             // Those who would have stayed can be talked into it by a friend.
             foreach (var f in Friends(r, utc))
@@ -182,6 +186,12 @@ namespace Nostravector
             // A resident's own few minutes of delay, so not all of them leave in the same instant.
             double late = 2.5 * Residents.Hash(r.id + "|late"), minute = utc.Ticks / (double)TimeSpan.TicksPerMinute - trip * Trip;
             var start = new DateTime((long)(trip * Trip * TimeSpan.TicksPerMinute), DateTimeKind.Utc);
+            if (minute >= late && Flies(r, trip))
+                return new Stop
+                {
+                    kind = Stop.Kind.Space, landmark = new Landmark(Chosen(r).name, Terra.HomeLatitude, Terra.HomeLongitude), until = start.AddMinutes(Trip), aboard = minute >= late + Way && minute <= Trip - Way,
+                    along = (float)(minute < late + Way ? (minute - late) / Way : minute > Trip - Way ? (Trip - minute) / Way : 1.0)
+                };
             var (to, with) = Journey(r, trip, utc);
             if (to != null && minute >= late)
             {
@@ -228,6 +238,7 @@ namespace Nostravector
                 Stop.Kind.Station => "By the lantern in Antarctica",
                 Stop.Kind.House when stop.landmark != null => "At your place",
                 Stop.Kind.House => HouseOf(r) >= 0 ? "At their house in Antarctica" : "In the station in Antarctica",
+                Stop.Kind.Space => stop.aboard ? $"At their base on {stop.landmark.name}, in space" : $"In space, on the way {(stop.until - utc < TimeSpan.FromMinutes(Trip / 2) ? "back from" : "to")} {stop.landmark.name}",
                 Stop.Kind.Going => $"On the way to {stop.landmark.name}{with}",
                 Stop.Kind.Returning => $"On the way back from {stop.landmark.name}{with}",
                 _ => $"At {stop.landmark.name}{with}"
@@ -237,7 +248,7 @@ namespace Nostravector
         /// <summary>Where that is on the planet. The way there is a straight flight.</summary>
         public static (double latitude, double longitude) Place(Stop stop, (double latitude, double longitude) home)
         {
-            if (!stop.Away) return home;
+            if (!stop.Away || stop.kind == Stop.Kind.Space) return home;
             if (stop.kind == Stop.Kind.There) return (stop.landmark.latitude, stop.landmark.longitude);
             var a = Terra.Direction(home.latitude, home.longitude);
             var b = Terra.Direction(stop.landmark.latitude, stop.landmark.longitude);

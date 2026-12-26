@@ -90,6 +90,8 @@ namespace Nostravector
             };
             gains = Box(hud, "space__gains");
             prompt = Box(hud, "space__prompt");
+            // On a phone it is the button for what it says
+            prompt.name = "prompt";
             promptText = Text(prompt, "space__prompttext");
 
             speech = Box(over, "space__speech");
@@ -168,6 +170,7 @@ namespace Nostravector
         public void Prompt(string text)
         {
             Show(prompt, text != null);
+            prompt.EnableInClassList("is-on", text != null);
             if (text != null) promptText.text = Mobile.On ? text : "E    " + text;
         }
 

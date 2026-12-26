@@ -73,6 +73,8 @@ namespace Nostravector
         public float lost = Lost;
         /// <summary>They kneel down and dig now and then.</summary>
         public bool digs = true;
+        /// <summary>Whoever keeps to one spot, behind a counter say: which way they look there, in degrees. Null for everybody else.</summary>
+        public Func<ResidentAgent, float?> Post;
         /// <summary>For a crowd that has come to work: where somebody stands next and what they work on, in the scene, or null for nothing to do.</summary>
         public Func<ResidentAgent, (Vector2 stand, Vector2 spot)?> Chore;
         /// <summary>They go wherever the player goes, and beam after them where their legs are not enough.</summary>
@@ -83,6 +85,8 @@ namespace Nostravector
         public Action<ResidentAgent> Worked, Hammered;
         /// <summary>They come and go in a beam of light rather than on foot. True for coming.</summary>
         public Action<ResidentAgent, bool> Beamed;
+        /// <summary>Somebody has just been given a body.</summary>
+        public Action<ResidentAgent> Dressed;
         /// <summary>Where they come down, in the scene.</summary>
         public Func<Vector2> Landing;
         /// <summary>What somebody says before they go, if it is not the usual.</summary>
@@ -99,8 +103,10 @@ namespace Nostravector
         bool started;
 
         public ResidentAgent Listener { get; private set; }
-        /// <summary>Whoever has a bout with the player. Foe.cs moves them for as long as it lasts.</summary>
-        public ResidentAgent Rival { get; private set; }
+        /// <summary>Whoever has a bout with the player, all at once when there are several. Foe.cs moves them for as long as it lasts.</summary>
+        readonly List<ResidentAgent> rivals = new List<ResidentAgent>();
+        public bool Fights(ResidentAgent a) => rivals.Contains(a);
+        public bool Fights(string id) => rivals.Exists(a => a.who.id == id);
         /// <summary>From the origin.</summary>
         public Vector2 Player { get; private set; }
         public Vector2 PlayerInScene { set => Player = value - Origin; }
@@ -111,7 +117,8 @@ namespace Nostravector
             Player += Origin - origin;
             Origin = origin;
             if (!others) { foreach (var a in Around) a.actor.ground = Stand(a.at); return; }
-            Listener = Rival = null;
+            Listener = null;
+            rivals.Clear();
             replies.Clear();
             foreach (var a in Around) Destroy(a.actor.gameObject);
             Around.Clear();
@@ -132,7 +139,7 @@ namespace Nostravector
                 if (a.task?.to != null) a.task.to = Over(a.task.to.Value);
                 if (a.task?.face != null) a.task.face = Over(a.task.face.Value);
                 a.actor.ground = Stand(a.at);
-                if (a == Listener || a == Rival || a.at.magnitude < farthest) continue;
+                if (a == Listener || Fights(a) || a.at.magnitude < farthest) continue;
                 Part(a);
                 Around.RemoveAt(i);
                 Destroy(a.actor.gameObject);
@@ -150,6 +157,9 @@ namespace Nostravector
 
         // ------------------------------------------------------------ who is here
 
+        /// <summary>Looks at once who should be here, rather than in a moment.</summary>
+        public void Look() => nextLook = 0f;
+
         /// <summary>For whom there is always room.</summary>
         public Func<Resident, bool> Must = _ => false;
 
@@ -165,15 +175,15 @@ namespace Nostravector
                 {
                     // Whoever works goes where the work is. The others go home, or back to the lantern, on foot.
                     if (Chore != null || escort) (_, a.centre, a.roam) = here[known];
-                    else if (a.centre != here[known].centre && a != Listener && a != Rival && a.task?.doing != ResidentAgent.Doing.Leave)
+                    else if (a.centre != here[known].centre && a != Listener && !Fights(a) && a.task?.doing != ResidentAgent.Doing.Leave)
                     {
                         Part(a);
                         (_, a.centre, a.roam) = here[known];
                         Go(a, ResidentAgent.Doing.Wander, 1f, Spot(a, a.centre, a.roam * 0.5f));
                     }
                 }
-                else if (a.task?.doing != ResidentAgent.Doing.Leave && a != Listener && a != Rival) SendOff(a);
-                if (a == Listener || a == Rival || (a.at - Player).magnitude < lost) continue;
+                else if (a.task?.doing != ResidentAgent.Doing.Leave && a != Listener && !Fights(a)) SendOff(a);
+                if (a == Listener || Fights(a) || (a.at - Player).magnitude < lost) continue;
                 Part(a);
                 Around.RemoveAt(i);
                 Destroy(a.actor.gameObject);
@@ -210,6 +220,7 @@ namespace Nostravector
             };
             if (r.worn != null && r.worn.Exists(w => !string.IsNullOrEmpty(w))) Armoury.Dress(agent.actor, r.look, catalog, r.worn);
             if (r is not Stranger { local: not null }) agent.actor.Wield(Arms.For(r, agent.mind, agent.level));
+            Dressed?.Invoke(agent);
             if (scattered) Land(agent);
             agent.actor.ground = Stand(agent.at);
             Around.Add(agent);
@@ -229,7 +240,7 @@ namespace Nostravector
         {
             Part(a);
             Speak(a, Farewell?.Invoke(a) ?? speech.Say("bye", a.who, a.mind));
-            if (Beamed != null) { Go(a, ResidentAgent.Doing.Leave, 0f, null); return; }
+            if (Beamed != null) { Go(a, ResidentAgent.Doing.Leave, float.PositiveInfinity, null); return; }
             var away = a.at - a.centre;
             away = away.sqrMagnitude > 1f ? away.normalized : Vector2.up;
             Go(a, ResidentAgent.Doing.Leave, 0f, a.centre + away * (Edge + 4f));
@@ -242,7 +253,7 @@ namespace Nostravector
             if (a == null || !gameObject.activeInHierarchy) return null;
             Part(a);
             if (Listener == a) Listener = null;
-            if (Rival == a) Rival = null;
+            rivals.Remove(a);
             replies.RemoveAll(o => o.who == a);
             Around.Remove(a);
             var stood = a.actor.ground;
@@ -285,7 +296,7 @@ namespace Nostravector
         public void Engage(ResidentAgent a)
         {
             Part(a);
-            Rival = a;
+            if (!Fights(a)) rivals.Add(a);
             Go(a, ResidentAgent.Doing.Bout, float.PositiveInfinity, null);
         }
 
@@ -298,7 +309,7 @@ namespace Nostravector
             foreach (var o in Around)
             {
                 var off = o.at - middle;
-                if (o == Rival || o == Listener || o.task?.doing == ResidentAgent.Doing.Leave || off.magnitude > 5.5f || o.task?.to != null && (o.task.to.Value - middle).magnitude > 6f) continue;
+                if (Fights(o) || o == Listener || o.task?.doing == ResidentAgent.Doing.Leave || off.magnitude > 5.5f || o.task?.to != null && (o.task.to.Value - middle).magnitude > 6f) continue;
                 Part(o);
                 Go(o, ResidentAgent.Doing.Idle, Random.Range(8f, 14f), middle + (off.sqrMagnitude > 0.01f ? off.normalized : Vector2.up) * Random.Range(7.5f, 9f)).run = true;
             }
@@ -316,11 +327,9 @@ namespace Nostravector
         }
 
         /// <summary>It is over, and they have something to say about it.</summary>
-        public void Disengage(string text)
+        public void Disengage(ResidentAgent a, string text)
         {
-            if (Rival == null) return;
-            var a = Rival;
-            Rival = null;
+            if (!rivals.Remove(a)) return;
             a.actor.Calm();
             a.pace = 0f;
             a.actor.Wield(Arms.For(a.who, a.mind, a.level));
@@ -336,7 +345,7 @@ namespace Nostravector
         /// <summary>Whoever goes with the player drops everything when they walk on, and beams over when they are out of sight.</summary>
         void KeepUp(ResidentAgent a)
         {
-            if (a == Listener || a == Rival || a.task?.doing == ResidentAgent.Doing.Leave) return;
+            if (a == Listener || Fights(a) || a.task?.doing == ResidentAgent.Doing.Leave) return;
             float far = (a.at - Player).magnitude;
             if (far > LeftBehind)
             {
@@ -383,6 +392,12 @@ namespace Nostravector
                 var work = Go(a, ResidentAgent.Doing.Work, Job, job.stand - Origin);
                 work.face = job.spot - Origin;
                 work.run = (work.to.Value - a.at).magnitude > 5f;
+                return;
+            }
+            if (Post?.Invoke(a) is float turn)
+            {
+                if ((a.at - a.centre).magnitude > 0.6f) { Go(a, ResidentAgent.Doing.Wander, 0.2f, a.centre); return; }
+                Go(a, ResidentAgent.Doing.Idle, Random.Range(4f, 9f), null).face = a.at + new Vector2(Mathf.Sin(turn * Mathf.Deg2Rad), Mathf.Cos(turn * Mathf.Deg2Rad));
                 return;
             }
             var mind = a.mind;
@@ -498,7 +513,7 @@ namespace Nostravector
         }
 
         /// <summary>Thinking aloud waits until nobody else is talking.</summary>
-        void Mutter(ResidentAgent a) { if (Quiet) Speak(a, speech.Muse(a.who, a.mind)); }
+        void Mutter(ResidentAgent a) { if (Quiet) Speak(a, Loyalists.Muse(a.who) ?? speech.Muse(a.who, a.mind)); }
         bool Quiet => Around.All(a => a.saying == null);
 
         public void Say(ResidentAgent a, string text) => Speak(a, text);

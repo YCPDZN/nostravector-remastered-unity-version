@@ -319,6 +319,7 @@ namespace Nostravector
                 if (d > best) { best = d; meant = b; }
             }
             if (meant != null) On(meant.at, meant.radius, meant.world.name, new Color(0.80f, 0.86f, 0.95f));
+            TownMarks(Vector3.zero, 60f);
             ui.MarksEnd();
         }
 

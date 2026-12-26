@@ -12,6 +12,10 @@ namespace Nostravector
     {
         /// <summary>What they do, as in "a tea merchant".</summary>
         public string trade;
+        /// <summary>The level of a soldier, or of somebody with a name. 0 for everybody else, who have one of their own.</summary>
+        public int rank;
+        /// <summary>A soldier of Terra Imperia.</summary>
+        public bool imperia;
         /// <summary>Somebody with a place in the story, who has their own words. Null for everybody else.</summary>
         public Local local;
         /// <summary>The same for a name tag.</summary>
@@ -78,13 +82,20 @@ namespace Nostravector
     {
         /// <summary>The place or landscape they are in, as in the lines: at.london, land.The Sahara.</summary>
         public string where = "land.any";
+        /// <summary>What the residents among them say, who do know the player.</summary>
+        public Speech residents;
+        bool Ours(Resident who) => residents != null && !(who is Stranger);
 
         public FolkSpeech(string residents, string folk) : base(residents, "traveller", "Earth", folk) { }
+
+        /// <summary>More of them, for a place that is not on Earth.</summary>
+        public FolkSpeech With(string more) { Add(more); return this; }
 
         public string[] Words(string key) => sets.TryGetValue(key, out var lines) ? lines : null;
 
         public override string Say(string kind, Resident who, Personality mind, string other = null)
         {
+            if (Ours(who)) return residents.Say(kind, who, mind, other);
             // Whoever is known by name calls out what they always call out.
             if (who is Stranger { local: Local known }) return kind == "farewell" || kind == "bye" ? Finish(Pick("folk.farewell.base"), who, mind, other) : known.lines[0];
             string own = "folk." + kind;
@@ -95,6 +106,7 @@ namespace Nostravector
 
         public override string Muse(Resident who, Personality mind)
         {
+            if (Ours(who)) return residents.Muse(who, mind);
             if (who is Stranger { local: Local known }) return known.lines[0];
             float r = UnityEngine.Random.value;
             if (r < 0.42f) return Here(who, mind);
@@ -107,6 +119,6 @@ namespace Nostravector
         /// <summary>About the place they stand in.</summary>
         public string Here(Resident who, Personality mind) => Finish(Pick(sets.ContainsKey(where) ? where : "land.any"), who, mind);
         public string Work(Resident who, Personality mind) => Finish(Pick("work." + ((Stranger)who).trade), who, mind);
-        public override string Introduce(Resident who, Personality mind) => Finish(Pick("folk.intro.base").Replace("{work}", ((Stranger)who).trade), who, mind);
+        public override string Introduce(Resident who, Personality mind) => Ours(who) ? residents.Introduce(who, mind) : Finish(Pick("folk.intro.base").Replace("{work}", ((Stranger)who).trade), who, mind);
     }
 }

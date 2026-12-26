@@ -60,7 +60,9 @@ namespace Nostravector
                 if (near > 0f) effects.PlayOneShot(smash, 0.45f * near * near * GameSettings.Master * GameSettings.Effects);
             });
 
-            bout = new Bout(planet, player, ui, save.belongings, save.growth, () => camp.InHand, (clip, loud) => effects.PlayOneShot(clip, loud * GameSettings.Master * GameSettings.Effects));
+            bout = new Bout(Barred, player, ui, save.belongings, save.growth, () => camp.InHand, (clip, loud) => effects.PlayOneShot(clip, loud * GameSettings.Master * GameSettings.Effects));
+
+            OpenAmbush();
 
             // Only now are there walls and floors to stand on.
             camp.town.Look(from);
@@ -93,6 +95,13 @@ namespace Nostravector
             OpenGuild(rich);
             Gather(false);
             if (StationDirector.JustDreamt) StartCoroutine(Woken());
+        }
+
+        /// <summary>Nobody follows the player into the sea or over an edge.</summary>
+        bool Barred(Vector3 from, Vector3 to)
+        {
+            float ground = planet.Height(to.x, to.z);
+            return ground < Planet.SeaLevel(to.x, to.z) - 0.4f || from.y - ground > 2.5f;
         }
 
         IEnumerator Woken()
@@ -170,6 +179,7 @@ namespace Nostravector
             foreach (var a in folk.crowd.Around) yield return a.actor.ground;
             foreach (var a in hands.Around) yield return a.actor.ground;
             foreach (var a in band.Around) yield return a.actor.ground;
+            foreach (var a in ambush.pack.Around) yield return a.actor.ground;
         }
 
         // ------------------------------------------------------------ places
@@ -212,6 +222,7 @@ namespace Nostravector
             var near = planet.AtHome ? Homes().Where(l => Planet.Between(Terra.Direction(l.latitude, l.longitude), planet.DirectionAt(Stand(Vector2.zero))) < Planet.HomeReach).ToList() : new List<Landmark>();
             foreach (var r in Everyone)
             {
+                if (ambush.Has(r)) continue;
                 if ((Helps(r) || Follows(r)) && (talkingTo?.who != r || hands.Around.Exists(a => a.who == r) || band.Around.Exists(a => a.who == r))) continue;      // they are with the player
                 var stop = lives.Now(r, now);
                 if (!stop.Away && stop.landmark != null)
@@ -261,22 +272,15 @@ namespace Nostravector
             else if (others && meeting != null && camp.town.Sights.At(player.at, 60f) == null) ui.Notice("YOU HAVE REACHED", meeting.name.ToUpperInvariant(), 5f);
         }
 
-        string OfFriends(Resident r, Personality mind)
-        {
-            var friends = lives.Friends(r, DateTime.UtcNow);
-            if (friends.Count == 0) return speech.Say("friendless", r, mind);
-            return speech.Say("friends", r, mind, friends[UnityEngine.Random.Range(0, friends.Count)].look.callsign);
-        }
+        string OfFriends(Resident r, Personality mind) => lives.OfFriends(speech, r, mind);
+
+        string OfBase(Resident r, Personality mind) =>
+            lives.Port(r, DateTime.UtcNow) is SpaceStation up ? speech.Of("base", up.name, r, mind) : speech.Say("base.none", r, mind);
 
         string OfHouse(Resident r, Personality mind) =>
             lives.Lodge(r) == null && lives.Moved(r) ? speech.Say("guild.home", r, mind) : lives.Lodge(r) != null ? speech.Say("room.home", r, mind) : speech.Say(lives.HouseOf(r) < 0 ? "bunk" : ResidentLives.Finished(r, DateTime.UtcNow) ? "house" : "housing", r, mind);
 
-        string OfTravels(Resident r, Personality mind)
-        {
-            if (meeting != null) return speech.Of("there", meeting.name, r, mind);
-            var been = lives.Travelled(r, DateTime.UtcNow, 4);
-            return been.Count == 0 ? speech.Say("stay", r, mind) : speech.Of("travel", been[UnityEngine.Random.Range(0, been.Count)].name, r, mind);
-        }
+        string OfTravels(Resident r, Personality mind) => meeting != null ? speech.Of("there", meeting.name, r, mind) : lives.OfTravels(speech, r, mind);
 
         // ------------------------------------------------------------ from one place to another
 
@@ -289,6 +293,7 @@ namespace Nostravector
         IEnumerator Jump(double latitude, double longitude, float height)
         {
             jumping = true;
+            ambush.Leave();
             effects.PlayOneShot(warp, 0.6f * GameSettings.Master * GameSettings.Effects);
             yield return Dark(0.45f);
             planet.GoTo(latitude, longitude);
@@ -407,9 +412,11 @@ namespace Nostravector
             foreach (var r in Everyone)
             {
                 var stop = lives.Now(r, now);
+                // Not on this map, as long as they are up there.
+                if (stop.kind == Stop.Kind.Space && !Helps(r) && !Follows(r) && !ambush.Has(r)) continue;
                 var home = Follows(r) ? own : stop.Away && lives.Moved(r) ? (Ours.latitude, Ours.longitude) : !stop.Away && stop.landmark != null ? (stop.landmark.latitude, stop.landmark.longitude) : stop.kind == Stop.Kind.House && houses.Place(r) is (double, double) house ? house : station;
                 // Those who are about right now are where they can be seen.
-                var seen = hands.Around.Find(a => a.who == r) ?? band.Around.Find(a => a.who == r) ?? crowd.Around.Find(a => a.who == r);
+                var seen = ambush.pack.Around.Find(a => a.who == r) ?? hands.Around.Find(a => a.who == r) ?? band.Around.Find(a => a.who == r) ?? crowd.Around.Find(a => a.who == r);
                 Add(Speech.Name(r.look.callsign), "resident", seen != null ? planet.PlaceOf(seen.actor.ground) : ResidentLives.Place(stop, home), lives.Words(r, now));
                 if (close && (colony.Place(r) ?? houses.Place(r)) is (double, double) theirs) Add(Speech.Name((Heir(r)?.look ?? r.look).callsign) + "\u2019s house", "home", theirs);
             }

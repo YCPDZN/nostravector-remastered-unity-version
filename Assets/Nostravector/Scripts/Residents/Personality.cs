@@ -52,7 +52,7 @@ namespace Nostravector
         public static readonly string[] Ideas =
         {
             "shy", "bold", "funny", "grumpy", "kind", "sarcastic", "cheerful", "calm", "curious", "dramatic", "lazy", "charming", "proud", "loyal",
-            "loves mining", "loves exploring", "loves fighting", "loves dancing", "loves cooking", "formal", "casual", "talks like a pirate", "poetic", "few words", "loud"
+            "loves mining", "loves exploring", "loves fighting", "loves dancing", "loves cooking", "formal", "casual", "talks like a pirate", "poetic", "few words", "loud", "loyal to Hawthorne", "hates xenos"
         };
 
         public readonly string[] traits, likes, styles;

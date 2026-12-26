@@ -224,6 +224,7 @@ namespace Nostravector
             folk.Shift(move);
             hands.Shift(move, 900f);
             band.Shift(move, 900f);
+            ambush.Shift(move);
             if (plot.HasValue) plot = (move(plot.Value.at), plot.Value.turn);
             Gather(true);
         }
@@ -279,6 +280,8 @@ namespace Nostravector
                 choices.Add(("Who are your friends?", () => Offer(OfFriends(r, mind))));
                 choices.Add(("Where do you live?", () => AboutHome(OfHouse(r, mind))));
                 choices.Add(("Where have you been?", () => Offer(OfTravels(r, mind))));
+                choices.Add(("Do you ever go to space?", () => Offer(OfBase(r, mind))));
+                if (Loyalists.Loyal(r)) choices.Add(("Why Terra Imperia?", () => Offer(Loyalists.Reason())));
             }
             bool named = r is Stranger { local: not null };
             if (!named && Town(r.id) == null && GuildChoice() is (string, Action) guild) choices.Add(guild);
@@ -387,6 +390,7 @@ namespace Nostravector
             float dt = Mathf.Min(Time.deltaTime, 0.05f), even = dt;
             bout.Breathe(dt);
             dt *= bout.Tempo;
+            ambush.Tick(dt);
             if (bout.On && (story.Holds || leaving || jumping || tale.Storm > 0.3f)) bout.Stop("The bout is off");
             if (!leaving && !jumping && (planet.Ready || Time.timeSinceLevelLoad > 25f)) fade = Mathf.MoveTowards(fade, 0f, dt / 1.6f);
 
@@ -493,6 +497,7 @@ namespace Nostravector
             everyone.AddRange(folk.crowd.Around);
             everyone.AddRange(hands.Around);
             everyone.AddRange(band.Around);
+            everyone.AddRange(ambush.pack.Around);
             foreach (var a in everyone)
             {
                 var way = a.actor.ground - eye;

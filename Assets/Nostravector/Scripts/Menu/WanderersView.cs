@@ -252,7 +252,7 @@ namespace Nostravector
         {
             alignmentRow.Refresh();
             alignmentRow.Detail = AlignmentNotes[(int)alignment];
-            reading.text = "They read as: " + new Personality(Current.id, alignment, Words.value).Summary;
+            reading.text = "They read as: " + new Personality(Current.id, alignment, Words.value).Summary + (Loyalists.Reading(Current.look.species, Words.value) is string sworn ? " " + sworn : "");
         }
 
         // ------------------------------------------------------------ pieces

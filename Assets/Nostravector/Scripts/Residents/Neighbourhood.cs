@@ -103,6 +103,7 @@ namespace Nostravector
                 Stop.Kind.Going => "Gone to " + stop.landmark.name,
                 Stop.Kind.There => "Gone to " + stop.landmark.name,
                 Stop.Kind.Returning => "On my way home",
+                Stop.Kind.Space => "In space, on " + stop.landmark.name,
                 Stop.Kind.House when stop.landmark != null && stop.landmark != lives.Base => "Living with a friend",
                 _ when !done => "Still building",
                 Stop.Kind.House => villain ? "I am in. Go away" : lives.Mind(r).Is("shy") ? "Please knock softly" : "Come in, I\u2019m home",

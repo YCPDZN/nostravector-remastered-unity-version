@@ -17,45 +17,6 @@ namespace Nostravector
         float facing, orbit = 180f, tilt = 8f, reach = 4.6f;
         readonly List<(ShipModel model, int pad)> shown = new List<(ShipModel, int)>();
 
-        class Person { public PrologueActor who; public string name = ""; public string[] lines = Array.Empty<string>(); public Vector3 from, to; public float waits, home; public int said; public bool walks; }
-        readonly List<Person> people = new List<Person>();
-        Person speaker;
-        float talks;
-
-        static readonly string[] Dealer =
-        {
-            "Six on the pads today, and every one of them the only one of her name. Have a walk round.", "They are all sisters of an old Federation hull. The Nostra's, if you believe the stories.", "I take ships in part exchange. I do not take excuses about the scratches.",
-            "Read the plate before you buy. She keeps her name, and you will be the one shouting it."
-        };
-        static readonly string[] Trader =
-        {
-            "Ore, stones, crystal. If it came out of a rock I will weigh it.", "Prices are what they are. Try the next system if you think it is better there. It might be.", "Warp cells are fresh this week. One takes you two and a half thousand light years, give or take a prayer.",
-            "Sunstone? For that I would close the shop and buy you lunch."
-        };
-        static readonly string[] Courier =
-        {
-            "Parcels do not ask what is in them, and neither should you.", "The further it goes, the better it pays. That is the whole trade.", "One at a time. The last pilot took three and we found two."
-        };
-        static readonly string[] Master =
-        {
-            "Ten slots to a pilot, and not one more. The eleventh always ends up in somebody's way.", "I can have any of yours on the pad before you have finished your sentence.", "Pad one is yours for as long as you stay. We do not charge. We do remember."
-        };
-        static readonly string[] Passers =
-        {
-            "I came for a week. That was four years ago.", "Is that the Nostra out there? I had a poster of her.", "They say Hawthorne has ships as far out as Vesnis now.", "The coffee is better on the terrace. Everything is better on the terrace.",
-            "I sold a Courier here last month and I still dream about her.", "Never fly pulse with something in your cargo you are fond of.", "Somebody screamed at nothing on pad four last night. Nightmares, the medic said. There is a lot of it about.", "My sister works in the wheel. She says you stop noticing after a year.",
-            "If you see rocks that glitter, shoot first and be rich afterwards.", "The station master counts slots in her sleep. Ten, ten, ten."
-        };
-
-        static readonly string[] Fence =
-        {
-            "I did not ask where you got it, so do not ask me where it goes.", "We pay better than the honest ones. That is how you know we are not.", "You broke a lot of my friends out there. Friends are expensive. Buy something.", "Nobody saw you here. Nobody ever sees anybody here."
-        };
-        static readonly string[] Crew =
-        {
-            "You are the one who came through the front door. Respect.", "I was an accountant. Do not laugh. I still am.", "Touch my drink and you go out of the mouth without a ship.", "Hawthorne's people came once and offered us uniforms. Uniforms!", "Is it true you can hear them scream out there? It is not true. I checked."
-        };
-
         // ------------------------------------------------------------ in and out
 
         /// <summary>The harbour master has the ship: round to the mouth, in through it, and down onto the pad.</summary>
@@ -122,7 +83,8 @@ namespace Nostravector
             key.intensity = 0.35f;
             heavens.Indoors();
             Fill();
-            Populate();
+            tenantsAt = -99f;
+            _ = Tenants;
             if (flying) StartCoroutine(Touchdown());
             else { Rest(); Step(false); }
         }
@@ -184,6 +146,7 @@ namespace Nostravector
             walker.gameObject.SetActive(true);
             doing = Doing.Walks;
             placed = false;
+            Meet();
             if (!fresh) black = Mathf.Max(black, 0.6f);
         }
 
@@ -191,6 +154,7 @@ namespace Nostravector
         {
             doing = Doing.Leaves;
             ui.Prompt(null);
+            Unmeet();
             ui.Letterbox(true);
             walker.gameObject.SetActive(false);
             Sound(motor, 0.5f);
@@ -228,15 +192,14 @@ namespace Nostravector
 
         void Empty()
         {
-            foreach (var p in people) if (p.who != null) Destroy(p.who.gameObject);
-            people.Clear();
+            Unmeet();
             shown.Clear();
-            speaker = null;
             walker = null;
             if (ship != null) Destroy(ship.gameObject);
             ship = null;
             if (inside != null) Destroy(inside.gameObject);
             inside = null;
+            cabins = null;
             transform.rotation = Quaternion.identity;
             key.intensity = Sunlight;
             heavens.Lit();
@@ -263,84 +226,20 @@ namespace Nostravector
             }
         }
 
-        void Populate()
-        {
-            var luck = new System.Random(heavens.station.seed + 5);
-            bool lair_ = heavens.station.kind == SpaceStation.Kind.Den;
-            var folk = heavens.station.realm switch { "The Chompy Empire" => Species.Chompy, "The Grek Empire" or "The Grek" => Species.Grek, "The Republic of Timpur" => Species.Taredesiban, "Human Federation of Sol" or "Terra Imperia" => Species.Human, _ => (Species?)null };
-            WandererLook Somebody()
-            {
-                var kinds = new[] { Species.Human, Species.Chompy, Species.Grek, Species.Erisian, Species.Taredesiban, Species.Oilkoumene, Species.Hamadalian };
-                var look = new WandererLook { species = folk.HasValue && luck.Next(3) > 0 ? folk.Value : kinds[luck.Next(kinds.Length)], gender = luck.Next(2) == 0 ? Gender.Male : Gender.Female };
-                var entry = catalog[look.species];
-                look.build = look.gender == Gender.Female ? 1 : 0;
-                int Of(int count) => count > 0 ? luck.Next(count) : 0;
-                var w = catalog[look.species].WardrobeFor(look);
-                look.skin = Of(entry.skin.Length); look.hair = Of(entry.hair.Length); look.armour = Of(entry.armour.Length); look.trim = Of(entry.trim.Length); look.visor = Of(entry.visor.Length);
-                look.outfit = Of(w.outfits.Length); look.face = Of(w.faces.Length); look.hairStyle = Of(w.hair.Length); look.beard = luck.Next(2) == 0;
-                return look;
-            }
-            Person Add(string name, WandererLook look, Vector3 at, float turn, string[] lines, bool cape = false)
-            {
-                var a = PrologueActor.Cast(name, look, catalog, inside);
-                a.Body.WearCape(cape);
-                a.pace = 0f;
-                a.ground = at; a.yaw = turn;
-                var p = new Person { who = a, name = name, lines = lines, from = at, to = at, home = turn, said = luck.Next(lines.Length), waits = 2f + luck.Next(8) };
-                people.Add(p);
-                return p;
-            }
-            string[] names = { "SHIP DEALER", "TRADER", "COURIER", "HANGAR MASTER" };
-            var says = lair_ ? new[] { Fence, Fence, Fence, Fence } : new[] { heavens.station.Sold.Length > 0 ? Dealer : Fence, Trader, Courier, Master };
-            for (int i = 0; i < 4; i++) Add(names[i], Somebody(), SpaceStation.Desks[i] + new Vector3(0.6f, 0f, -0.5f), 0f, says[i]);
-            int few = Mobile.On ? 3 : 7;
-            for (int i = 0; i < few; i++)
-            {
-                bool above = i % 3 == 0;
-                var at = above ? new Vector3((float)luck.NextDouble() * 60f - 30f, SpaceStation.Terrace, -39.5f - (float)luck.NextDouble() * 3f) : new Vector3((luck.Next(2) == 0 ? -1f : 1f) * (10.5f + (float)luck.NextDouble() * 2f), 0f, -20f + (float)luck.NextDouble() * 90f);
-                var p = Add("", Somebody(), at, (float)luck.NextDouble() * 360f, lair_ ? Crew : Passers);
-                p.walks = true;
-            }
-            // Those who fled with them never go far from the Nostra
-            foreach (var (id, x, turn) in new[] { ("orion", -9.4f, 60f), ("nico", -11.0f, 100f) })
-            {
-                if (!save.station.fled && real) break;
-                var file = CompanionFile.Get(id);
-                if (file?.Look(catalog) is WandererLook look) Add(file.name.ToUpperInvariant(), look, SpaceStation.Own + new Vector3(x, 0f, -8f + (id == "nico" ? 2f : 0f)), turn, id == "orion" ? OrionSays : NicoSays, id == "orion");
-            }
-        }
-
-        static readonly string[] OrionSays =
-        {
-            "I have slept in worse places than a landing pad. Go on, I will watch her.", "Thirty years I told people the Federation would never turn on its own. Ask me how that went.", "If you buy another ship, fine. But the Nostra got us out. You do not sell that."
-        };
-        static readonly string[] NicoSays =
-        {
-            "My son is safe with my mother. I ring them from every station.", "I shot at a Head of Government. I keep waiting to feel bad about it.", "You talk in your sleep, you know. It is always the same name."
-        };
-
         // ------------------------------------------------------------ on foot
 
         void Walk(Keys keys, float dt)
         {
-            orbit += keys.turn.x * 1.5f;
-            tilt = Mathf.Clamp(tilt - keys.turn.y * 1.5f, -24f, 60f);
-            float a = orbit * Mathf.Deg2Rad;
-            var way = new Vector3(keys.move.x * Mathf.Cos(a) + keys.move.y * Mathf.Sin(a), 0f, keys.move.y * Mathf.Cos(a) - keys.move.x * Mathf.Sin(a));
-            float pace = way.magnitude * (keys.sprint ? 7.6f : 4.2f);
-            walker.pace = Mathf.MoveTowards(walker.pace, pace, dt * 22f);
-            if (way.sqrMagnitude > 0.01f)
-            {
-                facing = Mathf.MoveTowardsAngle(facing, Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg, 640f * dt);
-                feet += way.normalized * (walker.pace * dt);
-            }
-            feet = Within(feet, 0.45f);
+            Turns(keys, -24f, 60f, dt);
+            var step = Moves(keys, 4.2f, 7.6f, true, dt);
+            feet = Clear(feet + new Vector3(step.x, 0f, step.y), false);
             walker.ground = feet;
             walker.yaw = facing;
             walker.Pose(dt);
             if (walker.Stepped) Sound(thud, 0.05f, 1.9f);
-            Crowd(dt);
+            People(dt);
             Watch(dt);
+            if (bout.On || talkingTo != null) { ui.Prompt(null); return; }
 
             // What is nearest of what one can do here
             string offer = null;
@@ -356,11 +255,11 @@ namespace Nostravector
             Can(SpaceStation.Own, 11.5f, $"Take off in the {Ship.name}", () => StartCoroutine(TakeOff()));
             foreach (var (model, pad) in shown) { int p = pad; var d = model.design; Can(SpaceStation.Pad(pad).at, 15f, $"Look at the {d.name}  \u00b7  {d.price:N0} credits", () => ShipSheet(d, null)); }
             for (int i = 0; i < 4; i++) { int n = i; Can(SpaceStation.Desks[i] + new Vector3(0f, 0f, 2.6f), 3.8f, new[] { "See the ships that are for sale", "Trade goods and warp cells", "Look for work", "Open your hangar" }[i], () => Desk(n)); }
-            foreach (var p in people) if (p.walks || p.name.StartsWith("ORION") || p.name == "NICO") { var who = p; Can(p.who.ground, 2.4f, p.name.Length > 0 ? $"Talk to {Speech_(p.name)}" : "Talk", () => Talk(who)); }
+            for (int i = 0; i < Mathf.Min(ResidentLives.Cabins, tenants.Count); i++) { var t = tenants[i]; Can(CabinAt(i) + new Vector3(1.4f, 0f, CabinDeep * 0.5f + 0.9f), 1.8f, $"Knock at {Speech.Name(t.who.look.callsign)}\u2019s base", () => Knock(t.who, t.there)); }
+            if (Beside() is ResidentAgent near) Can(near.actor.ground, Reach, $"Talk to {Speech.Name(near.who.look.callsign)}", () => StartTalking(near));
             ui.Prompt(offer);
             if (keys.use && does != null) { ui.Prompt(null); does(); }
         }
-        static string Speech_(string name) => name.Substring(0, 1) + name.Substring(1).ToLowerInvariant().Replace(" mascar", " Mascar");
 
         /// <summary>Onto a floor, inside the walls, and round the desks.</summary>
         static Vector3 Within(Vector3 p, float wide)
@@ -378,67 +277,29 @@ namespace Nostravector
             return p;
         }
 
-        void Crowd(float dt)
-        {
-            foreach (var p in people)
-            {
-                var w = p.who;
-                var gap = p.to - w.ground;
-                gap.y = 0f;
-                bool there = gap.magnitude < 0.3f;
-                bool listens = p == speaker && talks > 0f || (feet - w.ground).sqrMagnitude < 9f;
-                if (there && !listens && p.walks && (p.waits -= dt) <= 0f)
-                {
-                    p.waits = Random.Range(3f, 11f);
-                    p.to = p.from + new Vector3(Random.Range(-1.6f, 1.6f), 0f, p.from.y > 1f ? 0f : Random.Range(-14f, 14f)) + (p.from.y > 1f ? new Vector3(Random.Range(-12f, 12f), 0f, 0f) : Vector3.zero);
-                    p.to = Within(p.to, 0.5f);
-                    p.to.y = p.from.y;
-                }
-                w.pace = Mathf.MoveTowards(w.pace, there || listens ? 0f : 1.25f, dt * 5f);
-                if (!there && !listens) { w.ground += gap.normalized * Mathf.Min(w.pace * dt, gap.magnitude); w.yaw = Mathf.MoveTowardsAngle(w.yaw, Mathf.Atan2(gap.x, gap.z) * Mathf.Rad2Deg, 220f * dt); }
-                else if (listens) { var to = feet - w.ground; w.yaw = Mathf.MoveTowardsAngle(w.yaw, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, 200f * dt); }
-                else if (!p.walks) w.yaw = Mathf.MoveTowardsAngle(w.yaw, p.home, 120f * dt);
-                bool says = p == speaker && talks > 0f;
-                w.headPitch = says ? Mathf.Sin(Time.time * 6.2f) * 2.6f + 1f : 1.5f;
-                w.headYaw = Mathf.Sin(Time.time * 0.6f + p.home) * 6f;
-                var g = w.ground; g.y = SpaceStation.Floor(g.x, g.z); w.ground = g;
-                w.Pose(dt);
-                // Nobody is seen from the inside when the camera backs into them
-                w.Body.gameObject.SetActive((w.ground + new Vector3(0f, 1.3f, 0f) - view.transform.position).sqrMagnitude > 0.8f);
-            }
-        }
-
-        void Talk(Person p)
-        {
-            if (p.lines.Length == 0) return;
-            string line = p.lines[p.said++ % p.lines.Length];
-            speaker = p;
-            talks = 0.6f + line.Length * 0.055f;
-            p.who.Body.Speak(null, line, line.Length * 0.055f);
-            ui.Speak(p.name, line);
-        }
-        void Speech(float dt) { if (talks > 0f) talks -= dt; }
-
         bool placed;
         Vector3 focusAt, eye;
         void Watch(float dt)
         {
-            float size = walker.Body.Height / 1.85f;
-            var focus = feet + new Vector3(0f, 1.42f * size, 0f);
-            reach = Mathf.Lerp(reach, (4.4f + 0.25f * walker.pace) * size, 1f - Mathf.Exp(-dt * 3f));
-            var turn = Quaternion.Euler(tilt, orbit, 0f);
-            focus += turn * new Vector3(0.35f * size, 0f, 0f);
-            var wanted = focus - turn * new Vector3(0f, 0f, reach);
+            var (focus, wanted, blend, angle) = Shot(4.4f, 54f, dt);
             wanted.x = Mathf.Clamp(wanted.x, -SpaceStation.Half + 2.6f, SpaceStation.Half - 2.6f);
             wanted.z = Mathf.Clamp(wanted.z, SpaceStation.End + 1.5f, SpaceStation.Front - 1f);
             wanted.y = Mathf.Max(wanted.y, SpaceStation.Floor(wanted.x, wanted.z) + 0.35f);
-            if (!placed) { focusAt = focus; eye = wanted; placed = true; }
-            eye += focus - focusAt;
-            focusAt = focus;
-            eye = Vector3.Lerp(eye, wanted, 1f - Mathf.Exp(-dt * 24f));
-            view.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(focusAt - eye));
-            view.fieldOfView = Mathf.Lerp(view.fieldOfView, 54f, 1f - Mathf.Exp(-dt * 6f));
-            walker.Body.gameObject.SetActive((feet + new Vector3(0f, 1.3f, 0f) - eye).sqrMagnitude > 0.65f);
+            wanted = Beneath(ship.transform, wanted);
+            foreach (var (m, _) in shown) if (m != null) wanted = Beneath(m.transform, wanted);
+            Films(focus, Unwalled(focus, wanted), blend, angle, dt);
+        }
+
+        /// <summary>Not into a cabin: up to its wall.</summary>
+        static Vector3 Unwalled(Vector3 focus, Vector3 wanted)
+        {
+            float free = 1f;
+            for (float t = 0.1f; t <= 1f; t += 0.1f)
+            {
+                var p = Vector3.Lerp(focus, wanted, t);
+                if (p.y < CabinHigh + 0.4f && (AroundCabins(p, 0.25f) - p).sqrMagnitude > 1e-6f) { free = Mathf.Max(0.12f, t - 0.1f); break; }
+            }
+            return Vector3.Lerp(focus, wanted, free);
         }
     }
 }

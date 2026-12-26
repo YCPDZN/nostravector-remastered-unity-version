@@ -19,23 +19,20 @@ namespace Nostravector
     /// Moves one body over the planet: on foot, through the air, on the jetpack and in the water. Somebody else decides where to;
     /// the player and James both use it.
     /// </summary>
-    public class Explorer
+    public class Explorer : Fighter
     {
         public const float Stroll = 1.7f, Run = 4.7f, Sprint = 9.2f, Jet = 17f, JetSprint = 27f, SwimPace = 1.5f, SwimSprint = 2.7f;
         const float Gravity = 15f, Spring = 6.1f, Wade = 1.28f, StepUp = 0.55f, Tall = 1.9f;
 
-        public readonly PrologueActor actor;
         readonly Planet planet;
         readonly PlanetLife life;
         /// <summary>Walls and floors, and boulders with something in them. Null until there are any.</summary>
         public Settlement town;
         public OreField ore;
 
-        /// <summary>The feet. While swimming, the surface above them.</summary>
-        public Vector3 at;
-        public float heading, fuel = 1f, climb;
+        public float fuel = 1f, climb;
         public Vector2 speed;
-        public bool airborne, swimming, spent;
+        public bool airborne, spent;
         public float Pace => speed.magnitude;
         /// <summary>True for the frame in which they hit the ground or the water.</summary>
         public bool Landed { get; private set; }
