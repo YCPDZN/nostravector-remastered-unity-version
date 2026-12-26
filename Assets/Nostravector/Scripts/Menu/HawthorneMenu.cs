@@ -7,7 +7,7 @@ namespace Nostravector
 {
     /// <summary>
     /// The main menu of Chapter III. Thomas Hawthorne stands in the quiet of space with the Earth between his hands, in its own colours,
-    /// and says what he thinks of it. Silas Brennan, Croxian Mascar and Malia de Toro guard him. It is calm: nobody jumps at anybody, and
+    /// and says what he thinks of it. Silas Brennan, Croxian Mascar and Malia de Toro guard him, and Tigris, his spymistress, stands at his shoulder. It is calm: nobody jumps at anybody, and
     /// the music is the one that always plays. The villain's menu (VillainMenu.cs) goes before it. Built when it is first needed.
     /// </summary>
     [DefaultExecutionOrder(600)]        // before FaceMotion, which follows the head
@@ -139,9 +139,16 @@ namespace Nostravector
             // Silas at his right hand, where he always is. The scythe stands on the far side, clear of the title.
             var silas = JamesMeeting.SilasBrennan(catalog, set.transform);
             silas.Wield(Arms.Id(Grip.Sword, System.Array.Find(Items.Blades, b => b.id == "lunar")));
-            Post(silas, -0.95f, 0.70f);
+            Post(silas, -1.02f, 0.74f);
             Post(Mate("croxian", 1.06f), 0.95f, 0.88f);
             Post(Mate("malia", 1f), 1.48f, 0.70f);
+            // Tigris stands between Silas and him, near enough to whisper. Unity puts her together when it opens; until then her place is empty.
+            if (catalog.Person("Tigris") != null)
+            {
+                var tigris = PrologueActor.Cast("Tigris", new WandererLook { callsign = "TIGRIS", species = Species.Human, gender = Gender.Female, person = "Tigris" }, catalog, set.transform);
+                tigris.Body.WearCape(false);
+                Post(tigris, -0.50f, 0.50f);
+            }
 
             var ball = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             Destroy(ball.GetComponent<Collider>());

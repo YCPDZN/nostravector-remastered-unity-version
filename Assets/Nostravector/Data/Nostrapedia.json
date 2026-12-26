@@ -1045,6 +1045,45 @@
           "wind": false
         },
         {
+          "id": "tigris",
+          "name": "Tigris",
+          "title": "Spymistress of Terra Imperia",
+          "chapter": 3,
+          "stance": "Says little and forgets nothing. Tigris trusts Hawthorne’s cause, her own people, and nobody she has not had followed.",
+          "facts": [
+            {
+              "label": "Species",
+              "value": "Human"
+            },
+            {
+              "label": "Born",
+              "value": "Struck from the record"
+            },
+            {
+              "label": "Rank",
+              "value": "Spymistress"
+            },
+            {
+              "label": "Serves under",
+              "value": "Thomas Hawthorne"
+            },
+            {
+              "label": "Loyalty",
+              "value": "Terra Imperia"
+            }
+          ],
+          "text": [
+            "Tigris is the spymistress of Terra Imperia. Where Malia de Toro commands its soldiers and Silas Brennan does its quiet work, she is the one who tells them both where to go.",
+            "Her spies sit in cantinas, ports and ministries across Sol, and most of them do not know each other. What they hear reaches her, and what she thinks matters reaches Hawthorne."
+          ],
+          "figure": "Tigris",
+          "model": "Tigris",
+          "height": 1.74,
+          "modelHeight": 1.74,
+          "lookRange": 0.7,
+          "wind": true
+        },
+        {
           "id": "malia",
           "name": "Malia de Toro",
           "title": "General of Terra Imperia",
