@@ -29,6 +29,7 @@ namespace Nostravector
         public Standing standing = new Standing();
         public Growth growth = new Growth();
         public Handset phone = new Handset();
+        public SpaceSave space = new SpaceSave();
     }
 
     /// <summary>One who was sent into the world. They live there for good and can never be played again.</summary>

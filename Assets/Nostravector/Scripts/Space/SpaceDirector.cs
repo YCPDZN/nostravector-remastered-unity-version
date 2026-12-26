@@ -1,0 +1,321 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using Unity.Mathematics;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+using UnityEngine.UIElements;
+using Random = UnityEngine.Random;
+
+namespace Nostravector
+{
+    /// <summary>
+    /// Space, from Chapter III on. The wanderer flies the ship they own between the worlds of a system, jumps to the next one, and lands in its
+    /// station, where ships and goods change hands. This part begins it, reads the keys and keeps the save. How a ship flies is in
+    /// SpaceFlight.cs, landing in a station and walking about in it in SpaceDock.cs, and what is bought and sold there in SpaceDesk.cs.
+    /// </summary>
+    public partial class SpaceDirector : MonoBehaviour
+    {
+        /// <summary>The name of the scene, which is also where a save says they are.</summary>
+        public const string Here = "Space";
+        /// <summary>Tools > Nostravector > Preview space. Nothing of it is saved.</summary>
+        public const string Preview = "Nostravector.SpacePreview";
+        /// <summary>They set out from Earth, so they begin beside it and not where they were last time.</summary>
+        public static bool FromEarth;
+
+        [SerializeField] Camera view;
+        [SerializeField] Light key;
+        [SerializeField] SpeciesCatalog catalog;
+        [SerializeField] string menuScene = "MainMenu";
+
+        enum Doing { Flies, Docks, Walks, Leaves, Jumps, Gone }
+        Doing doing = Doing.Flies;
+
+        ExpeditionSave save;
+        SpaceSave space;
+        Hangar hangar;
+        Heavens heavens;
+        SpaceView ui;
+        PauseMenu pause;
+        TouchPad touch;
+        TouchPad.Button fire, boost, brake, chart;
+        bool real, leaving, locked;
+        float black = 1f, savedAt;
+        AudioSource effects, engine;
+        AudioClip bolt, smash, thud, warp, beep, motor, step;
+
+        /// <summary>Where the middle of the scene is.</summary>
+        double3 here;
+
+        void Start()
+        {
+            save = SaveSystem.Load();
+#if UNITY_EDITOR
+            bool rehearsal = UnityEditor.SessionState.GetBool(Preview, false);
+            UnityEditor.SessionState.EraseBool(Preview);
+#else
+            bool rehearsal = false;
+#endif
+            real = save != null && !rehearsal;
+            save ??= new ExpeditionSave();
+            save.belongings ??= new Belongings();
+            save.station ??= new StationProgress();
+            save.space ??= new SpaceSave();
+            if (rehearsal) { save.space = new SpaceSave { credits = 1500000, cells = 25, taught = true }; save.station.nightmare = true; }
+            space = save.space;
+            hangar = new Hangar(save);
+            if (Galaxy.Get(space.system) == null) space.system = "sol";
+
+            Mobile.Fit(GetComponent<UIDocument>(), true);
+            var root = GetComponent<UIDocument>().rootVisualElement;
+            ui = new SpaceView(root);
+            pause = new PauseMenu(root, Snapshot, () => { }, () => { if (!leaving) StartCoroutine(Quit()); });
+            if (Mobile.On)
+            {
+                touch = new TouchPad(root, "Left thumb: up and down for the engines, sideways to roll.  Right thumb steers.");
+                fire = touch.Add("FIRE", "pad__attack", true);
+                boost = touch.Add("PULSE", "pad__jump", true);
+                brake = touch.Add("BRAKE", "pad__guard");
+                chart = touch.Add("GALAXY", "pad__map");
+            }
+            ui.Picked = Points;
+            ui.Shut = () => { if (ui.MapOpen) CloseMap(); else ui.Back(); };
+
+            effects = gameObject.AddComponent<AudioSource>();
+            engine = gameObject.AddComponent<AudioSource>();
+            engine.loop = true; engine.clip = Sounds.Engine(); engine.volume = 0f; engine.Play();
+            bolt = Sounds.Flash(); smash = Sounds.Smash(); thud = Sounds.Thud(); warp = Sounds.Warp(); beep = Sounds.Beep(); motor = Sounds.Motor(); step = Sounds.Beep();
+            view.farClipPlane = 90000f;
+            view.nearClipPlane = 0.25f;
+
+            key.intensity = Sunlight;
+            Arrive(space.docked);
+            if (real) { save.place = new Place { scene = Here }; save.chapter = Mathf.Max(save.chapter, 3); space.landed = false; Snapshot(); }
+            AudioDirector.Instance?.FadeMusic(0.72f, 3f);
+        }
+
+        void Sound(AudioClip clip, float loud, float pitch = 1f)
+        {
+            effects.pitch = pitch;
+            effects.PlayOneShot(clip, loud * GameSettings.Master * GameSettings.Effects);
+        }
+
+        /// <summary>For the slots of the pause menu, and whenever something has changed.</summary>
+        ExpeditionSave Snapshot()
+        {
+            if (!real || pause?.Loading == true || doing == Doing.Gone) return null;
+            save.location = doing == Doing.Walks || space.docked ? heavens.station.name : heavens.system.name;
+            SaveSystem.Write(save);
+            savedAt = Time.time;
+            return save;
+        }
+
+        void OnApplicationPause(bool away) { if (away && ui != null && !leaving) Snapshot(); }
+        void OnDisable() { Time.timeScale = 1f; Hold(false); }
+
+        IEnumerator Quit()
+        {
+            leaving = true;
+            Snapshot();
+            AudioDirector.Instance?.Play(Cue.Back);
+            for (; black < 1f; black = Mathf.MoveTowards(black, 1f, Time.unscaledDeltaTime / 0.5f)) { ui.Black = black; yield return null; }
+            yield return SceneManager.LoadSceneAsync(menuScene);
+        }
+
+        /// <summary>Into another scene, with the save as it is now.</summary>
+        IEnumerator To(string scene)
+        {
+            leaving = true;
+            for (; black < 1f; black = Mathf.MoveTowards(black, 1f, Time.unscaledDeltaTime / 1.1f)) { ui.Black = black; yield return null; }
+            doing = Doing.Gone;
+            if (real) SaveSystem.Write(save);
+            yield return SceneManager.LoadSceneAsync(scene);
+        }
+
+        // ------------------------------------------------------------ the keys
+
+        struct Keys
+        {
+            public Vector2 turn;
+            public Vector2 move;
+            public float push, roll;
+            public bool pulse, fire, fired, use, map, back, sprint, up, down, choose, brake;
+        }
+
+        Keys Read(float dt)
+        {
+            var k = new Keys();
+            var keys = Keyboard.current;
+            if (keys != null)
+            {
+                bool Down(UnityEngine.InputSystem.Controls.KeyControl c) => c.isPressed;
+                bool Hit(UnityEngine.InputSystem.Controls.KeyControl c) => c.wasPressedThisFrame;
+                k.push = (Down(keys.wKey) ? 1f : 0f) - (Down(keys.sKey) ? 1f : 0f);
+                k.roll = (Down(keys.aKey) ? 1f : 0f) - (Down(keys.dKey) ? 1f : 0f);
+                k.move = new Vector2((Down(keys.dKey) || Down(keys.rightArrowKey) ? 1f : 0f) - (Down(keys.aKey) || Down(keys.leftArrowKey) ? 1f : 0f), (Down(keys.wKey) || Down(keys.upArrowKey) ? 1f : 0f) - (Down(keys.sKey) || Down(keys.downArrowKey) ? 1f : 0f));
+                k.turn += new Vector2((Down(keys.rightArrowKey) ? 1f : 0f) - (Down(keys.leftArrowKey) ? 1f : 0f), (Down(keys.upArrowKey) ? 1f : 0f) - (Down(keys.downArrowKey) ? 1f : 0f)) * (60f * dt);
+                k.pulse = k.sprint = Down(keys.leftShiftKey) || Down(keys.rightShiftKey);
+                k.fire = Down(keys.fKey); k.fired = Hit(keys.fKey);
+                k.brake = Down(keys.xKey);
+                k.use = Hit(keys.eKey);
+                k.map = Hit(keys.mKey);
+                k.back = Hit(keys.escapeKey);
+                k.up = Hit(keys.upArrowKey) || Hit(keys.wKey); k.down = Hit(keys.downArrowKey) || Hit(keys.sKey);
+                k.choose = Hit(keys.enterKey) || Hit(keys.numpadEnterKey) || Hit(keys.eKey);
+            }
+            var mouse = Mouse.current;
+            if (mouse != null && locked)
+            {
+                k.turn += mouse.delta.ReadValue() * 0.09f;
+                k.fire |= mouse.leftButton.isPressed; k.fired |= mouse.leftButton.wasPressedThisFrame;
+            }
+            var pad = Gamepad.current;
+            if (pad != null)
+            {
+                Vector2 left = pad.leftStick.ReadValue(), right = pad.rightStick.ReadValue();
+                k.push += pad.rightTrigger.ReadValue() - pad.leftTrigger.ReadValue() + (doing == Doing.Flies ? 0f : left.y);
+                k.move += left;
+                // In flight the left stick steers, as in every other ship; on foot the right one looks about.
+                k.turn += (doing == Doing.Flies ? left + right * 0.6f : right * 2f) * (62f * dt);
+                k.roll += (pad.leftShoulder.isPressed ? 1f : 0f) - (pad.rightShoulder.isPressed ? 1f : 0f);
+                k.pulse |= pad.buttonSouth.isPressed; k.sprint |= pad.leftStickButton.isPressed || pad.rightShoulder.isPressed;
+                k.fire |= pad.buttonWest.isPressed; k.fired |= pad.buttonWest.wasPressedThisFrame;
+                k.brake |= pad.leftStickButton.isPressed;
+                k.use |= pad.buttonNorth.wasPressedThisFrame;
+                k.map |= pad.selectButton.wasPressedThisFrame;
+                k.back |= pad.buttonEast.wasPressedThisFrame || pad.startButton.wasPressedThisFrame;
+                k.up |= pad.dpad.up.wasPressedThisFrame; k.down |= pad.dpad.down.wasPressedThisFrame;
+                k.choose |= pad.buttonSouth.wasPressedThisFrame;
+            }
+            if (touch != null)
+            {
+                k.move += touch.Move; k.push += touch.Move.y; k.roll -= touch.Move.x;
+                k.turn += touch.Turn * 0.6f;
+                k.pulse |= boost.Held; k.sprint |= touch.Sprint;
+                k.fire |= fire.Held; k.fired |= fire.Pressed; k.brake |= brake.Held;
+                k.use |= touch.Use.Pressed; k.map |= chart.Pressed; k.back |= touch.Menu.Pressed;
+            }
+            k.push = Mathf.Clamp(k.push, -1f, 1f); k.roll = Mathf.Clamp(k.roll, -1f, 1f);
+            k.move = Vector2.ClampMagnitude(k.move, 1f);
+            return k;
+        }
+
+        void Hold(bool on)
+        {
+            on &= Application.isFocused;
+            if (on == locked && (UnityEngine.Cursor.lockState == CursorLockMode.Locked) == on) return;
+            locked = on;
+            UnityEngine.Cursor.lockState = on ? CursorLockMode.Locked : CursorLockMode.None;
+            UnityEngine.Cursor.visible = !on;
+        }
+
+        // ------------------------------------------------------------ every frame
+
+        void LateUpdate()
+        {
+            if (doing == Doing.Gone) return;
+            float dt = Mathf.Min(Time.deltaTime, 0.05f);
+            bool paused = pause.Open || pause.JustChanged, open = ui.SheetOpen || ui.MapOpen;
+            touch?.Tick(!paused && !open && (doing == Doing.Flies || doing == Doing.Walks));
+            var keys = Read(dt);
+            if (paused || leaving) keys = default;
+            else if (ui.SheetOpen)
+            {
+                if (keys.up) ui.Step(-1);
+                if (keys.down) ui.Step(1);
+                if (keys.back) ui.Back();
+                else if (keys.choose) ui.Choose();
+                keys = default;
+            }
+            else if (ui.MapOpen)
+            {
+                if (keys.up || keys.down) Next(keys.down ? 1 : -1);
+                if (keys.back || keys.map) CloseMap();
+                else if (keys.choose) Set();
+                keys = default;
+            }
+            else if (keys.back) { pause.Show(); keys = default; }
+            else if (keys.map && doing is Doing.Flies or Doing.Walks) { OpenMap(); keys = default; }
+            Hold(!Mobile.On && !paused && !ui.SheetOpen && !ui.MapOpen && doing is Doing.Flies or Doing.Walks && !leaving && !Mobile.On);
+
+            if (!leaving && doing is Doing.Flies or Doing.Walks) black = Mathf.MoveTowards(black, 0f, dt / 1.2f);
+            ui.Black = black;
+            if (doing == Doing.Flies) Fly(keys, dt);
+            else if (doing == Doing.Walks) Walk(keys, dt);
+            heavens.Tick(here, key, inside != null, dt);
+            Shots(dt);
+            Speech(dt);
+            ui.Ship(hangar.Flown, space.credits, space.cells);
+            ui.Place(doing == Doing.Walks ? heavens.station.name : heavens.system.name, doing == Doing.Walks ? $"{heavens.station.realm}  \u00b7  {heavens.station.trade} station" : $"{heavens.station.realm}  \u00b7  {heavens.system.starType}", Goal);
+            ui.Tick(dt);
+            pause.Tick();
+            if (real && !leaving && Time.time - savedAt > 90f && doing is Doing.Flies or Doing.Walks) Snapshot();
+        }
+
+        string Goal
+        {
+            get
+            {
+                if (space.parcel.Any)
+                {
+                    if (Galaxy.Get(space.parcel.to) is StarSystem to) return to.id == space.system ? $"Hand in the parcel at {SpaceStation.Of(to).name}" : $"Take the parcel to {to.name}";
+                }
+                return space.visited.Count == 0 ? $"Land at {heavens.station.name}" : doing == Doing.Flies && space.visited.Count < 2 ? "Open the galaxy map and jump to another system" : null;
+            }
+        }
+
+        // ------------------------------------------------------------ the map
+
+        StarSystem pointed;
+
+        void OpenMap()
+        {
+            ui.Map(true, heavens.system);
+            Points(space.parcel.Any && Galaxy.Get(space.parcel.to) is StarSystem to ? to : heavens.system);
+            if (pointed != heavens.system) ui.Choose(pointed);
+            Sound(beep, 0.25f);
+        }
+
+        /// <summary>From star to star without a mouse: the nearest first.</summary>
+        void Next(int by)
+        {
+            var near = new List<StarSystem>(Galaxy.Near(heavens.system, 60));
+            int at = near.IndexOf(pointed);
+            var to = near[(at + by + near.Count) % near.Count];
+            ui.Choose(to);
+            before = null;
+            Points(to);
+        }
+
+        void CloseMap() { ui.Map(false); Sound(beep, 0.2f, 0.8f); }
+
+        void Points(StarSystem to)
+        {
+            pointed = to;
+            var s = SpaceStation.Of(to);
+            int far = Galaxy.Distance(heavens.system, to);
+            string text = $"{s.realm}\n{to.starType}  \u00b7  {to.worlds.Length} worlds\n\n{s.name}\n{s.trade}  \u00b7  {s.Wealth}  \u00b7  {s.mood}\nPays {Percent(s.gives)} for goods, asks {Percent(s.asks)} for warp cells";
+            if (to != heavens.system) text += $"\n\n{far:N0} light years  \u00b7  {Hangar.Cells(far)} of your {space.cells} warp cells";
+            if (space.visited.Contains(to.id)) text += "\nYou have been there";
+            string keys = Mobile.On ? "Tap the star again to jump" : "Enter or click it again to jump.  M closes the map";
+            ui.Info(to.name, text, hangar.Jumps(to) ?? (doing == Doing.Flies ? keys : "Take off first, then jump"));
+            if (Time.unscaledTime - pointedAt < 0.6f && before == to) Set();
+            before = to;
+            pointedAt = Time.unscaledTime;
+        }
+        StarSystem before;
+        float pointedAt = -9f;
+
+        static string Percent(float of) { int p = Mathf.RoundToInt((of - 1f) * 100f); return p == 0 ? "the usual price" : p > 0 ? $"{p}% more than usual" : $"{-p}% less than usual"; }
+
+        /// <summary>The course is set, if she can go there.</summary>
+        void Set()
+        {
+            if (pointed == null || doing != Doing.Flies || leaving) return;
+            if (hangar.Jumps(pointed) is string no) { ui.Info(pointed.name, no, "Choose another star"); Sound(thud, 0.4f); return; }
+            ui.Map(false);
+            StartCoroutine(Jump(pointed));
+        }
+    }
+}

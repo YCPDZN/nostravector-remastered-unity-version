@@ -11,7 +11,7 @@ namespace Nostravector
     /// <summary>
     /// The way out of Antarctica, and what comes after it, from the morning after the dream on: James lends his rover, the player
     /// drives to the Ross Sea ferry, James shows what he is, Croxian Mascar steps off the ship, and the wanderer gets away with a wound
-    /// they carry as far as Africa. This part keeps track of the story. The pier is in Pier.cs, the crossing in Voyage.cs, and Chapter II begins in Farm.cs.
+    /// they carry as far as Africa. This part keeps track of the story. The pier is in Pier.cs, the crossing in Voyage.cs, Chapter II begins in Farm.cs and ends in Flight.cs.
     /// Except for the captain's and those in Birth.cs, words and voices are from the browser game. Whatever has no recording in Resources/Ferry is only written.
     /// </summary>
     public partial class Escape : MonoBehaviour
@@ -120,6 +120,8 @@ namespace Nostravector
             crox?.Shift(move);
             silas?.Shift(move);
             lions?.Shift(move);
+            hawthorne?.Shift(move);
+            malia?.Shift(move);
             brawl?.Shift(move);
             if (sailing) course = move(course);
             blood.transform.position = move(blood.transform.position);

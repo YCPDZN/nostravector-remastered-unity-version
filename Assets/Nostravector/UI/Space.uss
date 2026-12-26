@@ -1,0 +1,200 @@
+/* Space: what is seen from the cockpit, the sheets of the stations, and the map of the galaxy. */
+
+.space {
+    position: absolute;
+    left: 0; right: 0; top: 0; bottom: 0;
+}
+
+.space__place {
+    position: absolute;
+    left: 64px; top: 52px;
+}
+.space__name {
+    font-size: 30px;
+    letter-spacing: 14px;
+    color: var(--frost);
+}
+.space__small {
+    margin-top: 6px;
+    font-size: 16px;
+    letter-spacing: 4px;
+    color: var(--slate);
+}
+.space__goal {
+    margin-top: 16px;
+    max-width: 520px;
+    white-space: normal;
+    font-size: 19px;
+    color: var(--signal);
+}
+
+.space__ship {
+    position: absolute;
+    right: 64px; top: 52px;
+    align-items: flex-end;
+}
+
+.space__dash {
+    position: absolute;
+    left: 0; right: 0; bottom: 54px;
+    align-items: center;
+}
+.space__speed {
+    font-size: 54px;
+    color: var(--frost);
+    -unity-font-definition: var(--light);
+}
+.space__mode {
+    margin-top: 2px;
+    font-size: 15px;
+    letter-spacing: 9px;
+    color: var(--signal);
+}
+.space__track {
+    margin-top: 14px;
+    width: 340px; height: 4px;
+    background-color: rgba(205, 210, 220, 0.18);
+}
+.space__fill {
+    height: 4px;
+    background-color: rgb(143, 182, 255);
+}
+.space__fill--hull {
+    background-color: rgb(241, 244, 250);
+}
+
+.space__aim {
+    position: absolute;
+    left: 50%; top: 50%;
+    width: 34px; height: 34px;
+    translate: -50% -50%;
+    border-width: 1.5px;
+    border-color: rgba(241, 244, 250, 0.5);
+    border-radius: 17px;
+}
+
+.space__mark {
+    position: absolute;
+    left: 0; top: 0;
+    width: 260px;
+    align-items: center;
+}
+.space__dot {
+    width: 14px; height: 14px;
+    border-width: 2px;
+    rotate: 45deg;
+}
+.space__marktext {
+    margin-top: 9px;
+    font-size: 15px;
+    letter-spacing: 3px;
+    -unity-text-align: upper-center;
+}
+
+.space__prompt {
+    position: absolute;
+    left: 0; right: 0; bottom: 210px;
+    align-items: center;
+}
+.space__prompttext {
+    padding: 10px 24px;
+    font-size: 21px;
+    color: var(--frost);
+    background-color: rgba(4, 5, 10, 0.62);
+    border-left-width: 2px;
+    border-left-color: rgb(143, 182, 255);
+}
+
+.space__notice {
+    position: absolute;
+    left: 0; right: 0; top: 21%;
+    align-items: center;
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.6s;
+}
+.space__notice.is-on { opacity: 1; }
+.space__noticesmall {
+    font-size: 18px;
+    letter-spacing: 12px;
+    -unity-text-align: middle-center;
+    white-space: normal;
+    color: var(--signal);
+}
+.space__noticebig {
+    margin-top: 8px;
+    font-size: 48px;
+    letter-spacing: 16px;
+    -unity-text-align: middle-center;
+    white-space: normal;
+    color: var(--frost);
+}
+.space__noticenote {
+    margin-top: 14px;
+    font-size: 20px;
+    -unity-text-align: middle-center;
+    white-space: normal;
+    max-width: 900px;
+    color: var(--silver);
+}
+
+.space__speech {
+    position: absolute;
+    left: 0; right: 0; bottom: 150px;
+    align-items: center;
+}
+.space__speaker { font-size: 16px; letter-spacing: 9px; color: var(--signal); }
+.space__words { margin-top: 8px; font-size: 25px; color: var(--frost); max-width: 1000px; white-space: normal; -unity-text-align: upper-center; }
+
+.space__gains { position: absolute; left: 64px; bottom: 60px; }
+.space__gain { margin-top: 6px; font-size: 18px; color: var(--silver); }
+
+.sheet {
+    position: absolute;
+    left: 7%; right: 7%; top: 10%; bottom: 10%;
+    padding: 34px 44px;
+    background-color: rgba(4, 6, 12, 0.88);
+    border-top-width: 2px;
+    border-top-color: rgb(143, 182, 255);
+}
+.sheet__title { font-size: 34px; letter-spacing: 13px; color: var(--frost); }
+.sheet__sub { margin-top: 6px; font-size: 18px; color: var(--slate); white-space: normal; }
+.sheet__body { flex-direction: row; flex-grow: 1; margin-top: 24px; }
+.sheet__rows { width: 58%; flex-shrink: 0; }
+.sheet__group { margin-top: 14px; margin-bottom: 4px; font-size: 15px; letter-spacing: 9px; color: var(--slate); }
+.sheet__row {
+    flex-direction: row;
+    height: 46px;
+    align-items: center;
+    padding: 0 14px;
+    border-left-width: 2px;
+    border-left-color: rgba(205, 210, 220, 0);
+}
+.sheet__row.is-on { border-left-color: var(--frost); background-color: rgba(143, 182, 255, 0.14); }
+.sheet__label { font-size: 20px; color: var(--silver); }
+.sheet__row.is-on .sheet__label { color: var(--frost); }
+.sheet__row.is-dim .sheet__label { color: rgba(127, 137, 156, 0.85); }
+.sheet__side { flex-grow: 1; font-size: 17px; -unity-text-align: middle-right; color: var(--slate); }
+.sheet__about { flex-grow: 1; margin-left: 44px; }
+.sheet__abouttitle { font-size: 26px; letter-spacing: 6px; color: var(--frost); white-space: normal; }
+.sheet__abouttext { margin-top: 12px; font-size: 18px; color: var(--silver); white-space: normal; }
+.sheet__stat { flex-direction: row; align-items: center; margin-top: 13px; }
+.sheet__statname { width: 130px; font-size: 15px; letter-spacing: 5px; color: var(--slate); }
+.sheet__stattrack { flex-grow: 1; height: 5px; background-color: rgba(205, 210, 220, 0.16); }
+.sheet__statvalue { width: 120px; font-size: 16px; -unity-text-align: middle-right; color: var(--silver); }
+.sheet__foot { margin-top: 18px; font-size: 16px; color: var(--slate); }
+
+.space__map { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-color: rgb(4, 5, 10); }
+.space__mapinfo {
+    position: absolute;
+    right: 56px; top: 96px;
+    width: 470px;
+    padding: 28px 32px;
+    background-color: rgba(4, 6, 12, 0.86);
+    border-left-width: 2px;
+    border-left-color: rgb(143, 182, 255);
+}
+.stars__name { position: absolute; font-size: 14px; color: var(--silver); }
+
+.space__close { position: absolute; right: 40px; top: 34px; padding: 6px 12px; font-size: 17px; color: var(--slate); }
+.space__close:hover { color: var(--frost); }

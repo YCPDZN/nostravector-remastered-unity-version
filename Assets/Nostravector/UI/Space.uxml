@@ -1,0 +1,15 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:nv="Nostravector">
+    <ui:Style src="project://database/Assets/Nostravector/UI/MainMenu.uss" />
+    <ui:Style src="project://database/Assets/Nostravector/UI/Prologue.uss" />
+    <ui:Style src="project://database/Assets/Nostravector/UI/Frontier.uss" />
+    <ui:Style src="project://database/Assets/Nostravector/UI/Phone.uss" />
+    <ui:Style src="project://database/Assets/Nostravector/UI/Touch.uss" />
+    <ui:Style src="project://database/Assets/Nostravector/UI/Space.uss" />
+    <ui:VisualElement name="screen" class="screen" focusable="true">
+        <ui:VisualElement name="hud" class="space" picking-mode="Ignore" />
+        <ui:VisualElement name="fader" class="fader" picking-mode="Ignore" />
+        <ui:VisualElement name="barTop" class="bar bar--top" picking-mode="Ignore" />
+        <ui:VisualElement name="barBottom" class="bar bar--bottom" picking-mode="Ignore" />
+        <ui:VisualElement name="over" class="space" picking-mode="Ignore" />
+    </ui:VisualElement>
+</ui:UXML>

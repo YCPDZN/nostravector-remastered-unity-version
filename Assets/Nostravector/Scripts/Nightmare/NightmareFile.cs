@@ -27,6 +27,8 @@ namespace Nostravector
         public float faded = 4f;
         /// <summary>From shot to shot within one place the cut is soft. Only a new place comes with a blow.</summary>
         public bool gentle;
+        /// <summary>No nightmare at all, only a scene that is told in the same way: no heart, no blood, nobody who falls asleep or wakes up.</summary>
+        public bool plain;
 
         [Serializable]
         public class Role
@@ -118,6 +120,7 @@ namespace Nostravector
         /// For the Grob: "press", the red button of the king's arsenal; "launch", what is behind it; "doom", the clouds over Haeca; and "stars",
         /// which somebody calls down around somebody else for some seconds.
         /// For the Hamadalians: "ebb", when the sea goes down a step in so many seconds.
+        /// For the House of Commons: "doors", when they fly open.
         /// Anywhere: "hush", when the music stops and does not come back; "turn" to somebody; "bow", down on one knee; "ready", with their weapon up; and "omen", when the aurora turns red.
         /// </summary>
         [Serializable]
@@ -182,5 +185,12 @@ namespace Nostravector
         }
 
         public static bool Exists(Species whose) => Text(whose) != null;
+
+        /// <summary>One that is not about a species, by the name of its file.</summary>
+        public static NightmareFile Named(string name)
+        {
+            var text = Resources.Load<TextAsset>("Nightmare/" + name);
+            return text != null ? JsonUtility.FromJson<NightmareFile>(text.text) : null;
+        }
     }
 }
