@@ -58,6 +58,8 @@ namespace Nostravector
             public float swinging, seed;
             /// <summary>How far their arms have come to where the shot wants them. Seconds that they have been laughing. Seconds since they fell out of the sky, or below 0.</summary>
             public float gesture, laughing, landing = -1f;
+            /// <summary>How long they laugh, or 0 for as long as the shot takes.</summary>
+            public float laughs;
             /// <summary>Seconds since a blow threw them, or below 0, and from where to where. How long they keep up their guard, and an arm that throws or pushes magic.</summary>
             public float thrown = -1f, warding, casting;
             public Vector3 from, to;
@@ -733,10 +735,11 @@ namespace Nostravector
             {
                 // Their head goes back, and it shakes all of them.
                 p.laughing += dt;
-                float much = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(p.laughing * 2.5f)), shake = Mathf.Sin(p.laughing * 21f) * Mathf.Clamp01(1.2f + Mathf.Sin(p.laughing * 3.1f));
+                float ends = p.laughs > 0f ? Mathf.Clamp01((p.laughs - p.laughing) * 4f) : 1f, much = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(p.laughing * 2.5f)) * ends, shake = Mathf.Sin(p.laughing * 21f) * Mathf.Clamp01(1.2f + Mathf.Sin(p.laughing * 3.1f));
                 a.headPitch += (-17f + shake * 2.6f) * much;
                 a.hunch += (-6f + shake * 1.7f) * much;
                 a.Body.Possess(much * (0.45f + 0.35f * shake), false);
+                if (p.laughs > 0f && p.laughing >= p.laughs) { p.laughing = 0f; a.Body.Possess(0f, false); }
             }
             if (p.landing >= 0f)
             {
@@ -919,7 +922,7 @@ namespace Nostravector
             if (!parts.TryGetValue(act.who, out var one)) return;
             if (act.act == "land") { one.actor.gameObject.SetActive(true); one.landing = 0f; Sound(warp, 0.8f); return; }
             if (!one.actor.gameObject.activeSelf) return;
-            if (act.act == "laugh") { one.laughing = 0.001f; return; }
+            if (act.act == "laugh") { one.laughing = 0.001f; one.laughs = act.seconds; return; }
             if (act.act == "raise") { one.raised = true; return; }
             if (act.act == "rise") { one.rising = true; one.falling = one.bowing = false; return; }
             if (act.act == "rage") { one.place = one.place.Now(p => p.pose = "rage"); one.gesture = 0f; Sound(thud, 0.5f); return; }

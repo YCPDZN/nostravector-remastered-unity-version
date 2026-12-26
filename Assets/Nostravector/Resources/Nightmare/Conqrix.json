@@ -101,7 +101,7 @@
         {"who": "gor", "text": "I am Gor’er’garen’dur, and I do not stand here alone. My brother Trigor’garen’dur holds the rivers. My sister Alenia holds a light that no night has ever put out. This planet will not fall to you!", "clip": "Conq_5", "pause": 0.5, "loud": true}
       ],
       "acts": [
-        {"line": 0, "at": 8.5, "act": "raise", "who": "gor"}
+        {"line": 0, "at": 13.4, "act": "raise", "who": "gor"}
       ]
     },
     {
@@ -208,7 +208,7 @@
         {"who": "obs", "text": "Oh, I like this one. I am going to keep you.", "clip": "Conq_8", "pause": 0.5}
       ],
       "acts": [
-        {"line": 0, "at": 0.05, "act": "laugh", "who": "obs", "after": true}
+        {"line": 0, "at": 0.25, "act": "laugh", "who": "obs", "seconds": 1.95}
       ]
     },
     {

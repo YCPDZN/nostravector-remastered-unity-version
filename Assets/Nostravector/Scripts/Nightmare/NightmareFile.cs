@@ -107,7 +107,7 @@ namespace Nostravector
         }
 
         /// <summary>
-        /// Something that happens so many seconds into a line, or into a shot in which nobody speaks. "strike" with what they hold; "laugh";
+        /// Something that happens so many seconds into a line, or into a shot in which nobody speaks. "strike" with what they hold; "laugh", for some seconds or to the end of the shot;
         /// "fire", which swallows them; "land", out of the sky; "raise", what they hold, over their heads; "open" and "shut" for the rift
         /// of the place. "bolt" throws dark magic at somebody, "light" comes down on whoever it is, and "beam" is light against dark, which
         /// the light wins in the end. "song" changes the music to a recording in Resources/Nightmare, named in "whom", or back without one.
