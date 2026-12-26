@@ -238,7 +238,7 @@
         {"who": "mar6", "text": "I am Maragroxis, sixth of my name! Steca is ours, and nobody builds us again!", "clip": "Grob_7", "pause": 1.4, "loud": true}
       ],
       "acts": [
-        {"line": 0, "at": 0.3, "act": "raise", "who": "mar6"},
+        {"line": 0, "at": 3.5, "act": "raise", "who": "mar6"},
         {"line": 0, "at": 0.05, "after": true, "act": "raise", "who": "g1"},
         {"line": 0, "at": 0.15, "after": true, "act": "raise", "who": "g2"},
         {"line": 0, "at": 0.25, "after": true, "act": "raise", "who": "g3"}
@@ -388,7 +388,7 @@
         {"id": "jax", "x": 0.1, "z": 1.5, "yaw": 184, "pose": "knees", "pitch": 24, "hunch": 12, "bare": true}
       ],
       "lines": [
-        {"who": "jax", "text": "Get up. You built this. All of it. Get up and show them.", "clip": "Grob_18", "pause": 0.8}
+        {"who": "jax", "text": "Get up. You built this. All of it. Get up and show them.", "clip": "Grob_18", "pause": 0.8, "loud": true}
       ]
     },
     {
@@ -423,10 +423,10 @@
         {"id": "rox", "x": 0.9, "z": 2.4, "yaw": 100, "pose": "back"}
       ],
       "lines": [
-        {"who": "jax", "text": "Then feel what it is without him!", "clip": "Grob_21", "pause": 1.6, "loud": true}
+        {"who": "jax", "text": "Then feel what it is without him!", "clip": "Grob_21", "pause": 1.6}
       ],
       "acts": [
-        {"line": 0, "at": 0.15, "act": "rage", "who": "jax"},
+        {"line": 0, "at": 1.5, "act": "rage", "who": "jax"},
         {"line": 0, "at": 0.1, "after": true, "act": "strike", "who": "jax", "whom": "h1"}
       ]
     },
