@@ -9,6 +9,7 @@ import ctypes as C, os, re, sys, tempfile, uuid
 SH = os.path.normpath(os.path.dirname(os.path.abspath(__file__)) + '/../../Assets/Nostravector/Shaders') + '/'
 SPACE = ['NVWorldGround', 'NVWorldAir', 'NVWorldGrowth', 'NVDeepSky', 'NVStar', 'NVHullPlate', 'NVSpark', 'NVCharacter', 'NVPicture', 'NVEnergy']
 LIT = ('_MAIN_LIGHT_SHADOWS_CASCADE=1', '_SHADOWS_SOFT=1', '_ADDITIONAL_LIGHTS=1', '_CLUSTER_LIGHT_LOOP=1', '_REFLECTION_PROBE_ATLAS=1', '_SCREEN_SPACE_OCCLUSION=1')
+PHONE = ('SHADER_API_MOBILE=1',)     # what NVCommon.hlsl goes by
 
 def passes(f):
     s = open(SH + f + '.shader', encoding='utf-8-sig').read(); shared = ''
@@ -50,9 +51,9 @@ if __name__ == '__main__':
     dxc = Compiler(os.path.abspath(sys.argv[1])); good = bad = 0
     for f in sys.argv[2:] or SPACE:
         for name, src in passes(f):
-            for defs in ((), LIT) if name in ('Forward', 'Main') else ((),):
+            for defs in ((), LIT, LIT[:1] + PHONE) if name in ('Forward', 'Main') else ((),):
                 for stage in ('vert', 'frag'):
                     e = dxc(src, stage, defs)
-                    if e: bad += 1; print('FAIL', f, name, stage, 'lit' if defs else '', '\n' + '\n'.join(e.splitlines()[:8]))
+                    if e: bad += 1; print('FAIL', f, name, stage, *defs[-1:], '\n' + '\n'.join(e.splitlines()[:8]))
                     else: good += 1
     print(good, 'compile,', bad, 'do not'); sys.exit(bad > 0)
