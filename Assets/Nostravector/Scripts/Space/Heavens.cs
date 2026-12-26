@@ -20,11 +20,29 @@ namespace Nostravector
             public StarWorld world;
             public double3 at;
             public float radius;
-            public Transform root;
-            public Streak air;
+            public Transform root, shell;
             public Color sky;
-            public MeshFilter ball;
-            public bool fine;
+            public MeshRenderer ball;
+            public WorldRelief relief;
+            /// <summary>Its skin comes from a picture of the real one.</summary>
+            public bool pictured;
+            public Material ground, air, plants;
+            public WorldLand land;
+            public System.Threading.Tasks.Task<WorldRelief.Picture> painting;
+            public int painted;
+            public Texture2D picture;
+            /// <summary>How deep in its air somebody is: 0 outside, 1 on the ground.</summary>
+            public float Deep(double height) => relief.air ? Mathf.Exp(-Mathf.Max(0f, (float)height) / (radius * 0.030f)) : 0f;
+        }
+
+        /// <summary>A station, and where it hangs.</summary>
+        public class Port
+        {
+            public SpaceStation station;
+            public double3 at;
+            public Quaternion turn;
+            public Transform outside;
+            public Body by;
         }
 
         public class Rock
@@ -44,33 +62,39 @@ namespace Nostravector
         };
 
         public StarSystem system;
-        public SpaceStation station;
-        public double3 stationAt;
+        /// <summary>Every station of the system: the great one, one at each other world, and a den of pirates if there is one.</summary>
+        public readonly List<Port> ports = new List<Port>();
+        /// <summary>The one somebody is at, or the nearest.</summary>
+        public Port port;
+        public Port den;
+        public SpaceStation station => port.station;
+        public double3 stationAt => port.at;
         /// <summary>Which way its mouth looks.</summary>
-        public Quaternion stationTurn;
+        public Quaternion stationTurn => port.turn;
         public readonly List<Body> bodies = new List<Body>();
         public readonly List<Rock> rocks = new List<Rock>();
-        public Transform outside;
         public Color light;
         public float starRadius;
         Transform star;
         Streak glow, wide;
-        Material sky, earth;
+        Material sky, face;
         Mesh[] boulders;
+
+        /// <summary>The worlds are this many times as large as in the browser game, and as far apart: here somebody lands on them.</summary>
+        public const float Grand = 3f;
 
         public static Heavens Begin(Transform parent, StarSystem system)
         {
             var h = new GameObject(system.name).AddComponent<Heavens>();
             h.transform.SetParent(parent, false);
             h.system = system;
-            h.station = SpaceStation.Of(system);
             h.Build();
             return h;
         }
 
         void Build()
         {
-            var luck = new System.Random(station.seed);
+            var luck = new System.Random(SpaceStation.Of(system).seed);
             float Next(float from, float to) => from + (to - from) * (float)luck.NextDouble();
             light = Galaxy.Colour(system.light, new Color(1f, 0.95f, 0.88f));
             Color colour = Galaxy.Colour(system.colour, light);
@@ -78,70 +102,93 @@ namespace Nostravector
             sky = new Material(Resources.Load<Material>("Space/DeepSky"));
             float hue = Next(0f, 1f), other = Mathf.Repeat(hue + Next(0.22f, 0.48f), 1f);
             if (system.id == "sol") { hue = 0.56f; other = 0.92f; }
-            Color a = Color.HSVToRGB(hue, 0.86f, 0.085f), b = Color.HSVToRGB(other, 0.76f, 0.075f);
-            sky.SetColor("_GasA", a);
-            sky.SetColor("_GasB", b);
+            Color a = Color.HSVToRGB(hue, 0.84f, 0.16f), b = Color.HSVToRGB(other, 0.78f, 0.15f);
+            sky.SetVector("_GasA", a);
+            sky.SetVector("_GasB", b);
             var thick = new Vector3(Next(-1f, 1f), Next(-0.5f, 0.6f), Next(-1f, 1f)).normalized;
             sky.SetVector("_Where", new Vector4(thick.x, thick.y, thick.z, system.id == "sol" ? 0.55f : Next(0.7f, 1.35f)));
             hues = (hue, other);
             Lit();
 
-            starRadius = Mathf.Max(system.starRadius, 1400f);
+            starRadius = Mathf.Max(system.starRadius, 1400f) * Grand;
             star = new GameObject("Star").transform;
             star.SetParent(transform, false);
-            var pen = new Pen();
             if (system.hole)
             {
+                var pen = new Pen();
                 pen.Paint(Color.black).Dome(Vector3.zero, Vector3.one, -1f, 1f, 40, 20);
                 pen.Shine(new Color(1f, 0.70f, 0.36f)).Ring(Vector3.zero, 1.35f, 2.6f, 0.01f, 64);
+                Shown.Under(star, pen, "Star", false);
             }
-            else pen.Shine(Color.Lerp(colour, Color.white, 0.35f)).Dome(Vector3.zero, Vector3.one, -1f, 1f, 40, 20);
-            Shown.Under(star, pen, "Star", false);
+            else
+            {
+                face = new Material(Resources.Load<Material>("Space/Star")) { name = system.star };
+                Color hot = Color.Lerp(colour, Color.white, 0.45f).linear, cool = Color.Lerp(colour, new Color(1f, 0.35f, 0.10f), 0.45f).linear;
+                face.SetVector("_Hot", hot); face.SetVector("_Cool", cool); face.SetFloat("_Power", 5.5f);
+                SpaceSkins.Put(star, SpaceSkins.Ball, face, "Star");
+            }
             glow = Streak.Begin(transform, colour, Streak.Kind.Ball, "Glow");
             wide = Streak.Begin(transform, colour, Streak.Kind.Ball, "Glare");
 
             foreach (var w in system.worlds)
             {
                 if (w.kind == "station") continue;
-                var body = new Body { world = w, radius = Mathf.Max(w.radius, 120f), at = Position(w, 0) };
+                var body = new Body { world = w, radius = Mathf.Max(w.radius, 45f) * Grand, at = Position(w, 0) };
                 body.sky = Galaxy.Colour(w.atmosphere, Color.black);
                 body.root = new GameObject(w.name).transform;
                 body.root.SetParent(transform, false);
-                if (w.id == "earth" && system.id == "sol") Earth(body);
-                else
-                {
-                    var o = new GameObject("Ground", typeof(MeshFilter), typeof(MeshRenderer));
-                    o.transform.SetParent(body.root, false);
-                    body.ball = o.GetComponent<MeshFilter>();
-                    body.ball.sharedMesh = Ball(w, body.radius < 700f ? 22 : 44);
-                    var view = o.GetComponent<MeshRenderer>();
-                    view.sharedMaterial = Resources.Load<Material>("Planet/Gear");
-                    view.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                    view.receiveShadows = false;
-                }
+                Dress(body);
                 if (w.rings) Rings(body, w);
-                if (w.atmosphere.Length > 0 || w.kind == "gas") body.air = Streak.Begin(transform, w.atmosphere.Length > 0 ? body.sky : w.Colour, Streak.Kind.Ball, "Air");
                 bodies.Add(body);
             }
 
-            // The station keeps near the world that matters, in the light, and shows its mouth to whoever comes from the star.
-            var home = bodies.Find(q => q.world.id == system.home) ?? bodies.Find(q => q.world.kind == "earth") ?? (bodies.Count > 0 ? bodies[0] : null);
-            if (home != null)
+            // The great station keeps near the world that matters, in the light, and shows its mouth to whoever comes from the star.
+            var home = bodies.Find(q => q.world.id == system.home) ?? bodies.Find(q => q.world.kind == "earth") ?? bodies.Find(q => !q.world.minor);
+            Hang(SpaceStation.Of(system), home, 1.5f, 3200f);
+            port = ports[0];
+            // And every other world has one of its own, except the crumbs that only have a number
+            foreach (var q in bodies) if (q != home && !q.world.minor) Hang(SpaceStation.At(system, q.world), q, 1.35f, 1700f);
+            if (SpaceStation.Den(system) is SpaceStation lair)
             {
-                double3 inwards = -math.normalizesafe(home.at, new double3(1, 0, 0)), aside = math.cross(inwards, new double3(0, 1, 0));
-                stationAt = home.at + inwards * (home.radius * 1.5 + 3200.0) + aside * (home.radius * 1.1 + 1800.0) + new double3(0, home.radius * 0.18, 0);
-                stationTurn = Quaternion.LookRotation((Vector3)(float3)math.normalize(inwards + aside * 0.35));
+                // Pirates keep away from everybody, but not so far that they would miss anything
+                double far = home != null ? math.length(home.at) * 1.16 + 9000.0 : starRadius * 7.0, a1 = (home != null ? math.atan2(home.at.z, home.at.x) : 0.0) + 0.42;
+                den = new Port { station = lair, at = new double3(math.cos(a1) * far, far * 0.05 + 5200.0, math.sin(a1) * far), turn = Quaternion.LookRotation(new Vector3(-Mathf.Cos((float)a1), 0f, -Mathf.Sin((float)a1))) };
+                Clear(den);
+                ports.Add(den);
             }
-            else { stationAt = new double3(starRadius * 5.0, 0, 0); stationTurn = Quaternion.LookRotation(Vector3.forward); }
-            // Moons and close neighbours: up, until nothing is in the way
-            for (int i = 0; i < 60 && (math.length(stationAt) < starRadius * 2.6 || bodies.Exists(b => math.length(b.at - stationAt) < b.radius * 1.12 + 1900.0)); i++) stationAt += new double3(0, 900.0, 0);
-            outside = station.Outside(transform);
-            outside.localRotation = stationTurn;
 
-            Scatter(stationAt, 2600f, 7800f, 34, luck);
+            Scatter(ports[0].at, 2600f, 7800f, 34, luck);
+            if (den != null) Scatter(den.at, 1100f, 5200f, 42, luck);
             int more = 0;
-            foreach (var q in bodies) if (q.world.parent.Length == 0 && more++ < 7) Scatter(q.at, q.radius * 1.5f + 900f, q.radius * 1.9f + 3600f, 12, luck);
+            foreach (var q in bodies) if (q.world.parent.Length == 0 && more++ < 7) Scatter(q.at, q.radius * 1.5f + 900f, q.radius * 1.8f + 3600f, 12, luck);
         }
+
+        void Hang(SpaceStation station, Body by, float around, float off)
+        {
+            var p = new Port { station = station, by = by };
+            if (by != null)
+            {
+                double3 inwards = -math.normalizesafe(by.at, new double3(1, 0, 0)), aside = math.cross(inwards, new double3(0, 1, 0));
+                p.at = by.at + inwards * (by.radius * (double)around + off) + aside * (by.radius * 0.8 + off * 0.5) + new double3(0, by.radius * 0.18, 0);
+                p.turn = Quaternion.LookRotation((Vector3)(float3)math.normalize(inwards + aside * 0.35));
+            }
+            else { p.at = new double3(starRadius * 5.0, 0, 0); p.turn = Quaternion.LookRotation(Vector3.forward); }
+            Clear(p);
+            ports.Add(p);
+        }
+
+        /// <summary>Moons, close neighbours and other stations: up, until nothing is in the way.</summary>
+        void Clear(Port p)
+        {
+            for (int i = 0; i < 90 && (math.length(p.at) < starRadius * 2.6 || bodies.Exists(b => math.length(b.at - p.at) < b.radius * 1.16 + 1300.0) || ports.Exists(o => o != p && math.length(o.at - p.at) < 2600.0)); i++) p.at += new double3(0, 900.0, 0);
+        }
+
+        /// <summary>The nearest station from here on is the one that is meant, unless somebody is in one.</summary>
+        public void Nearest(double3 here)
+        {
+            foreach (var p in ports) if (math.lengthsq(p.at - here) < math.lengthsq(port.at - here)) port = p;
+        }
+        public Port Find(string id) => ports.Find(p => p.station.id == id) ?? ports[0];
 
         (float one, float two) hues;
         /// <summary>The sky, and the light that comes from all sides out here.</summary>
@@ -149,121 +196,123 @@ namespace Nostravector
         {
             RenderSettings.skybox = sky;
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = Color.Lerp(new Color(0.10f, 0.12f, 0.16f), Color.HSVToRGB(hues.one, 0.5f, 0.30f), 0.5f);
-            RenderSettings.ambientEquatorColor = Color.Lerp(new Color(0.09f, 0.10f, 0.13f), Color.HSVToRGB(hues.two, 0.4f, 0.24f), 0.5f);
-            RenderSettings.ambientGroundColor = new Color(0.055f, 0.060f, 0.080f);
+            above = Color.Lerp(new Color(0.13f, 0.15f, 0.20f), Color.HSVToRGB(hues.one, 0.55f, 0.36f), 0.55f);
+            around = Color.Lerp(new Color(0.12f, 0.13f, 0.17f), Color.HSVToRGB(hues.two, 0.45f, 0.30f), 0.55f);
+            below = new Color(0.075f, 0.080f, 0.105f);
+            RenderSettings.ambientSkyColor = above; RenderSettings.ambientEquatorColor = around; RenderSettings.ambientGroundColor = below;
             RenderSettings.fog = false;
+            mirrored = false;
         }
+        Color above, around, below;
+        bool mirrored;
+
+        /// <summary>
+        /// In the air of a world its sky lights everything and is mirrored in it. Out in space the gas does that.
+        /// </summary>
+        /// <param name="up">Away from the ground, in the scene.</param>
+        void Air(Vector3 up, Vector3 toStar)
+        {
+            Color a = above, b = around, c = below;
+            if (Within != null)
+            {
+                Vector4 z = Within.ground.GetVector("_Zenith"), h = Within.ground.GetVector("_Horizon"), g = Within.ground.GetVector("_Low");
+                float day = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.16f, 0.26f, Vector3.Dot(up, toStar))), k = Depth * Mathf.Clamp01(z.w * 3f);
+                Color Of(Vector4 v, float much) => (new Color(v.x, v.y, v.z) * much).gamma;
+                a = Color.Lerp(a * Mathf.Lerp(1f, 0.55f, k), Of(z, 1.1f) + new Color(0.05f, 0.05f, 0.06f), k * day);
+                b = Color.Lerp(b * Mathf.Lerp(1f, 0.55f, k), Of(h, 0.85f), k * day);
+                c = Color.Lerp(c, Of(g, 0.8f), Depth * (0.25f + 0.75f * day));
+                RenderSettings.ambientSkyColor = a; RenderSettings.ambientEquatorColor = b; RenderSettings.ambientGroundColor = c;
+            }
+            SpaceSkins.Mirror(a.linear, b.linear, c.linear, toStar, light.linear, !mirrored);
+            mirrored = true;
+        }
+        /// <summary>The light in a hall, which is that of its own lamps thrown back from every side.</summary>
+        public void Indoors()
+        {
+            var c = station.light;
+            bool foul = station.kind == SpaceStation.Kind.Den;
+            RenderSettings.ambientSkyColor = Color.Lerp(foul ? new Color(0.24f, 0.18f, 0.15f) : new Color(0.46f, 0.48f, 0.52f), c, 0.14f); RenderSettings.ambientEquatorColor = Color.Lerp(foul ? new Color(0.20f, 0.14f, 0.12f) : new Color(0.36f, 0.38f, 0.42f), c, 0.20f); RenderSettings.ambientGroundColor = foul ? new Color(0.10f, 0.08f, 0.07f) : new Color(0.22f, 0.23f, 0.26f);
+            SpaceSkins.Mirror(RenderSettings.ambientSkyColor.linear * 2.2f, RenderSettings.ambientEquatorColor.linear * 1.4f, RenderSettings.ambientGroundColor.linear, Vector3.up, Color.Lerp(c, Color.white, 0.6f).linear * 0.6f, true);
+            mirrored = false;
+        }
+
+        /// <summary>The world in whose air somebody is, and how deep, 0 to 1. The star sinks behind a world: how much of it is left.</summary>
+        public Body Within { get; private set; }
+        public float Depth { get; private set; }
+        public float Lightness { get; private set; } = 1f;
 
         double3 Position(StarWorld w, int deep)
         {
             double3 from = default;
             if (w.parent.Length > 0 && deep < 4 && Array.Find(system.worlds, o => o.id == w.parent) is StarWorld parent) from = Position(parent, deep + 1);
-            double lean = (w.seed % 13 - 6) * 0.012 * w.orbit;
-            return from + new double3(math.cos((double)w.angle) * w.orbit, lean, math.sin((double)w.angle) * w.orbit);
+            double far = w.orbit * (double)Grand, lean = (w.seed % 13 - 6) * 0.012 * far;
+            return from + new double3(math.cos((double)w.angle) * far, lean, math.sin((double)w.angle) * far);
         }
 
         // ------------------------------------------------------------ what a world looks like
 
-        void Earth(Body body)
-        {
-            var ball = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            Destroy(ball.GetComponent<Collider>());
-            ball.name = "The Earth";
-            ball.transform.SetParent(body.root, false);
-            ball.transform.localScale = Vector3.one * 2f;
-            var skin = new Material(Resources.Load<Material>("Menu/EarthInHand"));
-            earth = skin;
-            var view = ball.GetComponent<MeshRenderer>();
-            view.sharedMaterial = skin;
-            view.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            body.fine = true;
-        }
+        static readonly int Relief = Shader.PropertyToID("_Relief"), Detail = Shader.PropertyToID("_Detail"), Centre = Shader.PropertyToID("_Centre"), SunWay = Shader.PropertyToID("_Sun");
 
-        static float Hash(int x, int y, int z, int seed)
+        /// <summary>The same numbers for its ground, its air and what grows there.</summary>
+        void Colour(Body b, Material m)
         {
-            unchecked
+            var w = b.world;
+            var r = b.relief;
+            void Put(string name, Color c, float last = 1f) { var l = c.linear; m.SetVector(name, new Vector4(l.r, l.g, l.b, last)); }
+            Color low = Galaxy.Colour(w.low, new Color(0.40f, 0.38f, 0.35f)), mid = Galaxy.Colour(w.mid, Color.Lerp(low, Color.white, 0.2f)), high = Galaxy.Colour(w.skyHigh, new Color(0.25f, 0.45f, 0.80f)), horizon = Galaxy.Colour(w.skyLow, Color.Lerp(high, Color.white, 0.5f));
+            float thick = !r.air ? 0f : w.kind == "venus" ? 0.75f : w.kind == "gas" ? 0.30f : r.sort is "arid" or "frozen" ? 0.34f : r.sort == "lava" ? 0.55f : 0.42f;
+            if (w.kind == "gas") { high = horizon = w.atmosphere.Length > 0 ? b.sky : Color.Lerp(w.Colour, Color.white, 0.25f); }
+            // The colour of a sky is only bright enough if it is deep: pale ones turn white over the horizon
+            Put("_Zenith", Color.Lerp(high, b.sky, r.air ? 0.25f : 0f), thick);
+            Put("_Horizon", horizon, w.kind == "venus" ? 0.6f : 0.32f);
+            Put("_Clouds", Galaxy.Colour(w.clouds, Color.white), r.gas || w.clouds.Length == 0 ? 0f : Mathf.Clamp(w.cloudCover, 0.12f, 0.95f));
+            Put("_SunColour", light);
+            Put("_Low", low); Put("_Mid", mid); Put("_Forest", Galaxy.Colour(w.forest, Color.Lerp(low, mid, 0.35f))); Put("_Rock", Galaxy.Colour(w.rock, Color.Lerp(low, Color.black, 0.4f)));
+            Put("_Snow", Galaxy.Colour(w.snow, Color.Lerp(mid, Color.white, 0.6f))); Put("_Sand", Galaxy.Colour(w.sand, mid)); Put("_Sea", Galaxy.Colour(w.sea, low), w.seaGlow ? r.sort == "lava" ? 1.5f : 0.6f : 0f);
+            if (r.gas)
             {
-                uint h = (uint)(x * 374761393 + y * 668265263 + z * 2147483647 + seed * 1274126177);
-                h = (h ^ (h >> 13)) * 1274126177u;
-                return ((h ^ (h >> 16)) & 0xFFFFFF) / 16777215f;
+                var bands = w.bands.Length > 0 ? Array.ConvertAll(w.bands, c => Galaxy.Colour(c, mid)) : new[] { mid, low };
+                Put("_Low", bands[0]); Put("_Mid", bands[1 % bands.Length]); Put("_Sand", bands[2 % bands.Length]); Put("_Rock", bands[3 % bands.Length]); Put("_Forest", Pen.Shade(bands[0], 0.72f) + new Color(0.10f, 0f, 0f));
             }
-        }
-        static float Noise(Vector3 p, int seed)
-        {
-            int x = Mathf.FloorToInt(p.x), y = Mathf.FloorToInt(p.y), z = Mathf.FloorToInt(p.z);
-            float u = p.x - x, v = p.y - y, w = p.z - z;
-            u = u * u * (3f - 2f * u); v = v * v * (3f - 2f * v); w = w * w * (3f - 2f * w);
-            float L(float a, float b, float t) => a + (b - a) * t;
-            return L(L(L(Hash(x, y, z, seed), Hash(x + 1, y, z, seed), u), L(Hash(x, y + 1, z, seed), Hash(x + 1, y + 1, z, seed), u), v), L(L(Hash(x, y, z + 1, seed), Hash(x + 1, y, z + 1, seed), u), L(Hash(x, y + 1, z + 1, seed), Hash(x + 1, y + 1, z + 1, seed), u), v), w);
-        }
-        static float Rough(Vector3 p, int seed, int octaves)
-        {
-            float sum = 0f, much = 0.5f, all = 0f;
-            for (int i = 0; i < octaves; i++) { sum += Noise(p, seed + i) * much; all += much; p *= 2.07f; much *= 0.5f; }
-            return sum / all;
+            m.SetVector("_Where", new Vector4(w.seed % 97 * 0.37f, w.seed % 53 * 0.61f, w.seed % 31 * 0.83f, 0f));
+            m.SetVector("_Shape", new Vector4(r.high, b.radius, b.pictured ? -1f : r.gas ? 1f : 0f, r.wet ? 1f : 0f));
+            float snow = w.kind == "ice" ? -0.4f : r.sort switch { "lush" => 0.58f, "ocean" => 0.66f, "frozen" => 0.30f, "arid" => 1.05f, _ => 3f }, poles = r.sort switch { "lush" => 0.85f, "ocean" => 0.85f, "frozen" => 0.8f, "arid" => 1.15f, _ => 0f };
+            bool settled = w.kind == "earth" && w.Flag(3).Length > 0 && !w.Flag(3).StartsWith("Unclaimed");
+            m.SetVector("_Climate", new Vector4(snow, poles, settled ? 1f : 0f, r.gas ? w.spot ? 1f : 0f : r.sort == "lava" ? 1f : 0f));
         }
 
-        /// <summary>A ball in the colours of that world, with so many rows from pole to pole.</summary>
-        static Mesh Ball(StarWorld w, int rows)
+        void Dress(Body body)
         {
-            int sides = rows * 2;
-            var points = new Vector3[(rows + 1) * (sides + 1)];
-            var colours = new Color32[points.Length];
-            var faces = new int[rows * sides * 6];
-            Color low = Galaxy.Colour(w.low, new Color(0.4f, 0.38f, 0.35f)), mid = Galaxy.Colour(w.mid, Color.Lerp(low, Color.white, 0.2f)), forest = Galaxy.Colour(w.forest, low), rock = Galaxy.Colour(w.rock, Color.Lerp(low, Color.black, 0.4f)), snow = Galaxy.Colour(w.snow, Color.Lerp(mid, Color.white, 0.6f)), sand = Galaxy.Colour(w.sand, mid), sea = Galaxy.Colour(w.sea, low), cloud = Galaxy.Colour(w.clouds, Color.white);
-            var bands = Array.ConvertAll(w.bands, b => Galaxy.Colour(b, mid));
-            bool gas = w.kind == "gas" && bands.Length > 0, wet = w.sea.Length > 0;
-            int octaves = rows > 100 ? 7 : 5, seed = w.seed * 101 + 7;
-            for (int y = 0, i = 0; y <= rows; y++)
-                for (int x = 0; x <= sides; x++, i++)
-                {
-                    float up = Mathf.PI * y / rows, round = Mathf.PI * 2f * (x % sides) / sides;
-                    var p = new Vector3(Mathf.Sin(up) * Mathf.Cos(round), Mathf.Cos(up), Mathf.Sin(up) * Mathf.Sin(round));
-                    points[i] = p;
-                    Color c;
-                    if (gas)
-                    {
-                        // Bands that lick into each other
-                        float turn = (Rough(new Vector3(p.x * 2.4f, p.y * 9f, p.z * 2.4f), seed, octaves) - 0.5f) * 0.16f, at = Mathf.Clamp01(p.y * 0.5f + 0.5f + turn) * (bands.Length * 1.6f);
-                        int k = Mathf.FloorToInt(at);
-                        c = Color.Lerp(bands[k % bands.Length], bands[(k + 1) % bands.Length], Mathf.SmoothStep(0f, 1f, at - k));
-                        c *= 0.88f + 0.24f * Rough(p * 14f, seed + 40, 3);
-                        if (w.spot) { float far = new Vector2((Mathf.DeltaAngle(round * Mathf.Rad2Deg, 80f)) / 17f, (p.y + 0.34f) / 0.12f).magnitude; c = Color.Lerp(c, bands[0] * 0.75f, Mathf.Clamp01(1.4f - far)); }
-                    }
-                    else
-                    {
-                        float h = Rough(p * 2.1f + Vector3.one * (w.seed % 17), seed, octaves), fine = Rough(p * 9f, seed + 60, Mathf.Min(octaves, 4)), pole = Mathf.Abs(p.y) + (fine - 0.5f) * 0.18f;
-                        float shore = wet ? 0.50f + 0.35f * Mathf.Clamp(w.seaHeight, -0.3f, 0.3f) : -1f;
-                        if (h < shore) c = Color.Lerp(Pen.Shade(sea, 0.62f), sea, Mathf.InverseLerp(shore - 0.14f, shore, h));
-                        else
-                        {
-                            float t = Mathf.InverseLerp(wet ? shore : 0.30f, 0.74f, h);
-                            c = t < 0.06f && wet ? sand : t < 0.40f ? Color.Lerp(low, forest, Mathf.Clamp01((fine - 0.42f) * 6f)) : t < 0.66f ? Color.Lerp(low, mid, Mathf.InverseLerp(0.40f, 0.66f, t)) : t < 0.86f ? Color.Lerp(mid, rock, Mathf.InverseLerp(0.66f, 0.86f, t)) : snow;
-                            c *= 0.80f + 0.42f * fine;
-                            // Craters, where there is no air to stop anything
-                            if (w.atmosphere.Length == 0) { float hole = Noise(p * 7.3f, seed + 90); c *= hole > 0.80f ? 1.22f : hole > 0.70f ? 0.72f : 1f; }
-                        }
-                        if (w.kind is "earth" or "ice" || w.snow.Length > 0) c = Color.Lerp(c, snow, Mathf.Clamp01((pole - (w.kind == "ice" ? 0.45f : 0.86f)) * 14f));
-                        if (w.clouds.Length > 0 && w.cloudCover > 0f)
-                        {
-                            float much = Rough(new Vector3(p.x * 2.6f, p.y * 4.4f, p.z * 2.6f) + Vector3.one * 5f, seed + 130, octaves);
-                            c = Color.Lerp(c, cloud, Mathf.Clamp01((much - Mathf.Lerp(0.72f, 0.34f, w.cloudCover)) * 5.5f) * 0.92f);
-                        }
-                    }
-                    c.a = 1f;
-                    colours[i] = c;
-                }
-            for (int y = 0, f = 0; y < rows; y++)
-                for (int x = 0; x < sides; x++)
-                {
-                    int a = y * (sides + 1) + x, b = a + sides + 1;
-                    faces[f++] = a; faces[f++] = a + 1; faces[f++] = b; faces[f++] = a + 1; faces[f++] = b + 1; faces[f++] = b;
-                }
-            var mesh = new Mesh { name = w.name, indexFormat = points.Length > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
-            mesh.vertices = points; mesh.normals = points; mesh.colors32 = colours; mesh.triangles = faces;
-            mesh.RecalculateBounds();
-            return mesh;
+            var w = body.world;
+            body.pictured = w.id == "earth" && system.id == "sol";
+            body.relief = new WorldRelief(w, body.radius);
+            body.ground = new Material(Resources.Load<Material>("Space/WorldGround")) { name = w.name };
+            if (body.pictured)
+            {
+                // Our own, from its picture
+                var skin = Resources.Load<Material>("Menu/EarthInHand");
+                body.ground.SetTexture(Relief, skin.GetTexture("_Day")); body.ground.SetTexture(Detail, skin.GetTexture("_Detail"));
+            }
+            Colour(body, body.ground);
+            if (body.pictured) { body.ground.SetVector("_Zenith", new Vector4(0.055f, 0.19f, 0.56f, 0.42f)); body.ground.SetVector("_Horizon", new Vector4(0.36f, 0.56f, 0.86f, 0.34f)); body.ground.SetVector("_Clouds", new Vector4(1f, 1f, 1f, 0.52f)); }
+            body.ball = SpaceSkins.Put(body.root, SpaceSkins.Ball, body.ground, "Ground");
+            if (body.relief.air)
+            {
+                body.air = new Material(Resources.Load<Material>("Space/WorldAir")) { name = w.name };
+                Colour(body, body.air);
+                if (body.pictured) foreach (var n in new[] { "_Zenith", "_Horizon", "_Clouds" }) body.air.SetVector(n, body.ground.GetVector(n));
+                body.shell = SpaceSkins.Put(body.root, SpaceSkins.Ball, body.air, "Air").transform;
+                body.shell.localScale = Vector3.one * 1.14f;
+            }
+            if (!body.relief.gas && !body.pictured) Picture(body, 256);
+        }
+
+        /// <summary>Has its picture painted beside the game. Until it is ready the world is a smooth ball in its colours.</summary>
+        void Picture(Body b, int wide)
+        {
+            var r = b.relief;
+            b.painted = wide;
+            b.painting = System.Threading.Tasks.Task.Run(() => r.Paint(wide));
         }
 
         static void Rings(Body body, StarWorld w)
@@ -274,7 +323,7 @@ namespace Nostravector
             {
                 if (i is 6 or 11) continue;
                 float r = 1.42f + i * 0.062f;
-                pen.Paint(Pen.Shade(Color.Lerp(c, new Color(0.86f, 0.80f, 0.70f), 0.5f), 0.5f + 0.5f * pen.Next())).Ring(Vector3.zero, r, r + 0.058f, 0.0016f, 72);
+                pen.Paint(Pen.Shade(Color.Lerp(c, new Color(0.86f, 0.80f, 0.70f), 0.5f), 0.5f + 0.5f * pen.Next())).Ring(Vector3.zero, r, r + 0.058f, 0.0016f, 180);
             }
             var tilted = new GameObject("Rings").transform;
             tilted.SetParent(body.root, false);
@@ -302,21 +351,13 @@ namespace Nostravector
         Transform Boulder(Rock rock)
         {
             boulders ??= new Mesh[Ores.Length];
-            if (boulders[rock.ore] == null)
-            {
-                var pen = new Pen().Seed(rock.ore * 31 + 5);
-                var ore = Items.Hex(Ores[rock.ore].colour);
-                pen.Paint(Color.Lerp(new Color(0.34f, 0.32f, 0.31f), ore, 0.10f)).Boulder(Vector3.zero, new Vector3(1.05f, 0.82f, 0.94f), 0.34f);
-                pen.Paint(ore);
-                for (int i = 0; i < 9; i++) { var way = new Vector3(pen.Next(-1f, 1f), pen.Next(-1f, 1f), pen.Next(-1f, 1f)).normalized; pen.Crystal(Vector3.Scale(way, new Vector3(0.44f, 0.34f, 0.39f)), way, 0.06f + 0.05f * pen.Next(), 0.20f + 0.14f * pen.Next()); }
-                boulders[rock.ore] = pen.solid.Make("Rock");
-            }
+            if (boulders[rock.ore] == null) { var ore = Items.Hex(Ores[rock.ore].colour); boulders[rock.ore] = SpaceSkins.Lump(rock.ore * 31 + 5, Color.Lerp(new Color(0.40f, 0.37f, 0.35f), ore, 0.10f), ore); }
             var o = new GameObject("Rock", typeof(MeshFilter), typeof(MeshRenderer));
             o.transform.SetParent(transform, false);
             o.transform.localScale = Vector3.one * rock.size;
             o.transform.localRotation = Quaternion.Euler(rock.spin * 40f);
             o.GetComponent<MeshFilter>().sharedMesh = boulders[rock.ore];
-            o.GetComponent<MeshRenderer>().sharedMaterial = Resources.Load<Material>("Planet/Gear");
+            o.GetComponent<MeshRenderer>().sharedMaterial = SpaceSkins.Stone;
             return o.transform;
         }
 
@@ -350,6 +391,10 @@ namespace Nostravector
 
         // ------------------------------------------------------------ every frame
 
+        static readonly int SkyX = Shader.PropertyToID("_NVSkyX"), SkyY = Shader.PropertyToID("_NVSkyY"), SkyZ = Shader.PropertyToID("_NVSkyZ");
+        /// <summary>Whether somebody has picked that up already.</summary>
+        public Func<Body, WorldLand.Deposit, bool> Taken;
+
         /// <summary>Where something is drawn, and how much smaller than it is.</summary>
         public static (Vector3 at, float scale) Drawn(double3 at, double3 here)
         {
@@ -370,26 +415,76 @@ namespace Nostravector
             float seen = starRadius * small;
             glow.Around(transform.TransformPoint(to), seen * 5.2f, system.hole ? 0.25f : 1.1f);
             wide.Around(transform.TransformPoint(to), seen * 15f, system.hole ? 0.05f : 0.32f);
-            sun.transform.rotation = Quaternion.LookRotation(transform.rotation * -to.normalized + new Vector3(0f, 0.0001f, 0f));
+            var toStar = transform.rotation * to.normalized;
+            sun.transform.rotation = Quaternion.LookRotation(-toStar + new Vector3(0f, 0.0001f, 0f));
+            Shader.SetGlobalVector(SkyX, transform.right); Shader.SetGlobalVector(SkyY, transform.up); Shader.SetGlobalVector(SkyZ, transform.forward);
 
-            if (earth != null) { var way = sun.transform.forward; earth.SetVector("_Sun", new Vector4(-way.x, -way.y, -way.z, 0f)); }
+            Within = null; Depth = 0f; Lightness = 1f;
+            Body nearest = null;
+            double least = double.MaxValue;
+            foreach (var b in bodies)
+            {
+                double far = math.length(b.at - here), room = far - b.radius;
+                if (room < least) { least = room; nearest = b; }
+                // Whoever is behind a world has no star
+                double along = math.dot(b.at - here, math.normalizesafe(-here, new double3(1, 0, 0)));
+                if (along > 0.0) Lightness = Mathf.Min(Lightness, Mathf.InverseLerp(-0.02f, 0.03f, (float)((math.sqrt(math.max(0.0, far * far - along * along)) - b.radius) / b.radius)));
+            }
             foreach (var b in bodies)
             {
                 var (at, s) = Drawn(b.at, here);
-                b.root.localPosition = at;
-                b.root.localScale = Vector3.one * (b.radius * s);
-                b.root.localRotation = Quaternion.Euler(0f, Time.time * 0.12f + b.world.seed, 0f);
-                b.air?.Around(transform.TransformPoint(at), b.radius * s * 2.62f, b.world.kind == "gas" ? 0.22f : 0.5f);
                 double far = math.length(b.at - here);
-                if (!b.fine && b.ball != null && far < b.radius * 7.0)
+                float r = b.radius * s;
+                b.root.localPosition = at;
+                b.root.localScale = Vector3.one * r;
+                var middle = transform.TransformPoint(at);
+                // From this world to its star, which is not quite where it is from here
+                var way = transform.rotation * (Vector3)(float3)math.normalizesafe(-b.at, new double3(1, 0, 0));
+                foreach (var m in new[] { b.ground, b.air, b.plants }) if (m != null) { m.SetVector(Centre, new Vector4(middle.x, middle.y, middle.z, r)); m.SetVector(SunWay, new Vector4(way.x, way.y, way.z, 1.5f)); }
+
+                if (b.painting != null && b.painting.IsCompleted)
                 {
-                    b.fine = true;
-                    Destroy(b.ball.sharedMesh);
-                    b.ball.sharedMesh = Ball(b.world, PhoneGraphics.Sparing ? 90 : 150);
+                    if (b.painting.IsFaulted) Debug.LogException(b.painting.Exception);
+                    else
+                    {
+                        if (b.picture != null) Destroy(b.picture);
+                        b.picture = WorldRelief.Shown(b.painting.Result, b.world.name);
+                        b.ground.SetTexture(Relief, b.picture);
+                    }
+                    b.painting = null;
+                }
+                if (b.relief.gas || b.pictured || aboard) continue;
+                int wide = PhoneGraphics.Sparing ? 512 : 2048;
+                if (b.painting == null && b.painted < wide && far < b.radius * 16.0) Picture(b, wide);
+                bool close = b == nearest && far < b.radius * 4.0;
+                if (close && b.land == null)
+                {
+                    b.plants = new Material(Resources.Load<Material>("Space/WorldGrowth")) { name = b.world.name };
+                    Colour(b, b.plants);
+                    b.land = WorldLand.Begin(transform, b.relief, b.ground, b.plants, d => Taken != null && Taken(b, d));
+                }
+                if (b.land != null)
+                {
+                    if (far > b.radius * 6.0) { Destroy(b.land.gameObject); Destroy(b.plants); b.land = null; b.plants = null; b.ball.enabled = true; }
+                    else { b.land.Tick(here - b.at, s); b.ball.enabled = !b.land.Ready; }
                 }
             }
-            if (outside.gameObject.activeSelf == aboard) outside.gameObject.SetActive(!aboard);
-            if (!aboard) { var (at, s) = Drawn(stationAt, here); outside.localPosition = at; outside.localScale = Vector3.one * s; }
+            if (nearest != null && !aboard)
+            {
+                float deep = nearest.relief.air ? nearest.Deep(least) : Mathf.Clamp01(1f - (float)least / nearest.radius * 4f);
+                if (deep > 0.02f) { Within = nearest; Depth = deep; }
+            }
+            if (!aboard) Air(transform.rotation * (Within != null ? (Vector3)(float3)math.normalize(here - Within.at) : Vector3.up), toStar);
+
+            foreach (var p in ports)
+            {
+                double far = math.length(p.at - here);
+                bool shows = !aboard && far < 260000.0;
+                if (shows && p.outside == null && (far < 60000.0 || p == ports[0])) { p.outside = p.station.Outside(transform); p.outside.localRotation = p.turn; }
+                if (p.outside == null) continue;
+                if (p.outside.gameObject.activeSelf != shows) p.outside.gameObject.SetActive(shows);
+                if (shows) { var (at, s) = Drawn(p.at, here); p.outside.localPosition = at; p.outside.localScale = Vector3.one * s; }
+            }
             foreach (var r in rocks)
             {
                 if (r.gone) continue;
@@ -408,8 +503,13 @@ namespace Nostravector
         void OnDestroy()
         {
             if (sky != null) Destroy(sky);
-            if (earth != null) Destroy(earth);
-            foreach (var b in bodies) if (b.ball != null) Destroy(b.ball.sharedMesh);
+            if (face != null) Destroy(face);
+            foreach (var b in bodies)
+            {
+                foreach (var m in new[] { b.ground, b.air, b.plants }) if (m != null) Destroy(m);
+                if (b.picture != null) Destroy(b.picture);
+            }
+            Shader.SetGlobalVector(SkyX, Vector4.zero);
             if (boulders != null) foreach (var m in boulders) if (m != null) Destroy(m);
         }
     }

@@ -1,7 +1,7 @@
 Shader "Nostravector/Deep Sky"
 {
-    // Space between the worlds of one system: stars all around, the Milky Way as a band, and clouds of gas in the two colours of this system.
-    // The sky of the menu of Chapter III (NVQuietSky.shader) with more to it.
+    // Space between the worlds of one system: stars all around, the Milky Way as a band with its lanes of dust, and a nebula in the two
+    // colours of this system, torn into threads and lit from within where it is thickest.
     Properties
     {
         [HDR] _Dark ("Space", Color) = (0.0028, 0.0042, 0.0085, 1)
@@ -25,11 +25,17 @@ Shader "Nostravector/Deep Sky"
             CBUFFER_START(UnityPerMaterial)
                 half4 _Dark, _GasA, _GasB; float4 _Where; float _Stars;
             CBUFFER_END
+            // The scene is turned when somebody stands in a station or on a world, and the stars have to turn with it.
+            float4 _NVSkyX, _NVSkyY, _NVSkyZ;
             struct A { float4 pos : POSITION; };
             struct V { float4 cs : SV_POSITION; float3 dir : TEXCOORD0; };
             V vert(A i)
             {
-                V o; o.cs = TransformObjectToHClip(i.pos.xyz); o.dir = i.pos.xyz; return o;
+                V o;
+                o.cs = TransformObjectToHClip(i.pos.xyz);
+                float3 d = i.pos.xyz;
+                o.dir = dot(_NVSkyX, _NVSkyX) > 0.5 ? float3(dot(_NVSkyX.xyz, d), dot(_NVSkyY.xyz, d), dot(_NVSkyZ.xyz, d)) : d;
+                return o;
             }
 
             // The stars of the ridge (NVSky.shader), so the sky is still the same one.
@@ -40,26 +46,33 @@ Shader "Nostravector/Deep Sky"
                 if (h > keep) return 0;
                 float3 o = float3(NVHash(id + 11.3), NVHash(id + 27.7), NVHash(id + 41.9)) * 0.5 + 0.25;
                 float d = length(rd - normalize(id + o)), px = max(size, 0.00042), m = h / keep;
-                float twinkle = 0.88 + 0.12 * sin(_Time.y * (0.6 + 1.6 * o.x) + 40.0 * o.y);
-                half3 tint = m < 0.10 ? half3(1.0, 0.72, 0.48) : (m < 0.30 ? half3(0.60, 0.78, 1.0) : half3(0.86, 0.90, 1.0));
+                float twinkle = 0.90 + 0.10 * sin(_Time.y * (0.6 + 1.6 * o.x) + 40.0 * o.y);
+                half3 tint = m < 0.12 ? half3(1.0, 0.66, 0.40) : (m < 0.36 ? half3(0.52, 0.72, 1.0) : half3(0.88, 0.92, 1.0));
                 return tint * exp(-d * d / (px * px)) * twinkle * (0.10 + 20.0 * pow(abs(o.z - 0.25), 4.0)) * (size * size) / (px * px);
             }
 
             half4 frag(V i) : SV_Target
             {
-                float3 rd = normalize(i.dir);
-                float across = dot(rd, normalize(float3(0.46, 0.80, -0.38))) * 3.1, band = exp(-across * across);
-                float3 q = rd * 2.3 + _Where.xyz * 5.0;
+                float3 rd = normalize(i.dir), thick = normalize(_Where.xyz);
+                float3 pole = normalize(float3(0.46, 0.80, -0.38));
+                float across = dot(rd, pole) * 3.1, band = exp(-across * across);
+                float3 q = rd * 1.9 + _Where.xyz * 5.0;
                 #ifdef NV_PHONE
-                float a = NVFbm(q, 3), b = NVFbm(q * 1.7 + 9.0, 2), cloud = b;
+                float w = NVFbm(q, 2), a = NVFbm(q * 1.3 + w * 1.6, 3), b = a, lanes = w;
                 #else
-                float a = NVFbm(q, 5), b = NVFbm(q * 1.7 + 9.0, 4), cloud = NVFbm(rd * 5.0 + 3.0, 5);
+                float3 w3 = float3(NVFbm(q, 3), NVFbm(q + 4.7, 2), 0.0);
+                w3.z = 0.94 - w3.x;
+                float w = w3.x, a = NVFbm(q * 1.25 + w3 * 1.9, 5), b = NVFbm(q * 2.1 - w3.yzx * 1.6 + 9.0, 4), lanes = NVFbm(rd * 5.5 + w3 * 1.2 + 3.0, 4);
                 #endif
-                // Thick on one side of the sky, and torn into wisps
-                float side = 0.30 + 0.70 * saturate(dot(rd, normalize(_Where.xyz)) * 0.5 + 0.5);
-                float ga = smoothstep(0.40, 0.86, a) * side * side, gb = smoothstep(0.46, 0.90, b) * side;
-                half3 c = _Dark.rgb * (1.0 + 7.0 * band * cloud * cloud) + (_GasA.rgb * (ga + 0.22 * side) + _GasB.rgb * gb * (0.35 + a)) * _Where.w;
-                c += (Stars(rd, 46.0, 0.00074, 0.045) * 2.6 + Stars(rd, 90.0, 0.00054, 0.10 + 0.22 * band) + Stars(rd, 170.0, 0.00042, 0.09 + 0.45 * band) * 0.6) * _Stars;
+                // Thick on one side of the sky, and torn into threads
+                float side = saturate(dot(rd, thick) * 0.5 + 0.5), s2 = side * side;
+                float cloud = smoothstep(0.34, 0.80, a) * (0.16 + 0.84 * s2), thread = pow(saturate(1.0 - abs(b * 2.0 - 0.94) * 1.25), 5.0) * cloud;
+                float dust = smoothstep(0.62, 0.36, lanes), heart = pow(side, 9.0) * smoothstep(0.30, 0.75, a);
+                float3 gas = lerp(_GasA.rgb, _GasB.rgb, smoothstep(0.34, 0.62, b));
+                float3 c = _Dark.rgb * (1.0 + band * (3.0 + 9.0 * lanes * lanes) * dust) + float3(0.020, 0.017, 0.015) * band * band * smoothstep(0.42, 0.72, lanes);
+                c += (gas * cloud * (0.5 + 1.1 * a) * lerp(0.35, 1.0, dust) + (gas * 1.7 + 0.012) * thread * 0.9 + (gas * 2.0 + float3(0.030, 0.022, 0.024)) * heart * 1.1) * _Where.w;
+                float open = 1.0 - 0.55 * saturate(cloud * 1.2);
+                c += (Stars(rd, 46.0, 0.00074, 0.045) * 3.0 + (Stars(rd, 90.0, 0.00054, 0.10 + 0.25 * band) * 1.1 + Stars(rd, 170.0, 0.00042, 0.09 + 0.50 * band * dust) * 0.7) * open) * _Stars;
                 return half4(c, 1);
             }
             ENDHLSL

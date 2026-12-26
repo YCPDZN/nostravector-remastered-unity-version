@@ -47,6 +47,15 @@ namespace Nostravector
             "If you see rocks that glitter, shoot first and be rich afterwards.", "The station master counts slots in her sleep. Ten, ten, ten."
         };
 
+        static readonly string[] Fence =
+        {
+            "I did not ask where you got it, so do not ask me where it goes.", "We pay better than the honest ones. That is how you know we are not.", "You broke a lot of my friends out there. Friends are expensive. Buy something.", "Nobody saw you here. Nobody ever sees anybody here."
+        };
+        static readonly string[] Crew =
+        {
+            "You are the one who came through the front door. Respect.", "I was an accountant. Do not laugh. I still am.", "Touch my drink and you go out of the mouth without a ship.", "Hawthorne's people came once and offered us uniforms. Uniforms!", "Is it true you can hear them scream out there? It is not true. I checked."
+        };
+
         // ------------------------------------------------------------ in and out
 
         /// <summary>The harbour master has the ship: round to the mouth, in through it, and down onto the pad.</summary>
@@ -98,6 +107,10 @@ namespace Nostravector
         void Enter(bool flying)
         {
             space.docked = true;
+            space.port = heavens.station.id;
+            space.ground = new Grounded();
+            NewSky();
+            foreach (var b in burning) b.Hide();
             if (!space.visited.Contains(space.system)) space.visited.Add(space.system);
             NoDust();
             ui.Flying(false);
@@ -107,7 +120,7 @@ namespace Nostravector
             transform.rotation = Quaternion.Inverse(heavens.stationTurn);
             inside.localRotation = heavens.stationTurn;
             key.intensity = 0.35f;
-            RenderSettings.ambientSkyColor *= 1.6f; RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientEquatorColor, heavens.station.light, 0.16f) * 1.5f; RenderSettings.ambientGroundColor *= 1.8f;
+            heavens.Indoors();
             Fill();
             Populate();
             if (flying) StartCoroutine(Touchdown());
@@ -228,7 +241,7 @@ namespace Nostravector
             key.intensity = Sunlight;
             heavens.Lit();
         }
-        const float Sunlight = 1.9f;
+        const float Sunlight = 2.3f;
 
         // ------------------------------------------------------------ what stands there
 
@@ -237,7 +250,7 @@ namespace Nostravector
         {
             foreach (var (model, _) in shown) if (model != null) Destroy(model.gameObject);
             shown.Clear();
-            var sold = ShipDesign.Sold(heavens.system);
+            var sold = heavens.station.Sold;
             for (int i = 0; i < sold.Length; i++)
             {
                 if (hangar.Has(sold[i])) continue;
@@ -253,6 +266,7 @@ namespace Nostravector
         void Populate()
         {
             var luck = new System.Random(heavens.station.seed + 5);
+            bool lair_ = heavens.station.kind == SpaceStation.Kind.Den;
             var folk = heavens.station.realm switch { "The Chompy Empire" => Species.Chompy, "The Grek Empire" or "The Grek" => Species.Grek, "The Republic of Timpur" => Species.Taredesiban, "Human Federation of Sol" or "Terra Imperia" => Species.Human, _ => (Species?)null };
             WandererLook Somebody()
             {
@@ -277,14 +291,14 @@ namespace Nostravector
                 return p;
             }
             string[] names = { "SHIP DEALER", "TRADER", "COURIER", "HANGAR MASTER" };
-            var says = new[] { Dealer, Trader, Courier, Master };
+            var says = lair_ ? new[] { Fence, Fence, Fence, Fence } : new[] { heavens.station.Sold.Length > 0 ? Dealer : Fence, Trader, Courier, Master };
             for (int i = 0; i < 4; i++) Add(names[i], Somebody(), SpaceStation.Desks[i] + new Vector3(0.6f, 0f, -0.5f), 0f, says[i]);
             int few = Mobile.On ? 3 : 7;
             for (int i = 0; i < few; i++)
             {
                 bool above = i % 3 == 0;
                 var at = above ? new Vector3((float)luck.NextDouble() * 60f - 30f, SpaceStation.Terrace, -39.5f - (float)luck.NextDouble() * 3f) : new Vector3((luck.Next(2) == 0 ? -1f : 1f) * (10.5f + (float)luck.NextDouble() * 2f), 0f, -20f + (float)luck.NextDouble() * 90f);
-                var p = Add("", Somebody(), at, (float)luck.NextDouble() * 360f, Passers);
+                var p = Add("", Somebody(), at, (float)luck.NextDouble() * 360f, lair_ ? Crew : Passers);
                 p.walks = true;
             }
             // Those who fled with them never go far from the Nostra

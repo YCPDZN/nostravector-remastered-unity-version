@@ -26,6 +26,34 @@ namespace Nostravector
 
         static float White(System.Random r) => (float)r.NextDouble() * 2f - 1f;
 
+        /// <summary>A ship breaks up: a crack, and then a long low roll.</summary>
+        public static AudioClip Blast()
+        {
+            float low = 0f, mid = 0f;
+            return Make("Blast", 2.4f, (t, r) =>
+            {
+                float w = White(r);
+                low += (w - low) * 0.012f; mid += (w - mid) * 0.09f;
+                return w * Mathf.Exp(-t * 34f) * 0.7f + mid * Mathf.Exp(-t * 6f) * 1.6f + low * 9f * Mathf.Exp(-t * 1.9f) + Mathf.Sin(t * Mathf.PI * 2f * (62f - 14f * t)) * Mathf.Exp(-t * 3.2f) * 0.8f;
+            });
+        }
+
+        /// <summary>One bolt from a ship's gun.</summary>
+        public static AudioClip Zap()
+        {
+            float phase = 0f, low = 0f;
+            return Make("Zap", 0.30f, (t, r) =>
+            {
+                phase += (180f + 1500f * Mathf.Exp(-t * 22f)) / Rate;
+                float w = White(r);
+                low += (w - low) * 0.2f;
+                return (Mathf.Sin(phase * Mathf.PI * 2f) + 0.35f * Mathf.Sin(phase * Mathf.PI * 4f)) * Mathf.Exp(-t * 13f) + low * Mathf.Exp(-t * 40f) * 1.2f;
+            });
+        }
+
+        /// <summary>Something rings off a shield.</summary>
+        public static AudioClip Ping() => Make("Ping", 0.42f, (t, r) => (Mathf.Sin(t * Mathf.PI * 2f * 1240f) + 0.6f * Mathf.Sin(t * Mathf.PI * 2f * 1861f) + 0.3f * Mathf.Sin(t * Mathf.PI * 2f * 2790f)) * Mathf.Exp(-t * 11f) + White(r) * Mathf.Exp(-t * 90f) * 0.5f);
+
         public static AudioClip Jet()
         {
             float low = 0f, mid = 0f;

@@ -27,8 +27,8 @@ namespace Nostravector
     /// <summary>Everything that is written over space: the cockpit, the marks, the sheets of a station and the map of the galaxy.</summary>
     public class SpaceView
     {
-        readonly VisualElement hud, over, fader, barTop, barBottom, dash, aim, shipBox, placeBox, notice, speech, prompt, gains, sheet, rows, about, hull, throttle, map, info;
-        readonly Label place, realm, goal, ship, shipKind, purse, speed, mode, small, big, note, speaker, words, promptText, title, sub, foot, infoName, infoText, infoFoot;
+        readonly VisualElement hud, over, fader, barTop, barBottom, dash, shipBox, placeBox, notice, speech, prompt, gains, sheet, rows, about, hull, shield, throttle, map, info, pain;
+        readonly Label place, realm, goal, ship, shipKind, purse, speed, mode, small, big, note, speaker, words, promptText, arms, title, sub, foot, infoName, infoText, infoFoot;
         readonly List<(VisualElement box, VisualElement dot, Label text)> marks = new List<(VisualElement, VisualElement, Label)>();
         readonly List<(Label label, float until)> gained = new List<(Label, float)>();
         readonly StarMap stars;
@@ -61,9 +61,33 @@ namespace Nostravector
             dash = Box(hud, "space__dash");
             speed = Text(dash, "space__speed"); mode = Text(dash, "space__mode");
             throttle = Box(Box(dash, "space__track"), "space__fill");
-            hull = Box(Box(dash, "space__track"), "space__fill");
-            hull.AddToClassList("space__fill--hull");
-            aim = Box(hud, "space__aim");
+            throttle.AddToClassList("space__fill--push");
+            // Shield over hull, side by side with what they are called
+            var life = Box(dash, "space__life");
+            VisualElement Bar(string name, string style) { var line = Box(life, "space__lifeline"); Text(line, "space__lifename", name); var fill = Box(Box(line, "space__lifetrack"), "space__fill"); fill.AddToClassList(style); return fill; }
+            shield = Bar("SHIELD", "space__fill--shield");
+            hull = Bar("HULL", "space__fill--hull");
+            arms = Text(dash, "space__arms");
+            Glass = new SpaceGlass();
+            hud.Add(Glass);
+            Glass.SendToBack();
+            pain = Box(hud, "space__pain");
+            pain.SendToBack();
+            pain.generateVisualContent += c =>
+            {
+                const int Rings = 16;
+                const float Wide = 6f;
+                var r = pain.contentRect;
+                if (float.IsNaN(r.width) || r.width < Rings * Wide * 2f || r.height < Rings * Wide * 2f) return;
+                var p = c.painter2D;
+                p.lineWidth = Wide;
+                for (int i = 0; i < Rings; i++)
+                {
+                    float k = 1f - i / (float)Rings, d = (i + 0.5f) * Wide;
+                    p.strokeColor = new Color(0.84f, 0.17f, 0.11f, 0.62f * k * k);
+                    p.BeginPath(); p.MoveTo(new Vector2(d, d)); p.LineTo(new Vector2(r.width - d, d)); p.LineTo(new Vector2(r.width - d, r.height - d)); p.LineTo(new Vector2(d, r.height - d)); p.ClosePath(); p.Stroke();
+                }
+            };
             gains = Box(hud, "space__gains");
             prompt = Box(hud, "space__prompt");
             promptText = Text(prompt, "space__prompttext");
@@ -103,6 +127,12 @@ namespace Nostravector
             foreach (var e in new[] { speech, sheet, map, prompt }) Show(e, false);
         }
 
+        /// <summary>What is drawn over the scene in flight.</summary>
+        public SpaceGlass Glass { get; }
+        float hurt;
+        public void Struck() => Glass.Struck();
+        public void Hurt(float much) => hurt = Mathf.Max(hurt, much);
+
         public Action<StarSystem> Picked;
         /// <summary>The word in the corner of a sheet or of the map was pressed.</summary>
         public Action Shut;
@@ -118,17 +148,22 @@ namespace Nostravector
         }
 
         /// <summary>The cockpit is only there in flight.</summary>
-        public void Flying(bool on) { Show(dash, on); Show(aim, on); if (!on) Marks(0); }
+        public void Flying(bool on) { Show(dash, on); Show(Glass, on); if (!on) Marks(0); }
 
         public void Place(string name, string below, string todo) { place.text = name.ToUpperInvariant(); realm.text = below; goal.text = todo ?? ""; }
         public void Ship(ShipDesign d, int credits, int cells) { ship.text = d.name.ToUpperInvariant(); shipKind.text = $"{d.kind}  \u00b7  CLASS {d.Grade}"; purse.text = $"{credits:N0} credits  \u00b7  {cells} warp cells"; }
-        public void Dash(float metres, string how, float push, float whole)
+        public void Dash(float metres, string how, float push, float whole, float guard, int rockets, string high)
         {
+            shield.style.width = Length.Percent(100f * Mathf.Clamp01(guard));
+            hull.EnableInClassList("is-low", whole < 0.35f);
+            arms.text = $"{rockets} rockets" + (high.Length > 0 ? "  \u00b7  " + high : "");
             speed.text = metres >= 1000f ? $"{metres / 1000f:0.0} km/s" : $"{metres:0} m/s";
             mode.text = how;
             throttle.style.width = Length.Percent(100f * Mathf.Clamp01(push));
             hull.style.width = Length.Percent(100f * Mathf.Clamp01(whole));
         }
+
+        public void Mode(string how) => mode.text = how;
 
         public void Prompt(string text)
         {
@@ -161,6 +196,8 @@ namespace Nostravector
         public void Tick(float dt)
         {
             if (noticeUntil > 0f && Time.time > noticeUntil) NoNotice();
+            hurt = Mathf.MoveTowards(hurt, 0f, dt * 1.6f);
+            pain.style.opacity = hurt * 0.8f;
             if (speechUntil > 0f && Time.time > speechUntil) { speechUntil = 0f; Show(speech, false); }
             while (gained.Count > 0 && Time.time > gained[0].until) { gained[0].label.RemoveFromHierarchy(); gained.RemoveAt(0); }
             if (MapOpen) stars.Tick(dt);

@@ -25,7 +25,11 @@ namespace Nostravector
         /// <summary>How hard the engines push: 0 to 1, and up to 2 in pulse.</summary>
         public float thrust;
         Material skin;
-        readonly List<(Streak ball, Streak tail, Vector3 at, float wide)> fires = new List<(Streak, Streak, Vector3, float)>();
+        readonly List<(Streak ball, Transform plume, Vector3 at, float wide)> fires = new List<(Streak, Transform, Vector3, float)>();
+        Material flame, shield;
+        MeshRenderer bubble;
+        float struck = 1f;
+        static readonly int Power = Shader.PropertyToID("_Power"), Hit = Shader.PropertyToID("_Hit");
         float shown;
 
         /// <summary>
@@ -45,6 +49,25 @@ namespace Nostravector
             for (int i = 0; i < count; i++) { float x = Tiny(), y = Tiny(), z = Tiny(); normals[i] = new Vector3(x, y, z); }
             for (int i = 0; i < count; i++) { float x = Tiny(), y = Tiny(), z = Tiny(), w = Tiny(); tangents[i] = new Vector4(x, y, z, w < 0f ? -1f : 1f); }
             for (int i = 0; i < count; i++, at += 4) uv[i] = new Vector2(BitConverter.ToUInt16(b, at) / 65535f, BitConverter.ToUInt16(b, at + 2) / 65535f);
+            // Where two sides of a thin plate share a point, their directions cancelled out when the file was made. Without one it would be a black
+            // dot, which the glow of the camera makes a blotch of: such a point takes the direction of a face it belongs to.
+            for (int i = at, end = at + 4 * (BitConverter.ToInt32(b, 12) + BitConverter.ToInt32(b, 16) + BitConverter.ToInt32(b, 20)); i + 12 <= end; i += 12)
+            {
+                int p = BitConverter.ToInt32(b, i), q = BitConverter.ToInt32(b, i + 4), r = BitConverter.ToInt32(b, i + 8);
+                if (normals[p].sqrMagnitude > 0.25f && normals[q].sqrMagnitude > 0.25f && normals[r].sqrMagnitude > 0.25f) continue;
+                // Longer than it is, because the points lie close together and Unity gives up on very short ones
+                var way = Vector3.Cross((points[q] - points[p]) * 1000f, (points[r] - points[p]) * 1000f).normalized;
+                if (way == Vector3.zero) continue;
+                foreach (int k in new[] { p, q, r }) if (normals[k].sqrMagnitude <= 0.25f) normals[k] = way;
+            }
+            for (int i = 0; i < count; i++)
+            {
+                if (normals[i] == Vector3.zero) normals[i] = Vector3.up;
+                var t = (Vector3)tangents[i];
+                if (t.sqrMagnitude > 0.25f) continue;
+                t = Vector3.Cross(normals[i], Mathf.Abs(normals[i].y) < 0.9f ? Vector3.up : Vector3.right).normalized;
+                tangents[i] = new Vector4(t.x, t.y, t.z, tangents[i].w);
+            }
             var made = new Mesh[Parts.Length];
             for (int p = 0; p < made.Length; p++)
             {
@@ -105,7 +128,10 @@ namespace Nostravector
             {
                 var s = design.shape;
                 var at = new Vector3(x * s.x, y * s.y, z * s.z) * Length;
-                o.fires.Add((Streak.Begin(o.transform, design.engine, Streak.Kind.Ball, "Engine"), Streak.Begin(o.transform, design.engine, Streak.Kind.Stripe, "Flame"), at, wide * Length));
+                o.flame ??= SpaceSkins.Fire(0, Color.Lerp(design.engine, Color.white, 0.55f), design.engine, Mathf.Abs(design.number) % 50);
+                var plume = SpaceSkins.Put(o.transform, SpaceSkins.Cone, o.flame, "Plume").transform;
+                plume.localPosition = at;
+                o.fires.Add((Streak.Begin(o.transform, design.engine, Streak.Kind.Ball, "Engine"), plume, at, wide * Length));
             }
             Fire(0f, 0.115f, -0.47f, 0.10f);
             foreach (int s in new[] { -1, 1 })
@@ -174,19 +200,46 @@ namespace Nostravector
             Shown.Under(body, pen, "Outfit", false);
         }
 
+        /// <summary>The middle of her, and how far from it she reaches.</summary>
+        public Vector3 Heart => new Vector3(0f, 0.09f * design.shape.y, 0f) * Length;
+        public float Reach => 0.5f * Length * Mathf.Max(design.shape.z, design.shape.x * 0.7f);
+
+        /// <summary>Her shield holds something off that came from there, in the scene.</summary>
+        public void Struck(Vector3 from)
+        {
+            if (bubble == null)
+            {
+                shield = SpaceSkins.Fire(1, Color.white, Color.Lerp(design.engine, new Color(0.35f, 0.7f, 1f), design.number < 0 ? 0f : 0.6f));
+                bubble = SpaceSkins.Put(transform, SpaceSkins.Ball, shield, "Shield");
+                bubble.transform.localPosition = Heart;
+                bubble.transform.localScale = new Vector3(0.44f * design.shape.x, 0.24f * design.shape.y, 0.66f * design.shape.z) * Length;
+            }
+            var way = bubble.transform.InverseTransformPoint(from).normalized;
+            struck = 0f;
+            shield.SetVector(Hit, new Vector4(way.x, way.y, way.z, 0f));
+        }
+
         void LateUpdate()
         {
             shown = Mathf.MoveTowards(shown, thrust, Time.deltaTime * 2.4f);
             float flicker = 0.94f + 0.06f * Mathf.Sin(Time.time * 47f + design.number);
-            foreach (var (ball, tail, at, wide) in fires)
+            if (flame != null) flame.SetFloat(Power, shown <= 0.02f ? 0f : 0.55f + 0.75f * shown);
+            foreach (var (ball, plume, at, wide) in fires)
             {
-                var from = transform.TransformPoint(at);
                 float size = transform.lossyScale.x * wide;
-                ball.Around(from, size * (1.3f + 0.7f * shown) * flicker, shown <= 0.001f ? 0f : 0.5f + 0.9f * shown);
-                tail.Between(from, from - transform.forward * (size * (0.6f + 5.2f * shown) * flicker), size * 0.9f, shown <= 0.02f ? 0f : 0.35f + 0.8f * shown);
+                ball.Around(transform.TransformPoint(at), size * (1.5f + 0.9f * shown) * flicker, shown <= 0.001f ? 0f : 0.35f + 0.6f * shown);
+                bool on = shown > 0.02f;
+                if (plume.gameObject.activeSelf != on) plume.gameObject.SetActive(on);
+                if (on) plume.localScale = new Vector3(wide * 0.46f, wide * 0.46f, wide * (0.8f + 5.6f * shown) * flicker);
             }
+            if (bubble == null) return;
+            struck = Mathf.MoveTowards(struck, 1f, Time.deltaTime * 1.7f);
+            bubble.enabled = struck < 1f;
+            var h = shield.GetVector(Hit);
+            h.w = struck;
+            shield.SetVector(Hit, h);
         }
 
-        void OnDestroy() { if (skin != null) Destroy(skin); }
+        void OnDestroy() { foreach (var m in new[] { skin, flame, shield }) if (m != null) Destroy(m); }
     }
 }
