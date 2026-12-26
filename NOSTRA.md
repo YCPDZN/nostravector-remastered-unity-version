@@ -29,16 +29,24 @@ Nobody lands on gas giants. The user's graphics card is an NVIDIA T500, so shade
 - `Tools/SpaceTest` runs the real space code in a stand-in engine: pulse to Mars, land, walk, jetpack, dig, save and load on a world, a raid,
   the den's three waves, docking, trade, a jump, and landing on many kinds of world. 9,348 ships and 2,860 stations, no name twice.
 
+- Pictures of every kind of world (orbit, low flight, on foot, dusk, night), stations, halls, the den, a fight and a jump, drawn by `look.py` with
+  the game's own shaders, bloom and tone curve. Not Unity: no shadows and no bodies in them. Put right after looking: haze, dark ground, lava, airless
+  worlds, engines too bright, black dots on the hull (points without a direction in `Nostra.bytes`), the hit flash, jets that stuttered.
+- The cockpit display, laid out with the real `Space.uss` in a browser: nothing overlaps.
+
 ## Left
 
-1. **Look at it.** No picture has been drawn with the new shaders. Colours, brightness, clouds, station halls and ships all need a look.
-2. `SpaceView` and `SpaceGlass` only compile: the stand-in replaces them. Check the layout of the shield, hull and rocket display.
-3. `Jetpack.Wear` in `SpaceAshore.Ashore` is never given its `Tick(dt)`, so its flames and sound do not show.
-4. README: controls in space, features, file table.
-5. Copy it to the PC, let the user try it in Unity, and merge only when they say so.
+1. **The user tries it in Unity on their PC.** It has never run there. Things to watch: frame rate on the T500 while flying low, shadows on the ground,
+   how the wanderer stands on slopes, sound levels.
+2. Commit the `Scenes/Space.unity` that Unity builds, if it changes.
+3. Merge when they say so, and delete this file.
 
-## The tests
+## The tools
 
-`Tools/SpaceTest/sim3.csproj` has absolute paths to a clone at `/home/claude/nostravector-remastered-unity-version`; change them if it lies elsewhere.
-`dotnet build`, then `sim3.dll test`, `play` or `sit`. The `test` run compares with `/tmp/oldnames`: the names of ships 1 and 3000 on two lines, `Celestra Eclipse` and `Rostra Errant`.
-`shaders.py` needs dxc and the ShaderLibrary folders of the URP and core packages from the PC's `Library/PackageCache`.
+In `Tools/SpaceTest`, with .NET 8:
+
+- `dotnet build sim3.csproj`, then `sim3.dll test`, `play` or `sit`. `test` compares with `/tmp/oldnames`: the names of ships 1 and 3000 on two lines,
+  `Celestra Eclipse` and `Rostra Errant`.
+- `python3 look.py <folder> <scene> ...` draws pictures; the scenes are listed at its top. Needs glslang-tools, spirv-cross and node with playwright
+  (`NODE_PATH`). `WIDE=2560` makes them larger. It also says so when a shader makes a number that is none.
+- `shaders.py` needs dxc and the ShaderLibrary folders of the URP and core packages from the PC's `Library/PackageCache`.

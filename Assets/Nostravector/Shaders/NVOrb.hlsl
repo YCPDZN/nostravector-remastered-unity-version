@@ -100,9 +100,9 @@ float3 NVDaylight(float3 n, float3 up, float mu, float shade, float wrap)
     float3 warm = lerp(1.0, lerp(float3(1.0, 0.36, 0.13), 1.0, smoothstep(-0.03, 0.34, mu)), clear);
     // Without air it is day or night, and nothing between.
     float seen = lerp(smoothstep(-0.015, 0.03, mu), smoothstep(-0.10, 0.10, mu), clear);
-    float3 sun = _SunColour.rgb * warm * (saturate((dot(n, _Sun.xyz) + wrap) / (1.0 + wrap)) * seen * shade * _Sun.w);
-    float3 sky = lerp(_Horizon.rgb, _Zenith.rgb, saturate(dot(n, up) * 0.5 + 0.5)) * (day * saturate(_Zenith.w * 3.0) * 0.62);
-    return sun + sky + float3(0.012, 0.014, 0.021) + _SunColour.rgb * (0.05 * day);
+    float3 sun = _SunColour.rgb * warm * (saturate((dot(n, _Sun.xyz) + wrap) / (1.0 + wrap)) * seen * shade * _Sun.w * lerp(1.7, 1.0, clear));
+    float3 sky = lerp(_Horizon.rgb, _Zenith.rgb, saturate(dot(n, up) * 0.5 + 0.5)) * (day * saturate(_Zenith.w * 3.0) * 0.90);
+    return sun + sky + float3(0.012, 0.014, 0.021) + _SunColour.rgb * (lerp(0.13, 0.05, clear) * day);
 }
 
 // Air, and clouds that lie between, over a surface that is so far away.

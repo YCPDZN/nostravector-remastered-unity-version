@@ -73,6 +73,21 @@ namespace Nostravector
             Glass.SendToBack();
             pain = Box(hud, "space__pain");
             pain.SendToBack();
+            pain.generateVisualContent += c =>
+            {
+                const int Rings = 16;
+                const float Wide = 6f;
+                var r = pain.contentRect;
+                if (float.IsNaN(r.width) || r.width < Rings * Wide * 2f || r.height < Rings * Wide * 2f) return;
+                var p = c.painter2D;
+                p.lineWidth = Wide;
+                for (int i = 0; i < Rings; i++)
+                {
+                    float k = 1f - i / (float)Rings, d = (i + 0.5f) * Wide;
+                    p.strokeColor = new Color(0.84f, 0.17f, 0.11f, 0.62f * k * k);
+                    p.BeginPath(); p.MoveTo(new Vector2(d, d)); p.LineTo(new Vector2(r.width - d, d)); p.LineTo(new Vector2(r.width - d, r.height - d)); p.LineTo(new Vector2(d, r.height - d)); p.ClosePath(); p.Stroke();
+                }
+            };
             gains = Box(hud, "space__gains");
             prompt = Box(hud, "space__prompt");
             promptText = Text(prompt, "space__prompttext");

@@ -145,6 +145,8 @@ Shader "Nostravector/World Ground"
                 float rock = smoothstep(0.13, 0.30, steep + (broad - 0.5) * 0.16 + (d.a - 0.5) * 0.10) * (1.0 - 0.6 * beach);
                 float strata = 0.70 + 0.60 * NVNoise(float3(h * 0.16 + broad * 1.4, vast * 5.0, 3.0));
                 c = lerp(c, _Rock.rgb * strata, rock);
+                // Forests and basalt are painted so dark that a footstep on them would be a step into a hole
+                c *= 1.0 + 0.9 * smoothstep(0.11, 0.015, dot(c, float3(0.3, 0.6, 0.1)));
                 float line_ = _Climate.x - _Climate.y * lat * lat, white = smoothstep(0.0, 0.11, t - line_ + (broad - 0.5) * 0.20 + (d.r - 0.5) * 0.06) * (1.0 - 0.75 * rock);
                 c = lerp(c, _Snow.rgb * (0.92 + 0.12 * vast), white);
                 gloss = lerp(gloss, 0.16, white);
@@ -198,7 +200,9 @@ Shader "Nostravector/World Ground"
                         // It is not water. A crust drifts on it, and breaks.
                         float crust = NVFbm(p * (_Shape.y / 30.0) + float3(time * 0.03, 0.0, time * 0.02), 4), crack = smoothstep(0.40, 0.56, crust);
                         col = _Rock.rgb * 0.5 * NVDaylight(Nw, up, mu, shade, 0.0);
-                        glow = _Sea.rgb * _Sea.w * lerp(0.25, 2.6, crack * crack);
+                        // From far away the cracks are too fine to see, and what is left is where it is hot and where it has cooled
+                        float seen = smoothstep(0.9, 0.12, px * (_Shape.y / 30.0)), hot = smoothstep(0.34, 0.66, NVFbm(p * 7.0 + _Where.zxy + time * 0.002, 3) / 0.875);
+                        glow = _Sea.rgb * _Sea.w * lerp(0.10, 2.6, lerp(0.30, crack * crack, seen)) * lerp(0.22, 1.15, hot);
                     }
                     else
                     {
@@ -220,7 +224,14 @@ Shader "Nostravector/World Ground"
                     {
                         // Fissures with fire in them, in the low ground
                         float n = NVFbm(p * (_Shape.y / 210.0) + _Where.xyz, 4), crack = smoothstep(0.030, 0.0, abs(n - 0.47)) * smoothstep(0.42, 0.10, t) * _Climate.w;
-                        glow = _Sea.rgb * crack * 3.0;
+                        float open = 0.6;
+                        UNITY_BRANCH if (crack > 0.0 && metres < 420.0)
+                        {
+                            // Close by a skin of rock lies on it, and it only shows between the pieces
+                            float skin = abs(NVNoise(float3(a * 0.42, _Time.y * 0.03)) - 0.5) * 0.7 + abs(NVNoise(float3(a * 1.15, 4.0 - _Time.y * 0.04)) - 0.5) * 0.5;
+                            open = lerp(0.05 + 1.5 * smoothstep(0.17, 0.03, skin), 0.6, smoothstep(140.0, 420.0, metres));
+                        }
+                        glow = _Sea.rgb * crack * open * 2.6;
                         c *= 1.0 - 0.6 * crack;
                     }
                     if (_Climate.z > 0.0)

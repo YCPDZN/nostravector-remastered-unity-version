@@ -1,6 +1,6 @@
 using System;using System.IO;using System.Linq;using System.Collections.Generic;using System.Globalization;using System.Reflection;using System.Text;using System.Diagnostics;using Unity.Mathematics;using UnityEngine;using UnityEngine.InputSystem;using UnityEngine.UIElements;
 namespace Nostravector{
-public static class Run3{const string G="/home/claude/nostravector-remastered-unity-version/Assets/Nostravector/Resources/";
+public static partial class Run3{static string Home([System.Runtime.CompilerServices.CallerFilePath]string f="")=>Path.GetFullPath(Path.GetDirectoryName(f)+"/../../");static readonly string G=Home()+"Assets/Nostravector/Resources/";
 static UnityEngine.Object Load(Type t,string p){if(t==typeof(TextAsset)){if(File.Exists(G+p+".json"))return new TextAsset{text=File.ReadAllText(G+p+".json")};if(File.Exists(G+p+".bytes"))return new TextAsset{bytes=File.ReadAllBytes(G+p+".bytes")};return null;}
  if(t==typeof(Material)){if(!mats.TryGetValue(p,out var m)){if(!File.Exists(G+p+".mat"))throw new Exception("no material "+p);mats[p]=m=new Material((Shader)null){name=p};if(p=="Menu/EarthInHand"){m.p["_Day"]=new Texture2D(1,1){name="@day"};m.p["_Detail"]=new Texture2D(1,1){name="@detail"};}}return m;}if(t==typeof(Texture2D)){if(!File.Exists(G+p+".png")&&!File.Exists(G+p+".jpg"))throw new Exception("no texture "+p);return new Texture2D(1,1){name=p};}return null;}
 static Dictionary<string,Material> mats=new();
@@ -49,7 +49,8 @@ static void Play(){
  Secs(12,null,()=>Doing=="Ashore");Must(Doing=="Ashore"&&save.space.ground.world=="mars","on foot on Mars");
  var w=Get<PrologueActor>("walker");Must(MathF.Abs(d.transform.TransformPoint((Vector3)(float3)(mars.at-Here)).normalized.y+1)<.02,"up is up");
  k.wKey.isPressed=k.leftShiftKey.isPressed=true;float far=0;var a0=Get<Vector3>("feet");Secs(20,()=>{float y=w.ground.y-(float)0;});k.leftShiftKey.isPressed=false;Console.WriteLine($"  after 20 s of running the ship is {math.length(Get<double3>("shipAt")-Here):0} m away; feet {Get<Vector3>("feet")} up {d.transform.TransformPoint((Vector3)(float3)(mars.at-Here)).normalized}");Must(math.length(Get<double3>("shipAt")-Here)>70,"walks");
- k.wKey.isPressed=false;Press(k.spaceKey);k.spaceKey.isPressed=true;Secs(1.6f);float hi=Get<float>("height");k.spaceKey.isPressed=false;Secs(9);Must(hi>3&&Get<float>("height")==0,$"jetpack to {hi:0.0} m and down");
+ k.wKey.isPressed=false;Press(k.spaceKey);k.spaceKey.isPressed=true;Secs(1.6f);float hi=Get<float>("height");k.spaceKey.isPressed=false;Secs(9);Must(hi>3&&Get<float>("height")==0,$"jetpack to {hi:0.0} m and down");Must(Jetpack.ticks>60&&Jetpack.burnt>1.2f&&Jetpack.burnt<1.7f,$"its flames burn all the time: {Jetpack.burnt:0.0} s");
+ Quiet(40); // the ground is worked out beside the game, and this runs faster than the game
  // something to pick up
  WorldLand.Deposit dep=null;foreach(var t in (System.Collections.IEnumerable)typeof(WorldLand).GetField("all",B).GetValue(mars.land)){var l=(List<WorldLand.Deposit>)t.GetType().GetField("deposits",B).GetValue(t);if(l!=null)foreach(var q in l)if(q.shown!=null)dep=q;}
  Must(dep!=null,"there is ore about");if(dep!=null){Here=mars.at+(double3)(float3)dep.way*(double)(mars.radius+mars.relief.Height(dep.way));typeof(SpaceDirector).GetMethod("Upright",B).Invoke(d,new object[]{dep.way});Set("feet",Vector3.zero);Secs(.1f);Must(Ui.prompt?.StartsWith("Dig")==true,"prompt "+Ui.prompt);Press(k.eKey);Secs(.1f);Must(save.belongings.Count(dep.id)>=dep.many,"dug "+dep.id);}
@@ -76,7 +77,6 @@ static void Stations(){Console.WriteLine("--- stations");foreach(var p in new[]{
  // every kind of world, down and up
  foreach(var y in Galaxy.Systems.Skip(3).Take(9)){save.space.system=y.id;save.space.docked=false;Begin(save);foreach(var b in H.bodies.Where(b=>!b.relief.gas).Take(2)){Over(b,Day(b,.5f),400,Vector3.forward);Set("push",.4f);Secs(25,()=>{var up=(Vector3)(float3)math.normalize(Here-b.at);Aim(Vector3.ProjectOnPlane(Heading*Vector3.forward,up).normalized-up*(Room(b)>70?.35f:0));},()=>Ui.prompt?.StartsWith("Land")==true);bool ok=Ui.prompt?.StartsWith("Land")==true;Console.WriteLine($"  {b.world.name} ({b.relief.sort}, {b.radius:0} m): {(ok?"lands":"no: "+Ui.mode)} after {Time.time:0}");if(!ok)continue;Press(Keyboard.current.eKey);Frame();Secs(12,null,()=>Doing=="Ashore");Keyboard.current.wKey.isPressed=true;Secs(3);Keyboard.current.wKey.isPressed=false;Must(Doing=="Ashore","  on foot");Set("feet",Vector3.zero);Here=Get<double3>("shipAt");Secs(.05f);d.StartCoroutine((System.Collections.IEnumerator)typeof(SpaceDirector).GetMethod("Rise",B).Invoke(d,null));Secs(8,null,()=>Doing=="Flies");}}
 }
-public static void Main(string[] a){CultureInfo.CurrentCulture=CultureInfo.InvariantCulture;Resources.loader=Load;if(a[0]=="test")Test();else if(a[0]=="play")Play();else if(a[0]=="sit")Sit();else Shots3.Go(a);}
+public static void Main(string[] a){CultureInfo.CurrentCulture=CultureInfo.InvariantCulture;Resources.loader=Load;if(a[0]=="test")Test();else if(a[0]=="play")Play();else if(a[0]=="sit")Sit();else Look3.Go(a);}
 }
-public static partial class Shots3{public static void Go(string[] a){}}
 }

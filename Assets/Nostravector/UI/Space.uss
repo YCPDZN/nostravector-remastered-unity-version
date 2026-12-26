@@ -67,19 +67,17 @@
 .space__fill--shield { background-color: rgb(104, 196, 255); }
 .space__life { margin-top: 12px; }
 .space__lifeline { flex-direction: row; align-items: center; margin-top: 5px; }
-.space__lifename { width: 74px; font-size: 13px; letter-spacing: 4px; color: var(--slate); }
-.space__lifetrack { width: 266px; height: 6px; background-color: rgba(205, 210, 220, 0.18); }
+.space__lifename { width: 92px; font-size: 13px; letter-spacing: 4px; color: var(--slate); }
+.space__lifetrack { width: 248px; height: 6px; background-color: rgba(205, 210, 220, 0.18); }
 .space__lifetrack .space__fill { height: 6px; }
 .space__fill.is-low { background-color: rgb(255, 92, 74); }
 .space__arms { margin-top: 12px; font-size: 15px; letter-spacing: 3px; color: var(--silver); }
 
-/* A red edge around everything while the hull is hit. */
+/* A red edge around everything while the hull is hit. SpaceView draws it, softer towards the middle. */
 .space__pain {
     position: absolute;
     left: 0; right: 0; top: 0; bottom: 0;
     opacity: 0;
-    border-width: 26px;
-    border-color: rgba(214, 44, 28, 0.42);
 }
 .glass__text {
     position: absolute;

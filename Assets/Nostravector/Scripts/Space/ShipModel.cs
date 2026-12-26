@@ -49,6 +49,25 @@ namespace Nostravector
             for (int i = 0; i < count; i++) { float x = Tiny(), y = Tiny(), z = Tiny(); normals[i] = new Vector3(x, y, z); }
             for (int i = 0; i < count; i++) { float x = Tiny(), y = Tiny(), z = Tiny(), w = Tiny(); tangents[i] = new Vector4(x, y, z, w < 0f ? -1f : 1f); }
             for (int i = 0; i < count; i++, at += 4) uv[i] = new Vector2(BitConverter.ToUInt16(b, at) / 65535f, BitConverter.ToUInt16(b, at + 2) / 65535f);
+            // Where two sides of a thin plate share a point, their directions cancelled out when the file was made. Without one it would be a black
+            // dot, which the glow of the camera makes a blotch of: such a point takes the direction of a face it belongs to.
+            for (int i = at, end = at + 4 * (BitConverter.ToInt32(b, 12) + BitConverter.ToInt32(b, 16) + BitConverter.ToInt32(b, 20)); i + 12 <= end; i += 12)
+            {
+                int p = BitConverter.ToInt32(b, i), q = BitConverter.ToInt32(b, i + 4), r = BitConverter.ToInt32(b, i + 8);
+                if (normals[p].sqrMagnitude > 0.25f && normals[q].sqrMagnitude > 0.25f && normals[r].sqrMagnitude > 0.25f) continue;
+                // Longer than it is, because the points lie close together and Unity gives up on very short ones
+                var way = Vector3.Cross((points[q] - points[p]) * 1000f, (points[r] - points[p]) * 1000f).normalized;
+                if (way == Vector3.zero) continue;
+                foreach (int k in new[] { p, q, r }) if (normals[k].sqrMagnitude <= 0.25f) normals[k] = way;
+            }
+            for (int i = 0; i < count; i++)
+            {
+                if (normals[i] == Vector3.zero) normals[i] = Vector3.up;
+                var t = (Vector3)tangents[i];
+                if (t.sqrMagnitude > 0.25f) continue;
+                t = Vector3.Cross(normals[i], Mathf.Abs(normals[i].y) < 0.9f ? Vector3.up : Vector3.right).normalized;
+                tangents[i] = new Vector4(t.x, t.y, t.z, tangents[i].w);
+            }
             var made = new Mesh[Parts.Length];
             for (int p = 0; p < made.Length; p++)
             {

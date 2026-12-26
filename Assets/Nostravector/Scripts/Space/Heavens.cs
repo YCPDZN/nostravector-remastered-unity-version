@@ -264,7 +264,7 @@ namespace Nostravector
             if (w.kind == "gas") { high = horizon = w.atmosphere.Length > 0 ? b.sky : Color.Lerp(w.Colour, Color.white, 0.25f); }
             // The colour of a sky is only bright enough if it is deep: pale ones turn white over the horizon
             Put("_Zenith", Color.Lerp(high, b.sky, r.air ? 0.25f : 0f), thick);
-            Put("_Horizon", horizon, w.kind == "venus" ? 0.9f : 0.6f);
+            Put("_Horizon", horizon, w.kind == "venus" ? 0.6f : 0.32f);
             Put("_Clouds", Galaxy.Colour(w.clouds, Color.white), r.gas || w.clouds.Length == 0 ? 0f : Mathf.Clamp(w.cloudCover, 0.12f, 0.95f));
             Put("_SunColour", light);
             Put("_Low", low); Put("_Mid", mid); Put("_Forest", Galaxy.Colour(w.forest, Color.Lerp(low, mid, 0.35f))); Put("_Rock", Galaxy.Colour(w.rock, Color.Lerp(low, Color.black, 0.4f)));
@@ -294,7 +294,7 @@ namespace Nostravector
                 body.ground.SetTexture(Relief, skin.GetTexture("_Day")); body.ground.SetTexture(Detail, skin.GetTexture("_Detail"));
             }
             Colour(body, body.ground);
-            if (body.pictured) { body.ground.SetVector("_Zenith", new Vector4(0.055f, 0.19f, 0.56f, 0.42f)); body.ground.SetVector("_Horizon", new Vector4(0.36f, 0.56f, 0.86f, 0.5f)); body.ground.SetVector("_Clouds", new Vector4(1f, 1f, 1f, 0.52f)); }
+            if (body.pictured) { body.ground.SetVector("_Zenith", new Vector4(0.055f, 0.19f, 0.56f, 0.42f)); body.ground.SetVector("_Horizon", new Vector4(0.36f, 0.56f, 0.86f, 0.34f)); body.ground.SetVector("_Clouds", new Vector4(1f, 1f, 1f, 0.52f)); }
             body.ball = SpaceSkins.Put(body.root, SpaceSkins.Ball, body.ground, "Ground");
             if (body.relief.air)
             {

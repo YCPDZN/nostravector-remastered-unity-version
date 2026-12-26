@@ -20,6 +20,8 @@ namespace Nostravector
         float height, rising, fuel = 1f;
         Transform camp;
         Light torch, fill;
+        Jetpack pack;
+        bool jets;
 
         static bool Landable(Heavens.Body b) => b != null && !b.relief.gas && !b.pictured;
 
@@ -162,7 +164,8 @@ namespace Nostravector
             if (camp == null) camp = new GameObject("Ashore").transform;
             walker = PrologueActor.Cast("Wanderer", save.look, catalog, camp);
             Armoury.Dress(walker, save.look, catalog, save.belongings);
-            Jetpack.Wear(walker, save.look);
+            pack = Jetpack.Wear(walker, save.look);
+            jets = false;
             walker.pace = 0f;
             walker.terrain = (x, z) => Onto(new Vector3(x, 0f, z)).at.y;
             feet = Vector3.zero;
@@ -231,11 +234,12 @@ namespace Nostravector
             float pull = 9.8f * Mathf.Lerp(0.28f, 1f, Mathf.InverseLerp(700f, 7000f, on.radius));
             bool grounded = height <= 0f;
             if (grounded && keys.jump) { rising = 4.6f; height = 0.01f; Sound(thud, 0.12f, 1.4f); }
-            bool flies = !grounded && keys.hold && fuel > 0f && rising < 4f;
-            fuel = Mathf.MoveTowards(fuel, flies ? 0f : 1f, dt * (flies ? 0.30f : grounded ? 0.8f : 0f));
+            // They come on when the jump is spent, and then burn until the key is let go: on and off by the speed they would only stutter
+            bool flies = jets = !grounded && keys.hold && fuel > 0f && (jets || rising < 4f);
+            fuel = Mathf.MoveTowards(fuel, flies ? 0f : 1f, dt * (flies ? 0.12f : grounded ? 0.8f : 0f));
             if (!grounded || rising > 0f)
             {
-                rising += (flies ? 17f : -pull) * dt;
+                rising = !flies ? rising - pull * dt : Mathf.MoveTowards(rising, 4f, (rising < 4f ? 17f : pull) * dt);
                 rising = Mathf.Clamp(rising, -24f, 7f);
                 height += rising * dt;
                 if (height <= 0f) { if (rising < -4f) Sound(thud, Mathf.Clamp01(-rising / 18f), 0.8f); walker.squash = Mathf.Clamp01(-rising / 12f); height = 0f; rising = 0f; }
@@ -248,6 +252,7 @@ namespace Nostravector
             walker.ground = feet + new Vector3(0f, height, 0f);
             walker.yaw = facing;
             walker.Pose(dt);
+            pack.Tick(dt);
             if (walker.Stepped && height <= 0f) Sound(thud, 0.05f, 1.7f);
             Behind(size, dt);
 
@@ -263,6 +268,7 @@ namespace Nostravector
                 feet = Vector3.zero;
                 walker.ground = new Vector3(0f, height, 0f);
                 walker.transform.position = turned * (walker.transform.position - was);
+                pack.Jumped();
                 view.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(focusAt - eye));
                 Stands();
             }
@@ -325,6 +331,7 @@ namespace Nostravector
             for (; black < 1f; black = Mathf.MoveTowards(black, 1f, Time.deltaTime / 0.3f)) { ui.Black = black; yield return null; }
             Destroy(walker.gameObject);
             walker = null;
+            pack = null;
             ui.Letterbox(true);
             transform.rotation = Quaternion.identity;
             here = shipAt;

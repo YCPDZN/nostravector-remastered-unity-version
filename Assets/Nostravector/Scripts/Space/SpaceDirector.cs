@@ -44,7 +44,10 @@ namespace Nostravector
         TouchPad.Button fire, boost, brake, chart, launch;
         bool real, leaving, locked;
         float black = 1f, savedAt;
-        AudioSource effects, engine;
+        AudioSource engine;
+        // Several, because the pitch of one belongs to everything it still plays: a shot would change the voice of an explosion
+        readonly AudioSource[] effects = new AudioSource[8];
+        int nextEffect;
         AudioClip bolt, smash, thud, warp, beep, motor, step;
 
         /// <summary>Where the middle of the scene is.</summary>
@@ -85,7 +88,7 @@ namespace Nostravector
             ui.Picked = Points;
             ui.Shut = () => { if (ui.MapOpen) CloseMap(); else ui.Back(); };
 
-            effects = gameObject.AddComponent<AudioSource>();
+            for (int i = 0; i < effects.Length; i++) effects[i] = gameObject.AddComponent<AudioSource>();
             engine = gameObject.AddComponent<AudioSource>();
             engine.loop = true; engine.clip = Sounds.Engine(); engine.volume = 0f; engine.Play();
             bolt = Sounds.Flash(); smash = Sounds.Smash(); thud = Sounds.Thud(); warp = Sounds.Warp(); beep = Sounds.Beep(); motor = Sounds.Motor(); step = Sounds.Beep();
@@ -104,8 +107,9 @@ namespace Nostravector
 
         void Sound(AudioClip clip, float loud, float pitch = 1f)
         {
-            effects.pitch = pitch;
-            effects.PlayOneShot(clip, loud * GameSettings.Master * GameSettings.Effects);
+            var from = effects[nextEffect = (nextEffect + 1) % effects.Length];
+            from.pitch = pitch;
+            from.PlayOneShot(clip, loud * GameSettings.Master * GameSettings.Effects);
         }
 
         /// <summary>For the slots of the pause menu, and whenever something has changed.</summary>

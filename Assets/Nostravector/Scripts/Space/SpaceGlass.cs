@@ -41,6 +41,7 @@ namespace Nostravector
         {
             var (p, ahead) = On(view, at);
             var size = contentRect.size;
+            if (float.IsNaN(size.x) || size.x < 1f) return;
             var middle = size * 0.5f;
             bool away = !ahead || p.x < 24f || p.y < 24f || p.x > size.x - 24f || p.y > size.y - 24f;
             float turn = 0f;
@@ -78,6 +79,8 @@ namespace Nostravector
 
         void Draw(MeshGenerationContext c)
         {
+            // Not before it has been given its place
+            if (float.IsNaN(contentRect.width) || contentRect.width < 1f) return;
             var p = c.painter2D;
             void Line(Color colour, float width, params Vector2[] points)
             {

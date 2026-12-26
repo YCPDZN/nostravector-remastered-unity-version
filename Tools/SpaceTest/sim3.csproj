@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><UseAppHost>false</UseAppHost><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><LangVersion>9.0</LangVersion><Nullable>disable</Nullable><ImplicitUsings>disable</ImplicitUsings><EnableDefaultCompileItems>false</EnableDefaultCompileItems><NoWarn>CS0649;CS0414;CS0169;CS0067;CS0436;CS0219;CS0660;CS0661;CS8632;CS0108;CS0114;CS0105</NoWarn><InvariantGlobalization>true</InvariantGlobalization><Optimize>true</Optimize><DebugType>portable</DebugType></PropertyGroup>
-  <PropertyGroup><R>/home/claude/nostravector-remastered-unity-version/Assets/Nostravector/Scripts/</R></PropertyGroup>
+  <PropertyGroup><R>$(MSBuildThisFileDirectory)../../Assets/Nostravector/Scripts/</R></PropertyGroup>
   <ItemGroup>
-    <Compile Include="Shim.cs;Math3.cs;Stubs3.cs;Run3.cs"/>
+    <Compile Include="Shim.cs;Math3.cs;Stubs3.cs;Run3.cs;Look3.cs"/>
     <Compile Include="$(R)Space/*.cs" Exclude="$(R)Space/SpaceView.cs;$(R)Space/SpaceGlass.cs"/>
     <Compile Include="$(R)Galaxy/Galaxy.cs;$(R)Crafting/Pen.cs;$(R)Crafting/Arms.cs;$(R)Crafting/Items.cs;$(R)Crafting/Shown.cs"/>
     <Compile Include="$(R)Nightmare/NightmareMagic.cs"/>
