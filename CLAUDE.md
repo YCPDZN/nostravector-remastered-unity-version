@@ -1,0 +1,14 @@
+# NOSTRAVECTOR Remastered (Unity 6000.6.7f1, URP)
+
+## Keyword: NOSTRA
+
+When the user writes **NOSTRA**, they want to carry on with the unfinished space update. It is on the branch `nostra`:
+check that branch out and read `NOSTRA.md` there. It says what is done, what is left and how it was tested.
+If that branch or file is gone, the update is finished; ask what they want next.
+
+## How this user works
+
+- Short, casual messages. Answer briefly and in plain words.
+- Merge to `main` only when they say so.
+- The reference pictures from No Man's Sky are for inspiration only: ships, stations and worlds are designs of our own.
+- The Yavek/Javek difference between voice and subtitle is known. Leave it.

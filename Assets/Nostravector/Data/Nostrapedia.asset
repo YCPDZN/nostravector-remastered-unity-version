@@ -563,6 +563,26 @@ MonoBehaviour:
       - Alexia Erisconos is a princess of the Erisian Empire, a daughter of Lianna Erisconos and a sister of Vishara and Nyrexia. Where Vishara keeps Eris watchful and apart, Alexia has always wanted it to rule.
       - "She found her chance in Terra Imperia. Hawthorne offered what Vishara never would: a place for Eris at the head of a new order, and an army to take it. Alexia now commands the Erisian forces that fight under Terra Imperia\u2019s banner."
       - Her sisters still hope she can be brought home. Alexia has not asked to be.
+    - id: tigris
+      name: Tigris
+      title: Spymistress of Terra Imperia
+      chapter: 3
+      body: {fileID: 2513727439834212385, guid: 3ca89fd6e1686c24b9d0aef5da77c336, type: 3}
+      stance: "Says little and forgets nothing. Tigris trusts Hawthorne\u2019s cause, her own people, and nobody she has not had followed."
+      facts:
+      - label: Species
+        value: Human
+      - label: Born
+        value: Struck from the record
+      - label: Rank
+        value: Spymistress
+      - label: Serves under
+        value: Thomas Hawthorne
+      - label: Loyalty
+        value: Terra Imperia
+      text:
+      - Tigris is the spymistress of Terra Imperia. Where Malia de Toro commands its soldiers and Silas Brennan does its quiet work, she is the one who tells them both where to go.
+      - Her spies sit in cantinas, ports and ministries across Sol, and most of them do not know each other. What they hear reaches her, and what she thinks matters reaches Hawthorne.
     - id: malia
       name: Malia de Toro
       title: General of Terra Imperia
@@ -641,7 +661,7 @@ MonoBehaviour:
       - Archamus is the Prime Good, the god of the Grek Empire. No Grek has ever seen his face. When he appears at all, it is as a tall hooded figure at the very edge of sight, and he is gone before anyone can be sure he was there.
       - "The Grek seek his guidance before every journey, every war and every vow. Am-Grek built both his faith and his empire on that guidance, and many Grek believe Carax itself was taken at Archamus\u2019s word."
       - 'Scholars aboard Archiostal still argue about what Archamus is: a god, the last of some older species, or something stranger than either. The Grek themselves do not argue. They simply listen.'
-      - "The Grek are not his only faithful, nor his oldest. At the far edge of the galaxy the Taredesibans of Timpur have worshipped him for twelve billion years, ever since Taredesiba I, their first king, called on his light against Obsidnia of the Conqrix Empire and was answered. The Taredesibans keep no Order. Their faith is led by the First Consul of the Republic, who wears the crown of Timpur and swears to remember whose light it was. The Grek and the Taredesibans have never quite agreed on whose god he is."
+      - The Grek are not his only faithful, nor his oldest. At the far edge of the galaxy the Taredesibans of Timpur have worshipped him for twelve billion years, ever since Taredesiba I, their first king, called on his light against Obsidnia of the Conqrix Empire and was answered. The Taredesibans keep no Order. Their faith is led by the First Consul of the Republic, who wears the crown of Timpur and swears to remember whose light it was. The Grek and the Taredesibans have never quite agreed on whose god he is.
       - His priesthood, the Order of Archamus, controls Archiostal itself, and through the station it holds the Grek Empire as its puppet state. The High Hierarch rules the Grek, but the Order tells him what Archamus wants.
       - 'The oldest Grek texts add one more detail, and priests rarely read it aloud. Archamus is not alone. He shares a father with Lord Zark, the Prime Evil, and that father is named in the texts only by a title: the Prime Secretary.'
   - title: Vectors

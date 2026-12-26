@@ -598,7 +598,7 @@ MonoBehaviour:
     home: Timpur Prime, Timpur, at the far edge of the galaxy
     lore:
     - "The Taredesibans live at the very tip of the galaxy\u2019s outer spiral arm, on the opposite side of the galaxy from Sol. Tall, pale-blue and long-lived, with swept-back pointed ears, they walk in dark indigo armour lit with teal, armour their smiths engrave by hand and pass from parent to child."
-    - "Their worlds are the Republic of Timpur, governed from Timpur Prime by an elected senate and a Primarch. Above both stands the First Consul, the head of state and of their faith, who wears the crown that the last king of Timpur gave up. The Republic is led today by Timpur IV, a descendant of those kings."
+    - Their worlds are the Republic of Timpur, governed from Timpur Prime by an elected senate and a Primarch. Above both stands the First Consul, the head of state and of their faith, who wears the crown that the last king of Timpur gave up. The Republic is led today by Timpur IV, a descendant of those kings.
     - Like the Grek, they worship Archamus, the Prime Good, and have for twelve billion years, since Taredesiba I, their first king, called on his light against Obsidnia and was answered. For as long as anyone can remember the Republic has been a puppet of the Chompy Empire. Timpur votes, debates and keeps its own laws, but Aridaxx decides its wars and its treaties. Taredesibans are proud of the Republic and quiet about the strings, and few of them ever travel as far as Sol.
     hairLabel: Hair colour
     skin:
@@ -940,6 +940,7 @@ MonoBehaviour:
   - {fileID: 8837297543617342561, guid: 7f0a77906ce8fc4e10a90d8646742f9d, type: 3}
   - {fileID: 9067639760579783673, guid: d31abd7764a18fa4198fd743f5a2ede3, type: 3}
   - {fileID: 4743135863184553717, guid: 31468c956b3ff364a90eb7c6b7688876, type: 3}
+  - {fileID: 2513727439834212385, guid: 3ca89fd6e1686c24b9d0aef5da77c336, type: 3}
   rifles:
   - {fileID: 1862668981280821665, guid: 016ee12d98b0f0747b1122734b2aa3b0, type: 3}
   - {fileID: 3635130243826974412, guid: 7560d9542e67a9243bb17ecba86f639d, type: 3}
