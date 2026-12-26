@@ -202,8 +202,8 @@ namespace Nostravector
             bool told = false;
             foreach (var a in Around)
             {
-                // Whoever listens to Zark goes about nearly in black
-                a.actor.Body.Darken(Loyalists.Of(a.who) == Cause.Catharsis ? 0.85f : 0f);
+                // Whoever fights for Zark goes about nearly in black
+                a.actor.Body.Darken(Loyalists.Of(a.who) == Cause.Catharsis && Loyalists.Turned ? 0.85f : 0f);
                 int level = Residents.Level(a.who, now);
                 if (level > a.level && !told && !(a.who is Stranger)) { told = true; Speak(a, speech.Say("ding", a.who, a.mind)); }
                 a.level = level;

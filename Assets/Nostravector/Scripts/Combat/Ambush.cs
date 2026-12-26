@@ -76,7 +76,7 @@ namespace Nostravector
         /// <summary>One of them is on the way or fighting.</summary>
         public bool On => mine;
 
-        IEnumerable<Resident> Loyal => save.residents.Where(r => Loyalists.Loyal(r) && !Busy(r));
+        IEnumerable<Resident> Loyal => save.residents.Where(r => Loyalists.Hostile(r) && !Busy(r));
 
         /// <summary>Sends them all at once, for tests and for whoever cannot wait.</summary>
         public void Now() => next = 0f;
@@ -86,13 +86,13 @@ namespace Nostravector
         /// <summary>Whoever was written that way joins, and whoever was written anew leaves.</summary>
         void Swear()
         {
-            Loyalists.Rising = save.chapter >= Loyalists.From;
+            Loyalists.At(save.chapter);
             var fresh = new Dictionary<Cause, List<string>> { [Cause.Imperia] = new List<string>(), [Cause.Catharsis] = new List<string>() };
             var left = new Dictionary<Cause, List<string>> { [Cause.Imperia] = new List<string>(), [Cause.Catharsis] = new List<string>() };
             foreach (var r in save.residents)
             {
                 var now = Loyalists.Of(r);
-                if (now != Cause.None) r.alignment = Alignment.Villain;
+                if (now != Cause.None) r.alignment = Loyalists.Hostile(r) ? Alignment.Villain : Alignment.Neutral;
                 foreach (var side in Sides)
                 {
                     string mark = Mark(r, side);
@@ -109,8 +109,18 @@ namespace Nostravector
                 if (came.Count > 0) Tell(came.Count == 1 ? "A RESIDENT OF YOURS" : "RESIDENTS OF YOURS", $"{(came.Count == 1 ? came[0] + " HAS" : came.Count + " HAVE")} JOINED {whom}");
                 else if (went.Count > 0) Tell("THEY HAVE THOUGHT AGAIN", $"{(went.Count == 1 ? went[0] + " HAS" : went.Count + " HAVE")} LEFT {whom}");
             }
-            if (save.sworn.Count > 0) save.sworn.RemoveAll(mark => !save.residents.Exists(r => Mark(r, Cause.Imperia) == mark || Mark(r, Cause.Catharsis) == mark));
+            // Those who joined it earlier have done no harm so far
+            var his = save.residents.Where(r => Loyalists.Of(r) == Cause.Catharsis).ToList();
+            if (!Loyalists.Turned) save.sworn.Remove(Zark);
+            else if (his.Count > 0 && !save.sworn.Contains(Zark))
+            {
+                save.sworn.Add(Zark);
+                if (fresh[Cause.Catharsis].Count == 0) Tell("LORD ZARK CALLS HIS OWN", $"{(his.Count == 1 ? Speech.Name(his[0].look.callsign).ToUpperInvariant() + " TURNS" : his.Count + " OF YOUR RESIDENTS TURN")} ON YOU");
+            }
+            if (save.sworn.Count > 0) save.sworn.RemoveAll(mark => mark != Zark && !save.residents.Exists(r => Mark(r, Cause.Imperia) == mark || Mark(r, Cause.Catharsis) == mark));
         }
+        /// <summary>Kept beside the names once the Catharsis has turned.</summary>
+        const string Zark = "zark calls";
         static readonly Cause[] Sides = { Cause.Imperia, Cause.Catharsis };
         static string Mark(Resident r, Cause side) => side == Cause.Catharsis ? "catharsis|" + r.id : r.id;
 
@@ -119,7 +129,7 @@ namespace Nostravector
         /// <summary>A friendly bout with one of them has begun. When there are others, it may not stay friendly.</summary>
         public void Sparring(Resident with)
         {
-            if (!Loyalists.Loyal(with) || with is Stranger) return;
+            if (!Loyalists.Hostile(with) || with is Stranger) return;
             Side = Loyalists.Of(with);
             var others = Loyal.Where(r => r != with && Loyalists.Of(r) == Side).ToList();
             if (others.Count == 0 || Random.value > 0.85f) return;
