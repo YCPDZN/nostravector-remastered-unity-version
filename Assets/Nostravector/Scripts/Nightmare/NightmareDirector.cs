@@ -102,6 +102,8 @@ namespace Nostravector
         /// <summary>The missiles or the clouds of this place, if it has any, and the stars of Shakhak.</summary>
         Reckoning reckoning;
         Starfall starfall;
+        /// <summary>The sea of this place, if it has one that can go away.</summary>
+        Tide tide;
         /// <summary>How much of a light that does not go out at once is still in everybody's eyes.</summary>
         float glare;
         /// <summary>The fire of the rift in this place is violet and not green.</summary>
@@ -893,6 +895,8 @@ namespace Nostravector
                 return;
             }
             if (act.act == "song") { StartCoroutine(Change(act.whom)); return; }
+            if (act.act == "ebb") { if (tide != null) tide.Ebb(act.seconds); return; }
+            if (act.act == "hush") { louder = 0f; return; }
             if (act.act == "press")
             {
                 if (reckoning != null) reckoning.Press();
@@ -1546,6 +1550,7 @@ namespace Nostravector
             }
             foreach (var pair in sets) pair.Value.gameObject.SetActive(pair.Key == set);
             reckoning = sets[set].GetComponentInChildren<Reckoning>();
+            tide = sets[set].GetComponentInChildren<Tide>();
             dark = set == NightmareSets.Conqrix || set == NightmareSets.Tribes || set == NightmareSets.Landed || set == NightmareSets.Empire;
             mood = NightmareSets.Of(set);
             RenderSettings.ambientMode = AmbientMode.Trilight;

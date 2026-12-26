@@ -117,7 +117,8 @@ namespace Nostravector
         /// "boom", close by; "fall", for no reason that is seen; "rise" to their feet; "walk" to a place; "rage"; and "shatter", for a place of glass.
         /// For the Grob: "press", the red button of the king's arsenal; "launch", what is behind it; "doom", the clouds over Haeca; and "stars",
         /// which somebody calls down around somebody else for some seconds.
-        /// Anywhere: "turn" to somebody; "bow", down on one knee; "ready", with their weapon up; and "omen", when the aurora turns red.
+        /// For the Hamadalians: "ebb", when the sea goes down a step in so many seconds.
+        /// Anywhere: "hush", when the music stops and does not come back; "turn" to somebody; "bow", down on one knee; "ready", with their weapon up; and "omen", when the aurora turns red.
         /// </summary>
         [Serializable]
         public class Act
