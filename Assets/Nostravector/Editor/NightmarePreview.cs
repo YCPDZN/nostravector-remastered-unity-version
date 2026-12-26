@@ -35,6 +35,9 @@ namespace Nostravector.EditorTools
         [UnityEditor.MenuItem(Entry + "Grob, from Javek")] static void Javek() => Show(Species.Grob, NightmareSets.Campaign);
         [UnityEditor.MenuItem(Entry + "Grob, from Javek", true)] static bool CanJavek() => Can(Species.Grob);
 
+        [UnityEditor.MenuItem(Entry + "Hamadalian")] static void Hamadalian() => Show(Species.Hamadalian);
+        [UnityEditor.MenuItem(Entry + "Hamadalian", true)] static bool CanHamadalian() => Can(Species.Hamadalian);
+
         [UnityEditor.MenuItem(Entry + "Human")] static void Human() => Show(Species.Human);
         [UnityEditor.MenuItem(Entry + "Human", true)] static bool CanHuman() => Can(Species.Human);
 
