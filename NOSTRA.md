@@ -49,4 +49,5 @@ In `Tools/SpaceTest`, with .NET 8:
   `Celestra Eclipse` and `Rostra Errant`.
 - `python3 look.py <folder> <scene> ...` draws pictures; the scenes are listed at its top. Needs glslang-tools, spirv-cross and node with playwright
   (`NODE_PATH`). `WIDE=2560` makes them larger. It also says so when a shader makes a number that is none.
-- `shaders.py` needs dxc and the ShaderLibrary folders of the URP and core packages from the PC's `Library/PackageCache`.
+- `python3 shaders.py <Editor/Data>` compiles every pass of the space shaders with Unity's own compiler against the real URP library. The folder comes
+  out of `https://download.unity3d.com/download_unity/b22767f04f04/LinuxEditorInstaller/Unity.tar.xz`; its `Managed/UnityEngine` also serves to compile the C#.
