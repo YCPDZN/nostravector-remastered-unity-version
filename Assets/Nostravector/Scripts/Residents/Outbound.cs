@@ -62,6 +62,28 @@ namespace Nostravector
             return Residents.Hash($"{r.id}|sky{trip}") < (Roams(m) ? 0.50f : m.Is("lazy") ? 0.22f : 0.36f) && Port(r, new DateTime((long)(trip * Trip * TimeSpan.TicksPerMinute), DateTimeKind.Utc)) != null;
         }
 
+        /// <summary>
+        /// Where they are on such a stretch: on the way up, there, or on the way back. They stay a little into the next one, each as long as they
+        /// like, so a station is never left by everybody at once. "late" is when they begin with whatever comes after that.
+        /// </summary>
+        Stop? Above(Resident r, long trip, DateTime start, double minute, ref double late)
+        {
+            Stop Up(double until, double along) => new Stop { kind = Stop.Kind.Space, landmark = new Landmark(Chosen(r).name, Terra.HomeLatitude, Terra.HomeLongitude), until = start.AddMinutes(until), aboard = along >= 1.0, along = (float)Math.Min(1.0, along) };
+            double Over(long t) => 3 + 14 * Residents.Hash($"{r.id}|over{t}");
+            bool was = Flies(r, trip - 1);
+            if (Flies(r, trip))
+            {
+                if (!was && minute < late) return null;
+                return Up(Flies(r, trip + 1) ? Trip : Trip + Over(trip), was ? 1.0 : (minute - late) / Way);
+            }
+            if (!was) return null;
+            double leaves = Over(trip - 1);
+            if (minute < leaves) return Up(leaves, 1.0);
+            if (minute < leaves + Way) return Up(leaves + Way, Math.Min(0.999, (leaves + Way - minute) / Way));
+            late = leaves + Way;
+            return null;
+        }
+
         /// <summary>What somebody says when they are asked about their friends, and where they have been.</summary>
         public string OfFriends(Speech speech, Resident r, Personality mind)
         {

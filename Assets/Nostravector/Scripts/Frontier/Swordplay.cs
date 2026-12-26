@@ -94,7 +94,7 @@ namespace Nostravector
                 int scrap = 2 + 2 * many;
                 save.belongings.Add("scrap", scrap);
                 ui.Gain($"+{scrap} {Items.Called("scrap")}");
-                Deed(1, "Stood up to Terra Imperia");
+                Deed(1, "Stood up to " + Loyalists.Called(ambush.Side));
             }
             else
             {

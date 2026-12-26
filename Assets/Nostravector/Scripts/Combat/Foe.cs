@@ -66,7 +66,7 @@ namespace Nostravector
         {
             if (!crowd.Fights(who)) return;
             // Of the two lines after a spar the first is the loser's, and the second has something to boast about.
-            if (grim) { crowd.Disengage(who, Loyalists.After(won)); return; }
+            if (grim) { crowd.Disengage(who, Loyalists.After(Loyalists.Of(who.who), won)); return; }
             crowd.Disengage(who, won == null ? speech.Say("farewell", who.who, who.mind)
                 : won.Value ? speech.Exchanged("sparEnd", player, mind, who.who, who.mind).second
                 : speech.Exchanged("sparEnd", who.who, who.mind, player, mind).first);

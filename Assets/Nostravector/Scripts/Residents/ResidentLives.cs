@@ -186,12 +186,7 @@ namespace Nostravector
             // A resident's own few minutes of delay, so not all of them leave in the same instant.
             double late = 2.5 * Residents.Hash(r.id + "|late"), minute = utc.Ticks / (double)TimeSpan.TicksPerMinute - trip * Trip;
             var start = new DateTime((long)(trip * Trip * TimeSpan.TicksPerMinute), DateTimeKind.Utc);
-            if (minute >= late && Flies(r, trip))
-                return new Stop
-                {
-                    kind = Stop.Kind.Space, landmark = new Landmark(Chosen(r).name, Terra.HomeLatitude, Terra.HomeLongitude), until = start.AddMinutes(Trip), aboard = minute >= late + Way && minute <= Trip - Way,
-                    along = (float)(minute < late + Way ? (minute - late) / Way : minute > Trip - Way ? (Trip - minute) / Way : 1.0)
-                };
+            if (Above(r, trip, start, minute, ref late) is Stop up) return up;
             var (to, with) = Journey(r, trip, utc);
             if (to != null && minute >= late)
             {

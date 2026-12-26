@@ -7,7 +7,8 @@ using Random = UnityEngine.Random;
 namespace Nostravector
 {
     /// <summary>
-    /// Terra Imperia comes for the player: residents who have joined it, because of what was written about them, and soldiers on patrol.
+    /// Terra Imperia and the Catharsis come for the player: residents who have joined them, because of what was written about them, and
+    /// Terra Imperia's soldiers on patrol. The two have no love for each other, so only one of them comes at a time.
     /// They come on their own every few minutes, and a friendly bout with one of them can turn out to be a trap. One steps up first and the
     /// others jump in, one after the other: the more of them live in this world, the more there are, up to ten against one. This decides
     /// who comes and when, and brings them over; the fight itself is a Bout. It works on Earth, in a station and on any other world.
@@ -41,6 +42,8 @@ namespace Nostravector
         public Action Begun = () => { };
         /// <summary>It is over: whether the player won, and how many went down.</summary>
         public Action<bool, int> Settled = (_, __) => { };
+        /// <summary>Whose people they are who came last.</summary>
+        public Cause Side { get; private set; }
 
         readonly List<Resident> called = new List<Resident>(), coming = new List<Resident>();
         readonly HashSet<string> joined = new HashSet<string>();
@@ -54,7 +57,7 @@ namespace Nostravector
         {
             this.bout = bout; this.save = save; this.catalog = catalog; this.speech = speech;
             save.sworn ??= new List<string>();
-            pack = new GameObject("Terra Imperia").AddComponent<ResidentCrowd>();
+            pack = new GameObject("Ambush").AddComponent<ResidentCrowd>();
             pack.Present = _ => called.Select(r => (r, spots.TryGetValue(r, out var at) ? at : Vector2.zero, 4f)).ToList();
             pack.Must = _ => true;
             pack.scattered = true;
@@ -84,19 +87,32 @@ namespace Nostravector
         void Swear()
         {
             Loyalists.Rising = save.chapter >= Loyalists.From;
-            List<string> fresh = new List<string>(), left = new List<string>();
+            var fresh = new Dictionary<Cause, List<string>> { [Cause.Imperia] = new List<string>(), [Cause.Catharsis] = new List<string>() };
+            var left = new Dictionary<Cause, List<string>> { [Cause.Imperia] = new List<string>(), [Cause.Catharsis] = new List<string>() };
             foreach (var r in save.residents)
             {
-                bool now = Loyalists.Loyal(r), was = save.sworn.Contains(r.id);
-                if (now) r.alignment = Alignment.Villain;
-                if (now == was) continue;
-                if (now) save.sworn.Add(r.id); else save.sworn.Remove(r.id);
-                (now ? fresh : left).Add(Speech.Name(r.look.callsign).ToUpperInvariant());
+                var now = Loyalists.Of(r);
+                if (now != Cause.None) r.alignment = Alignment.Villain;
+                foreach (var side in Sides)
+                {
+                    string mark = Mark(r, side);
+                    bool was = save.sworn.Contains(mark);
+                    if (now == side == was) continue;
+                    if (was) save.sworn.Remove(mark); else save.sworn.Add(mark);
+                    (was ? left : fresh)[side].Add(Speech.Name(r.look.callsign).ToUpperInvariant());
+                }
             }
-            if (fresh.Count > 0) Tell(fresh.Count == 1 ? "A RESIDENT OF YOURS" : "RESIDENTS OF YOURS", $"{(fresh.Count == 1 ? fresh[0] + " HAS" : fresh.Count + " HAVE")} JOINED TERRA IMPERIA");
-            else if (left.Count > 0) Tell("THEY HAVE THOUGHT AGAIN", $"{(left.Count == 1 ? left[0] + " HAS" : left.Count + " HAVE")} LEFT TERRA IMPERIA");
-            if (save.sworn.Count > 0) save.sworn.RemoveAll(id => !save.residents.Exists(r => r.id == id));
+            foreach (var side in Sides)
+            {
+                var (came, went) = (fresh[side], left[side]);
+                string whom = Loyalists.Called(side).ToUpperInvariant();
+                if (came.Count > 0) Tell(came.Count == 1 ? "A RESIDENT OF YOURS" : "RESIDENTS OF YOURS", $"{(came.Count == 1 ? came[0] + " HAS" : came.Count + " HAVE")} JOINED {whom}");
+                else if (went.Count > 0) Tell("THEY HAVE THOUGHT AGAIN", $"{(went.Count == 1 ? went[0] + " HAS" : went.Count + " HAVE")} LEFT {whom}");
+            }
+            if (save.sworn.Count > 0) save.sworn.RemoveAll(mark => !save.residents.Exists(r => Mark(r, Cause.Imperia) == mark || Mark(r, Cause.Catharsis) == mark));
         }
+        static readonly Cause[] Sides = { Cause.Imperia, Cause.Catharsis };
+        static string Mark(Resident r, Cause side) => side == Cause.Catharsis ? "catharsis|" + r.id : r.id;
 
         // ------------------------------------------------------------ who comes
 
@@ -104,7 +120,8 @@ namespace Nostravector
         public void Sparring(Resident with)
         {
             if (!Loyalists.Loyal(with) || with is Stranger) return;
-            var others = Loyal.Where(r => r != with).ToList();
+            Side = Loyalists.Of(with);
+            var others = Loyal.Where(r => r != with && Loyalists.Of(r) == Side).ToList();
             if (others.Count == 0 || Random.value > 0.85f) return;
             Gather(others, Limit - 1);
             joined.Add(with.id);
@@ -125,9 +142,15 @@ namespace Nostravector
         {
             var rested = Loyal.Where(r => !seen.TryGetValue(r.id, out float at) || clock - at > Rested).ToList();
             bool patrols = save.chapter == Loyalists.From && Patrolled();
-            if (rested.Count > 0 && (!patrols || Random.value < 0.7f)) Gather(rested, Limit);
+            if (rested.Count > 0 && (!patrols || Random.value < 0.7f))
+            {
+                // One of them has had enough of waiting, and calls their own
+                Side = Loyalists.Of(rested[Random.Range(0, rested.Count)]);
+                Gather(rested.Where(r => Loyalists.Of(r) == Side).ToList(), Limit);
+            }
             else if (patrols)
             {
+                Side = Cause.Imperia;
                 coming.Clear();
                 int count = Mathf.Min(Limit, 1 + Random.Range(0, 2 + save.growth.Level / 15));
                 for (int i = 0; i < count; i++) coming.Add(Loyalists.Soldier(number++, save.growth.Level, catalog));
@@ -166,10 +189,10 @@ namespace Nostravector
             {
                 Begun();
                 bool soldier = who.who is Stranger;
-                bout.Begin(foe, soldier ? "TERRA IMPERIA HAS FOUND YOU" : "SWORN TO TERRA IMPERIA", $"{foe.name.ToUpperInvariant()} ATTACKS YOU", true);
-                crowd.Say(who, Loyalists.Shout());
+                bout.Begin(foe, soldier ? "TERRA IMPERIA HAS FOUND YOU" : "SWORN TO " + Loyalists.Called(Side).ToUpperInvariant(), $"{foe.name.ToUpperInvariant()} ATTACKS YOU", true);
+                crowd.Say(who, Loyalists.Shout(Side));
             }
-            else if (bout.Join(foe)) crowd.Say(who, Loyalists.Come());
+            else if (bout.Join(foe)) crowd.Say(who, Loyalists.Come(Side));
             else foe.End(null);
         }
 
@@ -209,7 +232,7 @@ namespace Nostravector
             if (bout.On && !bout.Over)
             {
                 if (coming.Count == 0 || clock < nextCall) return;
-                if (!spoke) { spoke = true; if (save.residents.Find(r => joined.Contains(r.id)) is Resident first && Find(first) is (ResidentCrowd, ResidentAgent) trap) trap.crowd.Say(trap.who, Loyalists.Spring()); }
+                if (!spoke) { spoke = true; if (save.residents.Find(r => joined.Contains(r.id)) is Resident first && Find(first) is (ResidentCrowd, ResidentAgent) trap) trap.crowd.Say(trap.who, Loyalists.Spring(Side)); }
                 Call();
                 // The more there are, the closer they follow each other.
                 nextCall = clock + Random.Range(2.2f, 5f) * Mathf.Lerp(1f, 0.55f, coming.Count / 8f);
