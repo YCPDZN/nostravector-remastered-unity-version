@@ -23,6 +23,18 @@ namespace Nostravector.EditorTools
         [UnityEditor.MenuItem(Entry + "Grek")] static void Grek() => Show(Species.Grek);
         [UnityEditor.MenuItem(Entry + "Grek", true)] static bool CanGrek() => Can(Species.Grek);
 
+        [UnityEditor.MenuItem(Entry + "Grob")] static void Grob() => Show(Species.Grob);
+        [UnityEditor.MenuItem(Entry + "Grob", true)] static bool CanGrob() => Can(Species.Grob);
+
+        [UnityEditor.MenuItem(Entry + "Grob, from Haeca")] static void Haeca() => Show(Species.Grob, NightmareSets.Haeca);
+        [UnityEditor.MenuItem(Entry + "Grob, from Haeca", true)] static bool CanHaeca() => Can(Species.Grob);
+
+        [UnityEditor.MenuItem(Entry + "Grob, from the red button")] static void Arsenal() => Show(Species.Grob, NightmareSets.Arsenal);
+        [UnityEditor.MenuItem(Entry + "Grob, from the red button", true)] static bool CanArsenal() => Can(Species.Grob);
+
+        [UnityEditor.MenuItem(Entry + "Grob, from Javek")] static void Javek() => Show(Species.Grob, NightmareSets.Campaign);
+        [UnityEditor.MenuItem(Entry + "Grob, from Javek", true)] static bool CanJavek() => Can(Species.Grob);
+
         [UnityEditor.MenuItem(Entry + "Human")] static void Human() => Show(Species.Human);
         [UnityEditor.MenuItem(Entry + "Human", true)] static bool CanHuman() => Can(Species.Human);
 

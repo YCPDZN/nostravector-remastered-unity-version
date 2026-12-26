@@ -55,6 +55,8 @@ namespace Nostravector
             public string arms = "";
             /// <summary>What a crown is made of, for those who wear one.</summary>
             public string crown = "";
+            /// <summary>Where it sits, for heads it was not made for: to the side, up and forward from the bone, how large, and how far it is tilted back.</summary>
+            public float[] seat = Array.Empty<float>();
             /// <summary>The colour that their weapon leaves in the air, for those who fight a duel.</summary>
             public string edge = "";
             /// <summary>A model that was made to stand is given joints, so that it can fight.</summary>
@@ -113,6 +115,8 @@ namespace Nostravector
         /// against blade for some seconds, until whoever it is done to is on one knee; "roll" and "hop", out of the way; "counter", a blow
         /// that comes at once; "slow", so many seconds in which time nearly stands still; "hail", for a lord with wings and a fire; "smite", when the light comes down on somebody and throws them.
         /// "boom", close by; "fall", for no reason that is seen; "rise" to their feet; "walk" to a place; "rage"; and "shatter", for a place of glass.
+        /// For the Grob: "press", the red button of the king's arsenal; "launch", what is behind it; "doom", the clouds over Haeca; and "stars",
+        /// which somebody calls down around somebody else for some seconds.
         /// Anywhere: "turn" to somebody; "bow", down on one knee; "ready", with their weapon up; and "omen", when the aurora turns red.
         /// </summary>
         [Serializable]
