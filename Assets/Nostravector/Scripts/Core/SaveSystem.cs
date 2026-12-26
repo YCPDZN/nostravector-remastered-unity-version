@@ -44,7 +44,7 @@ namespace Nostravector
         public List<Wanderer> others = new List<Wanderer>();
         /// <summary>Wanderers who were sent into the world for good.</summary>
         public List<Resident> residents = new List<Resident>();
-        /// <summary>Which of them are known to have joined Terra Imperia.</summary>
+        /// <summary>Which of them are known to have joined Terra Imperia, or, marked so, the Catharsis.</summary>
         public List<string> sworn = new List<string>();
         /// <summary>Characters from other games who were imported, and travel with whoever is played.</summary>
         public List<Comrade> party = new List<Comrade>();

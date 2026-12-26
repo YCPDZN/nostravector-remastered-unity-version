@@ -261,7 +261,7 @@ namespace Nostravector
                 if (up != null) choices.Add((up == heavens.station && inside != null ? "Is this your base?" : "Where is your base?", () => Offer(own.Of(up == heavens.station && inside != null ? "up" : "base", up.name, r, mind))));
                 choices.Add(("Who are your friends?", () => Offer(lives.OfFriends(own, r, mind))));
                 choices.Add(("Where have you been?", () => Offer(lives.OfTravels(own, r, mind))));
-                if (Loyalists.Loyal(r)) choices.Add(("Why Terra Imperia?", () => Offer(Loyalists.Reason())));
+                if (Loyalists.Of(r) is var side && side != Cause.None) choices.Add(($"Why {Loyalists.Called(side)}?", () => Offer(Loyalists.Reason(side))));
             }
             choices.Add(("Care to spar?", Challenge));
             // One good and one evil way to treat them, once.
@@ -351,7 +351,7 @@ namespace Nostravector
                 space.credits += pay;
                 save.belongings.Add("scrap", 2 + many);
                 folk.Gain($"+{pay} credits, and {2 + many} {Items.Called("scrap")}");
-                Deed(1, "Stood up to Terra Imperia");
+                Deed(1, "Stood up to " + Loyalists.Called(ambush.Side));
             }
             else
             {

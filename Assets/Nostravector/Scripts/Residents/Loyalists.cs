@@ -4,14 +4,18 @@ using UnityEngine;
 
 namespace Nostravector
 {
+    /// <summary>Whom somebody has sworn themselves to.</summary>
+    public enum Cause { None, Imperia, Catharsis }
+
     /// <summary>
-    /// Residents who take the side of Terra Imperia, and its soldiers. Nobody is made to: it is what the player wrote about them that
-    /// decides. A Human who hates xenos, or who loves Thomas Hawthorne, joins from Chapter III on, turns villain and goes for the player.
-    /// Whoever is written anew leaves again. The words that count are those of the browser game.
+    /// Residents who take the side of Terra Imperia or of the Catharsis, and Terra Imperia's soldiers. Nobody is made to: it is what the player
+    /// wrote about them that decides. A Human who hates xenos, or who loves Thomas Hawthorne, joins Terra Imperia from Chapter III on.
+    /// The Catharsis takes anybody, of whatever people, who loves it or serves Lord Zark. Either way they turn villain and go for the player,
+    /// and whoever is written anew leaves again. The words that count for Terra Imperia are those of the browser game.
     /// </summary>
     public static class Loyalists
     {
-        /// <summary>The chapter from which Terra Imperia is about, and the only one in which its soldiers still patrol.</summary>
+        /// <summary>The chapter from which both of them are about, and the only one in which Terra Imperia's soldiers still patrol.</summary>
         public const int From = 3;
         /// <summary>It has come that far for whoever is played.</summary>
         public static bool Rising { get; set; }
@@ -21,25 +25,34 @@ namespace Nostravector
 
         static readonly Regex Hates = new Regex(@"\b(hate[sd]?|hating|despise[sd]?|loathe[sd]?|can['\u2019]?t stand|disgusted by|detest[sd]?)\b[^.!?]{0,30}\b(xenos?|aliens?|non-?humans?|chompy|grek|erisians?|taredesibans?|oilkoumene|lizards?)\b|\bxenophob|\bhumanity first\b|\bhumans? (only|first|above all)\b|\bhuman supremac|\bpure(st)? humans?\b|\b(alien|xeno) scum\b", RegexOptions.IgnoreCase);
         static readonly Regex Loves = new Regex(@"\b(love[sd]?|like[sd]?|admire[sd]?|worship(s|ped)?|idoli[sz]e[sd]?|follow(s|ed)?|serve[sd]?|loyal to|devoted to|believe[sd]? in|hail(s|ed)?)\b[^.!?]{0,20}\b(thomas )?hawthorne\b|\bhawthorne (is|was) right\b|\bhail (the )?(grand )?imperarch\b|\bterra imperia (forever|is right|will rise|rules)\b", RegexOptions.IgnoreCase);
-        static readonly Dictionary<string, bool> known = new Dictionary<string, bool>();
+        const string Dark = @"(the )?catharsis|(lord )?zark|(the )?prime evil";
+        /// <summary>"Doesn't love the Catharsis" is no reason to join it.</summary>
+        static readonly Regex Zealous = new Regex(@"(?<!(\b(not|never|no longer)|n['\u2019]?t)\s+(\w+\s+)?)\b(love[sd]?|like[sd]?|adore[sd]?|admire[sd]?|worship(s|ped|ping)?|idoli[sz]e[sd]?|follow(s|ed|er of|ing)?|serve[sd]?|servant of|serving|loyal to|devoted to|sworn to|obey(s|ed)?|pray(s|ed)? to|believe[sd]? in|hail(s|ed)?|join(s|ed)?|kneel(s|ed)? (to|before))\b[^.!?]{0,20}\b(" + Dark + @")\b|\b(catharsis|zark) (is|was) right\b|\bcatharsis (forever|will rise|rules|lover|fan|cultist|zealot|worshipper)\b|\bzark (forever|rules)\b", RegexOptions.IgnoreCase);
+        static readonly Dictionary<string, Cause> known = new Dictionary<string, Cause>();
 
-        /// <summary>What it says about them is what Terra Imperia wants to hear.</summary>
-        public static bool Believes(Species species, string words)
+        /// <summary>Whom somebody would join who is described like that.</summary>
+        public static Cause Drawn(Species species, string words)
         {
-            if (species != Species.Human || string.IsNullOrEmpty(words)) return false;
-            if (known.TryGetValue(words, out bool yes)) return yes;
+            if (string.IsNullOrEmpty(words)) return Cause.None;
+            string key = (species == Species.Human ? "h|" : "x|") + words;
+            if (known.TryGetValue(key, out var side)) return side;
             if (known.Count > 2000) known.Clear();
-            return known[words] = Hates.IsMatch(words) || Loves.IsMatch(words);
+            // Whoever is drawn to both hears Zark the louder: he has Hawthorne as well
+            return known[key] = Zealous.IsMatch(words) ? Cause.Catharsis : species == Species.Human && (Hates.IsMatch(words) || Loves.IsMatch(words)) ? Cause.Imperia : Cause.None;
         }
-        public static bool Believes(Resident r) => !(r is Stranger) && Believes(r.look.species, r.personality);
 
-        /// <summary>One of them now.</summary>
-        public static bool Loyal(Resident r) => r is Stranger { imperia: true } || Rising && Believes(r);
+        /// <summary>Whose they are now.</summary>
+        public static Cause Of(Resident r) => r is Stranger s ? s.imperia ? Cause.Imperia : Cause.None : Rising ? Drawn(r.look.species, r.personality) : Cause.None;
+        public static bool Loyal(Resident r) => Of(r) != Cause.None;
+        public static string Called(Cause side) => side == Cause.Catharsis ? "the Catharsis" : "Terra Imperia";
 
         /// <summary>Under what the player wrote, in the menu.</summary>
-        public static string Reading(Species species, string words) => !Believes(species, words) ? null
-            : Hates.IsMatch(words) ? "Humanity first, and humanity alone. In Chapter III they join Terra Imperia and come for you."
-            : "They believe in Thomas Hawthorne. In Chapter III they join Terra Imperia and come for you.";
+        public static string Reading(Species species, string words) => Drawn(species, words) switch
+        {
+            Cause.Catharsis => "They listen to Lord Zark. In Chapter III they join the Catharsis and come for you.",
+            Cause.Imperia => Hates.IsMatch(words) ? "Humanity first, and humanity alone. In Chapter III they join Terra Imperia and come for you." : "They believe in Thomas Hawthorne. In Chapter III they join Terra Imperia and come for you.",
+            _ => null
+        };
 
         // ------------------------------------------------------------ what they say
 
@@ -63,15 +76,38 @@ namespace Nostravector
             "Look around you. How many of these faces were born on Earth? Exactly.", "They laughed at us for thirty years. They will not laugh at Terra Imperia."
         };
 
+        // The Catharsis speaks softly, and all of it says "we".
+        static readonly string[] DarkCreed =
+        {
+            "The Catharsis is not an army. It is a tide.", "The stars are going out, one by one. Listen.", "Useless\u2026 all of it. It is a relief, really.", "Zark spoke to me again last night. He knows your name.",
+            "Silence is so much more honest.", "The dark remembers every name.", "Hope is a small fire in a very large night.", "We are not angry with you. We are only hungry."
+        };
+        static readonly string[] DarkCharge = { "Lord Zark has heard your heartbeat.", "Kneel, and be eaten last.", "Come closer. The dark has teeth.", "You call yourself a wanderer. We call you lost.", "Every light you kindle, we snuff.", "This is not a war. It is a feeding." };
+        static readonly string[] DarkJoining = { "We are many.", "The tide comes in.", "Zark sees you.", "Do not run. It only makes us faster.", "Into the dark with them!", "One of us is never alone." };
+        static readonly string[] DarkTrap = { "Did you hear that? They did.", "You fight one of us. You fight the hunger.", "Come. All of you. They are here." };
+        static readonly string[] DarkBeaten = { "This changes\u2026 nothing\u2026", "You can beat his servants. Not the hunger.", "The dark is patient.", "We will be back by morning." };
+        static readonly string[] DarkWinning = { "Useless.", "Lie still. It is quieter that way.", "See how long you stand.", "Zark will remember you. Briefly." };
+        static readonly string[] DarkOff = { "Run back to your ice, little one.", "He will be there before you.", "The dark is wherever you go." };
+        static readonly string[] DarkWhy =
+        {
+            "Everybody else promised me something. Zark promised me nothing at all, and I have slept well ever since.", "Have you ever stood quite still in the dark and felt it look back? No? Then I cannot explain it.",
+            "Sevirrus heard that voice once, and it gave him an empire. I only asked for some quiet.", "It spreads whether you fight it or not. I got tired of fighting."
+        };
+
         static string One(string[] lines) => lines[Random.Range(0, lines.Length)];
-        public static string Shout() => One(Charge);
-        public static string Come() => One(Joining);
-        public static string Spring() => One(Trap);
-        public static string Reason() => One(Why);
+        static string One(Cause side, string[] imperia, string[] dark) => One(side == Cause.Catharsis ? dark : imperia);
+        public static string Shout(Cause side) => One(side, Charge, DarkCharge);
+        public static string Come(Cause side) => One(side, Joining, DarkJoining);
+        public static string Spring(Cause side) => One(side, Trap, DarkTrap);
+        public static string Reason(Cause side) => One(side, Why, DarkWhy);
         /// <param name="won">Whether they did. Null when nobody did.</param>
-        public static string After(bool? won) => One(won == null ? Off : won.Value ? Winning : Beaten);
+        public static string After(Cause side, bool? won) => won == null ? One(side, Off, DarkOff) : won.Value ? One(side, Winning, DarkWinning) : One(side, Beaten, DarkBeaten);
         /// <summary>What one of them mutters now and then. Null for something else, and for everybody else.</summary>
-        public static string Muse(Resident r) => r is Stranger { imperia: true } || Loyal(r) && Random.value < 0.45f ? One(Creed) : null;
+        public static string Muse(Resident r)
+        {
+            var side = Of(r);
+            return side != Cause.None && (r is Stranger || Random.value < 0.45f) ? One(side, Creed, DarkCreed) : null;
+        }
 
         // ------------------------------------------------------------ soldiers
 

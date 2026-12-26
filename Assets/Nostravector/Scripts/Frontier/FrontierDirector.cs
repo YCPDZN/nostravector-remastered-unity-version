@@ -281,7 +281,7 @@ namespace Nostravector
                 choices.Add(("Where do you live?", () => AboutHome(OfHouse(r, mind))));
                 choices.Add(("Where have you been?", () => Offer(OfTravels(r, mind))));
                 choices.Add(("Do you ever go to space?", () => Offer(OfBase(r, mind))));
-                if (Loyalists.Loyal(r)) choices.Add(("Why Terra Imperia?", () => Offer(Loyalists.Reason())));
+                if (Loyalists.Of(r) is var side && side != Cause.None) choices.Add(($"Why {Loyalists.Called(side)}?", () => Offer(Loyalists.Reason(side))));
             }
             bool named = r is Stranger { local: not null };
             if (!named && Town(r.id) == null && GuildChoice() is (string, Action) guild) choices.Add(guild);
