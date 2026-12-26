@@ -55,6 +55,53 @@ namespace Nostravector
             ui.StopTalking();
             CrowdOf(who).Dismiss(line);
             Spar(new FoeInCrowd(CrowdOf(who), who, SpeechOf(who), save.look));
+            ambush.Sparring(who.who);
+        }
+
+        // ------------------------------------------------------------ Terra Imperia
+
+        Ambush ambush;
+
+        void OpenAmbush()
+        {
+            ambush = new Ambush(bout, save, catalog, speech, (x, z) => { float h = planet.Height(x, z); return Mathf.Max(h, camp.town.Top(x, z, h + 0.6f)); })
+            {
+                Player = () => player.at,
+                Calm = () => talkingTo == null && !leaving && !jumping && !pause.Open && !story.Holds && !ui.MapOpen && !camp.SheetOpen && !camp.Building && !camp.Driving && !chartOf.Open && !mobile.Open && !player.airborne && !player.swimming
+                    && !escape.Mine && !escape.Quiet && !escape.Chased && !escape.Fights && !escape.Urgent && !tale.Speaking && tale.Storm <= 0f && fade <= 0.01f,
+                Busy = r => Helps(r) || talkingTo?.who == r,
+                Find = r =>
+                {
+                    foreach (var c in new[] { crowd, band })
+                        if (c.gameObject.activeInHierarchy && c.Around.Find(a => a.who == r && (a.at - c.Player).magnitude < 60f) is ResidentAgent a) return (c, a);
+                    return null;
+                },
+                Tell = (small, big) => tidings.Enqueue((small, big)),
+                Begun = () => { blowWish = dodgeWish = 0f; party.Watching = true; if (ui.Sheet.Open) ui.CloseSheet(); },
+                Settled = Beaten
+            };
+            ambush.pack.Solid = p => camp.town.Around(p);
+            ambush.pack.Open = p => (camp.town.Around(p) - p).sqrMagnitude < 0.0004f && planet.Height(p.x, p.z) - Planet.SeaLevel(p.x, p.z) > 0.2f;
+            ambush.pack.Others = crowd;
+            ambush.pack.Said += (agent, text) => ui.Log(agent, text);
+        }
+
+        /// <summary>What it brings to beat them off, and what it costs not to.</summary>
+        void Beaten(bool won, int many)
+        {
+            if (won)
+            {
+                int scrap = 2 + 2 * many;
+                save.belongings.Add("scrap", scrap);
+                ui.Gain($"+{scrap} {Items.Called("scrap")}");
+                Deed(1, "Stood up to Terra Imperia");
+            }
+            else
+            {
+                int gone = Mathf.Min(3, save.belongings.Count("scrap"));
+                if (gone > 0 && save.belongings.Take("scrap", gone)) ui.Gain($"They took {gone} {Items.Called("scrap")}", false);
+            }
+            Snapshot();
         }
 
         void Spar(Foe foe)
@@ -142,7 +189,7 @@ namespace Nostravector
         /// <summary>Somebody with no part in the bout stands between the camera and the player.</summary>
         bool InTheWay(Vector3 at)
         {
-            if (!bout.On || (at - bout.Target).sqrMagnitude < 0.01f) return false;
+            if (!bout.On || bout.Against(at)) return false;
             Vector2 line = Flat(player.at) - Flat(eye), off = Flat(at) - Flat(eye);
             float along = Vector2.Dot(off, line.normalized);
             return along > -0.5f && along < line.magnitude + 0.3f && Mathf.Abs(off.x * line.normalized.y - off.y * line.normalized.x) < 1.2f;

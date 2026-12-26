@@ -70,7 +70,7 @@ namespace Nostravector
             if (talkingTo?.who.id == r.id && !band.Around.Contains(talkingTo)) return false;
             foreach (var c in new[] { crowd, folk.crowd })
             {
-                if (c.Rival?.who.id == r.id) return false;
+                if (c.Fights(r.id)) return false;
                 // Somebody met in a town is another person there than the one the save knows, with the same id.
                 var a = c.Around.Find(o => o.who.id == r.id);
                 if (a != null && c.Vanish(a.who) is Vector3 stood) Beam.Flash(stood);
@@ -83,7 +83,7 @@ namespace Nostravector
             aloft = player.airborne ? aloft + dt : 0f;
             if (!Marching)
                 foreach (var a in band.Around.ToList())
-                    if (a != band.Listener && a != band.Rival && band.Vanish(a.who) is Vector3 stood && !story.Holds && !escape.Mine) Beam.Flash(stood);
+                    if (a != band.Listener && !band.Fights(a) && band.Vanish(a.who) is Vector3 stood && !story.Holds && !escape.Mine) Beam.Flash(stood);
             band.PlayerInScene = Flat(player.at);
             band.hurry = player.Pace;
             band.Ring = crowd.Ring;
@@ -200,7 +200,7 @@ namespace Nostravector
         void Moved()
         {
             // Those who walked along stay where they are, only that this is home now.
-            foreach (var a in band.Around.ToList()) if (a != band.Listener && a != band.Rival) band.Vanish(a.who);
+            foreach (var a in band.Around.ToList()) if (a != band.Listener && !band.Fights(a)) band.Vanish(a.who);
             Rearranged();
             camp.town.Look(player.at);
             Gather(false);

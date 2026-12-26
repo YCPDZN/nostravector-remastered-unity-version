@@ -16,6 +16,14 @@ namespace Nostravector
             else Berths();
         }
 
+        /// <summary>A last line on what lies on a counter: there is somebody behind it.</summary>
+        void Word(SheetPage page, int which)
+        {
+            if (locals.Count <= which) return;
+            string name = Speech.Name(locals[which].who.look.callsign);
+            page.rows.Add(new SheetRow { label = $"Talk to {name}", title = name.ToUpperInvariant(), about = "They have more to say than what lies on the counter. And some of them know how to fight.", chosen = () => { ui.CloseSheet(); if (!bout.On && crowd.Around.Find(a => a.who == locals[which].who) is ResidentAgent who) StartTalking(who); } });
+        }
+
         static (string, float, string)[] Stats(ShipDesign d) => new[]
         {
             ("SPEED", d.speed / 520f, $"{d.speed:0} m/s"), ("PULSE", d.pulse / 48000f, $"{d.pulse / 1000f:0.0} km/s"), ("HANDLING", d.turn / 118f, $"{d.turn:0}\u00b0/s"), ("HULL", d.armour / 320f, $"{d.armour:0}"), ("JUMP", d.range / 12500f, $"{d.range:N0} ly")
@@ -41,6 +49,7 @@ namespace Nostravector
                 row.chosen = () => ShipSheet(d, Dealership);
                 page.rows.Add(row);
             }
+            Word(page, 0);
             ui.Open(page);
         }
 
@@ -119,6 +128,7 @@ namespace Nostravector
             }
             Better("Better guns", space.guns, "Every bolt does a third more.", () => space.guns++);
             Better("Better shields", space.shields, "The shield holds a third more, and comes back as quickly.", () => space.shields++);
+            Word(page, 3);
             ui.Open(page, space.flying);
         }
 
@@ -207,6 +217,7 @@ namespace Nostravector
                 });
             else page.rows.Add(new SheetRow { label = "Nothing in your bag that they want", dim = true, about = "They buy ore, crystal and precious stones. The rocks around a station have some of everything." });
             page.rows.Add(new SheetRow { label = "Done", chosen = () => { ui.CloseSheet(); Snapshot(); } });
+            Word(page, 1);
             ui.Open(page, at);
         }
 
@@ -250,6 +261,7 @@ namespace Nostravector
                 }
             }
             page.rows.Add(new SheetRow { label = "Not today", chosen = () => ui.CloseSheet() });
+            Word(page, 2);
             ui.Open(page);
         }
     }

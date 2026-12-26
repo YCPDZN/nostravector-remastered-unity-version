@@ -6,7 +6,8 @@
 Look3.cs stages the scenes with the game's own code and writes down what would be drawn; this turns the game's own shaders into WebGL and
 look.js draws them in a browser, with the bloom, exposure and tone curve of the game. No shadows, no bodies. Needs dotnet 8, glslang-tools,
 spirv-cross and node with playwright.
-Scenes: earth, orbit-<sort>[-n], low-<sort>[-n], foot-<sort>[-n], dusk-..., night-..., mars, port-great, port-small, port-den, hall-great, hall-den, fight, jump
+Scenes: earth, orbit-<sort>[-n], low-<sort>[-n], foot-<sort>[-n], dusk-..., night-..., mars, port-great, port-small, port-den, hall-great, hall-den, fight, jump,
+town-<realm>[-turn[-metres]], cabins, chat, gang
 Sorts: lush, ocean, arid, lava, toxic, frozen, barren, and gas (orbit only)
 """
 import json, os, re, subprocess, sys

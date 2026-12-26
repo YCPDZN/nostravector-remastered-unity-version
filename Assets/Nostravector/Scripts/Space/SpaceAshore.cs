@@ -23,6 +23,18 @@ namespace Nostravector
         Jetpack pack;
         bool jets;
 
+        /// <summary>The first time they come into a town.</summary>
+        void Greets()
+        {
+            foreach (var t in towns)
+            {
+                if (t.greeted || Away(t) > 34f) continue;
+                t.greeted = true;
+                ui.Notice("YOU HAVE COME TO", t.plan.name.ToUpperInvariant(), 4.5f, Populace.About(t.plan.realm));
+                return;
+            }
+        }
+
         static bool Landable(Heavens.Body b) => b != null && !b.relief.gas && !b.pictured;
 
         /// <summary>Somewhere under her that is dry and nearly level, or nothing.</summary>
@@ -36,7 +48,7 @@ namespace Nostravector
                 {
                     float turn = i * Mathf.PI * 0.25f, far = ring * 22f / b.radius;
                     var way = (below + (a * Mathf.Cos(turn) + c * Mathf.Sin(turn)) * far).normalized;
-                    if (Level(b, way)) return way;
+                    if (Level(b, way) && Clear(b, way)) return way;
                 }
             return null;
         }
@@ -177,10 +189,11 @@ namespace Nostravector
             engine.volume = 0f;
             black = 1f;
             Stands();
+            Meet();
             var w = b.world;
             if (fresh)
             {
-                ui.Notice("YOU ARE STANDING ON", w.name.ToUpperInvariant(), 7f, string.Join("  \u00b7  ", new[] { w.type, w.weather, w.Temperature }.Where(t => !string.IsNullOrEmpty(t))) + (Mobile.On ? "" : "\nSpace jumps, and hold it to fly.  Shift runs.  E picks things up"));
+                ui.Notice("YOU ARE STANDING ON", w.name.ToUpperInvariant(), 7f, string.Join("  \u00b7  ", new[] { w.type, w.weather, w.Temperature }.Where(t => !string.IsNullOrEmpty(t))) + (Hamlet.Lived(w, b.relief) ? "\n" + Populace.About(Populace.Realm(w)) : "") + (Mobile.On ? "" : "\nSpace jumps, and hold it to fly.  Shift runs.  E picks things up"));
                 Snapshot();
             }
         }
@@ -213,27 +226,25 @@ namespace Nostravector
 
         void Stroll(Keys keys, float dt)
         {
-            orbit += keys.turn.x * 1.5f;
-            tilt = Mathf.Clamp(tilt - keys.turn.y * 1.5f, -38f, 70f);
-            float a = orbit * Mathf.Deg2Rad, size = walker.Body.Height / 1.85f;
-            var way = new Vector3(keys.move.x * Mathf.Cos(a) + keys.move.y * Mathf.Sin(a), 0f, keys.move.y * Mathf.Cos(a) - keys.move.x * Mathf.Sin(a));
-            float pace = way.magnitude * (keys.sprint ? 8.4f : 4.4f) * size;
-            walker.pace = Mathf.MoveTowards(walker.pace, pace, dt * (height > 0f ? 8f : 24f));
-            if (way.sqrMagnitude > 0.01f)
+            Turns(keys, -38f, 70f, dt);
+            float size = walker.Body.Height / 1.85f;
+            var way = Moves(keys, 4.4f * size, 8.4f * size, height <= 0f, dt);
+            float run = way.magnitude;
+            if (run > 1e-5f)
             {
-                facing = Mathf.MoveTowardsAngle(facing, Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg, 640f * dt);
                 var (now, _, _) = Onto(feet);
-                var step = feet + way.normalized * (walker.pace * dt);
+                var step = AroundHouses(feet + new Vector3(way.x, 0f, way.y), 0.45f);
                 var (then, _, deep) = Onto(step);
                 // Not up a wall, and not into deep water
-                float run = Mathf.Max(0.001f, walker.pace * dt), climbs = (then.y - now.y) / run;
+                float climbs = (then.y - now.y) / run;
                 if (height > 0.3f || !(climbs > 1.5f) && !(on.relief.wet && deep < -0.7f && deep < on.relief.Height(Onto(feet).way))) feet = new Vector3(then.x, 0f, then.z);
-                else walker.pace = Mathf.Min(walker.pace, 1f);
+                else { walker.pace = Mathf.Min(walker.pace, 1f); going = Vector2.ClampMagnitude(going, 1f); }
             }
             // The smaller the world, the less it holds on to them
             float pull = 9.8f * Mathf.Lerp(0.28f, 1f, Mathf.InverseLerp(700f, 7000f, on.radius));
             bool grounded = height <= 0f;
-            if (grounded && keys.jump) { rising = 4.6f; height = 0.01f; Sound(thud, 0.12f, 1.4f); }
+            // In a fight the same key dodges
+            if (grounded && keys.jump && !bout.On) { rising = 4.6f; height = 0.01f; Sound(thud, 0.12f, 1.4f); }
             // They come on when the jump is spent, and then burn until the key is let go: on and off by the speed they would only stutter
             bool flies = jets = !grounded && keys.hold && fuel > 0f && (jets || rising < 4f);
             fuel = Mathf.MoveTowards(fuel, flies ? 0f : 1f, dt * (flies ? 0.12f : grounded ? 0.8f : 0f));
@@ -254,7 +265,8 @@ namespace Nostravector
             walker.Pose(dt);
             pack.Tick(dt);
             if (walker.Stepped && height <= 0f) Sound(thud, 0.05f, 1.7f);
-            Behind(size, dt);
+            People(dt);
+            Behind(dt);
 
             // The ground is round. Every few steps it is laid out again around them.
             if (feet.x * feet.x + feet.z * feet.z > 20f * 20f)
@@ -269,9 +281,12 @@ namespace Nostravector
                 walker.ground = new Vector3(0f, height, 0f);
                 walker.transform.position = turned * (walker.transform.position - was);
                 pack.Jumped();
+                Relaid(p => turned * (p - was));
                 view.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(focusAt - eye));
                 Stands();
+                Towns();
             }
+            if (bout.On || talkingTo != null) { ui.Prompt(null); ui.MarksBegin(); ui.MarksEnd(); return; }
 
             string offer = null;
             System.Action does = null;
@@ -279,29 +294,26 @@ namespace Nostravector
             var find = on.land != null && height < 1f ? on.land.Near(up, 3.4f) : null;
             if (find != null) { offer = $"Dig out {find.many} {Items.Called(find.id)}"; does = () => Dig(find); }
             else if (toShip < 13f) { offer = $"Take off in the {Ship.name}"; does = () => StartCoroutine(Rise()); }
+            if (find == null && Beside() is ResidentAgent near) { offer = $"Talk to {Speech.Name(near.who.look.callsign)}"; does = () => StartTalking(near); }
             ui.Prompt(offer);
             if (keys.use && does != null) { ui.Prompt(null); does(); }
 
             ui.MarksBegin();
+            TownMarks(feet, 60f);
+            Greets();
             if (toShip > 40f) ui.Mark(view, ship.transform.TransformPoint(ship.Heart + new Vector3(0f, 6f, 0f)), Ship.name.ToUpperInvariant(), $"{toShip:N0} m", Ship.engine);
             ui.MarksEnd();
         }
 
-        void Behind(float size, float dt)
+        void Behind(float dt)
         {
-            var focus = walker.ground + new Vector3(0f, 1.42f * size, 0f);
-            reach = Mathf.Lerp(reach, (4.6f + 0.25f * walker.pace) * size, 1f - Mathf.Exp(-dt * 3f));
-            var turn = Quaternion.Euler(tilt, orbit, 0f);
-            focus += turn * new Vector3(0.35f * size, 0f, 0f);
-            var wanted = focus - turn * new Vector3(0f, 0f, reach);
+            var (focus, wanted, blend, angle) = Shot(4.6f, 58f, dt);
             wanted.y = Mathf.Max(wanted.y, Mathf.Max(Onto(wanted).at.y, on.relief.wet ? Onto(wanted).at.y - Onto(wanted).high : -9999f) + 0.45f);
-            if (!placed) { focusAt = focus; eye = wanted; placed = true; }
-            eye += focus - focusAt;
-            focusAt = focus;
-            eye = Vector3.Lerp(eye, wanted, 1f - Mathf.Exp(-dt * 20f));
-            view.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(focusAt - eye));
-            view.fieldOfView = Mathf.Lerp(view.fieldOfView, 58f, 1f - Mathf.Exp(-dt * 6f));
-            walker.Body.gameObject.SetActive((walker.ground + new Vector3(0f, 1.3f, 0f) - eye).sqrMagnitude > 0.65f);
+            wanted = Beneath(ship.transform, wanted);
+            // Not into a house
+            var clear = AroundHouses(wanted, 0.3f);
+            if (talkingTo == null && (clear - wanted).sqrMagnitude > 1e-6f) wanted = Vector3.Lerp(focus, wanted, 0.45f) + new Vector3(0f, 0.6f, 0f);
+            Films(focus, wanted, blend, angle, dt);
         }
 
         // ------------------------------------------------------------ what lies there
@@ -329,6 +341,7 @@ namespace Nostravector
             ui.Prompt(null);
             ui.MarksBegin(); ui.MarksEnd();
             for (; black < 1f; black = Mathf.MoveTowards(black, 1f, Time.deltaTime / 0.3f)) { ui.Black = black; yield return null; }
+            Unmeet();
             Destroy(walker.gameObject);
             walker = null;
             pack = null;

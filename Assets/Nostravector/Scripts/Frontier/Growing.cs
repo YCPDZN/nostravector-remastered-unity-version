@@ -44,7 +44,7 @@ namespace Nostravector
 
         void Learn(float dt)
         {
-            if (bout.Over && !learnt) { learnt = true; Grow(Levels.Bout(save.growth.Level, bout.Level, bout.Won)); Snapshot(); }
+            if (bout.Over && !learnt) { learnt = true; Grow(bout.Taught(save.growth.Level)); Snapshot(); }
             else if (!bout.On) learnt = false;
 
             if (!player.airborne && !player.swimming && !camp.Driving && !jumping && (walked += player.Pace * dt) >= Levels.Walk) { walked = 0f; Grow(1f); }

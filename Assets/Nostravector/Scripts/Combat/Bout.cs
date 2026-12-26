@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
@@ -9,6 +10,8 @@ namespace Nostravector
     /// blows, a heavy one that is held back first, a guard, a roll and a hop. A guard raised just in time knocks a blow aside and leaves
     /// its owner open. A blow struck in the moment before the other one lands goes straight through them. Whoever has nothing left goes
     /// down on one knee; nobody is hurt, and only the experience goes into the save.
+    /// It begins with one of them, but others can jump in: then the player has all of them to beat. They take turns, or nobody could stand
+    /// up to ten at once, and whoever comes later has less in them than the first.
     /// FrontierDirector moves the player (Swordplay.cs); this moves the other one, and decides what every blow does.
     /// </summary>
     public class Bout
@@ -28,29 +31,45 @@ namespace Nostravector
             public float Left => Mathf.Clamp01(health / most);
         }
 
-        public const float Breath = 100f, RollCost = 20f, HopCost = 13f;
-        const float ReadyFor = 1.8f, OverFor = 3.6f, Lost = 17f, Critical = 2.2f, Through = 2.6f;
+        /// <summary>One of those against the player, and what they are up to.</summary>
+        class Rival : Side
+        {
+            public Foe foe;
+            public float act, circle, around, wards;
+            public int seen, chain, number;
+            public bool sharp, down;
+            public Vector2 aside;
+        }
 
-        readonly Planet planet;
-        readonly Explorer player;
+        public const float Breath = 100f, RollCost = 20f, HopCost = 13f;
+        const float ReadyFor = 1.8f, OverFor = 3.6f, Lost = 17f, Chase = 45f, Critical = 2.2f, Through = 2.6f;
+        /// <summary>What those who jump in have of the health of somebody who fights alone, and what beating one of several gives back.</summary>
+        const float Thin = 0.42f, Heart = 0.12f;
+        /// <summary>Seconds after a blow of one of several in which the next one does nothing, so that nobody is held in place by a crowd.</summary>
+        const float Mercy = 0.55f;
+
+        readonly Fighter player;
         readonly FrontierView ui;
         readonly Belongings bag;
         readonly Growth growth;
         readonly Func<string> hand;
         readonly Action<AudioClip, float> sound;
         readonly AudioClip clash = Sounds.Clash(), parry = Sounds.Parry(), thud = Sounds.Thud(), flash = Sounds.Flash(), swing = Sounds.Swing();
-        readonly Side me = new Side(), them = new Side();
-        Foe foe;
+        readonly Side me = new Side();
+        readonly List<Rival> rivals = new List<Rival>();
+        /// <summary>From where to where; true when nobody can go there, because it is deep water or an edge.</summary>
+        readonly Func<Vector3, Vector3, bool> bars;
+        /// <summary>Whoever the player has their eyes on.</summary>
+        Rival them;
         Impacts sparks;
         Stage stage;
-        float time, slowFor, slowTo = 1f, act, circle, around, wards, leap;
-        int seen, chain;
-        bool sharp, won;
-        Vector2 aside, leaping;
+        float time, slowFor, slowTo = 1f, leap, spared, closer;
+        bool won, wild;
+        Vector2 leaping;
 
-        public Bout(Planet planet, Explorer player, FrontierView ui, Belongings bag, Growth growth, Func<string> hand, Action<AudioClip, float> sound)
+        public Bout(Func<Vector3, Vector3, bool> bars, Fighter player, FrontierView ui, Belongings bag, Growth growth, Func<string> hand, Action<AudioClip, float> sound)
         {
-            this.planet = planet; this.player = player; this.ui = ui; this.bag = bag; this.growth = growth; this.hand = hand; this.sound = sound;
+            this.bars = bars; this.player = player; this.ui = ui; this.bag = bag; this.growth = growth; this.hand = hand; this.sound = sound;
         }
 
         // ------------------------------------------------------------ for the player's side
@@ -60,11 +79,22 @@ namespace Nostravector
         public bool Over => stage == Stage.Over;
         /// <summary>Once it is over: the player won.</summary>
         public bool Won => won;
-        /// <summary>The level of the other one.</summary>
-        public int Level => foe?.level ?? 1;
+        /// <summary>Nobody agreed to this one: they came to beat the player.</summary>
+        public bool Wild => On && wild;
+        /// <summary>How many there were in all, and how many of them still stand.</summary>
+        public int Many => rivals.Count;
+        public int Standing { get { int n = 0; foreach (var r in rivals) if (!r.down) n++; return n; } }
+        public bool Against(Vector3 at) { foreach (var r in rivals) if ((at - r.foe.At).sqrMagnitude < 0.01f) return true; return false; }
+        /// <summary>What it teaches: everybody who was beaten counts, and whoever came later has less to teach.</summary>
+        public float Taught(int own)
+        {
+            float sum = 0f;
+            foreach (var r in rivals) if (won || r.down) sum += Levels.Bout(own, r.foe.level, true) * (r.number == 0 ? 1f : 0.5f);
+            return won ? sum : sum + Levels.Bout(own, rivals.Count > 0 ? rivals[0].foe.level : 1, false);
+        }
         /// <summary>How much health the player and the other one have left, 0 to 1.</summary>
         public float Mine => me.Left;
-        public float Theirs => them.Left;
+        public float Theirs => them?.Left ?? 0f;
         /// <summary>The camera and the player keep their eyes on the other one.</summary>
         public bool Locked { get; private set; }
         /// <summary>How fast time passes: slower for the blink of an eye when something lands.</summary>
@@ -77,7 +107,7 @@ namespace Nostravector
         /// <summary>Blows that got through one after the other, and what they took. A blow of the other one ends it.</summary>
         int streak, taken;
         float streakFor;
-        public Vector3 Target => foe.At;
+        public Vector3 Target => them.foe.At;
         /// <summary>Enough breath for a blow or a roll, and nothing in the way.</summary>
         public bool Able => stage != Stage.Over && me.stamina > 0f;
         /// <summary>Beaten: they stay where they are.</summary>
@@ -85,9 +115,28 @@ namespace Nostravector
         /// <summary>While a flash counter carries the player through, how fast.</summary>
         public Vector2? Leap => leap > 0f ? leaping : (Vector2?)null;
         /// <summary>Away from the other one, for whoever is knocked back.</summary>
-        public Vector2 Back => -Way(me.body.ground, foe.At);
+        public Vector2 Back => -Way(me.body.ground, (last ?? them).foe.At);
+        /// <summary>Whoever hit the player last.</summary>
+        Rival last;
 
-        public void Toggle() => Locked = !Locked;
+        /// <summary>Looks at the next of them, or away from the only one.</summary>
+        public void Toggle()
+        {
+            if (Standing < 2 || !Locked) { Locked = !Locked; return; }
+            for (int i = 1, at = rivals.IndexOf(them); i <= rivals.Count; i++) { var r = rivals[(at + i) % rivals.Count]; if (r.down) continue; them = r; closer = 0f; return; }
+        }
+
+        /// <summary>The eyes go to the next one when somebody is beaten, and to whoever stands right there when the one they look at is far away.</summary>
+        void Pick(float dt)
+        {
+            Rival near = null;
+            foreach (var r in rivals) if (!r.down && (near == null || Far(r) < Far(near))) near = r;
+            if (near == null || near == them) { closer = 0f; return; }
+            closer = Far(near) + 2.2f < Far(them) ? closer + dt : 0f;
+            if (!them.down && closer < 0.7f) return;
+            them = near;
+            closer = 0f;
+        }
 
         public void Spend(float breath)
         {
@@ -108,22 +157,33 @@ namespace Nostravector
         static float FlashWindow => Mathf.Lerp(0.36f, 0.15f, Tier);
         static float ParryWindow => Mathf.Lerp(0.30f, 0.13f, Tier);
 
-        /// <summary>The blow of the other one is about to land: this is the moment.</summary>
-        bool Moment => stage == Stage.Fight && foe.Body.ToHit < FlashWindow && Far < Range(them.body.Grip) + 1.1f;
+        /// <summary>The blow of one of them is about to land: this is the moment, and that is whose it is.</summary>
+        Rival Moment
+        {
+            get
+            {
+                if (stage != Stage.Fight) return null;
+                Rival best = null;
+                foreach (var r in rivals)
+                    if (!r.down && r.body.ToHit < FlashWindow && Far(r) < Range(r.body.Grip) + 1.1f && (best == null || r == them || best != them && r.body.ToHit < best.body.ToHit)) best = r;
+                return best;
+            }
+        }
 
         /// <summary>Strikes through somebody who is about to strike. False when this is not the moment.</summary>
         public bool TryFlash()
         {
-            if (!Moment || me.body.Shaken || me.body.Attacking || me.body.Dodging) return false;
-            var way = Way(player.at, foe.At);
+            if (me.body.Shaken || me.body.Attacking || me.body.Dodging || !(Moment is Rival r)) return false;
+            them = r;
+            var way = Way(player.at, r.foe.At);
             leap = PrologueActor.FlashLeap;
-            leaping = (way * (Far + 1.5f) + new Vector2(way.y, -way.x) * 0.55f) / leap;
+            leaping = (way * (Far(r) + 1.5f) + new Vector2(way.y, -way.x) * 0.55f) / leap;
             me.body.Flash();
             Tire(me, 6f);
             sound(flash, 0.9f);
-            sparks.Hit(Chest(foe.At), Along(me, player.heading), Impacts.Cold, 1f);
-            Hurt(me, them, Damage(me) * Through, "FLASH COUNTER", Blow.Flash);
-            them.body.Reel(1.25f);
+            sparks.Hit(Chest(r.foe.At), Along(me, player.heading), Impacts.Cold, 1f);
+            Hurt(me, r, Damage(me) * Through, "FLASH COUNTER", Blow.Flash);
+            r.body.Reel(1.25f);
             Close = 1f;
             Slow(0.55f, 0.20f);
             ui.Flare();
@@ -132,30 +192,55 @@ namespace Nostravector
 
         // ------------------------------------------------------------ beginning and end
 
-        public void Begin(Foe other)
+        /// <param name="small">What stands over their name. Null for a friendly bout.</param>
+        /// <param name="attack">Nobody asked the player.</param>
+        public void Begin(Foe other, string small = null, string big = null, bool attack = false)
         {
-            foe = other;
-            float seasoned = Mathf.Clamp01(other.level / 110f);
+            rivals.Clear();
             me.body = player.actor;
             me.armour = Mathf.Clamp01(bag.Guard / 100f);
-            them.body = other.Body;
-            them.weapon = other.weapon;
-            them.armour = 0.32f * seasoned;
             me.health = me.most = Levels.Health(growth.Level);
-            them.health = them.most = 115f + other.level * 1.5f;
-            foreach (var s in new[] { me, them }) { s.stamina = Breath; s.open = s.winded = 0f; s.inRow = 0; s.heavy = false; s.body.Calm(); }
-            them.body.haste = Mathf.Lerp(0.82f, 1.05f, Tier);
+            Fresh(me);
             stage = Stage.Ready;
             time = 0f;
-            act = 1.2f; chain = 0; wards = circle = leap = slowFor = 0f;
-            seen = player.actor.Blows;
-            around = Random.value < 0.5f ? 1f : -1f;
+            leap = slowFor = spared = closer = 0f;
             Locked = true;
-            won = sharp = false;
+            won = false;
+            wild = attack;
+            last = null;
             streak = taken = 0; streakFor = Close = 0f;
-            them.body.poised = true;
+            them = Against(other, 1f);
             if (sparks == null) sparks = Impacts.Begin();
-            ui.Notice("SPARRING WITH", other.name.ToUpperInvariant(), ReadyFor);
+            ui.Notice(small ?? "SPARRING WITH", big ?? other.name.ToUpperInvariant(), ReadyFor);
+        }
+
+        static void Fresh(Side s) { s.stamina = Breath; s.open = s.winded = 0f; s.inRow = 0; s.heavy = false; s.body.Calm(); }
+
+        Rival Against(Foe other, float part)
+        {
+            float seasoned = Mathf.Clamp01(other.level / 110f);
+            var r = new Rival
+            {
+                foe = other, body = other.Body, weapon = other.weapon, armour = 0.32f * seasoned, number = rivals.Count,
+                act = 1.2f + 0.35f * (rivals.Count % 4), around = Random.value < 0.5f ? 1f : -1f, seen = player.actor.Blows
+            };
+            r.health = r.most = (115f + other.level * 1.5f) * part;
+            Fresh(r);
+            r.body.haste = Mathf.Lerp(0.82f, 1.05f, Tier);
+            r.body.poised = true;
+            rivals.Add(r);
+            return r;
+        }
+
+        /// <summary>Somebody jumps in, against the player. False when it is too late for that.</summary>
+        public bool Join(Foe other)
+        {
+            if (stage != Stage.Ready && stage != Stage.Fight) return false;
+            Against(other, Thin);
+            wild = true;
+            foreach (var r in rivals) if (r.foe is FoeInCrowd turned) turned.grim = true;
+            ui.Word($"1 AGAINST {Standing}", 1.3f, Impacts.Red);
+            return true;
         }
 
         /// <summary>Calls it off, for whatever reason.</summary>
@@ -173,9 +258,13 @@ namespace Nostravector
             Locked = false;
             leap = slowFor = Close = 0f;
             me.body.Calm();
-            them.body.kneel = them.body.cheer = 0f;
-            foe.End(theirs);
-            foe = null;
+            foreach (var r in rivals)
+            {
+                r.body.kneel = r.body.cheer = 0f;
+                r.foe.End(r.down ? false : theirs);
+            }
+            rivals.Clear();
+            them = last = null;
             ui.EndDuel();
         }
 
@@ -184,7 +273,7 @@ namespace Nostravector
         static Vector2 Flat(Vector3 p) => new Vector2(p.x, p.z);
         static Vector2 Way(Vector3 from, Vector3 to) { var d = Flat(to - from); return d.sqrMagnitude > 1e-6f ? d.normalized : Vector2.up; }
         static float Angle(Vector2 way) => Mathf.Atan2(way.x, way.y) * Mathf.Rad2Deg;
-        float Far => Flat(foe.At - player.at).magnitude;
+        float Far(Rival r) => Flat(r.foe.At - player.at).magnitude;
 
         /// <summary>Before anything else moves. In real seconds.</summary>
         public void Breathe(float seconds)
@@ -202,37 +291,68 @@ namespace Nostravector
                 if (me.body != null) me.body.kneel = Mathf.MoveTowards(me.body.kneel, 0f, dt * 2.2f);
                 return;
             }
-            if (!foe.Here) { Stop("The bout is off"); return; }
-            if (stage != Stage.Over && (Far > Lost || player.swimming)) { Stop("You walked away from the bout"); return; }
+            // Whoever is gone is out of it, and without anybody left it is over.
+            for (int i = rivals.Count - 1; i >= 0; i--)
+                if (!rivals[i].foe.Here)
+                {
+                    if (rivals.Count == 1) { Stop("The bout is off"); return; }
+                    if (rivals[i] == last) last = null;
+                    bool eyes = rivals[i] == them;
+                    rivals.RemoveAt(i);
+                    if (eyes) them = rivals[0];
+                }
+            if (stage != Stage.Over)
+            {
+                float nearest = float.PositiveInfinity;
+                foreach (var r in rivals) if (!r.down) nearest = Mathf.Min(nearest, Far(r));
+                if (nearest > (wild ? Chase : Lost) || player.swimming) { Stop(wild ? "You got away" : "You walked away from the bout"); return; }
+            }
 
             time += dt;
             leap -= dt;
+            spared -= dt;
             if (streak > 0 && (streakFor -= dt) <= 0f) { streak = taken = 0; ui.Streak(0, 0); }
-            them.body.poised = stage != Stage.Over;
+            foreach (var r in rivals) r.body.poised = stage != Stage.Over && !r.down;
             if (stage == Stage.Ready && time >= ReadyFor) { stage = Stage.Fight; time = 0f; ui.Word("BEGIN", 0.9f); }
             if (stage == Stage.Fight)
             {
-                // Both blows of the same moment count.
-                bool mine = me.body.Struck && !me.body.Flashing, theirs = them.body.Struck;
-                if (mine) Land(me, them);
-                if (theirs && stage == Stage.Fight) Land(them, me);
+                // Both blows of the same moment count, and one swing goes through everybody it reaches.
+                bool mine = me.body.Struck && !me.body.Flashing;
+                for (int i = 0; i < rivals.Count; i++)
+                {
+                    var r = rivals[i];
+                    if (r.down) continue;
+                    bool theirs = r.body.Struck;
+                    if (mine) Land(me, r, r);
+                    if (theirs && stage == Stage.Fight && !r.down) Land(r, me, r);
+                    if (stage != Stage.Fight) break;
+                    Rest(r, dt);
+                }
                 Rest(me, dt);
-                Rest(them, dt);
+                Pick(dt);
             }
+            foreach (var r in rivals)
+                if (r.down && !(stage == Stage.Over && time > OverFor - 0.7f)) r.body.kneel = Mathf.MoveTowards(r.body.kneel, r.body.Shaken ? 0f : 1f, dt * 1.9f);
             if (stage == Stage.Over)
             {
-                var (loser, winner) = won ? (them, me) : (me, them);
                 bool still = time < OverFor - 0.7f;
-                loser.body.kneel = Mathf.MoveTowards(loser.body.kneel, still && !loser.body.Shaken ? 1f : 0f, dt * 1.9f);
-                if (winner == them) winner.body.cheer = Mathf.MoveTowards(winner.body.cheer, still && time > 0.6f ? 1f : 0f, dt * 2.5f);
+                if (won) foreach (var r in rivals) { if (!still) r.body.kneel = Mathf.MoveTowards(r.body.kneel, 0f, dt * 1.9f); }
+                else
+                {
+                    me.body.kneel = Mathf.MoveTowards(me.body.kneel, still && !me.body.Shaken ? 1f : 0f, dt * 1.9f);
+                    foreach (var r in rivals) if (!r.down) r.body.cheer = Mathf.MoveTowards(r.body.cheer, still && time > 0.6f ? 1f : 0f, dt * 2.5f);
+                }
                 if (time > OverFor) { Finish(!won); return; }
             }
-            Think(dt);
+            int busy = 0;
+            foreach (var r in rivals) if (!r.down && (r.body.Attacking || r.chain > 0)) busy++;
+            foreach (var r in rivals) Think(r, busy, dt);
             // A hint of when to strike, for those who asked for an easier game.
-            bool hint = Tier < 0.5f && Moment;
+            bool hint = Tier < 0.5f && Moment == them;
             string held = hand();
             ui.Hold(string.IsNullOrEmpty(held) ? "Bare hands" : Items.Name(held), Mathf.CeilToInt(me.health), Mathf.CeilToInt(me.most));
-            ui.Duel(foe.name, them.Left, them.stamina / Breath, me.Left, me.stamina / Breath, them.body.Back.position, Locked && stage == Stage.Fight, hint, them.open > 0f, view, foe.level, foe.level);
+            ui.Duel(them.foe.name, them.Left, them.stamina / Breath, me.Left, me.stamina / Breath, them.body.Back.position, Locked && stage == Stage.Fight, hint, them.open > 0f, view, them.foe.level, them.foe.level);
+            ui.Rest(Standing - (them.down ? 0 : 1));
         }
 
         void Rest(Side s, float dt)
@@ -250,7 +370,7 @@ namespace Nostravector
         {
             var (grip, matter) = Arms.Of(by == me ? hand() : by.weapon);
             float weight = by == me ? 1f + 1.15f * by.body.Charged : by.heavy ? 1.7f : 1f;
-            return Arms.Bite(grip, matter) * weight * (by.body.Combo == 2 ? 1.35f : 1f) * (by == me ? Levels.Might(growth.Level - 1) : foe.might);
+            return Arms.Bite(grip, matter) * weight * (by.body.Combo == 2 ? 1.35f : 1f) * (by == me ? Levels.Might(growth.Level - 1) : ((Rival)by).foe.might);
         }
 
         /// <summary>The way a blade goes through somebody, as seen by whoever holds it.</summary>
@@ -265,13 +385,15 @@ namespace Nostravector
         static Color Shine(Side by) => by.body.Grip == Grip.None ? Impacts.Cold : Color.Lerp(by.body.Wake, Color.white, 0.15f);
         Vector3 Chest(Vector3 feet) => feet + new Vector3(0f, 1.18f, 0f);
 
-        void Land(Side by, Side on)
+        void Land(Side by, Side on, Rival r)
         {
+            var foe = r.foe;
             bool mine = by == me;
             Vector3 from = mine ? player.at : foe.At, to = mine ? foe.At : player.at;
             float heading = mine ? player.heading : foe.Heading, facing = mine ? foe.Heading : player.heading;
             var way = Way(from, to);
-            if (Far > Range(by.body.Grip) || Mathf.Abs(from.y - to.y) > 1.7f || Mathf.Abs(Mathf.DeltaAngle(heading, Angle(way))) > Arms.Sweep(by.body.Grip)) return;
+            if (Far(r) > Range(by.body.Grip) || Mathf.Abs(from.y - to.y) > 1.7f || Mathf.Abs(Mathf.DeltaAngle(heading, Angle(way))) > Arms.Sweep(by.body.Grip)) return;
+            if (!mine) { if (spared > 0f) return; last = r; }
             if (on.body.Untouchable)
             {
                 // Slipping under a blow gives some breath back.
@@ -297,15 +419,15 @@ namespace Nostravector
             }
             if (on.body.Guarded && Mathf.Abs(Mathf.DeltaAngle(facing, Angle(-way))) < 80f)
             {
-                if (mine ? sharp : on.body.GuardedFor <= ParryWindow)
+                if (mine ? r.sharp : on.body.GuardedFor <= ParryWindow)
                 {
-                    sharp = false;
+                    r.sharp = false;
                     sparks.Parry(between);
                     on.body.Jar(0.7f);
                     sound(parry, 0.9f);
                     by.body.Reel(1.5f);
                     by.open = 1.5f;
-                    chain = 0;
+                    if (!mine) r.chain = 0;
                     if (!mine) me.stamina = Mathf.Min(Breath, me.stamina + 20f);
                     ui.Word(mine ? "PARRIED BY " + foe.name.ToUpperInvariant() : "PARRY", 0.9f, mine ? Impacts.Red : Impacts.Cold);
                     Slow(0.24f, 0.25f);
@@ -336,9 +458,10 @@ namespace Nostravector
             if (mine) Close = Mathf.Max(Close, hard * 0.8f);
             // Somebody in the middle of a swing with something heavy keeps swinging.
             bool steady = (on.body.Grip == Grip.Axe || on.body.Grip == Grip.Scythe) && on.body.Attacking && !on.body.Charging && hurt < 26f;
-            if (!steady) { on.body.Flinch(by.body.Slant, hard); if (on == them) chain = 0; }
+            if (!steady) { on.body.Flinch(by.body.Slant, hard); if (mine) r.chain = 0; }
             on.inRow++;
             by.inRow = 0;
+            if (!mine && rivals.Count > 1) spared = Mercy;
             Hurt(by, on, hurt, null, hard > 0.4f ? Blow.Heavy : Blow.Plain);
         }
 
@@ -349,7 +472,7 @@ namespace Nostravector
             on.health -= much;
             if (by == me)
             {
-                ui.Hurt(them.body.Head.position, much, how);
+                ui.Hurt(on.body.Head.position, much, how);
                 if (how != Blow.Blocked) { streak++; taken += much; streakFor = 2.2f; ui.Streak(streak, taken); }
             }
             else
@@ -360,116 +483,153 @@ namespace Nostravector
             if (word != null) ui.Word(word, 1f, how == Blow.Flash ? Impacts.Cold : Impacts.Hot);
             if (on.health > 0f) return;
             on.health = 0f;
+            on.open = 0f;
+            on.body.guarding = on.body.holding = false;
+            Slow(0.7f, 0.25f);
+            Close = 1f;
+            if (on is Rival beaten)
+            {
+                beaten.down = true;
+                beaten.chain = 0;
+                beaten.wards = 0f;
+                int left = Standing;
+                if (left > 0)
+                {
+                    // One less. It gives some heart to whoever has the rest of them to face.
+                    me.health = Mathf.Min(me.most, me.health + me.most * Heart);
+                    me.stamina = Breath;
+                    Slow(0.35f, 0.3f);
+                    ui.Word($"{beaten.foe.name.ToUpperInvariant()} IS DOWN  \u00b7  {left} LEFT", 1.4f, Impacts.Hot);
+                    Pick(1f);
+                    return;
+                }
+            }
             stage = Stage.Over;
             time = 0f;
             won = by == me;
-            foreach (var s in new[] { me, them }) { s.body.guarding = s.body.holding = false; s.open = 0f; }
-            Slow(0.7f, 0.25f);
-            Close = 1f;
-            ui.Notice(won ? "THE BOUT IS YOURS" : foe.name.ToUpperInvariant() + " WINS", won ? "WELL FOUGHT" : "BETTER LUCK NEXT TIME", OverFor - 0.4f);
+            me.body.guarding = me.body.holding = false;
+            me.open = 0f;
+            foreach (var r in rivals) r.body.guarding = r.body.holding = false;
+            string small = won ? wild ? "YOU BEAT THEM OFF" : "THE BOUT IS YOURS" : wild ? "YOU WERE BEATEN" : them.foe.name.ToUpperInvariant() + " WINS";
+            ui.Notice(small, won ? rivals.Count > 1 ? $"1 AGAINST {rivals.Count}, AND STILL STANDING" : "WELL FOUGHT" : wild ? rivals.Count > 1 ? $"{rivals.Count} AGAINST ONE" : "THEY WALK AWAY LAUGHING" : "BETTER LUCK NEXT TIME", OverFor - 0.4f);
         }
 
         // ------------------------------------------------------------ the other one
 
-        void Think(float dt)
+        void Think(Rival r, int busy, float dt)
         {
-            var b = them.body;
+            var b = r.body;
+            var foe = r.foe;
             Vector2 way = Way(foe.At, player.at), side = new Vector2(way.y, -way.x), go = Vector2.zero;
-            float far = Far, face = Angle(way), rush = b.Rush, range = Range(b.Grip);
+            float far = Far(r), face = Angle(way), rush = b.Rush, range = Range(b.Grip);
             bool dash = false;
-            if (stage == Stage.Fight) act -= dt;
+            // Only so many of them strike at the same time.
+            bool turn = b.Attacking || r.chain > 0 || busy < 1 + (Tier > 0.45f && Standing > 2 ? 1 : 0) + (Tier > 0.75f && Standing > 5 ? 1 : 0);
+            if (stage == Stage.Fight && !r.down) r.act -= dt;
 
-            if (stage == Stage.Over) { b.guarding = false; if (b.Shaken) { go = -way * rush; dash = rush > 0f; } }
-            else if (stage == Stage.Ready) go = way * Mathf.Clamp((far - 3.4f) * 2f, -2.2f, 2.2f);
-            else if (b.Dodging) { go = aside * rush; dash = true; if (b.Rolling) face = Angle(aside); }
-            else if (b.Shaken) { b.guarding = false; go = -way * rush; dash = rush > 0f; chain = 0; }
+            if (stage == Stage.Over || r.down) { b.guarding = false; if (b.Shaken) { go = -way * rush; dash = rush > 0f; } }
+            else if (stage == Stage.Ready) go = way * Mathf.Clamp((far - 3.4f) * 2f, -2.2f, wild ? 5.4f : 2.2f);
+            else if (b.Dodging) { go = r.aside * rush; dash = true; if (b.Rolling) face = Angle(r.aside); }
+            else if (b.Shaken) { b.guarding = false; go = -way * rush; dash = rush > 0f; r.chain = 0; }
             else
             {
                 float skill = Mathf.Clamp(0.10f + 0.70f * Tier + 0.15f * foe.level / 110f + foe.wit, 0.05f, 0.92f), fury = Mathf.Clamp01(0.28f + 0.70f * Tier + foe.fire);
-                if ((wards -= dt) <= 0f) sharp = false;
-                React(far, side, way, skill, dt);
-                if (b.Dodging) { foe.Go(aside * b.Rush, true, face, dt); return; }
-                b.guarding = wards > 0f && !b.Attacking;
+                // With several of them, each one leaves some of the watching to the others.
+                if (rivals.Count > 1) skill *= r == them ? 0.8f : 0.45f;
+                if ((r.wards -= dt) <= 0f) r.sharp = false;
+                React(r, far, side, way, skill, dt);
+                if (b.Dodging) { foe.Go(r.aside * b.Rush, true, face, dt); return; }
+                b.guarding = r.wards > 0f && !b.Attacking;
 
                 if (b.Attacking)
                 {
                     if (rush > 0f && far > 1.2f) { go = way * rush; dash = true; }
-                    if (chain > 0 && far < range + 1.2f && them.stamina > 0f && b.Attack(Tell * 0.4f)) Swung(false);
+                    if (r.chain > 0 && far < range + 1.2f && r.stamina > 0f && b.Attack(Tell * 0.4f)) Swung(r, false);
                 }
                 else
                 {
-                    chain = 0;
-                    if (act <= 0f && them.stamina > 18f && wards <= 0f)
+                    r.chain = 0;
+                    if (r.act <= 0f && r.stamina > 18f && r.wards <= 0f && turn)
                     {
                         if (far > range - 0.1f) go = way * (far > 4.5f ? 5.4f : 3.9f);
                         else
                         {
                             bool heavy = Random.value < (me.body.guarding ? 0.45f : 0.16f);
-                            chain = heavy ? 1 : 1 + (Random.value < 0.35f + fury * 0.6f ? 1 : 0) + (Random.value < fury ? 1 : 0);
-                            if (b.Attack(heavy ? 0.55f + Tell : Tell)) Swung(heavy); else chain = 0;
+                            r.chain = heavy ? 1 : 1 + (Random.value < 0.35f + fury * 0.6f ? 1 : 0) + (Random.value < fury ? 1 : 0);
+                            if (b.Attack(heavy ? 0.55f + Tell : Tell)) Swung(r, heavy); else r.chain = 0;
                         }
                     }
                     else
                     {
                         // Round and round, just out of reach, sometimes with the guard up.
-                        if ((circle -= dt) <= 0f)
+                        if ((r.circle -= dt) <= 0f)
                         {
-                            circle = Random.Range(0.9f, 2.3f);
-                            if (Random.value < 0.4f) around = -around;
-                            if (far < 4f && Random.value < skill * 0.6f) wards = Random.Range(0.5f, 1.1f);
+                            r.circle = Random.Range(0.9f, 2.3f);
+                            if (Random.value < 0.4f) r.around = -r.around;
+                            if (far < 4f && Random.value < skill * 0.6f) r.wards = Random.Range(0.5f, 1.1f);
                         }
-                        float want = Mathf.Max(Range(me.body.Grip), range) + 0.75f;
-                        go = way * Mathf.Clamp((far - want) * 2.2f, -2.4f, 3.6f) + side * (around * 1.35f);
-                        if (wards > 0f) go *= 0.5f;
+                        float want = Mathf.Max(Range(me.body.Grip), range) + 0.75f + (rivals.Count > 1 && r != them ? 0.8f + 0.7f * (r.number % 3) : 0f);
+                        // Whoever comes running, runs.
+                        go = way * Mathf.Clamp((far - want) * 2.2f, -2.4f, far > want + 4f ? 6.2f : 3.6f) + side * (r.around * 1.35f);
+                        if (r.wards > 0f) go *= 0.5f;
+                        go += Room(r) * 2.4f;
                     }
                 }
             }
-            // Not into the sea and not over an edge.
-            if (go != Vector2.zero)
-            {
-                var next = foe.At + new Vector3(go.x, 0f, go.y).normalized * 0.6f;
-                float ground = planet.Height(next.x, next.z);
-                if (ground < Planet.SeaLevel(next.x, next.z) - 0.4f || foe.At.y - ground > 2.5f) { go = Vector2.zero; around = -around; }
-            }
+            if (go != Vector2.zero && bars(foe.At, foe.At + new Vector3(go.x, 0f, go.y).normalized * 0.6f)) { go = Vector2.zero; r.around = -r.around; }
             foe.Go(go, dash, face, dt);
+        }
+
+        /// <summary>Away from the others on their side, so that they come from all around and not one behind the other.</summary>
+        Vector2 Room(Rival r)
+        {
+            var push = Vector2.zero;
+            foreach (var o in rivals)
+            {
+                if (o == r || o.down) continue;
+                var off = Flat(r.foe.At - o.foe.At);
+                float far = off.magnitude;
+                if (far < 2.6f) push += (far > 0.01f ? off / far : new Vector2(r.around, 0f)) * (1f - far / 2.6f);
+            }
+            return push;
         }
 
         /// <summary>Seconds that they draw back before the first blow.</summary>
         static float Tell => Mathf.Lerp(0.50f, 0.20f, Tier);
 
-        void Swung(bool heavy)
+        void Swung(Rival r, bool heavy)
         {
-            chain--;
-            them.heavy = heavy;
-            Tire(them, Cost(them.body.Grip) * (heavy ? 1.6f : 1f));
-            them.inRow = 0;
-            act = Mathf.Lerp(2.1f, 0.65f, Mathf.Clamp01(0.28f + 0.70f * Tier + foe.fire)) * Random.Range(0.7f, 1.35f);
+            r.chain--;
+            r.heavy = heavy;
+            Tire(r, Cost(r.body.Grip) * (heavy ? 1.6f : 1f));
+            r.inRow = 0;
+            r.act = Mathf.Lerp(2.1f, 0.65f, Mathf.Clamp01(0.28f + 0.70f * Tier + r.foe.fire)) * Random.Range(0.7f, 1.35f);
             sound(swing, heavy ? 0.6f : 0.4f);
         }
 
         /// <summary>What they do about the player's blows. How often they see one coming follows from the difficulty, their level and who they are.</summary>
-        void React(float far, Vector2 side, Vector2 way, float skill, float dt)
+        void React(Rival r, float far, Vector2 side, Vector2 way, float skill, float dt)
         {
-            var b = them.body;
+            var b = r.body;
             bool near = far < Range(me.body.Grip) + 0.9f;
-            if (them.inRow >= 3 && them.stamina > 0f) { them.inRow = 0; Evade(-way, false); return; }
-            if (me.body.Charging && near && Random.value < skill * 2.2f * dt) { if (Random.value < 0.6f) Evade(-way, false); else act = 0f; return; }
-            if (me.body.Blows == seen) return;
-            seen = me.body.Blows;
+            if (r.inRow >= 3 && r.stamina > 0f) { r.inRow = 0; Evade(r, -way, false); return; }
+            if (me.body.Charging && near && Random.value < skill * 2.2f * dt) { if (Random.value < 0.6f) Evade(r, -way, false); else r.act = 0f; return; }
+            if (me.body.Blows == r.seen) return;
+            r.seen = me.body.Blows;
             if (!near || b.Attacking || Random.value > skill) return;
-            sharp = Tier > 0.5f && Random.value < 0.10f + 0.25f * Tier;
-            if (!sharp && them.stamina > 30f && Random.value < 0.45f) { if (Random.value < 0.5f) Evade(-way, false); else Evade((side * around + way * 0.35f).normalized, true); }
-            else wards = Random.Range(0.55f, 0.95f);
+            r.sharp = Tier > 0.5f && Random.value < 0.10f + 0.25f * Tier;
+            if (!r.sharp && r.stamina > 30f && Random.value < 0.45f) { if (Random.value < 0.5f) Evade(r, -way, false); else Evade(r, (side * r.around + way * 0.35f).normalized, true); }
+            else r.wards = Random.Range(0.55f, 0.95f);
         }
 
-        void Evade(Vector2 where, bool roll)
+        void Evade(Rival r, Vector2 where, bool roll)
         {
-            if (!them.body.Dodge(roll)) return;
-            aside = where;
-            wards = 0f;
-            chain = 0;
-            Tire(them, roll ? RollCost : HopCost);
-            act = Mathf.Min(act, Random.Range(0.25f, 0.9f));
+            if (!r.body.Dodge(roll)) return;
+            r.aside = where;
+            r.wards = 0f;
+            r.chain = 0;
+            Tire(r, roll ? RollCost : HopCost);
+            r.act = Mathf.Min(r.act, Random.Range(0.25f, 0.9f));
         }
     }
 }

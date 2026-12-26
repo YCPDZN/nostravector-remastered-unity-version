@@ -1,0 +1,171 @@
+{
+ "sets": [
+  {
+   "key": "at.station",
+   "lines": [
+    "The hall never sleeps. Somebody is always landing.",
+    "The coffee is better on the terrace. Everything is better on the terrace.",
+    "You stop noticing the hum after a year. Then you go down to a world, and the silence keeps you awake.",
+    "Six pads for sale and one for you. Mind the exhaust.",
+    "They paint the floor every spring. Nobody has told them there is no spring up here.",
+    "Those cabins at the foot of the stairs? People like you live there. They come up for a week and hang a sign on the door."
+   ]
+  },
+  {
+   "key": "at.den",
+   "lines": [
+    "Nobody saw you here. Nobody ever sees anybody here.",
+    "It used to be a lighthouse, this place. Now it’s the rock.",
+    "Pay for your drink before you drink it. House rule.",
+    "Two exits. I sit where I can see both."
+   ]
+  },
+  {
+   "key": "at.world.human",
+   "lines": [
+    "We put the first roof up in a week. The second took a year. Nobody could agree on the colour.",
+    "Half of us are from Earth, and the other half are tired of hearing about it.",
+    "Everything here arrived in a box. The boxes became the houses.",
+    "The flag was somebody’s bedsheet once. It still counts."
+   ]
+  },
+  {
+   "key": "at.world.chompy",
+   "lines": [
+    "Every stone of this place belongs to the Emperor. He has not come to look at it yet.",
+    "We build upwards. Down is for those who have given up.",
+    "The gold on the roofs is real. The guards are, too.",
+    "When the horn sounds, stand up. You will learn when to sit down."
+   ]
+  },
+  {
+   "key": "at.world.grek",
+   "lines": [
+    "The drum houses are older than the road, and the road is older than the songs about it.",
+    "We asked the ground before we built here. It said yes. Slowly.",
+    "The glass on the roofs is for the moss. We only sleep underneath.",
+    "Touch the standing stone when you leave. It likes to know."
+   ]
+  },
+  {
+   "key": "at.world.erisian",
+   "lines": [
+    "The spires sing when it blows. If you hear nothing, go indoors.",
+    "A town is a promise not to look into each other’s windows.",
+    "We cut these houses. We did not build them. There is a difference.",
+    "Speak softly. The ice carries it."
+   ]
+  },
+  {
+   "key": "at.world.taredesiban",
+   "lines": [
+    "The rings over the doors are the Republic’s. Blue for home, dark for mourning.",
+    "There was a vote on every wall of this place. Two of them are still being counted.",
+    "We eat together at the third bell. Guests first.",
+    "You see how the roofs lean? They listen to the sky."
+   ]
+  },
+  {
+   "key": "at.world.any",
+   "lines": [
+    "Nobody owns this world. That is why we came.",
+    "Ask five of us where we’re from and you will get six answers.",
+    "No flag, no tax, no doctor. Two out of three isn’t bad.",
+    "We found the well first and each other later."
+   ]
+  },
+  {
+   "key": "folk.spacenews.base",
+   "lines": [
+    "They say Hawthorne has ships as far out as Vesnis now.",
+    "People from Earth are renting cabins on the stations. Name on the door, boots outside. It’s getting to be a neighbourhood.",
+    "Terra Imperia is looking for somebody. Black and cyan, five or six at a time, and always in a hurry.",
+    "Somebody screamed at nothing on pad four last night. Nightmares, the medic said. There’s a lot of it about.",
+    "A pirate den went dark last week. All of it. They say it was one ship.",
+    "Mars has sent its third petition for a sea. The Federation has sent its third no.",
+    "The Erisians say they have a new King. The King says so as well. Nobody has seen him.",
+    "A pilot I know picked up a parcel that ticked. It was a clock. He still quit."
+   ]
+  },
+  {
+   "key": "folk.spacetip.base",
+   "lines": [
+    "Never fly pulse with something in your cargo you’re fond of.",
+    "If you see rocks that glitter, shoot first and be rich afterwards.",
+    "A warp cell is dearest where you need it most. Buy two where they’re cheap.",
+    "Set down near the lights. A town has water, gossip and somebody to spar with.",
+    "If one of those Imperia people wants a friendly fight, look behind you first. They never come alone.",
+    "When there are many of them, look at the one who is drawing back. Guard, and then strike.",
+    "A small moon hardly holds on to you. Jump carefully."
+   ]
+  },
+  {
+   "key": "folk.spacego.base",
+   "lines": [
+    "Have you been to [where]? Take a coat. Take two.",
+    "If I had your ship I’d go to [where]. Tomorrow.",
+    "My cousin went to [where] for a week. That was four years ago.",
+    "[where]. People come back from there quieter. In a good way."
+   ]
+  },
+  {
+   "key": "folk.board.base",
+   "lines": [
+    "You’re a long way out. Sit down, if you can find a chair.",
+    "Another pilot. You all walk like the floor might leave.",
+    "Hello. Don’t mind the noise, that’s only the hangar.",
+    "You came in on that ship? I had a poster of her."
+   ]
+  },
+  {
+   "key": "folk.town.base",
+   "lines": [
+    "Was that your ship? The windows rattled. It’s fine, they always do.",
+    "Visitors! Wipe your boots. Or don’t, it’s all dust anyway.",
+    "You walked here? From where?",
+    "We don’t get many from Earth. Come and look around."
+   ]
+  },
+  {
+   "key": "desk.dealer",
+   "lines": [
+    "Six on the pads on a good day, and every one of them the only one of her name. Have a walk round.",
+    "I take ships in part exchange. I don’t take excuses about the scratches.",
+    "Read the plate before you buy. She keeps her name, and you will be the one shouting it."
+   ]
+  },
+  {
+   "key": "desk.trader",
+   "lines": [
+    "Ore, stones, crystal. If it came out of a rock I will weigh it.",
+    "Prices are what they are. Try the next system if you think it’s better there. It might be.",
+    "Sunstone? For that I would close the shop and buy you lunch."
+   ]
+  },
+  {
+   "key": "desk.courier",
+   "lines": [
+    "Parcels don’t ask what is in them, and neither should you.",
+    "The further it goes, the better it pays. That is the whole trade.",
+    "One at a time. The last pilot took three and we found two."
+   ]
+  },
+  {
+   "key": "desk.master",
+   "lines": [
+    "Ten slots to a pilot, and not one more. The eleventh always ends up in somebody’s way.",
+    "I can have any of yours on the pad before you have finished your sentence.",
+    "Pad one is yours for as long as you stay. We don’t charge. We do remember."
+   ]
+  },
+  {
+   "key": "desk.fence",
+   "lines": [
+    "I did not ask where you got it, so do not ask me where it goes.",
+    "We pay better than the honest ones. That is how you know we are not.",
+    "You broke a lot of my friends out there. Friends are expensive. Buy something."
+   ]
+  }
+ ],
+ "pairs": []
+}

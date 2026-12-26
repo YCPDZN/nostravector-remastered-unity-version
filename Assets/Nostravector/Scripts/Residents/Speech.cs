@@ -43,6 +43,9 @@ namespace Nostravector
             this.place = place;
         }
 
+        /// <summary>More lines in the same form. A set that is there already is replaced.</summary>
+        protected void Add(string json) { foreach (var s in JsonUtility.FromJson<Pack>(json).sets) sets[s.key] = s.lines; }
+
         /// <summary>A line that names a place: "I have been to {where}."</summary>
         public string Of(string kind, string where, Resident who, Personality mind, string other = null)
         {

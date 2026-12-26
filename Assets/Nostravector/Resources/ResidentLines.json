@@ -2529,6 +2529,62 @@
     "You can’t throw me out. I was leaving.",
     "You’ll regret this. Slowly."
    ]
+  },
+  {
+   "key": "base.base",
+   "lines": [
+    "I have a cabin on [where]. The view beats any window down here.",
+    "There’s a door on [where] with my name on it. Come up and knock.",
+    "I spend half my time on [where] these days. You should see the Earth from there. Like a marble somebody dropped."
+   ]
+  },
+  {
+   "key": "base.villain",
+   "lines": [
+    "I have a place on [where]. Nobody asks questions up there. Don’t start.",
+    "My base is on [where]. Knock first. Loudly."
+   ]
+  },
+  {
+   "key": "base.exploring",
+   "lines": [
+    "I’m on [where] whenever I can be. Every ship that lands has been somewhere I haven’t."
+   ]
+  },
+  {
+   "key": "base.lazy",
+   "lines": [
+    "I’ve got a bunk on [where]. You weigh a little less up there. It suits me."
+   ]
+  },
+  {
+   "key": "base.none.base",
+   "lines": [
+    "Up there? Not yet. Give me some time and I’ll find myself a cabin.",
+    "I like a floor that stays where it is. For now."
+   ]
+  },
+  {
+   "key": "up.base",
+   "lines": [
+    "Welcome to [where]! That’s my door over there, the one with the name on it.",
+    "I came up a while ago and I’ve hung my boots up. This is my base now, on [where].",
+    "From my bunk I can see the ships come in. I haven’t slept properly since, and I don’t mind."
+   ]
+  },
+  {
+   "key": "up.villain",
+   "lines": [
+    "My base. My rules. [where] just hasn’t been told.",
+    "It’s quiet up here, and nobody looks under the bed."
+   ]
+  },
+  {
+   "key": "up.toPlayer.base",
+   "lines": [
+    "You made it up here! Careful, the floor hums.",
+    "Look who’s landed. Welcome to the neighbourhood."
+   ]
   }
  ],
  "pairs": [

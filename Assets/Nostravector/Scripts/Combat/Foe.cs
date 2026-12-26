@@ -40,14 +40,17 @@ namespace Nostravector
         readonly Speech speech;
         readonly Resident player;
         readonly Personality mind;
+        /// <summary>They mean it. What they say when it is over is not friendly.</summary>
+        public bool grim;
 
-        public FoeInCrowd(ResidentCrowd crowd, ResidentAgent who, Speech speech, WandererLook player)
+        public FoeInCrowd(ResidentCrowd crowd, ResidentAgent who, Speech speech, WandererLook player, bool grim = false)
         {
+            this.grim = grim;
             this.crowd = crowd; this.who = who; this.speech = speech;
             this.player = new Resident { id = "player", look = player };
             mind = new Personality(this.player);
             name = Speech.Name(who.who.look.callsign);
-            level = who.who is Stranger ? 1 + (int)(Residents.Hash(who.who.id + "|rank") * 45f) : who.level;
+            level = who.who is Stranger { rank: > 0 } soldier ? soldier.rank : who.who is Stranger ? 1 + (int)(Residents.Hash(who.who.id + "|rank") * 45f) : who.level;
             weapon = Lent(Arms.For(who.who, who.mind, who.level), Residents.Hash(who.who.id + "|lent"));
             fire = (who.mind.Loves("fighting") || who.mind.Is("bold") ? 0.15f : 0f) - (who.mind.Is("shy") || who.mind.Is("lazy") ? 0.15f : 0f);
             wit = who.mind.Is("calm") || who.mind.Is("curious") ? 0.08f : 0f;
@@ -56,14 +59,15 @@ namespace Nostravector
         }
 
         public override PrologueActor Body => who.actor;
-        public override bool Here => crowd.Rival == who && crowd.gameObject.activeInHierarchy;
+        public override bool Here => crowd.Fights(who) && crowd.gameObject.activeInHierarchy;
         public override void Go(Vector2 speed, bool dashing, float face, float dt) => crowd.Step(who, speed, dashing, face, dt);
 
         public override void End(bool? won)
         {
-            if (crowd.Rival != who) return;
+            if (!crowd.Fights(who)) return;
             // Of the two lines after a spar the first is the loser's, and the second has something to boast about.
-            crowd.Disengage(won == null ? speech.Say("farewell", who.who, who.mind)
+            if (grim) { crowd.Disengage(who, Loyalists.After(won)); return; }
+            crowd.Disengage(who, won == null ? speech.Say("farewell", who.who, who.mind)
                 : won.Value ? speech.Exchanged("sparEnd", player, mind, who.who, who.mind).second
                 : speech.Exchanged("sparEnd", who.who, who.mind, player, mind).first);
         }
