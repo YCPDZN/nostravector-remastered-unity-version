@@ -10,18 +10,23 @@ namespace Nostravector
     /// <summary>
     /// Residents who take the side of Terra Imperia or of the Catharsis, and Terra Imperia's soldiers. Nobody is made to: it is what the player
     /// wrote about them that decides. A Human who hates xenos, or who loves Thomas Hawthorne, joins Terra Imperia from Chapter III on.
-    /// The Catharsis takes anybody, of whatever people, who loves it or serves Lord Zark. Either way they turn villain and go for the player,
-    /// and whoever is written anew leaves again. The words that count for Terra Imperia are those of the browser game.
+    /// The Catharsis takes anybody, of whatever people, who loves it or serves Lord Zark. Those of Terra Imperia turn villain and go for the
+    /// player at once. Those of the Catharsis are neutral in Chapter III, and turn in Chapter IV. Whoever is written anew leaves again. The words that count for Terra Imperia are those of the browser game.
     /// </summary>
     public static class Loyalists
     {
         /// <summary>The chapter from which both of them are about, and the only one in which Terra Imperia's soldiers still patrol.</summary>
         public const int From = 3;
+        /// <summary>The chapter in which the Catharsis turns on everybody.</summary>
+        public const int Turning = 4;
         /// <summary>It has come that far for whoever is played.</summary>
-        public static bool Rising { get; set; }
+        public static bool Rising { get; private set; }
+        /// <summary>And so far that Zark calls his own to arms.</summary>
+        public static bool Turned { get; private set; }
+        public static void At(int chapter) { Rising = chapter >= From; Turned = chapter >= Turning; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { Rising = false; known.Clear(); }
+        static void ResetStatics() { Rising = Turned = false; known.Clear(); }
 
         static readonly Regex Hates = new Regex(@"\b(hate[sd]?|hating|despise[sd]?|loathe[sd]?|can['\u2019]?t stand|disgusted by|detest[sd]?)\b[^.!?]{0,30}\b(xenos?|aliens?|non-?humans?|chompy|grek|erisians?|taredesibans?|oilkoumene|lizards?)\b|\bxenophob|\bhumanity first\b|\bhumans? (only|first|above all)\b|\bhuman supremac|\bpure(st)? humans?\b|\b(alien|xeno) scum\b", RegexOptions.IgnoreCase);
         static readonly Regex Loves = new Regex(@"\b(love[sd]?|like[sd]?|admire[sd]?|worship(s|ped)?|idoli[sz]e[sd]?|follow(s|ed)?|serve[sd]?|loyal to|devoted to|believe[sd]? in|hail(s|ed)?)\b[^.!?]{0,20}\b(thomas )?hawthorne\b|\bhawthorne (is|was) right\b|\bhail (the )?(grand )?imperarch\b|\bterra imperia (forever|is right|will rise|rules)\b", RegexOptions.IgnoreCase);
@@ -43,13 +48,14 @@ namespace Nostravector
 
         /// <summary>Whose they are now.</summary>
         public static Cause Of(Resident r) => r is Stranger s ? s.imperia ? Cause.Imperia : Cause.None : Rising ? Drawn(r.look.species, r.personality) : Cause.None;
-        public static bool Loyal(Resident r) => Of(r) != Cause.None;
+        /// <summary>They would go for the player.</summary>
+        public static bool Hostile(Resident r) => Of(r) is var side && (side == Cause.Imperia || side == Cause.Catharsis && Turned);
         public static string Called(Cause side) => side == Cause.Catharsis ? "the Catharsis" : "Terra Imperia";
 
         /// <summary>Under what the player wrote, in the menu.</summary>
         public static string Reading(Species species, string words) => Drawn(species, words) switch
         {
-            Cause.Catharsis => "They listen to Lord Zark. In Chapter III they join the Catharsis and come for you.",
+            Cause.Catharsis => "They listen to Lord Zark. In Chapter III they join the Catharsis and leave you be. In Chapter IV they come for you.",
             Cause.Imperia => Hates.IsMatch(words) ? "Humanity first, and humanity alone. In Chapter III they join Terra Imperia and come for you." : "They believe in Thomas Hawthorne. In Chapter III they join Terra Imperia and come for you.",
             _ => null
         };
