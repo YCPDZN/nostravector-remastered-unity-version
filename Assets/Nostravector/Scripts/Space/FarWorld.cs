@@ -19,6 +19,8 @@ namespace Nostravector
         public bool burns;
         /// <summary>The spot where the ship stands, and one beside it for so many metres along its side.</summary>
         public Func<float, Vector3> berth;
+        /// <summary>Why nobody builds in a place without ground.</summary>
+        public string closed = "Nobody builds in a station. Land on a world first";
         /// <summary>Why a spot has to stay free.</summary>
         public Func<Vector3, string> kept;
 
@@ -46,7 +48,7 @@ namespace Nostravector
         public override double Size => relief != null ? radius : Terra.Radius;
         public override float Wide => relief != null ? Mathf.Clamp(radius * 0.45f, 40f, 170f) : 60f;
         public override float Apart(Vector3 a, Vector3 b) => (a - b).magnitude;
-        public override string Closed => relief != null ? null : "Nobody builds in a station. Land on a world first";
+        public override string Closed => relief != null ? null : closed;
         public override string Taken(Vector3 at) => kept?.Invoke(at);
 
         public override double3 DirectionAt(Vector3 p) { if (relief != null) return math.normalize(Ball(p)); var (a, b) = PlaceOf(p); return Terra.Direction(a, b); }

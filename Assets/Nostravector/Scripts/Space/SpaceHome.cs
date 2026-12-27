@@ -86,6 +86,18 @@ namespace Nostravector
             else
             {
                 h.land = new Outland { system = heavens.system.id };
+                if (cave != null)
+                {
+                    h.world.name = "Mountain";
+                    h.world.closed = "Nobody builds inside the mountain";
+                    h.world.floor = (_, _) => 0f;
+                    h.world.berth = x => cave.down + cave.downWay * 2.4f;
+                    h.life.walls = (p, room) => { float y = p.y; p = cave.Inside(p, Mathf.Max(room, 0.34f)); p.y = y; return p; };
+                    Remeasure();
+                    Lay();
+                    h.town = Settlement.Out(h.world, h.life, h.land.works);
+                    return;
+                }
                 h.world.floor = (x, z) => Within(new Vector3(x, 0f, z), 0.4f).y;
                 h.world.berth = x => SpaceStation.Own + new Vector3(12.5f, 0f, x - 9f);
                 h.life.walls = (p, _) => { var q = Clear(p, false); q.y = p.y; return q; };
@@ -160,6 +172,7 @@ namespace Nostravector
                             Spot_((Vector3)(float3)Terra.Direction(latitude, longitude), p.kind == "floor" || p.kind == "roof" ? 2.3f : 1.4f);
                         }
             if (felledOn.TryGetValue($"{heavens.system.id}/{b.world.id}", out var felled)) foreach (var way in felled) Spot_(way, -1f);
+            if (b == Mars) Spot_(Olympus.Shelf, 47f);
             if (spots.Count == 0) return null;
             var all = spots.ToArray();
             float radius = b.radius;
@@ -190,7 +203,7 @@ namespace Nostravector
         /// <summary>The wanderer has just stepped out, and so do those who travel with them.</summary>
         void Joins()
         {
-            if (inside != null) { Fall(); Raise(null); Pads(); }
+            if (inside != null) { Fall(); Raise(null); if (cave == null) Pads(); }
             else if (haunt == null || haunt.on != on) { Fall(); Raise(on); Pads(); }
             leaning = null;
             Lay();
@@ -203,7 +216,7 @@ namespace Nostravector
             party = new Party(haunt.world, haunt.life, body, folk, save, null, catalog)
             {
                 Shared = c => Share(c.file), Threatened = c => Threaten(c.file), Charted = OpenChart, Guild = OpenGuild, Home = OpenHome, Earned = Teach, Traded = () => Snapshot(),
-                Chat = c => c.file.id == "orion" ? Told_(OrionSays) : c.file.id == "nico" ? Told_(NicoSays) : null
+                Chat = c => c.file.id == "orion" ? Told_(OrionSays) : c.file.id == "nico" ? Told_(NicoSays) : c.file.id == "khazglar" ? Told_(Olympus.Chats) : null
             };
             camping = new Camp(haunt.world, haunt.life, body, folk, save, haunt.town, haunt.ore, radio) { Catalog = catalog, Gates = OpenGates };
             camping.Changed += () => { Keep(); Snapshot(); };
@@ -322,7 +335,8 @@ namespace Nostravector
             party.Tick(dt, camping.Driving, Braving);
             party.Listen(bout, dt);
             folk.Plan(camping.Building && !Pocketed && !ui.MapOpen ? camping.builder : null);
-            if (walker.Struck && !bout.On && !camping.Driving && camping.Struck()) { Sound(smash, 0.6f, 1.1f); jolted = Mathf.Max(jolted, 0.5f); }
+            if (cave != null) { if (walker.Struck && !bout.On) Strikes(); }
+            else if (walker.Struck && !bout.On && !camping.Driving && camping.Struck()) { Sound(smash, 0.6f, 1.1f); jolted = Mathf.Max(jolted, 0.5f); }
             if (!airborne && !swims && !camping.Driving && (strode += going.magnitude * dt) >= Levels.Walk) { strode = 0f; Teach(1f); }
         }
 
@@ -341,7 +355,7 @@ namespace Nostravector
             if (camping == null || airborne) return;
             if (camping.Building) { offer = null; does = null; return; }
             if (!gives) return;
-            if (camping.Offer is string thing) { offer = thing; does = () => { page = Page.None; camping.Use(); if (!camping.Driving) return; airborne = swims = false; Lands(); ui.Prompt(null); }; }
+            if (cave == null && camping.Offer is string thing) { offer = thing; does = () => { page = Page.None; camping.Use(); if (!camping.Driving) return; airborne = swims = false; Lands(); ui.Prompt(null); }; }
             else if (!swims && party.Facing(orbit) is Companion mate) { offer = $"Give {mate.file.First} orders"; does = () => { page = Page.Orders; party.Toggle(mate); }; }
             else if (offer == null && Helpable() is Resident next) { offer = $"Help with {Speech.Name(next.look.callsign)}\u2019s house"; does = () => Help(next); }
         }

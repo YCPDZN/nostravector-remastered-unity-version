@@ -210,7 +210,7 @@ namespace Nostravector
         /// <summary>Why nobody can settle where the player stands. Null when they can.</summary>
         string Unfit()
         {
-            if (inside != null) return "Nobody settles in a station. Land on a world first";
+            if (inside != null) return cave != null ? "Nobody settles in there" : "Nobody settles in a station. Land on a world first";
             if (doing != Doing.Ashore) return "Land on a world first";
             if (Driving) return "Get out of the rover first";
             if (airborne || swims) return "Stand on firm ground first";

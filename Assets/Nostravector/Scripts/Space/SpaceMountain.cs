@@ -1,0 +1,682 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using Unity.Mathematics;
+using UnityEngine;
+using Random = UnityEngine.Random;
+
+namespace Nostravector
+{
+    /// <summary>
+    /// Chapter III, after the nightmare: Khazglar on Mars. The way to his hut on Olympus Mons, which is empty, the door behind it, and the
+    /// eight floors inside the mountain. He waits on the last of them; that is in SpaceKhazglar.cs. A floor is another kind of hall: the
+    /// scene stays the one of space, and Mars is there again as soon as they step out.
+    /// </summary>
+    public partial class SpaceDirector
+    {
+        /// <summary>Tools > Nostravector > Olympus Mons: where it begins. "hut", "throne" or the number of a floor. Nothing of it is saved.</summary>
+        public const string MountainAt = "Nostravector.MountainAt";
+        static readonly Color Gold = new Color(1f, 0.78f, 0.34f);
+
+        /// <summary>They have had the nightmare, and he is the one who may know what it means.</summary>
+        bool Seeks => save.station.nightmare && !save.station.khazglar;
+        Heavens.Body Mars => heavens.system.id == "sol" ? heavens.bodies.Find(b => b.world.id == "mars") : null;
+
+        /// <summary>What to do about him next, or null.</summary>
+        string Errand
+        {
+            get
+            {
+                if (cave != null)
+                {
+                    if (cave.throne) return khaz == null ? "Go back down to Mars" : Fights ? "Beat Khazglar" : "Go in to Khazglar, with Orion and Nico beside you";
+                    return beasts?.Warden != null && save.station.climbed < cave.floor ? $"Find the stairs up, and beat the {cave.look.warden}" : "Climb on";
+                }
+                if (!Seeks) return null;
+                if (Mars == null) return "Go back to Sol: Khazglar lives on Olympus Mons, Mars";
+                return HutNear < 70f ? save.station.mountain ? "Enter the mountain through the door behind the hut" : "Khazglar is not at home. Look behind his hut" : "Find Khazglar on Olympus Mons, Mars";
+            }
+        }
+
+        /// <summary>The nightmare is over, and somebody has to know what it meant.</summary>
+        IEnumerator Tells()
+        {
+            yield return new WaitForSeconds(4f);
+            if (doing is Doing.Flies or Doing.Walks or Doing.Ashore && cave == null) ui.Notice("CHAPTER III", "FIND KHAZGLAR ON MARS", 6f, "A hermit on Olympus Mons. If anybody knows whose voice that was, he does");
+        }
+
+#if UNITY_EDITOR
+        /// <summary>For the menu of the Editor: straight to a floor, with everybody who belongs there.</summary>
+        void Rehearses(string at)
+        {
+            save.station.joined = true; save.station.fled = true;
+            if (!save.station.company.Contains("nico")) save.station.company.Add("nico");
+            save.station.khazglar = false;
+            save.station.company.Remove("khazglar");
+            space.system = "sol";
+            bool hut = !int.TryParse(at, out int floor);
+            if (at == "throne") { hut = false; floor = Olympus.Floors; }
+            save.station.climbed = hut ? 0 : floor - 1;
+            var pad = Olympus.At(Olympus.Pad);
+            space.ground = new Grounded { world = "mars", x = pad.x, y = pad.y, z = pad.z, yaw = 180f };
+            space.docked = false;
+            if (save.belongings.InHand == null) { save.belongings.Add("weapon.sword.obsidian", 1); save.belongings.HoldNext(1); }
+            Arrive(false);
+            if (hut) return;
+            StopAllCoroutines();
+            vigour = MostVigour;
+            ui.Flying(false);
+            Delves(floor, false);
+            doing = Doing.Walks;
+            ui.Notice(floor == Olympus.Floors ? "THE LAST FLOOR" : $"FLOOR {floor} OF {Olympus.Floors}", cave.look.name.ToUpperInvariant(), 5f, "");
+        }
+#endif
+
+        // ------------------------------------------------------------ his hut
+
+        Transform hermit;
+        Streak beacon;
+        /// <summary>Where they step out onto Mars, if that is not beside the ship.</summary>
+        Vector3? doorstep;
+
+        double3 HutAt(Heavens.Body b) => b.at + (double3)(float3)Olympus.Shelf * (double)(b.radius + Olympus.Level);
+        /// <summary>Metres from the player to the middle of the shelf, on foot.</summary>
+        float HutNear => hermit != null && walker != null ? (hermit.position - feet).magnitude : 99999f;
+
+        /// <summary>Every frame, once it is known where the middle of the scene is.</summary>
+        void Hermits()
+        {
+            var b = inside == null ? Mars : null;
+            float far = b == null ? 1e9f : (float)math.length(HutAt(b) - here);
+            if (hermit != null && far > 2400f) { Destroy(hermit.gameObject); hermit = null; beacon = null; }
+            if (far > 1900f) return;
+            if (hermit == null)
+            {
+                hermit = Hermitage.Build(transform, b.radius);
+                hermit.localRotation = Facing(Olympus.Shelf, 0f);
+                beacon = Streak.Begin(hermit, Gold, Streak.Kind.Stripe, "Beacon");
+            }
+            hermit.localPosition = (Vector3)(float3)(HutAt(b) - here);
+            if (Seeks) beacon.Between(hermit.TransformPoint(new Vector3(0f, 0f, Olympus.Hut)), hermit.TransformPoint(new Vector3(0f, 420f, Olympus.Hut)), Mathf.Max(1.6f, far * 0.012f), 0.55f + 0.12f * Mathf.Sin(Time.time * 1.6f));
+            else beacon.Hide();
+        }
+
+        /// <summary>Round the hut and whatever else he has standing about.</summary>
+        Vector3 AroundHermit(Vector3 p, float wide)
+        {
+            if (hermit == null) return p;
+            var local = hermit.InverseTransformPoint(p);
+            if (local.x * local.x + local.z * local.z > 62f * 62f || local.y > 9f || local.y < -12f) return p;
+            bool moved = false;
+            foreach (var (at, reach) in Hermitage.Solids)
+            {
+                float dx = local.x - at.x, dz = local.z - at.y, close = reach + wide * 0.5f, d2 = dx * dx + dz * dz;
+                if (d2 >= close * close) continue;
+                float d = Mathf.Sqrt(Mathf.Max(d2, 1e-6f));
+                local.x = at.x + dx / d * close; local.z = at.y + dz / d * close;
+                moved = true;
+            }
+            if (!moved) return p;
+            var q = hermit.TransformPoint(local);
+            p.x = q.x; p.z = q.z;
+            return p;
+        }
+
+        /// <summary>On the glass, for somebody on the ground of Mars.</summary>
+        void HermitMark(Vector3 from)
+        {
+            if (on == null || on != Mars || !Seeks && !save.station.khazglar) return;
+            var at = transform.rotation * (Vector3)(float3)(HutAt(on) - here);
+            float far = (at - from).magnitude;
+            if (far > 70f && (Seeks || far < 900f)) ui.Mark(view, at + transform.rotation * Olympus.Shelf * 9f, "OLYMPUS MONS", (Seeks ? "Khazglar" : "The hermitage") + (far < 1000f ? $"  \u00b7  {far:N0} m" : $"  \u00b7  {far / 1000f:0.0} km"), Gold);
+            else if (far <= 70f && hermit != null) { var door = hermit.TransformPoint(new Vector3(0f, 3.2f, Olympus.Door + 1f)); float to = (door - from).magnitude; if (to > 7f) ui.Mark(view, door, "THE DOOR", $"{to:N0} m", Gold); }
+        }
+
+        /// <summary>In flight: the mountain once it is on this side of the world, and the world until then.</summary>
+        void HermitMark(Action<double3, float, string, Color> mark)
+        {
+            if (!Seeks || !(Mars is Heavens.Body m)) return;
+            bool seen = Vector3.Dot((Vector3)(float3)math.normalize(here - m.at), Olympus.Shelf) > m.radius / (float)math.length(here - m.at) * 0.96f;
+            if (seen) mark(HutAt(m), 0f, "Olympus Mons  \u00b7  Khazglar", Gold); else mark(m.at, m.radius, "Mars  \u00b7  Khazglar", Gold);
+        }
+
+        /// <summary>Low over the mountain, she can come down on the shelf by herself.</summary>
+        bool OverHermit(Heavens.Body near) => near != null && near == Mars && (Seeks || save.station.khazglar) && math.length(HutAt(near) - here) < 850.0;
+
+        /// <summary>At the door, on foot.</summary>
+        bool AtDoor => hermit != null && Mathf.Abs(height) < 1f && (hermit.TransformPoint(new Vector3(0f, 0f, Olympus.Door + 2.2f)) - feet).magnitude < 3.4f;
+
+        void Hermit_(ref string offer, ref Action does, float toShip)
+        {
+            if (on == null || on != Mars) return;
+            if (AtDoor)
+            {
+                offer = "Enter Olympus Mons";
+                does = () => { if (save.station.climbed == 0) StartCoroutine(Mounts(1, false)); else DoorSheet(); };
+            }
+            else if (Seeks && toShip < 13f && math.length(HutAt(on) - shipAt) > 260.0)
+            {
+                offer = "Board your ship";
+                does = Helm;
+            }
+            if (!save.station.mountain && HutNear < 40f && !ui.Films)
+            {
+                save.station.mountain = true;
+                ui.Notice("OLYMPUS MONS", "THE HERMIT IS NOT AT HOME", 6f, "His fire is still warm, and there is light behind the hut");
+                Snapshot();
+            }
+        }
+
+        /// <summary>Somewhere else on Mars: straight to him, or up.</summary>
+        void Helm()
+        {
+            var p = new SheetPage { title = Ship.name.ToUpperInvariant(), sub = "Where to?", foot = "Esc to stay here" };
+            p.rows.Add(new SheetRow { label = "Fly to Olympus Mons", side = "Khazglar", title = "OLYMPUS MONS", about = "The tallest mountain in Sol. Khazglar\u2019s hermitage lies on a shelf below the crater, and there is room for a ship.", chosen = () => { ui.CloseSheet(); StartCoroutine(Hop()); } });
+            p.rows.Add(new SheetRow { label = "Take off", title = "INTO SPACE", about = "Up, and away from Mars.", chosen = () => { ui.CloseSheet(); StartCoroutine(Rise()); } });
+            ui.Open(p);
+        }
+
+        IEnumerator Hop()
+        {
+            var b = on;
+            doing = Doing.Delves;
+            ui.Prompt(null);
+            ui.MarksBegin(); ui.MarksEnd();
+            Sound(motor, 0.5f);
+            for (; black < 1f; black = Mathf.MoveTowards(black, 1f, Time.deltaTime / 0.6f)) { ui.Black = black; yield return null; }
+            Unmeet();
+            Destroy(walker.gameObject);
+            walker = null; pack = null;
+            transform.rotation = Quaternion.identity;
+            var pad = Olympus.At(Olympus.Pad);
+            space.ground = new Grounded { world = b.world.id, x = pad.x, y = pad.y, z = pad.z, yaw = 180f };
+            yield return WakeAshore(b);
+            ui.Notice("YOU ARE STANDING ON", "OLYMPUS MONS", 5f, "The shelf below the crater");
+            Snapshot();
+        }
+
+        // ------------------------------------------------------------ the floors
+
+        Cavern cave;
+        CavernView cavern;
+        MarsBeasts beasts;
+        Impacts impacts;
+        AudioSource rumble;
+        /// <summary>What the player can still take, and seconds since something struck them.</summary>
+        float vigour, unhurt, calm, prowls, drunk = -99f, clawed;
+        MarsBeasts.One facingOff;
+        float MostVigour => Levels.Health(save.growth.Level);
+        bool scripted;
+
+        /// <summary>Something is after them in the mountain, and the jump key dodges, as in every other fight.</summary>
+        bool Battles => cave != null && !scripted && (Fights || beasts != null && beasts.Nearest(feet, 9f) != null);
+
+        void DoorSheet()
+        {
+            int most = Mathf.Min(save.station.climbed + 1, Olympus.Floors);
+            var p = new SheetPage { title = "OLYMPUS MONS", sub = "Which floor?", foot = "Esc to stay outside" };
+            for (int f = most; f >= 1; f--)
+            {
+                int to = f;
+                p.rows.Add(new SheetRow
+                {
+                    label = f == most && f > 1 ? $"Climb on to floor {f}" : f == 1 ? "Start on the first floor" : $"Floor {f}", side = Olympus.Of(f).name, title = Olympus.Of(f).name.ToUpperInvariant(),
+                    about = f == Olympus.Floors ? save.station.khazglar ? "The throne is empty. The hermit has come down from his mountain." : "Khazglar is waiting. He will only face all three of you." : save.station.climbed >= f ? "You have beaten its warden. Whatever else lives there has come back." : $"Creatures around level {Olympus.LevelOf(f)}, and a warden before the stairs.",
+                    chosen = () => { ui.CloseSheet(); StartCoroutine(Mounts(to, false)); }
+                });
+            }
+            ui.Open(p);
+        }
+
+        /// <param name="above">They come down by the stairs, and stand at the upper end of that floor.</param>
+        IEnumerator Mounts(int floor, bool above)
+        {
+            bool fresh = cave == null;
+            doing = Doing.Delves;
+            ui.Prompt(null);
+            ui.MarksBegin(); ui.MarksEnd();
+            Sound(thud, 0.4f, 0.6f);
+            for (; black < 1f; black = Mathf.MoveTowards(black, 1f, Time.deltaTime / 0.5f)) { ui.Black = black; yield return null; }
+            if (!fresh) Crumble(); else { Unmeet(); Destroy(walker.gameObject); walker = null; pack = null; vigour = MostVigour; }
+            yield return null;
+            Delves(floor, above);
+            Snapshot();
+            ui.Notice(floor == Olympus.Floors ? "THE LAST FLOOR" : $"FLOOR {floor} OF {Olympus.Floors}", cave.look.name.ToUpperInvariant(), 5f, floor == 1 && save.station.climbed == 0 ? "Something lives in here" : "");
+            yield return null;
+            doing = Doing.Walks;
+        }
+
+        /// <summary>Puts a floor up and them into it. The picture is black meanwhile.</summary>
+        void Delves(int floor, bool above)
+        {
+            on = null;
+            if (ship != null) ship.gameObject.SetActive(false);
+            transform.rotation = Quaternion.identity;
+            // Far from any world, so that nothing of them is left around
+            here = heavens.stationAt;
+            engine.volume = 0f;
+            inside = new GameObject("Olympus Mons").transform;
+            inside.SetParent(transform, false);
+            cave = new Cavern(floor);
+            cavern = new CavernView(cave, inside);
+            if (impacts == null) impacts = Impacts.Begin();
+            beasts = new MarsBeasts(cave, inside, impacts, (clip, loud, pitch) => Sound(clip, loud, pitch)) { Bites = Bitten, Fallen = Felled, Prey = Preyed };
+            bool stands = floor < Olympus.Floors && save.station.climbed < floor;
+            if (!cave.throne) beasts.Fill(stands);
+            cavern.Opens(!stands);
+            if (cave.cache.HasValue && !space.dug.Contains(CacheKey)) Pack(cave.cache.Value);
+            if (rumble == null) { rumble = gameObject.AddComponent<AudioSource>(); rumble.loop = true; rumble.clip = Sounds.Gale(); rumble.pitch = 0.42f; }
+            rumble.volume = 0.10f * GameSettings.Master * GameSettings.Effects;
+            rumble.Play();
+
+            walker = PrologueActor.Cast("Wanderer", save.look, catalog, inside);
+            Armoury.Dress(walker, save.look, catalog, save.belongings);
+            pack = Jetpack.Wear(walker, save.look);
+            walker.pace = 0f;
+            Lands();
+            feet = cave.Inside((above ? cave.up + cave.upWay * 2.4f : cave.down + cave.downWay * 2.4f), 0.4f);
+            var way = above ? cave.upWay : cave.downWay;
+            facing = orbit = Direction(new Vector2(way.x, way.z));
+            tilt = 8f;
+            placed = false;
+            height = 0f;
+            prowls = 50f; calm = unhurt = 9f; clawed = 0f; scripted = false;
+            facingOff = null;
+            Meet();
+            Allies();
+            if (cave.throne) Throne();
+            cavern.Tick(feet, key, 0.01f);
+        }
+
+        string CacheKey => $"olympus/{cave.floor}";
+        Transform bundle;
+
+        /// <summary>Somebody has been here before, and did not take everything along.</summary>
+        void Pack(Vector3 at)
+        {
+            bundle = new GameObject("Pack").transform;
+            bundle.SetParent(inside, false);
+            bundle.localPosition = at;
+            var pen = new Pen().Seed(cave.floor);
+            pen.Paint(Items.Hex(0x6A5238)).Boulder(new Vector3(0f, 0.30f, 0f), new Vector3(0.75f, 0.72f, 0.55f), 0.08f).Paint(Items.Hex(0x3A2A1C)).Box(0f, 0.46f, 0.26f, 0.5f, 0.26f, 0.12f).Box(-0.2f, 0.34f, 0.02f, 0.06f, 0.70f, 0.60f).Box(0.2f, 0.34f, 0.02f, 0.06f, 0.70f, 0.60f);
+            pen.Paint(Items.Hex(0xA08868)).Tube(new Vector3(-0.42f, 0.68f, 0f), new Vector3(0.42f, 0.68f, 0f), 0.13f, 0.13f, 10);
+            pen.Shine(cave.look.vein).Crystal(new Vector3(0.62f, 0f, 0.2f), new Vector3(0.3f, 1f, 0.1f), 0.07f, 0.5f);
+            Shown.Under(bundle, pen, "Pack", false);
+        }
+
+        void Opens_()
+        {
+            space.dug.Add(CacheKey);
+            if (space.dug.Count > 300) space.dug.RemoveAt(0);
+            var held = new[] { ("iron", 6), ("crystal", 4), ("obsidian", 3), ("ruby", 1), ("crystal", 8), ("obsidian", 6), ("diamond", 1) }[(cave.floor - 1) % 7];
+            save.belongings.Add(held.Item1, held.Item2);
+            ui.Gain($"+{held.Item2}  {Items.Called(held.Item1)}");
+            Sound(ping, 0.4f, 1.2f);
+            if (bundle != null) Destroy(bundle.gameObject);
+            bundle = null;
+            Teach(20f);
+        }
+
+        /// <summary>That floor is gone, and everybody on it.</summary>
+        void Crumble()
+        {
+            Unthrone();
+            folk.EndDuel();
+            Unmeet();
+            allies.Clear();
+            if (walker != null) Destroy(walker.gameObject);
+            walker = null; pack = null;
+            beasts?.Remove(); beasts = null;
+            cavern?.Remove(); cavern = null;
+            cave = null;
+            bundle = null;
+            if (inside != null) Destroy(inside.gameObject);
+            inside = null;
+            rumble?.Stop();
+        }
+
+        /// <summary>Out of the door again, or down from the summit.</summary>
+        IEnumerator Leave(string small, string big)
+        {
+            doing = Doing.Delves;
+            ui.Prompt(null);
+            for (; black < 1f; black = Mathf.MoveTowards(black, 1f, Time.deltaTime / 0.5f)) { ui.Black = black; yield return null; }
+            Crumble();
+            if (impacts != null) Destroy(impacts.gameObject);
+            impacts = null;
+            key.intensity = Sunlight;
+            key.color = heavens.light;
+            heavens.Lit();
+            ship.gameObject.SetActive(true);
+            var b = Mars;
+            if (!space.ground.Any) { var pad = Olympus.At(Olympus.Pad); space.ground = new Grounded { world = b.world.id, x = pad.x, y = pad.y, z = pad.z, yaw = 180f }; }
+            doorstep = Olympus.At(Olympus.Door + 3.4f);
+            yield return WakeAshore(b);
+            Snapshot();
+            if (big != null) ui.Notice(small, big, 5f, "");
+        }
+
+        // ------------------------------------------------------------ on foot in there
+
+        void Delve(Keys keys, float dt)
+        {
+            if (scripted) keys = default;
+            Works_(ref keys);
+            Turns(keys, dt);
+            Leaps(keys, Mathf.Max(0.8f, cave.Roof(feet.x, feet.z) - 2.7f), dt);
+            var step = Moves(keys, null, 0f, dt);
+            feet = cave.Inside(feet + new Vector3(step.x, 0f, step.y), 0.38f);
+            Poses(height, dt);
+            if (walker.Stepped && !airborne) Sound(thud, 0.05f, 1.6f);
+            unhurt += dt;
+            clawed -= dt;
+            // Out of danger they get their breath back
+            if (vigour > 0f && unhurt > (Fights ? 2.5f : 6f)) vigour = Mathf.MoveTowards(vigour, MostVigour, dt * MostVigour * (Fights ? 0.015f : 0.03f));
+            beasts.Tick(dt);
+            Fight(dt);
+            Around_(dt);
+            People(dt);
+            impacts.Tick(dt);
+            Peeks(dt);
+            Bars_(dt);
+            if (scripted) { ui.Prompt(null); return; }
+            if (!cave.throne && save.station.climbed < cave.floor && (prowls -= dt) <= 0f) { prowls = 55f; if (beasts.Left < 5) beasts.Prowl(feet, 1 + Mathf.Min(2, cave.floor / 3 + 1)); }
+
+            if (airborne || Pocketed) { ui.Prompt(null); return; }
+            string offer = null;
+            Action does = null;
+            float Off(Vector3 at) => new Vector2(at.x - feet.x, at.z - feet.z).magnitude;
+            bool awake = beasts.Nearest(feet, 14f) != null || Fights;
+            if (Off(cave.up + cave.upWay) < 2.4f && !(cave.throne && khaz != null))
+            {
+                if (cave.throne) { offer = "Walk down the mountain"; does = () => StartCoroutine(Leave(null, null)); }
+                else if (save.station.climbed >= cave.floor) { int to = cave.floor + 1; offer = $"Climb on  \u00b7  {Olympus.Of(to).name}"; does = () => StartCoroutine(Mounts(to, false)); }
+                else { offer = "The stairs are barred"; does = () => ui.Notice("THE STAIRS ARE BARRED", cave.look.warden.ToUpperInvariant(), 3f, "It has to fall before anybody goes up"); }
+            }
+            else if (Off(cave.down + cave.downWay) < 2.4f && !Fights)
+            {
+                if (cave.floor == 1) { offer = "Back out to the hut"; does = () => StartCoroutine(Leave(null, null)); }
+                else { int to = cave.floor - 1; offer = $"Down to {Olympus.Of(to).name.Replace("The ", "the ")}"; does = () => StartCoroutine(Mounts(to, true)); }
+            }
+            else if (cave.spring is Vector3 well && Off(well) < 2.9f)
+            {
+                if (Time.time - drunk < 15f) ui.Prompt(null);
+                else if (vigour < MostVigour - 0.5f) { offer = "Drink from the spring"; does = Drinks; }
+            }
+            else if (bundle != null && Off(bundle.localPosition) < 2f) { offer = "Open the old pack"; does = Opens_; }
+            else if (!awake) Offers(ref offer, ref does, true);
+            ui.Prompt(offer);
+            if (keys.use && does != null) { ui.Prompt(null); does(); }
+        }
+
+        void Drinks()
+        {
+            drunk = Time.time;
+            vigour = MostVigour;
+            Sound(ping, 0.45f, 0.7f);
+            impacts.Parry(feet + new Vector3(0f, 1.1f, 0f));
+            ui.Gain("The water is cold and clear. You feel whole again");
+        }
+
+        /// <summary>The camera, in front of the rock and not in it.</summary>
+        void Peeks(float dt)
+        {
+            var (focus, wanted, blend, angle) = Shot(dt);
+            float free = 1f;
+            for (float t = 0.1f; t <= 1.001f; t += 0.075f)
+            {
+                var p = Vector3.Lerp(focus, wanted, t);
+                bool rock = !cave.Free(new Vector3(p.x, 0f, p.z), cave.throne ? 0.1f : -0.15f) && !Low(p) || p.y > cave.Roof(p.x, p.z) - 0.5f;
+                if (rock) { free = Mathf.Max(0.14f, t - 0.09f); break; }
+            }
+            wanted = Vector3.Lerp(focus, wanted, free);
+            wanted.y = Mathf.Max(wanted.y, 0.3f);
+            Films(focus, wanted, blend, angle, dt);
+        }
+
+        /// <summary>Over a pool or a basin the camera has a free view.</summary>
+        bool Low(Vector3 p)
+        {
+            foreach (var t in cave.things) if (t.kind != Cavern.Pillar && p.y > 1.1f && (t.at.x - p.x) * (t.at.x - p.x) + (t.at.z - p.z) * (t.at.z - p.z) < (t.wide + 0.2f) * (t.wide + 0.2f)) return true;
+            return false;
+        }
+
+        // ------------------------------------------------------------ blows, theirs and ours
+
+        /// <summary>The player first, and then those with them.</summary>
+        List<(Vector3 at, bool free)> Preyed()
+        {
+            prey.Clear();
+            prey.Add((feet + new Vector3(0f, height, 0f), vigour > 0f && !scripted && !leaving));
+            foreach (var a in allies) prey.Add((a.who.who.at, a.who.Shown && a.down <= 0f));
+            return prey;
+        }
+        readonly List<(Vector3 at, bool free)> prey = new List<(Vector3, bool)>();
+
+        void Bitten(MarsBeasts.One by, float raw, Vector3 from, int whom)
+        {
+            facingOff = by;
+            if (whom > 0) { Knocks(whom - 1, from, false); return; }
+            Wounds(raw, from, "DODGED");
+        }
+
+        /// <summary>Something struck at the player.</summary>
+        /// <returns>False when it did not get through.</returns>
+        bool Wounds(float raw, Vector3 from, string missed)
+        {
+            if (vigour <= 0f || scripted || clawed > 0f) return false;
+            if (walker.Untouchable) { folk.Word(missed, 0.7f, null); return false; }
+            clawed = 0.35f;
+            unhurt = 0f;
+            bool held = walker.Guarded;
+            float armour = Mathf.Clamp01(save.belongings.Guard / 100f), taken = Difficulties.DamageTaken(raw * (1f - 0.45f * armour)) * (held ? 0.35f : 1f);
+            vigour -= taken;
+            jolted = Mathf.Max(jolted, held ? 0.4f : 0.9f);
+            var chest = walker.ground + new Vector3(0f, 1.15f, 0f);
+            var away = chest - from; away.y = 0f;
+            if (held) { Sound(Sounds.Clash(), 0.8f); walker.Jar(1f); impacts.Block(chest, away.normalized, 0.4f); }
+            else { Sound(thud, 0.9f); walker.Flinch(0f, Mathf.Clamp01(raw / 40f)); folk.Pain(taken / MostVigour); impacts.Hit(chest, away.normalized, Impacts.Red, Mathf.Clamp01(raw / 40f)); }
+            if (vigour > 0f) return true;
+            vigour = 0f;
+            StartCoroutine(Fallen_());
+            return true;
+        }
+
+        /// <summary>The player has struck. Called when the blow would land.</summary>
+        void Strikes()
+        {
+            var (grip, matter) = Arms.Of(camping.InHand);
+            float hurt = Difficulties.DamageDealt((8f + Arms.Bite(grip, matter) * (1f + 1.15f * walker.Charged)) * (walker.Combo == 2 ? 1.35f : 1f) * Levels.Might(save.growth.Level - 1));
+            var from = feet + new Vector3(0f, height, 0f);
+            Vector3? at = StruckHim(from, facing, Arms.Reach(grip), Arms.Sweep(grip), hurt);
+            at ??= beasts.Struck(from, facing, Arms.Reach(grip), Arms.Sweep(grip), hurt, true);
+            if (!(at is Vector3 where)) return;
+            Sound(walker.Burning ? sear ??= Sounds.Sear() : smash, 0.6f, 1.15f);
+            folk.Hurt(where, Mathf.RoundToInt(hurt), walker.Combo == 2 || walker.Charged > 0.5f ? Blow.Heavy : Blow.Plain);
+            jolted = Mathf.Max(jolted, 0.35f);
+            if (beasts.Nearest(feet, 4f) is MarsBeasts.One one) facingOff = one;
+        }
+        AudioClip sear;
+
+        /// <summary>One of them has fallen apart.</summary>
+        void Felled(MarsBeasts.One one)
+        {
+            var at = one.body.at + new Vector3(0f, one.sort.chest, 0f);
+            haunt?.life.Burst(at, one.warden ? 0.8f : 0.35f, one.warden ? 14 : 6);
+            Teach(one.sort.worth * (one.warden ? 4f : 1f) * (1f + 0.12f * (cave.floor - 1)));
+            if (facingOff == one) facingOff = null;
+            if (!one.warden) return;
+            save.station.climbed = Mathf.Max(save.station.climbed, cave.floor);
+            cavern.Opens(true);
+            cavern.flash = 1f;
+            Sound(warp, 0.4f, 0.6f);
+            ui.Notice("THE WAY UP IS OPEN", cave.look.warden.ToUpperInvariant() + " HAS FALLEN", 5f, cave.floor == Olympus.Floors - 1 ? "Only the hermit is left above you" : "");
+            Snapshot();
+        }
+
+        /// <summary>The bars of a fight: the nearest that is after them, and their own.</summary>
+        void Bars_(float dt)
+        {
+            if (Bars_Khazglar()) return;
+            int many = beasts.all.Count(MarsBeasts.Awake);
+            if (facingOff != null && !MarsBeasts.Awake(facingOff)) facingOff = null;
+            var foe = facingOff ?? beasts.Nearest(feet, 26f);
+            if (foe == null || scripted) { if ((calm += dt) > 1.6f && calm - dt <= 1.6f) folk.EndDuel(); if (calm < 1.6f) Held(null); return; }
+            calm = 0f;
+            Held(foe);
+            folk.Rest(many - 1);
+        }
+        void Held(MarsBeasts.One foe)
+        {
+            if (foe == null) return;
+            folk.Duel(foe.Name(cave), foe.health / foe.most, 1f, vigour / MostVigour, 1f, foe.body.at + new Vector3(0f, foe.sort.chest * foe.scale, 0f), false, foe.does is MarsBeasts.Does.Gathers, foe.does is MarsBeasts.Does.Recovers, view, Olympus.LevelOf(cave.floor) + (foe.warden ? 2 : 0), save.growth.Level);
+            folk.Hold(Weapon_, Mathf.CeilToInt(vigour), Mathf.RoundToInt(MostVigour));
+        }
+        string Weapon_ => camping?.InHand is string id && id.Length > 0 ? Items.Name(id) : "Bare hands";
+
+        /// <summary>They go down, and wake at the foot of the stairs. What they have beaten stays beaten.</summary>
+        IEnumerator Fallen_()
+        {
+            scripted = true;
+            folk.EndDuel();
+            walker.Calm();
+            for (float t = 0f; t < 1.9f; t += Time.deltaTime)
+            {
+                walker.collapse = Mathf.Clamp01(t / 1.1f);
+                black = Mathf.Clamp01((t - 0.9f) / 0.9f);
+                ui.Black = black;
+                yield return null;
+                if (cave == null) yield break;
+            }
+            black = 1f;
+            walker.collapse = 0f;
+            bool orion = allies.Exists(a => a.who.file.id == "orion"), at = cave.throne && khaz != null;
+            if (at) Retries();
+            else
+            {
+                beasts.Calm();
+                feet = cave.Inside(cave.down + cave.downWay * 2.4f, 0.4f);
+                facing = orbit = Direction(new Vector2(cave.downWay.x, cave.downWay.z));
+            }
+            Lands();
+            going = Vector2.zero;
+            placed = false;
+            vigour = MostVigour * (at ? 1f : 0.6f);
+            foreach (var a in allies) { a.down = 0f; a.who.who.Put(cave.Inside(feet + new Vector3(a.who.side, 0f, -0.6f), 0.4f), facing); a.who.pack.Jumped(); }
+            for (float t = 0f; t < 0.7f; t += Time.deltaTime) { black = 1f; ui.Black = 1f; yield return null; }
+            scripted = false;
+            ui.Notice(orion ? "ORION DRAGGED YOU" : "YOU CAME ROUND", at ? "BACK TO THE GATE" : "BACK TO THE STAIRS", 4f, at ? "Khazglar is waiting for you to get up" : "");
+        }
+
+        // ------------------------------------------------------------ those who came along
+
+        class Comrade_ { public Companion who; public int cuts; public float next, down, lost; public Vector3 been; }
+        readonly List<Comrade_> allies = new List<Comrade_>();
+        bool With(string id) => allies.Exists(a => a.who.file.id == id);
+
+        /// <summary>In here they keep close, find their way round the corners, and go for whatever comes.</summary>
+        void Allies()
+        {
+            allies.Clear();
+            if (party == null) return;
+            foreach (var c in party.Imported)
+            {
+                var a = new Comrade_ { who = c, next = Random.Range(0.2f, 1f) };
+                allies.Add(a);
+                c.led = () => cave == null ? (Wish?)null : Leads(a);
+                c.who.Put(cave.Inside(feet + Quaternion.Euler(0f, facing, 0f) * new Vector3(c.side * 0.9f, 0f, -0.7f), 0.4f), facing);
+                c.pack.Jumped();
+            }
+        }
+
+        /// <summary>One of them was hit. Nobody is lost in here; they need a moment.</summary>
+        void Knocks(int which, Vector3 from, bool hard)
+        {
+            if (which < 0 || which >= allies.Count) return;
+            var a = allies[which];
+            var body = a.who.who.actor;
+            if (hard) { a.down = 3f; body.Reel(1.6f); } else body.Flinch(0f, 0.3f);
+            Sound(thud, 0.5f, 1.1f);
+            impacts.Hit(a.who.who.at + new Vector3(0f, 1.1f, 0f), (a.who.who.at - from).normalized, Impacts.Red, hard ? 0.8f : 0.2f);
+        }
+
+        Wish? Leads(Comrade_ a)
+        {
+            float dt = Mathf.Min(Time.deltaTime, 0.05f);
+            var c = a.who.who;
+            var body = c.actor;
+            a.next -= dt;
+            float look = Direction(Flat(feet) - Flat(c.at));
+            if (a.down > 0f) { a.down -= dt; body.hunch = 24f * Mathf.Clamp01(a.down); return new Wish(); }
+            body.hunch = 0f;
+            if (staged) return new Wish { face = Stares(c.at) };
+            Vector3? aim = null;
+            bool him = false;
+            if (vigour > 0f && !scripted)
+            {
+                var one = beasts.Nearest(c.at, 13f);
+                if (one != null && cave.Walked(one.body.at, feet) < 17f) aim = one.body.at;
+                else if (Fights) { aim = khaz.at; him = true; }
+            }
+            if (aim is Vector3 foe)
+            {
+                body.Wield(a.who.Weapon);
+                var (grip, matter) = Arms.Of(a.who.Weapon);
+                float reach = Arms.Reach(grip), close = 1.75f + reach + (him ? 0.2f : 0f);
+                if (body.Struck)
+                {
+                    float hurt = (6f + 0.48f * Arms.Bite(grip, matter)) * (body.Combo == 2 ? 1.35f : 1f) * Levels.Might(a.who.Gained);
+                    var hit = him ? StruckHim(c.at, c.heading, reach, 60f, hurt * 1.6f) : beasts.Struck(c.at, c.heading, reach, 45f, hurt, false);
+                    if (hit.HasValue) Sound(smash, 0.35f, 1.3f);
+                }
+                var gap = Flat(foe) - Flat(c.at);
+                float far = gap.magnitude, face = Direction(gap);
+                var way = far > 0.05f ? gap / far : Vector2.up;
+                if (body.Attacking)
+                {
+                    if (a.cuts > 0 && far < close + 0.9f && body.Attack()) { a.cuts--; Sound(swing, 0.3f); }
+                    float rush = body.Rush;
+                    return new Wish { face = face, dashing = rush > 0f && far > 1.6f, dash = way * rush };
+                }
+                var aside = Apart(c.at, feet, 1.4f);
+                foreach (var o in allies) if (o != a) aside += Apart(c.at, o.who.who.at, 1.2f);
+                // Nobody stays where the hammer comes down
+                if (him && khaz.Threatens(c.at) is Vector2 out_) return new Wish { way = out_, sprint = true };
+                if (a.next > 0f)
+                {
+                    float keep = Mathf.Abs(far - 3.8f) < 0.4f ? 0f : Mathf.Clamp(far - 3.8f, -0.6f, 0.6f);
+                    return new Wish { way = Vector2.ClampMagnitude(way * keep + aside, 1f), face = face };
+                }
+                if (far > close)
+                {
+                    var to = Flat(cave.Toward(c.at, foe)) - Flat(c.at);
+                    return new Wish { way = Vector2.ClampMagnitude(to.normalized + aside, 1f), sprint = far > 6f, face = far < 4f ? face : (float?)null };
+                }
+                if (Mathf.Abs(Mathf.DeltaAngle(c.heading, face)) < 25f && body.Attack()) { a.cuts = Random.Range(0, 3); a.next = Random.Range(1.5f, 2.6f); Sound(swing, 0.3f); }
+                return new Wish { face = face };
+            }
+            // Beside the player, round the corners and not through them
+            body.Wield(walker.Grip > Grip.Pick ? a.who.Weapon : null);
+            var beside = cave.Inside(feet + Quaternion.Euler(0f, facing, 0f) * new Vector3(Mathf.Clamp(a.who.side * 0.8f, -2.4f, 2.4f), 0f, -0.9f), 0.4f);
+            float walk = cave.Walked(c.at, beside), pace = going.magnitude;
+            a.lost = walk > 5f && (c.at - a.been).magnitude < 0.6f * dt ? a.lost + dt : 0f;
+            a.been = c.at;
+            if (walk > 34f || a.lost > 2.5f) { a.lost = 0f; c.Put(cave.Inside(feet - Quaternion.Euler(0f, facing, 0f) * new Vector3(-a.who.side, 0f, 3f), 0.4f), facing); a.who.pack.Jumped(); return new Wish(); }
+            body.headYaw = c.Pace < 0.3f ? Mathf.Clamp(Mathf.DeltaAngle(c.heading, look), -55f, 55f) : 0f;
+            if (walk < (c.Pace > 0.5f ? 0.5f : pace > 0.5f ? 0.9f : 2f)) return new Wish();
+            var on_ = Flat(cave.Toward(c.at, beside)) - Flat(c.at);
+            var line = on_.magnitude > 0.05f ? on_.normalized : Vector2.zero;
+            foreach (var o in allies) if (o != a) line += Apart(c.at, o.who.who.at, 0.9f);
+            return new Wish { way = Vector2.ClampMagnitude(line, 1f), stroll = walk < 3f && pace < 2.2f, sprint = walk > 7f || pace > 6f && walk > 2f };
+        }
+
+        /// <summary>A step away from somebody who is too close.</summary>
+        static Vector2 Apart(Vector3 me, Vector3 other, float room)
+        {
+            var off = Flat(me) - Flat(other);
+            float far = off.magnitude;
+            return far >= room ? Vector2.zero : (far > 0.1f ? off / far : Vector2.right) * (room - far) * 1.6f;
+        }
+    }
+}

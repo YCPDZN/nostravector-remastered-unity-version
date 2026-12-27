@@ -30,11 +30,11 @@ namespace Nostravector
         Resident Housed(string id) => save.residents.Find(r => r.id == id) ?? Town_(id)?.Person;
 
         /// <summary>Where they are, as the save calls it: "sol/mars", or "sol/#mars" for the station there. Null in flight.</summary>
-        string Whereat => inside != null ? $"{heavens.system.id}/#{heavens.station.id}" : haunt?.on != null ? $"{heavens.system.id}/{haunt.on.world.id}" : null;
+        string Whereat => cave != null ? null : inside != null ? $"{heavens.system.id}/#{heavens.station.id}" : haunt?.on != null ? $"{heavens.system.id}/{haunt.on.world.id}" : null;
         /// <summary>The town around the player.</summary>
         Town Here_ => towns.Find(t => Away(t) < Hamlet.Wide + 12f);
         /// <summary>Rooms are looked for and let in the towns and in the stations, but not among pirates.</summary>
-        bool InCity => inside != null ? heavens.station.kind != SpaceStation.Kind.Den : Here_ != null;
+        bool InCity => cave != null ? false : inside != null ? heavens.station.kind != SpaceStation.Kind.Den : Here_ != null;
 
         void OpenLodging()
         {

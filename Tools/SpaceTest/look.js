@@ -77,7 +77,7 @@ async function draw({ scene, W, H }) {
     if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) said.push('no picture to draw into');
     gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.frontFace(gl.CW); gl.depthFunc(gl.LEQUAL);
 
-    const kinds = { 'Space/WorldGround': 'ground', 'Space/WorldAir': 'air', 'Space/WorldGrowth': 'growth', 'Space/Star': 'star', 'Space/HullPlate': 'plate', 'Space/SpaceFire': 'fire', 'Nightmare/CyrannusSky': 'picture', 'Planet/GearLight': 'energy', 'Planet/Flame': 'energy', 'Space/Nostra': 'ship', 'Space/Plain': 'ship', 'Planet/Gear': 'gear' };
+    const kinds = { 'Space/Cave': 'cave', 'Space/WorldGround': 'ground', 'Space/WorldAir': 'air', 'Space/WorldGrowth': 'growth', 'Space/Star': 'star', 'Space/HullPlate': 'plate', 'Space/SpaceFire': 'fire', 'Nightmare/CyrannusSky': 'picture', 'Planet/GearLight': 'energy', 'Planet/Flame': 'energy', 'Space/Nostra': 'ship', 'Space/Plain': 'ship', 'Planet/Gear': 'gear' };
     const vertex = {}, sizes = { pos: 3, nrm: 3, c: 4, t: 4, uv: 4, u0: 4, u1: 4 };
     const data = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, data); gl.bufferData(gl.ARRAY_BUFFER, B, gl.STATIC_DRAW);
     const index = S.meshes.map(m => { const b = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(B, m.i, m.count), gl.STATIC_DRAW); return b; });
@@ -90,7 +90,7 @@ async function draw({ scene, W, H }) {
         for (let i = 0; i < s.textures.length; i++) { const [, type] = s.textures[i], t = these[i]; gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(type === gl.SAMPLER_CUBE ? gl.TEXTURE_CUBE_MAP : gl.TEXTURE_2D, t); }
         gl.bindBuffer(gl.ARRAY_BUFFER, data);
         for (let i = 0; i < 8; i++) gl.disableVertexAttribArray(i);
-        const from = { pos: 'pos', n: 'nrm', c: 'c', t: 't', uv: 'uv', land: 'u0', more: name === 'growth' ? 'u0' : 'u1' };
+        const from = { pos: 'pos', n: 'nrm', c: 'c', t: 't', uv: 'uv', land: 'u0', lit: 'u0', more: name === 'growth' ? 'u0' : 'u1' };
         for (const [n, at] of Object.entries(s.inputs)) { const w = from[n]; if (at < 0) continue; if (!(w in g)) { gl.vertexAttrib4f(at, 0, 0, 0, w === 'c' ? 0 : 1); continue; } gl.enableVertexAttribArray(at); if (w === 'c') gl.vertexAttribPointer(at, 4, gl.UNSIGNED_BYTE, true, 0, g[w]); else gl.vertexAttribPointer(at, sizes[w], gl.FLOAT, false, 0, g[w]); }
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, index[mesh]); gl.drawElements(gl.TRIANGLES, g.count, gl.UNSIGNED_INT, 0);
     }

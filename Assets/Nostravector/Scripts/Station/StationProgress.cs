@@ -37,6 +37,10 @@ namespace Nostravector
         public bool tried, repelled, fled;
         /// <summary>Chapter III: they had the nightmare of their people. NightmareDirector.cs sets it.</summary>
         public bool nightmare;
+        /// <summary>Chapter III: they have found the empty hut on Olympus Mons; Khazglar came down from his mountain with them.</summary>
+        public bool mountain, khazglar;
+        /// <summary>How many of the eight floors inside it they have cleared.</summary>
+        public int climbed;
         /// <summary>Chapter III: Thomas Hawthorne is beaten, and the ridge is behind the main menu again. Nothing sets it yet; his last fight will.</summary>
         public bool hawthorneBeaten;
         /// <summary>They were out in the world before there was a ferry to take, so nothing is closed behind them again.</summary>

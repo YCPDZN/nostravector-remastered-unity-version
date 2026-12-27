@@ -133,6 +133,9 @@ namespace Nostravector
         /// <summary>How many more there are than the one they look at.</summary>
         public void Rest(int others) { if (others > 0) foeLevel.text += $"  \u00b7  AND {others} MORE"; }
 
+        /// <summary>What part of a long fight it is, after the level.</summary>
+        public void Phase(string what) { if (what.Length > 0) foeLevel.text += $"  \u00b7  {what}"; }
+
         /// <summary>Another one who is after them, below the first. He cannot be harmed either. Null for nobody.</summary>
         public void Second(string name, int level = 0, int yours = 0)
         {

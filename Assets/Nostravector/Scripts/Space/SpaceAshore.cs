@@ -180,6 +180,10 @@ namespace Nostravector
             var up = (Vector3)(float3)math.normalize(shipAt - b.at);
             var way = ((Vector3)(float3)(shipAt - b.at) + shipTurn * new Vector3(9.5f, 0f, 2f)).normalized;
             if (gate != null) way = (Vector3)(float3)Terra.Direction(gate.latitude, gate.longitude);
+            // Out of the mountain, with their back to its door
+            bool out_ = doorstep.HasValue;
+            if (out_) way = doorstep.Value;
+            doorstep = null;
             here = Ground(b, way);
             transform.rotation = Quaternion.identity;
             Upright(way);
@@ -195,6 +199,9 @@ namespace Nostravector
             var to = transform.rotation * (shipTurn * Vector3.forward);
             facing = orbit = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg + 35f;
             if (gate != null) facing = orbit = 0f;
+            // The hermit's hut is what they came for
+            if (gate == null && !out_ && b == Mars && Seeks && math.length(HutAt(b) - here) < 60.0) { var hut = transform.rotation * (Vector3)(float3)(HutAt(b) - here); facing = orbit = Mathf.Atan2(hut.x, hut.z) * Mathf.Rad2Deg; }
+            if (out_) { var north = transform.rotation * (Facing(way, 0f) * Vector3.forward); facing = orbit = Mathf.Atan2(north.x, north.z) * Mathf.Rad2Deg; }
             tilt = 5f;
             placed = false;
             engine.volume = 0f;
@@ -251,6 +258,7 @@ namespace Nostravector
                 Rolls(keys, dt);
                 ui.MarksBegin();
                 TownMarks(feet, 60f);
+                HermitMark(feet);
                 HomeMarks();
                 ShipMark(((Vector3)(float3)(shipAt - here) - Quaternion.Inverse(transform.rotation) * feet).magnitude);
                 ui.MarksEnd();
@@ -308,12 +316,14 @@ namespace Nostravector
             else if (toShip < 13f) { offer = $"Take off in the {Ship.name}"; does = () => StartCoroutine(Rise()); }
             if (find == null && Beside() is ResidentAgent near) { offer = $"Talk to {Speech.Name(near.who.look.callsign)}"; does = () => StartTalking(near); }
             else Offers(ref offer, ref does, find == null);
+            if (find == null) Hermit_(ref offer, ref does, toShip);
             if (Building) { offer = null; does = null; }
             ui.Prompt(offer);
             if (keys.use && does != null) { ui.Prompt(null); does(); }
 
             ui.MarksBegin();
             TownMarks(feet, 60f);
+            HermitMark(feet);
             HomeMarks();
             Greets();
             ShipMark(toShip);
@@ -445,7 +455,7 @@ namespace Nostravector
         /// <summary>The star as it stands here: behind a world it is night, low in the air it is red, and in the dark somebody has a lamp.</summary>
         void Daylight()
         {
-            if (inside != null) { torch.enabled = false; fill.intensity = 0f; Shader.SetGlobalVector(TorchColour, Vector4.zero); return; }
+            if (inside != null) { torch.enabled = false; fill.intensity = 0f; Shader.SetGlobalVector(TorchColour, Vector4.zero); if (cave != null) cavern.Tick(khaz != null && staged ? Vector3.Lerp(feet, khaz.at, 0.5f) : feet, key, Mathf.Min(Time.deltaTime, 0.05f)); return; }
             var up = Vector3.up;
             float day = 1f;
             var toStar = -key.transform.forward;

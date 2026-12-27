@@ -241,6 +241,7 @@ namespace Nostravector
 
         void Walk(Keys keys, float dt)
         {
+            if (cave != null) { Delve(keys, dt); return; }
             Works_(ref keys);
             Turns(keys, dt);
             Leaps(keys, Ceiling, dt);

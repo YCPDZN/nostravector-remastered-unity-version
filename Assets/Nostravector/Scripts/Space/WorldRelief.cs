@@ -17,6 +17,8 @@ namespace Nostravector
         public readonly bool wet, air, gas;
         /// <summary>lush, ocean, arid, lava, toxic, frozen or barren, also for the worlds that have a story and were never sorted.</summary>
         public readonly string sort;
+        /// <summary>Mars has a mountain that is no accident.</summary>
+        readonly bool mons;
         readonly uint seed;
         readonly float level, craters, dunes, steps, peaks, hills;
         readonly Vector3 dune;
@@ -25,6 +27,7 @@ namespace Nostravector
         {
             this.world = world;
             this.radius = radius;
+            mons = world.id == "mars";
             seed = unchecked((uint)world.seed * 2654435761u) | 1u;
             gas = world.kind == "gas";
             air = world.atmosphere.Length > 0 || gas;
@@ -177,7 +180,7 @@ namespace Nostravector
                 float near = Rough(p * (radius / 46f), seed + 900u, All(radius / 46f, 4));
                 metres += near * (1.7f + 2.6f * range) * (wet ? Step(-2f, 6f, metres) : 1f);
             }
-            return metres;
+            return mons ? Olympus.Raise(p, metres) : metres;
         }
 
         /// <summary>0 dry to 1 wet: where things grow.</summary>
