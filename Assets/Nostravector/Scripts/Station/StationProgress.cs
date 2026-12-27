@@ -62,6 +62,19 @@ namespace Nostravector
         /// spoken; Tigris is beaten, and the ship is theirs.
         /// </summary>
         public bool cygnusHeard, cygnusFake, cygnusTaken;
+        /// <summary>
+        /// Chapter III, Janira Prime: Hak Chompjak has told them that Sol has fallen; they have seen Karribassa burn, which NightmareDirector.cs
+        /// sets; he has lost his temper, and prayed; Orion Mascar has gone back to the ship; young Thomas Hawthorne has asked if they are alright;
+        /// Terra Imperia has landed; its first wave at the city is beaten; Croxian Mascar and Malia de Toro have been dealt with; and the
+        /// blockade is broken.
+        /// </summary>
+        public bool hakBack, karrVision, hakPrayed, orionStepped, thomasAsked, siegeOn, siegeWave, siegeDecided, siegeWon;
+        /// <summary>Chapter III: they killed his son, and Orion Mascar has gone to Thomas Hawthorne. NightmareDirector.cs sets it.</summary>
+        public bool orionGone;
+        /// <summary>Terra Imperia holds Janira Prime.</summary>
+        public bool Blockaded => siegeOn && !siegeWon;
+        /// <summary>He does not walk beside them: he is waiting on board until the blockade is over, or he has left for good.</summary>
+        public bool OrionAway => orionGone || orionStepped && !siegeWon;
         /// <summary>How many of her five decks they have cleared.</summary>
         public int cygnusDecks;
         /// <summary>The soldiers they have anointed, who are after them now: 0 for nobody, and otherwise 1 and how often that one has beaten them.</summary>

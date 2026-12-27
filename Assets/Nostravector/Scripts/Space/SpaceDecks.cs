@@ -332,7 +332,7 @@ namespace Nostravector
             return new Dweller
             {
                 who = new Stranger { id = id, look = look, trade = id == "orion" ? "a veteran of the Federation" : "a sharpshooter from Ad-Nostra", rank = file.level, held = string.IsNullOrEmpty(file.arms) ? null : file.arms },
-                roam = 0.05f, post = 0f, lines = id == "orion" ? OrionSays : NicoSays, cape = id == "orion"
+                roam = 0.05f, post = 0f, lines = id == "orion" ? save.station.OrionAway ? new[] { Siege.Waits } : OrionSays : NicoSays, cape = id == "orion"
             };
         }
 

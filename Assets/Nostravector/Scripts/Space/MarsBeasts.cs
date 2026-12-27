@@ -113,6 +113,8 @@ namespace Nostravector
             public bool warden, struck;
             /// <summary>One who kneels instead of falling, and can be anointed; one who was; and one who has been let be.</summary>
             public bool elite, woman, left;
+            /// <summary>They stand there and wait, whoever comes near.</summary>
+            public bool held;
             public Cygnus.Anointed hunter;
             public int level, phase = 1;
             public string name;
@@ -149,6 +151,7 @@ namespace Nostravector
         /// <summary>One wakes in every room but the first, more of them further in, and the warden before the stairs.</summary>
         public void Fill(bool warden)
         {
+            if (cave.camp) return;
             if (cave.aboard) { Musters(); return; }
             foreach (var r in cave.rooms)
             {
@@ -172,8 +175,8 @@ namespace Nostravector
         public One Add(Sort s, Vector3 at, bool warden, PrologueActor person = null)
         {
             var one = new One { sort = s, warden = warden, home = at, goal = at, round = (float)luck.NextDouble() * 6.28f, way = luck.Next(2) == 0 ? 1f : -1f, growl = 2f + (float)luck.NextDouble() * 5f, scale = warden && !s.person ? 1.6f : 1f };
-            one.health = one.most = s.health * (cave.aboard ? Cygnus.Tough(cave.floor) : Olympus.Tough(cave.floor)) * (warden ? s.person ? 2f : 2.6f : 1f);
-            one.harm = s.harm * (cave.aboard ? Cygnus.Fierce(cave.floor) : Olympus.Fierce(cave.floor)) * (warden ? 1.2f : 1f);
+            one.health = one.most = s.health * (cave.camp ? Siege.Tough : cave.aboard ? Cygnus.Tough(cave.floor) : Olympus.Tough(cave.floor)) * (warden ? s.person ? 2f : 2.6f : 1f);
+            one.harm = s.harm * (cave.camp ? Siege.Fierce : cave.aboard ? Cygnus.Fierce(cave.floor) : Olympus.Fierce(cave.floor)) * (warden ? 1.2f : 1f);
             if (person != null) { one.body = new Trooper(s.kind, person, at, (float)luck.NextDouble() * 360f); all.Add(one); return one; }
             one.body = new Creature(s.kind, null, root, at, (float)luck.NextDouble() * 360f, luck, PhoneGraphics.Sparing);
             one.body.root.localScale = Vector3.one * (one.body.size * one.scale);
@@ -324,6 +327,7 @@ namespace Nostravector
                 switch (o.does)
                 {
                     case Does.Rests:
+                        if (o.held) { c.speed = 0f; break; }
                         if (sees && far < (o.warden ? 11f : 12.5f) || o.health < o.most) { Wake(o); break; }
                         o.stirs -= dt;
                         if (o.stirs <= 0f) { o.stirs = Random.Range(3f, 8f); o.goal = cave.Inside(o.home + new Vector3(Random.Range(-3.5f, 3.5f), 0f, Random.Range(-3.5f, 3.5f)), o.sort.thick); }

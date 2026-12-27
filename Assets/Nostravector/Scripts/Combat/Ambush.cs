@@ -112,6 +112,21 @@ namespace Nostravector
             return true;
         }
 
+        /// <summary>Soldiers of Terra Imperia, for as long as they hold a world. Not while somebody else is here.</summary>
+        public bool Lands(List<Stranger> soldiers)
+        {
+            if (mine || bout.On || called.Count > 0 || !Calm()) return false;
+            Side = Cause.Imperia;
+            Holds = null;
+            coming.Clear();
+            coming.AddRange(soldiers.Take(Limit));
+            joined.Clear();
+            mine = true; spoke = true; beaten = 0;
+            nextCall = clock;
+            next = Mathf.Max(next, clock + 240f);
+            return true;
+        }
+
         // ------------------------------------------------------------ joining and leaving
 
         /// <summary>Whoever was written that way joins, and whoever was written anew leaves.</summary>
@@ -212,16 +227,25 @@ namespace Nostravector
             seen[r.id] = clock;
             if (Find(r) is (ResidentCrowd crowd, ResidentAgent who) about) { Step(about.crowd, about.who); return; }
             var p = Player();
-            for (int i = 0; i < 12; i++)
+            // Somewhere from where they can walk straight to the player, or as near as it has to be
+            for (int i = 0; i < 26; i++)
             {
-                float round = Random.Range(0f, Mathf.PI * 2f), far = Away - i * 0.7f;
+                float round = Random.Range(0f, Mathf.PI * 2f), far = Mathf.Max(4f, Away - i * 0.5f);
                 var at = p + new Vector3(Mathf.Sin(round) * far, 0f, Mathf.Cos(round) * far);
                 if (pack.Solid != null) at = pack.Solid(at);
                 spots[r] = new Vector2(at.x, at.z);
-                if (pack.Open == null || pack.Open(at)) break;
+                if (pack.Open == null || pack.Open(at) && Straight(at, p)) break;
             }
             called.Add(r);
             pack.Look();
+        }
+
+        /// <summary>Nothing stands between two places, a canal or a house for instance.</summary>
+        bool Straight(Vector3 from, Vector3 to)
+        {
+            int steps = Mathf.CeilToInt((to - from).magnitude);
+            for (int i = 1; i < steps; i++) if (!pack.Open(Vector3.Lerp(from, to, i / (float)steps))) return false;
+            return true;
         }
 
         void Step(ResidentCrowd crowd, ResidentAgent who)

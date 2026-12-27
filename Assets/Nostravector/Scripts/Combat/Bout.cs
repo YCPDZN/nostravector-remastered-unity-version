@@ -362,6 +362,43 @@ namespace Nostravector
             s.stamina = Mathf.Min(Breath, s.stamina + (s.body.guarding ? 16f : 40f) * dt);
         }
 
+        /// <summary>Whoever of them stands nearest, for those who help.</summary>
+        public Vector3? Nearest(Vector3 from)
+        {
+            Vector3? best = null;
+            float least = float.MaxValue;
+            foreach (var r in rivals)
+            {
+                if (r.down) continue;
+                float far = (r.foe.At - from).sqrMagnitude;
+                if (far < least) { least = far; best = r.foe.At; }
+            }
+            return best;
+        }
+
+        /// <summary>A blow of somebody who helps the player. The last one standing is left for the player.</summary>
+        public bool Aid(Vector3 from, float heading, float further, float sweep, float hurt)
+        {
+            if (stage != Stage.Fight) return false;
+            foreach (var r in rivals)
+            {
+                if (r.down || r.body.Untouchable) continue;
+                var way = Flat(r.foe.At - from);
+                if (way.magnitude > 1.9f + further || way.magnitude > 0.8f && Mathf.Abs(Mathf.DeltaAngle(heading, Angle(way))) > sweep) continue;
+                r.health -= hurt * (1f - r.armour) * 0.6f;
+                sparks.Hit(Chest(r.foe.At), new Vector3(way.x, 0f, way.y).normalized, Impacts.Cold, 0.2f);
+                if (r.body.Attacking) { } else r.body.Flinch(0f, 0.25f);
+                if (r.health > 0f) return true;
+                if (Standing < 2) { r.health = 1f; return true; }
+                r.health = 0f; r.open = 0f; r.down = true; r.chain = 0; r.wards = 0f;
+                r.body.guarding = r.body.holding = false;
+                ui.Word($"{r.foe.name.ToUpperInvariant()} IS DOWN  \u00b7  {Standing} LEFT", 1.2f, Impacts.Hot);
+                Pick(1f);
+                return true;
+            }
+            return false;
+        }
+
         void Slow(float seconds, float to) { slowFor = seconds; slowTo = to; }
 
         // ------------------------------------------------------------ what a blow does

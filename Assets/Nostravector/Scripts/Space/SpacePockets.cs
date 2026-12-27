@@ -333,7 +333,7 @@ namespace Nostravector
             {
                 var ids = new List<string>();
                 if (save.party != null) ids.AddRange(save.party.Select(c => c.id));
-                if (save.station.joined) ids.Add("orion");
+                if (save.station.joined && !save.station.orionGone) ids.Add("orion");
                 ids.AddRange(save.station.company);
                 return ids.Distinct().Where(id => space?.state?.Away(id) != true).Select(CompanionFile.Get).Where(f => f != null);
             }
@@ -488,7 +488,7 @@ namespace Nostravector
 
         (string place, string spot) Filming()
         {
-            string name = cave != null ? cave.aboard ? "The " + Cygnus.Name : cave.deep ? Crypt.Name : Olympus.Name : decks != null ? "The " + Ship.name : inside != null ? heavens.station.name : on != null ? on.world.name : heavens.system.name;
+            string name = cave != null ? cave.camp ? Siege.Name : cave.aboard ? "The " + Cygnus.Name : cave.deep ? Crypt.Name : Olympus.Name : decks != null ? "The " + Ship.name : inside != null ? heavens.station.name : on != null ? on.world.name : heavens.system.name;
             return (name.StartsWith("The ") ? "the " + name.Substring(4) : name, name);
         }
 

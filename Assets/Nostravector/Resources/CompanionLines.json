@@ -335,13 +335,13 @@
       "id": "croxian",
       "name": "Croxian Mascar",
       "game": "",
-      "here": false,
+      "here": true,
       "imported": false,
       "title": "Former soldier of Terra Imperia",
       "home": "England, Earth",
       "born": "2094 AD",
       "nature": "Neutral Good",
-      "voice": "",
+      "voice": "Croxian",
       "arms": "weapon.scythe.mascar",
       "level": 20,
       "about": "The son of Orion and Talina Mascar. He joined the army young, as his father had warned him not to, and does not talk about why he left. Malia de Toro is the one person he never lies to; his father is the one person he cannot bring himself to call.",
@@ -373,13 +373,13 @@
       "name": "Malia de Toro",
       "she": true,
       "game": "",
-      "here": false,
+      "here": true,
       "imported": false,
       "title": "Terra Imperia",
       "home": "Spain, Earth",
       "born": "2096 AD",
       "nature": "Lawful Neutral",
-      "voice": "",
+      "voice": "Malia",
       "arms": "weapon.sword.toledo",
       "level": 20,
       "about": "Sharp, organised and very difficult to surprise, and better at her job than most of the people who give her orders. She and Croxian Mascar have been together since they both served Terra Imperia, even now that he has left and she has not.",
@@ -814,6 +814,100 @@
         "Get UP! Nobody dies until I say so! Not you! Not them! NOBODY! Lord Zark, tell them!",
         "My lord Zark, are you watching? Look at them all, lying so still! Hahaha… MORE! Bring me MORE!"
       ]
+    },
+    {
+      "id": "hak",
+      "name": "Hak Chompjak V",
+      "game": "",
+      "here": true,
+      "imported": false,
+      "title": "Emperor of the Chompy Empire",
+      "home": "Karribassa, Janira Prime",
+      "born": "",
+      "nature": "Neutral Good",
+      "voice": "Hak",
+      "arms": "weapon.sword.ruby",
+      "level": 30,
+      "about": "He was Sevirrus once, and has spent three hundred years making up for it. He fights beside you for as long as Terra Imperia holds Janira Prime.",
+      "orders": [
+        "An emperor, digging! Fine. Chompy hands were made for it.",
+        "I will see what lies ahead. The Chompy Empire was not built sitting still!",
+        "To base! I will hold it like a throne.",
+        "I will stretch my legs. Even emperors need air.",
+        "Lead, wanderer. The Chompy Empire follows you!",
+        "A house? I will build you one fit for an emperor. Or a small one. A small one is quicker."
+      ],
+      "hero": [
+        "For Karribassa!",
+        "One less on my world.",
+        "I have had worse from my own barber.",
+        "Wanderer! Up! I am not burying anybody today.",
+        "Karribassa stands."
+      ],
+      "villain": []
+    },
+    {
+      "id": "darius",
+      "name": "Darius Ancin",
+      "game": "",
+      "here": true,
+      "imported": false,
+      "title": "President of the Federation",
+      "home": "New London, Earth",
+      "born": "",
+      "nature": "Lawful Good",
+      "voice": "Darius",
+      "arms": "weapon.sword.service",
+      "level": 30,
+      "about": "The last president of the Human Federation of Sol, driven out of Mars. He fights beside you for as long as Terra Imperia holds Janira Prime.",
+      "orders": [
+        "I’ve signed a lot of mining permits. Never swung a pick. First time for everything.",
+        "I’ll have a look around. Keep the line open.",
+        "Heading back to base. Call me if anything changes.",
+        "I’ll walk a while. It helps me think.",
+        "You lead. I’ll follow.",
+        "Housing. Every government promises it. Let me actually deliver some."
+      ],
+      "hero": [
+        "Contact. Let’s take our people’s name back.",
+        "One down. I used to pay his salary.",
+        "I’m fine. I’ve sat through longer budgets.",
+        "Get up, wanderer. I’ve lost enough already.",
+        "That’s all of them. For now."
+      ],
+      "villain": []
+    },
+    {
+      "id": "vishara",
+      "name": "Vishara Erisconos",
+      "she": true,
+      "game": "",
+      "here": true,
+      "imported": false,
+      "title": "Matriarch in exile",
+      "home": "Eris, at the outer edge of Sol",
+      "born": "",
+      "nature": "Lawful Neutral",
+      "voice": "Vishara",
+      "arms": "weapon.spear.eris",
+      "level": 30,
+      "about": "The Matriarch of Eris until her sister Alexia took it from her. She fights beside you for as long as Terra Imperia holds Janira Prime.",
+      "orders": [
+        "I will cut the stone with ice. It is quicker.",
+        "I will see what lies ahead. Stay where I can find you.",
+        "I return to base. Send word if you need me.",
+        "I will walk here a while. It has been long since I walked anywhere without guards.",
+        "Lead on. Eris is with you.",
+        "A house. Nyrexia would ask for a tower. I will give you walls that hold."
+      ],
+      "hero": [
+        "They brought fire to a cold war.",
+        "He will thaw. Eventually.",
+        "A scratch. Nothing more.",
+        "Stand, wanderer. Winter does not kneel.",
+        "It is quiet again. Good."
+      ],
+      "villain": []
     }
   ]
 }

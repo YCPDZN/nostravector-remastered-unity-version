@@ -34,13 +34,23 @@
   {
    "id": "crox",
    "who": "CROXIAN MASCAR",
-   "file": "croxian",
+   "species": "Human",
+   "outfit": "Croxian",
+   "face": "Croxian",
+   "style": "Short",
+   "beard": true,
+   "cape": "#15161B",
    "arms": "weapon.scythe.mascar"
   },
   {
    "id": "malia",
    "who": "MALIA DE TORO",
-   "file": "malia"
+   "species": "Human",
+   "female": true,
+   "outfit": "Malia",
+   "face": "Malia",
+   "style": "Braid",
+   "cape": "#15161B"
   },
   {
    "id": "t0",

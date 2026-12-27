@@ -131,6 +131,7 @@ namespace Nostravector
             // The cloth is Erisian magenta underneath, so it is dyed even when the trim keeps its original colour.
             cloth ??= new MaterialPropertyBlock();
             var dye = entry.trim[look.trim > 0 && look.trim < entry.trim.Length ? look.trim : 0];
+            if (look.cloak is Color own) { dye = own; WearCape(true); }
             dye.a = 1f;
             cloth.SetColor(TrimTint, dye);
 

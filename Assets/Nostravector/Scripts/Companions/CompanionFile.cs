@@ -65,8 +65,8 @@ namespace Nostravector
         {
             "orion-thomas" => Dressed(catalog, Gender.Male, "Thomas", "Swept"),
             "orion" => Dressed(catalog, Gender.Male, "Orion", "Slick"),
-            "croxian" => Dressed(catalog, Gender.Male, "Croxian", "Short"),
-            "malia" => Dressed(catalog, Gender.Female, "Malia", "Braid"),
+            "croxian" => Cloaked(Dressed(catalog, Gender.Male, "Croxian", "Short")),
+            "malia" => Cloaked(Dressed(catalog, Gender.Female, "Malia", "Braid")),
             "javek" => new WandererLook { callsign = name.ToUpperInvariant(), species = Species.Grob, leader = true },
             "nico" => Known(catalog, Species.Human, "Nico"),
             Irie => Known(catalog, Species.Human, "Irie"),
@@ -77,6 +77,10 @@ namespace Nostravector
             "nyrexia" => Known(catalog, Species.Erisian, "Nyrexia"),
             "tyrotaronus" => Known(catalog, Species.Oilkoumene, "Tyrotaronus"),
             "sevirrus" => Known(catalog, Species.Chompy, "Sevirrus"),
+            // The three who fight beside them at the siege of Janira Prime
+            "hak" => Known(catalog, Species.Chompy, "HakChompjak"),
+            "darius" => Known(catalog, Species.Human, "DariusAncin") ?? Dressed(catalog, Gender.Male, "Darius", "Swept"),
+            "vishara" => Known(catalog, Species.Erisian, "Vishara"),
             "josiah2" => Known(catalog, Species.Human, "JosiahWilliams"),
             "pontifex" => Known(catalog, Species.Human, "PontifexMaximus"),
             "sister" => Known(catalog, Species.Human, "SisterOfHawthorne"),
@@ -103,6 +107,9 @@ namespace Nostravector
                 hairStyle = Mathf.Max(0, Array.FindIndex(wardrobe.hair, h => h.name == hair))
             };
         }
+
+        /// <summary>In the black cape that Terra Imperia's commanders wear.</summary>
+        static WandererLook Cloaked(WandererLook look) { look.cloak = WandererLook.Imperial; return look; }
 
         WandererLook Known(SpeciesCatalog catalog, Species species, string person) =>
             catalog.Person(person) != null ? new WandererLook { callsign = name.ToUpperInvariant(), species = species, person = person } : null;

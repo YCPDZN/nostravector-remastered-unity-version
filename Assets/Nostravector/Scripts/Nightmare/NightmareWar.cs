@@ -118,7 +118,7 @@ namespace Nostravector
         }
 
         /// <summary>A sky from one colour into the next: 0 is straight down, a half the horizon, and 1 straight up.</summary>
-        static void Sky(Transform root, params (float at, int colour)[] steps)
+        internal static void Sky(Transform root, params (float at, int colour)[] steps)
         {
             const int High = 256;
             var picture = new Texture2D(4, High, TextureFormat.RGB24, false) { name = "Sky", wrapMode = TextureWrapMode.Clamp };
@@ -141,7 +141,7 @@ namespace Nostravector
         }
 
         /// <summary>What burns behind the horizon, all the way around.</summary>
-        static void Glow(Transform root, Color colour, float tall, float bright)
+        internal static void Glow(Transform root, Color colour, float tall, float bright)
         {
             const int Round = 48;
             var low = new Vector3[Round + 1];

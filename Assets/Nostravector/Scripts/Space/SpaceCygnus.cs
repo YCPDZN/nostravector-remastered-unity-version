@@ -211,7 +211,7 @@ namespace Nostravector
         /// <summary>A soldier for a deck, dressed and armed.</summary>
         (PrologueActor body, string name, bool woman) Enlists(MarsBeasts.Sort sort, int number)
         {
-            var s = Loyalists.Soldier(number, Cygnus.LevelOf(cave.floor), catalog);
+            var s = Loyalists.Soldier(number, cave.camp ? Siege.Level : Cygnus.LevelOf(cave.floor), catalog);
             string name = Speech.Name(s.look.callsign);
             var body = PrologueActor.Cast(name, s.look, catalog, inside);
             body.Wield(sort.arms);
@@ -360,7 +360,7 @@ namespace Nostravector
         Light ghostly;
         AudioClip wrongEnemy;
 
-        WandererLook Person_(string person, int stand, string name) => catalog.Person(person) != null ? new WandererLook { callsign = name, species = Species.Human, gender = person == "Tigris" ? Gender.Female : Gender.Male, person = person } : Loyalists.Soldier(stand, 20, catalog).look;
+        WandererLook Person_(string person, int stand, string name) => catalog.Person(person) != null ? new WandererLook { callsign = name, species = Species.Human, gender = person == "Tigris" ? Gender.Female : Gender.Male, person = person, cloak = person == "Tigris" ? (Color?)null : WandererLook.Imperial } : Loyalists.Soldier(stand, 20, catalog).look;
 
         /// <summary>The bridge has been put up, and whoever is on it now stands there. A deck needs nothing of this.</summary>
         void Mans()
@@ -629,6 +629,7 @@ namespace Nostravector
             Sound(ping, 0.5f, 0.6f);
             ui.Notice("MAIN QUEST COMPLETE", "THE CYGNUS TERRA IMPERIUS IS YOURS", 6f, "Take her helm, or find her in your hangar at any station");
             yield return Judged(mercy ? Cygnus.OfMercy : Cygnus.OfDeath, mercy ? 6f : 0f, counts);
+            yield return Reminds(9f);
         }
     }
 }

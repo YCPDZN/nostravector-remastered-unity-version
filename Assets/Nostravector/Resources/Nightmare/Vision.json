@@ -1,0 +1,613 @@
+{
+ "plain": true,
+ "ink": "#D0343A",
+ "flare": "#FF3A16",
+ "tint": "#FFD9C0",
+ "faded": 6,
+ "pulse": 1.15,
+ "haze": 0.42,
+ "cast": [
+  {
+   "id": "hawthorne",
+   "who": "THOMAS HAWTHORNE",
+   "species": "Human",
+   "outfit": "Hawthorne",
+   "face": "Hawthorne",
+   "style": "Buzzed",
+   "beard": true,
+   "cape": "#15161B",
+   "arms": "weapon.sword.service",
+   "edge": "#FF3A2A"
+  },
+  {
+   "id": "s1",
+   "species": "Human",
+   "army": "Terra Imperia",
+   "rifle": "Terra Imperia",
+   "goggles": true
+  },
+  {
+   "id": "s2",
+   "species": "Human",
+   "army": "Terra Imperia",
+   "rifle": "Terra Imperia"
+  },
+  {
+   "id": "s3",
+   "species": "Human",
+   "army": "Terra Imperia",
+   "rifle": "Terra Imperia",
+   "goggles": true,
+   "spare": true
+  },
+  {
+   "id": "s4",
+   "species": "Human",
+   "army": "Terra Imperia",
+   "rifle": "Terra Imperia",
+   "female": true,
+   "spare": true
+  },
+  {
+   "id": "c1",
+   "species": "Chompy",
+   "armour": "#1F5A5A",
+   "trim": "#7FFFE0",
+   "beard": true,
+   "hair": 1
+  },
+  {
+   "id": "c2",
+   "species": "Chompy",
+   "armour": "#5A2A8A",
+   "trim": "#FFC35A",
+   "female": true,
+   "hair": 3
+  },
+  {
+   "id": "c3",
+   "species": "Chompy",
+   "armour": "#2A4A3A",
+   "trim": "#9AD0FF",
+   "hair": 2
+  },
+  {
+   "id": "c4",
+   "species": "Chompy",
+   "armour": "#4A3A6A",
+   "trim": "#C29544",
+   "female": true,
+   "hair": 4,
+   "spare": true
+  },
+  {
+   "id": "c5",
+   "species": "Chompy",
+   "armour": "#3A2A5A",
+   "trim": "#9AD0FF",
+   "beard": true,
+   "hair": 5,
+   "spare": true
+  }
+ ],
+ "shots": [
+  {
+   "set": "karribassa",
+   "small": "KARRIBASSA",
+   "big": "TEN MINUTES FROM NOW",
+   "seconds": 4.6,
+   "from": [
+    3,
+    16,
+    86
+   ],
+   "to": [
+    1.5,
+    10,
+    68
+   ],
+   "at": [
+    0,
+    9,
+    -10
+   ],
+   "angle": 54,
+   "storm": 0.5,
+   "place": [
+    {
+     "id": "c1",
+     "x": -3,
+     "z": 34,
+     "yaw": -7.1,
+     "toX": -6.5,
+     "toZ": 62,
+     "speed": 3.6
+    },
+    {
+     "id": "c2",
+     "x": 2.5,
+     "z": 30,
+     "yaw": 5.7,
+     "toX": 5.5,
+     "toZ": 60,
+     "speed": 3.4
+    },
+    {
+     "id": "c4",
+     "x": 0.5,
+     "z": 38,
+     "yaw": 1.0,
+     "toX": 1,
+     "toZ": 66,
+     "speed": 3.5
+    },
+    {
+     "id": "c5",
+     "x": -1.5,
+     "z": 27,
+     "yaw": -2.8,
+     "toX": -3,
+     "toZ": 58,
+     "speed": 3.7
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0.9,
+     "act": "boom"
+    },
+    {
+     "line": 0,
+     "at": 3.1,
+     "act": "boom"
+    }
+   ]
+  },
+  {
+   "set": "karribassa",
+   "from": [
+    0,
+    5.4,
+    50
+   ],
+   "to": [
+    0,
+    2.6,
+    42
+   ],
+   "at": [
+    0,
+    5.6,
+    2
+   ],
+   "angle": 50,
+   "storm": 0.5,
+   "place": [
+    {
+     "id": "c1",
+     "x": -1.8,
+     "z": 30,
+     "yaw": -14.0,
+     "toX": -5.8,
+     "toZ": 46,
+     "speed": 3.2
+    },
+    {
+     "id": "c2",
+     "x": 2.2,
+     "z": 28,
+     "yaw": 13.2,
+     "toX": 6.2,
+     "toZ": 45,
+     "speed": 3.0
+    },
+    {
+     "id": "s1",
+     "x": 0,
+     "z": 22,
+     "yaw": 0
+    },
+    {
+     "id": "s2",
+     "x": -2.4,
+     "z": 20,
+     "yaw": 0
+    },
+    {
+     "id": "s3",
+     "x": 2.6,
+     "z": 20.5,
+     "yaw": 0
+    }
+   ],
+   "lines": [
+    {
+     "who": "hawthorne",
+     "text": "Karribassa. The garden of the Chompy Empire. Listen to it, wanderer. That’s what a garden sounds like when it burns.",
+     "clip": "Karr_1",
+     "pause": 0.4
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 3.4,
+     "act": "boom"
+    },
+    {
+     "line": 0,
+     "at": 0.2,
+     "act": "ready",
+     "who": "s1"
+    }
+   ]
+  },
+  {
+   "set": "karribassa",
+   "from": [
+    2.4,
+    1.35,
+    30.6
+   ],
+   "to": [
+    1.7,
+    1.55,
+    29.4
+   ],
+   "at": [
+    -0.2,
+    1.2,
+    24.4
+   ],
+   "angle": 46,
+   "place": [
+    {
+     "id": "hawthorne",
+     "x": -1.7,
+     "z": 23.0,
+     "yaw": 0
+    },
+    {
+     "id": "c1",
+     "x": -1.7,
+     "z": 24.4,
+     "yaw": 0,
+     "pose": "knees",
+     "pitch": 16,
+     "hunch": 8
+    },
+    {
+     "id": "c2",
+     "x": 0,
+     "z": 24.5,
+     "yaw": 0,
+     "pose": "knees",
+     "pitch": 16,
+     "hunch": 8
+    },
+    {
+     "id": "c3",
+     "x": 1.7,
+     "z": 24.4,
+     "yaw": 0,
+     "pose": "knees",
+     "pitch": 16,
+     "hunch": 8
+    },
+    {
+     "id": "s1",
+     "x": -3.6,
+     "z": 21.4,
+     "yaw": 12
+    },
+    {
+     "id": "s2",
+     "x": 3.6,
+     "z": 21.2,
+     "yaw": -12
+    }
+   ],
+   "lines": [
+    {
+     "who": "hawthorne",
+     "text": "Everyone kneels. Some of them just need help.",
+     "clip": "Karr_2",
+     "pause": 0.5
+    },
+    {
+     "who": "hawthorne",
+     "text": "Don’t look at me like that. Those aren’t my words. They’re your Emperor’s. He said them first, on Carax, to people just like these.",
+     "clip": "Karr_3",
+     "pause": 0.4
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 1.9,
+     "act": "strike",
+     "who": "hawthorne",
+     "whom": "c1"
+    },
+    {
+     "line": 1,
+     "at": 0.5,
+     "act": "walk",
+     "who": "hawthorne",
+     "x": 0,
+     "z": 23.1,
+     "speed": 1.7
+    },
+    {
+     "line": 1,
+     "at": 1.9,
+     "act": "turn",
+     "who": "hawthorne",
+     "whom": "c2"
+    },
+    {
+     "line": 1,
+     "at": 2.3,
+     "act": "strike",
+     "who": "hawthorne",
+     "whom": "c2"
+    },
+    {
+     "line": 1,
+     "at": 4.3,
+     "act": "walk",
+     "who": "hawthorne",
+     "x": 1.7,
+     "z": 23.0,
+     "speed": 1.7
+    },
+    {
+     "line": 1,
+     "at": 5.8,
+     "act": "turn",
+     "who": "hawthorne",
+     "whom": "c3"
+    },
+    {
+     "line": 1,
+     "at": 6.2,
+     "act": "strike",
+     "who": "hawthorne",
+     "whom": "c3"
+    }
+   ]
+  },
+  {
+   "set": "karribassa",
+   "from": [
+    0.7,
+    1.62,
+    17.6
+   ],
+   "to": [
+    0.45,
+    1.66,
+    16.4
+   ],
+   "at": [
+    0,
+    1.66,
+    13.4
+   ],
+   "angle": 36,
+   "place": [
+    {
+     "id": "hawthorne",
+     "x": 0,
+     "z": 13.4,
+     "yaw": 0
+    },
+    {
+     "id": "s1",
+     "x": -2.0,
+     "z": 11.6,
+     "yaw": 8
+    },
+    {
+     "id": "s2",
+     "x": 2.0,
+     "z": 11.6,
+     "yaw": -8
+    }
+   ],
+   "lines": [
+    {
+     "who": "hawthorne",
+     "text": "Hak. Little prince. You buried Sevirrus and called it repentance. I dug him up. He was very good at this.",
+     "clip": "Karr_4",
+     "pause": 0.45
+    }
+   ]
+  },
+  {
+   "set": "karribassa",
+   "from": [
+    -2.6,
+    0.8,
+    17.2
+   ],
+   "to": [
+    -1.9,
+    0.95,
+    16.6
+   ],
+   "at": [
+    0.1,
+    1.9,
+    12.4
+   ],
+   "angle": 46,
+   "storm": 0.4,
+   "place": [
+    {
+     "id": "hawthorne",
+     "x": 0,
+     "z": 13.4,
+     "yaw": 0,
+     "pose": "spread"
+    },
+    {
+     "id": "s1",
+     "x": -2.0,
+     "z": 11.6,
+     "yaw": 8
+    },
+    {
+     "id": "s2",
+     "x": 2.0,
+     "z": 11.6,
+     "yaw": -8
+    }
+   ],
+   "lines": [
+    {
+     "who": "hawthorne",
+     "text": "Stay with me. I want you to hear your people scream.",
+     "clip": "Karr_5",
+     "pause": 0.9
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 3.0,
+     "act": "boom"
+    }
+   ]
+  },
+  {
+   "set": "karribassa",
+   "from": [
+    0.5,
+    1.68,
+    24.6
+   ],
+   "to": [
+    0.22,
+    1.7,
+    23.4
+   ],
+   "at": [
+    0,
+    1.68,
+    21.6
+   ],
+   "angle": 32,
+   "place": [
+    {
+     "id": "hawthorne",
+     "x": 0,
+     "z": 21.6,
+     "yaw": 0,
+     "pitch": 2
+    }
+   ],
+   "lines": [
+    {
+     "who": "hawthorne",
+     "text": "And you. You took my ship, and you thought that meant something. It bought him ten minutes. Use them well.",
+     "clip": "Karr_6",
+     "pause": 0.5
+    }
+   ]
+  },
+  {
+   "set": "karribassa",
+   "from": [
+    0.8,
+    2.1,
+    25.5
+   ],
+   "to": [
+    0.4,
+    4.8,
+    30
+   ],
+   "at": [
+    0,
+    4.2,
+    2
+   ],
+   "angle": 50,
+   "storm": 0.6,
+   "place": [
+    {
+     "id": "hawthorne",
+     "x": 0,
+     "z": 20,
+     "yaw": 180,
+     "toX": 0,
+     "toZ": 8,
+     "speed": 0.95
+    },
+    {
+     "id": "s1",
+     "x": -1.7,
+     "z": 21.5,
+     "yaw": 180,
+     "toX": -1.7,
+     "toZ": 9.5,
+     "speed": 0.95
+    },
+    {
+     "id": "s2",
+     "x": 1.7,
+     "z": 21.5,
+     "yaw": 180,
+     "toX": 1.7,
+     "toZ": 9.5,
+     "speed": 0.95
+    },
+    {
+     "id": "c1",
+     "x": -3.0,
+     "z": 24.2,
+     "yaw": 40,
+     "pose": "down",
+     "bare": true
+    },
+    {
+     "id": "c2",
+     "x": 3.3,
+     "z": 25,
+     "yaw": -60,
+     "pose": "down",
+     "bare": true
+    }
+   ],
+   "lines": [
+    {
+     "who": "hawthorne",
+     "text": "Once I’m done with the Chompy, I will come for the Grek next. Archiostal’s gardens will burn exactly like these.",
+     "clip": "Karr_7",
+     "pause": 0.5
+    },
+    {
+     "who": "hawthorne",
+     "text": "Long live the Emperor. Whichever one of us is left.",
+     "clip": "Karr_8",
+     "pause": 1.6
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 5.0,
+     "act": "boom"
+    },
+    {
+     "line": 1,
+     "at": 0.2,
+     "after": true,
+     "act": "boom"
+    }
+   ]
+  }
+ ]
+}

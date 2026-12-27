@@ -145,6 +145,7 @@ namespace Nostravector
             barTop.EnableInClassList("is-on", on);
             barBottom.EnableInClassList("is-on", on);
             Show(hud, !on);
+            Earth?.Films(on);
             Films = on;
         }
 

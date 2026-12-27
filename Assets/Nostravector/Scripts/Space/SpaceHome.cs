@@ -88,8 +88,8 @@ namespace Nostravector
                 h.land = new Outland { system = heavens.system.id };
                 if (cave != null)
                 {
-                    h.world.name = cave.aboard ? Cygnus.Name : "Mountain";
-                    h.world.closed = cave.aboard ? "Nobody builds on a warship" : "Nobody builds inside the mountain";
+                    h.world.name = cave.camp ? Siege.Name : cave.aboard ? Cygnus.Name : "Mountain";
+                    h.world.closed = cave.camp ? "Nobody builds in the middle of a siege" : cave.aboard ? "Nobody builds on a warship" : "Nobody builds inside the mountain";
                     h.world.floor = (_, _) => 0f;
                     h.world.berth = x => cave.down + cave.downWay * 2.4f;
                     h.life.walls = (p, room) => { float y = p.y; p = cave.Inside(p, Mathf.Max(room, 0.34f)); p.y = y; return p; };
@@ -228,11 +228,11 @@ namespace Nostravector
             haunt.life.Watch(feet);
             haunt.ore.Watch(feet);
             haunt.town.Look(feet);
-            party = new Party(haunt.world, haunt.life, body, folk, save, null, catalog)
+            party = new Party(haunt.world, haunt.life, body, folk, save, null, catalog, decks != null)
             {
                 Shared = c => Share(c.file), Threatened = c => Threaten(c.file), Charted = OpenChart, Guild = OpenGuild, Home = OpenHome, Earned = Teach, Traded = () => Snapshot(),
-                Recorded = Olympus.ChatRecording,
-                Chat = c => c.file.id == "orion" ? Told_(OrionSays) : c.file.id == "nico" ? Told_(NicoSays) : c.file.id == "khazglar" ? Told_(Olympus.Chats) : c.file.id == "nyrexia" ? Told_(Erisconos.Chats) : c.file.id == "james-ti" ? Told_(Crypt.Chats) : null
+                Recorded = Siege.ChatRecording,
+                Chat = c => c.file.id == "orion" ? Told_(save.station.OrionAway ? new[] { Siege.Waits } : OrionSays) : c.file.id == "croxian" ? Told_(Siege.CroxianChats) : c.file.id == "malia" ? Told_(Siege.MaliaChats) : c.file.id == "nico" ? Told_(NicoSays) : c.file.id == "khazglar" ? Told_(Olympus.Chats) : c.file.id == "nyrexia" ? Told_(Erisconos.Chats) : c.file.id == "james-ti" ? Told_(Crypt.Chats) : null
             };
             camping = new Camp(haunt.world, haunt.life, body, folk, save, haunt.town, haunt.ore, radio) { Catalog = catalog, Gates = OpenGates, Beside = () => decks != null && decks[deck].places.Exists(p => p.use == "craft" && (p.at - Flat(feet)).magnitude < 2.6f) };
             camping.Changed += () => { Keep(); Snapshot(); };
@@ -246,6 +246,7 @@ namespace Nostravector
                 float near = 1f - Mathf.Clamp01((at - feet).magnitude / 45f);
                 if (near > 0f) Sound(smash, 0.45f * near * near);
             });
+            Rallies();
         }
 
         /// <summary>One more piece in all the worlds than there has ever been.</summary>
