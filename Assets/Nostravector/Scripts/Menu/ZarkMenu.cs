@@ -8,8 +8,9 @@ namespace Nostravector
 {
     /// <summary>
     /// The main menu of Chapter IV, once the two years are over. Lord Zark stands in the dark with the burning world between his hands, as the
-    /// villain's menu has it (VillainMenu.cs), but nothing jumps, laughs or whispers here: he only talks. With him stand what is left of
-    /// Thomas Hawthorne, Draven, Taravesh, his high priest, and Tajiri Juko; and Orion Mascar, if he was killed after his son.
+    /// villain's menu has it (VillainMenu.cs), but nothing jumps, laughs or whispers here: he only talks. With him stand
+    /// Darius Ancin, Draven, Taravesh, his high priest, and Tajiri Juko; and Orion Mascar, if he was killed after his son. What is left of Thomas
+    /// Hawthorne only joins them much later (Era.HawthorneBack).
     /// The music is CATHARSIS. Built when it is first needed.
     /// </summary>
     [DefaultExecutionOrder(600)]        // before FaceMotion, which follows the head
@@ -29,7 +30,7 @@ namespace Nostravector
         /// <summary>Who they are, and where they stand: to the side of him, and behind him. The first are the last to be left out on a phone.</summary>
         static readonly (string person, string name, float x, float z)[] Court =
         {
-            ("CatharsisHawthorne", "What is left of Thomas Hawthorne", -1.20f, 0f), ("Draven", "Draven", 1.08f, -0.35f), (Orion, "What is left of Orion Mascar", -1.95f, 0.85f),
+            ("DariusAncin", "Darius Ancin", -1.20f, 0f), ("Draven", "Draven", 1.08f, -0.35f), (Orion, "What is left of Orion Mascar", -1.95f, 0.85f),
             ("Taravesh", "Taravesh", 1.72f, 0.40f), ("TajiriJuko", "Tajiri Juko", 2.32f, -0.10f)
         };
 
@@ -208,7 +209,7 @@ namespace Nostravector
             who.pace = 0f;
             who.ground = ground + new Vector3(x, 0f, z);
             var s = new Servant { who = who, spot = new Vector2(x, z), seed = 17.3f * (servants.Count + 1) };
-            // Hawthorne has four arms now. Nothing else moves the lower two.
+            // Some of them have four arms. Nothing else moves the lower two.
             foreach (string side in new[] { "L", "R" })
                 foreach (string bone in new[] { "Arm2_", "Forearm2_" })
                     if (who.Bone(bone + side) is Transform t) s.spare.Add((t, t.localRotation, side == "L" ? -1f : 1f));

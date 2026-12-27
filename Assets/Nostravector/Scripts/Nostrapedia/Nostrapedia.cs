@@ -19,7 +19,7 @@ namespace Nostravector
             [Tooltip("The file stays redacted until the save reaches this chapter.")] public int chapter = 1;
             public WandererBody body;
             [Tooltip("before: only until the two years of Chapter IV are over. after: only from then on. Empty for always.")] public string when;
-            [Tooltip("orion: only if Orion Mascar was killed after his son. gareth and gareth-turned: Gareth Williams, before and after he has become a villain. left-james: only once James Brown has left Terra Imperia, and stays-james: only until then; the same for tigris, malia, croxian and silas. Empty for always.")] public string needs;
+            [Tooltip("orion: only if Orion Mascar was killed after his son. gareth and gareth-turned: Gareth Williams, before and after he has become a villain. left-james: only once James Brown has left Terra Imperia, and stays-james: only until then; the same for tigris, malia, croxian and silas. ancin-turned: Darius Ancin while he is with the Catharsis, and ancin-loyal at any other time. hawthorne-back: not until Era.HawthorneBack is set. Empty for always.")] public string needs;
             public string stance;
             public Fact[] facts = Array.Empty<Fact>();
             public string[] text = Array.Empty<string>();
@@ -45,6 +45,9 @@ namespace Nostravector
             {
                 null or "" => true,
                 "orion" => orion,
+                "ancin-loyal" => !Era.AncinTurned(save),
+                "ancin-turned" => Era.AncinTurned(save),
+                "hawthorne-back" => Era.HawthorneBack,
                 "gareth" => !turned,
                 "gareth-turned" => turned,
                 _ when needs.StartsWith("left-") => Era.Left(save, needs.Substring(5)),
