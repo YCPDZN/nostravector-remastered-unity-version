@@ -4,9 +4,38 @@ Written on 27 December 2026 for the next day. Everything up to here is on `main`
 
 ## What the user has said
 
-- Chapter IV is going to be a **significantly longer chapter**. They will give the outline themselves. Nothing more of it is known yet: do not fill it in, ask for it if they have not sent it.
+- Chapter IV is going to be a **significantly longer chapter**. The outline below is theirs, in their order.
 - Thomas Hawthorne's Catharsis form does not appear yet, neither beside Lord Zark nor in the Nostrapedia, and comes back much later. They will say when. The switch is `Era.HawthorneBack`.
 - In Chapter IV Darius Ancin is with the Catharsis (Lawful Evil), on the main menu and in the Nostrapedia. In every other chapter he is with the leaders.
+
+## The outline of Chapter IV
+
+The names are the user's. "Browser" is `index.html` in `YCPDZN/nostravector-remastered`, with the line where to begin reading.
+
+| # | Part | What there is to go by |
+|---|------|------------------------|
+| 1 | The While You Slept | Browser, 26209: the narrator over the map, CH4NARRATOR1-10. Sets `timeSkip` |
+| 2 | Archiostal space station, and obtaining the Jewel of Archamus | Browser, 26588 (waking, Am-Grek and the voice), 30698 (inside Archiostal), 25969 (the Jewel). The user says the dialogue is there |
+| 3 | The Vengeful Mascar: Orion's boss fight of Chapter III. It can be done in Chapter IV **and** V, depending on the ending | Browser, 19130: three phases, and what leaving him alive does to the ending |
+| 4 | Finding Josiah Williams II | Browser, 29370 and 29426: at his father's grave |
+| 5 | Meeting MC Irie in Ad Nostra | Browser, 13714 has a cantina fight with Irie; the Ad Nostra repos |
+| 6 | Fighting Darius Ancin in the House of Commons, New London | New. The place: browser, 21838 and 14395, and our own New London |
+| 7 | Finding the weapon in Ulmira I, the old capital of the Catharsis | New |
+| 8 | The ship gets attacked | Browser, 7715 (`shipClear`, retake the Jewel) and 32734 (Zark's nightmare after the brood) |
+| 9 | Return to Hak | Browser, 7715 (`hakMet`: Alphinos, on Aridaxx) |
+| 10 | Create 5 species | Browser, 20274 (uplift) |
+| 11 | Tamez | Browser, 32690, 29924, 29953: Tyrotaronus's house, and the night there |
+| 12 | Xonexi: 10 floors, and the next choice | Browser, 31601 (the outpost), 24105 (destroy it or take it) |
+| 13 | Siege of Ulmira I | New |
+| 14 | Carax | Browser, 19878, 20063, 20135 |
+| 15 | Endings | Browser, 20599 (`ch4Ending`): good, neutral, bad, and as a villain (20705) |
+
+Ask the user before building the part in question, not all at once:
+
+- 5: does it take place in the Ad Nostra game's own places, or is Irie met somewhere in this one? He can already be a companion here.
+- 6: what happens to Ancin afterwards, and is it a choice that counts? His lines have to be written and recorded.
+- 7: what is the weapon, and who is it for?
+- 13: who holds Ulmira I, and who comes along?
 
 ## Where the story stands
 
@@ -14,8 +43,6 @@ Written on 27 December 2026 for the next day. Everything up to here is on `main`
 2. Darius Ancin's betrayal, "CHAPTER IV" (`Betrayal.json`). `save.chapter` is 4 from here, and the party waits in `station.parted`.
 3. Adrift in the pod, the first landing, the wanderer dies, Archamus comes, "TO BE CONTINUED" (`Landfall.json`). `station.landfall` is set. Then the main menu.
 4. **Nothing yet after that.** `station.timeSkip` is never set, so Zark's menu, the blood-red interface and the Catharsis section only show with Tools > Nostravector > Preview Zark's menu.
-
-In the browser game (`YCPDZN/nostravector-remastered`, `index.html`) this comes next, and may change with the new outline: the narrated two years over a map of the galaxy (`SKIP_NARR`, voices CH4NARRATOR1-10 in `data/skipNarrVoices.js`), waking on Archiostal (`amgWake`), and the Jewel of Archamus. Orion's hunt, if Croxian died, is also still to be made.
 
 ## Still open
 
