@@ -19,7 +19,7 @@ namespace Nostravector
             [Tooltip("The file stays redacted until the save reaches this chapter.")] public int chapter = 1;
             public WandererBody body;
             [Tooltip("before: only until the two years of Chapter IV are over. after: only from then on. Empty for always.")] public string when;
-            [Tooltip("orion: only if Orion Mascar was killed after his son. gareth and gareth-turned: Gareth Williams, before and after he has become a villain. Empty for always.")] public string needs;
+            [Tooltip("orion: only if Orion Mascar was killed after his son. gareth and gareth-turned: Gareth Williams, before and after he has become a villain. left-james: only once James Brown has left Terra Imperia, and stays-james: only until then; the same for tigris, malia, croxian and silas. Empty for always.")] public string needs;
             public string stance;
             public Fact[] facts = Array.Empty<Fact>();
             public string[] text = Array.Empty<string>();
@@ -41,7 +41,16 @@ namespace Nostravector
         public Entry[] Of(Section section, ExpeditionSave save)
         {
             bool later = Era.Skipped(save), orion = Era.OrionTaken(save), turned = CompanionFile.Get("pbc-gareth")?.Turned ?? false;
-            bool Fits(string needs) => needs switch { "orion" => orion, "gareth" => !turned, "gareth-turned" => turned, _ => true };
+            bool Fits(string needs) => needs switch
+            {
+                null or "" => true,
+                "orion" => orion,
+                "gareth" => !turned,
+                "gareth-turned" => turned,
+                _ when needs.StartsWith("left-") => Era.Left(save, needs.Substring(5)),
+                _ when needs.StartsWith("stays-") => !Era.Left(save, needs.Substring(6)),
+                _ => true
+            };
             return Array.FindAll(section.entries, e => (string.IsNullOrEmpty(e.when) || e.when == "after" == later) && Fits(e.needs));
         }
 

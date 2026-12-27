@@ -6,13 +6,13 @@ namespace Nostravector
 {
     /// <summary>
     /// "Your actions will be remembered": the few choices that decide how the story ends, as in the browser game. Nyrexia Erisconos, James
-    /// Brown, Croxian Mascar and Malia de Toro, and Orion Mascar if Croxian Mascar died. Each is made once and kept in the save. What is said
+    /// Brown, Tigris, Croxian Mascar and Malia de Toro, and Orion Mascar if Croxian Mascar died. Each is made once and kept in the save. What is said
     /// afterwards depends on how they have chosen so far: the first slip is forgiven, and after that it gets less kind.
     /// </summary>
     public static class Fate
     {
-        public const string Nyrexia = "nyrexia", James = "james", Croxian = "croxian", Malia = "malia", Orion = "orion";
-        static readonly string[] Always = { Nyrexia, James, Croxian, Malia };
+        public const string Nyrexia = "nyrexia", James = "james", Tigris = "tigris", Croxian = "croxian", Malia = "malia", Orion = "orion";
+        static readonly string[] Always = { Nyrexia, James, Tigris, Croxian, Malia };
 
         /// <summary>It counts the first time, and never again.</summary>
         /// <param name="well">She was taken along; they were spared; and Orion Mascar was not.</param>
@@ -42,6 +42,7 @@ namespace Nostravector
             new[] { ("TWO WRONG TURNS", "Bold strategy. Let\u2019s see if it pays off."), ("WELL, THAT\u2019S TWO", "Interesting choices you\u2019re making.") },
             new[] { ("THREE", "Are you doing this on purpose?"), ("WOW", "Somebody, somewhere, is taking notes on this.") },
             new[] { ("FOUR", "The wrong way every time. Truly committed to the bit."), ("FOUR", "At this point the Catharsis should be sending you a thank-you card.") },
+            new[] { ("FIVE", "You had to work hard to get this far off the path."), ("FIVE", "There is hardly anybody left to disappoint.") },
             new[] { ("EVERY SINGLE ONE", "Impressive, honestly.") }
         };
 
