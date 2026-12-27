@@ -132,6 +132,19 @@ namespace Nostravector
             return new ShipDesign { number = Jewel, name = "Jewel of Archamus", kind = "THE SHIP OF ARCHAMUS", make = ShipDesign.Make.Flagship, grade = 3, shape = new Vector3(1.6f, 1.6f, 1.6f), hull = Items.Hex(0xEDE6D8), trim = Items.Hex(0xD9A94A), engine = Items.Hex(0xFFE2A0), speed = d.speed, turn = d.turn, pulse = d.pulse, range = d.range, armour = d.armour };
         }
 
+        /// <summary>Thomas Hawthorne's flagship, once she is taken, and the small ship that goes down for her: she is too long for any station.</summary>
+        public const int Cygnus = -200001, Lander = -200002;
+
+        public static ShipDesign OfCygnus() => new ShipDesign
+        {
+            number = Cygnus, name = "Cygnus Terra Imperius", kind = "FLAGSHIP", make = ShipDesign.Make.Flagship, grade = 3, shape = new Vector3(6f, 6f, 6f), hull = Items.Hex(0x565C66), trim = Items.Hex(0x86101A), engine = new Color(1f, 0.48f, 0.16f),
+            speed = 300f, pulse = 14500f * 2.6f, turn = 34f, armour = 320f, range = 9000
+        };
+        public static ShipDesign OfLander() => new ShipDesign
+        {
+            number = Lander, name = "Cygnus lander", kind = "LANDER", make = ShipDesign.Make.Courier, grade = 3, outer = false, shape = new Vector3(0.98f, 1.02f, 0.82f), hull = Items.Hex(0x3C414B), trim = Items.Hex(0x86101A), engine = new Color(1f, 0.48f, 0.16f)
+        };
+
         float forward, aft;
         Deck now;
         readonly uint seed;
@@ -144,17 +157,18 @@ namespace Nostravector
             this.ship = ship;
             jewel = ship.number == Jewel;
             seed = unchecked((uint)(ship.number * 7919 + 13));
-            bool her = ship.number == ShipDesign.Nostra;
+            bool her = ship.number == ShipDesign.Nostra, swan = ship.number == Cygnus;
             var make = ship.make;
-            half = jewel ? 9f : her ? 6.6f : make switch { ShipDesign.Make.Courier => 5.6f, ShipDesign.Make.Interceptor => 5.8f, ShipDesign.Make.Freighter => 7.6f, ShipDesign.Make.Flagship => 8.2f, _ => 6.8f };
-            if (!her && !jewel) half *= Mathf.Clamp(0.5f + 0.5f * ship.shape.x, 0.92f, 1.1f);
-            longer = her || jewel ? 1f : Mathf.Clamp(0.5f + 0.5f * ship.shape.z, 0.92f, 1.12f);
+            half = jewel || swan ? 9f : her ? 6.6f : make switch { ShipDesign.Make.Courier => 5.6f, ShipDesign.Make.Interceptor => 5.8f, ShipDesign.Make.Freighter => 7.6f, ShipDesign.Make.Flagship => 8.2f, _ => 6.8f };
+            if (!her && !jewel && !swan) half *= Mathf.Clamp(0.5f + 0.5f * ship.shape.x, 0.92f, 1.1f);
+            longer = her || jewel || swan ? 1f : Mathf.Clamp(0.5f + 0.5f * ship.shape.z, 0.92f, 1.12f);
             // Some of her sisters have everything the other way round
-            side = !her && !jewel && Luck("side") < 0.5f ? -1 : 1;
+            side = !her && !jewel && !swan && Luck("side") < 0.5f ? -1 : 1;
             lift = new Vector2(side * (Corridor + 1.6f), 0f);
             landing = new Vector2(side * 0.5f, 0f);
 
             if (jewel) Archamus();
+            else if (swan) TheCygnus();
             else if (her) TheNostra();
             else switch (make)
             {
@@ -243,6 +257,26 @@ namespace Nostravector
             Begin("Engines and cargo", Quarter.Workshop);
             Ahead(Quarter.Hold, 15f, 1f, 6.2f);
             Behind(Quarter.Core, 12f, 0.92f, 6.4f);
+        }
+
+        /// <summary>The part of the Cygnus that her captain lives in. The five decks where her soldiers were are below it, and the lift goes there.</summary>
+        void TheCygnus()
+        {
+            Begin("Command deck", Quarter.War);
+            Ahead(Quarter.Charts, 10f, 1f, 4.6f); Ahead(Quarter.Cockpit, 9f, 0.74f, 5f);
+            Behind(Quarter.Cabin, 9f, 0.86f, 4.2f);
+            Begin("Officers\u2019 deck", Quarter.Comms);
+            Ahead(Quarter.Lounge, 8.4f, 0.90f, 4.2f); Ahead(Quarter.Garden, 9f, 0.86f, 4.8f);
+            Behind(Quarter.Lab, Quarter.Bunks, 7.4f);
+            Begin("Crew deck", Quarter.Medical);
+            Ahead(Quarter.Mess, 11f, 1f, 4.2f);
+            Behind(Quarter.Bunks, Quarter.Bunks, 7.4f); Behind(Quarter.Bunks, Quarter.Bunks, 7.4f);
+            Begin("Guns and reactor", Quarter.Workshop);
+            Ahead(Quarter.Battery, Quarter.Armoury, 6.4f);
+            Behind(Quarter.Core, 14f, 0.92f, 6.4f);
+            Begin("Hangar bay", Quarter.Armoury);
+            Ahead(Quarter.Hold, 19f, 1f, 6.6f);
+            Behind(Quarter.Battery, Quarter.Workshop, 6.4f);
         }
 
         void Archamus()

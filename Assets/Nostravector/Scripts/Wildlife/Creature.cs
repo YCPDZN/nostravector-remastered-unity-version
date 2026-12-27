@@ -72,6 +72,14 @@ namespace Nostravector
             skin.motionVectorGenerationMode = MotionVectorGenerationMode.Camera;
         }
 
+        /// <summary>One whose body comes from somewhere else, and is moved there (Space/Trooper.cs).</summary>
+        protected Creature(Kind kind, Transform root, Vector3 at, float heading)
+        {
+            this.kind = kind; this.root = root; this.at = at; this.heading = heading;
+            goal = at;
+            size = 1f;
+        }
+
         static Model Of(Kind kind, bool plain)
         {
             if (models.TryGetValue(kind, out var known) && known.mesh != null) return known;
@@ -99,7 +107,7 @@ namespace Nostravector
         public void Moved() => heightAt = float.MinValue;
 
         /// <summary>Moves the bones. Animals far away hold still for some frames at a time.</summary>
-        public void Pose(float dt, bool bend)
+        public virtual void Pose(float dt, bool bend)
         {
             stance.clock += dt;
             stance.speed = speed / size;
@@ -120,7 +128,7 @@ namespace Nostravector
             for (int i = 0; i < bones.Length; i++) bones[i].localRotation = turns[i];
         }
 
-        public void Remove() { if (root != null) Object.Destroy(root.gameObject); }
+        public virtual void Remove() { if (root != null) Object.Destroy(root.gameObject); }
     }
 
     /// <summary>Animals that belong together, and the patch of the planet they belong to.</summary>

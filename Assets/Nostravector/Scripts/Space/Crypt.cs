@@ -19,7 +19,8 @@ namespace Nostravector
             heat = 0.75f, pools = 0f, pillars = 0f, glass = 0f, gloss = 0.7f, light = 0.72f, lives = System.Array.Empty<string>()
         };
 
-        public struct Line { public string text; public int voice; public string Recording => "James/Jam_" + voice; }
+        /// <summary>Something that is said. Without a place of its own the recording is one of James Brown's, and an empty one means that there is none.</summary>
+        public struct Line { public string text, at; public int voice; public string Recording => at ?? "James/Jam_" + voice; }
         static Line L(int voice, string text) => new Line { voice = voice, text = text };
 
         public static readonly Line

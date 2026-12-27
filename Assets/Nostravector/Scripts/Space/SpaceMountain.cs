@@ -28,6 +28,7 @@ namespace Nostravector
         {
             get
             {
+                if (cave != null && cave.aboard) return Storming;
                 if (cave != null && cave.deep) return pont == null ? "Climb back up to the station" : Fights ? "Beat James Brown" : "James Brown is waiting";
                 if (cave != null)
                 {
@@ -56,16 +57,32 @@ namespace Nostravector
             save.station.khazglar = false;
             save.station.company.Remove("khazglar");
             space.system = "sol";
-            if (at is "charon" or "citadel" or "james" or "return" or "hak")
+            if (at is "charon" or "citadel" or "james" or "return" or "hak" || at.StartsWith("cygnus"))
             {
                 save.station.khazglar = save.station.imperarch = true;
                 save.station.climbed = Olympus.Floors;
                 save.station.company.Add("khazglar");
-                if (at is "james" or "return" or "hak") save.station.charon = save.station.charonMet = save.station.jamesRisen = true;
+                if (at is "james" or "return" or "hak" || at.StartsWith("cygnus")) save.station.charon = save.station.charonMet = save.station.jamesRisen = true;
                 if (at == "james")
                 {
                     if (save.belongings.InHand == null) { save.belongings.Add("weapon.sword.obsidian", 1); save.belongings.HoldNext(1); }
                     ComesDown();
+                    return;
+                }
+                if (at.StartsWith("cygnus"))
+                {
+                    var story = save.station;
+                    story.jamesBeaten = story.jamesSpared = story.charonBack = story.hakCalled = story.hakMet = true;
+                    if (save.belongings.InHand == null) { save.belongings.Add("weapon.sword.obsidian", 1); save.belongings.HoldNext(1); }
+                    string where_ = at.Substring(6);
+                    int floor_ = where_ == "" ? 0 : where_ is "bridge" or "tigris" ? Cygnus.Bridge : where_ == "helm" ? -1 : Crypt.Floor + int.Parse(where_);
+                    story.cygnusDecks = floor_ > 0 ? floor_ - Cygnus.First : 0;
+                    story.cygnusFake = where_ is "tigris" or "helm"; story.cygnusTaken = where_ == "helm";
+                    space.docked = false; space.ground = new Grounded();
+                    if (floor_ < 0) { hangar.Grants(Decks.Cygnus); hangar.Fly(hangar.Count - 1); }
+                    Arrive(false);
+                    if (floor_ >= 0 && InSol(Cygnus.World) is Heavens.Body near_) { here = CygnusPlace(near_) - (double3)(float3)(CygnusTurn(near_) * new Vector3(-420f, -60f, 260f)); heading = Quaternion.LookRotation((Vector3)(float3)math.normalize(CygnusPlace(near_) - here)); Settle(); }
+                    if (floor_ > 0) StartCoroutine(Storms(floor_));
                     return;
                 }
                 if (at is "return" or "hak") save.station.jamesBeaten = save.station.jamesSpared = true;
@@ -160,6 +177,7 @@ namespace Nostravector
         void HermitMark(Action<double3, float, string, Color> mark)
         {
             CourtMark(mark);
+            if (ToCygnus && InSol(Cygnus.World) is Heavens.Body under) mark(CygnusPlace(under), 80f, Cygnus.Name, Gold);
             if (Claimed && Mars is Heavens.Body his) mark(his.at, his.radius, "Mars", Gold);
             if (!Seeks || !(Mars is Heavens.Body m)) return;
             bool seen = Vector3.Dot((Vector3)(float3)math.normalize(here - m.at), Olympus.Shelf) > m.radius / (float)math.length(here - m.at) * 0.96f;
@@ -281,17 +299,19 @@ namespace Nostravector
             // Far from any world, so that nothing of them is left around
             here = heavens.stationAt;
             engine.volume = 0f;
-            inside = new GameObject("Olympus Mons").transform;
+            inside = new GameObject(floor > Crypt.Floor ? Cygnus.Name : "Olympus Mons").transform;
             inside.SetParent(transform, false);
             cave = new Cavern(floor);
             cavern = new CavernView(cave, inside);
             if (impacts == null) impacts = Impacts.Begin();
-            beasts = new MarsBeasts(cave, inside, impacts, (clip, loud, pitch) => Sound(clip, loud, pitch)) { Bites = Bitten, Fallen = Felled, Prey = Preyed };
-            bool stands = floor < Olympus.Floors && save.station.climbed < floor;
+            beasts = new MarsBeasts(cave, inside, impacts, (clip, loud, pitch) => Sound(clip, loud, pitch)) { Bites = Bitten, Fallen = Felled, Prey = Preyed, Enlists = Enlists, Speaks = (one, text) => { party?.Hush(); ui.Speak(one.name.ToUpperInvariant(), text); } };
+            bool stands = !cave.throne && Cleared < floor;
             if (!cave.throne) beasts.Fill(stands);
             cavern.Opens(!stands);
             if (cave.cache.HasValue && !space.dug.Contains(CacheKey)) Pack(cave.cache.Value);
-            if (rumble == null) { rumble = gameObject.AddComponent<AudioSource>(); rumble.loop = true; rumble.clip = Sounds.Gale(); rumble.pitch = 0.42f; }
+            if (rumble == null) { rumble = gameObject.AddComponent<AudioSource>(); rumble.loop = true; }
+            rumble.clip = cave.aboard ? Sounds.Engine() : Sounds.Gale();
+            rumble.pitch = 0.42f;
             rumble.volume = 0.10f * GameSettings.Master * GameSettings.Effects;
             rumble.Play();
 
@@ -310,11 +330,17 @@ namespace Nostravector
             facingOff = null;
             Meet();
             Allies();
-            if (cave.deep) Forge(); else if (cave.throne) Throne();
+            if (cave.deep) Forge(); else if (cave.aboard) Mans(); else if (cave.throne) Throne();
             cavern.Tick(feet, key, 0.01f);
         }
 
-        string CacheKey => $"olympus/{cave.floor}";
+        string CacheKey => cave.aboard ? $"cygnus/{Cygnus.Deck(cave.floor)}" : $"olympus/{cave.floor}";
+        /// <summary>The highest floor that they have cleared, of the mountain or of the Cygnus.</summary>
+        int Cleared
+        {
+            get => cave.aboard ? Crypt.Floor + save.station.cygnusDecks : save.station.climbed;
+            set { if (cave.aboard) save.station.cygnusDecks = Mathf.Min(value - Crypt.Floor, Cygnus.Decks); else save.station.climbed = value; }
+        }
         Transform bundle;
 
         /// <summary>Somebody has been here before, and did not take everything along.</summary>
@@ -324,6 +350,12 @@ namespace Nostravector
             bundle.SetParent(inside, false);
             bundle.localPosition = at;
             var pen = new Pen().Seed(cave.floor);
+            if (cave.aboard)
+            {
+                pen.Paint(Items.Hex(0x4A2A2E)).Box(0f, 0.34f, 0f, 1.1f, 0.62f, 0.7f, 0.96f).Paint(Items.Hex(0x1A1C22)).Box(-0.36f, 0.34f, 0f, 0.09f, 0.66f, 0.74f).Box(0.36f, 0.34f, 0f, 0.09f, 0.66f, 0.74f).Shine(Gold).Box(0f, 0.5f, -0.36f, 0.24f, 0.10f, 0.03f);
+                Shown.Under(bundle, pen, "Pack", false);
+                return;
+            }
             pen.Paint(Items.Hex(0x6A5238)).Boulder(new Vector3(0f, 0.30f, 0f), new Vector3(0.75f, 0.72f, 0.55f), 0.08f).Paint(Items.Hex(0x3A2A1C)).Box(0f, 0.46f, 0.26f, 0.5f, 0.26f, 0.12f).Box(-0.2f, 0.34f, 0.02f, 0.06f, 0.70f, 0.60f).Box(0.2f, 0.34f, 0.02f, 0.06f, 0.70f, 0.60f);
             pen.Paint(Items.Hex(0xA08868)).Tube(new Vector3(-0.42f, 0.68f, 0f), new Vector3(0.42f, 0.68f, 0f), 0.13f, 0.13f, 10);
             pen.Shine(cave.look.vein).Crystal(new Vector3(0.62f, 0f, 0.2f), new Vector3(0.3f, 1f, 0.1f), 0.07f, 0.5f);
@@ -346,6 +378,7 @@ namespace Nostravector
         /// <summary>That floor is gone, and everybody on it.</summary>
         void Crumble()
         {
+            if (cave != null && cave.aboard) Quietens();
             Unthrone();
             folk.EndDuel();
             Unmeet();
@@ -458,14 +491,16 @@ namespace Nostravector
             // What those with them have to say about it, unless the hermit is talking
             if (!scripted && voice_?.isPlaying != true) party?.Battle(Fights || beasts.Nearest(feet, 16f) != null, vigour / MostVigour, dt, true, !cave.throne);
             if (scripted) { ui.Prompt(null); return; }
-            if (!cave.throne && save.station.climbed < cave.floor && (prowls -= dt) <= 0f) { prowls = 55f; if (beasts.Left < 5) beasts.Prowl(feet, 1 + Mathf.Min(2, cave.floor / 3 + 1)); }
+            if (cave.aboard && !cave.throne) Chased(dt);
+            if (!cave.throne && Cleared < cave.floor && (prowls -= dt) <= 0f) { prowls = 55f; if (beasts.Left < 5) beasts.Prowl(feet, 1 + Mathf.Min(2, cave.floor / 3 + 1)); }
 
             if (airborne || Pocketed) { ui.Prompt(null); return; }
             string offer = null;
             Action does = null;
             float Off(Vector3 at) => new Vector2(at.x - feet.x, at.z - feet.z).magnitude;
             bool awake = beasts.Nearest(feet, 14f) != null || Fights;
-            if (cave.deep) { if (Off(cave.up + cave.upWay) < 2.4f && !Fights) { offer = "Climb back up to the station"; does = () => StartCoroutine(Climbs()); } else if (!Fights) Offers(ref offer, ref does, true); }
+            if (cave.aboard) Aboards_(ref offer, ref does, Off, awake);
+            else if (cave.deep) { if (Off(cave.up + cave.upWay) < 2.4f && !Fights) { offer = "Climb back up to the station"; does = () => StartCoroutine(Climbs()); } else if (!Fights) Offers(ref offer, ref does, true); }
             else if (Off(cave.up + cave.upWay) < 2.4f && !(cave.throne && khaz != null))
             {
                 if (cave.throne) { offer = "Walk down the mountain"; does = () => StartCoroutine(Leave(null, null)); }
@@ -585,14 +620,15 @@ namespace Nostravector
         {
             var at = one.body.at + new Vector3(0f, one.sort.chest, 0f);
             haunt?.life.Burst(at, one.warden ? 0.8f : 0.35f, one.warden ? 14 : 6);
-            Teach(one.sort.worth * (one.warden ? 4f : 1f) * (1f + 0.12f * (cave.floor - 1)));
+            Teach(one.sort.worth * (one.warden ? 4f : 1f) * (1f + 0.12f * (Mathf.Min(cave.floor, Olympus.Floors) - 1)));
             if (facingOff == one) facingOff = null;
             if (voice_?.isPlaying != true) party?.Felled(striker);
             if (!one.warden) return;
-            save.station.climbed = Mathf.Max(save.station.climbed, cave.floor);
+            Cleared = Mathf.Max(Cleared, cave.floor);
             cavern.Opens(true);
-            cavern.flash = 1f;
+            cavern.flash = cave.aboard ? 0f : 1f;
             Sound(warp, 0.4f, 0.6f);
+            if (cave.aboard) { ui.Notice("THE LIFT IS OPEN", one.name.ToUpperInvariant() + " IS BEATEN", 5f, cave.floor == Cygnus.Bridge - 1 ? "It goes up to the bridge" : "Whoever kneels is waiting for you to decide"); Snapshot(); return; }
             ui.Notice("THE WAY UP IS OPEN", cave.look.warden.ToUpperInvariant() + " HAS FALLEN", 5f, cave.floor == Olympus.Floors - 1 ? "Only the hermit is left above you" : "");
             Snapshot();
         }
@@ -612,7 +648,7 @@ namespace Nostravector
         void Held(MarsBeasts.One foe)
         {
             if (foe == null) return;
-            folk.Duel(foe.Name(cave), foe.health / foe.most, 1f, vigour / MostVigour, 1f, foe.body.at + new Vector3(0f, foe.sort.chest * foe.scale, 0f), false, foe.does is MarsBeasts.Does.Gathers, foe.does is MarsBeasts.Does.Recovers, view, Olympus.LevelOf(cave.floor) + (foe.warden ? 2 : 0), save.growth.Level);
+            folk.Duel(foe.Name(cave), foe.health / foe.most, 1f, vigour / MostVigour, 1f, foe.body.at + new Vector3(0f, foe.sort.chest * foe.scale, 0f), false, foe.does is MarsBeasts.Does.Gathers, foe.does is MarsBeasts.Does.Recovers, view, foe.level > 0 ? foe.level : (cave.aboard ? Cygnus.LevelOf(cave.floor) : Olympus.LevelOf(cave.floor)) + (foe.warden ? 2 : foe.elite ? 1 : 0), save.growth.Level);
             folk.Hold(Weapon_, Mathf.CeilToInt(vigour), Mathf.RoundToInt(MostVigour));
         }
         string Weapon_ => camping?.InHand is string id && id.Length > 0 ? Items.Name(id) : "Bare hands";
@@ -635,6 +671,7 @@ namespace Nostravector
             black = 1f;
             walker.collapse = 0f;
             bool orion = allies.Exists(a => a.who.file.id == "orion"), at = cave.throne && (khaz != null || pont != null);
+            Overcome();
             if (at && pont != null) RetriesJames();
             else if (at) Retries();
             else
@@ -651,7 +688,7 @@ namespace Nostravector
             foreach (var g in guests) g.down = 0f;
             for (float t = 0f; t < 0.7f; t += Time.deltaTime) { black = 1f; ui.Black = 1f; yield return null; }
             scripted = false;
-            ui.Notice(orion ? "ORION DRAGGED YOU" : "YOU CAME ROUND", at ? "BACK TO THE GATE" : "BACK TO THE STAIRS", 4f, at ? pont != null ? "James Brown is waiting for you to get up" : "Khazglar is waiting for you to get up" : "");
+            ui.Notice(orion ? "ORION DRAGGED YOU" : "YOU CAME ROUND", cave.aboard ? "BACK TO THE LIFT" : at ? "BACK TO THE GATE" : "BACK TO THE STAIRS", 4f, at ? pont != null ? pont.who.waits : "Khazglar is waiting for you to get up" : "");
         }
 
         // ------------------------------------------------------------ those who came along

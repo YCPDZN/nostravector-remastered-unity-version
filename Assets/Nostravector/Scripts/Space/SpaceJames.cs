@@ -18,6 +18,31 @@ namespace Nostravector
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void NotBelow() => Below = false;
 
+        /// <summary>Who it is that fights like this. Two more of them stand on the bridge of the Cygnus (SpaceCygnus.cs).</summary>
+        class Rival
+        {
+            public string id, name, title, arms, hint, second, third, waits, her = "his";
+            public Color light = new Color(1f, 0.16f, 0.17f);
+            public Crypt.Line begins, speaks2, speaks3, beaten, spared;
+            /// <summary>How long each move and each rest takes, against James Brown's, and how likely each move is.</summary>
+            public float slow = 1f;
+            /// <summary>How much of their strength comes back each time the player goes down. As much as the player takes off in one life, and the fight never ends.</summary>
+            public float mends = 0.4f;
+            public float reaps = 1f, charges = 1f, leaps = 1f, volleys = 1f, blinks = 1f, spirals = 1f, drags = 1f;
+            /// <summary>The ground shakes with them, and the roof comes down. Not for somebody who only looks the part.</summary>
+            public bool grand = true;
+            /// <summary>So many blows of the player fell them, whatever they are struck with. 0 for somebody who has to be worn down.</summary>
+            public int frail;
+            public string Caps => name.ToUpperInvariant();
+        }
+
+        static readonly Rival Brown = new Rival
+        {
+            id = "james", name = "James Brown", title = "Pontifex Maximus of Terra Imperia", arms = "weapon.scythe.pontifex", hint = "Space to roll out of a ring or off his line, right mouse button to guard",
+            second = "THE ICE IS COMING DOWN", third = "HE WILL DRAG YOU WITH HIM", waits = "James Brown is waiting for you to get up",
+            begins = Crypt.Begins, speaks2 = Crypt.Second, speaks3 = Crypt.Third, beaten = Crypt.Beaten, spared = Crypt.Spared
+        };
+
         class Pont
         {
             public enum Does { Waits, Stalks, Reaps, Charges, Leaps, Volleys, Blinks, Drags, Spirals, Rests, Howls, Kneels }
@@ -29,6 +54,7 @@ namespace Nostravector
             public int phase = 1, whom, level;
             public Does last = Does.Waits, does = Does.Waits;
             public bool fights, struck, sudden;
+            public Rival who;
             public Vector3 Chest => at + new Vector3(0f, up + 1.35f, 0f);
             public void Set(Does what) { does = what; time = 0f; struck = false; }
 
@@ -81,6 +107,21 @@ namespace Nostravector
         /// <summary>The chamber has been put up, and he stands in the middle of it.</summary>
         void Forge()
         {
+            Kindles();
+            if (save.station.jamesBeaten) return;
+            int level = Mathf.Max(18, save.growth.Level);
+            pont = new Pont { who = Brown, level = level, hard = 1f + 0.012f * (level - 18), most = 4700f * Levels.Might(level - 15) };
+            pont.health = pont.most;
+            pont.actor = PrologueActor.Cast("James Brown", CompanionFile.Get("james-ti").Look(catalog), catalog, inside);
+            pont.actor.pace = 0f;
+            pont.actor.Wield(Brown.arms);
+            kindled = 1f;
+            Awaits();
+        }
+
+        /// <summary>The rings, lines and lights that such a fight needs.</summary>
+        void Kindles()
+        {
             curtain = new Streak[7];
             for (int i = 0; i < curtain.Length; i++) curtain[i] = Streak.Begin(inside, i % 2 == 0 ? new Color(1f, 0.10f, 0.12f) : new Color(0.62f, 0.72f, 1f), Streak.Kind.Aurora, "Curtain", 12);
             curtained = 0f;
@@ -97,22 +138,13 @@ namespace Nostravector
             waved = 9f;
             beatClip ??= Sounds.Heart();
             if (voice_ == null) { voice_ = gameObject.AddComponent<AudioSource>(); voice_.playOnAwake = false; }
-            if (save.station.jamesBeaten) return;
-            int level = Mathf.Max(18, save.growth.Level);
-            pont = new Pont { level = level, hard = 1f + 0.012f * (level - 18), most = 4700f * Levels.Might(level - 15) };
-            pont.health = pont.most;
-            pont.actor = PrologueActor.Cast("James Brown", CompanionFile.Get("james-ti").Look(catalog), catalog, inside);
-            pont.actor.pace = 0f;
-            pont.actor.Wield("weapon.scythe.pontifex");
-            kindled = 1f;
-            Awaits();
         }
 
         /// <summary>With his back to them, in front of the slab he was made on.</summary>
         void Awaits()
         {
             pont.Set(Pont.Does.Waits);
-            pont.at = Cavern.Centre + new Vector3(0f, 0f, 9f);
+            pont.at = Cavern.Centre + new Vector3(0f, 0f, cave.aboard ? 13f : 9f);
             pont.yaw = 0f; pont.up = pont.pace = 0f;
         }
 
@@ -157,7 +189,7 @@ namespace Nostravector
         /// <summary>The furnace in his chest: it lights the ice around him, and one can hear it.</summary>
         void Burns(float dt)
         {
-            if (furnace == null) return;
+            if (furnace == null || !cave.deep) return;
             var a = pont?.actor ?? corpse;
             if (a == null || !a.Body.gameObject.activeInHierarchy) { furnace.Hide(); ember_.intensity = 0f; return; }
             float fast = pont == null ? 0.6f : pont.fights ? 1.2f + 0.45f * pont.phase : 1f, beat = Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Time.time * Mathf.PI * fast)), 4f);
@@ -175,17 +207,20 @@ namespace Nostravector
         // ------------------------------------------------------------ what he has to say
 
         /// <summary>One line of his. The scene stands still around it.</summary>
-        IEnumerator Growls(Crypt.Line line, Action<float, float> film)
+        IEnumerator Growls(Crypt.Line line, Action<float, float> film) => Growls(line, film, pont.who.Caps, pont.actor);
+
+        /// <param name="who">Whoever moves their mouth, or null.</param>
+        IEnumerator Growls(Crypt.Line line, Action<float, float> film, string name, PrologueActor who)
         {
-            var clip = Resources.Load<AudioClip>(line.Recording);
+            var clip = line.at == "" ? null : Resources.Load<AudioClip>(line.Recording);
             float length = clip != null ? clip.length : line.text.Length * 0.062f + 1.2f, rate = Mathf.Clamp(length * 0.82f / line.text.Length, 0.012f, 0.075f);
             if (clip != null) { voice_.clip = clip; voice_.volume = GameSettings.Master; voice_.Play(); }
-            pont.actor.Body.Speak(voice_, line.text, length);
-            folk.Speak("JAMES BROWN", false);
+            who?.Body.Speak(voice_, line.text, length);
+            folk.Speak(name, false);
             yield return null;
             for (float t = 0f; t < length + 0.5f; t += Time.deltaTime)
             {
-                if (cave == null || pont == null) yield break;
+                if (cave == null || pont == null && corpse == null) yield break;
                 if (Skips_()) { skipped_ = true; break; }
                 if (Onward_()) { if (t >= line.text.Length * rate) break; t = line.text.Length * rate; }
                 folk.Type(line.text, (int)(t / rate));
@@ -194,17 +229,17 @@ namespace Nostravector
                 yield return null;
             }
             voice_.Stop();
-            pont.actor.Body.Hush();
+            if (who != null) who.Body.Hush();
         }
 
         /// <summary>He says something while the fight goes on.</summary>
         void Roars(Crypt.Line line)
         {
-            var clip = Resources.Load<AudioClip>(line.Recording);
+            var clip = line.at == "" ? null : Resources.Load<AudioClip>(line.Recording);
             party?.Hush();
             if (clip != null) { voice_.clip = clip; voice_.volume = GameSettings.Master; voice_.Play(); }
             pont.actor.Body.Speak(voice_, line.text, clip != null ? clip.length : 3f);
-            ui.Speak("JAMES BROWN", line.text);
+            ui.Speak(pont.who.Caps, line.text);
         }
 
         /// <summary>They have come close enough. The way back closes, and he turns round.</summary>
@@ -219,6 +254,7 @@ namespace Nostravector
             folk.EndDuel();
             party?.Hush(true);
             regards = pont.at;
+            if (cave.aboard) Plays_();
             var stand = new Vector3(Mathf.Clamp(feet.x, -3f, 3f), 0f, Mathf.Max(feet.z, Cavern.HallLong + 7f));
             feet = stand;
             Gathers(stand);
@@ -239,7 +275,7 @@ namespace Nostravector
                 pont.at = Vector3.Lerp(from, goal, Mathf.SmoothStep(0f, 1f, k));
                 pont.pace = dt > 0f ? Mathf.Min(3.4f, (pont.at - was).magnitude / dt) : 0f;
                 regards = pont.at;
-                if (!rings && t > 0.6f) { rings = true; cavern.flash = 1.2f; Sound(thud, 0.8f, 0.5f); }
+                if (!rings && t > 0.6f) { rings = true; if (pont.who.grand) { cavern.flash = 1.2f; Sound(thud, 0.8f, 0.5f); } }
                 Holds(dt);
                 if (t < 1.7f) Shoots(pont.at + new Vector3(1.6f, 1.2f, 2.9f - 0.2f * t), pont.at + new Vector3(0f, 1.6f, 0f), 40f);
                 else Shoots(feet + new Vector3(1.5f, 1.85f, -2.4f), pont.at + new Vector3(0f, 1.35f, 0f), Mathf.Lerp(44f, 34f, k));
@@ -249,9 +285,17 @@ namespace Nostravector
             pont.at = goal; pont.yaw = 180f; pont.pace = 0f; pont.actor.hunch = pont.actor.headPitch = 0f;
             regards = pont.at;
             folk.Skip(true);
-            if (!skipped_ && !hisSaid) yield return Growls(Crypt.Begins, Around_him(0));
+            if (pont.who == Double) yield return Debates();
+            else if (!skipped_ && !hisSaid) yield return Growls(pont.who.begins, Around_him(0));
             if (pont == null) yield break;
             hisSaid = true;
+            Squares();
+        }
+        bool hisSaid;
+
+        /// <summary>Everything has been said, and it begins.</summary>
+        void Squares()
+        {
             folk.Hush();
             folk.Skip(false);
             staged = scripted = false;
@@ -267,9 +311,8 @@ namespace Nostravector
             pont.Set(Pont.Does.Stalks);
             unhurt = 0f;
             foreach (var a in allies) a.next = Random.Range(0.5f, 1.6f);
-            ui.Notice("PONTIFEX MAXIMUS OF TERRA IMPERIA", "JAMES BROWN", 3.5f, "Space to roll out of a ring or off his line, right mouse button to guard");
+            ui.Notice(pont.who.title.ToUpperInvariant(), pont.who.Caps, 3.5f, pont.who.hint);
         }
-        bool hisSaid;
 
         /// <summary>Those with them stand on either side.</summary>
         void Gathers(Vector3 stand)
@@ -325,11 +368,12 @@ namespace Nostravector
             }
             k.whom = can[Random.Range(0, can.Count)];
             float far = (Flat(Whom(k.whom)) - Flat(k.at)).magnitude;
+            var w = k.who;
             var wish = new List<(Pont.Does what, float much)>
             {
-                (Pont.Does.Reaps, far < 4.6f ? 5f : 0f), (Pont.Does.Charges, far > 5f ? 3f : 0.6f), (Pont.Does.Leaps, far > 3.5f && far < 13f ? 2f : 0f),
-                (Pont.Does.Volleys, far > 5f ? 2f : 0.7f), (Pont.Does.Blinks, far > 6f ? 2.2f : 1f), (Pont.Does.Stalks, far > 4.6f && far < 9f ? 1f : 0f),
-                (Pont.Does.Spirals, k.phase >= 2 ? 1.1f : 0f), (Pont.Does.Drags, k.phase >= 3 ? 2.4f : 0f)
+                (Pont.Does.Reaps, far < 4.6f ? 5f * w.reaps : 0f), (Pont.Does.Charges, (far > 5f ? 3f : 0.6f) * w.charges), (Pont.Does.Leaps, far > 3.5f && far < 13f ? 2f * w.leaps : 0f),
+                (Pont.Does.Volleys, (far > 5f ? 2f : 0.7f) * w.volleys), (Pont.Does.Blinks, (far > 6f ? 2.2f : 1f) * w.blinks), (Pont.Does.Stalks, far > 4.6f && far < 9f ? 1f : 0f),
+                (Pont.Does.Spirals, k.phase >= 2 ? 1.1f * w.spirals : 0f), (Pont.Does.Drags, k.phase >= 3 ? 2.4f * w.drags : 0f)
             };
             float all = 0f;
             for (int i = 0; i < wish.Count; i++) { if (wish[i].what == k.last && wish[i].what != Pont.Does.Reaps) wish[i] = (wish[i].what, 0f); all += wish[i].much; }
@@ -348,7 +392,7 @@ namespace Nostravector
             switch (next)
             {
                 case Pont.Does.Stalks: k.next = Random.Range(0.6f, 1.3f); break;
-                case Pont.Does.Reaps: k.actor.haste = 1f; k.actor.Attack(k.sudden ? 0.34f : k.phase == 3 ? 0.42f : 0.60f); Sound(swing, 0.4f, 0.7f); break;
+                case Pont.Does.Reaps: k.actor.haste = 1f; k.actor.Attack((k.sudden ? 0.34f : k.phase == 3 ? 0.42f : 0.60f) * k.who.slow); Sound(swing, 0.4f, 0.7f); break;
                 case Pont.Does.Charges: Aims(); Sound(motor, 0.5f, 1.9f); break;
                 case Pont.Does.Leaps: k.actor.squash = 1f; k.to = cave.Inside(Whom(k.whom), 0.8f); break;
                 case Pont.Does.Blinks: Sound(warp, 0.7f, 1.3f); impacts.Hit(k.Chest, Vector3.up, Void_, 1f); break;
@@ -371,7 +415,7 @@ namespace Nostravector
         {
             var k = pont;
             var a = k.actor;
-            float swift = k.phase == 3 ? 1.3f : k.phase == 2 ? 1.14f : 1f;
+            float swift = (k.phase == 3 ? 1.3f : k.phase == 2 ? 1.14f : 1f) / k.who.slow;
             k.time += dt;
             k.pace = 0f;
             k.blinked = Mathf.Max(0f, k.blinked - dt);
@@ -387,7 +431,7 @@ namespace Nostravector
                     Turn_(300f);
                     if (far > 2.8f)
                     {
-                        k.pace = (3.6f + 0.7f * (k.phase - 1)) * (far > 9f ? 1.5f : 1f);
+                        k.pace = (3.6f + 0.7f * (k.phase - 1)) * (far > 9f ? 1.5f : 1f) / k.who.slow;
                         var way = Ahead(k.yaw);
                         k.at = cave.Inside(k.at + new Vector3(way.x, 0f, way.y) * (k.pace * dt), 0.5f);
                     }
@@ -397,9 +441,9 @@ namespace Nostravector
                 case Pont.Does.Reaps:
                 {
                     // All the way round
-                    float wind = k.sudden ? 0.62f : k.phase == 3 ? 0.72f : 0.95f;
+                    float wind = (k.sudden ? 0.62f : k.phase == 3 ? 0.72f : 0.95f) * k.who.slow;
                     if (!k.struck) { Turn_(220f); Marks_(k.at, Pont.Reap, k.time / wind); ring = true; if (far > 2.6f) { var on_ = Ahead(k.yaw); k.at = cave.Inside(k.at + new Vector3(on_.x, 0f, on_.y) * (2.6f * dt), 0.5f); } }
-                    if (!k.struck && (a.Struck || k.time > 1.8f)) { k.struck = true; Reaped(k.at); }
+                    if (!k.struck && (a.Struck || k.time > 1.8f * k.who.slow)) { k.struck = true; Reaped(k.at); }
                     if (k.struck && !a.Attacking) { bool again = k.phase > 1 && !k.sudden && far < 5f && Random.value < 0.4f; k.sudden = again; if (again) Starts(Pont.Does.Reaps); else Rest_(0.8f / swift); }
                     break;
                 }
@@ -555,7 +599,7 @@ namespace Nostravector
                 var off = Flat(feet) - Flat(k.at);
                 if (off.magnitude < 0.75f) { off = off.sqrMagnitude > 0.001f ? off.normalized * 0.75f : Vector2.down * 0.75f; feet = cave.Inside(k.at + new Vector3(off.x, 0f, off.y), 0.38f); }
             }
-            if (k.phase >= 2 && (icefall -= dt) <= 0f)
+            if (k.phase >= 2 && k.who.grand && (icefall -= dt) <= 0f)
             {
                 icefall = k.phase == 3 ? 3.4f : 5.2f;
                 Drops(feet + new Vector3(going.x, 0f, going.y) * 0.5f);
@@ -606,7 +650,7 @@ namespace Nostravector
         void Shoots_(float heading, float speed)
         {
             var way = Way3(heading);
-            bolts_.Add(new Bolt_ { at = pont.at + way * 0.7f + new Vector3(0f, 1.15f, 0f), way = way * speed, life = 26f / speed, ball = Streak.Begin(inside, Blood_, Streak.Kind.Ball, "Bolt"), tail = Streak.Begin(inside, Blood_, Streak.Kind.Stripe, "Tail") });
+            bolts_.Add(new Bolt_ { at = pont.at + way * 0.7f + new Vector3(0f, 1.15f, 0f), way = way * speed, life = 26f / speed, ball = Streak.Begin(inside, pont.who.light, Streak.Kind.Ball, "Bolt"), tail = Streak.Begin(inside, pont.who.light, Streak.Kind.Stripe, "Tail") });
         }
 
         void Volleyed(float dt)
@@ -644,11 +688,13 @@ namespace Nostravector
             var gap = Flat(k.at) - Flat(from);
             if (gap.magnitude > 1.9f + further || gap.magnitude > 0.8f && Mathf.Abs(Mathf.DeltaAngle(heading, Direction(gap))) > sweep + 14f) return null;
             if (k.does == Pont.Does.Rests) hurt *= 1.25f;
+            // He is not worn down: a few blows of the player do it, and those with them only help
+            if (k.who.frail > 0) hurt = k.most / k.who.frail * ((Flat(from) - Flat(feet)).sqrMagnitude < 0.04f ? 1f : 0.2f);
             k.health -= hurt;
             k.wound += hurt;
             impacts.Hit(k.Chest, new Vector3(gap.x, 0f, gap.y).normalized, Blood_, Mathf.Clamp01(hurt / 70f));
-            if (k.wound > k.most * 0.075f && k.does is Pont.Does.Stalks or Pont.Does.Rests) { k.wound = 0f; k.actor.Flinch(0f, 0.8f); Rest_(0.7f); }
-            if (k.health <= 0f) { k.health = 0f; StartCoroutine(Falls_()); }
+            if (k.wound > k.most * 0.075f && k.who.frail == 0 && k.does is Pont.Does.Stalks or Pont.Does.Rests) { k.wound = 0f; k.actor.Flinch(0f, 0.8f); Rest_(0.7f); }
+            if (k.health <= 0f) { k.health = 0f; StartCoroutine(k.who == Double ? Unmasked() : Falls_()); }
             else if (k.phase == 1 && k.health < k.most * 0.64f) Grows(2);
             else if (k.phase == 2 && k.health < k.most * 0.32f) Grows(3);
             return k.Chest;
@@ -659,9 +705,11 @@ namespace Nostravector
             var k = pont;
             k.phase = phase;
             Stills();
-            Roars(phase == 2 ? Crypt.Second : Crypt.Third);
+            Roars(phase == 2 ? k.who.speaks2 : k.who.speaks3);
             k.up = 0f; k.sudden = false;
             k.Set(Pont.Does.Howls);
+            // He only shouts
+            if (!k.who.grand) return;
             cavern.anger = phase == 2 ? 0.45f : 1f;
             cavern.flash = 1.4f;
             Sound(blast, 0.8f, 0.5f);
@@ -685,9 +733,9 @@ namespace Nostravector
             if (!Fights || scripted) return false;
             var k = pont;
             bool windup = !k.struck && k.does is Pont.Does.Reaps or Pont.Does.Charges or Pont.Does.Leaps or Pont.Does.Drags, open = k.does == Pont.Does.Rests;
-            folk.Duel("James Brown", k.health / k.most, 1f, vigour / MostVigour, 1f, k.Chest, false, windup && !k.struck, open, view, k.level, save.growth.Level);
+            folk.Duel(k.who.name, k.health / k.most, 1f, vigour / MostVigour, 1f, k.Chest, false, windup && !k.struck, open, view, k.level, save.growth.Level);
             folk.Hold(Weapon_, Mathf.CeilToInt(vigour), Mathf.RoundToInt(MostVigour));
-            folk.Phase(k.phase switch { 1 => "", 2 => "THE ICE IS COMING DOWN", _ => "HE WILL DRAG YOU WITH HIM" });
+            folk.Phase(k.phase switch { 1 => "", 2 => k.who.second, _ => k.who.third });
             calm = 0f;
             return true;
         }
@@ -702,7 +750,7 @@ namespace Nostravector
             Stills();
             pont.fights = false;
             // What they have done to him still counts for something
-            pont.health = Mathf.Min(pont.most, pont.health + pont.most * 0.4f);
+            pont.health = Mathf.Min(pont.most, pont.health + pont.most * pont.who.mends);
             pont.phase = 1;
             pont.actor.Calm();
             Awaits();
@@ -715,6 +763,29 @@ namespace Nostravector
         // ------------------------------------------------------------ and what becomes of him
 
         IEnumerator Falls_()
+        {
+            yield return Sinks(true);
+            if (pont == null) yield break;
+            var k = pont;
+            Vector3 way = toMe, side = Vector3.Cross(Vector3.up, -way);
+            folk.Hush();
+            folk.Skip(false);
+            skipped_ = false;
+
+            answer = null;
+            folk.Ask($"Decide {k.who.her} fate", k.who.light, $"{k.who.name}  \u00b7  {k.who.title}", k.who.beaten.text, (k.who.her == "her" ? "Spare her." : "Spare him.", () => answer = true), (k.who.her == "her" ? "Kill her." : "Kill him.", () => answer = false));
+            var film = Around_him(1);
+            for (float t = 0f; answer == null; t += Time.deltaTime) { Holds(Mathf.Min(Time.deltaTime, 0.05f)); film(Mathf.Min(t, 12f), 12f); yield return null; if (pont == null) yield break; }
+            folk.StopTalking();
+            yield return null;
+            if (answer == true) yield return k.who == Spy ? Vanishes(way) : Mercy(way); else yield return Mercies_none(way, side);
+        }
+
+        /// <summary>From whoever has gone down on one knee to the player.</summary>
+        Vector3 toMe;
+
+        /// <summary>Beaten: down on one knee, with everybody round them, and the last thing they have to say.</summary>
+        IEnumerator Sinks(bool named)
         {
             scripted = staged = true;
             skipped_ = false;
@@ -731,19 +802,19 @@ namespace Nostravector
             foreach (var b in bolts_) { Destroy(b.ball.gameObject); Destroy(b.tail.gameObject); }
             bolts_.Clear();
             folk.EndDuel();
-            cavern.anger = 0f; cavern.flash = 1.6f;
-            Sound(blast, 0.7f, 0.5f);
+            cavern.anger = 0f; cavern.flash = k.who.grand ? 1.6f : 0f;
+            if (k.who.grand) Sound(blast, 0.7f, 0.5f); else Sound(thud, 0.9f, 0.8f);
             doing = Doing.Delves;
             ui.Prompt(null);
             ui.Letterbox(true);
-            ui.Notice("PONTIFEX MAXIMUS OF TERRA IMPERIA", "JAMES BROWN KNEELS", 3.6f);
+            if (named) ui.Notice(k.who.title.ToUpperInvariant(), k.who.Caps + " KNEELS", 3.6f);
             var gap = Flat(feet) - Flat(k.at);
-            var way = gap.sqrMagnitude > 0.01f ? new Vector3(gap.x, 0f, gap.y).normalized : Vector3.back;
+            var way = toMe = gap.sqrMagnitude > 0.01f ? new Vector3(gap.x, 0f, gap.y).normalized : Vector3.back;
             k.yaw = Direction(new Vector2(way.x, way.z));
             regards = k.at;
             foreach (var m in allies) { m.down = 0f; m.who.who.actor.hunch = 0f; }
             var side = Vector3.Cross(Vector3.up, -way);
-            for (float t = 0f; t < 3f; t += Time.deltaTime)
+            for (float t = 0f; t < (named ? 3f : 1.4f); t += Time.deltaTime)
             {
                 a.kneel = Mathf.SmoothStep(0f, 1f, t / 0.8f);
                 a.headPitch = 18f * a.kneel; a.hunch = 14f * a.kneel;
@@ -765,19 +836,7 @@ namespace Nostravector
             Behind_(feet, way);
             folk.Skip(true);
             a.Wield(null);
-            yield return Growls(Crypt.Beaten, Around_him(2));
-            if (pont == null) yield break;
-            folk.Hush();
-            folk.Skip(false);
-            skipped_ = false;
-
-            answer = null;
-            folk.Ask("Decide his fate", Blood_, "James Brown  \u00b7  Pontifex Maximus of Terra Imperia", Crypt.Beaten.text, ("Spare him.", () => answer = true), ("Kill him.", () => answer = false));
-            var film = Around_him(1);
-            for (float t = 0f; answer == null; t += Time.deltaTime) { Holds(Mathf.Min(Time.deltaTime, 0.05f)); film(Mathf.Min(t, 12f), 12f); yield return null; if (pont == null) yield break; }
-            folk.StopTalking();
-            yield return null;
-            if (answer == true) yield return Mercy(way); else yield return Mercies_none(way, side);
+            yield return Growls(k.who.beaten, Around_him(2));
         }
 
         /// <summary>He gets up, and he comes along.</summary>
@@ -814,6 +873,7 @@ namespace Nostravector
         IEnumerator Mercies_none(Vector3 way, Vector3 side)
         {
             var a = pont.actor;
+            var who = pont.who;
             voice_.Stop();
             cavern.hush = 1f;
             AudioDirector.Instance?.FadeMusic(0f, 0.8f);
@@ -828,7 +888,7 @@ namespace Nostravector
                     // He lifts his head once more
                     a.headPitch = Mathf.Lerp(18f, -12f, Mathf.SmoothStep(0f, 1f, t / 1.4f));
                     if (t > 1.5f && !walker.Attacking && !struck) { struck = true; walker.Attack(); Sound(swing, 0.8f, 0.8f); }
-                    if (struck && t > 2.05f) { folk.Flare(); Sound(thud, 1f, 0.5f); impacts.Hit(pont.Chest, -way, Blood_, 0.8f); corpse = a; pont = null; }
+                    if (struck && t > 2.05f) { folk.Flare(); Sound(thud, 1f, 0.5f); impacts.Hit(pont.Chest, -way, who.light, 0.8f); corpse = a; pont = null; }
                 }
                 else if (corpse != null)
                 {
@@ -838,7 +898,6 @@ namespace Nostravector
                     corpse.collapse = Mathf.Lerp(0.45f, 1f, fall);
                     corpse.hunch = corpse.headPitch = 0f;
                     corpse.ground = at;
-                    corpse.Pose(dt);
                 }
                 if (pont == null) Burns(dt);
                 Holds(dt);
@@ -849,6 +908,7 @@ namespace Nostravector
             }
             walker.Wield(null);
             cavern.hush = 0f;
+            if (who == Spy) { Decides(false); ui.Notice(who.Caps, "IS DEAD", 5.5f, "Her files are yours, if anybody ever finds them"); yield break; }
             save.station.jamesSpared = false;
             save.station.jamesBeaten = true;
             Decided(false);
@@ -857,6 +917,16 @@ namespace Nostravector
 
         /// <summary>It is done, one way or the other, and everybody who was there has something to say about it.</summary>
         void Decided(bool mercy)
+        {
+            Settles_();
+            Told_("james.beaten", 900f);
+            bool counts = Fate.Choose(save.station, Fate.James, mercy);
+            StartCoroutine(Judged(mercy ? Crypt.OfMercy : Crypt.OfDeath, mercy ? -12f : 10f, counts));
+            Snapshot();
+        }
+
+        /// <summary>The way back is open, and they can go where they like again.</summary>
+        void Settles_()
         {
             cave.shut = false;
             cavern.Opens(true);
@@ -868,24 +938,20 @@ namespace Nostravector
             tilt = 10f;
             vigour = MostVigour;
             Sound(ping, 0.5f, 0.6f);
-            Told_("james.beaten", 900f);
-            bool counts = Fate.Choose(save.station, Fate.James, mercy);
-            StartCoroutine(Judged(mercy, counts));
-            Snapshot();
         }
 
-        IEnumerator Judged(bool mercy, bool counts)
+        IEnumerator Judged((string id, string who, string text)[] says, float much, bool counts)
         {
             for (float t = 0f; t < 5.8f; t += Time.deltaTime) yield return null;
-            foreach (var (id, who, text) in mercy ? Crypt.OfMercy : Crypt.OfDeath)
+            foreach (var (id, who, text) in says)
             {
                 if (!With(id)) continue;
-                while (cave == null || scripted || leaving) { if (leaving || cave == null) yield break; yield return null; }
+                while (cave == null || scripted || leaving) { if (leaving) yield break; if (cave == null) break; yield return null; }
+                if (cave == null) break;
                 party?.Hush();
                 ui.Speak(who, text);
-                if (counts)
+                if (counts && much != 0f)
                 {
-                    float much = mercy ? -12f : 10f;
                     var bond = save.standing.With(id);
                     bond.influence = Mathf.Clamp(bond.influence + much, 0f, 100f);
                     ui.Gain($"{CompanionFile.Get(id).name}: influence {(much < 0f ? "\u2212" : "+")}{Mathf.Abs(much):0}");

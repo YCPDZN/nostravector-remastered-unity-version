@@ -131,6 +131,10 @@ namespace Nostravector
         /// <summary>Metres a second under her own thrust and in pulse; light years in one jump; how fast she turns; what she can take.</summary>
         public float speed, pulse, turn, armour;
         public int range;
+        /// <summary>The one that goes down to the ground and into a station for her. For all but the Cygnus that is she herself.</summary>
+        public ShipDesign Small => number == Decks.Cygnus ? Of(Decks.Lander) : this;
+        /// <summary>She came with the story, and nobody can buy her.</summary>
+        public bool Stays => number == Nostra || number == Decks.Cygnus;
         public char Grade => "CBAS"[grade];
 
         static readonly Dictionary<int, ShipDesign> known = new Dictionary<int, ShipDesign>();
@@ -138,7 +142,7 @@ namespace Nostravector
         public static ShipDesign Of(int number)
         {
             if (known.TryGetValue(number, out var d)) return d;
-            return known[number] = number == Nostra ? Herself() : number == Decks.Jewel ? Decks.OfArchamus() : Built(number);
+            return known[number] = number == Nostra ? Herself() : number == Decks.Jewel ? Decks.OfArchamus() : number == Decks.Cygnus ? Decks.OfCygnus() : number == Decks.Lander ? Decks.OfLander() : Built(number);
         }
 
         static ShipDesign Herself() => new ShipDesign
@@ -277,7 +281,7 @@ namespace Nostravector
         public bool Has(int number) => Space.ships.Exists(s => s.number == number);
         public int Credits => Space.credits;
 
-        public static int Worth(ShipDesign ship) => ship.number == ShipDesign.Nostra ? 0 : Mathf.RoundToInt(ship.price * Back / 100f) * 100;
+        public static int Worth(ShipDesign ship) => ship.Stays ? 0 : Mathf.RoundToInt(ship.price * Back / 100f) * 100;
 
         /// <summary>Why not, or null.</summary>
         public string Refuses(ShipDesign ship) => Has(ship.number) ? "She is yours already" : Full ? $"All {Slots} slots are taken. Sell or trade in a ship first" : Credits < ship.price ? $"You are {ship.price - Credits:N0} credits short" : null;
@@ -295,14 +299,14 @@ namespace Nostravector
         public int Difference(int slot, ShipDesign ship) => ship.price - Worth(At(slot));
         public bool Trade(int slot, ShipDesign ship)
         {
-            if (slot >= Count || At(slot).number == ShipDesign.Nostra || Has(ship.number) || Credits < Difference(slot, ship)) return false;
+            if (slot >= Count || At(slot).Stays || Has(ship.number) || Credits < Difference(slot, ship)) return false;
             Space.credits -= Difference(slot, ship);
             Space.ships[slot] = new OwnedShip { number = ship.number };
             Space.flying = slot;
             return true;
         }
 
-        public bool CanSell(int slot) => slot < Count && At(slot).number != ShipDesign.Nostra;
+        public bool CanSell(int slot) => slot < Count && !At(slot).Stays;
         public bool Sell(int slot)
         {
             if (!CanSell(slot)) return false;
@@ -321,6 +325,9 @@ namespace Nostravector
         public float Shield => (55f + Flown.armour * 0.45f) * (1f + 0.35f * Space.shields);
         public float Bolt => 13f * (1f + 0.22f * Flown.grade) * (Flown.make == ShipDesign.Make.Interceptor ? 1.15f : 1f) * (1f + 0.30f * Space.guns);
 
+        /// <summary>One that the story gives them. There is always room for her.</summary>
+        public void Grants(int number) { if (!Has(number)) Space.ships.Add(new OwnedShip { number = number }); }
+        public int Slot(int number) => Space.ships.FindIndex(s => s.number == number);
         public void Fly(int slot) { if (slot < Count) Space.flying = slot; }
         public void Earn(int credits) => Space.credits += credits;
         public bool Pay(int credits)

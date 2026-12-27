@@ -23,8 +23,25 @@ namespace Nostravector
         void Bring()
         {
             if (ship != null) Destroy(ship.gameObject);
-            ship = ShipModel.Begin(transform, Ship);
+            ship = ShipModel.Begin(transform, space.docked || space.ground.Any ? Ship.Small : Ship);
         }
+
+        /// <summary>The Cygnus is too long for a station and too heavy for the ground: she stays above, and her lander goes down. For every other ship nothing happens.</summary>
+        IEnumerator Swaps(bool down)
+        {
+            var want = down ? Ship.Small : Ship;
+            if (ship.design == want) yield break;
+            for (; black < 1f; black = Mathf.MoveTowards(black, 1f, Time.deltaTime / 0.35f)) { ui.Black = black; yield return null; }
+            var turn = ship.transform.rotation;
+            Destroy(ship.gameObject);
+            ship = ShipModel.Begin(transform, want);
+            ship.transform.SetPositionAndRotation(Vector3.zero, turn);
+            ship.thrust = 0.4f;
+            eyeAt = turn * (down ? new Vector3(0f, 9f, -52f) : new Vector3(0f, 50f, -270f));
+            if (down) ui.Notice("THE CYGNUS STAYS IN ORBIT", "HER LANDER TAKES YOU DOWN", 3.6f);
+            StartCoroutine(Brightens());
+        }
+        IEnumerator Brightens() { while (black > 0f && doing is Doing.Lands or Doing.Docks) { black = Mathf.MoveTowards(black, 0f, Time.deltaTime / 0.35f); ui.Black = black; yield return null; } }
 
         /// <summary>Into the system of the save: beside the station, beside the Earth, or on foot in the hall.</summary>
         void Arrive(bool docked)
@@ -58,6 +75,7 @@ namespace Nostravector
                 speed = Ship.speed * 0.4f;
             }
             FromEarth = false;
+            if (ship.design != Ship) Bring();
             doing = Doing.Flies;
             ui.Flying(true);
             Settle();
@@ -117,6 +135,7 @@ namespace Nostravector
             Keep(default, heavens.starRadius * 1.25f);
             if (math.length(here) < heavens.starRadius * 2.1) { Hurt(9f * dt, false); if (slowed <= 0f) { slowed = 3f; ui.Notice("TOO CLOSE TO THE STAR", "TURN AWAY", 2.4f); } }
             Bump();
+            if (cygnus != null) Keep(CygnusPlace(InSol(Cygnus.World)), 120f);
             if (whole <= 0f) { StartCoroutine(Lost()); return; }
             whole = Mathf.Min(1f, whole + dt * (foes.Count > 0 ? 0.002f : 0.012f));
             Burn(dt);
@@ -182,7 +201,7 @@ namespace Nostravector
             float h = b.relief.Height(up);
             // Also what comes in a moment: hills are flown over and not into
             var soon = (Vector3)(float3)math.normalize(here + (double3)(float3)(heading * Vector3.forward * (speed * 0.35f)) - b.at);
-            float floor = Mathf.Max(h, b.relief.Height(soon)), least = b.radius + (b.relief.wet ? Mathf.Max(0f, floor) : floor) + 7f;
+            float floor = Mathf.Max(h, b.relief.Height(soon)), least = b.radius + (b.relief.wet ? Mathf.Max(0f, floor) : floor) + (Ship.shape.y > 2f ? 32f : 7f);
             if (far >= least) return;
             float into = -Vector3.Dot(heading * Vector3.forward, up) * speed;
             here = b.at + (double3)(float3)up * math.lerp(far, least, 1f - math.exp(-dt * 9.0));
@@ -218,7 +237,8 @@ namespace Nostravector
             // A station is as solid as it looks: its keel, and the mouth is opened only by the harbour master
             var q = Quaternion.Inverse(heavens.stationTurn) * (Vector3)(float3)(here - heavens.stationAt);
             bool lair_ = heavens.port == heavens.den;
-            float wide = lair_ ? 170f : 84f, tall = lair_ ? 145f : 58f;
+            // How much further than any other ship the Cygnus reaches
+            float more = Mathf.Max(0f, ship.Reach - 24f), wide = (lair_ ? 170f : 84f) + more * 0.4f, tall = (lair_ ? 145f : 58f) + more * 0.2f;
             if (Mathf.Abs(q.x) < wide && Mathf.Abs(q.y) < tall && q.z > heavens.station.Stern - 15f && q.z < SpaceStation.Mouth + 24f)
             {
                 float x = wide - Mathf.Abs(q.x), y = tall - Mathf.Abs(q.y), z = SpaceStation.Mouth + 24f - q.z;
@@ -229,12 +249,13 @@ namespace Nostravector
             foreach (var r in heavens.rocks)
             {
                 if (r.gone) continue;
-                float room = r.size * 0.46f + 8f;
+                float room = r.size * 0.46f + 8f + more * 0.3f;
                 if (math.lengthsq(r.at - here) > room * room) continue;
-                Hurt(16f + Mathf.Min(speed, Hardest) * 0.06f, true);
+                // Rocks break on the Cygnus, and not the other way round
+                Hurt((16f + Mathf.Min(speed, Hardest) * 0.06f) * (more > 0f ? 0.2f : 1f), true);
                 Broken(r, false);
-                speed *= 0.4f;
-                push *= 0.5f;
+                speed *= more > 0f ? 0.9f : 0.4f;
+                push *= more > 0f ? 0.95f : 0.5f;
             }
         }
 
@@ -255,7 +276,7 @@ namespace Nostravector
             space.credits -= bill;
             whole = 1f;
             space.docked = true;
-            ship.gameObject.SetActive(true);
+            Bring();
             Enter(false);
             ui.Notice("THE HARBOUR MASTER TOWED YOU IN", $"{bill:N0} CREDITS", 6f);
             Snapshot();
@@ -341,6 +362,7 @@ namespace Nostravector
             bool friends = heavens.port != heavens.den || Peace;
             Den(keys, ref offer, ref does);
             if (offer != null) { }
+            else if (OverCygnus && !pulsing && foes.Count == 0) { offer = "Board the Cygnus Terra Imperius"; does = Boarding; }
             else if (far < 2600.0 && !pulsing && friends && !(foes.Count > 0 && far > 900.0)) { offer = $"Dock at {heavens.station.name}"; does = () => StartCoroutine(Dock()); }
             else if (near != null && near.pictured && room < near.radius * 0.30f && !pulsing && foes.Count == 0) { offer = save.station.jamesRisen ? "Set down on the Earth" : "Set down in New London"; does = () => { if (save.station.jamesRisen) Lands_where(); else StartCoroutine(Land(false)); }; }
             else if (OverHermit(near) && !pulsing && foes.Count == 0) { offer = "Land at Khazglar\u2019s hermitage"; does = () => StartCoroutine(Touch(near, Olympus.At(Olympus.Pad))); }

@@ -103,7 +103,7 @@ namespace Nostravector
             if (!here) { if (nostra != null) { Destroy(nostra.gameObject); nostra = null; } return; }
             if (nostra == null)
             {
-                nostra = ShipModel.Begin(transform, Told.fled ? new Hangar(save).Flown : ShipDesign.Of(ShipDesign.Nostra));
+                nostra = ShipModel.Begin(transform, Told.fled ? new Hangar(save).Flown.Small : ShipDesign.Of(ShipDesign.Nostra));
                 SpaceStation.Legs(nostra.transform, nostra.design);
                 var pen = new Pen();
                 float up = SpaceStation.Stand;

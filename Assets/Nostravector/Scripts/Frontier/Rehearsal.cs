@@ -94,7 +94,7 @@ namespace Nostravector
             var own = SaveSystem.Load();
             if (own != null) { save.look = own.look; save.belongings = own.belongings ?? save.belongings; save.growth = own.growth ?? save.growth; }
             foreach (var f in typeof(StationProgress).GetFields())
-                if (f.FieldType == typeof(bool) && f.Name != "nightmare" && f.Name != "hawthorneBeaten" && f.Name != "timeSkip" && f.Name != "mountain" && f.Name != "khazglar" && f.Name != "imperarch" && f.Name != "charon" && f.Name != "charonMet" && f.Name != "nyrexia" && !f.Name.StartsWith("james") && !f.Name.StartsWith("hak") && f.Name != "charonBack" && f.Name != "roamer") f.SetValue(save.station, true);
+                if (f.FieldType == typeof(bool) && f.Name != "nightmare" && f.Name != "hawthorneBeaten" && f.Name != "timeSkip" && f.Name != "mountain" && f.Name != "khazglar" && f.Name != "imperarch" && f.Name != "charon" && f.Name != "charonMet" && f.Name != "nyrexia" && !f.Name.StartsWith("james") && !f.Name.StartsWith("hak") && !f.Name.StartsWith("cygnus") && f.Name != "charonBack" && f.Name != "roamer") f.SetValue(save.station, true);
             save.works = new Works { clock = 2400.0 * (1.0 + 10.5 / 24.0) };
             save.place = new Place { scene = Here, roaming = true, latitude = 47.3, longitude = 1.2 };
         }

@@ -98,6 +98,7 @@ namespace Nostravector
             var o = new GameObject(design.name).AddComponent<ShipModel>();
             o.design = design;
             o.transform.SetParent(parent, false);
+            if (design.number == Decks.Cygnus) return Swan(o);
             var body = new GameObject("Body").transform;
             body.SetParent(o.transform, false);
             body.localScale = design.shape * Length;
@@ -127,11 +128,7 @@ namespace Nostravector
             void Fire(float x, float y, float z, float wide)
             {
                 var s = design.shape;
-                var at = new Vector3(x * s.x, y * s.y, z * s.z) * Length;
-                o.flame ??= SpaceSkins.Fire(0, Color.Lerp(design.engine, Color.white, 0.55f), design.engine, Mathf.Abs(design.number) % 50);
-                var plume = SpaceSkins.Put(o.transform, SpaceSkins.Cone, o.flame, "Plume").transform;
-                plume.localPosition = at;
-                o.fires.Add((Streak.Begin(o.transform, design.engine, Streak.Kind.Ball, "Engine"), plume, at, wide * Length));
+                o.Burns(new Vector3(x * s.x, y * s.y, z * s.z) * Length, wide * Length);
             }
             Fire(0f, 0.115f, -0.47f, 0.10f);
             foreach (int s in new[] { -1, 1 })
@@ -139,6 +136,36 @@ namespace Nostravector
                 if (design.inner) Fire(s * 0.172f, 0.078f, -0.445f, 0.085f);
                 if (design.outer) Fire(s * 0.289f, 0.037f, -0.405f, 0.075f);
             }
+            return o;
+        }
+
+        /// <summary>One engine: its glow, and the flame behind it.</summary>
+        void Burns(Vector3 at, float wide)
+        {
+            flame ??= SpaceSkins.Fire(0, Color.Lerp(design.engine, Color.white, 0.55f), design.engine, Mathf.Abs(design.number) % 50);
+            var plume = SpaceSkins.Put(transform, SpaceSkins.Cone, flame, "Plume").transform;
+            plume.localPosition = at;
+            fires.Add((Streak.Begin(transform, design.engine, Streak.Kind.Ball, "Engine"), plume, at, wide));
+        }
+
+        /// <summary>
+        /// The Cygnus Terra Imperius is no sister of the Nostra. She is drawn as in the film of her landing (NightmareFleet.cs), with her prow at -x
+        /// there, and brought to the length that the game gives her.
+        /// </summary>
+        static ShipModel Swan(ShipModel o)
+        {
+            const float Drawn = 253f, Middle = -11.5f, Under = 28f;
+            float k = Length * o.design.shape.z / Drawn;
+            var body = new GameObject("Body").transform;
+            body.SetParent(o.transform, false);
+            body.localScale = Vector3.one * k;
+            body.localRotation = Quaternion.Euler(0f, 90f, 0f);
+            Vector3 In(Vector3 p) => new Vector3(p.z, p.y + Under, Middle - p.x) * k;
+            body.localPosition = In(Vector3.zero);
+            var pen = new Pen().Seed(7);
+            NightmareSets.DrawCygnus(pen, true);
+            Shown.Under(body, pen, "Cygnus", false);
+            foreach (var (at, _) in NightmareSets.Engines) o.Burns(In(at - NightmareSets.CygnusAt), 13f * k);
             return o;
         }
 
@@ -201,7 +228,7 @@ namespace Nostravector
         }
 
         /// <summary>The middle of her, and how far from it she reaches.</summary>
-        public Vector3 Heart => new Vector3(0f, 0.09f * design.shape.y, 0f) * Length;
+        public Vector3 Heart => new Vector3(0f, (design.number == Decks.Cygnus ? 0.13f : 0.09f) * design.shape.y, 0f) * Length;
         public float Reach => 0.5f * Length * Mathf.Max(design.shape.z, design.shape.x * 0.7f);
 
         /// <summary>Her shield holds something off that came from there, in the scene.</summary>

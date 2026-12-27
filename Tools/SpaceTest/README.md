@@ -14,6 +14,7 @@ In this folder, with .NET 8:
 `new`: residents who are made in the middle of the game, and who comes along when an older save is loaded.
 
 `mountain`: Khazglar on Olympus Mons. `mountain guild` for the residents' part in the fights; `GUILD=6` takes that many of them along on `mountain climb` and `mountain throne`.
+`cygnus [decks|storm|bridge|kill|ship]`: the Cygnus Terra Imperius, from the hangar to her helm, and flying her. `cygnus fight .6 4` for Tigris alone (skill and seed), as `james fight .6 4` for James Brown.
 `far [charon|eris|fate]`: Charon and Kizna, Nyrexia on Eris, and the choices that are remembered.
 `mountain talk` for what the companions say in those fights and how often, `mountain sol` for when Hawthorne comes down on Mars and whether his film has all its recordings.
 `decks 1`, `decks 2` and `decks 3`: the inside of the ships. The plans of 242 ships, going aboard, the lift, who stays aboard, saving, and the ramp in a station and on the ground. `decks plan` and `decks planjewel` print a plan as JSON.

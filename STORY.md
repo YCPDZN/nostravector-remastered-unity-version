@@ -1,8 +1,8 @@
-# Story scenes that are agreed but not built yet
+# Story scenes that are agreed
 
-The Unity version stops after Hak Chompjak is met in Karribassa (Chapter III). The order of what follows is the browser game's.
+The Unity version stops after the Cygnus Terra Imperius is taken (Chapter III). The order of what follows is the browser game's.
 
-## The Cygnus Terra Imperius: the Grand Imperarch's Address
+## The Cygnus Terra Imperius: the Grand Imperarch's Address (built)
 
 The Thomas Hawthorne on the bridge is a fake, a body double. He keeps the browser game's recorded bridge and fight lines (`CH3CYG1` to `18`).
 This speech takes the place of the copy of Sevirrus's breakdown (`CH3CYG21` to `35`) and of the two lines at the escape pod (`CH3CYG19` and `20`), which are not used here.

@@ -28,6 +28,7 @@ namespace Nostravector
             ui.Notice("INITIATING DOCKING PROCEDURE", heavens.station.name.ToUpperInvariant(), 6f, "Space station");
             Sound(beep, 0.6f);
             engine.volume = 0.12f;
+            yield return Swaps(true);
             Quaternion turn = heavens.stationTurn, back = turn * Quaternion.Euler(0f, 180f, 0f), had = heading;
             double3 Place(float x, float y, float z) => heavens.stationAt + (double3)(float3)(turn * new Vector3(x, y, z));
             var start = here;
@@ -97,14 +98,14 @@ namespace Nostravector
             ship.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
             ship.thrust = 0f;
             engine.volume = 0f;
-            if (ship.transform.Find("Legs") == null) SpaceStation.Legs(ship.transform, Ship);
+            if (ship.transform.Find("Legs") == null) SpaceStation.Legs(ship.transform, ship.design);
         }
 
         IEnumerator Touchdown()
         {
             ui.Letterbox(true);
             ship.transform.SetParent(inside, false);
-            SpaceStation.Legs(ship.transform, Ship);
+            SpaceStation.Legs(ship.transform, ship.design);
             Vector3 from = new Vector3(0f, 15f, SpaceStation.Front + 60f), over = SpaceStation.Own + new Vector3(0f, 9f, 4f), down = SpaceStation.Own + new Vector3(0f, SpaceStation.Stand, 0f);
             const float In = 5.6f, Down = 2.6f;
             for (float t = 0f; t < In + Down + 0.7f; t += Time.deltaTime)
@@ -271,7 +272,7 @@ namespace Nostravector
                 offer = what; does = then;
             }
             Can(SpaceStation.Own, 11.5f, $"Take off in the {Ship.name}", () => StartCoroutine(TakeOff()));
-            var ramp = ship.transform.TransformPoint(SpaceStation.RampOf(Ship));
+            var ramp = ship.transform.TransformPoint(SpaceStation.RampOf(ship.design));
             Can(ramp, 3.4f, $"Go aboard the {Ship.name}", () => StartCoroutine(Boards(99, "ramp")));
             foreach (var (model, pad) in shown) { int p = pad; var d = model.design; Can(SpaceStation.Pad(pad).at, 15f, $"Look at the {d.name}  \u00b7  {d.price:N0} credits", () => ShipSheet(d, null)); }
             for (int i = 0; i < 4; i++) { int n = i; Can(SpaceStation.Desks[i] + new Vector3(0f, 0f, 2.6f), 3.8f, new[] { "See the ships that are for sale", "Trade goods and warp cells", "Look for work", "Open your hangar" }[i], () => Desk(n)); }

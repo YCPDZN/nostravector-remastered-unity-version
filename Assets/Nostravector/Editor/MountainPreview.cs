@@ -48,6 +48,13 @@ namespace Nostravector.EditorTools
         [UnityEditor.MenuItem("Tools/Nostravector/James Brown/He has nearly had enough", false, 20)]
         static void Nearly() { var him = Of("pont"); if (him != null) him.GetType().GetField("health", All).SetValue(him, 60f); }
         [UnityEditor.MenuItem("Tools/Nostravector/The edge of Sol/The Citadel el Erisconos", false, 1)] static void Citadel_() => Watch("citadel");
+        [UnityEditor.MenuItem("Tools/Nostravector/The Cygnus/1 Over Mercury", false, 1)] static void Cygnus_() => Watch("cygnus");
+        [UnityEditor.MenuItem("Tools/Nostravector/The Cygnus/2 The hangar deck", false, 2)] static void CygnusHangar() => Watch("cygnus1");
+        [UnityEditor.MenuItem("Tools/Nostravector/The Cygnus/3 The fifth deck", false, 3)] static void CygnusFifth() => Watch("cygnus5");
+        [UnityEditor.MenuItem("Tools/Nostravector/The Cygnus/4 The bridge and the address", false, 4)] static void CygnusBridge() => Watch("cygnusbridge");
+        [UnityEditor.MenuItem("Tools/Nostravector/The Cygnus/5 Tigris", false, 5)] static void CygnusTigris() => Watch("cygnustigris");
+        [UnityEditor.MenuItem("Tools/Nostravector/The Cygnus/6 At her helm", false, 6)] static void CygnusHelm() => Watch("cygnushelm");
+        [UnityEditor.MenuItem("Tools/Nostravector/The Cygnus/Whoever is on the bridge has nearly had enough", false, 20)] static void CygnusNearly() => Nearly();
         /// <summary>While it plays: through the curtain, and later on one blow from the end.</summary>
         [UnityEditor.MenuItem(Entry + "Go to him", false, 40)] static void Meets() => Do("feet", new Vector3(0f, 0f, 41f));
         [UnityEditor.MenuItem(Entry + "He has nearly had enough", false, 41)]

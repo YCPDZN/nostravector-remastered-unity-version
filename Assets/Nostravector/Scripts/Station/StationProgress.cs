@@ -51,6 +51,15 @@ namespace Nostravector
         /// and they met him in Karribassa.
         /// </summary>
         public bool jamesRisen, jamesHeard, jamesBeaten, jamesSpared, charonBack, hakCalled, hakMet;
+        /// <summary>
+        /// Chapter III, aboard the Cygnus Terra Imperius: the double on the bridge has said his piece; he is beaten and the Grand Imperarch has
+        /// spoken; Tigris is beaten, and the ship is theirs.
+        /// </summary>
+        public bool cygnusHeard, cygnusFake, cygnusTaken;
+        /// <summary>How many of her five decks they have cleared.</summary>
+        public int cygnusDecks;
+        /// <summary>The soldiers they have anointed, who are after them now: 0 for nobody, and otherwise 1 and how often that one has beaten them.</summary>
+        public int pontifexHunts, sisterHunts;
         /// <summary>The choices that will be remembered, by the names in Core/Fate.cs.</summary>
         public List<string> chosenWell = new List<string>(), chosenBadly = new List<string>();
         /// <summary>Chapter III: Thomas Hawthorne is beaten, and the ridge is behind the main menu again. Nothing sets it yet; his last fight will.</summary>

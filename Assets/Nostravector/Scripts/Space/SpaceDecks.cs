@@ -104,7 +104,7 @@ namespace Nostravector
         /// <summary>At the foot of her ramp, on the ground of a world.</summary>
         bool AtRamp(Vector3 up)
         {
-            var foot = (Vector3)(float3)(shipAt - here) + shipTurn * SpaceStation.RampOf(Ship);
+            var foot = (Vector3)(float3)(shipAt - here) + shipTurn * SpaceStation.RampOf(ship.design);
             return height < 1f && !swims && !Driving && Vector3.ProjectOnPlane(foot - Quaternion.Inverse(transform.rotation) * feet, up).magnitude < 3.4f;
         }
 
@@ -280,6 +280,7 @@ namespace Nostravector
                     chosen = () => { ui.CloseSheet(); StartCoroutine(Rides(to)); }
                 });
             }
+            if (Ship.number == Decks.Cygnus && moored == Mooring.Space) p.rows.Add(new SheetRow { label = "The lower decks", side = "Terra Imperia", title = "THE LOWER DECKS", about = "The five decks where her soldiers are, and the bridge above them. Not all of them have heard who gives the orders now.", chosen = () => { ui.CloseSheet(); DeckSheet(); } });
             ui.Open(p, deck < decks.Count ? deck : deck - 2);
         }
 
@@ -790,7 +791,7 @@ namespace Nostravector
         void ShowsDecks(string which)
         {
             string[] w = which.Split(' ');
-            int number = w[0] == "jewel" ? Decks.Jewel : int.TryParse(w[0], out int n) ? n : ShipDesign.Nostra;
+            int number = w[0] == "jewel" ? Decks.Jewel : w[0] == "cygnus" ? Decks.Cygnus : int.TryParse(w[0], out int n) ? n : ShipDesign.Nostra;
             if (number != ShipDesign.Nostra) { space.ships.Add(new OwnedShip { number = number }); space.flying = space.ships.Count - 1; }
             Arrive(false);
             StartCoroutine(WakesAboard(w.Length > 1 && int.TryParse(w[1], out int d) ? d : 1));

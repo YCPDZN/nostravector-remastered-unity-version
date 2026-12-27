@@ -79,7 +79,8 @@ namespace Nostravector
             ui.Letterbox(true);
             foreach (var h in burning) h.Hide();
             Sound(motor, 0.4f);
-            if (ship.transform.Find("Legs") == null) SpaceStation.Legs(ship.transform, Ship);
+            yield return Swaps(true);
+            if (ship.transform.Find("Legs") == null) SpaceStation.Legs(ship.transform, ship.design);
             var from = here;
             var goal = Ground(b, way) + (double3)(float3)way * (double)SpaceStation.Stand;
             var had = heading;
@@ -162,7 +163,7 @@ namespace Nostravector
             here = shipAt;
             ship.thrust = 0f;
             ship.transform.SetPositionAndRotation(Vector3.zero, shipTurn);
-            if (ship.transform.Find("Legs") == null) SpaceStation.Legs(ship.transform, Ship);
+            if (ship.transform.Find("Legs") == null) SpaceStation.Legs(ship.transform, ship.design);
             black = 1f;
             // Until there is ground to stand on
             for (float t = 0f; t < 12f; t += Time.deltaTime) { ui.Black = 1f; if (t > 1.2f && b.land != null && b.land.Ready && b.land.Tiles > 30) break; yield return null; }
@@ -434,6 +435,7 @@ namespace Nostravector
                 ui.Black = black;
                 yield return null;
             }
+            yield return Swaps(false);
             var legs = ship.transform.Find("Legs");
             if (legs != null) Destroy(legs.gameObject);
             on = null;

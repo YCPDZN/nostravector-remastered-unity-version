@@ -107,7 +107,7 @@ namespace Nostravector
             Curtains(dt);
             Waves(dt);
             Rocks(dt);
-            if (cave.deep) { Lurks(dt); return; }
+            if (cave.deep || cave.aboard) { Lurks(dt); return; }
             if (khaz == null) return;
             if (khaz.fights) Duels(dt);
             else if (khaz.does == Khaz.Does.Sits && !scripted)
@@ -122,6 +122,8 @@ namespace Nostravector
         /// <summary>His body where he is.</summary>
         void Stands_(float dt)
         {
+            if (corpse != null) corpse.Pose(dt);
+            if (ghost_ != null) ghost_.Pose(dt);
             if (pont != null) { Burns(dt); Stood_(dt); return; }
             if (khaz == null) return;
             var a = khaz.actor;
@@ -697,7 +699,7 @@ namespace Nostravector
         Vector3? StruckHim(Vector3 from, float heading, float further, float sweep, float hurt)
         {
             if (pont != null) return StruckJames(from, heading, further, sweep, hurt);
-            if (!Fights || khaz.does == Khaz.Does.Kneels || khaz.up > 1.6f) return null;
+            if (khaz == null || !Fights || khaz.does == Khaz.Does.Kneels || khaz.up > 1.6f) return null;
             var gap = Flat(khaz.at) - Flat(from);
             if (gap.magnitude > 2.0f + further || gap.magnitude > 0.8f && Mathf.Abs(Mathf.DeltaAngle(heading, Direction(gap))) > sweep + 14f) return null;
             var k = khaz;

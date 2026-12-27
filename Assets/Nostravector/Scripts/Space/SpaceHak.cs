@@ -19,6 +19,8 @@ namespace Nostravector
         bool ToReturn => save.station.jamesBeaten && !save.station.charonBack;
         bool ToCall => save.station.charonBack && !save.station.hakCalled;
         bool ToHak => save.station.hakCalled && !save.station.hakMet;
+        /// <summary>The Emperor has been met, and Hawthorne's flagship lies over Mercury (SpaceCygnus.cs).</summary>
+        bool ToCygnus => save.station.hakMet && !save.station.cygnusTaken;
         /// <summary>They are at Charon's side of the story, before James or after him.</summary>
         bool ToMoon => ToCharon || ToReturn;
         Heavens.Body Janira => heavens.system.id == "janira" ? heavens.bodies.Find(b => b.world.id == Karribassa.World) : null;
@@ -31,6 +33,7 @@ namespace Nostravector
                 if (ToJames) return InSol("earth") == null ? "Go back to Sol: James Brown is waiting in Antarctica" : "Fly to the Earth, and set down at the research station";
                 if (ToReturn) return Moon == null ? "Go back to Sol, and tell Charon and Kizna" : on == Moon ? "Talk to Charon and Kizna, beside your ship" : "Go back to Charon, and tell them what happened";
                 if (ToHak) return Janira == null ? "Jump to Janira Proxima: Hak Chompjak is waiting" : on != null && on == Janira ? CityNear < 260f ? "Meet Hak Chompjak on the bridge" : "Fly to Karribassa" : "Land in Karribassa, on Janira Prime";
+                if (ToCygnus) return InSol(Cygnus.World) == null ? "Go back to Sol: the Cygnus Terra Imperius lies over Mercury" : "Fly to Mercury, and board the Cygnus Terra Imperius";
                 return null;
             }
         }
@@ -63,7 +66,7 @@ namespace Nostravector
         {
             if (ToFilm) StartCoroutine(Meanwhile(6f));
             else if (ToCall) StartCoroutine(Transmits(7f));
-            else if (ToJames || ToReturn || ToHak) StartCoroutine(Reminds(4.5f));
+            else if (ToJames || ToReturn || ToHak || ToCygnus) StartCoroutine(Reminds(4.5f));
         }
 
         IEnumerator Reminds(float after)
@@ -76,6 +79,7 @@ namespace Nostravector
             }
             else if (ToReturn) ui.Notice("MAIN QUEST", "RETURN TO CHARON AND KIZNA", 5.5f, "They will have heard the station go quiet. Charon is marked in gold");
             else if (ToHak) ui.Notice("MAIN QUEST", "MEET HAK CHOMPJAK IN KARRIBASSA", 5.5f, "On Janira Prime. Janira Proxima is a short jump from Sol");
+            else if (ToCygnus) { ui.Notice("MAIN QUEST", "TAKE THE CYGNUS TERRA IMPERIUS", 6f, "Hawthorne\u2019s flagship lies over Mercury, in Sol. It is marked in gold"); Sound(ping, 0.4f, 0.8f); }
         }
 
         // ------------------------------------------------------------ back to Charon
@@ -184,6 +188,7 @@ namespace Nostravector
             Sound(ping, 0.5f, 0.7f);
             ui.Notice("MAIN QUEST COMPLETE", "YOU MET HAK CHOMPJAK IN KARRIBASSA", 6f, "Take back what Hawthorne steals, world by world");
             Snapshot();
+            StartCoroutine(Reminds(8f));
         }
 
         // ------------------------------------------------------------ down to the Earth

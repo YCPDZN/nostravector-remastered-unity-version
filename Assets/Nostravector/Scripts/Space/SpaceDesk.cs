@@ -30,6 +30,7 @@ namespace Nostravector
         };
         static string Words(ShipDesign d) => d.number == ShipDesign.Nostra
             ? "The ship that was standing in the square. She has carried heads of state and she has carried you out of New London, and she is not for sale to anybody."
+            : d.number == Decks.Cygnus ? "Thomas Hawthorne\u2019s flagship. You took her over Mercury, deck by deck, and she is not for sale. She waits in orbit while her lander takes you down."
             : $"{d.kind.Substring(0, 1)}{d.kind.Substring(1).ToLowerInvariant()}, class {d.Grade}. A sister of the Nostra, and the only {d.name} there is.";
 
         SheetRow Line(ShipDesign d, string side) => new SheetRow { label = d.name, side = side, title = d.name.ToUpperInvariant(), about = Words(d), stats = Stats(d) };
@@ -105,7 +106,7 @@ namespace Nostravector
         void Berths()
         {
             var page = new SheetPage { title = "HANGAR", sub = $"{hangar.Count} of {Hangar.Slots} slots taken  \u00b7  {hangar.Credits:N0} credits", foot = "Every station can bring you any ship you own" };
-            for (int i = 0; i < Hangar.Slots; i++)
+            for (int i = 0; i < Mathf.Max(Hangar.Slots, hangar.Count); i++)
             {
                 int slot = i;
                 var d = hangar.At(i);

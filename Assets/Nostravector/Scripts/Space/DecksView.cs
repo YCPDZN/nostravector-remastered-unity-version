@@ -21,6 +21,7 @@ namespace Nostravector
                 var d = plan.ship;
                 if (plan.jewel) return new Paint { wall = Items.Hex(0xD8D0C0), pale = Items.Hex(0xF4EFE4), dark = Items.Hex(0x8A7A60), floor = Items.Hex(0xE2DCD0), trim = Items.Hex(0xD9A94A), light = Items.Hex(0xFFE6B8), glow = Items.Hex(0xFFDCA0), cloth = Items.Hex(0x7A2432) };
                 if (d.number == ShipDesign.Nostra) return new Paint { wall = Items.Hex(0x4A525E), pale = Items.Hex(0x7C8694), dark = Items.Hex(0x1C2028), floor = Items.Hex(0x4A5362), trim = Items.Hex(0xD0A048), light = Items.Hex(0xBFD8FF), glow = Items.Hex(0xFFB45A), cloth = Items.Hex(0x2C3E66) };
+                if (d.number == Decks.Cygnus) return new Paint { wall = Items.Hex(0x4C4448), pale = Items.Hex(0x80767A), dark = Items.Hex(0x1A171B), floor = Items.Hex(0x453C42), trim = Items.Hex(0xB8862E), light = Items.Hex(0xFFD8B0), glow = Items.Hex(0xFF7A3A), cloth = Items.Hex(0x86101A) };
                 // Dark hulls are not black inside, and white ones not blinding
                 Color.RGBToHSV(d.hull, out float h, out float s, out float v);
                 v = Mathf.Lerp(0.34f, 0.66f, v);

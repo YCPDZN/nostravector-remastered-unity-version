@@ -27,13 +27,15 @@ namespace Nostravector
         public struct Glow { public Vector3 at; public Color colour; public float bright, reach; public bool fire; }
         /// <summary>Something to walk around.</summary>
         public struct Thing { public Vector3 at; public float wide; public int kind; }
-        public const int Pool = 0, Pillar = 1, Glass = 2, Basin = 3;
+        public const int Pool = 0, Pillar = 1, Glass = 2, Basin = 3, Crates = 4, Bunk = 5, Rack = 6, Reactor = 7, Desk = 8;
 
         public readonly int floor;
         public readonly Olympus.Storey look;
         public readonly bool throne;
         /// <summary>Not the mountain at all, but what was melted into the ice below the research station.</summary>
         public readonly bool deep;
+        /// <summary>One of the decks of the Cygnus Terra Imperius, or her bridge (Cygnus.cs).</summary>
+        public readonly bool aboard;
         public readonly List<Room> rooms = new List<Room>(), path = new List<Room>();
         public readonly List<Glow> glows = new List<Glow>();
         public readonly List<Thing> things = new List<Thing>();
@@ -53,11 +55,12 @@ namespace Nostravector
         public Cavern(int floor)
         {
             this.floor = floor;
-            deep = floor > Olympus.Floors;
-            look = deep ? Crypt.Look : Olympus.Of(floor);
-            throne = floor >= Olympus.Floors;
+            deep = floor == Crypt.Floor;
+            aboard = floor > Crypt.Floor;
+            look = aboard ? Cygnus.Of(floor) : deep ? Crypt.Look : Olympus.Of(floor);
+            throne = floor is Olympus.Floors or Crypt.Floor or Cygnus.Bridge;
             var luck = new System.Random(9100 + floor * 7919);
-            if (throne) Chamber(); else Maze(luck);
+            if (throne) Chamber(); else if (aboard) Berths(luck); else Maze(luck);
         }
 
         // ------------------------------------------------------------ which way it goes
@@ -172,7 +175,74 @@ namespace Nostravector
         void Torch(Vector3 at, Vector3 way)
         {
             torches.Add((at + new Vector3(0f, 2.35f, 0f), way));
-            glows.Add(new Glow { at = at + way * 0.75f + new Vector3(0f, 2.9f, 0f), colour = look.lamp, bright = 2.6f * look.light, reach = 14f, fire = true });
+            glows.Add(new Glow { at = at + way * 0.75f + new Vector3(0f, 2.9f, 0f), colour = look.lamp, bright = 2.6f * look.light, reach = 14f, fire = !aboard });
+        }
+
+        // ------------------------------------------------------------ a deck of the Cygnus
+
+        /// <summary>One wide corridor from the lift they came by to the lift that leads on, with bays on both sides. What stands in those is up to the deck.</summary>
+        void Berths(System.Random luck)
+        {
+            int deck = Cygnus.Deck(floor);
+            for (int z = 0; z < Across; z++) path.Add(new Room { x = 1, z = z, far = z });
+            foreach (var r in path) Dig(r);
+            for (int z = 3; z < 15; z += 4) for (int x = 4; x < 7; x++) open[x, z] = true;
+            rooms.AddRange(path);
+            // Every deck leaves out others of the eight bays
+            for (int i = 0; i < 8; i++)
+            {
+                int z = i / 2;
+                if (i == (deck * 3 + 1) % 8 || i == (deck * 5 + 2) % 8) continue;
+                var bay = new Room { x = i % 2 * 2, z = z, far = z, aside = true };
+                rooms.Add(bay);
+                Dig(bay);
+                Join(path[z], bay);
+            }
+            (down, downWay) = Arch(path[0]);
+            (up, upWay) = Arch(path[path.Count - 1]);
+
+            // Somewhere to be patched up, and somewhere with something worth taking, never in the same bay
+            var bays = rooms.FindAll(r => r.aside);
+            var sick = bays[bays.Count / 2];
+            spring = sick.Middle;
+            Put(spring.Value, 1.0f, Basin);
+            glows.Add(new Glow { at = spring.Value + new Vector3(0f, 1.6f, 0f), colour = new Color(0.36f, 1f, 0.86f), bright = 3.2f, reach = 13f });
+            cache = bays[bays.Count - 1].Middle;
+
+            foreach (var r in rooms)
+            {
+                Lamp(r.Middle + new Vector3(0f, 0f, -3.4f), r.aside ? 2.3f : 2.9f);
+                Lamp(r.Middle + new Vector3(0f, 0f, 3.4f), r.aside ? 2.3f : 2.9f);
+                if (!r.aside) continue;
+                float out_ = r.x == 0 ? -1f : 1f;
+                int kind = deck switch { 1 => Crates, 2 => Bunk, 3 => Rack, 4 => Reactor, _ => Desk };
+                if (r == sick) kind = Bunk;
+                if (kind == Reactor)
+                {
+                    // One of her hearts to a bay, with room to walk round it
+                    if (r.Middle != cache) { Put(r.Middle, 2.3f, Reactor); glows.Add(new Glow { at = r.Middle + new Vector3(0f, 2.2f, 0f), colour = look.vein, bright = 5f, reach = 15f }); }
+                    foreach (float z in new[] { -6.4f, 6.4f }) Put(r.Middle + new Vector3(out_ * 6.4f, 0f, z), 1.0f, Crates);
+                }
+                else
+                {
+                    // Along the wall across from the door
+                    foreach (float z in new[] { -6.2f, -2.1f, 2.1f, 6.2f }) if (luck.NextDouble() < 0.86) Put(r.Middle + new Vector3(out_ * 6.9f, 0f, z), 1.05f, kind);
+                    foreach (float z in new[] { -6.9f, 6.9f }) if (luck.NextDouble() < 0.6) Put(r.Middle + new Vector3(out_ * -1.5f, 0f, z), 0.95f, kind == Bunk ? Crates : kind);
+                }
+            }
+            // Something to stand behind in the corridor, off the middle of it
+            for (int z = 0; z < Across; z++) if (luck.NextDouble() < 0.8) Put(path[z].Middle + new Vector3((luck.Next(2) * 2 - 1) * 6.6f, 0f, luck.Next(2) == 0 ? -6.6f : 6.6f), 0.95f, deck == 5 ? Desk : Crates);
+            things.RemoveAll(t => (t.at - down).magnitude < 4f || (t.at - up).magnitude < 4f);
+            glows.Add(new Glow { at = up + upWay * 1.6f + new Vector3(0f, 2.4f, 0f), colour = look.vein, bright = 2.4f, reach = 11f });
+            glows.Add(new Glow { at = down + downWay * 1.4f + new Vector3(0f, 2.4f, 0f), colour = look.lamp, bright = 1.6f, reach = 10f });
+        }
+
+        /// <summary>Strips of light under the ceiling of a deck.</summary>
+        public readonly List<Vector3> strips = new List<Vector3>();
+        void Lamp(Vector3 at, float bright)
+        {
+            strips.Add(at);
+            glows.Add(new Glow { at = at + new Vector3(0f, 4.6f, 0f), colour = look.lamp, bright = bright * look.light, reach = 15f });
         }
 
         // ------------------------------------------------------------ the chamber
@@ -182,7 +252,7 @@ namespace Nostravector
             down = new Vector3(0f, 0f, 0.4f); downWay = Vector3.forward;
             up = Seat + new Vector3(-13.5f, 0f, -9.5f); upWay = (Centre - up).normalized;
             // There is only one way in, and it is the way out
-            if (deep) { up = down; upWay = downWay; }
+            if (deep || aboard) { up = down; upWay = downWay; }
             for (int i = 0; i < 3; i++)
                 foreach (float s in new[] { -1f, 1f }) Torch(new Vector3(s * (HallWide - 0.35f), 0f, 5f + i * 9f), new Vector3(-s, 0f, 0f));
             // Braziers around the ring, with the throne between two of them
@@ -191,7 +261,7 @@ namespace Nostravector
                 float a = (i + 0.5f) * Mathf.PI * 0.2f + Mathf.PI;
                 var at = Centre + new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * 21.4f;
                 Put(at, 0.75f, Pillar);
-                glows.Add(new Glow { at = at + new Vector3(0f, 3.5f, 0f), colour = look.lamp, bright = 4.4f, reach = 21f, fire = true });
+                glows.Add(new Glow { at = at + new Vector3(0f, 3.5f, 0f), colour = look.lamp, bright = 4.4f, reach = 21f, fire = !aboard });
             }
             for (int i = 0; i < 12; i++)
             {
@@ -305,6 +375,7 @@ namespace Nostravector
         public const float Brow = 4.6f;
         public float Roof(float x, float z)
         {
+            if (aboard && !throne) return Brow + 1.5f * Mathf.Clamp01(ToWall(x, z) / 2.4f);
             if (!throne) { float u = Mathf.Clamp01(ToWall(x, z) / 8f); return Brow + 4.2f * u * (2f - u); }
             float r = new Vector2(x - Centre.x, z - Centre.z).magnitude;
             return r < Arena ? 13f + 11f * Mathf.Sqrt(Mathf.Max(0f, 1f - r * r / (Arena * Arena))) : 7.2f - 2.4f * Mathf.Abs(x) / HallWide;

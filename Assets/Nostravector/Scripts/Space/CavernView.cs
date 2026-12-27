@@ -5,7 +5,7 @@ using UnityEngine.Rendering;
 namespace Nostravector
 {
     /// <summary>A floor of the mountain in the scene: its rock, what stands in it, its torches and pools, and the light on everybody in it.</summary>
-    public class CavernView
+    public partial class CavernView
     {
         public readonly Cavern cave;
         public readonly Transform root;
@@ -33,6 +33,7 @@ namespace Nostravector
             skin = new Material(Resources.Load<Material>("Space/Cave")) { name = cave.look.name };
             skin.SetColor(Vein, cave.look.vein); skin.SetColor(Dark, cave.look.dark); skin.SetFloat(Gloss, cave.look.gloss); skin.SetFloat(Beat, 0f);
             var rock = new Rock(cave);
+            if (cave.aboard) rock.rough = 0f;
             if (cave.throne) Chamber(rock); else Halls(rock);
             Hang(rock.Make(cave.look.name), "Rock");
             Stand();
@@ -40,7 +41,7 @@ namespace Nostravector
             foreach (var g in cave.glows) if (g.fire) fires.Add(g);
             flames = new Streak[fires.Count * 2];
             for (int i = 0; i < flames.Length; i++) flames[i] = Streak.Begin(root, i % 2 == 0 ? cave.look.lamp : Color.Lerp(cave.look.lamp, Color.white, 0.55f), Streak.Kind.Ball, "Flame");
-            embers = new Streak[PhoneGraphics.Sparing ? 14 : 34];
+            embers = new Streak[cave.aboard ? 0 : PhoneGraphics.Sparing ? 14 : 34];
             motes = new Vector3[embers.Length]; lives = new float[embers.Length];
             bool ash = cave.floor == 2;
             for (int i = 0; i < embers.Length; i++) embers[i] = Streak.Begin(root, ash && i % 3 > 0 ? new Color(0.42f, 0.38f, 0.35f) : cave.look.vein, Streak.Kind.Ball, "Ember");
@@ -139,7 +140,7 @@ namespace Nostravector
         static Vector3 Rest(Cavern cave)
         {
             // Down in the ice only the lamps light it, and what is in the cracks stays there
-            var c = (Color.Lerp(Color.Lerp(cave.look.lamp, cave.look.vein, cave.deep ? 0.04f : 0.25f), Color.white, 0.42f) * 0.74f).linear;
+            var c = (Color.Lerp(Color.Lerp(cave.look.lamp, cave.look.vein, cave.deep || cave.aboard ? 0.04f : 0.25f), Color.white, 0.42f) * 0.74f).linear;
             return new Vector3(c.r, c.g, c.b) * cave.look.light;
         }
 
@@ -155,6 +156,8 @@ namespace Nostravector
             }
             (Color, float) Wall(Vector3 p) => (Pen.Shade(l.rock, 0.82f + 0.36f * Mathf.PerlinNoise(p.x * 0.4f + p.y * 0.5f, p.z * 0.4f - p.y * 0.3f)), l.heat * Mathf.Clamp01(1.1f - p.y * 0.22f) * Mathf.SmoothStep(0f, 1f, (Mathf.PerlinNoise(p.x * 0.18f + 40f, p.z * 0.18f) - 0.4f) * 4f));
             (Color, float) Roof(Vector3 p) => (Pen.Shade(l.rock, 0.72f), 0f);
+            System.Func<Vector3, (Color, float)> floor = Ground, wall = Wall, roof = Roof;
+            if (cave.aboard) (floor, wall, roof) = (Plate, Hull, Ceiling);
             for (int x = 0; x < Cavern.Side; x++)
                 for (int z = 0; z < Cavern.Side; z++)
                 {
@@ -164,9 +167,9 @@ namespace Nostravector
                         for (int k = 0; k < N; k++)
                         {
                             Vector3 a = o + new Vector3(i * S, 0f, k * S), b = a + new Vector3(0f, 0f, S), c = a + new Vector3(S, 0f, S), d = a + new Vector3(S, 0f, 0f);
-                            rock.Quad(a, b, c, d, Vector3.up, Ground, 1);
+                            rock.Quad(a, b, c, d, Vector3.up, floor, 1);
                             Vector3 High(Vector3 p) => new Vector3(p.x, cave.Roof(p.x, p.z), p.z);
-                            rock.Quad(High(a), High(b), High(c), High(d), Vector3.down, Roof);
+                            rock.Quad(High(a), High(b), High(c), High(d), Vector3.down, roof, cave.aboard ? 2 : 0);
                         }
                     foreach (var (dx, dz) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
                     {
@@ -177,7 +180,7 @@ namespace Nostravector
                             for (int k = 0; k < Up; k++)
                             {
                                 Vector3 a = from + along * i + Vector3.up * (Cavern.Brow * k / Up), b = a + along, u = Vector3.up * (Cavern.Brow / Up);
-                                rock.Quad(a, a + u, b + u, b, new Vector3(-dx, 0f, -dz), Wall);
+                                rock.Quad(a, a + u, b + u, b, new Vector3(-dx, 0f, -dz), wall);
                             }
                     }
                 }
@@ -186,16 +189,17 @@ namespace Nostravector
         void Chamber(Rock rock)
         {
             var l = cave.look;
-            rock.rough = 0.8f;
+            if (!cave.aboard) rock.rough = 0.8f;
             (Color, float) Ground(Vector3 p)
             {
+                if (cave.aboard) return Plate(p);
                 float r = new Vector2(p.x - Cavern.Centre.x, p.z - Cavern.Centre.z).magnitude;
                 // Outside the ring they fight in, the rock is molten
                 if (r > 24.2f && r < Cavern.Arena + 1f && Mathf.Abs(p.x) + Mathf.Max(0f, p.z - Cavern.Centre.z + 20f) > 9f) return (l.floor, 2f);
                 float ring = Mathf.Abs(Mathf.Repeat(r, 6f) - 3f);
                 return (Pen.Shade(l.floor, ring < 0.6f ? 0.7f : 1f), r > 21f && r < 24.3f ? 1f : 0.55f * Mathf.PerlinNoise(p.x * 0.2f, p.z * 0.2f + 7f));
             }
-            (Color, float) Wall(Vector3 p) => (Pen.Shade(l.rock, 0.8f + 0.4f * Mathf.PerlinNoise(p.x * 0.3f + p.y * 0.4f, p.z * 0.3f)), 0.8f * Mathf.Clamp01(1f - p.y * 0.12f));
+            (Color, float) Wall(Vector3 p) => cave.aboard ? Hull(p) : (Pen.Shade(l.rock, 0.8f + 0.4f * Mathf.PerlinNoise(p.x * 0.3f + p.y * 0.4f, p.z * 0.3f)), 0.8f * Mathf.Clamp01(1f - p.y * 0.12f));
             // The hall
             const float W = Cavern.HallWide, S = 1.5f;
             for (float z = 0f; z < Cavern.HallLong - 0.1f; z += S)
@@ -225,7 +229,7 @@ namespace Nostravector
                 for (int i = 0; i < Round; i++)
                     rock.Quad(On(rings[k - 1], i, Sunk(rings[k - 1])), On(rings[k], i, Sunk(rings[k])), On(rings[k], i + 1, Sunk(rings[k])), On(rings[k - 1], i + 1, Sunk(rings[k - 1])), Vector3.up, Ground, 2);
             // A bridge over the molten ring, from the hall
-            for (float z = Cavern.HallLong - 3f; z < 36.4f; z += 1.2f) rock.Quad(new Vector3(-5f, 0.02f, z), new Vector3(-5f, 0.02f, z + 1.2f), new Vector3(5f, 0.02f, z + 1.2f), new Vector3(5f, 0.02f, z), Vector3.up, p => (Pen.Shade(l.floor, 0.85f), 0.5f), 3);
+            for (float z = Cavern.HallLong - 3f; z < 36.4f; z += 1.2f) rock.Quad(new Vector3(-5f, 0.02f, z), new Vector3(-5f, 0.02f, z + 1.2f), new Vector3(5f, 0.02f, z + 1.2f), new Vector3(5f, 0.02f, z), Vector3.up, p => (Pen.Shade(l.floor, 0.85f), cave.aboard ? 0f : 0.5f), 3);
             // The walls, and the roof that closes over them up to a hole through which the sky of Mars looks in
             var profile = new List<(float r, float y)>();
             for (int k = 0; k <= 8; k++) profile.Add((Cavern.Arena + 0.8f * Mathf.Sin(k * 0.9f), -0.6f + k * 1.7f));
@@ -269,7 +273,8 @@ namespace Nostravector
             var made = new Pen().Seed(cave.floor * 17 + 9);
             Pen hot = new Pen();
             Color iron = new Color(0.20f, 0.18f, 0.18f), stone = Color.Lerp(l.rock, l.floor, 0.5f);
-            foreach (var t in cave.things)
+            if (cave.aboard) { if (cave.throne) Command(made); else { Fits(made); Lift(made, cave.down, cave.downWay, l.lamp, null); } }
+            else foreach (var t in cave.things)
             {
                 if (t.kind == Cavern.Pool)
                 {
@@ -328,11 +333,12 @@ namespace Nostravector
             foreach (var (at, way) in cave.torches)
             {
                 var end = at + way * 0.72f + new Vector3(0f, 0.38f, 0f);
+                if (cave.aboard) { made.Paint(Black).Box(at, new Vector3(0.3f, 0.9f, 0.3f)).Shine(l.lamp).Box(at + way * 0.17f, new Vector3(0.16f, 0.7f, 0.16f)); continue; }
                 made.Paint(iron).Tube(at - way * 0.5f, end, 0.045f, 0.04f, 6).Dome(end + new Vector3(0f, 0.10f, 0f), new Vector3(0.20f, 0.18f, 0.20f), -1f, 0f, 10, 3);
                 made.Shine(l.lamp).Tube(end + new Vector3(0f, 0.04f, 0f), end + new Vector3(0f, 0.09f, 0f), 0.16f, 0.14f, 8);
             }
             // Stones that have come down, away from where anybody has to walk
-            foreach (var r in cave.rooms)
+            if (!cave.aboard) foreach (var r in cave.rooms)
                 for (int i = 0; i < 7; i++)
                 {
                     float a = pen.Next() * 6.283f;
@@ -340,8 +346,8 @@ namespace Nostravector
                     if ((p - cave.down).magnitude < 3.4f || (p - cave.up).magnitude < 3.4f || Mathf.Abs(p.x - r.Middle.x) < 3.2f || Mathf.Abs(p.z - r.Middle.z) < 3.2f) continue;
                     pen.Paint(Pen.Shade(l.rock, pen.Next(0.7f, 1f))).Boulder(p, new Vector3(1f, 0.7f, 0.9f) * pen.Next(0.35f, 1.3f), 0.25f);
                 }
-            if (cave.deep) Forge(made); else if (cave.throne) Throne(made, pen);
-            if (!cave.deep) Arch(made, cave.down, cave.downWay, new Color(0.80f, 0.62f, 0.46f), null);
+            if (cave.deep) Forge(made); else if (cave.throne && !cave.aboard) Throne(made, pen);
+            if (!cave.deep && !cave.aboard) Arch(made, cave.down, cave.downWay, new Color(0.80f, 0.62f, 0.46f), null);
             Baked(root, pen, "Stones", l.heat * 0.35f);
             Baked(root, made, "Works", 0f, true);
             Baked(root, hot, "Pools", 2f);
@@ -349,7 +355,8 @@ namespace Nostravector
             foreach (bool free in new[] { false, true })
             {
                 var arch = new Pen();
-                Arch(arch, cave.up, cave.upWay, free ? new Color(1f, 0.74f, 0.28f) : new Color(1f, 0.10f, 0.06f), free);
+                if (!cave.aboard) Arch(arch, cave.up, cave.upWay, free ? new Color(1f, 0.74f, 0.28f) : new Color(1f, 0.10f, 0.06f), free);
+                else if (!cave.throne) Lift(arch, cave.up, cave.upWay, free ? new Color(0.36f, 1f, 0.62f) : new Color(1f, 0.10f, 0.06f), free);
                 var t = new GameObject(free ? "Way on" : "Closed").transform;
                 t.SetParent(root, false);
                 Baked(t, arch, "Arch", 0f, true);
