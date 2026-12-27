@@ -143,6 +143,7 @@ namespace Nostravector
             screen.Insert(1, words);            // under the menu
             line = Text("imperarch__line");
             signed = Text("imperarch__name");
+            line.Add(signed);
 
             set = new GameObject("Lord Zark and the Catharsis");
             set.transform.SetParent(transform, false);
