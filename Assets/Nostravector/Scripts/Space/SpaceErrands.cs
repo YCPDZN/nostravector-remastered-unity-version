@@ -30,7 +30,7 @@ namespace Nostravector
             {
                 if (Claimed) return Mars == null ? "Go back to Sol, and set foot on Mars with Khazglar" : on == Mars ? null : "Set foot on Mars with Khazglar";
                 if (!Warned) return null;
-                if (ToEris && on != null && on == Eris) return CourtNear < 170f ? "Speak to Nyrexia Erisconos in front of the hall" : "Fly to the Citadel el Erisconos: Nyrexia is there";
+                if (ToEris && on != null && on == Eris) return CourtNear < 170f ? "Speak to Nyrexia Erisconos" : "Fly to the Citadel el Erisconos: Nyrexia is there";
                 if (ToCharon) return Moon == null ? "Go back to Sol, and head to Charon" : on == Moon ? "Talk to Charon and Kizna, beside your ship" : "Head to Charon, the moon of Pluto";
                 return ToEris && Eris != null && lair != Lair.Fights ? "Optional: recruit Nyrexia Erisconos on Eris" : null;
             }
