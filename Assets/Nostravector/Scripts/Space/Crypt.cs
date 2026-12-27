@@ -31,16 +31,16 @@ namespace Nostravector
             Spared = L(8, "Why\u2026? I\u2019d have gutted you. I\u2019d have enjoyed it. \u2026Fine. I owe you a life, wanderer. Don\u2019t make me regret paying it back.");
 
         /// <summary>What those who were there have to say about it. It is only written.</summary>
-        public static readonly (string id, string who, string text)[] OfMercy =
+        public static readonly (string id, string who, string text, string at)[] OfMercy =
         {
-            ("orion", "ORION MASCAR", "You let him walk out of there? After what Hawthorne put in his chest? That wasn\u2019t mercy. You\u2019ve left him to suffer, and he\u2019ll take it out on whoever\u2019s closest."),
-            ("khazglar", "KHAZGLAR", "I have seen beasts kept alive past their time on this mountain. It is not kindness. The boy is in agony, and you have chained him to it."),
-            ("nico", "NICO", "I\u2019ve buried men who were kinder to lose than to keep. You just handed that boy another ten years of screaming.")
+            ("orion", "ORION MASCAR", "You let him walk out of there? After what Hawthorne put in his chest? That wasn\u2019t mercy. You\u2019ve left him to suffer, and he\u2019ll take it out on whoever\u2019s closest.", ""),
+            ("khazglar", "KHAZGLAR", "I have seen beasts kept alive past their time on this mountain. It is not kindness. The boy is in agony, and you have chained him to it.", ""),
+            ("nico", "NICO", "I\u2019ve buried men who were kinder to lose than to keep. You just handed that boy another ten years of screaming.", "")
         }, OfDeath =
         {
-            ("orion", "ORION MASCAR", "It\u2019s done. He drowned once, and they dragged him back to burn. You gave him the rest he should have had. I\u2019m not sorry."),
-            ("khazglar", "KHAZGLAR", "A clean end, for one who had been through too much. You did him a kindness, wanderer, even if he could not see it."),
-            ("nico", "NICO", "Hardest thing in the world, putting down someone who\u2019s already broken. You did right by him.")
+            ("orion", "ORION MASCAR", "It\u2019s done. He drowned once, and they dragged him back to burn. You gave him the rest he should have had. I\u2019m not sorry.", ""),
+            ("khazglar", "KHAZGLAR", "A clean end, for one who had been through too much. You did him a kindness, wanderer, even if he could not see it.", ""),
+            ("nico", "NICO", "Hardest thing in the world, putting down someone who\u2019s already broken. You did right by him.", "")
         };
 
         /// <summary>What is on his mind when somebody asks, on the way.</summary>

@@ -239,7 +239,7 @@ namespace Nostravector
             party?.Hush();
             if (clip != null) { voice_.clip = clip; voice_.volume = GameSettings.Master; voice_.Play(); }
             pont.actor.Body.Speak(voice_, line.text, clip != null ? clip.length : 3f);
-            ui.Speak(pont.who.Caps, line.text);
+            ui.Speak(pont.who.Caps, line.text, clip != null ? clip.length : 0f);
         }
 
         /// <summary>They have come close enough. The way back closes, and he turns round.</summary>
@@ -942,23 +942,26 @@ namespace Nostravector
             Sound(ping, 0.5f, 0.6f);
         }
 
-        IEnumerator Judged((string id, string who, string text)[] says, float much, bool counts)
+        IEnumerator Judged((string id, string who, string text, string at)[] says, float much, bool counts)
         {
             for (float t = 0f; t < 5.8f; t += Time.deltaTime) yield return null;
-            foreach (var (id, who, text) in says)
+            foreach (var (id, who, text, at) in says)
             {
                 if (!With(id)) continue;
                 while (cave == null || scripted || leaving) { if (leaving) yield break; if (cave == null) break; yield return null; }
                 if (cave == null) break;
                 party?.Hush();
-                ui.Speak(who, text);
+                var clip = at == "" ? null : Resources.Load<AudioClip>(at);
+                float lasts = clip != null ? clip.length + 0.7f : 2.6f + text.Length * 0.05f;
+                if (clip != null) { voice_.clip = clip; voice_.volume = GameSettings.Master; voice_.Play(); party?.Mate(id)?.who.actor.Body.Speak(voice_, text, clip.length); }
+                ui.Speak(who, text, lasts);
                 if (counts && much != 0f)
                 {
                     var bond = save.standing.With(id);
                     bond.influence = Mathf.Clamp(bond.influence + much, 0f, 100f);
                     ui.Gain($"{CompanionFile.Get(id).name}: influence {(much < 0f ? "\u2212" : "+")}{Mathf.Abs(much):0}");
                 }
-                for (float t = 0f; t < 2.6f + text.Length * 0.05f; t += Time.deltaTime) yield return null;
+                for (float t = 0f; t < lasts; t += Time.deltaTime) yield return null;
             }
             Snapshot();
             if (counts) yield return Remembers(0.6f);

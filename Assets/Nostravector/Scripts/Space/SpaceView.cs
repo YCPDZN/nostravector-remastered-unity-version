@@ -196,11 +196,12 @@ namespace Nostravector
         public void Notice(string above, string main, float seconds, string below = "") => Earth.Notice(above, main, seconds, below);
         public void Gain(string text) => Earth.Gain(text);
 
-        public void Speak(string who, string text)
+        /// <param name="lasts">Seconds of the recording, if there is one: the words stay at least as long.</param>
+        public void Speak(string who, string text, float lasts = 0f)
         {
             Earth.Speak(who, false);
             Earth.Type(text, text.Length);
-            speechUntil = Time.time + 2.2f + text.Length * 0.05f;
+            speechUntil = Time.time + Mathf.Max(2.2f + text.Length * 0.05f, lasts);
         }
 
         public void Tick(float dt)

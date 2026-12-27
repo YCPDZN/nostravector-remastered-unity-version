@@ -6,7 +6,7 @@ The Unity version stops after the Cygnus Terra Imperius is taken (Chapter III). 
 
 The Thomas Hawthorne on the bridge is a fake, a body double. He keeps the browser game's recorded bridge and fight lines (`CH3CYG1` to `18`).
 This speech takes the place of the copy of Sevirrus's breakdown (`CH3CYG21` to `35`) and of the two lines at the escape pod (`CH3CYG19` and `20`), which are not used here.
-Not recorded yet, so subtitles for now.
+Recorded: `Reveal_1` to `Reveal_13` in `Assets/Nostravector/Resources/Cygnus`, `Reveal_9_Dead` if James was killed, `Tigris_1` to `5` for her own lines, and `Tigris_<name>_Spared` and `_Killed` for what the others say about her.
 
 The fake drops to one knee. His face flickers off, and under it is a terrified soldier. Every screen on the bridge turns on. The real Thomas is calm and never raises his voice.
 
