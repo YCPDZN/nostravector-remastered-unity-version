@@ -185,6 +185,8 @@ namespace Nostravector
                         }
             if (felledOn.TryGetValue($"{heavens.system.id}/{b.world.id}", out var felled)) foreach (var way in felled) Spot_(way, -1f);
             if (b == Mars) Spot_(Olympus.Shelf, 47f);
+            if (b == Eris) Spot_(Erisconos.Way, 102f);
+            if (b == Moon && reactor != null) Spot_(reactorWay, 8.5f);
             if (spots.Count == 0) return null;
             var all = spots.ToArray();
             float radius = b.radius;
@@ -228,7 +230,7 @@ namespace Nostravector
             party = new Party(haunt.world, haunt.life, body, folk, save, null, catalog)
             {
                 Shared = c => Share(c.file), Threatened = c => Threaten(c.file), Charted = OpenChart, Guild = OpenGuild, Home = OpenHome, Earned = Teach, Traded = () => Snapshot(),
-                Chat = c => c.file.id == "orion" ? Told_(OrionSays) : c.file.id == "nico" ? Told_(NicoSays) : c.file.id == "khazglar" ? Told_(Olympus.Chats) : null
+                Chat = c => c.file.id == "orion" ? Told_(OrionSays) : c.file.id == "nico" ? Told_(NicoSays) : c.file.id == "khazglar" ? Told_(Olympus.Chats) : c.file.id == "nyrexia" ? Told_(Erisconos.Chats) : null
             };
             camping = new Camp(haunt.world, haunt.life, body, folk, save, haunt.town, haunt.ore, radio) { Catalog = catalog, Gates = OpenGates, Beside = () => decks != null && decks[deck].places.Exists(p => p.use == "craft" && (p.at - Flat(feet)).magnitude < 2.6f) };
             camping.Changed += () => { Keep(); Snapshot(); };
@@ -237,7 +239,7 @@ namespace Nostravector
             camping.Made += kind => { Raised(); Notices(kind); };
             camping.Hands = HandRows;
             camping.Sleep += (_, _) => { if (Braving) folk.Gain("Nobody sleeps through this storm", false); else if (!dozes) StartCoroutine(Nap()); };
-            party.Settle(camping, () => talkingTo != null, SparWith, at =>
+            party.Settle(camping, () => talkingTo != null || attends, SparWith, at =>
             {
                 float near = 1f - Mathf.Clamp01((at - feet).magnitude / 45f);
                 if (near > 0f) Sound(smash, 0.45f * near * near);
@@ -339,7 +341,7 @@ namespace Nostravector
         {
             if (camping == null) return;
             Mirror();
-            bool free = !Pocketed && !dozes && talkingTo == null && !bout.On && !pause.Open && !ui.SheetOpen && !ui.MapOpen;
+            bool free = !Pocketed && !dozes && !attends && talkingTo == null && !bout.On && !pause.Open && !ui.SheetOpen && !ui.MapOpen;
             haunt.life.Look(feet, dt);
             camping.Tick(dt, free, Everybody());
             party.Watching = bout.On;

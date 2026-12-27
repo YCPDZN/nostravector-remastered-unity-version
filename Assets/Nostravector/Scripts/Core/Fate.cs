@@ -1,0 +1,58 @@
+using System;
+using System.Linq;
+using Random = UnityEngine.Random;
+
+namespace Nostravector
+{
+    /// <summary>
+    /// "Your actions will be remembered": the few choices that decide how the story ends, as in the browser game. Nyrexia Erisconos, James
+    /// Brown, Croxian Mascar and Malia de Toro, and Orion Mascar if Croxian Mascar died. Each is made once and kept in the save. What is said
+    /// afterwards depends on how they have chosen so far: the first slip is forgiven, and after that it gets less kind.
+    /// </summary>
+    public static class Fate
+    {
+        public const string Nyrexia = "nyrexia", James = "james", Croxian = "croxian", Malia = "malia", Orion = "orion";
+        static readonly string[] Always = { Nyrexia, James, Croxian, Malia };
+
+        /// <summary>It counts the first time, and never again.</summary>
+        /// <param name="well">She was taken along; they were spared; and Orion Mascar was not.</param>
+        public static bool Choose(StationProgress story, string what, bool well)
+        {
+            if (story.chosenWell.Contains(what) || story.chosenBadly.Contains(what)) return false;
+            (well ? story.chosenWell : story.chosenBadly).Add(what);
+            return true;
+        }
+
+        /// <summary>How many there are on the way they are going, how many of them are made, and how many of those were wrong.</summary>
+        public static (int all, int made, int wrong) Tally(StationProgress story)
+        {
+            var all = story.chosenBadly.Contains(Croxian) ? Always.Append(Orion).ToArray() : Always;
+            int wrong = all.Count(story.chosenBadly.Contains);
+            return (all.Length, wrong + all.Count(story.chosenWell.Contains), wrong);
+        }
+
+        static readonly (string big, string below)[][] Lines =
+        {
+            new[]
+            {
+                ("GOOD CALL", "Keep choosing like that and the galaxy might just make it."), ("THAT\u2019S THE ONE", "People will be glad you were there."),
+                ("RIGHT AGAIN", "Whatever is coming, you\u2019re ready for it.")
+            },
+            new[] { ("ONE SLIP", "Everybody gets one. Make the next one count."), ("NOT YOUR FINEST MOMENT", "But it\u2019s not over. Keep going.") },
+            new[] { ("TWO WRONG TURNS", "Bold strategy. Let\u2019s see if it pays off."), ("WELL, THAT\u2019S TWO", "Interesting choices you\u2019re making.") },
+            new[] { ("THREE", "Are you doing this on purpose?"), ("WOW", "Somebody, somewhere, is taking notes on this.") },
+            new[] { ("FOUR", "The wrong way every time. Truly committed to the bit."), ("FOUR", "At this point the Catharsis should be sending you a thank-you card.") },
+            new[] { ("EVERY SINGLE ONE", "Impressive, honestly.") }
+        };
+
+        /// <summary>What to say about the choice they have just made.</summary>
+        public static (string small, string big, string below) Verdict(StationProgress story)
+        {
+            var (all, made, wrong) = Tally(story);
+            var from = Lines[Math.Min(wrong, Lines.Length - 1)];
+            // Nobody is right again the first time
+            var (big, below) = from[Random.Range(0, wrong == 0 && made < 2 ? 2 : from.Length)];
+            return ($"{made} OF {all} CHOICES MADE", big, below);
+        }
+    }
+}

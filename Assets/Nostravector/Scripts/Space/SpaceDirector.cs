@@ -140,6 +140,7 @@ namespace Nostravector
             if (real) { save.place = new Place { scene = Here }; save.chapter = Mathf.Max(save.chapter, 3); space.landed = false; Snapshot(); }
             AudioDirector.Instance?.FadeMusic(0.72f, 3f);
             if (Seeks && !save.station.mountain) StartCoroutine(Tells());
+            else if (real && !witnessed && !save.station.charon) StartCoroutine(Bids(5f));
         }
 
         void Sound(AudioClip clip, float loud, float pitch = 1f)
@@ -321,7 +322,7 @@ namespace Nostravector
             float even = dt;
             if (bout.On && !(doing is Doing.Walks or Doing.Ashore)) bout.Stop(null);
             if (!pause.Open && doing is Doing.Walks or Doing.Ashore) { dt *= bout.Tempo; me.at = feet; me.heading = facing; ambush.Tick(dt); }
-            bool paused = pause.Open || pause.JustChanged, open = ui.SheetOpen || ui.MapOpen || ui.PlanOpen, talks = talkingTo != null || Time.unscaledTime - hushed < 0.15f;
+            bool paused = pause.Open || pause.JustChanged, open = ui.SheetOpen || ui.MapOpen || ui.PlanOpen, talks = talkingTo != null || attends || Time.unscaledTime - hushed < 0.15f;
             Thumbs();
             touch?.Tick(!paused && !open && !talks && !Pocketed && (doing is Doing.Flies or Doing.Walks or Doing.Ashore));
             var keys = Read(dt);
@@ -371,6 +372,7 @@ namespace Nostravector
             else if (doing == Doing.Ashore) Stroll(keys, dt);
             Towns();
             Hermits();
+            Courts(dt);
             Homes(dt);
             Weathers(paused ? 0f : dt);
             heavens.Tick(here, key, inside != null, dt);
@@ -413,7 +415,7 @@ namespace Nostravector
                 if (decks != null) return moored == Mooring.Space ? "Look around the ship, or take the helm" : "Look around the ship, take the helm, or leave by the ramp";
                 string errand = Errand;
                 // Close to him, and in his mountain, nothing else is in the way
-                if (errand != null && (cave != null || hermit != null || !space.parcel.Any)) return errand;
+                if (errand != null && (cave != null || hermit != null || court != null || reactor != null || !space.parcel.Any)) return errand;
                 if (space.parcel.Any)
                 {
                     if (Galaxy.Get(space.parcel.to) is StarSystem to) return to.id == space.system ? $"Hand in the parcel at {SpaceStation.Of(to).name}" : $"Take the parcel to {to.name}";

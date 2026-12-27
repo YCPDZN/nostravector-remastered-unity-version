@@ -62,7 +62,7 @@ namespace Nostravector
         /// <returns>True when the keys of this frame are used up.</returns>
         bool Pockets(Keys keys, bool free)
         {
-            if (!(doing is Doing.Flies or Doing.Walks or Doing.Ashore) || bout.On || talkingTo != null || leaving) { Stow(); Folds(); return false; }
+            if (!(doing is Doing.Flies or Doing.Walks or Doing.Ashore) || bout.On || attends || talkingTo != null || leaving) { Stow(); Folds(); return false; }
             if (chartOf.Open) { if (keys.align && !chartOf.JustChanged) chartOf.Close(); return true; }
             if (mobile.Open) { if (keys.phone && !mobile.JustChanged && !mobile.Writing) mobile.Close(); return true; }
             if (folk.MapOpen)
@@ -138,7 +138,7 @@ namespace Nostravector
 
         void Sheet(Page which, CraftPage what) { page = which; folk.Sheet.Show(what); }
 
-        bool Busy => !(doing is Doing.Flies or Doing.Walks or Doing.Ashore) || bout.On || talkingTo != null || leaving;
+        bool Busy => !(doing is Doing.Flies or Doing.Walks or Doing.Ashore) || bout.On || attends || talkingTo != null || leaving;
 
         // ------------------------------------------------------------ every frame
 

@@ -201,6 +201,7 @@ namespace Nostravector
             if (gate != null) facing = orbit = 0f;
             // The hermit's hut is what they came for
             if (gate == null && !out_ && b == Mars && Seeks && math.length(HutAt(b) - here) < 60.0) { var hut = transform.rotation * (Vector3)(float3)(HutAt(b) - here); facing = orbit = Mathf.Atan2(hut.x, hut.z) * Mathf.Rad2Deg; }
+            if (gate == null && b == Eris && math.length(CourtAt(b) - here) < 110.0) { var hall = transform.rotation * (Vector3)(float3)(CourtAt(b) - here); facing = orbit = Mathf.Atan2(hall.x, hall.z) * Mathf.Rad2Deg; }
             if (out_) { var north = transform.rotation * (Facing(way, 0f) * Vector3.forward); facing = orbit = Mathf.Atan2(north.x, north.z) * Mathf.Rad2Deg; }
             tilt = 5f;
             placed = false;
@@ -216,6 +217,7 @@ namespace Nostravector
                 Snapshot();
             }
             Omens(b);
+            Settles(b);
         }
 
         /// <summary>Turns everything so that this direction of the world points up, and as little as possible otherwise.</summary>
@@ -253,7 +255,8 @@ namespace Nostravector
 
         void Stroll(Keys keys, float dt)
         {
-            if (dozes) keys = default;
+            if (dozes || attends) keys = default;
+            if (attends && speaks?.actor != null) facing = Mathf.MoveTowardsAngle(facing, Direction(Flat(speaks.actor.ground) - Flat(feet)), 300f * dt);
             if (Driving)
             {
                 Rolls(keys, dt);
@@ -304,10 +307,10 @@ namespace Nostravector
             if (walker.Stepped && !airborne && !swims) Sound(thud, 0.05f, 1.7f);
             Around_(dt);
             People(dt);
-            Behind(dt);
+            if (attends) Frames_(); else Behind(dt);
             Follows();
             up = Onto(feet).way;
-            if (bout.On || talkingTo != null || dozes) { ui.Prompt(null); ui.MarksBegin(); ui.MarksEnd(); return; }
+            if (bout.On || talkingTo != null || dozes || attends) { ui.Prompt(null); ui.MarksBegin(); ui.MarksEnd(); return; }
 
             string offer = null;
             System.Action does = null;
@@ -319,6 +322,7 @@ namespace Nostravector
             else if (find == null && AtRamp(up)) { offer = $"Go aboard the {Ship.name}"; does = () => StartCoroutine(Boards(99, "ramp")); }
             else Offers(ref offer, ref does, find == null);
             if (find == null && !AtRamp(up)) Hermit_(ref offer, ref does, toShip);
+            Court_(ref offer, ref does, toShip);
             if (Building) { offer = null; does = null; }
             ui.Prompt(offer);
             if (keys.use && does != null) { ui.Prompt(null); does(); }

@@ -370,7 +370,7 @@ namespace Nostravector.EditorTools
             EditorUtility.SetDirty(catalog);
         }
         /// <summary>People from the Nostrapedia who appear in the story as they are.</summary>
-        static readonly string[] Story = { "Nico", "Khazglar", "Charon", "Kizna", "Nyrexia", "Tyrotaronus", "Sevirrus", "ThomasHawthorne", "Irie", "Tigris" };
+        static readonly string[] Story = { "Nico", "Khazglar", "Charon", "Kizna", "Nyrexia", "Tyrotaronus", "Sevirrus", "ThomasHawthorne", "Irie", "Tigris", "Vishara", "Alexia" };
 
         static SpeciesEntry BuildEntry(SpeciesData d)
         {

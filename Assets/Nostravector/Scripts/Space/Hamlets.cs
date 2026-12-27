@@ -103,6 +103,7 @@ namespace Nostravector
                 var way = Way(face, U, V);
                 // The hermit has his mountain to himself
                 if (world.id == "mars" && Olympus.Covers(way)) continue;
+                if (world.id == "eris" && Erisconos.Covers(way)) continue;
                 float rough = Rough(ground, way);
                 if (rough < least) { least = rough; best = way; }
                 if (rough < 3f) break;
@@ -270,7 +271,7 @@ namespace Nostravector
                 Push(Vector2.zero, 1.5f);
                 if (moved) { var q = t.root.TransformPoint(local); p.x = q.x; p.z = q.z; }
             }
-            return AroundHermit(p, wide);
+            return AroundCourt(AroundHermit(p, wide), wide);
         }
 
         /// <summary>Somewhere out of the way of the houses, for the ship.</summary>

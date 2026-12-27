@@ -344,6 +344,7 @@ namespace Nostravector
             else if (far < 2600.0 && !pulsing && friends && !(foes.Count > 0 && far > 900.0)) { offer = $"Dock at {heavens.station.name}"; does = () => StartCoroutine(Dock()); }
             else if (near != null && near.pictured && room < near.radius * 0.30f && !pulsing && foes.Count == 0) { offer = "Set down in New London"; does = () => StartCoroutine(Land()); }
             else if (OverHermit(near) && !pulsing && foes.Count == 0) { offer = "Land at Khazglar\u2019s hermitage"; does = () => StartCoroutine(Touch(near, Olympus.At(Olympus.Pad))); }
+            else if (OverCourt(near) && !pulsing && foes.Count == 0) { offer = "Land at the Citadel el Erisconos"; does = () => StartCoroutine(Touch(near, Erisconos.At(Erisconos.Pad))); }
             else if (near != null && Landable(near) && room < 190f && !pulsing && foes.Count == 0)
             {
                 // Only looked for now and then: it is a good deal of ground

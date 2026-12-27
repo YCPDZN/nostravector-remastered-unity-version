@@ -43,6 +43,10 @@ namespace Nostravector
         public int climbed;
         /// <summary>Chapter III: Thomas Hawthorne has come down on Mars, and says that Sol is his. NightmareDirector.cs sets it.</summary>
         public bool imperarch;
+        /// <summary>Chapter III: they have set foot on Charon; Charon and Kizna have told them that they will come later; Nyrexia Erisconos came along.</summary>
+        public bool charon, charonMet, nyrexia;
+        /// <summary>The choices that will be remembered, by the names in Core/Fate.cs.</summary>
+        public List<string> chosenWell = new List<string>(), chosenBadly = new List<string>();
         /// <summary>Chapter III: Thomas Hawthorne is beaten, and the ridge is behind the main menu again. Nothing sets it yet; his last fight will.</summary>
         public bool hawthorneBeaten;
         /// <summary>They were out in the world before there was a ferry to take, so nothing is closed behind them again.</summary>
