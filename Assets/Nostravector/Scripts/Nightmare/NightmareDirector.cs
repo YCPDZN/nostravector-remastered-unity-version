@@ -51,6 +51,10 @@ namespace Nostravector
         public const string Sister = "Sister";
         /// <summary>How Thomas Hawthorne dies on Mercury, and Sol free after it.</summary>
         public const string End = "End";
+        /// <summary>Darius Ancin on the bridge of a black ship, once the Nostra is gone.</summary>
+        public const string Betrayal = "Betrayal";
+        /// <summary>Where the escape pod comes down, and who finds the wanderer there.</summary>
+        public const string Landfall = "Landfall";
         string showing;
 
         /// <summary>This wanderer still has it before them. Whatever takes them out into space in Chapter III asks, and loads Here.</summary>
@@ -174,6 +178,10 @@ namespace Nostravector
             save = SaveSystem.Load();
             // Played on its own in the Editor it leaves the save alone.
             rehearsal = Application.isEditor && Time.time < 1f;
+#if UNITY_EDITOR
+            // Or at the end of something else that is only looked at (SpaceWar.cs)
+            rehearsal |= UnityEditor.SessionState.GetInt(Preview, -1) >= 0;
+#endif
             var whose = save?.look.species ?? Species.Chompy;
 #if UNITY_EDITOR
             int chosen = UnityEditor.SessionState.GetInt(Preview, -1);
@@ -446,6 +454,8 @@ namespace Nostravector
                 else if (showing == Fracture) save.station.fractured = save.station.noxImperia = true;
                 else if (showing == Sister) save.station.erisFree = true;
                 else if (showing == End) save.station.hawthorneBeaten = true;
+                else if (showing == Betrayal) save.station.betrayed = true;
+                else if (showing == Landfall) save.station.landfall = true;
                 else save.station.nightmare = true;
                 SaveSystem.Write(save);
             }
@@ -455,7 +465,7 @@ namespace Nostravector
         void Leave()
         {
             AudioDirector.Instance?.FadeMusic(1f, 2f);
-            SceneManager.LoadScene(rehearsal || save == null || Cutscenes.On ? menuScene : SaveSystem.SceneFor(save));
+            SceneManager.LoadScene(rehearsal || save == null || Cutscenes.On || showing == Landfall ? menuScene : SaveSystem.SceneFor(save));
         }
 
         static readonly Vector3 Window = new Vector3(0.25f, 0f, 1.35f);

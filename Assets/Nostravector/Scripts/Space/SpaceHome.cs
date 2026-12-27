@@ -353,7 +353,7 @@ namespace Nostravector
             party.Tick(dt, camping.Driving, Braving);
             party.Listen(bout, dt);
             folk.Plan(camping.Building && !Pocketed && !ui.MapOpen ? camping.builder : null);
-            if (decks != null) { }
+            if (decks != null) { if (intruder != null && walker.Struck && !bout.On) Glances_off(); }
             else if (cave != null) { if (walker.Struck && !bout.On) Strikes(); }
             else if (walker.Struck && !bout.On && !camping.Driving && camping.Struck()) { Sound(smash, 0.6f, 1.1f); jolted = Mathf.Max(jolted, 0.5f); }
             if (!airborne && !swims && !camping.Driving && (strode += going.magnitude * dt) >= Levels.Walk) { strode = 0f; Teach(1f); }

@@ -417,6 +417,7 @@ namespace Nostravector
             get
             {
                 if (bout.On) return null;
+                if (sealed_) return Lost_;
                 if (decks != null) return moored == Mooring.Space ? "Look around the ship, or take the helm" : "Look around the ship, take the helm, or leave by the ramp";
                 string errand = Errand;
                 // Close to him, and in his mountain, nothing else is in the way

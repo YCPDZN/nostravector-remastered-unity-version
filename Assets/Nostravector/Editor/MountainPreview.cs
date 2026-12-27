@@ -82,6 +82,14 @@ namespace Nostravector.EditorTools
         [UnityEditor.MenuItem(Sol_ + "11 The end of the Grand Imperarch", false, 10)] static void WarEnd() => SpacePreview.Roll(NightmareDirector.End);
         [UnityEditor.MenuItem(Sol_ + "12 Sol is free", false, 11)] static void WarPeace() => Watch("warpeace");
         [UnityEditor.MenuItem(Sol_ + "Whoever it is has nearly had enough", false, 30)] static void WarNearly() => Nearly();
+        // The end of Chapter III and the beginning of Chapter IV (Scripts/Space/SpaceNostra.cs)
+        const string Loss_ = "Tools/Nostravector/The loss of the Nostra/";
+        [UnityEditor.MenuItem(Loss_ + "1 One jump from the end", false, 0)] static void LossJump() => Watch("lossjump");
+        [UnityEditor.MenuItem(Loss_ + "2 Something is aboard", false, 1)] static void LossAboard() => Watch("lossaboard");
+        [UnityEditor.MenuItem(Loss_ + "3 The pod gets away", false, 2)] static void LossPod() => Watch("losspod");
+        [UnityEditor.MenuItem(Loss_ + "4 Darius Ancin", false, 3)] static void LossBetrayal() => SpacePreview.Roll(NightmareDirector.Betrayal);
+        [UnityEditor.MenuItem(Loss_ + "5 Adrift", false, 4)] static void LossAdrift() => Watch("lossadrift");
+        [UnityEditor.MenuItem(Loss_ + "6 Another light falls", false, 5)] static void LossLandfall() => SpacePreview.Roll(NightmareDirector.Landfall);
         /// <summary>While it plays: through the curtain, and later on one blow from the end.</summary>
         [UnityEditor.MenuItem(Entry + "Go to him", false, 40)] static void Meets() => Do("feet", new Vector3(0f, 0f, 41f));
         [UnityEditor.MenuItem(Entry + "He has nearly had enough", false, 41)]

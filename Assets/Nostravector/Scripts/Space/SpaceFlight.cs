@@ -361,10 +361,12 @@ namespace Nostravector
             System.Action does = null;
             bool friends = heavens.port != heavens.den || Peace;
             Den(keys, ref offer, ref does);
+            // Nobody opens a gate for a pod, and the Earth is not the way back: it has to come down by itself
+            bool pod = save.station.Adrift;
             if (offer != null) { }
-            else if (OverCygnus && !pulsing && foes.Count == 0) { offer = "Board the Cygnus Terra Imperius"; does = Boarding; }
-            else if (far < 2600.0 && !pulsing && friends && !(foes.Count > 0 && far > 900.0)) { offer = $"Dock at {heavens.station.name}"; does = () => StartCoroutine(Dock()); }
-            else if (near != null && near.pictured && room < near.radius * 0.30f && !pulsing && foes.Count == 0) { offer = save.station.jamesRisen ? "Set down on the Earth" : "Set down in New London"; does = () => { if (save.station.jamesRisen) Lands_where(); else StartCoroutine(Land(false)); }; }
+            else if (!pod && OverCygnus && !pulsing && foes.Count == 0) { offer = "Board the Cygnus Terra Imperius"; does = Boarding; }
+            else if (!pod && far < 2600.0 && !pulsing && friends && !(foes.Count > 0 && far > 900.0)) { offer = $"Dock at {heavens.station.name}"; does = () => StartCoroutine(Dock()); }
+            else if (!pod && near != null && near.pictured && room < near.radius * 0.30f && !pulsing && foes.Count == 0) { offer = save.station.jamesRisen ? "Set down on the Earth" : "Set down in New London"; does = () => { if (save.station.jamesRisen) Lands_where(); else StartCoroutine(Land(false)); }; }
             else if (OverHermit(near) && !pulsing && foes.Count == 0) { offer = "Land at Khazglar\u2019s hermitage"; does = () => StartCoroutine(Touch(near, Olympus.At(Olympus.Pad))); }
             else if (OverPost(near) is Bastion below_ && !pulsing && foes.Count == 0) { offer = $"Land before {(below_ == Bastion.Venus ? "the base of Nox Imperia" : below_.name)}"; does = () => StartCoroutine(Touch(near, below_.At(Bastion.Pad))); }
             else if (OverCourt(near) && !pulsing && foes.Count == 0) { offer = "Land at the Citadel el Erisconos"; does = () => StartCoroutine(Touch(near, Erisconos.At(Erisconos.Pad))); }
@@ -377,7 +379,7 @@ namespace Nostravector
                 else ui.Mode(near.relief.wet && near.relief.Drowned((Vector3)(float3)math.normalize(here - near.at)) ? near.world.seaGlow ? "THAT WOULD MELT HER" : "NOTHING BUT WATER" : "TOO STEEP TO LAND");
             }
             // With nothing else to do she can look after herself for a while
-            bool idle = offer == null && !pulsing && foes.Count == 0 && heavens.Within == null && far > 2600.0 && lair != Lair.Fights;
+            bool idle = Ship.number != Decks.Pod && offer == null && !pulsing && foes.Count == 0 && heavens.Within == null && far > 2600.0 && lair != Lair.Fights;
             if (idle) { offer = $"Walk about in the {Ship.name}"; does = () => StartCoroutine(Boards(1, "helm")); }
             // It is only said while the engines are off, or it would be there all the time
             ui.Prompt(idle && push > 0.1f ? null : offer);
@@ -478,6 +480,7 @@ namespace Nostravector
             ui.Flying(true);
             var s = heavens.station;
             ui.Notice(s.Flies.ToUpperInvariant(), heavens.system.name.ToUpperInvariant(), 5f, $"{s.name}  \u00b7  {s.trade}  \u00b7  {s.Wealth}" + (heavens.den != null && !space.cleared.Contains(space.system) ? "\nPirates have a station in this system" : ""));
+            Wanders_();
         }
 
         // ------------------------------------------------------------ away from here

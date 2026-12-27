@@ -36,7 +36,7 @@ namespace Nostravector
                 key = new Color(1f, 0.74f, 0.62f), rim = new Color(1f, 0.16f, 0.10f), other = new Color(1f, 0.28f, 0.14f), power = 0.62f, rims = 44f
             };
 
-        static Mood MoodOfWar(string set) => set switch { Command => Raging, Nox => Painted, Mercury => Scorched, Bunker_ => Failing, _ => null };
+        static Mood MoodOfWar(string set) => set switch { Command => Raging, Nox => Painted, Mercury => Scorched, Bunker_ => Failing, _ => MoodOfLoss(set) };
 
         static bool DrawEnd(Pen pen, string set)
         {
@@ -46,7 +46,7 @@ namespace Nostravector
                 case Nox: DrawYard(pen); return true;
                 case Mercury: DrawPlain(pen); return true;
                 case Bunker_: DrawBunker(pen); return true;
-                default: return false;
+                default: return DrawLoss(pen, set);
             }
         }
 
@@ -211,7 +211,7 @@ namespace Nostravector
                 Flicker.Begin(root, new Vector3(0f, 2.4f, FrontAt + 2.6f), new Color(1f, 0.16f, 0.10f), 13f, 20f, 0.16f);
                 return;
             }
-            if (set == Bunker_) Bunker.Begin(root);
+            if (set == Bunker_) Bunker.Begin(root); else Losses(root, set);
         }
 
         /// <summary>The Sun from close by: a white disc that hurts, and its light all round it.</summary>

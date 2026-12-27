@@ -91,7 +91,18 @@ namespace Nostravector
         public bool warCalled, fractured, noxAllied, robotsAlong, alexiaBeaten, erisFree, hawthorneDown, solFree;
         /// <summary>From the call to the end of it.</summary>
         public bool AtWar => warCalled && !solFree;
-        /// <summary>Chapter IV: after the ambush they lay as dead for two years, and those are over. Nothing sets it yet; the ambush will.</summary>
+        /// <summary>
+        /// Chapter III, once Sol is free: the jumps they have made with the Nostra since then. On the fifth something comes aboard, and she
+        /// is lost: that is where Chapter IV begins, adrift in the escape pod. Darius Ancin has told whose work it was, and then they have
+        /// come down somewhere, died, and been found by Archamus. NightmareDirector.cs sets the last two.
+        /// </summary>
+        public int warps;
+        public bool nostraLost, betrayed, landfall;
+        /// <summary>In the pod, and nowhere yet.</summary>
+        public bool Adrift => nostraLost && !landfall;
+        /// <summary>Who was with them on the Nostra. They got away without the wanderer, and wait for the day the story brings them back.</summary>
+        public List<Comrade> parted = new List<Comrade>();
+        /// <summary>Chapter IV: after they were found they lay as dead for two years, and those are over. Nothing sets it yet; the waking on Archiostal will.</summary>
         public bool timeSkip;
         /// <summary>The siege of Sol: Silas Brennan has broken with Hawthorne, and Venus is Nox Imperia's. NightmareDirector.cs sets it.</summary>
         public bool noxImperia;

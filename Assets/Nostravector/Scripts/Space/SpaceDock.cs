@@ -273,7 +273,7 @@ namespace Nostravector
             }
             Can(SpaceStation.Own, 11.5f, $"Take off in the {Ship.name}", () => StartCoroutine(TakeOff()));
             var ramp = ship.transform.TransformPoint(SpaceStation.RampOf(ship.design));
-            Can(ramp, 3.4f, $"Go aboard the {Ship.name}", () => StartCoroutine(Boards(99, "ramp")));
+            if (Ship.number != Decks.Pod) Can(ramp, 3.4f, $"Go aboard the {Ship.name}", () => StartCoroutine(Boards(99, "ramp")));
             foreach (var (model, pad) in shown) { int p = pad; var d = model.design; Can(SpaceStation.Pad(pad).at, 15f, $"Look at the {d.name}  \u00b7  {d.price:N0} credits", () => ShipSheet(d, null)); }
             for (int i = 0; i < 4; i++) { int n = i; Can(SpaceStation.Desks[i] + new Vector3(0f, 0f, 2.6f), 3.8f, new[] { "See the ships that are for sale", "Trade goods and warp cells", "Look for work", "Open your hangar" }[i], () => Desk(n)); }
             for (int i = 0; i < Mathf.Min(ResidentLives.Cabins, tenants.Count); i++) { var t = tenants[i]; Can(CabinAt(i) + new Vector3(1.4f, 0f, CabinDeep * 0.5f + 0.9f), 1.8f, $"Knock at {Speech.Name(t.who.look.callsign)}\u2019s base", () => Knock(t.who, t.there)); }

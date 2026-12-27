@@ -39,6 +39,7 @@ namespace Nostravector
         {
             get
             {
+                if (Lost_ is string lost) return lost;
                 if (ToWar || ToFracture) return "Something is coming";
                 if (ToRobots) return Moon == null ? "Go back to Sol, and head to Charon" : on != null && on == Moon ? "Talk to Charon and Kizna, beside your ship" : "Head to Charon: the alignment is over, and Charon and Kizna are ready";
                 if (!(Next_ is Bastion p)) return null;
@@ -79,10 +80,23 @@ namespace Nostravector
         {
             yield return Quiet_(after);
             if (leaving || !due()) yield break;
+#if UNITY_EDITOR
+            // Somebody who only looks at the end of the Nostra sees its films as well, and is back in the menu then
+            if (!real && film is NightmareDirector.Betrayal or NightmareDirector.Landfall && Filmed(film))
+            {
+                UnityEditor.SessionState.SetInt(NightmareDirector.Preview, (int)save.look.species);
+                UnityEditor.SessionState.SetString(NightmareDirector.PreviewFrom, "");
+                UnityEditor.SessionState.SetString(NightmareDirector.PreviewFilm, film);
+                yield return To(NightmareDirector.Here);
+                yield break;
+            }
+#endif
             if (!real || !Filmed(film))
             {
                 if (film == NightmareDirector.Fracture) save.station.fractured = save.station.noxImperia = true;
                 else if (film == NightmareDirector.Sister) save.station.erisFree = true;
+                else if (film == NightmareDirector.Betrayal) save.station.betrayed = true;
+                else if (film == NightmareDirector.Landfall) save.station.landfall = true;
                 else save.station.hawthorneBeaten = true;
                 Resumes_();
                 yield break;
@@ -102,6 +116,7 @@ namespace Nostravector
         {
             var s = save.station;
             bool Told(string what) => save.growth.told.Contains(what);
+            if (Loses_()) return true;
             if (ToWar) StartCoroutine(Rouses_all(5f));
             else if (ToFracture) StartCoroutine(Rolls(NightmareDirector.Fracture, 3f, () => ToFracture));
             else if (ToNox && !Told("nox.rises")) StartCoroutine(Breaks_away());
@@ -289,6 +304,7 @@ namespace Nostravector
             Told_("war", 2000f);
             ui.Notice("MAIN QUEST COMPLETE", "SOL IS FREE", 6f, "\u201c" + War.Won + "\u201d  Hak Chompjak V");
             Snapshot();
+            yield return Sets_out(7.4f);
         }
 
         // ------------------------------------------------------------ for whoever only wants to see it

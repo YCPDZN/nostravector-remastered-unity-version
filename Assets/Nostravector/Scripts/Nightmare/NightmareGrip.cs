@@ -8,7 +8,7 @@ namespace Nostravector
     // through, and Sevirrus, who looks out of the Emperor's eyes for as long as it takes. See NightmareFile.cs for how a film asks for it.
     public partial class NightmareDirector
     {
-        static readonly string[] Holds = { "plead", "cower", "grip", "held", "stab", "impaled" };
+        static readonly string[] Holds = { "plead", "cower", "grip", "held", "stab", "impaled", "steeple" };
         Bunker bunker;
         /// <summary>The blade between two of them, for as long as one holds it and the other is on it.</summary>
         Transform steel;
@@ -63,6 +63,10 @@ namespace Nostravector
                     a.hunch += 12f * k;
                     a.headPitch += 2f * k;
                     break;
+                case 6:     // The tips of his fingers together, before his chest
+                    a.leftArm = (new Vector3(-27f + 1.2f * Mathf.Sin(t * 0.9f), 12f, 0f), new Vector3(-84f, 33f, 0f), k);
+                    a.rightArm = (new Vector3(-27f + 1.2f * Mathf.Sin(t * 0.9f), -12f, 0f), new Vector3(-84f, -33f, 0f), k);
+                    break;
                 default:    // Folded over it
                     a.leftArm = (new Vector3(-28f + shake, 0f, 6f), new Vector3(-70f, 20f, 0f), k);
                     a.rightArm = (new Vector3(-24f - shake, 0f, -6f), new Vector3(-66f, -20f, 0f), k);
@@ -77,6 +81,7 @@ namespace Nostravector
         /// <summary>After everybody has moved: the blade, the eyes, whoever stands behind the Emperor, and the light.</summary>
         void Grasped(float dt)
         {
+            Pales(dt);
             Part holds = null, hangs = null;
             foreach (var p in parts.Values)
             {
@@ -192,6 +197,7 @@ namespace Nostravector
                 case "gasp": Sound(gasp, act.seconds > 0f ? act.seconds : 0.7f); return true;
                 case "heart": heartRate = act.seconds; return true;
             }
+            if (Fades_(act)) return true;
             if (!parts.TryGetValue(act.who, out var one)) return false;
             parts.TryGetValue(act.whom, out var two);
             var a = one.actor;

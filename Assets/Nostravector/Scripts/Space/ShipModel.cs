@@ -99,6 +99,7 @@ namespace Nostravector
             o.design = design;
             o.transform.SetParent(parent, false);
             if (design.number == Decks.Cygnus) return Swan(o);
+            if (design.number == Decks.Pod) return Capsule(o);
             var body = new GameObject("Body").transform;
             body.SetParent(o.transform, false);
             body.localScale = design.shape * Length;
@@ -166,6 +167,17 @@ namespace Nostravector
             NightmareSets.DrawCygnus(pen, true);
             Shown.Under(body, pen, "Cygnus", false);
             foreach (var (at, _) in NightmareSets.Engines) o.Burns(In(at - NightmareSets.CygnusAt), 13f * k);
+            return o;
+        }
+
+        static ShipModel Capsule(ShipModel o)
+        {
+            var body = new GameObject("Body").transform;
+            body.SetParent(o.transform, false);
+            var pen = new Pen().Seed(3);
+            EscapePod.Draw(pen);
+            Shown.Under(body, pen, "Escape pod", false);
+            for (int i = 0; i < 4; i++) o.Burns(EscapePod.Thruster(i), 0.34f);
             return o;
         }
 

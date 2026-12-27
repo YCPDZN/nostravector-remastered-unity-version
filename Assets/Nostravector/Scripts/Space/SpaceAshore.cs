@@ -121,6 +121,7 @@ namespace Nostravector
             space.ground = new Grounded { world = b.world.id, x = way.x, y = way.y, z = way.z, yaw = Yaw(way, turn) };
             for (; black < 1f; black = Mathf.MoveTowards(black, 1f, Time.deltaTime / 0.35f)) { ui.Black = black; yield return null; }
             Ashore(b, true);
+            Fell();
         }
 
         /// <summary>A direction on the ground as one number, so that it can be kept: degrees from where the north pole is.</summary>
@@ -322,7 +323,7 @@ namespace Nostravector
             if (find != null) { offer = $"Dig out {find.many} {Items.Called(find.id)}"; does = () => Dig(find); }
             else if (toShip < 13f) { offer = $"Take off in the {Ship.name}"; does = () => StartCoroutine(Rise()); }
             if (find == null && Beside() is ResidentAgent near) { offer = $"Talk to {Speech.Name(near.who.look.callsign)}"; does = () => StartTalking(near); }
-            else if (find == null && AtRamp(up)) { offer = $"Go aboard the {Ship.name}"; does = () => StartCoroutine(Boards(99, "ramp")); }
+            else if (find == null && Ship.number != Decks.Pod && AtRamp(up)) { offer = $"Go aboard the {Ship.name}"; does = () => StartCoroutine(Boards(99, "ramp")); }
             else Offers(ref offer, ref does, find == null);
             if (find == null && !AtRamp(up)) Hermit_(ref offer, ref does, toShip);
             Court_(ref offer, ref does, toShip);
