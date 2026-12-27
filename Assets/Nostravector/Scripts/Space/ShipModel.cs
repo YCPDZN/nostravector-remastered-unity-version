@@ -94,14 +94,14 @@ namespace Nostravector
         /// <param name="lettered">With her name on her side. Nobody reads it from far away.</param>
         public static ShipModel Begin(Transform parent, ShipDesign design, bool lettered = true)
         {
-            bool her = design.number == ShipDesign.Nostra;
+            bool jewel = design.number == Decks.Jewel, her = design.number == ShipDesign.Nostra || jewel;
             var o = new GameObject(design.name).AddComponent<ShipModel>();
             o.design = design;
             o.transform.SetParent(parent, false);
             var body = new GameObject("Body").transform;
             body.SetParent(o.transform, false);
             body.localScale = design.shape * Length;
-            o.skin = new Material(Resources.Load<Material>(her ? "Space/Nostra" : "Space/Plain")) { name = design.name };
+            o.skin = new Material(Resources.Load<Material>(jewel ? "Space/Jewel" : her ? "Space/Nostra" : "Space/Plain")) { name = design.name };
             if (!her)
             {
                 if (design.livery > 0) o.skin.SetTexture(Mask, Resources.Load<Texture2D>("Space/Livery_" + design.livery));
@@ -109,7 +109,7 @@ namespace Nostravector
                 hull.a = trim.a = engine.a = 1f;
                 o.skin.SetColor(Hull, hull); o.skin.SetColor(Trim, trim); o.skin.SetColor(Engine, engine);
             }
-            var parts = Load("Nostra");
+            var parts = Load(jewel ? "Jewel" : "Nostra");
             for (int p = 0; p < parts.Length; p++)
                 if (p == 0 || (p == 1 ? design.inner : design.outer)) 
                 {

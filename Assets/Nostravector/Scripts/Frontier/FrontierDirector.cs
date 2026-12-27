@@ -248,6 +248,35 @@ namespace Nostravector
             Offer(SpeechOf(who).Say("toPlayer", who.who, who.mind));
         }
 
+        /// <summary>From Chapter III on there is a ship up there. They go aboard at once, and live there until they are told otherwise.</summary>
+        void KeepAboard(Resident r, Personality mind)
+        {
+            if (Quarters.Full(save) && !Quarters.Stays(save, r)) { Offer(speech.Say("aboard.full", r, mind)); ui.Gain($"All {Quarters.Most} bunks on your ship are taken", false); return; }
+            if (Helps(r)) Release(crew.Find(h => h.who == r));
+            Quarters.Take(save, r);
+            contacts = null;
+            Dismissed(speech.Say("aboard.yes", r, mind));
+            ui.Gain($"{Speech.Name(r.look.callsign)} stays on the {Quarters.Ship(save)} now");
+            Snapshot();
+        }
+
+        void SendHome(Resident r, Personality mind)
+        {
+            Quarters.Leave(save, r);
+            contacts = null;
+            Dismissed(speech.Say("aboard.out", r, mind));
+            ui.Gain($"{Speech.Name(r.look.callsign)} goes home");
+            Snapshot();
+        }
+
+        void Dismissed(string line)
+        {
+            var who = talkingTo;
+            talkingTo = null;
+            ui.StopTalking();
+            CrowdOf(who).Dismiss(line);
+        }
+
         ResidentCrowd CrowdOf(ResidentAgent who) => who.who is Stranger ? folk.crowd : hands.Around.Contains(who) ? hands : band.Around.Contains(who) ? band : crowd;
         Speech SpeechOf(ResidentAgent who) => who.who is Stranger ? folk.speech : speech;
 
@@ -281,6 +310,7 @@ namespace Nostravector
                 choices.Add(("What is this place like?", () => Offer(speech.About(planet.AtHome && UnityEngine.Random.value < 0.6f ? "place.antarctica" : "place.any", r, mind))));
                 choices.Add(("Who are your friends?", () => Offer(OfFriends(r, mind))));
                 choices.Add(("Where do you live?", () => AboutHome(OfHouse(r, mind))));
+                if (Quarters.Offered(save) && !Ours.IsRecruit(r.id)) choices.Add(Quarters.Stays(save, r) && !Follows(r) ? ("You can go home now.", () => SendHome(r, mind)) : ("Stay on the ship for now.", () => KeepAboard(r, mind)));
                 choices.Add(("Where have you been?", () => Offer(OfTravels(r, mind))));
                 choices.Add(("Do you ever go to space?", () => Offer(OfBase(r, mind))));
                 if (Loyalists.Of(r) is var side && side != Cause.None) choices.Add(($"Why {Loyalists.Called(side)}?", () => Offer(Loyalists.Reason(side))));

@@ -351,7 +351,12 @@ namespace Nostravector
             ui.Sheet.Show(page);
         }
 
-        bool At(Bench bench) => bench == Bench.Hands || town.Usable(player.at, player.heading).piece?.kind == (bench == Bench.Table ? "table" : "furnace") || Reach(bench == Bench.Table ? "table" : "furnace");
+        /// <summary>A bench that is not one of the pieces somebody built, like the one in the workshop of a ship.</summary>
+        public Func<bool> Beside;
+        /// <summary>The bag, open at one of its pages.</summary>
+        public void Opens(int which) { tab = which; ShowTab(which); }
+
+        bool At(Bench bench) => bench == Bench.Hands || Beside?.Invoke() == true || town.Usable(player.at, player.heading).piece?.kind == (bench == Bench.Table ? "table" : "furnace") || Reach(bench == Bench.Table ? "table" : "furnace");
 
         /// <summary>One stands within a few steps, whichever way they face.</summary>
         bool Reach(string kind)

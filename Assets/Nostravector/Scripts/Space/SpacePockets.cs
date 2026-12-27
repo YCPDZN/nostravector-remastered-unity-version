@@ -84,6 +84,7 @@ namespace Nostravector
             if (chartOf.JustChanged || mobile.JustChanged || Time.frameCount - stowed < 3) return true;
             if (!free) return false;
             if (dozes) return true;
+            if (decks != null && keys.build) { folk.Gain("Nobody drills holes into these walls", false); return true; }
             if (camping != null && keys.build && !camping.Driving) { page = Page.None; camping.ToggleBuilding(); return true; }
             // While they build, the other keys are for that
             if (Building && !keys.craft) return false;
@@ -162,7 +163,7 @@ namespace Nostravector
         void Broadcast(Keys keys)
         {
             // In a rover it is the camp that switches it on and off
-            bool sits = !(doing is Doing.Walks or Doing.Ashore or Doing.Gone);
+            bool sits = decks != null || !(doing is Doing.Walks or Doing.Ashore or Doing.Gone);
             if (sits != aboard)
             {
                 aboard = sits;
@@ -468,7 +469,7 @@ namespace Nostravector
 
         (string place, string spot) Filming()
         {
-            string name = cave != null ? Olympus.Name : inside != null ? heavens.station.name : on != null ? on.world.name : heavens.system.name;
+            string name = cave != null ? Olympus.Name : decks != null ? "The " + Ship.name : inside != null ? heavens.station.name : on != null ? on.world.name : heavens.system.name;
             return (name.StartsWith("The ") ? "the " + name.Substring(4) : name, name);
         }
 

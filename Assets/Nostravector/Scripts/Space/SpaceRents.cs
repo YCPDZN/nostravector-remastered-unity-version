@@ -30,11 +30,11 @@ namespace Nostravector
         Resident Housed(string id) => save.residents.Find(r => r.id == id) ?? Town_(id)?.Person;
 
         /// <summary>Where they are, as the save calls it: "sol/mars", or "sol/#mars" for the station there. Null in flight.</summary>
-        string Whereat => cave != null ? null : inside != null ? $"{heavens.system.id}/#{heavens.station.id}" : haunt?.on != null ? $"{heavens.system.id}/{haunt.on.world.id}" : null;
+        string Whereat => cave != null || decks != null ? null : inside != null ? $"{heavens.system.id}/#{heavens.station.id}" : haunt?.on != null ? $"{heavens.system.id}/{haunt.on.world.id}" : null;
         /// <summary>The town around the player.</summary>
         Town Here_ => towns.Find(t => Away(t) < Hamlet.Wide + 12f);
         /// <summary>Rooms are looked for and let in the towns and in the stations, but not among pirates.</summary>
-        bool InCity => cave != null ? false : inside != null ? heavens.station.kind != SpaceStation.Kind.Den : Here_ != null;
+        bool InCity => cave != null || decks != null ? false : inside != null ? heavens.station.kind != SpaceStation.Kind.Den : Here_ != null;
 
         void OpenLodging()
         {
@@ -92,7 +92,7 @@ namespace Nostravector
             if (at == null || haunt?.town == null) yield break;
             foreach (var m in lodging.All)
             {
-                if (m.world != at || !(Housed(m.who) is Resident r) || Helps(r) || lives.Follows(r) || ambush.Has(r)) continue;
+                if (m.world != at || !(Housed(m.who) is Resident r) || Helps(r) || lives.Follows(r) || lives.Aboard(r) || ambush.Has(r)) continue;
                 if (lodging.House(m)?.AnyShelter() is Vector3 room) yield return (r, Flat(room), 2.6f);
             }
             if (Lease.Runs && Town_(Lease.who) is Townsperson t && t.world == at && string.IsNullOrEmpty(t.house) && !ambush.Has(t.Person)) yield return (t.Person, Flat(haunt.world.Stand(t.latitude, t.longitude)), t.roam);
@@ -101,7 +101,7 @@ namespace Nostravector
         // ------------------------------------------------------------ in a conversation
 
         /// <summary>What a resident says about where they live.</summary>
-        string OfHouse(Resident r, Personality mind) => own.Say(lodging.Of(r) != null ? "room.home" : lives.Moved(r) ? "guild.home" : lives.HouseOf(r) < 0 ? "bunk" : ResidentLives.Finished(r, DateTime.UtcNow) ? "house" : "housing", r, mind);
+        string OfHouse(Resident r, Personality mind) => own.Say(lives.Aboard(r) ? "aboard.home" : lodging.Of(r) != null ? "room.home" : lives.Moved(r) ? "guild.home" : lives.HouseOf(r) < 0 ? "bunk" : ResidentLives.Finished(r, DateTime.UtcNow) ? "house" : "housing", r, mind);
 
         /// <summary>Everything about where somebody lives.</summary>
         void AboutHome(string line)

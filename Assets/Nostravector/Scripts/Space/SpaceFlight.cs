@@ -351,7 +351,11 @@ namespace Nostravector
                 if (spot is Vector3 on) { offer = $"Land on {near.world.name}"; does = () => StartCoroutine(Touch(near, on)); }
                 else ui.Mode(near.relief.wet && near.relief.Drowned((Vector3)(float3)math.normalize(here - near.at)) ? near.world.seaGlow ? "THAT WOULD MELT HER" : "NOTHING BUT WATER" : "TOO STEEP TO LAND");
             }
-            ui.Prompt(offer);
+            // With nothing else to do she can look after herself for a while
+            bool idle = offer == null && !pulsing && foes.Count == 0 && heavens.Within == null && far > 2600.0 && lair != Lair.Fights;
+            if (idle) { offer = $"Walk about in the {Ship.name}"; does = () => StartCoroutine(Boards(1, "helm")); }
+            // It is only said while the engines are off, or it would be there all the time
+            ui.Prompt(idle && push > 0.1f ? null : offer);
             if (!keys.use || does == null) return;
             ui.Prompt(null);
             does();

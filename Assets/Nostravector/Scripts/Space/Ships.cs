@@ -64,6 +64,8 @@ namespace Nostravector
         public List<string> dug = new List<string>();
         /// <summary>The teleporters of others that they have come across: in stations and in towns.</summary>
         public List<Gate> gates = new List<Gate>();
+        /// <summary>The deck of their ship they walk on, 1 for the highest. 0 while they are not inside her.</summary>
+        public int aboard;
     }
 
     /// <summary>What the player has built on one world. Its places are said in that world's own latitude and longitude.</summary>
@@ -136,7 +138,7 @@ namespace Nostravector
         public static ShipDesign Of(int number)
         {
             if (known.TryGetValue(number, out var d)) return d;
-            return known[number] = number == Nostra ? Herself() : Built(number);
+            return known[number] = number == Nostra ? Herself() : number == Decks.Jewel ? Decks.OfArchamus() : Built(number);
         }
 
         static ShipDesign Herself() => new ShipDesign

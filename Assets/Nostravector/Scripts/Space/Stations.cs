@@ -477,10 +477,18 @@ namespace Nostravector
                 pen.Paint(Items.Hex(0x2E333B)).Tube(top, Vector3.Lerp(top, foot, 0.55f), 0.20f, 0.20f, 8).Paint(Items.Hex(0x8E959E)).Tube(Vector3.Lerp(top, foot, 0.5f), foot + new Vector3(0f, 0.2f, 0f), 0.12f, 0.12f, 8);
                 pen.Paint(Items.Hex(0x3A4049)).Box(foot.x, foot.y + 0.12f, foot.z, 1.1f, 0.24f, 1.5f, 0.75f);
             }
+            // The ramp is down, with a light on either side: that is the way aboard
+            var foot_ = RampOf(d);
+            Vector3 head = new Vector3(0f, 0.062f * d.shape.y * l, foot_.z - 0.115f * l * d.shape.z), wide = new Vector3(0.95f, 0f, 0f), thick = new Vector3(0f, 0.09f, 0f);
+            pen.Paint(Items.Hex(0x565D68)).Block(head - wide - thick, head + wide - thick, foot_ + wide, foot_ - wide, head - wide, head + wide, foot_ + wide + thick, foot_ - wide + thick);
+            for (int i = 1; i < 12; i++) { var at = Vector3.Lerp(foot_, head, i / 12f) + thick; pen.Paint(Items.Hex(0x2A2E36)).Box(at.x, at.y + 0.02f, at.z, 1.6f, 0.05f, 0.07f); }
+            foreach (int s in new[] { -1, 1 }) for (int i = 0; i < 7; i++) { var at = Vector3.Lerp(foot_, head, (i + 0.5f) / 7f) + wide * s + thick; pen.Shine(Items.Hex(0xFFD9A0)).Box(at.x, at.y + 0.02f, at.z, 0.07f, 0.06f, 0.24f); }
             var o = new GameObject("Legs").transform;
             o.SetParent(ship, false);
             Shown.Under(o, pen, "Legs", false);
         }
+        /// <summary>Where the ramp of a ship touches the ground, seen from her middle.</summary>
+        public static Vector3 RampOf(ShipDesign d) => new Vector3(0f, -Stand, 0.20f * d.shape.z * ShipModel.Length);
         /// <summary>How high above the ground they hold her.</summary>
         public const float Stand = 1.5f;
     }

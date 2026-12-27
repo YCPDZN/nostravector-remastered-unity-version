@@ -2,8 +2,8 @@
   <PropertyGroup><DefineConstants>$(DefineConstants);REHEARSAL</DefineConstants><UseAppHost>false</UseAppHost><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><LangVersion>9.0</LangVersion><Nullable>disable</Nullable><ImplicitUsings>disable</ImplicitUsings><EnableDefaultCompileItems>false</EnableDefaultCompileItems><NoWarn>CS0649;CS0414;CS0169;CS0067;CS0436;CS0219;CS0660;CS0661;CS8632;CS0108;CS0114;CS0105</NoWarn><InvariantGlobalization>true</InvariantGlobalization><Optimize>true</Optimize><DebugType>portable</DebugType></PropertyGroup>
   <PropertyGroup><R>$(MSBuildThisFileDirectory)../../Assets/Nostravector/Scripts/</R></PropertyGroup>
   <ItemGroup>
-    <Compile Include="Shim.cs;Math3.cs;Stubs3.cs;Run3.cs;Look3.cs;Keys3.cs;Ground3.cs;Homes3.cs;Guild3.cs;Carax3.cs;Hints3.cs;Storms3.cs;Climate3.cs;Lodge3.cs;New3.cs;Mountain3.cs"/>
-    <Compile Include="$(R)Space/*.cs" Exclude="$(R)Space/SpaceView.cs;$(R)Space/SpaceGlass.cs"/>
+    <Compile Include="Shim.cs;Math3.cs;Stubs3.cs;Run3.cs;Look3.cs;Keys3.cs;Ground3.cs;Homes3.cs;Guild3.cs;Carax3.cs;Hints3.cs;Storms3.cs;Climate3.cs;Lodge3.cs;New3.cs;Mountain3.cs;Decks3.cs"/>
+    <Compile Include="$(R)Space/*.cs" Exclude="$(R)Space/SpaceView.cs;$(R)Space/SpaceGlass.cs;$(R)Space/DeckChart.cs"/>
     <Compile Include="$(R)Galaxy/Galaxy.cs;$(R)Crafting/Pen.cs;$(R)Crafting/Arms.cs;$(R)Crafting/Items.cs;$(R)Crafting/Shown.cs;$(R)Crafting/Finish.cs"/>
     <Compile Include="$(R)Nightmare/NightmareMagic.cs;$(R)Wildlife/Bodies.cs;$(R)Wildlife/Creature.cs;$(R)Wildlife/Flesh.cs;$(R)Wildlife/Gait.cs;$(R)Wildlife/Fauna.cs"/>
     <!-- The people: who they are, what they say, how they move and how they fight -->

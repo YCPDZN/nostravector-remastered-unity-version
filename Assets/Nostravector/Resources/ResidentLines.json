@@ -1534,6 +1534,161 @@
    ]
   },
   {
+   "key": "aboard.yes.base",
+   "lines": [
+    "The ship? Sure. I’ll find myself a bunk.",
+    "I’ll stay aboard. Knock twice if you need me.",
+    "All right. Somebody has to keep the soup warm."
+   ]
+  },
+  {
+   "key": "aboard.yes.hero",
+   "lines": [
+    "You can count on me. I’ll keep her ready for you.",
+    "Then she won’t be empty when you come back. Go on, {player}."
+   ]
+  },
+  {
+   "key": "aboard.yes.villain",
+   "lines": [
+    "Finally, a room with a view of everything I want.",
+    "Fine. But I get the bunk by the door."
+   ]
+  },
+  {
+   "key": "aboard.yes.shy",
+   "lines": [
+    "On the ship? With the others? …All right. I’d like that."
+   ]
+  },
+  {
+   "key": "aboard.yes.lazy",
+   "lines": [
+    "A bunk, warm soup, and no walking? You had me at bunk."
+   ]
+  },
+  {
+   "key": "aboard.yes.curious",
+   "lines": [
+    "May I press the buttons? No? May I look at the buttons?"
+   ]
+  },
+  {
+   "key": "aboard.yes.funny",
+   "lines": [
+    "Aye, captain. I’ve always wanted to say that."
+   ]
+  },
+  {
+   "key": "aboard.full.base",
+   "lines": [
+    "Where, on the ceiling? Every bunk is taken.",
+    "She’s full, {player}. Somebody would have to go first."
+   ]
+  },
+  {
+   "key": "aboard.home.base",
+   "lines": [
+    "Mind your head, captain. Everybody hits that one once.",
+    "There you are. Where are we off to?",
+    "I took the bunk by the wall. It hums a little. I like it."
+   ]
+  },
+  {
+   "key": "aboard.home.hero",
+   "lines": [
+    "All quiet aboard, {player}. I looked twice.",
+    "She’s in good hands. Yours, mostly. What do you need?"
+   ]
+  },
+  {
+   "key": "aboard.home.villain",
+   "lines": [
+    "I’ve counted the doors. And the locks.",
+    "Captain. I was only looking at the safe."
+   ]
+  },
+  {
+   "key": "aboard.home.lazy",
+   "lines": [
+    "Was I asleep? I was guarding this chair."
+   ]
+  },
+  {
+   "key": "aboard.home.curious",
+   "lines": [
+    "Did you know the lift plays one note on every deck? I wrote it down."
+   ]
+  },
+  {
+   "key": "aboard.life.base",
+   "lines": [
+    "You can feel the engines in the floor, if you stand still.",
+    "Who finished the bread?",
+    "I could look out of that window all day.",
+    "It’s strange. I sleep better out here than at home.",
+    "The lift is slow. I think it does it on purpose."
+   ]
+  },
+  {
+   "key": "aboard.life.hero",
+   "lines": [
+    "One more round through the decks, then I’ll sit down.",
+    "As long as somebody keeps the light on, she’s a home."
+   ]
+  },
+  {
+   "key": "aboard.life.villain",
+   "lines": [
+    "Somebody should fly this thing who has ambitions.",
+    "If I were captain, there would be fewer cushions."
+   ]
+  },
+  {
+   "key": "aboard.life.shy",
+   "lines": [
+    "It’s nice when everybody is on another deck. And nice when they come back."
+   ]
+  },
+  {
+   "key": "aboard.life.lazy",
+   "lines": [
+    "I walked to the galley and back. That’s my sport for today."
+   ]
+  },
+  {
+   "key": "aboard.life.curious",
+   "lines": [
+    "What does this valve do? No, I won’t touch it. Again."
+   ]
+  },
+  {
+   "key": "aboard.life.funny",
+   "lines": [
+    "I asked the ship for directions. She said: up."
+   ]
+  },
+  {
+   "key": "aboard.out.base",
+   "lines": [
+    "Home, then. Thank you for the ride, {player}.",
+    "All right. I’ll miss that window."
+   ]
+  },
+  {
+   "key": "aboard.out.hero",
+   "lines": [
+    "Fly safe without me. Call, and I’m back aboard."
+   ]
+  },
+  {
+   "key": "aboard.out.villain",
+   "lines": [
+    "Your loss. I’m taking the good pillow.",
+    "Fine. I was tired of the soup anyway."
+   ]
+  },
+  {
    "key": "room.home.base",
    "lines": [
     "With you, {player}. Did you forget? I had the bed by the wall.",

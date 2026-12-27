@@ -108,6 +108,10 @@ namespace Nostravector
             return lodges[m.world] = new Landmark("your place on " + WorldName(m.world), Terra.HomeLatitude, Terra.HomeLongitude);
         }
 
+        /// <summary>They were told to stay on the player's ship, and live there until they are told otherwise.</summary>
+        public bool Aboard(Resident r) => works?.aboard?.Contains(r.id) == true;
+        static readonly Landmark ship = new Landmark("your ship", Terra.HomeLatitude, Terra.HomeLongitude);
+
         /// <summary>"sol/mars" is Mars, and "sol/#mars" the station there.</summary>
         public static string WorldName(string key)
         {
@@ -203,7 +207,7 @@ namespace Nostravector
             long trip = TripAt(utc);
             // Whoever follows the player has no plans of their own.
             if (Follows(r)) return new Stop { landmark = Base, kind = Stop.Kind.Station, until = utc.AddMinutes(1) };
-            if (Afar(r) is Landmark far) return new Stop { landmark = far, kind = Stop.Kind.Space, aboard = true, along = 1f, until = utc.AddMinutes(1) };
+            if ((Aboard(r) ? ship : Afar(r)) is Landmark far) return new Stop { landmark = far, kind = Stop.Kind.Space, aboard = true, along = 1f, until = utc.AddMinutes(1) };
             // A resident's own few minutes of delay, so not all of them leave in the same instant.
             double late = 2.5 * Residents.Hash(r.id + "|late"), minute = utc.Ticks / (double)TimeSpan.TicksPerMinute - trip * Trip;
             var start = new DateTime((long)(trip * Trip * TimeSpan.TicksPerMinute), DateTimeKind.Utc);
@@ -246,6 +250,7 @@ namespace Nostravector
         {
             if (Helping(r)) return "Helping you with your house";
             if (Follows(r)) return "Following you";
+            if (Aboard(r)) return "Aboard your ship";
             if (Afar(r) is Landmark far) return "At " + far.name;
             var stop = Now(r, utc);
             string with = stop.with != null ? " with " + Speech.Name(stop.with.look.callsign) : "";

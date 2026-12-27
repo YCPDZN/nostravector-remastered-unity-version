@@ -25,7 +25,7 @@ namespace Nostravector
     }
 
     /// <summary>Everything that is written over space: the cockpit, the marks, the sheets of a station and the map of the galaxy.</summary>
-    public class SpaceView
+    public partial class SpaceView
     {
         readonly VisualElement hud, over, fader, barTop, barBottom, dash, sheet, rows, about, hull, shield, throttle, map, info, pain;
         readonly VisualElement keys, bright;
@@ -124,6 +124,7 @@ namespace Nostravector
                 close.RegisterCallback<ClickEvent>(_ => Shut?.Invoke());
             }
             foreach (var e in new[] { sheet, map }) Show(e, false);
+            PlanBegin();
         }
 
         /// <summary>What is drawn over the scene in flight.</summary>

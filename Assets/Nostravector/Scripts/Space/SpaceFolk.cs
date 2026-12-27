@@ -71,17 +71,18 @@ namespace Nostravector
             crowd.lost = 200f;
             crowd.Present = _ => Present();
             crowd.Must = r => lodging.Of(r) != null || Rents(r) || locals.Exists(l => l.who == r && l.post.HasValue);
-            crowd.Post = a => Known(a)?.post;
+            crowd.Post = a => decks != null && HandOf(a.who) is Hand h ? h.does == Hand.Does.Stays ? h.place.spots[h.spot].face : a.yaw : Known(a)?.post;
+            crowd.Led = Strolls;
             crowd.Solid = p => Clear(p, true);
             crowd.Open = p => (Clear(p, true) - p).sqrMagnitude < 0.01f;
-            crowd.Beamed = (a, here) => { if (Time.time - metAt > 6f) Beam.Flash(a.actor.ground); };
+            crowd.Beamed = (a, here) => { if (decks == null && Time.time - metAt > 6f) Beam.Flash(a.actor.ground); };
             crowd.Dressed = a => { if (Known(a)?.cape == true) a.actor.Body.WearCape(true); };
             crowd.Said += (a, text) => { if ((a.at - crowd.Player).magnitude < 16f) folk.Log(a, text); };
             crowd.Begin(catalog, Footing, words, Mathf.Max(Living, Passing + 10));
             ambush = new Ambush(bout, save, catalog, own, Footing)
             {
                 Player = () => feet,
-                Calm = () => cave == null && doing is Doing.Walks or Doing.Ashore && talkingTo == null && !leaving && !pause.Open && !ui.SheetOpen && !ui.MapOpen && !Pocketed && !airborne && !swims && black < 0.01f && Time.time - metAt > 25f,
+                Calm = () => cave == null && decks == null && doing is Doing.Walks or Doing.Ashore && talkingTo == null && !leaving && !pause.Open && !ui.SheetOpen && !ui.MapOpen && !Pocketed && !airborne && !swims && black < 0.01f && Time.time - metAt > 25f,
                 Busy = r => talkingTo?.who == r || lives.Follows(r),
                 Find = r => crowd.Around.Find(a => a.who == r && (a.at - crowd.Player).magnitude < 60f) is ResidentAgent a ? (crowd, a) : ((ResidentCrowd, ResidentAgent)?)null,
                 // Hawthorne's people go where Humans are
@@ -103,13 +104,14 @@ namespace Nostravector
         // ------------------------------------------------------------ who is here
 
         /// <summary>How high the floor or the ground is there.</summary>
-        float Footing(float x, float z) => cave != null ? 0f : inside != null ? Within(new Vector3(x, 0f, z), 0.4f).y : haunt?.on != null ? Floor_(x, z) : on != null ? Onto(new Vector3(x, 0f, z)).at.y : 0f;
+        float Footing(float x, float z) => cave != null || decks != null ? 0f : inside != null ? Within(new Vector3(x, 0f, z), 0.4f).y : haunt?.on != null ? Floor_(x, z) : on != null ? Onto(new Vector3(x, 0f, z)).at.y : 0f;
         float Floor_(float x, float z) { float h = haunt.world.Height(x, z); return Mathf.Max(h, haunt.town.Top(x, z, h + 0.6f)); }
 
         /// <summary>Out of whatever stands there.</summary>
         Vector3 Clear(Vector3 p, bool theirs)
         {
             if (cave != null) { float up = p.y; p = cave.Inside(p, 0.4f); p.y = up; return p; }
+            if (decks != null) { float up = p.y; p = decks.Inside(deck, p, 0.34f); p.y = up; return p; }
             if (inside == null)
             {
                 p = AroundHouses(p, 0.45f);
@@ -150,6 +152,7 @@ namespace Nostravector
             walker.Body.Darken(Morals.Dusk(save.standing.at));
             going = Vector2.zero;
             if (cave != null) words.place = own.place = Olympus.Name;
+            else if (decks != null) words.place = own.place = "the " + Ship.name;
             else if (inside != null) { words.place = own.place = heavens.station.name; words.where = heavens.station.kind == SpaceStation.Kind.Den ? "at.den" : "at.station"; Aboard(); }
             else { words.place = own.place = on.world.name; words.where = Populace.Talk(Populace.Realm(on.world)); }
             Joins();
@@ -238,6 +241,7 @@ namespace Nostravector
         List<(Resident, Vector2, float)> Present()
         {
             if (cave != null) return new List<(Resident, Vector2, float)>();
+            if (decks != null) return Crowding();
             if (inside == null) Townsfolk();
             var here_ = locals.Where(l => !ambush.Has(l.who) && Town_(l.who.id) == null && (!Ours.Has(l.who.id) || talkingTo?.who.id == l.who.id && !Ours.Follows(l.who.id))).Select(l => (l.who, l.at, l.roam)).ToList();
             if (inside != null)
@@ -255,7 +259,7 @@ namespace Nostravector
             talkingTo = who;
             CrowdOf(who).Attend(who);
             var known = Known(who);
-            Offer(known?.lines != null ? Next(known) : who.who is Stranger ? words.Say(Random.value < 0.6f ? inside != null ? "board" : "town" : "toPlayer", who.who, who.mind) : own.Say("up.toPlayer", who.who, who.mind));
+            Offer(decks != null && !(who.who is Stranger) && HandOf(who.who) != null ? own.Say("aboard.home", who.who, who.mind) : known?.lines != null ? Next(known) : who.who is Stranger ? words.Say(Random.value < 0.6f ? inside != null ? "board" : "town" : "toPlayer", who.who, who.mind) : own.Say("up.toPlayer", who.who, who.mind));
         }
 
         static string Next(Dweller who) => who.lines[who.said++ % who.lines.Length];
@@ -296,6 +300,7 @@ namespace Nostravector
                 choices.Add(("Where have you been?", () => Offer(lives.OfTravels(own, r, mind))));
                 if (Loyalists.Of(r) is var side && side != Cause.None) choices.Add(($"Why {Loyalists.Called(side)}?", () => Offer(Loyalists.Reason(side))));
             }
+            if (StayChoice() is (string, Action) stay) choices.Add(stay);
             if (HomeChoice(known) is (string, Action) home) choices.Add(home);
             if (known?.post == null && Town_(r.id) == null && GuildChoice() is (string, Action) join) choices.Add(join);
             choices.Add(("Care to spar?", Challenge));

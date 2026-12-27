@@ -15,3 +15,5 @@ In this folder, with .NET 8:
 
 `mountain`: Khazglar on Olympus Mons. `mountain guild` for the residents' part in the fights; `GUILD=6` takes that many of them along on `mountain climb` and `mountain throne`.
 `mountain talk` for what the companions say in those fights and how often, `mountain sol` for when Hawthorne comes down on Mars and whether his film has all its recordings.
+`decks 1`, `decks 2` and `decks 3`: the inside of the ships. The plans of 242 ships, going aboard, the lift, who stays aboard, saving, and the ramp in a station and on the ground. `decks plan` and `decks planjewel` print a plan as JSON.
+`look.py` draws a deck as `deck-<nostra|jewel|number>-<deck>[-<place>[-<turn>]]`, with `m90` for a turn of -90.

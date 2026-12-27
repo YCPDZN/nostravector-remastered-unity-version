@@ -279,7 +279,7 @@ namespace Nostravector
             lives.Port(r, DateTime.UtcNow) is SpaceStation up ? speech.Of("base", up.name, r, mind) : speech.Say("base.none", r, mind);
 
         string OfHouse(Resident r, Personality mind) =>
-            lives.Lodge(r) == null && lives.Moved(r) ? speech.Say("guild.home", r, mind) : lives.Lodge(r) != null ? speech.Say("room.home", r, mind) : speech.Say(lives.HouseOf(r) < 0 ? "bunk" : ResidentLives.Finished(r, DateTime.UtcNow) ? "house" : "housing", r, mind);
+            lives.Aboard(r) ? speech.Say("aboard.home", r, mind) : lives.Lodge(r) == null && lives.Moved(r) ? speech.Say("guild.home", r, mind) : lives.Lodge(r) != null ? speech.Say("room.home", r, mind) : speech.Say(lives.HouseOf(r) < 0 ? "bunk" : ResidentLives.Finished(r, DateTime.UtcNow) ? "house" : "housing", r, mind);
 
         string OfTravels(Resident r, Personality mind) => meeting != null ? speech.Of("there", meeting.name, r, mind) : lives.OfTravels(speech, r, mind);
 

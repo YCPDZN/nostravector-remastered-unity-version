@@ -148,3 +148,32 @@
 
 /* Lightning. */
 .space__flash { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
+
+/* The map of the ship: one deck in the corner, and all of them on M. */
+.deck__corner { position: absolute; right: 40px; top: 36px; width: 236px; padding: 14px 16px; background-color: rgba(4, 6, 12, 0.62); border-top-width: 2px; border-top-color: rgba(143, 182, 255, 0.7); }
+.deck__title { font-size: 15px; letter-spacing: 4px; color: var(--silver); }
+.deck__small { height: 300px; margin-top: 10px; }
+.deck__who { margin-top: 10px; font-size: 15px; color: var(--frost); white-space: pre-wrap; }
+.deck__number { position: absolute; left: 0; top: 0; width: 24px; height: 24px; margin: 0; padding: 0; font-size: 14px; -unity-text-align: middle-center; color: var(--frost); }
+.deck__dot { position: absolute; left: 0; top: 0; border-width: 1px; border-color: rgba(4, 6, 12, 0.9); }
+.deck__you { position: absolute; left: 0; top: 0; }
+.deck__whole { position: absolute; left: 0; right: 0; top: 0; bottom: 0; padding: 40px 56px; background-color: rgba(4, 6, 12, 0.94); }
+.deck__columns { flex-direction: row; justify-content: center; flex-grow: 1; margin-top: 20px; }
+.deck__column { flex-grow: 1; flex-basis: 0; max-width: 460px; margin-left: 8px; margin-right: 8px; padding: 14px 16px; border-top-width: 2px; border-top-color: rgba(143, 182, 255, 0.18); }
+.deck__column.is-on { border-top-color: rgb(143, 182, 255); background-color: rgba(143, 182, 255, 0.06); }
+.deck__heading { font-size: 15px; letter-spacing: 6px; color: var(--slate); }
+.deck__name { margin-top: 2px; font-size: 22px; color: var(--frost); }
+.deck__large { height: 400px; margin-top: 12px; flex-shrink: 0; }
+.deck__large > .deck__number { font-size: 16px; }
+.deck__list { margin-top: 14px; }
+.deck__line { flex-direction: row; margin-bottom: 5px; }
+.deck__key { width: 26px; font-size: 17px; color: rgb(143, 182, 255); }
+.deck__words { flex-shrink: 1; flex-grow: 1; }
+.deck__place { font-size: 17px; color: var(--silver); white-space: normal; }
+.deck__names { font-size: 17px; color: rgb(255, 199, 87); white-space: normal; }
+/* Under the buttons in the corner, and without the names, which the large one has */
+.touch .deck__corner { top: 150px; right: 32px; width: 190px; padding: 10px 12px; }
+.touch .deck__small { height: 210px; margin-top: 6px; }
+.touch .deck__who { display: none; }
+.touch .deck__large { height: 360px; }
+.touch .space__close { font-size: 24px; padding: 14px 24px; }

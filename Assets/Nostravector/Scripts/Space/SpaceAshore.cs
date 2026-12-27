@@ -316,8 +316,9 @@ namespace Nostravector
             if (find != null) { offer = $"Dig out {find.many} {Items.Called(find.id)}"; does = () => Dig(find); }
             else if (toShip < 13f) { offer = $"Take off in the {Ship.name}"; does = () => StartCoroutine(Rise()); }
             if (find == null && Beside() is ResidentAgent near) { offer = $"Talk to {Speech.Name(near.who.look.callsign)}"; does = () => StartTalking(near); }
+            else if (find == null && AtRamp(up)) { offer = $"Go aboard the {Ship.name}"; does = () => StartCoroutine(Boards(99, "ramp")); }
             else Offers(ref offer, ref does, find == null);
-            if (find == null) Hermit_(ref offer, ref does, toShip);
+            if (find == null && !AtRamp(up)) Hermit_(ref offer, ref does, toShip);
             if (Building) { offer = null; does = null; }
             ui.Prompt(offer);
             if (keys.use && does != null) { ui.Prompt(null); does(); }
@@ -456,7 +457,7 @@ namespace Nostravector
         /// <summary>The star as it stands here: behind a world it is night, low in the air it is red, and in the dark somebody has a lamp.</summary>
         void Daylight()
         {
-            if (inside != null) { torch.enabled = false; fill.intensity = 0f; Shader.SetGlobalVector(TorchColour, Vector4.zero); if (cave != null) cavern.Tick(khaz != null && staged ? Vector3.Lerp(feet, khaz.at, 0.5f) : feet, key, Mathf.Min(Time.deltaTime, 0.05f)); return; }
+            if (inside != null) { torch.enabled = false; fill.intensity = 0f; Shader.SetGlobalVector(TorchColour, Vector4.zero); if (decks != null) return; if (cave != null) cavern.Tick(khaz != null && staged ? Vector3.Lerp(feet, khaz.at, 0.5f) : feet, key, Mathf.Min(Time.deltaTime, 0.05f)); return; }
             var up = Vector3.up;
             float day = 1f;
             var toStar = -key.transform.forward;

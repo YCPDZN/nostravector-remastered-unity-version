@@ -98,6 +98,18 @@ namespace Nostravector
                     h.town = Settlement.Out(h.world, h.life, h.land.works);
                     return;
                 }
+                if (decks != null)
+                {
+                    h.world.name = Ship.name;
+                    h.world.closed = "Nobody builds inside a ship";
+                    h.world.floor = (_, _) => 0f;
+                    h.world.berth = x => new Vector3(decks.landing.x, 0f, decks.landing.y);
+                    h.life.walls = (p, room) => { float y = p.y; p = decks.Inside(deck, p, Mathf.Max(room, 0.34f)); p.y = y; return p; };
+                    Remeasure();
+                    Lay();
+                    h.town = Settlement.Out(h.world, h.life, h.land.works);
+                    return;
+                }
                 h.world.floor = (x, z) => Within(new Vector3(x, 0f, z), 0.4f).y;
                 h.world.berth = x => SpaceStation.Own + new Vector3(12.5f, 0f, x - 9f);
                 h.life.walls = (p, _) => { var q = Clear(p, false); q.y = p.y; return q; };
@@ -203,7 +215,7 @@ namespace Nostravector
         /// <summary>The wanderer has just stepped out, and so do those who travel with them.</summary>
         void Joins()
         {
-            if (inside != null) { Fall(); Raise(null); if (cave == null) Pads(); }
+            if (inside != null) { Fall(); Raise(null); if (cave == null && decks == null) Pads(); }
             else if (haunt == null || haunt.on != on) { Fall(); Raise(on); Pads(); }
             leaning = null;
             Lay();
@@ -218,7 +230,7 @@ namespace Nostravector
                 Shared = c => Share(c.file), Threatened = c => Threaten(c.file), Charted = OpenChart, Guild = OpenGuild, Home = OpenHome, Earned = Teach, Traded = () => Snapshot(),
                 Chat = c => c.file.id == "orion" ? Told_(OrionSays) : c.file.id == "nico" ? Told_(NicoSays) : c.file.id == "khazglar" ? Told_(Olympus.Chats) : null
             };
-            camping = new Camp(haunt.world, haunt.life, body, folk, save, haunt.town, haunt.ore, radio) { Catalog = catalog, Gates = OpenGates };
+            camping = new Camp(haunt.world, haunt.life, body, folk, save, haunt.town, haunt.ore, radio) { Catalog = catalog, Gates = OpenGates, Beside = () => decks != null && decks[deck].places.Exists(p => p.use == "craft" && (p.at - Flat(feet)).magnitude < 2.6f) };
             camping.Changed += () => { Keep(); Snapshot(); };
             camping.Sounded += (clip, loud) => Sound(clip, loud);
             camping.Earned += Teach;
@@ -335,7 +347,8 @@ namespace Nostravector
             party.Tick(dt, camping.Driving, Braving);
             party.Listen(bout, dt);
             folk.Plan(camping.Building && !Pocketed && !ui.MapOpen ? camping.builder : null);
-            if (cave != null) { if (walker.Struck && !bout.On) Strikes(); }
+            if (decks != null) { }
+            else if (cave != null) { if (walker.Struck && !bout.On) Strikes(); }
             else if (walker.Struck && !bout.On && !camping.Driving && camping.Struck()) { Sound(smash, 0.6f, 1.1f); jolted = Mathf.Max(jolted, 0.5f); }
             if (!airborne && !swims && !camping.Driving && (strode += going.magnitude * dt) >= Levels.Walk) { strode = 0f; Teach(1f); }
         }
@@ -355,7 +368,7 @@ namespace Nostravector
             if (camping == null || airborne) return;
             if (camping.Building) { offer = null; does = null; return; }
             if (!gives) return;
-            if (cave == null && camping.Offer is string thing) { offer = thing; does = () => { page = Page.None; camping.Use(); if (!camping.Driving) return; airborne = swims = false; Lands(); ui.Prompt(null); }; }
+            if (cave == null && decks == null && camping.Offer is string thing) { offer = thing; does = () => { page = Page.None; camping.Use(); if (!camping.Driving) return; airborne = swims = false; Lands(); ui.Prompt(null); }; }
             else if (!swims && party.Facing(orbit) is Companion mate) { offer = $"Give {mate.file.First} orders"; does = () => { page = Page.Orders; party.Toggle(mate); }; }
             else if (offer == null && Helpable() is Resident next) { offer = $"Help with {Speech.Name(next.look.callsign)}\u2019s house"; does = () => Help(next); }
         }
@@ -482,7 +495,8 @@ namespace Nostravector
         static readonly string[] Naps = { "THAT WAS A GOOD NAP", "BACK ON YOUR FEET", "A LITTLE SLEEP GOES A LONG WAY", "BRIGHT EYES. ON YOU GO" };
 
         /// <summary>Out here a day is as long as the world likes, so sleep is a nap and nothing else changes.</summary>
-        IEnumerator Nap(bool rented = false)
+        IEnumerator Nap(bool rented = false) => Nap(rented ? "YOU SLEPT IN YOUR ROOM" : "YOU SLEPT IN YOUR OWN BED");
+        IEnumerator Nap(string where)
         {
             dozes = true;
             ui.Prompt(null);
@@ -490,7 +504,7 @@ namespace Nostravector
             yield return new WaitForSeconds(2.4f);
             save.belongings.heat = Belongings.FullHeat;
             dozes = false;
-            ui.Notice(rented ? "YOU SLEPT IN YOUR ROOM" : "YOU SLEPT IN YOUR OWN BED", Naps[Random.Range(0, Naps.Length)], 4.5f);
+            ui.Notice(where, Naps[Random.Range(0, Naps.Length)], 4.5f);
             Snapshot();
         }
     }

@@ -43,7 +43,7 @@ namespace Nostravector
             band.Landing = () => Flat(feet);
             band.Others = crowd;
             band.Led = Guards;
-            band.Way = (from, to) => cave != null ? cave.Toward(from, to) : to;
+            band.Way = (from, to) => cave != null ? cave.Toward(from, to) : decks != null ? decks.Toward(deck, from, to) : to;
             band.Farewell = a => own.Say(Ours.Has(a.who.id) ? "guild.stay" : "bye", a.who, a.mind);
             band.Beamed = (a, here) =>
             {
@@ -212,7 +212,7 @@ namespace Nostravector
         /// <summary>Why nobody can settle where the player stands. Null when they can.</summary>
         string Unfit()
         {
-            if (inside != null) return cave != null ? "Nobody settles in there" : "Nobody settles in a station. Land on a world first";
+            if (inside != null) return cave != null ? "Nobody settles in there" : decks != null ? "Nobody settles in a ship. Tell them to stay aboard instead" : "Nobody settles in a station. Land on a world first";
             if (doing != Doing.Ashore) return "Land on a world first";
             if (Driving) return "Get out of the rover first";
             if (airborne || swims) return "Stand on firm ground first";

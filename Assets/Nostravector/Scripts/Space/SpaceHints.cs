@@ -15,7 +15,7 @@ namespace Nostravector
         static readonly (string key, string what)[] FlightKeys =
         {
             ("W S", "Speed"), ("A D", "Roll"), ("SHIFT", "Pulse drive"), ("X", "Brake"), ("CLICK", "Fire"), ("RIGHT", "Rocket"), ("T", "Target"),
-            ("Q", "Station"), ("N", "Next track"), ("C", "Bag"), ("M", "Map"), ("ESC", "Menu")
+            ("E", "Walk the decks"), ("Q", "Station"), ("N", "Next track"), ("C", "Bag"), ("M", "Map"), ("ESC", "Menu")
         };
 
         /// <summary>On foot and in a rover the row is that of Earth. In the ship it says what the ship does. Null while something else has the keyboard.</summary>
@@ -35,9 +35,10 @@ namespace Nostravector
             if (foot)
             {
                 folk.Fuel(fuel, airborne && power > 0f);
-                var way = Flat((cave != null ? cave.throne && khaz == null ? cave.up : cave.Toward(feet, cave.throne ? Cavern.Centre : cave.up + cave.upWay) : ship.transform.position) - feet);
+                var way = decks != null ? Vector2.zero : Flat((cave != null ? cave.throne && khaz == null ? cave.up : cave.Toward(feet, cave.throne ? Cavern.Centre : cave.up + cave.upWay) : ship.transform.position) - feet);
                 bool far = way.magnitude > (cave != null ? 1f : 18f) && !bout.On;
-                if (cave != null) folk.Compass(orbit, 0f, far && !Fights ? Direction(way) : (float?)null, $"THE WAY UP  {cave.Walked(feet, cave.up + cave.upWay * 2f):0} m");
+                if (decks != null) folk.Compass(orbit, 0f, null, "");
+                else if (cave != null) folk.Compass(orbit, 0f, far && !Fights ? Direction(way) : (float?)null, $"THE WAY UP  {cave.Walked(feet, cave.up + cave.upWay * 2f):0} m");
                 else
                 folk.Compass(orbit, haunt != null ? haunt.world.NorthIn(feet) : 0f, far ? Direction(way) : (float?)null, way.magnitude < 1000f ? $"YOUR SHIP  {way.magnitude:0} m" : $"YOUR SHIP  {way.magnitude / 1000f:0.0} km");
             }
@@ -54,6 +55,12 @@ namespace Nostravector
             {
                 folk.Hour(DateTime.UtcNow.TimeOfDay.TotalHours);
                 folk.Sign(cave.look.name, $"{Olympus.Name}  \u00b7  floor {cave.floor} of {Olympus.Floors}");
+            }
+            else if (decks != null)
+            {
+                var room = decks[deck].RoomAt(Flat(feet));
+                folk.Hour(DateTime.UtcNow.TimeOfDay.TotalHours);
+                folk.Sign(room != null && room.name.Length > 0 ? room.name : decks[deck].name, $"{Ship.name}  \u00b7  deck {deck} of {decks.Count}");
             }
             else if (doing == Doing.Walks)
             {

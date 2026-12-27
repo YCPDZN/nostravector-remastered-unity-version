@@ -64,9 +64,11 @@ namespace Nostravector
             UnityEditor.SessionState.EraseBool(Footage);
             string mountain = UnityEditor.SessionState.GetString(MountainAt, "");
             UnityEditor.SessionState.EraseString(MountainAt);
+            string toured = UnityEditor.SessionState.GetString(DecksOf, "");
+            UnityEditor.SessionState.EraseString(DecksOf);
             string stormy = UnityEditor.SessionState.GetString(StormAt, "");
             UnityEditor.SessionState.EraseString(StormAt);
-            rehearsal |= footage || stormy.Length > 0 || mountain.Length > 0;
+            rehearsal |= footage || stormy.Length > 0 || mountain.Length > 0 || toured.Length > 0;
 #else
             bool rehearsal = false;
 #endif
@@ -130,8 +132,11 @@ namespace Nostravector
 #endif
 #if UNITY_EDITOR
             if (mountain.Length > 0) { Rehearses(mountain); return; }
+            if (toured.Length > 0) { ShowsDecks(toured); return; }
 #endif
+            int slept = space.aboard;
             Arrive(space.docked);
+            if (slept > 0) StartCoroutine(WakesAboard(slept));
             if (real) { save.place = new Place { scene = Here }; save.chapter = Mathf.Max(save.chapter, 3); space.landed = false; Snapshot(); }
             AudioDirector.Instance?.FadeMusic(0.72f, 3f);
             if (Seeks && !save.station.mountain) StartCoroutine(Tells());
@@ -148,7 +153,7 @@ namespace Nostravector
         ExpeditionSave Snapshot()
         {
             if (!real || pause?.Loading == true || doing == Doing.Gone) return null;
-            save.location = cave != null ? "Olympus Mons, Mars" : doing == Doing.Walks || space.docked ? heavens.station.name : space.ground.Any && on != null ? on.world.name : heavens.system.name;
+            save.location = cave != null ? "Olympus Mons, Mars" : decks != null ? $"Aboard the {Ship.name}" : doing == Doing.Walks || space.docked ? heavens.station.name : space.ground.Any && on != null ? on.world.name : heavens.system.name;
             SaveSystem.Write(save);
             savedAt = Time.time;
             return save;
@@ -316,7 +321,7 @@ namespace Nostravector
             float even = dt;
             if (bout.On && !(doing is Doing.Walks or Doing.Ashore)) bout.Stop(null);
             if (!pause.Open && doing is Doing.Walks or Doing.Ashore) { dt *= bout.Tempo; me.at = feet; me.heading = facing; ambush.Tick(dt); }
-            bool paused = pause.Open || pause.JustChanged, open = ui.SheetOpen || ui.MapOpen, talks = talkingTo != null || Time.unscaledTime - hushed < 0.15f;
+            bool paused = pause.Open || pause.JustChanged, open = ui.SheetOpen || ui.MapOpen || ui.PlanOpen, talks = talkingTo != null || Time.unscaledTime - hushed < 0.15f;
             Thumbs();
             touch?.Tick(!paused && !open && !talks && !Pocketed && (doing is Doing.Flies or Doing.Walks or Doing.Ashore));
             var keys = Read(dt);
@@ -331,6 +336,13 @@ namespace Nostravector
                 if (keys.down) ui.Step(1);
                 if (keys.back) ui.Back();
                 else if (keys.choose) ui.Choose();
+                keys = default;
+            }
+            else if (ui.PlanOpen)
+            {
+                // Once more for the map of the galaxy
+                if (keys.map) { ui.Unroll(false); OpenMap(); }
+                else if (keys.back || keys.use) ui.Unroll(false);
                 keys = default;
             }
             else if (ui.MapOpen)
@@ -349,8 +361,8 @@ namespace Nostravector
             }
             else if (keys.back && Building) { camping.Cancel(); keys = default; }
             else if (keys.back) { pause.Show(); keys = default; }
-            else if (keys.map && doing is Doing.Flies or Doing.Walks or Doing.Ashore) { if (doing == Doing.Ashore) Unfolds(); else OpenMap(); keys = default; }
-            Hold(!Mobile.On && !paused && !talks && !Pocketed && !ui.SheetOpen && !ui.MapOpen && doing is Doing.Flies or Doing.Walks or Doing.Ashore && !leaving && !Mobile.On);
+            else if (keys.map && doing is Doing.Flies or Doing.Walks or Doing.Ashore) { if (decks != null) ui.Unroll(true); else if (doing == Doing.Ashore) Unfolds(); else OpenMap(); keys = default; }
+            Hold(!Mobile.On && !paused && !talks && !Pocketed && !ui.SheetOpen && !ui.MapOpen && !ui.PlanOpen && doing is Doing.Flies or Doing.Walks or Doing.Ashore && !leaving && !Mobile.On);
 
             if (!leaving && !dozes && doing is Doing.Flies or Doing.Walks or Doing.Ashore) black = Mathf.MoveTowards(black, 0f, dt / 1.2f);
             ui.Black = black;
@@ -366,6 +378,7 @@ namespace Nostravector
             Shots(dt);
             Seen(even);
             Whereabouts(dt);
+            Charts_();
             Carried(keys, even);
             ui.Tick(dt);
             pause.Tick();
@@ -397,6 +410,7 @@ namespace Nostravector
             get
             {
                 if (bout.On) return null;
+                if (decks != null) return moored == Mooring.Space ? "Look around the ship, or take the helm" : "Look around the ship, take the helm, or leave by the ramp";
                 string errand = Errand;
                 // Close to him, and in his mountain, nothing else is in the way
                 if (errand != null && (cave != null || hermit != null || !space.parcel.Any)) return errand;
@@ -446,7 +460,7 @@ namespace Nostravector
             var ours = save.residents.Where(r => lives.Port(r, DateTime.UtcNow)?.system == to).Select(r => Speech.Name(r.look.callsign)).ToList();
             if (ours.Count > 0) text += $"\n{(ours.Count > 5 ? $"{ours.Count} of your residents have" : string.Join(", ", ours) + (ours.Count == 1 ? " has" : " have"))} a base there";
             string keys = Mobile.On ? "Tap the star again to jump" : "Enter or click it again to jump.  M closes the map";
-            ui.Info(to.name, text, hangar.Jumps(to) ?? (doing == Doing.Flies ? keys : "Take off first, then jump"));
+            ui.Info(to.name, text, hangar.Jumps(to) ?? (doing == Doing.Flies || Adrift ? keys : "Take off first, then jump"));
             if (Time.unscaledTime - pointedAt < 0.6f && before == to) Set();
             before = to;
             pointedAt = Time.unscaledTime;
@@ -459,10 +473,10 @@ namespace Nostravector
         /// <summary>The course is set, if she can go there.</summary>
         void Set()
         {
-            if (pointed == null || doing != Doing.Flies || leaving) return;
+            if (pointed == null || !(doing == Doing.Flies || Adrift) || leaving) return;
             if (hangar.Jumps(pointed) is string no) { ui.Info(pointed.name, no, "Choose another star"); Sound(thud, 0.4f); return; }
             ui.Map(false);
-            StartCoroutine(Jump(pointed));
+            StartCoroutine(Adrift ? Unboards(true, pointed) : Jump(pointed));
         }
     }
 }

@@ -71,6 +71,8 @@ namespace Nostravector
         public List<Townsperson> townsfolk = new List<Townsperson>();
         /// <summary>The room the player rents in a city, if there is one.</summary>
         public Lease lease = new Lease();
+        /// <summary>Residents who were told to stay on the player's ship, by their ids. Whatever ship that is.</summary>
+        public List<string> aboard = new List<string>();
 
         public bool IsMined(string id, DateTime utc)
         {

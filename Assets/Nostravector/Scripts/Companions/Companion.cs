@@ -71,7 +71,13 @@ namespace Nostravector
         static float Angle(Vector2 way) => Mathf.Atan2(way.x, way.y) * Mathf.Rad2Deg;
 
         /// <summary>There to be seen and spoken to.</summary>
-        public bool Shown => !Away && !aboard;
+        public bool Shown => !Away && !aboard && !elsewhere;
+        /// <summary>In the same ship, but on another deck of it.</summary>
+        public bool elsewhere;
+        /// <summary>What they are at, where the orders have nothing to do with it. Null for the orders.</summary>
+        public Func<string> whereabouts;
+        /// <summary>How many orders they have been given.</summary>
+        public int told;
         public bool Follows => Now == Order.Follow;
         /// <summary>The weapon they carry, their own or one they traded for. Null for none.</summary>
         public string Weapon => party.WeaponOf(this);
@@ -83,7 +89,7 @@ namespace Nostravector
         /// <summary>Near enough to see what the player is doing and to be heard.</summary>
         public bool Near => Shown && (who.at - player.at).sqrMagnitude < 45f * 45f;
 
-        public string Doing => Now switch
+        public string Doing => whereabouts?.Invoke() ?? Now switch
         {
             Order.Mine => "digging", Order.Explore => "exploring", Order.Base => Away || there ? "at the base" : "on the way to the base",
             Order.Wander => "wandering", Order.Build => "building a house", _ => "following you"
@@ -102,6 +108,7 @@ namespace Nostravector
         public void Take(Order order)
         {
             var before = Now;
+            told++;
             if (order == Order.Base && before == order) return;
             Now = order;
             Drop();
@@ -135,6 +142,7 @@ namespace Nostravector
         public void Tick(float dt)
         {
             if (aboard) { who.at = player.at; return; }
+            if (elsewhere) return;
             if (Away) { Wait(); return; }
             who.actor.kneel = Mathf.MoveTowards(who.actor.kneel, kneel, dt * 2.2f);
             kneel = 0f;
