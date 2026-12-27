@@ -28,7 +28,7 @@ namespace Nostravector
         public abstract void End(bool? won);
 
         /// <summary>Something plain for those who came without a weapon.</summary>
-        protected static string Lent(string id, float luck) =>
+        public static string Lent(string id, float luck) =>
             Arms.Of(id).matter != null ? id : Arms.Id(luck < 0.4f ? Grip.Sword : luck < 0.7f ? Grip.Spear : Grip.Naginata, Array.Find(Items.Blades, m => m.id == "metal"));
     }
 

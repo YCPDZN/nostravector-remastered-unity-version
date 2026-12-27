@@ -42,6 +42,8 @@ namespace Nostravector
             band.Open = p => (Clear(p, true) - p).sqrMagnitude < 0.01f;
             band.Landing = () => Flat(feet);
             band.Others = crowd;
+            band.Led = Guards;
+            band.Way = (from, to) => cave != null ? cave.Toward(from, to) : to;
             band.Farewell = a => own.Say(Ours.Has(a.who.id) ? "guild.stay" : "bye", a.who, a.mind);
             band.Beamed = (a, here) =>
             {

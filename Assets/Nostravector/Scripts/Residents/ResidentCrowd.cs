@@ -81,6 +81,10 @@ namespace Nostravector
         public bool escort;
         /// <summary>How fast the player is, in metres a second. Whoever goes with them keeps up.</summary>
         public float hurry;
+        /// <summary>Somebody else moves them for as long as this says so: in a fight against something that is not in the crowd.</summary>
+        public Func<ResidentAgent, float, bool> Led;
+        /// <summary>Where to walk first on the way from one place to another, for where walls are between them. In the scene.</summary>
+        public Func<Vector3, Vector3, Vector3> Way;
         /// <summary>A piece of work is done, and one blow of it.</summary>
         public Action<ResidentAgent> Worked, Hammered;
         /// <summary>They come and go in a beam of light rather than on foot. True for coming.</summary>
@@ -347,21 +351,24 @@ namespace Nostravector
         {
             if (a == Listener || Fights(a) || a.task?.doing == ResidentAgent.Doing.Leave) return;
             float far = (a.at - Player).magnitude;
-            if (far > LeftBehind)
-            {
-                if (clock < nextCatch) return;
-                nextCatch = clock + 0.2f;
-                Part(a);
-                Beamed?.Invoke(a, false);
-                Land(a);
-                a.pace = 0f;
-                a.actor.ground = Stand(a.at);
-                Go(a, ResidentAgent.Doing.Idle, 0.4f, null);
-                Beamed?.Invoke(a, true);
-            }
+            if (far > LeftBehind) Rejoin(a);
             else if (far > Trail && a.task != null && a.task.doing != ResidentAgent.Doing.Follow) { Part(a); a.task = null; }
         }
         float nextCatch;
+
+        /// <summary>Beams somebody to the player's side. One at a time.</summary>
+        public void Rejoin(ResidentAgent a)
+        {
+            if (clock < nextCatch) return;
+            nextCatch = clock + 0.2f;
+            Part(a);
+            Beamed?.Invoke(a, false);
+            Land(a);
+            a.pace = 0f;
+            a.actor.ground = Stand(a.at);
+            Go(a, ResidentAgent.Doing.Idle, 0.4f, null);
+            Beamed?.Invoke(a, true);
+        }
 
         /// <summary>Somewhere free close to the player, or in their own patch.</summary>
         void Land(ResidentAgent a)
@@ -546,6 +553,7 @@ namespace Nostravector
             {
                 var a = Around[i];
                 if (a.sayingFor > 0f && (a.sayingFor -= dt) <= 0f) a.saying = null;
+                if (Led != null && a != Listener && !Fights(a) && a.task?.doing != ResidentAgent.Doing.Leave && Led(a, dt)) { Part(a); a.task = null; Ready(a.actor, dt); continue; }
                 if (escort) KeepUp(a);
                 if (a.task == null) { if (Ring.HasValue) Go(a, ResidentAgent.Doing.Idle, 4f, null); else Choose(a); }
                 if (Act(a, dt)) continue;
@@ -596,6 +604,12 @@ namespace Nostravector
             if (going)
             {
                 var way = (to.Value - a.at) / left;
+                if (toPlayer && Way != null)
+                {
+                    var next = Way(Stand(a.at), Stand(to.Value));
+                    var leg = new Vector2(next.x, next.z) - Origin - a.at;
+                    if (leg.sqrMagnitude > 0.0025f) way = leg.normalized;
+                }
                 Face(a, way, dt, 220f);
                 a.at += way * Mathf.Min(left, a.pace * dt);
                 if (Solid != null) { var clear = Solid(Stand(a.at)); a.at = new Vector2(clear.x, clear.z) - Origin; }
@@ -621,6 +635,15 @@ namespace Nostravector
                 if (task.doing == ResidentAgent.Doing.Work) Worked?.Invoke(a);
             }
             return true;
+        }
+
+        /// <summary>Whatever they were doing with their hands, they stop it.</summary>
+        static void Ready(PrologueActor body, float dt)
+        {
+            void Ease(ref float value, float rate) => value = Mathf.MoveTowards(value, 0f, dt * rate);
+            Ease(ref body.kneel, 4f); Ease(ref body.greet, 5f); Ease(ref body.cheer, 5f); Ease(ref body.dance, 5f); Ease(ref body.lunge, 7f);
+            Ease(ref body.headPitch, 60f); Ease(ref body.headYaw, 60f);
+            body.guarding = false;
         }
 
         void Gesture(ResidentAgent a, bool going, float dt)

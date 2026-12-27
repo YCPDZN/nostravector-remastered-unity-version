@@ -403,14 +403,20 @@ namespace Nostravector
 
         // ------------------------------------------------------------ the fight
 
-        Vector3 Whom(int k) => k <= 0 || k > allies.Count ? feet : allies[k - 1].who.who.at;
+        Vector3 Whom(int k) => k <= 0 || k > Friends ? feet : Friend(k - 1).At;
 
         void Chooses()
         {
             var k = khaz;
             // Mostly the one who came up here to ask him something
             var can = new List<int> { 0, 0, 0 };
-            for (int i = 0; i < allies.Count; i++) if (allies[i].down <= 0f && allies[i].who.Shown) can.Add(i + 1);
+            for (int i = 0; i < Friends; i++)
+            {
+                if (Friend(i).down > 0f || !Friend(i).Shown) continue;
+                can.Add(i + 1);
+                // However many residents came along, it stays between him and the player
+                if (Friend(i).guest != null) can.Add(0);
+            }
             k.whom = can[Random.Range(0, can.Count)];
             float far = (Flat(Whom(k.whom)) - Flat(k.at)).magnitude, luck = Random.value;
             var next = far < 4.6f ? luck < 0.62f ? Khaz.Does.Slams : luck < 0.88f ? Khaz.Does.High : Khaz.Does.Leaps
@@ -562,11 +568,11 @@ namespace Nostravector
             Sound(blast, 0.75f, 0.75f); Sound(thud, 0.9f, 0.6f);
             jolted = Mathf.Max(jolted, 0.8f * hard);
             cavern.flash = Mathf.Max(cavern.flash, 0.7f * hard);
-            Ripple(at, reach); shaken.Clear(); for (int i = 0; i <= allies.Count; i++) shaken.Add(i);
+            Ripple(at, reach); shaken.Clear(); for (int i = 0; i <= Friends; i++) shaken.Add(i);
             impacts.Break(at + Vector3.up * 0.25f);
             haunt?.life.Burst(at + Vector3.up * 0.2f, 0.5f, 8);
             if ((Flat(feet) - Flat(at)).magnitude < reach && height < 1.7f) Wounds(raw, at, "ROLLED CLEAR");
-            for (int i = 0; i < allies.Count; i++) if (allies[i].down <= 0f && !allies[i].who.who.actor.Untouchable && (Flat(allies[i].who.who.at) - Flat(at)).magnitude < reach * 0.8f) Knocks(i, at, true);
+            for (int i = 0; i < Friends; i++) if (Friend(i).down <= 0f && !Friend(i).Body.Untouchable && (Flat(Friend(i).At) - Flat(at)).magnitude < reach * 0.8f) Knocks(i, at, true);
         }
 
         /// <summary>The wave of a blow runs out over the ground. Whoever rolls through it, or is in the air when it passes, feels nothing.</summary>
@@ -579,7 +585,7 @@ namespace Nostravector
             float r = pounds * Mathf.Pow(u, 0.8f);
             shockwave.Flat(inside.TransformPoint(new Vector3(waveAt.x, 0.12f, waveAt.z)), r * 2.2f, 0f, 2.4f * (1f - u * u));
             if (!Fights || pounds < Khaz.Quake) return;
-            for (int i = 0; i <= allies.Count; i++)
+            for (int i = 0; i <= Friends; i++)
             {
                 if (shaken.Contains(i) || (Flat(Whom(i)) - Flat(waveAt)).magnitude > r) continue;
                 shaken.Add(i);
@@ -588,7 +594,7 @@ namespace Nostravector
                     if (height > 0.22f || walker.Untouchable) folk.Word(height > 0.22f ? "OVER IT" : "DODGED", 0.7f, null);
                     else Wounds(13f, waveAt, "DODGED");
                 }
-                else if (allies[i - 1].down <= 0f && Random.value < 0.5f) Knocks(i - 1, waveAt, true);
+                else if (Friend(i - 1).down <= 0f && Random.value < 0.5f) Knocks(i - 1, waveAt, true);
             }
         }
 
@@ -627,12 +633,12 @@ namespace Nostravector
             hammer.localPosition = p;
             hammer.localRotation = Quaternion.LookRotation(hurls) * Quaternion.Euler(0f, thrown * 1300f, 90f);
             glare.Around(inside.TransformPoint(p), 1.2f, 0.9f);
-            for (int i = 0; i <= allies.Count; i++)
+            for (int i = 0; i <= Friends; i++)
             {
                 if (hammered.Contains(i) || (Flat(Whom(i)) - Flat(p)).magnitude > 1.05f) continue;
                 hammered.Add(i);
                 if (i == 0) { if (height < 1.3f) Wounds(14f, p, "DODGED"); }
-                else if (allies[i - 1].down <= 0f && !allies[i - 1].who.who.actor.Untouchable) Knocks(i - 1, p, true);
+                else if (Friend(i - 1).down <= 0f && !Friend(i - 1).Body.Untouchable) Knocks(i - 1, p, true);
             }
             if (thrown < Out * 2f) return;
             threw = false;
@@ -675,7 +681,7 @@ namespace Nostravector
                 impacts.Break(r.at + Vector3.up * 0.4f);
                 haunt?.life.Burst(r.at + Vector3.up * 0.4f, 0.6f, 9);
                 if ((Flat(feet) - Flat(r.at)).magnitude < Reach && height < 2f) Wounds(14f, r.at, "DODGED");
-                for (int k = 0; k < allies.Count; k++) if (allies[k].down <= 0f && (Flat(allies[k].who.who.at) - Flat(r.at)).magnitude < Reach * 0.7f) Knocks(k, r.at, true);
+                for (int k = 0; k < Friends; k++) if (Friend(k).down <= 0f && (Flat(Friend(k).At) - Flat(r.at)).magnitude < Reach * 0.7f) Knocks(k, r.at, true);
                 Destroy(r.rock.gameObject); Destroy(r.ring.gameObject);
                 rocks_.RemoveAt(i);
             }
