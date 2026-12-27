@@ -95,7 +95,7 @@ namespace Nostravector
             var t = new GameObject("The storm").AddComponent<Tempest>();
             t.transform.SetParent(root, false);
             t.mood = NightmareSets.Of(NightmareSets.Sol);
-            var ship = Part(t.transform, "Cygnus Terra Imperius", NightmareSets.DrawCygnus);
+            var ship = Part(t.transform, "Cygnus Terra Imperius", pen => NightmareSets.DrawCygnus(pen));
             ship.localPosition = NightmareSets.CygnusAt;
             for (int i = 0; i < poles.Length; i++)
             {

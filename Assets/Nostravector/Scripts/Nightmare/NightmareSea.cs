@@ -227,7 +227,7 @@ namespace Nostravector
             });
             straps = Part("Straps", pen => { foreach (float z in new[] { -1.40f, -1.95f, -2.62f }) pen.Paint(Items.Hex(0x0A0A0B)).Box(0f, 1.405f, z, 0.62f, 0.022f, 0.085f).Block(new Vector3(-0.74f, 1.08f, z - 0.042f), new Vector3(-0.70f, 1.08f, z - 0.042f), new Vector3(-0.70f, 1.08f, z + 0.042f), new Vector3(-0.74f, 1.08f, z + 0.042f), new Vector3(-0.33f, 1.416f, z - 0.042f), new Vector3(-0.30f, 1.394f, z - 0.042f), new Vector3(-0.30f, 1.394f, z + 0.042f), new Vector3(-0.33f, 1.416f, z + 0.042f)).Block(new Vector3(0.70f, 1.08f, z - 0.042f), new Vector3(0.74f, 1.08f, z - 0.042f), new Vector3(0.74f, 1.08f, z + 0.042f), new Vector3(0.70f, 1.08f, z + 0.042f), new Vector3(0.30f, 1.394f, z - 0.042f), new Vector3(0.33f, 1.416f, z - 0.042f), new Vector3(0.33f, 1.416f, z + 0.042f), new Vector3(0.30f, 1.394f, z + 0.042f)); });
 
-            ship = Part("Cygnus Terra Imperius", NightmareSets.DrawCygnus);
+            ship = Part("Cygnus Terra Imperius", pen => NightmareSets.DrawCygnus(pen));
             ship.localScale = Vector3.one * 0.22f;
             ship.localRotation = Quaternion.Euler(0f, 28f, 0f);
             foreach (float x in new[] { -6.4f, 6.4f })
