@@ -267,14 +267,6 @@
      "clip": "Landfall_3",
      "pause": 0.8
     }
-   ],
-   "acts": [
-    {
-     "line": 0,
-     "at": 3.2,
-     "act": "bow",
-     "who": "arch"
-    }
    ]
   },
   {
@@ -439,13 +431,6 @@
     }
    ],
    "acts": [
-    {
-     "line": 0,
-     "at": 0.6,
-     "act": "pose",
-     "who": "arch",
-     "whom": "offer"
-    },
     {
      "line": 0,
      "at": 2.9,
