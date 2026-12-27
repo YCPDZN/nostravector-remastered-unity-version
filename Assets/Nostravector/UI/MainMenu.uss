@@ -1101,8 +1101,12 @@
     width: 640px;
 }
 
+.maker__people .menu-item {
+    flex-shrink: 0;
+}
+
 .maker__people {
-    max-height: 432px;
+    flex-shrink: 0;
     margin-bottom: 12px;
 }
 

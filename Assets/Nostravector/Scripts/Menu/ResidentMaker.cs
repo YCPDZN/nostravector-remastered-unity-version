@@ -197,6 +197,9 @@ namespace Nostravector
                 Watch(row);
                 row.RegisterCallback<FocusInEvent>(_ => { if (!Mobile.Touching) list.ScrollTo(row); });
             }
+            // A scrolling list has no height of its own: as tall as its lines, up to eight of them.
+            float line = Mobile.On ? 60f : 54f;
+            list.style.height = line * Mathf.Min(list.childCount, Mobile.On ? 4 : 8);
         }
 
         void Item(VisualElement root, string label, string about, Action chosen)
