@@ -103,7 +103,7 @@ namespace Nostravector
         public struct Line { public string text; public int voice; public Does does; public string about; }
         static Line L(string text, int voice, Does does, string about = "") => new Line { text = text, voice = voice, does = does, about = about };
 
-        /// <summary>His third line depends on who has come up. Four peoples were never recorded; what he says to them is only written.</summary>
+        /// <summary>His third line depends on who has come up.</summary>
         static Line To(Species who) => who switch
         {
             Species.Chompy => L("A Chompy, so far from Aridaxx. Does your Emperor know where his subjects wander?", 4, Does.Thuds),
@@ -111,10 +111,10 @@ namespace Nostravector
             Species.Grek => L("A Grek, far from the gardens of Archiostal. Did Archamus send you, or did you simply get lost?", 6, Does.Thuds),
             Species.Taredesiban => L("A Taredesiban, all the way from the edge of the galaxy. Does your senate know you are here, or only Aridaxx?", 24, Does.Thuds),
             Species.Oilkoumene => L("And you. I do not know what you are. Scales like a dragon, a glow in your chest like a furnace. In all my years on this mountain, nothing like you has ever climbed it.", 25, Does.Thuds),
-            Species.Hamadalian => L("A Hamadalian. Flandra sends me soldiers and Flacario sends me bills. You have brought neither. That is a start.", 0, Does.Thuds),
-            Species.Minotaurus => L("A Minotaur, walking out of my maze as if it were home. The others get lost on the second floor.", 0, Does.Thuds),
-            Species.Grob => L("A Grob. Your Collective had this world once, and the rock has not forgiven it. I have not decided yet.", 0, Does.Thuds),
-            Species.Conqrix => L("A Conqrix. I thought the old empires had stopped sending people up mountains.", 0, Does.Thuds),
+            Species.Hamadalian => L("A Hamadalian. Flandra sends me soldiers and Flacario sends me bills. You have brought neither. That is a start.", 26, Does.Thuds),
+            Species.Minotaurus => L("A Minotaur, walking out of my maze as if it were home. The others get lost on the second floor.", 27, Does.Thuds),
+            Species.Grob => L("A Grob. Your Collective had this world once, and the rock has not forgiven it. I have not decided yet.", 28, Does.Thuds),
+            Species.Conqrix => L("A Conqrix. I thought the old empires had stopped sending people up mountains.", 29, Does.Thuds),
             _ => L("A human. Earth\u2019s newest children, already loose among the stars and still afraid of the dark.", 3, Does.Thuds)
         };
 
@@ -149,7 +149,10 @@ namespace Nostravector
 
         public static string Recording(int voice) => $"Khazglar/Khaz_{voice}";
 
-        /// <summary>What he talks about on the road.</summary>
+        /// <summary>On foot on Mars, when Thomas Hawthorne has come down there.</summary>
+        public static readonly Line Landed = L("I felt that ship land. Whatever he wants on my world, he will not have it.", 30, Does.Hushes);
+
+        /// <summary>What he talks about on the road. The recordings are Khaz_31 and on, in this order.</summary>
         public static readonly string[] Chats =
         {
             "It is loud down here. How do you people hear yourselves think?",
@@ -158,5 +161,6 @@ namespace Nostravector
             "Mars had seas once. You can still read them in the rock, if you know the letters.",
             "The voice from the heart of the galaxy is quieter when there is company. I had not expected that."
         };
+        public static string ChatRecording(string text) => System.Array.IndexOf(Chats, text) is int i and >= 0 ? Recording(31 + i) : "";
     }
 }

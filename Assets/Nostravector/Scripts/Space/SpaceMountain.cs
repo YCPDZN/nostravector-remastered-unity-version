@@ -461,7 +461,7 @@ namespace Nostravector
             StartCoroutine(Bids(13f));
             for (float t = 0f; t < 6.5f; t += Time.deltaTime) yield return null;
             if (doing == Doing.Ashore && !leaving && !bout.On && talkingTo == null && party?.Mate("khazglar") != null && !party.Speaking)
-                ui.Speak("KHAZGLAR", "I felt that ship land. Whatever he wants on my world, he will not have it.");
+                party.Tells("khazglar", Olympus.Landed.text, Olympus.Recording(Olympus.Landed.voice));
         }
 
         // ------------------------------------------------------------ on foot in there

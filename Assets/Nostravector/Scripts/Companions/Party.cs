@@ -52,6 +52,8 @@ namespace Nostravector
         public Action Guild, Home;
         /// <summary>What somebody has to say about where they are now. Null for those who only take orders.</summary>
         public Func<Companion, Func<string>> Chat;
+        /// <summary>Where the recording of something they chat about is, or an empty one.</summary>
+        public Func<string, string> Recorded = _ => "";
 
         /// <summary>What happens now is between the player and somebody else.</summary>
         public bool Absent;
@@ -351,7 +353,7 @@ namespace Nostravector
             if (chosen != null && chosen.Close)
             {
                 var rival = chosen;
-                if (Chat != null && Chat(rival) is Func<string> chat) page.rows.Add(new CraftRow { label = "Tell me something", about = "What is on their mind.", chosen = () => { ui.CloseSheet(); Say(rival, chat(), ""); } });
+                if (Chat != null && Chat(rival) is Func<string> chat) page.rows.Add(new CraftRow { label = "Tell me something", about = "What is on their mind.", chosen = () => { ui.CloseSheet(); var text = chat(); Say(rival, text, Recorded(text)); } });
                 string carries = WeaponOf(rival);
                 page.rows.Add(new CraftRow { item = carries, label = "Trade weapons", note = carries != null ? Items.Called(carries) : "empty hands", about = "Give them a weapon out of your bag for the one they carry. They fight with whatever you give them, and what they had is yours to hold.", chosen = () => ShowTrade(rival) });
                 page.rows.Add(new CraftRow { label = "Care to spar?", about = "A friendly bout. Nobody is hurt.", chosen = () => { ui.CloseSheet(); spar(rival); } });
@@ -502,6 +504,9 @@ namespace Nostravector
         Companion speaker;
         string words;
         float spoken, length, rate, sinceLine = 99f;
+
+        /// <summary>For the story: one of them says this, if they are here.</summary>
+        public void Tells(string id, string text, string recording) { if (Mate(id) is Companion who) Say(who, text, recording); }
 
         void Say(Companion who, string text, string recording)
         {
