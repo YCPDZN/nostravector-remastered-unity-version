@@ -13,7 +13,7 @@ namespace Nostravector
         class Ball { public MeshRenderer view; public Material skin; public double3 at; public Vector3 drift; public float age = 1f, last, size, power = 1.2f; public bool dust; }
         class Flash { public Streak look; public double3 at; public float age = 1f, last, size, bright; }
         class Spark { public Streak look; public double3 at; public Vector3 way; public float left, last, wide; }
-        class Piece { public Transform look; public double3 at; public Vector3 way, spin; public float left, size; }
+        class Piece { public Transform look; public double3 at; public Vector3 way, spin; public float left, size, falls; }
         readonly List<Ball> balls = new List<Ball>();
         readonly List<Flash> flashes = new List<Flash>();
         readonly List<Spark> sparks = new List<Spark>();
@@ -111,6 +111,31 @@ namespace Nostravector
             pieces.Add(new Piece { look = o.transform, at = at, way = way, spin = Random.insideUnitSphere * 260f, left = Random.Range(3f, 7f), size = size * Random.Range(0.10f, 0.34f) });
         }
 
+        readonly Dictionary<Color, Mesh> chips = new Dictionary<Color, Mesh>();
+
+        /// <summary>Chips of stone that a pickaxe strikes off, and some of what is in it. They fly up and fall down again.</summary>
+        public void Chips(double3 at, float size, int many, Color? vein)
+        {
+            for (int i = 0; i < many && pieces.Count < 90; i++)
+            {
+                var c = vein is Color v && i % 2 == 0 ? v : new Color(0.27f, 0.25f, 0.24f);
+                if (!chips.TryGetValue(c, out var mesh))
+                {
+                    var pen = new Pen().Seed(chips.Count * 17 + 5);
+                    pen.Paint(c).Boulder(Vector3.zero, new Vector3(1f, 0.7f, 0.85f), 0.25f);
+                    chips[c] = mesh = pen.solid.Make("Chip");
+                }
+                var way = Random.onUnitSphere;
+                way.y = Mathf.Abs(way.y) * 1.3f + 0.2f;
+                way = Quaternion.Inverse(transform.rotation) * way;
+                var o = new GameObject("Chip", typeof(MeshFilter), typeof(MeshRenderer));
+                o.transform.SetParent(transform, false);
+                o.GetComponent<MeshFilter>().sharedMesh = mesh;
+                o.GetComponent<MeshRenderer>().sharedMaterial = Resources.Load<Material>("Planet/Gear");
+                pieces.Add(new Piece { look = o.transform, at = at + (double3)(float3)(way * (size * 0.5f)), way = way * Random.Range(1.5f, 5f), spin = Random.insideUnitSphere * 620f, left = Random.Range(0.6f, 0.95f), size = size * Random.Range(0.08f, 0.22f), falls = 13f });
+            }
+        }
+
         public void Tick(double3 here, float dt)
         {
             foreach (var b in balls)
@@ -149,10 +174,11 @@ namespace Nostravector
                 var k = pieces[i];
                 k.left -= dt;
                 if (k.left <= 0f) { Destroy(k.look.gameObject); pieces.RemoveAt(i); continue; }
+                if (k.falls > 0f) k.way += Quaternion.Inverse(transform.rotation) * Vector3.down * (k.falls * dt);
                 k.at += (double3)(float3)(k.way * dt);
                 var (at, s) = Heavens.Drawn(k.at, here);
                 k.look.localPosition = at;
-                k.look.localScale = Vector3.one * (k.size * s * Mathf.Clamp01(k.left));
+                k.look.localScale = Vector3.one * (k.size * s * Mathf.Clamp01(k.left * (k.falls > 0f ? 5f : 1f)));
                 k.look.Rotate(k.spin * dt, Space.Self);
             }
             if (!lamp.enabled) return;
@@ -177,6 +203,7 @@ namespace Nostravector
         {
             foreach (var b in balls) if (b.skin != null) Destroy(b.skin);
             if (scraps != null) foreach (var m in scraps) Destroy(m);
+            foreach (var m in chips.Values) Destroy(m);
         }
     }
 }

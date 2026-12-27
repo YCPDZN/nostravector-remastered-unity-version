@@ -28,7 +28,13 @@ namespace Nostravector
             public float often, from, to, steep, moist = -1f;
             public Vector2 size = new Vector2(0.75f, 1.35f);
             public float lean, sunk;
+            /// <summary>What it gives when it is broken up, and metres from its middle to where one can stand, for one of size 1. 0 for what nobody walks into.</summary>
+            public string gives;
+            public float girth;
         }
+
+        /// <summary>A tree or a stone as somebody on foot meets it.</summary>
+        public class Rooted { public Vector3 way; public float size, girth, high; public string gives; public bool Tree => gives == "wood"; }
 
         readonly WorldRelief relief;
         readonly List<Prop> big = new List<Prop>(), small = new List<Prop>();
@@ -86,6 +92,8 @@ namespace Nostravector
             // On one world in two the leaves are not green at all
             float odd = luck.Next(2) == 0 ? Next(-0.06f, 0.06f) : Next(0.12f, 0.88f);
             Color crown = Turned(leaf, odd, 1.15f, 1.55f), crown2 = Turned(low, odd + Next(-0.07f, 0.07f), 1.05f, 1.35f), bark = Color.Lerp(new Color(0.30f, 0.22f, 0.16f), rock, 0.45f), flower = Turned(crown, Next(0.3f, 0.7f), 1.2f, 1.5f), lamp = Turned(air, Next(-0.15f, 0.15f), 1.5f, 1.6f);
+            // Only what stands higher than a knee is in anybody's way
+            Prop Felled(Prop p, string gives, float girth) { if (girth > 0.18f) { p.gives = gives; p.girth = girth; } return p; }
             Prop Stone(float wide, float often, int seed, Color c)
             {
                 var pen = new Pen().Seed(seed);
@@ -93,6 +101,7 @@ namespace Nostravector
                 if (wide > 2f) pen.Paint(Pen.Shade(c, 0.86f)).Boulder(new Vector3(wide * 0.52f, wide * 0.10f, wide * 0.2f), new Vector3(wide * 0.5f, wide * 0.42f, wide * 0.5f), 0.36f);
                 var p = Cut(pen, often, 0f, 0f);
                 p.steep = 0.55f; p.size = new Vector2(0.45f, 1.7f); p.lean = 14f; p.sunk = wide * 0.10f;
+                if (wide > 1f) { p.gives = "stone"; p.girth = wide * 0.44f; }
                 return p;
             }
             Prop Tuft(Color c, float tall, float often, int blades, bool head)
@@ -121,7 +130,7 @@ namespace Nostravector
                     float a = i * 2.4f, r = i == 0 ? 0f : tall * pen.Next(0.12f, 0.24f), s = tall * pen.Next(0.24f, 0.36f);
                     pen.Paint(Color.Lerp(crown, crown2, pen.Next())).Boulder(new Vector3(Mathf.Cos(a) * r, tall * (0.62f + 0.05f * (i % 4)), Mathf.Sin(a) * r), new Vector3(s, s * 0.66f, s), 0.42f, 0.30f);
                 }
-                return Cut(pen, often, 0.35f, 0f);
+                return Felled(Cut(pen, often, 0.35f, 0f), "wood", tall * 0.042f + 0.08f);
             }
             Prop Fronds(float tall, float often)
             {
@@ -136,7 +145,7 @@ namespace Nostravector
                     pen.Paint(Color.Lerp(crown, crown2, pen.Next())).Quad(from - side * 0.3f, half - side, half + side, from + side * 0.3f).Triangle(half - side, tip, half + side);
                     pen.Quad(from + side * 0.3f, half + side, half - side, from - side * 0.3f).Triangle(half + side, tip, half - side);
                 }
-                return Cut(pen, often, 0.5f, 0f);
+                return Felled(Cut(pen, often, 0.5f, 0f), "wood", tall * 0.034f + 0.08f);
             }
             Prop Mushroom(float tall, float often, bool lit)
             {
@@ -147,7 +156,7 @@ namespace Nostravector
                 pen.Paint(Pen.Shade(stem, 0.75f)).Tube(new Vector3(0f, tall * 0.80f, 0f), new Vector3(0f, tall * 0.78f, 0f), tall * 0.34f, tall * 0.06f, 16, false);
                 for (int i = 0; i < 9; i++) { float a = i * 2.4f, r = tall * (0.08f + 0.022f * i); if (lit) pen.Shine(lamp); else pen.Paint(flower); pen.Dome(new Vector3(Mathf.Cos(a) * r, tall * (0.80f + 0.22f * Mathf.Sqrt(Mathf.Max(0f, 1f - Mathf.Pow(r / (tall * 0.34f), 2f)))), Mathf.Sin(a) * r), Vector3.one * (tall * 0.022f), -0.3f, 1f, 6, 2); }
                 if (lit) pen.Shine(lamp).Ring(new Vector3(0f, tall * 0.795f, 0f), tall * 0.30f, tall * 0.33f, 0.03f, 18);
-                return Cut(pen, often, 0.18f, 1.6f);
+                return Felled(Cut(pen, often, 0.18f, 1.6f), "wood", tall * 0.05f + 0.08f);
             }
             Prop Spires(Color c, float tall, float often, bool lit, int many)
             {
@@ -162,13 +171,13 @@ namespace Nostravector
                 }
                 var p = Cut(pen, often, 0f, 1.3f);
                 p.steep = 0.5f; p.lean = 9f;
-                return p;
+                return Felled(p, "stone", tall * 0.13f + 0.05f);
             }
             Prop Columns(Color c, float tall, float often)
             {
                 var pen = new Pen().Seed(luck.Next(9999));
                 for (int i = 0; i < 9; i++) { float a = i * 2.4f, r = Mathf.Sqrt(i) * tall * 0.10f, h = tall * pen.Next(0.35f, 1f) * (1f - 0.05f * i); var at = new Vector3(Mathf.Cos(a) * r, -0.8f, Mathf.Sin(a) * r); pen.Paint(Pen.Shade(c, pen.Next(0.75f, 1.2f))).Tube(at, at + Vector3.up * (h + 0.8f), tall * 0.075f, tall * 0.072f, 6); }
-                var p = Cut(pen, often, 0f, 0f); p.steep = 0.6f; return p;
+                var p = Cut(pen, often, 0f, 0f); p.steep = 0.6f; return Felled(p, "stone", tall * 0.30f);
             }
             Prop Cactus(float tall, float often)
             {
@@ -178,7 +187,7 @@ namespace Nostravector
                 Limb(new Vector3(0f, -0.4f, 0f), new Vector3(0f, tall, 0f), tall * 0.075f);
                 for (int i = 0; i < 3; i++) { float a = i * 2.2f, y = tall * (0.32f + 0.14f * i), r = tall * 0.24f; var elbow = new Vector3(Mathf.Cos(a) * r, y + tall * 0.06f, Mathf.Sin(a) * r); Limb(new Vector3(0f, y, 0f), elbow, tall * 0.05f); Limb(elbow, elbow + Vector3.up * (tall * 0.32f), tall * 0.05f); }
                 pen.Paint(flower).Dome(new Vector3(0f, tall * 1.04f, 0f), Vector3.one * (tall * 0.05f), 0f, 1f, 7, 3);
-                return Cut(pen, often, 0.04f, 0f);
+                return Felled(Cut(pen, often, 0.04f, 0f), "cloth", tall * 0.09f + 0.05f);
             }
             Prop Arch(Color c, float tall, float often)
             {
@@ -241,15 +250,19 @@ namespace Nostravector
             void Ore(string id, float chance) => ores.Add((id, chance));
             Ore("iron", 0.26f); Ore("crystal", 0.24f); Ore("coal", 0.12f); Ore("gold", 0.10f); Ore("lapis", 0.08f); Ore("emerald", relief.sort is "lush" or "toxic" ? 0.12f : 0.03f); Ore("ruby", relief.sort is "lava" or "arid" ? 0.12f : 0.03f);
             Ore("sapphire", relief.sort is "ocean" or "frozen" ? 0.12f : 0.03f); Ore("diamond", relief.sort is "frozen" or "barren" ? 0.05f : 0.02f); Ore("obsidian", relief.sort == "lava" ? 0.14f : 0f); Ore("sunstone", relief.sort is "lava" or "arid" ? 0.02f : 0.005f); Ore("lunar", relief.sort == "barren" ? 0.03f : 0.004f);
+            // The best there is, and nowhere else
+            if (relief.world.id == "carax") Ore("carax", 0.17f);
         }
 
         // ------------------------------------------------------------ sowing
 
         /// <summary>Beside the game: everything that stands on one tile, as seen from its middle.</summary>
-        public (Crowd, List<WorldLand.Deposit>) Sow(int seed, float size, Vector3 way, bool trees, bool grass, Func<float, float, Vector3> at)
+        /// <param name="cleared">True where nothing may stand any more: in a house, or where somebody felled it. Null for nowhere.</param>
+        public (Crowd, List<WorldLand.Deposit>, List<Rooted>) Sow(int seed, float size, Vector3 way, bool trees, bool grass, Func<float, float, Vector3> at, Func<Vector3, float, bool> cleared = null)
         {
             var crowd = new Crowd();
             List<WorldLand.Deposit> deposits = null;
+            var rooted = new List<Rooted>();
             var luck = new System.Random(unchecked(seed * 486187739 + relief.world.seed));
             float area = size * size / 10000f, sparing = PhoneGraphics.Sparing ? 0.4f : 1f;
             void All(List<Prop> props, float part)
@@ -258,7 +271,7 @@ namespace Nostravector
                 {
                     float want = p.often * area * part;
                     int many = (int)want + (luck.NextDouble() < want - (int)want ? 1 : 0);
-                    for (int i = 0; i < many; i++) One(p, luck, way, at, crowd);
+                    for (int i = 0; i < many; i++) One(p, luck, way, at, crowd, rooted, cleared);
                 }
             }
             if (trees)
@@ -276,10 +289,10 @@ namespace Nostravector
                 }
             }
             if (grass) All(small, sparing);
-            return (crowd, deposits);
+            return (crowd, deposits, rooted);
         }
 
-        void One(Prop p, System.Random luck, Vector3 way, Func<float, float, Vector3> at, Crowd into)
+        void One(Prop p, System.Random luck, Vector3 way, Func<float, float, Vector3> at, Crowd into, List<Rooted> rooted, Func<Vector3, float, bool> cleared)
         {
             float u = (float)luck.NextDouble(), v = (float)luck.NextDouble(), turn = (float)luck.NextDouble() * 360f, size = Mathf.Lerp(p.size.x, p.size.y, (float)(luck.NextDouble() * luck.NextDouble()) * 1.2f), pick = (float)luck.NextDouble();
             float shade = 0.86f + 0.28f * (float)luck.NextDouble();
@@ -291,6 +304,8 @@ namespace Nostravector
             if (p.to < 1f && pick > (p.to - t) * 8f) return;
             var n = relief.Normal(d, 2.5f);
             if (1f - Vector3.Dot(n, d) > p.steep * 0.6f) return;
+            if (cleared != null && cleared(d, p.girth * size * 0.6f)) return;
+            if (p.gives != null) rooted.Add(new Rooted { way = d, size = size, girth = p.girth * size, high = h, gives = p.gives });
             var up = p.lean > 0f ? Vector3.Slerp(d, n, 0.8f) : Vector3.Slerp(d, n, 0.25f);
             var stands = Quaternion.FromToRotation(Vector3.up, up) * Quaternion.Euler(p.lean * (pick - 0.5f) * 2f, turn, p.lean * (u - 0.5f) * 2f);
             var foot = (d - way) * relief.radius + d * (h - p.sunk * size);
@@ -316,6 +331,7 @@ namespace Nostravector
             o.localRotation = Quaternion.FromToRotation(Vector3.up, d.way);
             var pen = new Pen().Seed(d.id.Length * 71 + d.many);
             var c = Items.Get(d.id).colour;
+            if (d.id == "carax") { OreField.Draw(pen, d.id, d.many % 3); Shown.Under(o, pen, "Deposit", false); return o; }
             pen.Paint(new Color(0.24f, 0.23f, 0.23f)).Boulder(new Vector3(0f, 0.18f, 0f), new Vector3(1.5f, 0.8f, 1.3f), 0.3f);
             for (int i = 0; i < 7; i++)
             {

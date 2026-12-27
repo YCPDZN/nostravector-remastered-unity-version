@@ -18,7 +18,7 @@ namespace Nostravector
 
     /// <summary>
     /// The player's guild: residents, and people met on the way who joined. They follow the player when they are told to, and live around a
-    /// base of their own, wherever on Earth the player has led them. All wanderers of a save share it.
+    /// base of their own, wherever the player has led them, on Earth or on another world. All wanderers of a save share it.
     /// </summary>
     [Serializable]
     public class Guild
@@ -34,6 +34,10 @@ namespace Nostravector
         /// <summary>They have a base of their own. Before that they meet at the lantern in Antarctica like everybody else.</summary>
         public bool based;
         public double latitude, longitude;
+        /// <summary>The world they live on and the star it belongs to. Empty for the Earth.</summary>
+        public string system = "", world = "";
+        public bool Abroad => based && world.Length > 0;
+        public bool At(string system, string world) => Formed && based && this.system == system && this.world == world;
         /// <summary>"The Alps", and when they moved there.</summary>
         public string place = "";
         public long movedAt;
@@ -94,9 +98,10 @@ namespace Nostravector
         }
 
         /// <summary>Everybody moves here, and nobody has to follow any more.</summary>
-        public void Settle(double latitude, double longitude, string place, List<Vector2> plots, DateTime utc)
+        public void Settle(double latitude, double longitude, string place, List<Vector2> plots, DateTime utc, string system = "", string world = "")
         {
             based = true;
+            this.system = system; this.world = world;
             this.latitude = latitude; this.longitude = longitude; this.place = place; this.plots = plots;
             movedAt = utc.Ticks;
             foreach (var m in members) m.plot = -1;
@@ -107,7 +112,7 @@ namespace Nostravector
         public void Return()
         {
             based = false;
-            place = "";
+            place = system = world = "";
             plots = new List<Vector2>();
             foreach (var m in members) { m.follows = false; m.plot = -1; }
         }

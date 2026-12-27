@@ -162,10 +162,10 @@ namespace Nostravector
         bool Mow(Cell c) => Built != null && c.rooted.Count > 0 && c.rooted.RemoveAll(r => Built(Foot(c, r))) > 0;
 
         /// <summary>After something was built: takes away what grows inside it.</summary>
-        public void Mow() { foreach (var c in cells.Values) if (c.ready && Mow(c)) Place(c); }
+        public virtual void Mow() { foreach (var c in cells.Values) if (c.ready && Mow(c)) Place(c); }
 
         /// <summary>A trunk or a big stone stands within so many metres.</summary>
-        public bool Blocked(Vector3 p, float room)
+        public virtual bool Blocked(Vector3 p, float room)
         {
             foreach (var c in cells.Values)
             {
@@ -185,7 +185,7 @@ namespace Nostravector
         static float Girth(Rooted r) => Stone(r.kind) ? r.size * 0.78f : r.kind >= (int)Plant.Pine && r.kind <= (int)Plant.Cactus ? 0.28f * r.size + 0.12f : 0f;
 
         /// <summary>Keeps somebody out of trunks and big stones. Stones can be stood on from above.</summary>
-        public Vector3 Around(Vector3 p, float room = 0.24f)
+        public virtual Vector3 Around(Vector3 p, float room = 0.24f)
         {
             foreach (var c in cells.Values)
             {
@@ -206,7 +206,7 @@ namespace Nostravector
         }
 
         /// <summary>The nearest tree or loose stone somebody could break, how thick it is, and whether it is a tree. Null for none.</summary>
-        public (Vector3 foot, float girth, bool tree)? Nearest(Vector3 p, float within, bool trees, bool stones, System.Func<Vector3, bool> wanted)
+        public virtual (Vector3 foot, float girth, bool tree)? Nearest(Vector3 p, float within, bool trees, bool stones, System.Func<Vector3, bool> wanted)
         {
             (Vector3, float, bool)? best = null;
             foreach (var c in cells.Values)
@@ -230,7 +230,7 @@ namespace Nostravector
         /// A blow at whatever stands there. Stones break at once, bushes give cloth, a tree takes three blows, or fewer with an axe. What it yields goes into
         /// the list. True when something was hit.
         /// </summary>
-        public bool Smash(Vector3 at, float reach, List<(string item, int count)> found, int fells = 3)
+        public virtual bool Smash(Vector3 at, float reach, List<(string item, int count)> found, int fells = 3)
         {
             bool any = false;
             foreach (var c in cells.Values)
@@ -276,7 +276,7 @@ namespace Nostravector
         }
 
         /// <summary>Throws chips of stone, or lumps of snow when they are small.</summary>
-        public void Burst(Vector3 at, float size, int count)
+        public virtual void Burst(Vector3 at, float size, int count)
         {
             for (int i = 0; i < count && chips.Count < flying.Length; i++)
             {

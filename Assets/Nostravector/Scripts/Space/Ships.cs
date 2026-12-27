@@ -62,6 +62,29 @@ namespace Nostravector
         public List<string> cleared = new List<string>();
         /// <summary>What they have picked up from worlds, so nobody finds it twice.</summary>
         public List<string> dug = new List<string>();
+        /// <summary>The teleporters of others that they have come across: in stations and in towns.</summary>
+        public List<Gate> gates = new List<Gate>();
+    }
+
+    /// <summary>What the player has built on one world. Its places are said in that world's own latitude and longitude.</summary>
+    [Serializable]
+    public class Outland
+    {
+        public string system = "", world = "";
+        public Works works = new Works();
+        public bool Any => works.sites.Count > 0 || works.rovers.Count > 0;
+    }
+
+    /// <summary>A teleporter somewhere among the stars: in the hall of a station, or on a world.</summary>
+    [Serializable]
+    public class Gate
+    {
+        public string system = "", world = "", port = "", name = "";
+        public double latitude, longitude;
+        public float height;
+        /// <summary>It stands in a station.</summary>
+        public bool hall;
+        public bool Same(Gate o) => system == o.system && hall == o.hall && (hall ? port == o.port : world == o.world && Math.Abs(latitude - o.latitude) < 1e-4 && Math.Abs(longitude - o.longitude) < 1e-4);
     }
 
     /// <summary>

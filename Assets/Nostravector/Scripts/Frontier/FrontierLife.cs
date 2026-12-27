@@ -227,6 +227,7 @@ namespace Nostravector
                 var stop = lives.Now(r, now);
                 if (!stop.Away && stop.landmark != null)
                 {
+                    if (Ours.Abroad && stop.landmark == lives.Base) continue;      // they live among the stars now
                     // Two homes can be so close together that the crowd of one is the crowd of the other.
                     if (meeting != null ? !Neighbouring(stop.landmark, meeting) : !near.Contains(stop.landmark)) continue;
                     if (stop.landmark == lives.Base)
@@ -246,7 +247,7 @@ namespace Nostravector
         }
 
         /// <summary>The player's own houses with somebody in them, and the base of the guild.</summary>
-        IEnumerable<Landmark> Homes() => lives.Base is Landmark ours ? lives.Lodges.Append(ours) : lives.Lodges;
+        IEnumerable<Landmark> Homes() => lives.Base is Landmark ours && !Ours.Abroad ? lives.Lodges.Append(ours) : lives.Lodges;
 
         static bool Neighbouring(Landmark a, Landmark b) => a == b || Planet.Between(Terra.Direction(a.latitude, a.longitude), Terra.Direction(b.latitude, b.longitude)) < Met;
 
@@ -414,7 +415,8 @@ namespace Nostravector
                 var stop = lives.Now(r, now);
                 // Not on this map, as long as they are up there.
                 if (stop.kind == Stop.Kind.Space && !Helps(r) && !Follows(r) && !ambush.Has(r)) continue;
-                var home = Follows(r) ? own : stop.Away && lives.Moved(r) ? (Ours.latitude, Ours.longitude) : !stop.Away && stop.landmark != null ? (stop.landmark.latitude, stop.landmark.longitude) : stop.kind == Stop.Kind.House && houses.Place(r) is (double, double) house ? house : station;
+                if (Ours.Abroad && !stop.Away && stop.landmark != null && stop.landmark == lives.Base && !Follows(r) && !Helps(r)) continue;
+                var home = Follows(r) ? own : stop.Away && lives.Moved(r) && !Ours.Abroad ? (Ours.latitude, Ours.longitude) : !stop.Away && stop.landmark != null ? (stop.landmark.latitude, stop.landmark.longitude) : stop.kind == Stop.Kind.House && houses.Place(r) is (double, double) house ? house : station;
                 // Those who are about right now are where they can be seen.
                 var seen = ambush.pack.Around.Find(a => a.who == r) ?? hands.Around.Find(a => a.who == r) ?? band.Around.Find(a => a.who == r) ?? crowd.Around.Find(a => a.who == r);
                 Add(Speech.Name(r.look.callsign), "resident", seen != null ? planet.PlaceOf(seen.actor.ground) : ResidentLives.Place(stop, home), lives.Words(r, now));
@@ -427,12 +429,12 @@ namespace Nostravector
             }
             foreach (var m in lodging.All)
                 if (m.town && Town(m.who) is Townsperson t && lodging.House(m) is SiteView theirs) Add(Speech.Name(t.look.callsign), "resident", (theirs.site.latitude, theirs.site.longitude), m.Tenant ? "Your tenant" : "Lives with you");
-            if (Lease.Runs && Town(Lease.who) is Townsperson owner) Add("Your room", "home", PlaceOf(owner), $"At {Speech.Name(owner.look.callsign)}\u2019s in {Where(owner)}");
+            if (Lease.Runs && Town(Lease.who) is Townsperson owner && string.IsNullOrEmpty(owner.world)) Add("Your room", "home", PlaceOf(owner), $"At {Speech.Name(owner.look.callsign)}\u2019s in {Where(owner)}");
             foreach (var s in Sights.All) Add(s.name, s.kind == SightKind.City ? "city" : s.kind == SightKind.Wonder ? "wonder" : "camp", (s.latitude, s.longitude), $"{s.country}{(save.station.seen.Contains(Been + s.id) ? "  \u00b7  visited" : "")}");
             if (!close) foreach (var (name, latitude, longitude) in WorldPlaces.Landscapes) Add(name, "region", (latitude, longitude));
             if (close) foreach (var a in animals.Around) Add(a.kind.name, "animal", planet.PlaceOf(a.at));
             foreach (var s in Sights.Story) if (s.id == "ferry" ? save.station.dreamt : s.id == "farm" ? save.station.called : save.station.landed) Add(s.name, "camp", (s.latitude, s.longitude), s.country);
-            if (lives.Base is Landmark ours) Add("Base of " + Ours.name, "home", (ours.latitude, ours.longitude), $"In {Ours.place}");
+            if (lives.Base is Landmark ours && !Ours.Abroad) Add("Base of " + Ours.name, "home", (ours.latitude, ours.longitude), $"In {Ours.place}");
             foreach (var r in save.works.rovers) Add("Rover", "home", (r.latitude, r.longitude));
 
             var reached = save.station.continents;

@@ -36,6 +36,12 @@
             <ui:Label class="chapter__number" text="CHAPTER I" picking-mode="Ignore" />
             <ui:Label class="chapter__name" text="ANTARCTICA" picking-mode="Ignore" />
         </ui:VisualElement>
+        <ui:VisualElement name="pageBox" class="page" picking-mode="Ignore">
+            <ui:Label name="page" class="page__words" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="yearBox" class="page page--year" picking-mode="Ignore">
+            <ui:Label name="year" class="page__year" picking-mode="Ignore" />
+        </ui:VisualElement>
         <ui:VisualElement name="hint" class="skip" picking-mode="Ignore">
             <ui:Label class="hints__key" text="ESC" picking-mode="Ignore" />
             <ui:Label name="hintText" class="skip__text" text="Skip" picking-mode="Ignore" />

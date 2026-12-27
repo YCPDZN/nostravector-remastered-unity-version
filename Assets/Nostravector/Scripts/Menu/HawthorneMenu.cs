@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.UIElements;
@@ -7,7 +8,8 @@ namespace Nostravector
 {
     /// <summary>
     /// The main menu of Chapter III. Thomas Hawthorne stands in the quiet of space with the Earth between his hands, in its own colours,
-    /// and says what he thinks of it. Silas Brennan, Croxian Mascar and Malia de Toro guard him, and Tigris, his spymistress, stands at his shoulder. It is calm: nobody jumps at anybody, and
+    /// and says what he thinks of it. Silas Brennan, Croxian Mascar and Malia de Toro guard him, and Tigris, his spymistress, stands at his shoulder. Behind them
+    /// stand the player's own residents who have joined Terra Imperia. It is calm: nobody jumps at anybody, and
     /// the music is the one that always plays. The villain's menu (VillainMenu.cs) goes before it. Built when it is first needed.
     /// </summary>
     [DefaultExecutionOrder(600)]        // before FaceMotion, which follows the head
@@ -27,6 +29,13 @@ namespace Nostravector
 
         class Guard { public PrologueActor who; public Vector2 spot; public float seed; }
 
+        /// <summary>Where residents who have joined him stand: to the side, behind him, and how much higher, so that each face is seen past those in front. The best places first.</summary>
+        static readonly Vector3[] Ranks =
+        {
+            new Vector3(0.88f, 1.80f, 0.22f), new Vector3(1.73f, 1.80f, 0.22f), new Vector3(-0.80f, 1.70f, 0.22f), new Vector3(2.39f, 1.70f, 0.22f), new Vector3(2.68f, 2.80f, 0.50f), new Vector3(-0.17f, 2.70f, 0.50f), new Vector3(-1.26f, 2.80f, 0.50f)
+        };
+        static int Most => PhoneGraphics.Sparing || Mobile.On ? 3 : Ranks.Length;
+
         WandererStage stage;
         MenuCamera menuCamera;
         Camera view;
@@ -38,7 +47,10 @@ namespace Nostravector
         Material sky;
         GameObject set;
         PrologueActor him;
-        readonly List<Guard> guards = new List<Guard>();
+        readonly List<Guard> guards = new List<Guard>(), sworn = new List<Guard>();
+        /// <summary>Those who are still on their way in, and who stands there, as they were then.</summary>
+        readonly Queue<Resident> coming = new Queue<Resident>();
+        string mustered = "";
         Transform globe;
         Light key, glow, left, right;
 
@@ -70,6 +82,7 @@ namespace Nostravector
             {
                 if (set == null) Build();
                 lines = book.For(save);
+                Muster(save);
                 next = 0;
                 Silence(2.2f);
             }
@@ -194,11 +207,55 @@ namespace Nostravector
             };
         }
 
-        void Post(PrologueActor who, float x, float z)
+        /// <summary>The player's residents who have joined Terra Imperia, the strongest first. Whoever is written anew, or dressed anew, is looked at again.</summary>
+        void Muster(ExpeditionSave save)
+        {
+            var now = System.DateTime.UtcNow;
+            var those = (save?.residents ?? new List<Resident>()).Where(r => Loyalists.Drawn(r.look.species, r.personality) == Cause.Imperia).OrderByDescending(r => Residents.Level(r, now)).ThenBy(r => r.id).Take(Most).ToList();
+#if UNITY_EDITOR
+            // Tools > Nostravector > Preview Hawthorne's menu: all of them at their peak, and made-up ones in the places that are left
+            if (Peak) for (int n = 0; those.Count < Most; n++) those.Add(Loyalists.Follower(n, Levels.Top, stage.Catalog));
+#endif
+            string who = string.Join("\n", those.Select(r => $"{r.id} {JsonUtility.ToJson(r.look)} {r.held} {string.Join(",", r.worn ?? new List<string>())}"));
+            if (who == mustered) return;
+            mustered = who;
+            coming.Clear();
+            foreach (var g in sworn) { guards.Remove(g); Destroy(g.who.gameObject); }
+            sworn.Clear();
+            foreach (var r in those) coming.Enqueue(r);
+        }
+
+        static bool Peak =>
+#if UNITY_EDITOR
+            UnityEditor.SessionState.GetBool(MainMenuController.HawthornePreview, false);
+#else
+            false;
+#endif
+
+        /// <summary>One of them takes their place. A body is a lot of work, so there is only one in a frame.</summary>
+        void FallIn()
+        {
+            if (coming.Count == 0) return;
+            var r = coming.Dequeue();
+            var catalog = stage.Catalog;
+            var actor = PrologueActor.Cast(Speech.Name(r.look.callsign), r.look, catalog, set.transform);
+            actor.Body.WearCape(false);
+            if (r.worn != null && r.worn.Exists(w => !string.IsNullOrEmpty(w))) Armoury.Dress(actor, r.look, catalog, r.worn);
+            var at = Ranks[sworn.Count];
+            string arms = Arms.For(r, new Personality(r), Peak ? Levels.Top : Residents.Level(r, System.DateTime.UtcNow));
+            // On the left a long pole would stand in the title
+            if (at.x < -0.5f && Arms.Of(arms).grip is Grip.Scythe or Grip.Spear or Grip.Naginata) arms = null;
+            actor.Wield(arms);
+            sworn.Add(Post(actor, at.x, at.y, at.z));
+        }
+
+        Guard Post(PrologueActor who, float x, float z, float higher = 0f)
         {
             who.pace = 0f;
-            who.ground = ground + new Vector3(x, 0f, z);
-            guards.Add(new Guard { who = who, spot = new Vector2(x, z), seed = 17.3f * (guards.Count + 1) });
+            who.ground = ground + new Vector3(x, higher, z);
+            var guard = new Guard { who = who, spot = new Vector2(x, z), seed = 17.3f * (guards.Count + 1) };
+            guards.Add(guard);
+            return guard;
         }
 
         Label Text(string of)
@@ -259,6 +316,7 @@ namespace Nostravector
             float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
             if (!Quiet) Speak(dt);
             else if (saying.Length > 0) Silence(1.5f);
+            FallIn();
             Frame(dt);
         }
 

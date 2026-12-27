@@ -275,6 +275,10 @@ namespace Nostravector
         bool Clear(Heavens.Body b, Vector3 way)
         {
             foreach (var h in Hamlet.Near(heavens.system.id, b.world, b.relief, way, Hamlet.Wide + 34f)) if (h != null) return false;
+            // Nor on anything the player or the guild has built
+            if (haunt != null && haunt.on == b && haunt.town != null)
+                foreach (var v in haunt.town.Sites)
+                    if (((Vector3)(float3)Terra.Direction(v.site.latitude, v.site.longitude) - way).magnitude * b.radius < v.reach + 17f) return false;
             return true;
         }
     }

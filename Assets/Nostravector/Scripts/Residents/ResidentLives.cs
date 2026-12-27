@@ -75,7 +75,7 @@ namespace Nostravector
             get
             {
                 if (guild == null || !guild.Formed || !guild.based) return camp = null;
-                string name = $"the base of {guild.name}";
+                string name = $"the base of {guild.name}" + (guild.Abroad ? " on " + guild.place : "");
                 if (camp == null || camp.latitude != guild.latitude || camp.longitude != guild.longitude) camp = new Landmark(name, guild.latitude, guild.longitude);
                 camp.name = name;
                 return camp;
@@ -95,6 +95,24 @@ namespace Nostravector
             if (site == null) return null;
             if (!lodges.TryGetValue(site.id, out var home)) lodges[site.id] = home = new Landmark("your place", site.latitude, site.longitude);
             return home;
+        }
+
+        /// <summary>The player's house on another world, for a resident who moved in there. They are on Earth no more. Null for everybody else.</summary>
+        public Landmark Afar(Resident r)
+        {
+            var m = works?.roommates?.Find(o => o.who == r.id);
+            if (m == null || string.IsNullOrEmpty(m.world)) return null;
+            if (lodges.TryGetValue(m.world, out var home)) return home;
+            return lodges[m.world] = new Landmark("your place on " + WorldName(m.world), Terra.HomeLatitude, Terra.HomeLongitude);
+        }
+
+        /// <summary>"sol/mars" is Mars, and "sol/#mars" the station there.</summary>
+        public static string WorldName(string key)
+        {
+            int cut = key.IndexOf('/');
+            string id = key.Substring(cut + 1);
+            var system = cut > 0 ? Galaxy.Get(key.Substring(0, cut)) : null;
+            return system?.worlds.FirstOrDefault(w => w.id == id.TrimStart('#'))?.name ?? system?.name ?? "Earth";
         }
 
         /// <summary>Every house of the player's in which somebody else lives as well.</summary>
@@ -183,6 +201,7 @@ namespace Nostravector
             long trip = TripAt(utc);
             // Whoever follows the player has no plans of their own.
             if (Follows(r)) return new Stop { landmark = Base, kind = Stop.Kind.Station, until = utc.AddMinutes(1) };
+            if (Afar(r) is Landmark far) return new Stop { landmark = far, kind = Stop.Kind.Space, aboard = true, along = 1f, until = utc.AddMinutes(1) };
             // A resident's own few minutes of delay, so not all of them leave in the same instant.
             double late = 2.5 * Residents.Hash(r.id + "|late"), minute = utc.Ticks / (double)TimeSpan.TicksPerMinute - trip * Trip;
             var start = new DateTime((long)(trip * Trip * TimeSpan.TicksPerMinute), DateTimeKind.Utc);
@@ -225,6 +244,7 @@ namespace Nostravector
         {
             if (Helping(r)) return "Helping you with your house";
             if (Follows(r)) return "Following you";
+            if (Afar(r) is Landmark far) return "At " + far.name;
             var stop = Now(r, utc);
             string with = stop.with != null ? " with " + Speech.Name(stop.with.look.callsign) : "";
             return stop.kind switch

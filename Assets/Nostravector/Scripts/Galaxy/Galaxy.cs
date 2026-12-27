@@ -44,6 +44,10 @@ namespace Nostravector
 
         /// <summary>By day and by night, or one number where it hardly matters. Empty for giants and stations.</summary>
         public string Temperature => !measured ? "" : Mathf.Abs(day - night) > 35f ? $"{Degrees(day)} by day, {Degrees(night)} by night" : Degrees((day + night) / 2f);
+        /// <summary>How warm it is at a spot. Where there is air it keeps some of the day, and where there is none the ground follows the sun at once.</summary>
+        /// <param name="sun">How high the star stands: 1 overhead, 0 on the horizon, less than that at night.</param>
+        public float WarmthAt(float sun, bool air) => Mathf.Lerp(night, day, air ? Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.45f, 0.85f, sun)) : Mathf.Pow(Mathf.Clamp01(sun), 0.3f));
+        public static string Whole(float v) { int n = Mathf.RoundToInt(v); return n < 0 ? "\u2212" + -n : n.ToString(); }
         static string Degrees(float c) => (c < 0f ? "\u2212" : "") + Mathf.Abs(c).ToString(Mathf.Abs(c) >= 100f ? "0" : "0.0", System.Globalization.CultureInfo.InvariantCulture) + "\u00b0C";
     }
 

@@ -34,11 +34,12 @@ namespace Nostravector
             key.color = heavens.light;
             whole = 1f;
             heavens.Taken = Dug;
+            heavens.Cleared = Gaps;
             Bring();
             NewSky();
             var earth = heavens.bodies.Find(b => b.world.id == "earth");
             if (docked) { heavens.port = heavens.Find(space.port); Enter(false); return; }
-            if (space.ground.Any && heavens.bodies.Find(b => b.world.id == space.ground.world) is Heavens.Body on && Landable(on)) { StartCoroutine(Awake(on)); return; }
+            if (space.ground.Any && heavens.bodies.Find(b => b.world.id == space.ground.world) is Heavens.Body on && Landable(on)) { StartCoroutine(WakeAshore(on)); return; }
             space.ground = new Grounded();
             var mouth = heavens.stationTurn * Vector3.forward;
             if (FromEarth && earth != null)
@@ -92,7 +93,9 @@ namespace Nostravector
                 heading = Quaternion.Slerp(heading, level, dt * 0.7f * Mathf.Clamp01(steep * 3f));
             }
 
-            bool hunted = foes.Exists(f => math.length(f.at - here) < 6500.0), may = room > 900f && !hunted;
+            // How steeply she leaves the world behind: nothing in front of her that she would have to stop for
+            float climbs = near == null ? 0f : Mathf.InverseLerp(0.05f, 0.35f, Vector3.Dot(heading * Vector3.forward, (Vector3)(float3)math.normalize(here - near.at)));
+            bool hunted = foes.Exists(f => math.length(f.at - here) < 6500.0), may = (room > 900f || climbs > 0.5f && room > 60f) && !hunted;
             // While somebody is after her the drive is jammed, but the engines can still give all they have for a moment
             bool burst = keys.pulse && hunted && spare > 0f && !winded;
             spare = Mathf.MoveTowards(spare, burst ? 0f : 1f, dt * (burst ? 0.30f : 0.22f));
@@ -102,9 +105,9 @@ namespace Nostravector
             if (keys.push != 0f) push = Mathf.Clamp(push + keys.push * dt * 0.8f, 0f, 1f);
             if (keys.brake) push = Mathf.MoveTowards(push, 0f, dt * 1.6f);
             // Never faster than she could still stop before whatever is nearest
-            float low = near != null && Landable(near) ? room : float.PositiveInfinity;
-            float top = pulsing ? Mathf.Min(Ship.pulse, 260f + room * 0.85f) : burst ? Ship.speed * 1.75f : Mathf.Min(Ship.speed * push, 55f + low * 1.1f);
-            speed = Mathf.Lerp(speed, top, 1f - Mathf.Exp(-dt * (speed > top ? 2.6f : pulsing ? 0.9f : burst ? 3f : 1.6f)));
+            float low = near != null && Landable(near) ? Mathf.Lerp(55f + room * 1.1f, Mathf.Max(1600f, 55f + room * 1.1f), climbs) : float.PositiveInfinity;
+            float top = pulsing ? Mathf.Min(Ship.pulse, 260f + room * 0.85f + climbs * (700f + room * 0.6f)) : burst ? Ship.speed * 1.75f : Mathf.Min(Ship.speed * push * Climb(near, room, climbs), low);
+            speed = Mathf.Lerp(speed, top, 1f - Mathf.Exp(-dt * (speed > top ? 2.6f : pulsing ? 0.9f + 0.9f * climbs : burst ? 3f : 1.6f)));
             here += (double3)(float3)(heading * Vector3.forward * (speed * dt));
             slowed -= dt;
             heavens.Nearest(here);
@@ -139,6 +142,9 @@ namespace Nostravector
 
         float spare = 1f;
         bool winded;
+
+        /// <summary>On her way up her engines give several times as much, until the world is well below her.</summary>
+        static float Climb(Heavens.Body from, float room, float climbs) => from == null || !Landable(from) ? 1f : 1f + 4f * climbs * Mathf.InverseLerp(from.radius * 1.4f, from.radius * 0.7f, room);
 
         /// <summary>The nearest world or the station, and the metres to its surface.</summary>
         (Heavens.Body body, float room, string name) Closest()
@@ -204,6 +210,9 @@ namespace Nostravector
         }
         readonly List<Streak> burning = new List<Streak>();
 
+        /// <summary>Metres a second from which on a collision is not any worse: in pulse a single rock would be the end of her.</summary>
+        const float Hardest = 330f;
+
         void Bump()
         {
             // A station is as solid as it looks: its keel, and the mouth is opened only by the harbour master
@@ -215,14 +224,14 @@ namespace Nostravector
                 float x = wide - Mathf.Abs(q.x), y = tall - Mathf.Abs(q.y), z = SpaceStation.Mouth + 24f - q.z;
                 if (z < x && z < y) q.z += z; else if (x < y) q.x += Mathf.Sign(q.x) * x; else q.y += Mathf.Sign(q.y) * y;
                 here = heavens.stationAt + (double3)(float3)(heavens.stationTurn * q);
-                if (speed > 60f) { Hurt(speed * 0.10f, true); speed = 20f; push = 0f; }
+                if (speed > 60f) { Hurt(Mathf.Min(speed, Hardest) * 0.10f, true); speed = 20f; push = 0f; }
             }
             foreach (var r in heavens.rocks)
             {
                 if (r.gone) continue;
                 float room = r.size * 0.46f + 8f;
                 if (math.lengthsq(r.at - here) > room * room) continue;
-                Hurt(16f + speed * 0.06f, true);
+                Hurt(16f + Mathf.Min(speed, Hardest) * 0.06f, true);
                 Broken(r, false);
                 speed *= 0.4f;
                 push *= 0.5f;
@@ -409,6 +418,7 @@ namespace Nostravector
                     Destroy(heavens.gameObject);
                     heavens = Heavens.Begin(transform, to);
                     heavens.Taken = Dug;
+            heavens.Cleared = Gaps;
                     key.color = heavens.light;
                     truce = "";
                     space.ground = new Grounded();

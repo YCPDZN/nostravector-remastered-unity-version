@@ -59,7 +59,7 @@ public static partial class Run3{
  static void Ashore(Heavens.Body b,float turn,float look){var way=Day(b,turn);Vector3? spot=null;for(int i=0;i<60&&spot==null;i++){Here=b.at+(double3)(float3)(Quaternion.AngleAxis(i*1.7f,Vector3.up)*way)*(double)(b.radius+200);spot=(Vector3?)typeof(SpaceDirector).GetMethod("Spot",B).Invoke(d,new object[]{b});}
   if(spot==null){Console.WriteLine("nowhere to land");return;}save.space.ground=new Grounded{world=b.world.id,x=spot.Value.x,y=spot.Value.y,z=spot.Value.z};Set("shipAt",(double3)typeof(SpaceDirector).GetMethod("Ground",B).Invoke(d,new object[]{b,spot.Value})+(double3)(float3)spot.Value*(double)SpaceStation.Stand);
   var turn_=(Quaternion)typeof(SpaceDirector).GetMethod("Facing",B).Invoke(null,new object[]{spot.Value,40f});Set("shipTurn",turn_);var ship=Get<ShipModel>("ship");SpaceStation.Legs(ship.transform,ship.design);
-  typeof(SpaceDirector).GetMethod("Ashore",B).Invoke(d,new object[]{b,true});Frame();Set("feet",new Vector3(16,0,-14));Set("orbit",Get<float>("orbit")+look);Set("tilt",4f);Quiet();
+  typeof(SpaceDirector).GetMethod("Ashore",B).Invoke(d,new object[]{b,true,null});Frame();Set("feet",new Vector3(16,0,-14));Set("orbit",Get<float>("orbit")+look);Set("tilt",4f);Quiet();
   // Somebody to measure it by: the stand-in has no bodies
   var pen=new Pen();pen.Paint(new Color(.75f,.78f,.82f)).Tube(new Vector3(0,0,0),new Vector3(0,1.45f,0),.17f,.23f,10).Paint(new Color(.2f,.45f,.9f)).Dome(new Vector3(0,1.66f,0),Vector3.one*.14f,-1,1,10,6);Shown.Under(Get<PrologueActor>("walker").transform,pen,"Somebody",false);Frame();}
 

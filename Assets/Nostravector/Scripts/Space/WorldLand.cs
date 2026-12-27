@@ -32,14 +32,18 @@ namespace Nostravector
             public MeshRenderer ground, growth;
             public int shown = -1, seen = -1;
             public List<Deposit> deposits;
+            public List<WorldGrowth.Rooted> rooted;
+            /// <summary>What grows there is being sown again, because something was felled or built.</summary>
+            public Task<(WorldGrowth.Crowd crowd, List<Deposit>, List<WorldGrowth.Rooted> rooted)> sowing;
+            public bool again;
         }
 
-        class Built { public Vector3[] points, normals; public Vector4[] land, more; public Bounds bounds; public WorldGrowth.Crowd crowd; public List<Deposit> deposits; }
+        class Built { public Vector3[] points, normals; public Vector4[] land, more; public Bounds bounds; public WorldGrowth.Crowd crowd; public List<Deposit> deposits; public List<WorldGrowth.Rooted> rooted; }
 
         /// <summary>Something worth picking up.</summary>
         public class Deposit { public Vector3 way; public string id; public int many; public Transform shown; }
 
-        public WorldRelief relief;
+        [System.NonSerialized] public WorldRelief relief;
         /// <summary>From here on there is ground on all sides, and the picture of the world can go.</summary>
         public bool Ready { get; private set; }
         public int Tiles { get; private set; }
@@ -50,6 +54,8 @@ namespace Nostravector
         Material ground, plants;
         int deepest, trees, frame, working;
         Func<Deposit, bool> taken;
+        /// <summary>Asked beside the game: whether something of that girth may not stand there any more.</summary>
+        public Func<Vector3, float, bool> cleared;
         static int[] faces;
         static readonly Vector3[] Out = { Vector3.right, Vector3.left, Vector3.up, Vector3.down, Vector3.forward, Vector3.back };
 
@@ -88,7 +94,7 @@ namespace Nostravector
 
         // ------------------------------------------------------------ beside the game
 
-        static Built Work(WorldRelief relief, WorldGrowth growth, int face, int level, int x, int y, float size, Vector3 way, double3 middle, bool trees, bool grass)
+        static Built Work(WorldRelief relief, WorldGrowth growth, int face, int level, int x, int y, float size, Vector3 way, double3 middle, bool trees, bool grass, Func<Vector3, float, bool> cleared)
         {
             var b = new Built { points = new Vector3[Points], normals = new Vector3[Points], land = new Vector4[Points], more = new Vector4[Points] };
             const int W = N + 3;
@@ -143,7 +149,7 @@ namespace Nostravector
                 }
             bounds.Expand(size * 0.12f);
             b.bounds = bounds;
-            if (trees || grass) (b.crowd, b.deposits) = growth.Sow(face * 7919 + x * 104729 + y * 1299709 + level, size, way, trees, grass, (u, v) => Toward(face, -1f + (x + u) * part, -1f + (y + v) * part));
+            if (trees || grass) (b.crowd, b.deposits, b.rooted) = growth.Sow(face * 7919 + x * 104729 + y * 1299709 + level, size, way, trees, grass, (u, v) => Toward(face, -1f + (x + u) * part, -1f + (y + v) * part), cleared);
             return b;
         }
 
@@ -192,7 +198,8 @@ namespace Nostravector
                 working++;
                 Tile q = t;
                 bool grow = t.level == trees, leaf = t.level == deepest;
-                t.work = Task.Run(() => Work(relief, growth, q.face, q.level, q.x, q.y, q.size, q.way, q.middle, grow, leaf));
+                var gaps = cleared;
+                t.work = Task.Run(() => Work(relief, growth, q.face, q.level, q.x, q.y, q.size, q.way, q.middle, grow, leaf, gaps));
             }
 
             int put = 0;
@@ -200,6 +207,8 @@ namespace Nostravector
             {
                 var t = all[i];
                 if (t.work != null && t.work.IsCompleted && put < 5) { working--; put++; Put(t); }
+                if (t.sowing != null && t.sowing.IsCompleted) Sown(t);
+                if (t.again && t.sowing == null && t.ready) Sow(t);
                 if (!t.ready) continue;
                 bool on = t.shown == frame, near = t.seen == frame;
                 if (t.root.gameObject.activeSelf != near) t.root.gameObject.SetActive(near);
@@ -247,19 +256,88 @@ namespace Nostravector
             t.ground = o.GetComponent<MeshRenderer>();
             t.ground.enabled = false;
             o.SetActive(false);
-            if (b.crowd != null && b.crowd.points.Count > 0)
-            {
-                var crowd = new Mesh { name = "Growth", indexFormat = b.crowd.points.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
-                crowd.SetVertices(b.crowd.points); crowd.SetNormals(b.crowd.normals); crowd.SetColors(b.crowd.colours); crowd.SetUVs(0, b.crowd.shine);
-                crowd.SetTriangles(b.crowd.faces, 0);
-                crowd.RecalculateBounds();
-                crowd.UploadMeshData(true);
-                t.growth = Shown.Mesh(t.root, crowd, plants, "Growth", t.level == trees).GetComponent<MeshRenderer>();
-            }
+            Grown(t, b.crowd);
+            t.rooted = b.rooted;
             t.deposits = b.deposits;
             if (t.deposits != null)
                 foreach (var d in t.deposits)
                     if (taken == null || !taken(d)) d.shown = growth.Show(d, t.root, (Vector3)(float3)((double3)(float3)d.way * (double)(relief.radius + relief.Height(d.way)) - t.middle));
+        }
+
+        void Grown(Tile t, WorldGrowth.Crowd c)
+        {
+            if (t.growth != null)
+            {
+                Destroy(t.growth.GetComponent<MeshFilter>().sharedMesh);
+                Destroy(t.growth.gameObject);
+                t.growth = null;
+            }
+            if (c == null || c.points.Count == 0) return;
+            var crowd = new Mesh { name = "Growth", indexFormat = c.points.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
+            crowd.SetVertices(c.points); crowd.SetNormals(c.normals); crowd.SetColors(c.colours); crowd.SetUVs(0, c.shine);
+            crowd.SetTriangles(c.faces, 0);
+            crowd.RecalculateBounds();
+            crowd.UploadMeshData(true);
+            t.growth = Shown.Mesh(t.root, crowd, plants, "Growth", t.level == trees).GetComponent<MeshRenderer>();
+        }
+
+        // ------------------------------------------------------------ sown again
+
+        /// <summary>Something was built or felled there: what grows within so many metres is looked at again.</summary>
+        public void Resow(Vector3 way, float within)
+        {
+            foreach (var t in all)
+                if ((t.level == trees || t.level == deepest) && (t.way - way).magnitude * relief.radius < t.size * 0.78f + within) t.again = true;
+        }
+
+        void Sow(Tile t)
+        {
+            t.again = false;
+            var gaps = cleared;
+            float part = 2f / (1 << t.level);
+            int face = t.face, x = t.x, y = t.y, level = t.level;
+            float size = t.size;
+            var way = t.way;
+            bool grow = t.level == trees, leaf = t.level == deepest;
+            var from = growth;
+            t.sowing = Task.Run(() => from.Sow(face * 7919 + x * 104729 + y * 1299709 + level, size, way, grow, leaf, (u, v) => Toward(face, -1f + (x + u) * part, -1f + (y + v) * part), gaps));
+        }
+
+        void Sown(Tile t)
+        {
+            var work = t.sowing;
+            t.sowing = null;
+            if (work.IsFaulted) { Debug.LogException(work.Exception); return; }
+            Grown(t, work.Result.crowd);
+            t.rooted = work.Result.rooted;
+        }
+
+        /// <summary>The trees and stones within so many metres.</summary>
+        public void Rooted(Vector3 way, float within, List<WorldGrowth.Rooted> into)
+        {
+            into.Clear();
+            foreach (var t in all)
+            {
+                if (t.rooted == null || t.rooted.Count == 0 || (t.way - way).magnitude * relief.radius > t.size * 0.78f + within) continue;
+                float most = within / relief.radius;
+                most *= most;
+                foreach (var r in t.rooted) if ((r.way - way).sqrMagnitude < most) into.Add(r);
+            }
+        }
+
+        /// <summary>One of them is gone.</summary>
+        public void Fell(WorldGrowth.Rooted r)
+        {
+            foreach (var t in all) if (t.rooted != null && t.rooted.Remove(r)) { t.again = true; return; }
+        }
+
+        /// <summary>Everything within so many metres that can be dug up.</summary>
+        public void Lying(Vector3 way, float within, List<Deposit> into)
+        {
+            into.Clear();
+            float most = within / relief.radius;
+            foreach (var t in all)
+                if (t.deposits != null) foreach (var d in t.deposits) if (d.shown != null && (d.way - way).sqrMagnitude < most * most) into.Add(d);
         }
 
         readonly List<Tile> gone = new List<Tile>();

@@ -7,8 +7,8 @@ namespace Nostravector
     /// <summary>Everything flat in the prologue: quotes, subtitles, suit alarm, frost, eyelids and the fade.</summary>
     public class PrologueView
     {
-        readonly VisualElement fader, frost, lidTop, lidBottom, barTop, barBottom, quoteBox, place, alert, speech, sol, chapter, hint;
-        readonly Label quote, quoteNumber, temperature, who, line, hintText;
+        readonly VisualElement fader, frost, lidTop, lidBottom, barTop, barBottom, quoteBox, place, alert, speech, sol, chapter, hint, yearBox, pageBox;
+        readonly Label year, page, quote, quoteNumber, temperature, who, line, hintText;
 
         /// <summary>Continue the line, and leave this part.</summary>
         public event Action Next, Skip;
@@ -23,6 +23,8 @@ namespace Nostravector
             place = root.Q("place"); alert = root.Q("alert"); temperature = root.Q<Label>("temperature");
             speech = root.Q("speech"); who = root.Q<Label>("who"); line = root.Q<Label>("line");
             sol = root.Q("sol"); chapter = root.Q("chapter"); hint = root.Q("hint"); hintText = root.Q<Label>("hintText");
+
+            yearBox = root.Q("yearBox"); year = root.Q<Label>("year"); pageBox = root.Q("pageBox"); page = root.Q<Label>("page");
 
             screen.RegisterCallback<KeyDownEvent>(e =>
             {
@@ -44,7 +46,7 @@ namespace Nostravector
         static bool Keyboard => UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.anyKey.isPressed;
 
         public float Fade { set { fader.style.opacity = value; } }
-        public Color FadeColour { set { fader.style.backgroundColor = value; } }
+        public Color FadeColour { get => fader.style.backgroundColor.value; set { fader.style.backgroundColor = value; } }
         public float Frost { set { frost.style.opacity = value; } }
 
         /// <summary>0 wide awake, 1 eyes closed.</summary>
@@ -63,6 +65,17 @@ namespace Nostravector
             if (text == null) return;
             quote.text = text;
             quoteNumber.text = $"{new[] { "I", "II", "III", "IV", "V" }[number]}  \u00b7  V";
+        }
+
+        /// <summary>The introduction: the year over the middle of the screen, and the words in it. Null fades them out.</summary>
+        public void Year(string text) { Show(yearBox, text != null); if (text != null) year.text = text; }
+        /// <param name="large">For a word that stands alone.</param>
+        public void Page(string text, bool large)
+        {
+            Show(pageBox, text != null);
+            if (text == null) return;
+            page.text = text;
+            page.EnableInClassList("page__words--large", large);
         }
 
         /// <summary>The ring around our own sun. The position is in viewport space, from the bottom left.</summary>

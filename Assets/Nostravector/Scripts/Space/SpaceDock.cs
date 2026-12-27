@@ -138,15 +138,22 @@ namespace Nostravector
                 walker = PrologueActor.Cast("Wanderer", save.look, catalog, inside);
                 Armoury.Dress(walker, save.look, catalog, save.belongings);
                 walker.pace = 0f;
+                pack = Jetpack.Wear(walker, save.look);
             }
+            Lands();
             feet = SpaceStation.Own + new Vector3(8.4f, 0.14f, -9f);
             facing = 180f;
             orbit = 180f;
+            bool beamed = Through != null && Through.hall;
+            Through = null;
+            if (beamed) { feet = HallPad + new Vector3(0f, 0f, -1.8f); }
             tilt = 7f;
             walker.gameObject.SetActive(true);
             doing = Doing.Walks;
             placed = false;
             Meet();
+            if (beamed) Beam.Flash(feet);
+            Finds(Hall_);
             if (!fresh) black = Mathf.Max(black, 0.6f);
         }
 
@@ -195,6 +202,7 @@ namespace Nostravector
             Unmeet();
             shown.Clear();
             walker = null;
+            pack = null;
             if (ship != null) Destroy(ship.gameObject);
             ship = null;
             if (inside != null) Destroy(inside.gameObject);
@@ -228,19 +236,27 @@ namespace Nostravector
 
         // ------------------------------------------------------------ on foot
 
+        /// <summary>Metres up to which the jetpack goes under the roof of a hall.</summary>
+        const float Ceiling = 13f;
+
         void Walk(Keys keys, float dt)
         {
-            Turns(keys, -24f, 60f, dt);
-            var step = Moves(keys, 4.2f, 7.6f, true, dt);
+            Works_(ref keys);
+            Turns(keys, dt);
+            Leaps(keys, Ceiling, dt);
+            var step = Moves(keys, null, 0f, dt);
+            var was = feet;
             feet = Clear(feet + new Vector3(step.x, 0f, step.y), false);
-            walker.ground = feet;
-            walker.yaw = facing;
-            walker.Pose(dt);
-            if (walker.Stepped) Sound(thud, 0.05f, 1.9f);
+            if (haunt != null) feet.y = Mathf.Max(feet.y, haunt.town.Top(feet.x, feet.z, feet.y + StepUp));
+            Uneven(was.y, feet.y, going.magnitude, dt);
+            Poses(height, dt);
+            if (walker.Stepped && !airborne) Sound(thud, 0.05f, 1.9f);
+            Around_(dt);
             People(dt);
             Watch(dt);
             if (bout.On || talkingTo != null) { ui.Prompt(null); return; }
 
+            if (airborne) { ui.Prompt(null); return; }
             // What is nearest of what one can do here
             string offer = null;
             Action does = null;
@@ -257,6 +273,7 @@ namespace Nostravector
             for (int i = 0; i < 4; i++) { int n = i; Can(SpaceStation.Desks[i] + new Vector3(0f, 0f, 2.6f), 3.8f, new[] { "See the ships that are for sale", "Trade goods and warp cells", "Look for work", "Open your hangar" }[i], () => Desk(n)); }
             for (int i = 0; i < Mathf.Min(ResidentLives.Cabins, tenants.Count); i++) { var t = tenants[i]; Can(CabinAt(i) + new Vector3(1.4f, 0f, CabinDeep * 0.5f + 0.9f), 1.8f, $"Knock at {Speech.Name(t.who.look.callsign)}\u2019s base", () => Knock(t.who, t.there)); }
             if (Beside() is ResidentAgent near) Can(near.actor.ground, Reach, $"Talk to {Speech.Name(near.who.look.callsign)}", () => StartTalking(near));
+            else Offers(ref offer, ref does, true);
             ui.Prompt(offer);
             if (keys.use && does != null) { ui.Prompt(null); does(); }
         }
@@ -281,7 +298,7 @@ namespace Nostravector
         Vector3 focusAt, eye;
         void Watch(float dt)
         {
-            var (focus, wanted, blend, angle) = Shot(4.4f, 54f, dt);
+            var (focus, wanted, blend, angle) = Shot(dt);
             wanted.x = Mathf.Clamp(wanted.x, -SpaceStation.Half + 2.6f, SpaceStation.Half - 2.6f);
             wanted.z = Mathf.Clamp(wanted.z, SpaceStation.End + 1.5f, SpaceStation.Front - 1f);
             wanted.y = Mathf.Max(wanted.y, SpaceStation.Floor(wanted.x, wanted.z) + 0.35f);

@@ -3,7 +3,7 @@ using UnityEditor.SceneManagement;
 
 namespace Nostravector.EditorTools
 {
-    /// <summary>A bout on the ice by the station, with somebody new after every one (Scripts/Frontier/Rehearsal.cs). No save is read or written.</summary>
+    /// <summary>A bout on the ice by the station, with somebody new after every one, or Terra Imperia jumping the wanderer (Scripts/Frontier/Rehearsal.cs). No save is read or written.</summary>
     static class BoutPreview
     {
         const string Entry = "Tools/Nostravector/Preview a bout/", Scene = "Assets/Nostravector/Scenes/Antarctica.unity";
@@ -12,6 +12,10 @@ namespace Nostravector.EditorTools
         [UnityEditor.MenuItem(Entry + "Fight", true)] static bool CanFight() => Can;
         [UnityEditor.MenuItem(Entry + "Watch")] static void Watch() => Begin(2);
         [UnityEditor.MenuItem(Entry + "Watch", true)] static bool CanWatch() => Can;
+        [UnityEditor.MenuItem(Entry + "Jumped by one")] static void One() => Begin(3);
+        [UnityEditor.MenuItem(Entry + "Jumped by one", true)] static bool CanOne() => Can;
+        [UnityEditor.MenuItem(Entry + "Jumped by ten")] static void Ten() => Begin(4);
+        [UnityEditor.MenuItem(Entry + "Jumped by ten", true)] static bool CanTen() => Can;
 
         static bool Can => AssetDatabase.LoadAssetAtPath<SceneAsset>(Scene) != null && !EditorApplication.isPlayingOrWillChangePlaymode;
 

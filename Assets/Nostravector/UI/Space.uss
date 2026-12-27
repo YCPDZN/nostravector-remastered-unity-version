@@ -5,35 +5,6 @@
     left: 0; right: 0; top: 0; bottom: 0;
 }
 
-.space__place {
-    position: absolute;
-    left: 64px; top: 52px;
-}
-.space__name {
-    font-size: 30px;
-    letter-spacing: 14px;
-    color: var(--frost);
-}
-.space__small {
-    margin-top: 6px;
-    font-size: 16px;
-    letter-spacing: 4px;
-    color: var(--slate);
-}
-.space__goal {
-    margin-top: 16px;
-    max-width: 520px;
-    white-space: normal;
-    font-size: 19px;
-    color: var(--signal);
-}
-
-.space__ship {
-    position: absolute;
-    right: 64px; top: 52px;
-    align-items: flex-end;
-}
-
 .space__dash {
     position: absolute;
     left: 0; right: 0; bottom: 40px;
@@ -106,44 +77,6 @@
     -unity-text-align: upper-center;
 }
 
-.space__prompt {
-    position: absolute;
-    left: 0; right: 0; bottom: 270px;
-    align-items: center;
-}
-.space__prompttext {
-    padding: 10px 24px;
-    font-size: 21px;
-    color: var(--frost);
-    background-color: rgba(4, 5, 10, 0.62);
-    border-left-width: 2px;
-    border-left-color: rgb(143, 182, 255);
-}
-
-.space__notice {
-    position: absolute;
-    left: 0; right: 0; top: 21%;
-    align-items: center;
-    opacity: 0;
-    transition-property: opacity;
-    transition-duration: 0.6s;
-}
-.space__notice.is-on { opacity: 1; }
-.space__noticesmall {
-    font-size: 18px;
-    letter-spacing: 12px;
-    -unity-text-align: middle-center;
-    white-space: normal;
-    color: var(--signal);
-}
-.space__noticebig {
-    margin-top: 8px;
-    font-size: 48px;
-    letter-spacing: 16px;
-    -unity-text-align: middle-center;
-    white-space: normal;
-    color: var(--frost);
-}
 .space__noticenote {
     margin-top: 14px;
     font-size: 20px;
@@ -152,17 +85,6 @@
     max-width: 900px;
     color: var(--silver);
 }
-
-.space__speech {
-    position: absolute;
-    left: 0; right: 0; bottom: 330px;
-    align-items: center;
-}
-.space__speaker { font-size: 16px; letter-spacing: 9px; color: var(--signal); }
-.space__words { margin-top: 8px; font-size: 25px; color: var(--frost); max-width: 1000px; white-space: normal; -unity-text-align: upper-center; }
-
-.space__gains { position: absolute; left: 64px; bottom: 60px; }
-.space__gain { margin-top: 6px; font-size: 18px; color: var(--silver); }
 
 .sheet {
     position: absolute;
@@ -213,3 +135,16 @@
 
 .space__close { position: absolute; right: 40px; top: 34px; padding: 6px 12px; font-size: 17px; color: var(--slate); }
 .space__close:hover { color: var(--frost); }
+
+/* The keys: the row of Earth, over two or three lines, since there are more of them. In flight the speed stands in the middle. */
+.space__keys {
+    max-width: 1080px;
+    padding: 6px 0 6px 18px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+.space__keys--flight { max-width: 640px; }
+.space__key { flex-direction: row; align-items: center; margin-top: 5px; margin-bottom: 5px; }
+
+/* Lightning. */
+.space__flash { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }

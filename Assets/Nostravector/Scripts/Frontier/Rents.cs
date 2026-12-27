@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using static Nostravector.Housekeeping;
 using Random = UnityEngine.Random;
 
 namespace Nostravector
@@ -14,13 +15,6 @@ namespace Nostravector
     /// </summary>
     public partial class FrontierDirector
     {
-        static readonly string[] Rates = { "", "Low", "Fair", "High" };
-        /// <summary>What a landlord wants, one of these.</summary>
-        static readonly (string item, int count)[] Prices = { ("wood", 6), ("stone", 8), ("coal", 4), ("cloth", 3), ("scrap", 5) };
-        /// <summary>Seconds of play from one rent to the next, rents that can stay open, and seconds in which nobody asks a tenant twice.</summary>
-        const float RentEvery = 1800f, Patience = 600f;
-        const int MostOwed = 3;
-
         Lease Lease => save.works.lease;
         bool homing;
 
@@ -165,7 +159,7 @@ namespace Nostravector
         }
 
         /// <summary>About every second one has a room to spare. It is the same answer however often they are asked.</summary>
-        bool Lets(Resident r) => Town(r.id) is Townsperson t && !string.IsNullOrEmpty(t.house) ? !t.under : Residents.Hash(r.id + "|lets") <= 0.55f;
+        bool Lets(Resident r) => Town(r.id) is Townsperson t && !string.IsNullOrEmpty(t.house) ? !t.under : HasRoom(r);
 
         void OfferHouse(List<(string, Action)> choices, Resident r, Personality mind)
         {
@@ -178,6 +172,8 @@ namespace Nostravector
         {
             foreach (var t in save.works.townsfolk)
             {
+                // Those of other worlds stay there.
+                if (!string.IsNullOrEmpty(t.world)) continue;
                 if (save.residents.Find(r => r.id == t.house) is Resident owner) { if (Doorstep(owner) is Vector2 step) yield return (t.Person, step, 3.2f); }
                 else if (t.id == Lease.who) yield return (t.Person, Flat(planet.Stand(t.latitude, t.longitude)), t.roam);
                 else if (Indoors(t.Person) is Vector2 room) yield return (t.Person, room, 2.6f);
@@ -224,9 +220,7 @@ namespace Nostravector
 
         /// <summary>The cheaper the room, the more of them take it. Whoever gave the player their number trusts them more.</summary>
         bool Agrees(Resident r, int rate) =>
-            Residents.Hash($"{r.id}|rate") < (rate == 1 ? 0.95f : rate == 2 ? 0.72f : 0.36f) + (save.phone.Knows(r.id) ? 0.15f : 0f) - (r.alignment == Alignment.Villain ? 0.12f : 0f);
-
-        static string RateOf(int rate) => $"{Rates[rate]} rent, about {rate * 3} goods every half hour";
+            Housekeeping.Agrees(r, rate, save.phone.Knows(r.id));
 
         void OfferRoom(Resident r, Personality mind)
         {
@@ -343,8 +337,6 @@ namespace Nostravector
             AboutHome(speech.Say("home.free", r, mind));
         }
 
-        static readonly (string item, int count)[] Presents = { ("crystal", 2), ("iron", 3), ("cloth", 4), ("coal", 5), ("plate", 1), ("gold", 1), ("wood", 8) };
-
         /// <summary>Whoever is at home here gives something back every two hours or so.</summary>
         void Appreciate(Roommate m, DateTime now)
         {
@@ -357,13 +349,6 @@ namespace Nostravector
             Send(r, "text.home.gift", Items.List(present));
             Snapshot();
         }
-
-        /// <summary>How close somebody is to staying for good.</summary>
-        static string Feels(Roommate m) =>
-            m.home ? "This is their home. They will never leave, they are never short, and now and then there is a present."
-            : !m.Tenant ? (m.town ? "Whoever lives here for free stays for good." : "Roommates stay for good.") + (m.kind < 0 ? "" : $" Kindness: {m.kind} of {Lodging.AtHome}. At {Lodging.AtHome} they bring you presents.")
-            : m.kind < 0 ? "They have not forgotten how you spoke to them."
-            : $"Kindness: {m.kind} of {Lodging.AtHome}. At {Lodging.AtHome} they never leave. Or just ask them to stay for good.";
 
         void Change(Resident r, Personality mind, int rate)
         {
@@ -460,13 +445,6 @@ namespace Nostravector
 
         // ------------------------------------------------------------ the player is the tenant
 
-        /// <summary>What this one asks for a room. Always the same.</summary>
-        static (string item, int count) PriceFor(Resident r)
-        {
-            var (item, count) = Prices[(int)(Residents.Hash(r.id + "|price") * Prices.Length) % Prices.Length];
-            return (item, r.alignment == Alignment.Villain ? Mathf.CeilToInt(count * 1.5f) : count);
-        }
-
         void AskRoom(Resident r, Personality mind)
         {
             if (!Lets(r)) { AboutHome(speech.Say("landlord.no", r, mind)); return; }
@@ -537,8 +515,8 @@ namespace Nostravector
         void Haggle(Resident r, Personality mind)
         {
             Lease.haggled = true;
-            bool less = Lease.count > 1 && Residents.Hash(r.id + "|haggle") < (save.phone.Knows(r.id) ? 0.8f : r.alignment == Alignment.Hero ? 0.7f : r.alignment == Alignment.Villain ? 0.15f : 0.45f);
-            if (less) { Lease.count = Mathf.Max(1, Mathf.FloorToInt(Lease.count * 0.7f)); ui.Gain($"The rent is {Items.List(Lease.One)} now"); }
+            bool less = Housekeeping.Haggle(Lease, r, save.phone.Knows(r.id));
+            if (less) { ui.Gain($"The rent is {Items.List(Lease.One)} now"); }
             Snapshot();
             AboutHome(speech.Say(less ? "landlord.less.yes" : "landlord.less.no", r, mind));
         }

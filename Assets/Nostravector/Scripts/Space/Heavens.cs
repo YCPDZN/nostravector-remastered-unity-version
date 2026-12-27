@@ -27,6 +27,8 @@ namespace Nostravector
             /// <summary>Its skin comes from a picture of the real one.</summary>
             public bool pictured;
             public Material ground, air, plants;
+            /// <summary>The colours of its sky and its low ground, as its materials have them. A material only answers for what its shader lists, and these are not on the list.</summary>
+            public Vector4 zenith, horizon, low;
             public WorldLand land;
             public System.Threading.Tasks.Task<WorldRelief.Picture> painting;
             public int painted;
@@ -65,8 +67,8 @@ namespace Nostravector
         /// <summary>Every station of the system: the great one, one at each other world, and a den of pirates if there is one.</summary>
         public readonly List<Port> ports = new List<Port>();
         /// <summary>The one somebody is at, or the nearest.</summary>
-        public Port port;
-        public Port den;
+        [System.NonSerialized] public Port port;
+        [System.NonSerialized] public Port den;
         public SpaceStation station => port.station;
         public double3 stationAt => port.at;
         /// <summary>Which way its mouth looks.</summary>
@@ -215,7 +217,7 @@ namespace Nostravector
             Color a = above, b = around, c = below;
             if (Within != null)
             {
-                Vector4 z = Within.ground.GetVector("_Zenith"), h = Within.ground.GetVector("_Horizon"), g = Within.ground.GetVector("_Low");
+                Vector4 z = Within.zenith, h = Within.horizon, g = Within.low;
                 float day = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.16f, 0.26f, Vector3.Dot(up, toStar))), k = Depth * Mathf.Clamp01(z.w * 3f);
                 Color Of(Vector4 v, float much) => (new Color(v.x, v.y, v.z) * much).gamma;
                 a = Color.Lerp(a * Mathf.Lerp(1f, 0.55f, k), Of(z, 1.1f) + new Color(0.05f, 0.05f, 0.06f), k * day);
@@ -258,27 +260,35 @@ namespace Nostravector
         {
             var w = b.world;
             var r = b.relief;
-            void Put(string name, Color c, float last = 1f) { var l = c.linear; m.SetVector(name, new Vector4(l.r, l.g, l.b, last)); }
+            Vector4 Put(string name, Color c, float last = 1f) { var l = c.linear; var v = new Vector4(l.r, l.g, l.b, last); m.SetVector(name, v); return v; }
             Color low = Galaxy.Colour(w.low, new Color(0.40f, 0.38f, 0.35f)), mid = Galaxy.Colour(w.mid, Color.Lerp(low, Color.white, 0.2f)), high = Galaxy.Colour(w.skyHigh, new Color(0.25f, 0.45f, 0.80f)), horizon = Galaxy.Colour(w.skyLow, Color.Lerp(high, Color.white, 0.5f));
             float thick = !r.air ? 0f : w.kind == "venus" ? 0.75f : w.kind == "gas" ? 0.30f : r.sort is "arid" or "frozen" ? 0.34f : r.sort == "lava" ? 0.55f : 0.42f;
             if (w.kind == "gas") { high = horizon = w.atmosphere.Length > 0 ? b.sky : Color.Lerp(w.Colour, Color.white, 0.25f); }
             // The colour of a sky is only bright enough if it is deep: pale ones turn white over the horizon
-            Put("_Zenith", Color.Lerp(high, b.sky, r.air ? 0.25f : 0f), thick);
-            Put("_Horizon", horizon, w.kind == "venus" ? 0.6f : 0.32f);
+            b.zenith = Put("_Zenith", Color.Lerp(high, b.sky, r.air ? 0.25f : 0f), thick);
+            b.horizon = Put("_Horizon", horizon, w.kind == "venus" ? 0.6f : 0.32f);
             Put("_Clouds", Galaxy.Colour(w.clouds, Color.white), r.gas || w.clouds.Length == 0 ? 0f : Mathf.Clamp(w.cloudCover, 0.12f, 0.95f));
             Put("_SunColour", light);
-            Put("_Low", low); Put("_Mid", mid); Put("_Forest", Galaxy.Colour(w.forest, Color.Lerp(low, mid, 0.35f))); Put("_Rock", Galaxy.Colour(w.rock, Color.Lerp(low, Color.black, 0.4f)));
+            b.low = Put("_Low", low); Put("_Mid", mid); Put("_Forest", Galaxy.Colour(w.forest, Color.Lerp(low, mid, 0.35f))); Put("_Rock", Galaxy.Colour(w.rock, Color.Lerp(low, Color.black, 0.4f)));
             Put("_Snow", Galaxy.Colour(w.snow, Color.Lerp(mid, Color.white, 0.6f))); Put("_Sand", Galaxy.Colour(w.sand, mid)); Put("_Sea", Galaxy.Colour(w.sea, low), w.seaGlow ? r.sort == "lava" ? 1.5f : 0.6f : 0f);
             if (r.gas)
             {
                 var bands = w.bands.Length > 0 ? Array.ConvertAll(w.bands, c => Galaxy.Colour(c, mid)) : new[] { mid, low };
-                Put("_Low", bands[0]); Put("_Mid", bands[1 % bands.Length]); Put("_Sand", bands[2 % bands.Length]); Put("_Rock", bands[3 % bands.Length]); Put("_Forest", Pen.Shade(bands[0], 0.72f) + new Color(0.10f, 0f, 0f));
+                b.low = Put("_Low", bands[0]); Put("_Mid", bands[1 % bands.Length]); Put("_Sand", bands[2 % bands.Length]); Put("_Rock", bands[3 % bands.Length]); Put("_Forest", Pen.Shade(bands[0], 0.72f) + new Color(0.10f, 0f, 0f));
             }
             m.SetVector("_Where", new Vector4(w.seed % 97 * 0.37f, w.seed % 53 * 0.61f, w.seed % 31 * 0.83f, 0f));
             m.SetVector("_Shape", new Vector4(r.high, b.radius, b.pictured ? -1f : r.gas ? 1f : 0f, r.wet ? 1f : 0f));
             float snow = w.kind == "ice" ? -0.4f : r.sort switch { "lush" => 0.58f, "ocean" => 0.66f, "frozen" => 0.30f, "arid" => 1.05f, _ => 3f }, poles = r.sort switch { "lush" => 0.85f, "ocean" => 0.85f, "frozen" => 0.8f, "arid" => 1.15f, _ => 0f };
             bool settled = w.kind == "earth" && w.Flag(3).Length > 0 && !w.Flag(3).StartsWith("Unclaimed");
             m.SetVector("_Climate", new Vector4(snow, poles, settled ? 1f : 0f, r.gas ? w.spot ? 1f : 0f : r.sort == "lava" ? 1f : 0f));
+        }
+
+        /// <summary>Our own sky, which goes with the picture.</summary>
+        static void Pictured(Body b, Material m)
+        {
+            m.SetVector("_Zenith", b.zenith = new Vector4(0.055f, 0.19f, 0.56f, 0.42f));
+            m.SetVector("_Horizon", b.horizon = new Vector4(0.36f, 0.56f, 0.86f, 0.34f));
+            m.SetVector("_Clouds", new Vector4(1f, 1f, 1f, 0.52f));
         }
 
         void Dress(Body body)
@@ -294,13 +304,13 @@ namespace Nostravector
                 body.ground.SetTexture(Relief, skin.GetTexture("_Day")); body.ground.SetTexture(Detail, skin.GetTexture("_Detail"));
             }
             Colour(body, body.ground);
-            if (body.pictured) { body.ground.SetVector("_Zenith", new Vector4(0.055f, 0.19f, 0.56f, 0.42f)); body.ground.SetVector("_Horizon", new Vector4(0.36f, 0.56f, 0.86f, 0.34f)); body.ground.SetVector("_Clouds", new Vector4(1f, 1f, 1f, 0.52f)); }
+            if (body.pictured) Pictured(body, body.ground);
             body.ball = SpaceSkins.Put(body.root, SpaceSkins.Ball, body.ground, "Ground");
             if (body.relief.air)
             {
                 body.air = new Material(Resources.Load<Material>("Space/WorldAir")) { name = w.name };
                 Colour(body, body.air);
-                if (body.pictured) foreach (var n in new[] { "_Zenith", "_Horizon", "_Clouds" }) body.air.SetVector(n, body.ground.GetVector(n));
+                if (body.pictured) Pictured(body, body.air);
                 body.shell = SpaceSkins.Put(body.root, SpaceSkins.Ball, body.air, "Air").transform;
                 body.shell.localScale = Vector3.one * 1.14f;
             }
@@ -394,6 +404,8 @@ namespace Nostravector
         static readonly int SkyX = Shader.PropertyToID("_NVSkyX"), SkyY = Shader.PropertyToID("_NVSkyY"), SkyZ = Shader.PropertyToID("_NVSkyZ");
         /// <summary>Whether somebody has picked that up already.</summary>
         public Func<Body, WorldLand.Deposit, bool> Taken;
+        /// <summary>For a world that is about to get its ground: where nothing may grow on it.</summary>
+        public Func<Body, Func<Vector3, float, bool>> Cleared;
 
         /// <summary>Where something is drawn, and how much smaller than it is.</summary>
         public static (Vector3 at, float scale) Drawn(double3 at, double3 here)
@@ -462,6 +474,7 @@ namespace Nostravector
                     b.plants = new Material(Resources.Load<Material>("Space/WorldGrowth")) { name = b.world.name };
                     Colour(b, b.plants);
                     b.land = WorldLand.Begin(transform, b.relief, b.ground, b.plants, d => Taken != null && Taken(b, d));
+                    if (Cleared != null) b.land.cleared = Cleared(b);
                 }
                 if (b.land != null)
                 {

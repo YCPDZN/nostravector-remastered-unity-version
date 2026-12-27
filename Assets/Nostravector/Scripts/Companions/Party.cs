@@ -39,7 +39,9 @@ namespace Nostravector
         readonly List<Companion> imported = new List<Companion>();
         readonly Dictionary<Companion, Light> lamps = new Dictionary<Companion, Light>();
         readonly Dictionary<(Companion, string), float> said = new Dictionary<(Companion, string), float>();
-        Camp camp;
+        Settlement town;
+        OreField ore;
+        Action raised;
         Func<bool> busy;                // the suit or the narrator is speaking
         Action<Companion> spar;
         Action<Vector3> struck;
@@ -48,6 +50,8 @@ namespace Nostravector
         public Action Charted;
         /// <summary>The guild is asked for, or the page about tenants and rent.</summary>
         public Action Guild, Home;
+        /// <summary>What somebody has to say about where they are now. Null for those who only take orders.</summary>
+        public Func<Companion, Func<string>> Chat;
 
         /// <summary>What happens now is between the player and somebody else.</summary>
         public bool Absent;
@@ -71,14 +75,15 @@ namespace Nostravector
             root = new GameObject("Companions").transform;
             voice = root.gameObject.AddComponent<AudioSource>();
             voice.playOnAwake = false;
-            story.Mate = new Companion(CompanionFile.Get("james"), story.James, story.Pack, planet, life, player, this);
+            if (story != null) story.Mate = new Companion(CompanionFile.Get("james"), story.James, story.Pack, planet, life, player, this);
             this.catalog = catalog;
             foreach (var comrade in save.party) Add(comrade.id);
             if (save.station.joined) Add("orion");
             foreach (string id in save.station.company) Add(id);
             // Somebody who was let go gives back what was not theirs.
             foreach (var l in save.belongings.lent.ToList()) if (CompanionFile.Get(l.who)?.imported != false && Mate(l.who) == null) Part(l.who);
-            planet.Moved += move => { foreach (var c in imported) c.Shift(move); Hut?.Shift(move); };
+            moved = move => { foreach (var c in imported) c.Shift(move); Hut?.Shift(move); };
+            planet.Moved += moved;
         }
 
         readonly SpeciesCatalog catalog;
@@ -114,8 +119,8 @@ namespace Nostravector
             if (who == null) return Mate(id);
             // The rest of this wanderer's story remembers it. Orion's part has a word of its own.
             if (!who.file.imported && id != "orion" && !save.station.company.Contains(id)) save.station.company.Add(id);
-            who.who.town = camp.town;
-            who.who.ore = camp.ore;
+            who.who.town = town;
+            who.who.ore = ore;
             who.who.Put(at, heading);
             return who;
         }
@@ -125,8 +130,8 @@ namespace Nostravector
         {
             var who = Add(id);
             if (who == null) return Mate(id);
-            who.who.town = camp.town;
-            who.who.ore = camp.ore;
+            who.who.town = town;
+            who.who.ore = ore;
             who.who.Put(at, heading);
             return who;
         }
@@ -137,21 +142,44 @@ namespace Nostravector
         /// <summary>Once there are walls, floors and ore.</summary>
         public void Settle(Camp camp, Func<bool> busy, Action<Companion> spar, Action<Vector3> struck)
         {
-            this.camp = camp; this.busy = busy; this.spar = spar; this.struck = struck;
+            town = camp.town; ore = camp.ore; raised = camp.Raised; this.busy = busy; this.spar = spar; this.struck = struck;
             foreach (var c in imported)
             {
-                c.who.town = camp.town;
-                c.who.ore = camp.ore;
+                c.who.town = town;
+                c.who.ore = ore;
+            }
+            Gather();
+        }
+
+        /// <summary>Everybody who follows stands beside the player at once, after a jump.</summary>
+        public void Gather()
+        {
+            foreach (var c in imported)
+            {
+                if (!c.Follows) continue;
                 c.who.Put(player.at + Quaternion.Euler(0f, player.heading, 0f) * new Vector3(1.8f * c.side, 0f, 0.4f), player.heading);
+                c.pack.Jumped();
             }
         }
+
+        /// <summary>Everybody goes, with their voices and their lamps: the player leaves this world.</summary>
+        public void Close()
+        {
+            planet.Moved -= moved;
+            UnityEngine.Object.Destroy(root.gameObject);
+        }
+        readonly Action<Func<Vector3, Vector3>> moved;
+
+        /// <summary>James and his part of the story, which only Chapters I and II have.</summary>
+        bool Told => story != null;
+        bool Held => story != null && story.Holds;
 
         /// <summary>Those who are with the player now. James only counts once he has come along.</summary>
         public IEnumerable<Companion> All
         {
             get
             {
-                if (story.Now == JamesMeeting.Stage.Together) yield return story.Mate;
+                if (Told && story.Now == JamesMeeting.Stage.Together) yield return story.Mate;
                 foreach (var c in imported) if (c != Staying) yield return c;
             }
         }
@@ -173,14 +201,14 @@ namespace Nostravector
                 c.aboard = driving && c.Follows;
             }
             // Nobody stands through a scene with a weapon in their hand.
-            if (story.Holds || Absent) foreach (var c in All) if (!c.sparring) c.who.actor.Wield(null);
-            if (story.Now == JamesMeeting.Stage.Gone && !Absent && Part(story.Mate.file.id) is string left) ui.Gain($"James left your {Items.Called(left)} behind");
+            if (Held || Absent) foreach (var c in All) if (!c.sparring) c.who.actor.Wield(null);
+            if (Told && story.Now == JamesMeeting.Stage.Gone && !Absent && Part(story.Mate.file.id) is string left) ui.Gain($"James left your {Items.Called(left)} behind");
             foreach (var c in imported)
             {
                 // Scenes are James's. The others step out of the picture.
-                bool shown = c.Shown && !story.Holds && !Absent && c != Staying;
+                bool shown = c.Shown && !Held && !Absent && c != Staying;
                 if (c == Staying) c.aboard = false;
-                else if (c.aboard || !c.sparring && !story.Holds && !Absent) c.Tick(dt);
+                else if (c.aboard || !c.sparring && !Held && !Absent) c.Tick(dt);
                 shown &= c.Shown;
                 if (c.who.actor.gameObject.activeSelf != shown) c.who.actor.gameObject.SetActive(shown);
                 lamps[c].enabled = shown;
@@ -201,7 +229,7 @@ namespace Nostravector
             float nearest = 32f;
             foreach (var c in All)
             {
-                if (!c.Close || c == story.Mate && !story.Close) continue;
+                if (!c.Close || Told && c == story.Mate && !story.Close) continue;
                 var way = c.who.at - player.at;
                 float off = Mathf.Abs(Mathf.DeltaAngle(view, Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg));
                 if (off < nearest) { nearest = off; best = c; }
@@ -227,7 +255,7 @@ namespace Nostravector
         float showUntil;
 
         /// <summary>They are gone: everybody has what was theirs again. Returns what the wanderer got back, or null.</summary>
-        string Part(string who) => save.belongings.LentTo(who) == null ? null : save.belongings.Part(who, id => CompanionFile.Get(id)?.arms, save.works.sites.SelectMany(s => s.pieces).Select(p => p.holds));
+        string Part(string who) => save.belongings.LentTo(who) == null ? null : save.belongings.Part(who, id => CompanionFile.Get(id)?.arms, save.works.sites.Concat(save.outlands.SelectMany(o => o.works.sites)).SelectMany(s => s.pieces).Select(p => p.holds));
 
         public string WeaponOf(Companion who)
         {
@@ -283,7 +311,7 @@ namespace Nostravector
         {
             if (Open) { ui.CloseSheet(); return; }
             var here = All.ToList();
-            if (here.Count == 0) { ui.Gain("Nobody is with you yet. Find James Brown first", false); return; }
+            if (here.Count == 0) { ui.Gain(Told ? "Nobody is with you yet. Find James Brown first" : "Nobody travels with you", false); return; }
             tab = who != null ? here.IndexOf(who) : chosen != null && here.Contains(chosen) ? here.IndexOf(chosen) : here.Count > 1 ? here.Count : 0;
             Show(tab);
         }
@@ -304,13 +332,14 @@ namespace Nostravector
                 bool now = chosen != null ? chosen.Now == order : here.All(c => c.Now == order);
                 page.rows.Add(new CraftRow
                 {
-                    label = Orders[i].label, note = now ? "now" : "", about = Orders[i].about,
+                    label = Orders[i].label, note = now ? "now" : "", about = Told || order != Order.Base ? Orders[i].about : "Waits by your ship, or at your nearest teleporter when that is closer.",
                     chosen = () => { ui.CloseSheet(); Give(chosen, order); }
                 });
             }
             if (chosen != null && chosen.Close)
             {
                 var rival = chosen;
+                if (Chat != null && Chat(rival) is Func<string> chat) page.rows.Add(new CraftRow { label = "Tell me something", about = "What is on their mind.", chosen = () => { ui.CloseSheet(); Say(rival, chat(), ""); } });
                 string carries = WeaponOf(rival);
                 page.rows.Add(new CraftRow { item = carries, label = "Trade weapons", note = carries != null ? Items.Called(carries) : "empty hands", about = "Give them a weapon out of your bag for the one they carry. They fight with whatever you give them, and what they had is yours to hold.", chosen = () => ShowTrade(rival) });
                 page.rows.Add(new CraftRow { label = "Care to spar?", about = "A friendly bout. Nobody is hurt.", chosen = () => { ui.CloseSheet(); spar(rival); } });
@@ -320,9 +349,9 @@ namespace Nostravector
             page.rows.Add(new CraftRow { label = "Alignment", about = "Where you stand between hero and villain, and what your companions have become beside you.", chosen = () => Charted() });
             page.rows.Add(new CraftRow { label = "Guild", about = "Those who go where you go, and live where you want to live.", chosen = () => Guild() });
             page.rows.Add(new CraftRow { label = "Home and rent", about = "Your roommates, your tenants and what they owe you, and the room you rent in a city.", chosen = () => { ui.CloseSheet(); open = false; Home(); } });
-            page.rows.Add(new CraftRow { heading = true, label = "IN A LATER UPDATE" });
-            if (Mate(CompanionFile.Irie) == null) page.rows.Add(new CraftRow { label = "MC Irie", note = "Chapter III", dim = true, about = IrieLater, chosen = () => ui.Gain(IrieLater, false) });
-            page.rows.Add(new CraftRow { label = "More companions", note = "later", dim = true, about = Later, chosen = () => ui.Gain(Later, false) });
+            if (Told) page.rows.Add(new CraftRow { heading = true, label = "IN A LATER UPDATE" });
+            if (Told && Mate(CompanionFile.Irie) == null) page.rows.Add(new CraftRow { label = "MC Irie", note = "Chapter III", dim = true, about = IrieLater, chosen = () => ui.Gain(IrieLater, false) });
+            if (Told) page.rows.Add(new CraftRow { label = "More companions", note = "later", dim = true, about = Later, chosen = () => ui.Gain(Later, false) });
             trading = false;
             ui.Sheet.Show(page);
             open = true;
@@ -378,13 +407,13 @@ namespace Nostravector
             var d = Terra.Direction(latitude, longitude);
             var self = planet.DirectionAt(who.who.at);
             double nearest = Planet.Between(self, d);
-            var best = (latitude, longitude, planet.Terra.At(d, 1f).height);
-            foreach (var (site, pad) in save.works.Teleporters)
+            var best = (latitude, longitude, planet.GroundAt(latitude, longitude));
+            foreach (var (site, pad) in town.Works.Teleporters)
             {
                 double far = Planet.Between(self, Terra.Direction(site.latitude, site.longitude));
                 if (far >= nearest) continue;
                 nearest = far;
-                var view = camp.town.Sites.Find(v => v.site == site);
+                var view = town.Sites.Find(v => v.site == site);
                 var spot = view != null ? view.PlaceOf(new Placed { x = pad.x + 2.2f + place * 1.2f, y = pad.y, z = pad.z }) : (site.latitude, site.longitude);
                 best = (spot.Item1, spot.Item2, site.height + pad.y);
             }
@@ -420,11 +449,12 @@ namespace Nostravector
         /// <summary>The house they have not finished, if it is near, or a new one. False when there is no room for one.</summary>
         bool Plan()
         {
+            if (planet.Closed is string no) { ui.Gain(no, false); return false; }
             if (player.swimming || player.airborne && player.Above > 8f) { ui.Gain("There is nowhere to build a house here", false); return false; }
             bool known = Hut != null && !Hut.Done && (Hut.At - player.at).magnitude < 120f;
             if (!known)
             {
-                var hut = Hut.Near(player.at, player.heading, planet, life, camp.town, camp.ore, save.belongings);
+                var hut = Hut.Near(player.at, player.heading, planet, life, town, ore, save.belongings);
                 if (hut == null) { ui.Gain("No flat, open ground for a house near here", false); return false; }
                 Hut = hut;
             }
@@ -436,7 +466,7 @@ namespace Nostravector
         {
             Hut.Put(piece);
             Hut.Release(who);
-            camp.Raised();
+            raised();
             if (Hut.Done) Finished();
         }
 
@@ -464,8 +494,8 @@ namespace Nostravector
         void Say(Companion who, string text, string recording)
         {
             sinceLine = 0f;
-            if (busy() || story.Holds) { ui.Gain($"{who.file.First}: {text}"); return; }
-            var clip = who.file.voice.Length > 0 ? Resources.Load<AudioClip>(recording) : null;
+            if (busy() || Held) { ui.Gain($"{who.file.First}: {text}"); return; }
+            var clip = who.file.voice.Length > 0 && recording.Length > 0 ? Resources.Load<AudioClip>(recording) : null;
             length = clip != null ? clip.length : text.Length * 0.055f + 1.2f;
             rate = Mathf.Clamp(length * 0.8f / text.Length, 0.012f, 0.055f);
             voice.Stop();
@@ -481,7 +511,7 @@ namespace Nostravector
         {
             sinceLine += dt;
             if (speaker == null) return;
-            if (busy() || story.Holds) { voice.Stop(); speaker = null; return; }        // the box is theirs now
+            if (busy() || Held) { voice.Stop(); speaker = null; return; }        // the box is theirs now
             spoken += Time.unscaledDeltaTime;
             ui.Type(words, (int)(spoken / rate));
             if (spoken < length + 0.8f) return;

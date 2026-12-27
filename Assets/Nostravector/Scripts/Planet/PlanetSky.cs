@@ -26,6 +26,8 @@ namespace Nostravector
         public static double Seconds;
         /// <summary>0 for the usual weather, 1 when a super blizzard hides everything.</summary>
         public float Blizzard;
+        /// <summary>0 for a clear sky, 1 when it rains and everything is grey.</summary>
+        public float Rain;
 
         Planet planet;
         Light sun;
@@ -134,6 +136,14 @@ namespace Nostravector
             // Snow in the air shortens the view; wet lowlands are hazier than deserts.
             mist = Mathf.MoveTowards(mist, soil.snow > 0.5f && Day < 0.5f ? 1f : 0f, Time.deltaTime * 0.1f);
             float ground = player.y;
+            if (Rain > 0f)
+            {
+                var grey = Color.Lerp(new Color(0.020f, 0.026f, 0.036f), new Color(0.40f, 0.45f, 0.51f), Day);
+                horizon = Color.Lerp(horizon, grey, 0.75f * Rain);
+                zenith = Color.Lerp(zenith, grey * 0.8f, 0.8f * Rain);
+                sun.intensity *= 1f - 0.62f * Rain;
+                moon *= 1f - 0.8f * Rain;
+            }
             if (Blizzard > 0f)
             {
                 var white = Color.Lerp(new Color(0.105f, 0.130f, 0.170f), new Color(0.62f, 0.68f, 0.76f), Day);
@@ -153,7 +163,7 @@ namespace Nostravector
             if (Blizzard > 0f) air.mistTowardStar = horizon;
             else air.mistTowardStar = day ? Color.Lerp(horizon * 1.25f, new Color(1.25f, 0.62f, 0.32f), dusk * 0.8f) : horizon * 1.5f;
 
-            Shader.SetGlobalVector(DayId, new Vector4(Day, height, Mathf.InverseLerp(48f, 64f, latitude) * (1f - Day), Mathf.Lerp(0.30f, 0.85f, soil.green) * (1f - soil.dry * 0.6f)));
+            Shader.SetGlobalVector(DayId, new Vector4(Day, height, Mathf.InverseLerp(48f, 64f, latitude) * (1f - Day), Mathf.Lerp(Mathf.Lerp(0.30f, 0.85f, soil.green) * (1f - soil.dry * 0.6f), 1f, Rain)));
             Shader.SetGlobalVector(ZenithId, zenith);
             Shader.SetGlobalVector(HorizonId, horizon);
             Shader.SetGlobalVector(SunwardId, air.mistTowardStar);
