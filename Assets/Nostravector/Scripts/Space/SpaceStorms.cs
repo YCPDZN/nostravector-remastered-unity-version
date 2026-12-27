@@ -46,7 +46,7 @@ namespace Nostravector
                 return;
             }
             if (stormOn != on) { Clears(); stormOn = on; storm = Storm.Of(on.world); }
-            bool holds = paused_ || talkingTo != null || Pocketed || ui.SheetOpen || ui.MapOpen || dozes || leaving;
+            bool holds = paused_ || attends || talkingTo != null || Pocketed || ui.SheetOpen || ui.MapOpen || dozes || leaving;
 #if UNITY_EDITOR || REHEARSAL
             holds |= films;
 #endif

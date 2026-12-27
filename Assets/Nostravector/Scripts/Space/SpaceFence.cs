@@ -113,7 +113,7 @@ namespace Nostravector
                 folk.Gain(has == had ? has == null ? "There is nothing in your bag to hold" : $"Only the {Items.Called(has)} to hold" : has == null ? "Empty hands" : $"In your hand: {Items.Called(has)}", has != had);
             }
             // Nobody talks to people past a blade
-            walker.Wield(talkingTo != null || Calls ? null : camping != null ? camping.InHand : save.belongings.InHand);
+            walker.Wield(talkingTo != null || attends || Calls ? null : camping != null ? camping.InHand : save.belongings.InHand);
             float towards = locked ? Direction(Flat(bout.Target) - Flat(feet)) : orbit + aslant;
             var to = way.sqrMagnitude > 0.04f ? way.normalized : Vector2.zero;
             walker.holding = keys.fire && able;

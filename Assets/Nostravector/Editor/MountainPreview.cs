@@ -20,6 +20,9 @@ namespace Nostravector.EditorTools
         [UnityEditor.MenuItem(Entry + "6 The Magma Gallery", false, 25)] static void Six() => Watch("6");
         [UnityEditor.MenuItem(Entry + "7 The Hermit\u2019s Stair", false, 26)] static void Seven() => Watch("7");
         [UnityEditor.MenuItem(Entry + "8 The Caldera Throne", false, 27)] static void Eight() => Watch("throne");
+        // What comes after him, at the edge of Sol (Scripts/Space/SpaceErrands.cs)
+        [UnityEditor.MenuItem("Tools/Nostravector/The edge of Sol/Charon", false, 0)] static void Moon() => Watch("charon");
+        [UnityEditor.MenuItem("Tools/Nostravector/The edge of Sol/The Citadel el Erisconos", false, 1)] static void Citadel_() => Watch("citadel");
         /// <summary>While it plays: through the curtain, and later on one blow from the end.</summary>
         [UnityEditor.MenuItem(Entry + "Go to him", false, 40)] static void Meets() => Do("feet", new Vector3(0f, 0f, 41f));
         [UnityEditor.MenuItem(Entry + "He has nearly had enough", false, 41)]

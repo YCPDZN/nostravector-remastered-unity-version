@@ -15,7 +15,7 @@ namespace Nostravector
     /// </summary>
     public partial class SpaceDirector
     {
-        /// <summary>Tools > Nostravector > Olympus Mons: where it begins. "hut", "throne" or the number of a floor. Nothing of it is saved.</summary>
+        /// <summary>Tools > Nostravector > Olympus Mons: where it begins. "hut", "throne" or the number of a floor, and for what comes after it "charon" or "citadel". Nothing of it is saved.</summary>
         public const string MountainAt = "Nostravector.MountainAt";
         static readonly Color Gold = new Color(1f, 0.78f, 0.34f);
 
@@ -33,7 +33,7 @@ namespace Nostravector
                     if (cave.throne) return khaz == null ? "Go back down to Mars" : Fights ? "Beat Khazglar" : "Go in to Khazglar, with Orion and Nico beside you";
                     return beasts?.Warden != null && save.station.climbed < cave.floor ? $"Find the stairs up, and beat the {cave.look.warden}" : "Climb on";
                 }
-                if (!Seeks) return null;
+                if (!Seeks) return Afar;
                 if (Mars == null) return "Go back to Sol: Khazglar lives on Olympus Mons, Mars";
                 return HutNear < 70f ? save.station.mountain ? "Enter the mountain through the door behind the hut" : "Khazglar is not at home. Look behind his hut" : "Find Khazglar on Olympus Mons, Mars";
             }
@@ -55,6 +55,17 @@ namespace Nostravector
             save.station.khazglar = false;
             save.station.company.Remove("khazglar");
             space.system = "sol";
+            if (at is "charon" or "citadel")
+            {
+                save.station.khazglar = save.station.imperarch = true;
+                save.station.climbed = Olympus.Floors;
+                save.station.company.Add("khazglar");
+                var to = at == "charon" ? Erisconos.Landing : Erisconos.At(Erisconos.Pad);
+                space.ground = new Grounded { world = at == "charon" ? "charon" : "eris", x = to.x, y = to.y, z = to.z, yaw = 180f };
+                space.docked = false;
+                Arrive(false);
+                return;
+            }
             bool hut = !int.TryParse(at, out int floor);
             if (at == "throne") { hut = false; floor = Olympus.Floors; }
             save.station.climbed = hut ? 0 : floor - 1;
@@ -126,6 +137,7 @@ namespace Nostravector
         /// <summary>On the glass, for somebody on the ground of Mars.</summary>
         void HermitMark(Vector3 from)
         {
+            CourtMark(from);
             if (on == null || on != Mars || !Seeks && !save.station.khazglar) return;
             var at = transform.rotation * (Vector3)(float3)(HutAt(on) - here);
             float far = (at - from).magnitude;
@@ -136,6 +148,8 @@ namespace Nostravector
         /// <summary>In flight: the mountain once it is on this side of the world, and the world until then.</summary>
         void HermitMark(Action<double3, float, string, Color> mark)
         {
+            CourtMark(mark);
+            if (Claimed && Mars is Heavens.Body his) mark(his.at, his.radius, "Mars", Gold);
             if (!Seeks || !(Mars is Heavens.Body m)) return;
             bool seen = Vector3.Dot((Vector3)(float3)math.normalize(here - m.at), Olympus.Shelf) > m.radius / (float)math.length(here - m.at) * 0.96f;
             if (seen) mark(HutAt(m), 0f, "Olympus Mons  \u00b7  Khazglar", Gold); else mark(m.at, m.radius, "Mars  \u00b7  Khazglar", Gold);
@@ -172,12 +186,12 @@ namespace Nostravector
         void Helm()
         {
             var p = new SheetPage { title = Ship.name.ToUpperInvariant(), sub = "Where to?", foot = "Esc to stay here" };
-            p.rows.Add(new SheetRow { label = "Fly to Olympus Mons", side = "Khazglar", title = "OLYMPUS MONS", about = "The tallest mountain in Sol. Khazglar\u2019s hermitage lies on a shelf below the crater, and there is room for a ship.", chosen = () => { ui.CloseSheet(); StartCoroutine(Hop()); } });
+            p.rows.Add(new SheetRow { label = "Fly to Olympus Mons", side = "Khazglar", title = "OLYMPUS MONS", about = "The tallest mountain in Sol. Khazglar\u2019s hermitage lies on a shelf below the crater, and there is room for a ship.", chosen = () => { ui.CloseSheet(); StartCoroutine(Hop(Olympus.At(Olympus.Pad), "OLYMPUS MONS", "The shelf below the crater")); } });
             p.rows.Add(new SheetRow { label = "Take off", title = "INTO SPACE", about = "Up, and away from Mars.", chosen = () => { ui.CloseSheet(); StartCoroutine(Rise()); } });
             ui.Open(p);
         }
 
-        IEnumerator Hop()
+        IEnumerator Hop(Vector3 pad, string big, string below)
         {
             var b = on;
             doing = Doing.Delves;
@@ -189,10 +203,9 @@ namespace Nostravector
             Destroy(walker.gameObject);
             walker = null; pack = null;
             transform.rotation = Quaternion.identity;
-            var pad = Olympus.At(Olympus.Pad);
             space.ground = new Grounded { world = b.world.id, x = pad.x, y = pad.y, z = pad.z, yaw = 180f };
             yield return WakeAshore(b);
-            ui.Notice("YOU ARE STANDING ON", "OLYMPUS MONS", 5f, "The shelf below the crater");
+            ui.Notice("YOU ARE STANDING ON", big, 5f, below);
             Snapshot();
         }
 
@@ -401,6 +414,7 @@ namespace Nostravector
             for (float t = 0f; t < 2f; t += Time.deltaTime) yield return null;
             if (doing != Doing.Ashore || leaving) yield break;
             ui.Notice("THE CYGNUS TERRA IMPERIUS", "HAWTHORNE IS ON MARS", 6f, "Terra Imperia is coming for every xeno in Sol");
+            StartCoroutine(Bids(13f));
             for (float t = 0f; t < 6.5f; t += Time.deltaTime) yield return null;
             if (doing == Doing.Ashore && !leaving && !bout.On && talkingTo == null && party?.Mate("khazglar") != null && !party.Speaking)
                 ui.Speak("KHAZGLAR", "I felt that ship land. Whatever he wants on my world, he will not have it.");

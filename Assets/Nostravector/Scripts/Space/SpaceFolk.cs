@@ -59,7 +59,7 @@ namespace Nostravector
             var guest = root.Q("folk");
             folk = new FrontierView(guest, 0);
             folk.Guest(guest);
-            folk.Cancelled += () => { if (talkingTo != null) StopTalking(); else if (folk.Sheet.Open) Stow(); else if (folk.MapOpen) Folds(); };
+            folk.Cancelled += () => { if (attends) { if (answer == null && Time.unscaledTime - askedAt > 0.3f) answer = false; } else if (talkingTo != null) StopTalking(); else if (folk.Sheet.Open) Stow(); else if (folk.MapOpen) Folds(); };
             folk.MapChanged += Chart;
             // Over the picture and under the black
             if (guest.parent != null) guest.PlaceBehind(guest.parent.Q("fader"));
@@ -82,7 +82,7 @@ namespace Nostravector
             ambush = new Ambush(bout, save, catalog, own, Footing)
             {
                 Player = () => feet,
-                Calm = () => cave == null && decks == null && doing is Doing.Walks or Doing.Ashore && talkingTo == null && !leaving && !pause.Open && !ui.SheetOpen && !ui.MapOpen && !Pocketed && !airborne && !swims && black < 0.01f && Time.time - metAt > 25f,
+                Calm = () => cave == null && decks == null && doing is Doing.Walks or Doing.Ashore && talkingTo == null && !attends && !leaving && !pause.Open && !ui.SheetOpen && !ui.MapOpen && !Pocketed && !airborne && !swims && black < 0.01f && Time.time - metAt > 25f,
                 Busy = r => talkingTo?.who == r || lives.Follows(r),
                 Find = r => crowd.Around.Find(a => a.who == r && (a.at - crowd.Player).magnitude < 60f) is ResidentAgent a ? (crowd, a) : ((ResidentCrowd, ResidentAgent)?)null,
                 // Hawthorne's people go where Humans are
