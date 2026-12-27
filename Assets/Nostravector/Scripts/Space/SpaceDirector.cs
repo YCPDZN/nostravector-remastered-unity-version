@@ -158,7 +158,7 @@ namespace Nostravector
         ExpeditionSave Snapshot()
         {
             if (!real || pause?.Loading == true || doing == Doing.Gone) return null;
-            save.location = cave != null ? cave.aboard ? Cygnus.Name : cave.deep ? "Research station" : "Olympus Mons, Mars" : decks != null ? $"Aboard the {Ship.name}" : doing == Doing.Walks || space.docked ? heavens.station.name : space.ground.Any && on != null ? on.world.name : heavens.system.name;
+            save.location = cave != null ? cave.camp ? "Janira Prime" : cave.aboard ? Cygnus.Name : cave.deep ? "Research station" : "Olympus Mons, Mars" : decks != null ? $"Aboard the {Ship.name}" : doing == Doing.Walks || space.docked ? heavens.station.name : space.ground.Any && on != null ? on.world.name : heavens.system.name;
             SaveSystem.Write(save);
             savedAt = Time.time;
             return save;

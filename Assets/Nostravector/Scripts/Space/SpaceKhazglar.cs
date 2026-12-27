@@ -107,6 +107,7 @@ namespace Nostravector
             Curtains(dt);
             Waves(dt);
             Rocks(dt);
+            if (cave.camp) { Raids(dt); return; }
             if (cave.deep || cave.aboard) { Lurks(dt); return; }
             if (khaz == null) return;
             if (khaz.fights) Duels(dt);
@@ -122,6 +123,7 @@ namespace Nostravector
         /// <summary>His body where he is.</summary>
         void Stands_(float dt)
         {
+            if (cave != null && cave.camp) Poses_camp(dt);
             if (corpse != null) corpse.Pose(dt);
             if (ghost_ != null) ghost_.Pose(dt);
             if (pont != null) { Burns(dt); Stood_(dt); return; }
@@ -667,6 +669,8 @@ namespace Nostravector
             var rock = new GameObject("Rock").transform;
             rock.SetParent(inside, false);
             var pen = new Pen().Seed(Random.Range(1, 999));
+            // Out in the open it is their own guns
+            if (cave.camp) pen.Paint(new Color(0.12f, 0.12f, 0.15f)).Tube(new Vector3(0f, -0.7f, 0f), new Vector3(0f, 0.6f, 0f), 0.30f, 0.34f, 10).Dome(new Vector3(0f, -0.7f, 0f), new Vector3(0.30f, 0.5f, 0.30f), -1f, 0f, 10, 4).Shine(cave.look.vein).Ring(new Vector3(0f, 0.1f, 0f), 0.34f, 0.40f, 0.12f, 12); else
             pen.Paint(cave.look.rock).Boulder(Vector3.zero, new Vector3(1.7f, 1.5f, 1.6f), 0.25f).Shine(cave.look.vein).Crystal(new Vector3(0.2f, 0.4f, 0.3f), new Vector3(0.4f, 1f, 0.3f), 0.18f, 0.7f);
             Shown.Under(rock, pen, "Rock", false);
             rock.localPosition = at + Vector3.up * 22f;
@@ -683,7 +687,7 @@ namespace Nostravector
                 float u = Mathf.Clamp01((r.time - Warns) / Falls);
                 r.ring.Flat(inside.TransformPoint(new Vector3(r.at.x, 0.10f, r.at.z)), Reach * 2.2f, -Time.time * 30f, 0.4f + 0.9f * Mathf.Clamp01(r.time / (Warns + Falls)));
                 r.rock.localPosition = r.at + Vector3.up * Mathf.Lerp(22f, 0.4f, u * u);
-                r.rock.localRotation = Quaternion.Euler(r.time * 210f, r.time * 90f, 0f);
+                r.rock.localRotation = cave.camp ? Quaternion.Euler(0f, r.time * 300f, 0f) : Quaternion.Euler(r.time * 210f, r.time * 90f, 0f);
                 if (u < 1f) continue;
                 Sound(smash, 0.7f, 0.7f); Sound(thud, 0.7f, 0.7f);
                 jolted = Mathf.Max(jolted, 0.5f);

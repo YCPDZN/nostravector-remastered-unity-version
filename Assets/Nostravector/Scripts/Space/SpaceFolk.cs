@@ -151,7 +151,7 @@ namespace Nostravector
             me.actor = walker;
             walker.Body.Darken(Morals.Dusk(save.standing.at));
             going = Vector2.zero;
-            if (cave != null) words.place = own.place = cave.aboard ? "the " + Cygnus.Name : cave.deep ? "the research station" : Olympus.Name;
+            if (cave != null) words.place = own.place = cave.camp ? "the base" : cave.aboard ? "the " + Cygnus.Name : cave.deep ? "the research station" : Olympus.Name;
             else if (decks != null) words.place = own.place = "the " + Ship.name;
             else if (inside != null) { words.place = own.place = heavens.station.name; words.where = heavens.station.kind == SpaceStation.Kind.Den ? "at.den" : "at.station"; Aboard(); }
             else { words.place = own.place = on.world.name; words.where = Populace.Talk(Populace.Realm(on.world)); }
@@ -199,7 +199,7 @@ namespace Nostravector
             {
                 if (!save.station.fled && real) break;
                 // Whoever travels with the player walks beside them
-                if (Mates.Any(m => m.id == id)) continue;
+                if (Mates.Any(m => m.id == id) || id == "orion" && save.station.OrionAway) continue;
                 var file = CompanionFile.Get(id);
                 if (!(file?.Look(catalog) is WandererLook look)) continue;
                 look.callsign = file.name.ToUpperInvariant();

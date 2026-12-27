@@ -87,8 +87,8 @@ namespace Nostravector
             public float x, y, z, yaw;
             /// <summary>
             /// Empty for standing; or "knees", "kneel" for one knee, "down", or "aloft" with what they hold in the air. With their arms:
-            /// "offer", "spread" or "point"; "aim" what they carry, "hug", "rage", "clutch" a hand over an eye, or "cradle", on their knees
-            /// with a child in their arms. "sky" for somebody who is yet to land, "back" for somebody who was thrown on theirs,
+            /// "offer", "spread" or "point"; "aim" what they carry, "hug", "rage", "clutch" a hand over an eye, "cradle", on their knees
+            /// with a child in their arms, or "weep", on their knees with both hands before their eyes. "sky" for somebody who is yet to land, "back" for somebody who was thrown on theirs,
             /// and for those with wings "open", or "hover" over where they would stand. "still" for somebody who was only made to stand.
             /// </summary>
             public string pose = "";

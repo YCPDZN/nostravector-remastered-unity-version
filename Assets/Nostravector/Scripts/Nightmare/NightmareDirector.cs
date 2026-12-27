@@ -41,6 +41,10 @@ namespace Nostravector
         public const string Rise = "Rise";
         /// <summary>Alexia Erisconos takes Eris from her sister, once James Brown is beaten. With Nyrexia, if nobody took her along.</summary>
         public const string Coup = "Coup";
+        /// <summary>Karribassa burns, ten minutes from now. On the bridge, once Hak Chompjak has told them that Sol has fallen.</summary>
+        public const string Vision = "Vision";
+        /// <summary>Orion Mascar aboard the Nostra, if his son was killed at the siege of Janira Prime.</summary>
+        public const string Grief = "Grief";
         string showing;
 
         /// <summary>This wanderer still has it before them. Whatever takes them out into space in Chapter III asks, and loads Here.</summary>
@@ -177,6 +181,8 @@ namespace Nostravector
             if (rehearsal && file == null) file = NightmareFile.Of(Species.Chompy);
             if (file == null) { Leave(); return; }
             if (save.station?.nyrexia == true) file.Spares(Fate.Nyrexia);
+            // What Orion Mascar says about Malia de Toro depends on whether she lives
+            if (showing == Grief) file.Spares(save.station?.chosenBadly.Contains(Fate.Malia) == true ? "malia.dead" : "malia.lives");
 
             Mobile.Fit(GetComponent<UIDocument>(), true);
             Era.Dress(GetComponent<UIDocument>().rootVisualElement, save);
@@ -420,6 +426,8 @@ namespace Nostravector
                 else if (showing == Sol) save.station.imperarch = true;
                 else if (showing == Rise) save.station.jamesRisen = true;
                 else if (showing == Coup) save.station.Usurped();
+                else if (showing == Vision) save.station.karrVision = true;
+                else if (showing == Grief) save.station.orionGone = true;
                 else save.station.nightmare = true;
                 SaveSystem.Write(save);
             }
@@ -697,7 +705,7 @@ namespace Nostravector
             a.yaw = place.yaw;
             a.kneel = place.pose == "kneel" ? 1f : 0f;
             a.aloft = place.pose == "aloft" ? 1f : 0f;
-            a.collapse = place.pose == "knees" || place.pose == "cradle" ? Knees : place.pose == "down" ? 1f : 0f;
+            a.collapse = place.pose == "knees" || place.pose == "cradle" || place.pose == "weep" ? Knees : place.pose == "down" ? 1f : 0f;
             Hand_(p, place.pose == "cradle");
             a.supine = place.pose == "back" ? 1f : 0f;
             a.pace = a.collapse > 0f || a.supine > 0f || place.pose == "still" ? -1f : 0f;
@@ -882,6 +890,16 @@ namespace Nostravector
                 a.hunch += 9f + Mathf.Sin(t * 7f) * 1.2f * Calm;
                 a.headPitch += 4f;
             }
+            else if (p.place.pose == "weep")
+            {
+                // On his knees, folded over, with both hands before his eyes
+                float sobs = Mathf.Max(0f, Mathf.Sin(t * 5.2f)) * Mathf.Max(0f, Mathf.Sin(t * 0.9f + 0.6f)) * Calm;
+                a.leftArm = (new Vector3(-68f, 3f, 3f), new Vector3(-104f, 42f, 0f), 1f);
+                a.rightArm = (new Vector3(-68f, -3f, -3f), new Vector3(-104f, -42f, 0f), 1f);
+                a.hunch += 17f + 5f * sobs;
+                a.headPitch += 15f + 4f * sobs;
+                a.sway = Mathf.Sin(t * 0.8f) * 2.2f;
+            }
             else if (p.place.pose == "cradle")
             {
                 a.leftArm = (new Vector3(-30f, 0f, -4f), new Vector3(-74f, 42f, 0f), 1f);
@@ -900,7 +918,7 @@ namespace Nostravector
             p.actor.leftArm.much = p.actor.rightArm.much = 0f;
         }
 
-        static readonly string[] Gestures = { "offer", "spread", "point", "aim", "hug", "rage", "clutch", "cradle" };
+        static readonly string[] Gestures = { "offer", "spread", "point", "aim", "hug", "rage", "clutch", "cradle", "weep" };
 
         /// <summary>The child is in their arms, or it is not there.</summary>
         void Hand_(Part p, bool on)

@@ -71,7 +71,8 @@ namespace Nostravector
         Companion chosen;
         int tab;
 
-        public Party(Planet planet, PlanetLife life, Explorer player, FrontierView ui, ExpeditionSave save, JamesMeeting story, SpeciesCatalog catalog)
+        /// <param name="home">On board their own ship, where Orion Mascar waits when he does not come along.</param>
+        public Party(Planet planet, PlanetLife life, Explorer player, FrontierView ui, ExpeditionSave save, JamesMeeting story, SpeciesCatalog catalog, bool home = false)
         {
             this.planet = planet; this.life = life; this.player = player; this.ui = ui; this.save = save; this.story = story;
             root = new GameObject("Companions").transform;
@@ -80,7 +81,7 @@ namespace Nostravector
             if (story != null) story.Mate = new Companion(CompanionFile.Get("james"), story.James, story.Pack, planet, life, player, this);
             this.catalog = catalog;
             foreach (var comrade in save.party) Add(comrade.id);
-            if (save.station.joined) Add("orion");
+            if (save.station.joined && (!save.station.OrionAway || home && !save.station.orionGone)) Add("orion");
             foreach (string id in save.station.company) Add(id);
             // Somebody who was let go gives back what was not theirs.
             foreach (var l in save.belongings.lent.ToList()) if (CompanionFile.Get(l.who)?.imported != false && Mate(l.who) == null) Part(l.who);

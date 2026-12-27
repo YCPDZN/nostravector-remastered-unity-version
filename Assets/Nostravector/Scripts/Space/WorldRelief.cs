@@ -186,7 +186,7 @@ namespace Nostravector
                 float near = Rough(p * (radius / 46f), seed + 900u, All(radius / 46f, 4));
                 metres += near * (1.7f + 2.6f * range) * (wet ? Step(-2f, 6f, metres) : 1f);
             }
-            return mons ? Olympus.Raise(p, metres) : court ? Erisconos.Raise(p, metres) : capital ? Karribassa.Raise(p, metres) : metres;
+            return mons ? Olympus.Raise(p, metres) : court ? Erisconos.Raise(p, metres) : capital ? Siege.Raise(p, Karribassa.Raise(p, metres)) : metres;
         }
 
         /// <summary>0 dry to 1 wet: where things grow.</summary>

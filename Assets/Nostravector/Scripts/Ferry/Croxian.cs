@@ -44,7 +44,7 @@ namespace Nostravector
             int Of(string[] names, string name) => Mathf.Max(0, Array.IndexOf(names, name));
             var look = new WandererLook
             {
-                callsign = "CROXIAN MASCAR", species = Species.Human, gender = Gender.Male,
+                callsign = "CROXIAN MASCAR", cloak = WandererLook.Imperial, species = Species.Human, gender = Gender.Male,
                 outfit = Of(Array.ConvertAll(w.outfits, o => o.name), "Croxian"), face = Of(Array.ConvertAll(w.faces, f => f.name), "Croxian"), hairStyle = Of(Array.ConvertAll(w.hair, h => h.name), "Short")
             };
             who = new Explorer(PrologueActor.Cast("Croxian Mascar", look, catalog, parent), planet, life) { town = town };

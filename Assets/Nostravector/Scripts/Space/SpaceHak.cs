@@ -33,6 +33,7 @@ namespace Nostravector
                 if (ToJames) return InSol("earth") == null ? "Go back to Sol: James Brown is waiting in Antarctica" : "Fly to the Earth, and set down at the research station";
                 if (ToReturn) return Moon == null ? "Go back to Sol, and tell Charon and Kizna" : on == Moon ? "Talk to Charon and Kizna, beside your ship" : "Go back to Charon, and tell them what happened";
                 if (ToHak) return Janira == null ? "Jump to Janira Proxima: Hak Chompjak is waiting" : on != null && on == Janira ? CityNear < 260f ? "Meet Hak Chompjak on the bridge" : "Fly to Karribassa" : "Land in Karribassa, on Janira Prime";
+                if (Besieged is string next_) return next_;
                 if (ToCygnus) return InSol(Cygnus.World) == null ? "Go back to Sol: the Cygnus Terra Imperius lies over Mercury" : "Fly to Mercury, and board the Cygnus Terra Imperius";
                 return null;
             }
@@ -75,7 +76,11 @@ namespace Nostravector
             else if (ToCoup) StartCoroutine(Meanwhile(8f, NightmareDirector.Coup));
             else if (save.station.erisFallen && !save.station.erisTold) StartCoroutine(Mourns());
             else if (ToCall) StartCoroutine(Transmits(7f));
-            else if (ToJames || ToReturn || ToHak || ToCygnus) StartCoroutine(Reminds(4.5f));
+            else if (ToGrief) StartCoroutine(Grieves(6f));
+            else if (grieved && save.station.orionGone) StartCoroutine(Gone_());
+            else if (ToBack && save.station.hakBack && save.station.karrVision) StartCoroutine(Awakes());
+            else if (ToStart) StartCoroutine(Before_siege(5f));
+            else if (ToJames || ToReturn || ToHak || ToCygnus || ToBack || ToBase) StartCoroutine(Reminds(4.5f));
         }
 
         /// <summary>What it means that Eris has fallen, and who did not live to see it.</summary>
@@ -107,6 +112,8 @@ namespace Nostravector
             }
             else if (ToReturn) ui.Notice("MAIN QUEST", "RETURN TO CHARON AND KIZNA", 5.5f, "They will have heard the station go quiet. Charon is marked in gold");
             else if (ToHak) ui.Notice("MAIN QUEST", "MEET HAK CHOMPJAK IN KARRIBASSA", 5.5f, "On Janira Prime. Janira Proxima is a short jump from Sol");
+            else if (ToBack) { ui.Notice("MAIN QUEST", "RETURN TO HAK CHOMPJAK IN KARRIBASSA", 6f, "On Janira Prime. Janira Proxima is a short jump from Sol"); Sound(ping, 0.4f, 0.8f); }
+            else if (ToBase) { ui.Notice("MAIN QUEST", "END THE BLOCKADE OF JANIRA PRIME", 6f, "Terra Imperia\u2019s base lies a kilometre south of Karribassa"); Sound(ping, 0.4f, 0.8f); if (save.station.siegeWave) StartCoroutine(Worries(9f)); }
             else if (ToCygnus) { ui.Notice("MAIN QUEST", "TAKE THE CYGNUS TERRA IMPERIUS", 6f, "Hawthorne\u2019s flagship lies over Mercury, in Sol. It is marked in gold"); Sound(ping, 0.4f, 0.8f); }
         }
 
@@ -182,14 +189,14 @@ namespace Nostravector
             }
             if (city == null) return;
             city.localPosition = (Vector3)(float3)(CityAt(b) - here);
-            if (ToHak && far > 260f) herald.Between(city.TransformPoint(new Vector3(0f, 0f, Karribassa.Pad)), city.TransformPoint(new Vector3(0f, 420f, Karribassa.Pad)), Mathf.Max(1.6f, far * 0.012f), 0.5f + 0.12f * Mathf.Sin(Time.time * 1.6f)); else herald.Hide();
+            if (ToAudience && far > 260f) herald.Between(city.TransformPoint(new Vector3(0f, 0f, Karribassa.Pad)), city.TransformPoint(new Vector3(0f, 420f, Karribassa.Pad)), Mathf.Max(1.6f, far * 0.012f), 0.5f + 0.12f * Mathf.Sin(Time.time * 1.6f)); else herald.Hide();
         }
 
         /// <summary>Who is about there. One in a frame. True when somebody was put there just now.</summary>
         bool Citizens()
         {
             if (city == null || (city.position - feet).sqrMagnitude > 230f * 230f) return false;
-            if (save.station.hakCalled && Puts("hak", city, new Vector3(0f, 0f, Karribassa.Bridge + 0.6f), 0f, true, Of_(Species.Chompy, "HakChompjak"))) return true;
+            if (save.station.hakCalled && !(ToBase && !save.station.siegeDecided) && Puts("hak", city, new Vector3(0f, 0f, Karribassa.Bridge + 0.6f), 0f, true, Of_(Species.Chompy, "HakChompjak"))) return true;
             for (int i = save.station.hakCalled ? 0 : 2; i < Karribassa.People.Length; i++)
             {
                 var (at, turn) = Karribassa.People[i];
@@ -203,6 +210,7 @@ namespace Nostravector
 
         IEnumerator Emperor()
         {
+            if (ToBack) { yield return Returned(); yield break; }
             bool fresh = !save.station.hakMet;
             var lines = fresh ? Karribassa.Meeting : Karribassa.Again;
             Attends(true);

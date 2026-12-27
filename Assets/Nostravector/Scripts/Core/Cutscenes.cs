@@ -35,7 +35,9 @@ namespace Nostravector
             new Cut { id = Nightmare, chapter = "Chapter III", name = "THE NIGHTMARE", about = "Above the Earth", scene = "Nightmare", reached = s => s.station.nightmare && NightmareFile.Exists(s.look.species) },
             new Cut { id = "sol", chapter = "Chapter III", name = "THE GRAND IMPERARCH COMES TO MARS", about = "Mars  \u00b7  The plain below Olympus Mons", scene = "Nightmare", film = "Sol", reached = s => s.station.imperarch },
             new Cut { id = "rise", chapter = "Chapter III", name = "THE PONTIFEX MAXIMUS", about = "The Southern Ocean  \u00b7  Hawthorne takes back what is his", scene = "Nightmare", film = "Rise", reached = s => s.station.jamesRisen },
-            new Cut { id = "coup", chapter = "Chapter III", name = "THE FALL OF ERIS", about = "The Citadel el Erisconos  \u00b7  Alexia comes home", scene = "Nightmare", film = "Coup", reached = s => s.station.erisFallen }
+            new Cut { id = "coup", chapter = "Chapter III", name = "THE FALL OF ERIS", about = "The Citadel el Erisconos  \u00b7  Alexia comes home", scene = "Nightmare", film = "Coup", reached = s => s.station.erisFallen },
+            new Cut { id = "vision", chapter = "Chapter III", name = "TEN MINUTES FROM NOW", about = "Karribassa  \u00b7  What you saw on the bridge", scene = "Nightmare", film = "Vision", reached = s => s.station.karrVision },
+            new Cut { id = "grief", chapter = "Chapter III", name = "CLOSE THE CHANNEL", about = "Aboard the Nostra  \u00b7  Orion was listening", scene = "Nightmare", film = "Grief", reached = s => s.station.orionGone }
         };
 
         /// <summary>The one that is on, from the moment its scene is loaded until the menu is back. Null while the game is only a game.</summary>

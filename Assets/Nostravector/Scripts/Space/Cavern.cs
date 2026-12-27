@@ -36,6 +36,8 @@ namespace Nostravector
         public readonly bool deep;
         /// <summary>One of the decks of the Cygnus Terra Imperius, or her bridge (Cygnus.cs).</summary>
         public readonly bool aboard;
+        /// <summary>Terra Imperia's base on Janira Prime, under the open sky (Siege.cs).</summary>
+        public readonly bool camp;
         public readonly List<Room> rooms = new List<Room>(), path = new List<Room>();
         public readonly List<Glow> glows = new List<Glow>();
         public readonly List<Thing> things = new List<Thing>();
@@ -56,9 +58,10 @@ namespace Nostravector
         {
             this.floor = floor;
             deep = floor == Crypt.Floor;
-            aboard = floor > Crypt.Floor;
-            look = aboard ? Cygnus.Of(floor) : deep ? Crypt.Look : Olympus.Of(floor);
-            throne = floor is Olympus.Floors or Crypt.Floor or Cygnus.Bridge;
+            camp = floor == Siege.Floor;
+            aboard = floor > Crypt.Floor && !camp;
+            look = camp ? Siege.Look : aboard ? Cygnus.Of(floor) : deep ? Crypt.Look : Olympus.Of(floor);
+            throne = camp || floor is Olympus.Floors or Crypt.Floor or Cygnus.Bridge;
             var luck = new System.Random(9100 + floor * 7919);
             if (throne) Chamber(); else if (aboard) Berths(luck); else Maze(luck);
         }
@@ -175,7 +178,7 @@ namespace Nostravector
         void Torch(Vector3 at, Vector3 way)
         {
             torches.Add((at + new Vector3(0f, 2.35f, 0f), way));
-            glows.Add(new Glow { at = at + way * 0.75f + new Vector3(0f, 2.9f, 0f), colour = look.lamp, bright = 2.6f * look.light, reach = 14f, fire = !aboard });
+            glows.Add(new Glow { at = at + way * (camp ? -0.1f : 0.75f) + new Vector3(0f, 2.9f, 0f), colour = look.lamp, bright = 2.6f * look.light, reach = 14f, fire = !aboard });
         }
 
         // ------------------------------------------------------------ a deck of the Cygnus
@@ -252,12 +255,14 @@ namespace Nostravector
             down = new Vector3(0f, 0f, 0.4f); downWay = Vector3.forward;
             up = Seat + new Vector3(-13.5f, 0f, -9.5f); upWay = (Centre - up).normalized;
             // There is only one way in, and it is the way out
-            if (deep || aboard) { up = down; upWay = downWay; }
+            if (deep || aboard || camp) { up = down; upWay = downWay; }
             for (int i = 0; i < 3; i++)
                 foreach (float s in new[] { -1f, 1f }) Torch(new Vector3(s * (HallWide - 0.35f), 0f, 5f + i * 9f), new Vector3(-s, 0f, 0f));
             // Braziers around the ring, with the throne between two of them
             for (int i = 0; i < 10; i++)
             {
+                // In the base nothing stands in the way of those who come in by the gate
+                if (camp && i is 0 or 9) continue;
                 float a = (i + 0.5f) * Mathf.PI * 0.2f + Mathf.PI;
                 var at = Centre + new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * 21.4f;
                 Put(at, 0.75f, Pillar);
@@ -375,6 +380,7 @@ namespace Nostravector
         public const float Brow = 4.6f;
         public float Roof(float x, float z)
         {
+            if (camp) return 60f;
             if (aboard && !throne) return Brow + 1.5f * Mathf.Clamp01(ToWall(x, z) / 2.4f);
             if (!throne) { float u = Mathf.Clamp01(ToWall(x, z) / 8f); return Brow + 4.2f * u * (2f - u); }
             float r = new Vector2(x - Centre.x, z - Centre.z).magnitude;

@@ -56,6 +56,17 @@ namespace Nostravector.EditorTools
         [UnityEditor.MenuItem("Tools/Nostravector/The Cygnus/5 Tigris", false, 5)] static void CygnusTigris() => Watch("cygnustigris");
         [UnityEditor.MenuItem("Tools/Nostravector/The Cygnus/6 At her helm", false, 6)] static void CygnusHelm() => Watch("cygnushelm");
         [UnityEditor.MenuItem("Tools/Nostravector/The Cygnus/Whoever is on the bridge has nearly had enough", false, 20)] static void CygnusNearly() => Nearly();
+        // The siege of Janira Prime, once the Cygnus is taken (Scripts/Space/SpaceSiege.cs and SpaceCamp.cs)
+        const string Siege_ = "Tools/Nostravector/The siege of Janira Prime/";
+        [UnityEditor.MenuItem(Siege_ + "1 Back to Hak Chompjak", false, 0)] static void SiegeBack() => Watch("siege");
+        [UnityEditor.MenuItem(Siege_ + "2 The vision", false, 1)] static void SiegeVision() => SpacePreview.Roll(NightmareDirector.Vision);
+        [UnityEditor.MenuItem(Siege_ + "3 His rage and his prayer", false, 2)] static void SiegeRage() => Watch("siegerage");
+        [UnityEditor.MenuItem(Siege_ + "4 They land", false, 3)] static void SiegeLand() => Watch("siegeland");
+        [UnityEditor.MenuItem(Siege_ + "5 The base", false, 4)] static void SiegeBase() => Watch("siegebase");
+        [UnityEditor.MenuItem(Siege_ + "6 Croxian and Malia", false, 5)] static void SiegeGenerals() => Watch("siegegenerals");
+        [UnityEditor.MenuItem(Siege_ + "7 Orion, if his son is dead", false, 6)] static void SiegeGrief() => SpacePreview.Roll(NightmareDirector.Grief);
+        [UnityEditor.MenuItem(Siege_ + "Both of them have nearly had enough", false, 20)]
+        static void SiegeNearly() { foreach (string who in new[] { "pont", "consort" }) { var one = Of(who); if (one != null) one.GetType().GetField("health", All).SetValue(one, 40f); } }
         /// <summary>While it plays: through the curtain, and later on one blow from the end.</summary>
         [UnityEditor.MenuItem(Entry + "Go to him", false, 40)] static void Meets() => Do("feet", new Vector3(0f, 0f, 41f));
         [UnityEditor.MenuItem(Entry + "He has nearly had enough", false, 41)]

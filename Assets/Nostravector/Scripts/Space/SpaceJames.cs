@@ -220,7 +220,7 @@ namespace Nostravector
             yield return null;
             for (float t = 0f; t < length + 0.5f; t += Time.deltaTime)
             {
-                if (cave == null || pont == null && corpse == null) yield break;
+                if (cave == null || pont == null && corpse == null && !parley) yield break;
                 if (Skips_()) { skipped_ = true; break; }
                 if (Onward_()) { if (t >= line.text.Length * rate) break; t = line.text.Length * rate; }
                 folk.Type(line.text, (int)(t / rate));
@@ -695,7 +695,7 @@ namespace Nostravector
             k.wound += hurt;
             impacts.Hit(k.Chest, new Vector3(gap.x, 0f, gap.y).normalized, Blood_, Mathf.Clamp01(hurt / 70f));
             if (k.wound > k.most * 0.075f && k.who.frail == 0 && k.does is Pont.Does.Stalks or Pont.Does.Rests) { k.wound = 0f; k.actor.Flinch(0f, 0.8f); Rest_(0.7f); }
-            if (k.health <= 0f) { k.health = 0f; StartCoroutine(k.who == Double ? Unmasked() : Falls_()); }
+            if (k.health <= 0f) { k.health = 0f; if (k.who == Reaper) { Vector3 chest = k.Chest; Bends("croxian"); return chest; } StartCoroutine(k.who == Double ? Unmasked() : Falls_()); }
             else if (k.phase == 1 && k.health < k.most * 0.64f) Grows(2);
             else if (k.phase == 2 && k.health < k.most * 0.32f) Grows(3);
             return k.Chest;

@@ -88,13 +88,14 @@ namespace Nostravector
                 else amber.Hide();
             }
             Capital();
+            Blockade_(dt);
             Figures(dt);
         }
 
         /// <summary>They have just stepped out. On Charon somebody has been waiting for that.</summary>
         void Settles(Heavens.Body b)
         {
-            if (b != null && b == Janira && ToHak) StartCoroutine(Welcomes());
+            if (b != null && b == Janira && ToAudience && !(save.station.hakBack && save.station.karrVision)) StartCoroutine(Welcomes());
             if (b != Moon || !Warned) return;
             // In front of her and off to the side where they come out, wherever it is most level
             var way = Vector3.zero;
@@ -168,6 +169,8 @@ namespace Nostravector
             public float turn, yaw;
             /// <summary>They turn to whoever comes near.</summary>
             public bool minds;
+            /// <summary>One of the companions, who moves as they always do and only has something to say here.</summary>
+            public Companion mate;
             public Vector3 Face => actor.Head.position + new Vector3(0f, 0.08f, 0f);
         }
         readonly List<Figure> figures = new List<Figure>();
@@ -192,7 +195,8 @@ namespace Nostravector
         void Figures(float dt)
         {
             bool here_ = doing == Doing.Ashore && walker != null && inside == null;
-            for (int i = figures.Count - 1; i >= 0; i--) if (!here_ || figures[i].root == null || (figures[i].root.position - feet).sqrMagnitude > 260f * 260f) Dismisses(figures[i]);
+            figures.RemoveAll(f => f.mate != null && (!here_ || !attends || f.actor == null));
+            for (int i = figures.Count - 1; i >= 0; i--) if (figures[i].mate == null) if (!here_ || figures[i].root == null || (figures[i].root.position - feet).sqrMagnitude > 260f * 260f) Dismisses(figures[i]);
             if (!here_) return;
             // One in a frame, so that nobody notices
             if (reactor != null)
@@ -214,6 +218,7 @@ namespace Nostravector
             }
             foreach (var f in figures)
             {
+                if (f.mate != null) { f.yaw = f.actor.yaw; continue; }
                 var a = f.actor;
                 a.ground = Onto(f.root.TransformPoint(f.spot)).at;
                 var to = feet - a.ground;
@@ -237,6 +242,7 @@ namespace Nostravector
         void CourtMark(Vector3 from)
         {
             if (on == null) return;
+            FortMark(from);
             if (on == Eris && Warned)
             {
                 var at = transform.rotation * (Vector3)(float3)(CourtAt(on) - here);
@@ -244,7 +250,7 @@ namespace Nostravector
                 if (Who_("nyrexia") is Figure n && far < 150f) { float to = (n.actor.ground - from).magnitude; if (to > 6f) ui.Mark(view, n.Face + new Vector3(0f, 0.7f, 0f), "NYREXIA ERISCONOS", $"{to:N0} m", Violet); }
                 else if (far > 110f && (ToEris || far < 900f)) ui.Mark(view, at + new Vector3(0f, 30f, 0f), "CITADEL EL ERISCONOS", (ToEris ? "Nyrexia  \u00b7  " : "") + Metres(far), Violet);
             }
-            else if (on == Janira && ToHak)
+            else if (on == Janira && ToAudience)
             {
                 if (Who_("hak") is Figure h) { float to = (h.actor.ground - from).magnitude; if (to > 6f) ui.Mark(view, h.Face + new Vector3(0f, 0.8f, 0f), "HAK CHOMPJAK", Metres(to), Gold); }
                 else { var at = transform.rotation * (Vector3)(float3)(CityAt(on) - here); ui.Mark(view, at + new Vector3(0f, 30f, 0f), "KARRIBASSA", Metres((at - from).magnitude), Gold); }
@@ -260,10 +266,11 @@ namespace Nostravector
         void CourtMark(Action<double3, float, string, Color> mark)
         {
             if (ToJames && InSol("earth") is Heavens.Body earth) mark(earth.at, earth.radius, "Earth  \u00b7  James Brown", Gold);
-            if (Janira is Heavens.Body j && (ToHak || math.length(CityAt(j) - here) < 4000.0))
+            if (Janira is Heavens.Body j && (ToAudience || ToBase || math.length(CityAt(j) - here) < 4000.0))
             {
                 bool near_ = Vector3.Dot((Vector3)(float3)math.normalize(here - j.at), Karribassa.Way) > j.radius / (float)math.length(here - j.at) * 0.96f;
-                if (near_) mark(CityAt(j), 0f, ToHak ? "Karribassa  \u00b7  Hak Chompjak" : "Karribassa", ToHak ? Gold : Royal); else mark(j.at, j.radius, "Janira Prime  \u00b7  Hak Chompjak", Gold);
+                if (near_) mark(CityAt(j), 0f, ToAudience ? "Karribassa  \u00b7  Hak Chompjak" : "Karribassa", ToAudience || ToBase ? Gold : Royal); else mark(j.at, j.radius, ToBase ? "Janira Prime  \u00b7  The blockade" : "Janira Prime  \u00b7  Hak Chompjak", Gold);
+                if (ToBase && near_) mark(FortAt(j), 0f, "Terra Imperia\u2019s base", Blood_);
             }
             if (ToMoon && Moon is Heavens.Body c) mark(c.at, c.radius, "Charon  \u00b7  Main quest", Gold);
             if (!ToEris || !(Eris is Heavens.Body e)) return;
@@ -281,7 +288,8 @@ namespace Nostravector
             else if (on == Janira)
             {
                 if (Near_("hak", "hak", 3.6f)) { offer = "Talk to Hak Chompjak V"; does = () => StartCoroutine(Emperor()); }
-                else if (ToHak && toShip < 13f && math.length(CityAt(on) - shipAt) > 400.0) { offer = "Board your ship"; does = Helms; }
+                else if (ToBase && (FortNear < 60f || rover_ != null && Flat(rover_.position - feet).magnitude < 5f)) Fort_(ref offer, ref does);
+                else if ((ToAudience || ToBase) && toShip < 13f && math.length(CityAt(on) - shipAt) > 400.0) { offer = "Board your ship"; does = Helms; }
             }
             else if (on == Eris)
             {
@@ -355,7 +363,8 @@ namespace Nostravector
             var side = new Vector3(way.y, 0f, -way.x);
             foreach (var c in party.All)
             {
-                if (!c.Shown || (c.who.at - feet).magnitude > 30f) continue;
+                if (!c.Shown || (c.who.at - feet).magnitude > 30f || c == party.Staying) continue;
+                if (c == f.mate) { var her = c; c.led = () => attends ? new Wish { face = Direction(Flat(feet) - Flat(her.who.at)) } : (Wish?)null; c.who.actor.Wield(null); continue; }
                 n++;
                 c.who.Put(Onto(feet + side * (1.1f + 0.9f * n) + new Vector3(way.x, 0f, way.y) * (0.5f + 0.35f * n)).at, facing);
                 // They stand there and listen until it is over
@@ -375,7 +384,7 @@ namespace Nostravector
             speaks = f; angleOf = angle; saidFor = 0f;
             if (clip != null) { voice_.clip = clip; voice_.volume = GameSettings.Master; voice_.Play(); }
             f.actor.Body.Speak(voice_, line.text, length);
-            folk.Speak(line.who == "hak" ? "HAK CHOMPJAK V" : CompanionFile.Get(line.who).name.ToUpperInvariant(), false);
+            folk.Speak(line.who == "hak" ? "HAK CHOMPJAK V" : line.who == "orion-thomas" ? "YOUNG THOMAS HAWTHORNE" : CompanionFile.Get(line.who).name.ToUpperInvariant(), false);
             yield return null;
             for (float t = 0f; t < length + 0.4f; t += Time.deltaTime)
             {
@@ -405,6 +414,11 @@ namespace Nostravector
                 0 => (me_ + dir * (1.7f - 0.04f * t) - side * 0.95f + new Vector3(0f, 0.28f, 0f), face - new Vector3(0f, 0.12f, 0f), 38f),
                 1 => (face + dir * (1.75f - 0.03f * t) - side * 0.6f, face, 32f),
                 2 => (feet + dir * (1.9f - 0.05f * t) - side * 2.4f + new Vector3(0f, 1.25f, 0f), f.actor.ground + new Vector3(0f, 1.25f, 0f), 46f),
+                // Hak Chompjak in his rage, from below and with all the city behind him, and on his knees
+                5 => (f.actor.ground + dir * (3.4f - 0.05f * t) + side * 1.5f + new Vector3(0f, 0.85f, 0f), face - new Vector3(0f, 0.35f, 0f), 42f),
+                6 => (f.actor.ground + dir * (2.3f + 0.06f * t) - side * 0.9f + new Vector3(0f, 0.95f, 0f), face - new Vector3(0f, 0.05f, 0f), 44f),
+                7 => (f.actor.ground + dir * (2.4f - 0.03f * t) - side * 1.0f + new Vector3(0f, 0.75f, 0f), f.actor.ground + new Vector3(0f, 0.95f, 0f), 40f),
+                8 => (f.actor.ground + dir * (6.4f + 0.10f * t) + side * 2.6f + new Vector3(0f, 0.8f, 0f), f.actor.ground + new Vector3(0f, 4.4f, 0f), 58f),
                 3 => (face - dir * 1.5f - side * (0.95f - 0.02f * t) + new Vector3(0f, 0.22f, 0f), me_ - new Vector3(0f, 0.1f, 0f), 40f),
                 _ => (feet + dir * (9f - 0.25f * t) - side * 3.2f + new Vector3(0f, 0.9f, 0f), f.actor.ground + new Vector3(0f, 13f, 0f), 66f)
             };

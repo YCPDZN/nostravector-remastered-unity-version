@@ -23,6 +23,10 @@ namespace Nostravector
         /// <summary>Somebody from the story in the body they have there, by the name of their prefab. Empty for everybody else.</summary>
         public string person = "";
 
+        /// <summary>Terra Imperia's black, for the capes of those who lead it. Nobody else has a say about the colour of theirs, and no save knows it.</summary>
+        [NonSerialized] public UnityEngine.Color? cloak;
+        public static readonly UnityEngine.Color Imperial = new UnityEngine.Color32(0x15, 0x16, 0x1B, 0xFF);
+
         public WandererLook Clone() => (WandererLook)MemberwiseClone();
     }
 }

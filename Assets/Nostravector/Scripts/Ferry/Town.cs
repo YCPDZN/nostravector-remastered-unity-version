@@ -129,7 +129,7 @@ namespace Nostravector
             look.callsign = who;
             var body = PrologueActor.Cast(who, look, catalog, transform);
             if (armour.HasValue) body.Body.Dye(armour.Value, trim ?? armour.Value);
-            if (!cape) body.Body.WearCape(false);
+            if (!cape && look?.cloak == null) body.Body.WearCape(false);
             body.pace = 0f;
             body.gameObject.SetActive(false);
             return cast[who] = body;
