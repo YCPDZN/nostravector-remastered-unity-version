@@ -6,6 +6,12 @@ When the user writes **NOSTRA**, they want to carry on with the unfinished space
 check that branch out and read `NOSTRA.md` there. It says what is done, what is left and how it was tested.
 If that branch or file is gone, the update is finished; ask what they want next.
 
+## Keyword: IRIENEVERLIED
+
+When the user writes **IRIENEVERLIED**, they want to start on the longer Chapter IV. Read `IRIENEVERLIED.md`: on `main`, or on the
+branch `irieneverlied` if it is not merged yet. It says where the story stands, what they have decided and what is still open.
+The outline of the chapter comes from them.
+
 ## How this user works
 
 - Short, casual messages. Answer briefly and in plain words.
