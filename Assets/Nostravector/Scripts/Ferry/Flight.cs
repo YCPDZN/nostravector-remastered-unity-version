@@ -350,6 +350,8 @@ namespace Nostravector
             var one = foes.Find(f => !f.down);
             var two = foes.Find(f => !f.down && f != one);
             float mine = Mathf.Clamp01(health / Full);
+            // They have shouted all there is to shout about how it begins and how it ends. In between they have words of their own.
+            if (Quiet_) party.Battle(came && one != null, mine, dt, false, false);
             if (one == null) ui.Duel(Hawthorne, 1f, 1f, mine, 1f, Vector3.zero, false, false, false, null, 55, save.growth.Level);
             else ui.Duel(one.name, one.Left, 1f, mine, 1f, Vector3.zero, false, false, false, null, 20, save.growth.Level);
             ui.Second(two?.name ?? (one != null ? Hawthorne : null), two != null ? 20 : 55, save.growth.Level);
@@ -431,7 +433,11 @@ namespace Nostravector
         }
         Foe Before(Vector3 at, float heading, float further) => foes.Find(f => !f.down && InReach(at, heading, further, f.who.at));
 
-        void Hits(Foe f, float much, bool burning)
+        /// <summary>Nobody is shouting, and nobody is about to.</summary>
+        bool Quiet_ => shouts.Count == 0 && shoutUntil <= 0f && playing == null;
+
+        /// <param name="by">Whose blow it was, if it came from somebody who fights beside the player.</param>
+        void Hits(Foe f, float much, bool burning, Companion by = null)
         {
             f.heart -= much;
             f.wounded = 0.3f;
@@ -447,6 +453,8 @@ namespace Nostravector
             f.who.Put(On(f.who.at), f.who.heading);
             sound(thud, 1f);
             if (f.name == Son && foes.Exists(o => !o.down)) Shout(General, 5);
+            // Nobody boasts of Orion's son
+            else if (f.name != Son && Quiet_) party.Felled(by);
         }
 
         /// <summary>How somebody who came along fights beside them.</summary>
@@ -470,14 +478,14 @@ namespace Nostravector
             if (!ally.drawn) { ally.drawn = true; ally.cuts = 0; ally.next = Random.Range(0.2f, 0.8f); }
             var (grip, matter) = Arms.Of(ally.who.Weapon);
             float reach = Arms.Reach(grip), close = 1.8f + reach;
-            if (body.Struck && InReach(c.at, c.heading, reach, foe.who.at)) Hits(foe, 7f + 0.30f * Arms.Bite(grip, matter), body.Burning);
+            if (body.Struck && InReach(c.at, c.heading, reach, foe.who.at)) Hits(foe, 7f + 0.30f * Arms.Bite(grip, matter), body.Burning, ally.who);
             // Nico has a pistol as well, and nothing to say about it
             if (ally.who.file.id == "nico" && far > 4f && far < 18f && Time.time > shotAt)
             {
                 shotAt = Time.time + Random.Range(1.6f, 2.6f);
                 tracerAt = Time.time; tracerFrom = body.Palm; tracerTo = foe.who.at + new Vector3(0f, 1.2f, 0f);
                 sound(bang, 0.35f);
-                Hits(foe, 6f, false);
+                Hits(foe, 6f, false, ally.who);
                 if (foe.down) return new Wish();
             }
             ally.next -= Time.deltaTime;
@@ -498,6 +506,7 @@ namespace Nostravector
         {
             Mine = true;
             shouts.Clear();
+            party.Hush(true);
             ui.EndDuel();
             ui.Second(null);
             heartRate = 0f;
@@ -537,7 +546,7 @@ namespace Nostravector
         {
             if (Time.time < shoutUntil) return;
             if (shoutUntil > 0f) { shoutUntil = 0f; ui.Hush(); }
-            if (shouts.Count == 0 || playing != null) return;
+            if (shouts.Count == 0 || playing != null || party.Speaking) return;
             var (who, text, file) = shouts.Dequeue();
             var clip = Resources.Load<AudioClip>("Ferry/" + file);
             float length = clip != null ? clip.length : 1.2f + text.Length * 0.055f;
@@ -575,6 +584,7 @@ namespace Nostravector
             shouts.Clear();
             shoutUntil = 0f;
             voice.Stop();
+            party.Hush(true);
             cornered = false;
             ui.EndDuel();
             ui.Second(null);

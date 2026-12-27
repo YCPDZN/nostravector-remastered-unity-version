@@ -277,6 +277,7 @@ namespace Nostravector
             ui.Prompt(null);
             ui.Letterbox(true);
             folk.EndDuel();
+            party?.Hush(true);
             regards = khaz.at;
             var stand = new Vector3(Mathf.Clamp(feet.x, -3f, 3f), 0f, Mathf.Max(feet.z, Cavern.HallLong + 7f));
             feet = stand;
@@ -727,6 +728,7 @@ namespace Nostravector
         void Barks(Olympus.Line line)
         {
             var clip = Resources.Load<AudioClip>(Olympus.Recording(line.voice));
+            party?.Hush();
             if (clip != null) { voice_.clip = clip; voice_.volume = GameSettings.Master; voice_.Play(); }
             khaz.actor.Body.Speak(voice_, line.text, clip != null ? clip.length : 3f);
             ui.Speak("KHAZGLAR", line.text);
@@ -750,6 +752,7 @@ namespace Nostravector
             scripted = staged = true;
             skipped_ = false;
             khaz.fights = false;
+            party?.Hush(true);
             khaz.Set(Khaz.Does.Kneels);
             khaz.up = 0f; khaz.pace = 0f;
             var a = khaz.actor;

@@ -1,0 +1,575 @@
+{
+ "plain": true,
+ "gentle": true,
+ "ink": "#D0343A",
+ "flare": "#FF2A1A",
+ "faded": -4,
+ "pulse": 0.95,
+ "haze": 0.45,
+ "cast": [
+  { "id": "hawthorne", "who": "THOMAS HAWTHORNE", "species": "Human", "outfit": "Hawthorne", "face": "Hawthorne", "style": "Buzzed", "beard": true, "cape": "#15161B" },
+  { "id": "army", "who": "TERRA IMPERIA", "voice": true },
+  { "id": "t0_0", "species": "Human", "army": "Terra Imperia", "rifle": "Terra Imperia", "goggles": true, "spare": true },
+  { "id": "t0_1", "species": "Human", "army": "Terra Imperia", "rifle": "Terra Imperia" },
+  { "id": "t0_2", "species": "Human", "army": "Terra Imperia", "rifle": "Terra Imperia" },
+  { "id": "t0_3", "species": "Human", "army": "Terra Imperia", "rifle": "Terra Imperia", "female": true, "goggles": true },
+  { "id": "t0_4", "species": "Human", "army": "Terra Imperia", "rifle": "Terra Imperia" },
+  { "id": "t0_5", "species": "Human", "army": "Terra Imperia", "rifle": "Terra Imperia" },
+  { "id": "t0_6", "species": "Human", "army": "Terra Imperia", "rifle": "Terra Imperia", "goggles": true },
+  { "id": "t0_7", "species": "Human", "army": "Terra Imperia", "rifle": "Terra Imperia" },
+  { "id": "t0_8", "species": "Human", "army": "Terra Imperia", "rifle": "Terra Imperia", "spare": true },
+  { "id": "t1_0", "species": "Human", "army": "Terra Imperia", "rifle": "Terra Imperia", "spare": true },
+  { "id": "t1_1", "species": "Human", "army": "Terra Imperia", "rifle": "Terra Imperia", "goggles": true },
+  { "id": "t1_2", "species": "Human", "army": "Terra Imperia", "rifle": "Terra Imperia" },
+  { "id": "t1_3", "species": "Human", "army": "Terra Imperia", "rifle": "Terra Imperia" },
+  { "id": "t1_4", "species": "Human", "army": "Terra Imperia", "rifle": "Terra Imperia", "goggles": true },
+  { "id": "t1_5", "species": "Human", "army": "Terra Imperia", "rifle": "Terra Imperia" },
+  { "id": "t1_6", "species": "Human", "army": "Terra Imperia", "rifle": "Terra Imperia", "female": true },
+  { "id": "t1_7", "species": "Human", "army": "Terra Imperia", "rifle": "Terra Imperia", "goggles": true },
+  { "id": "t1_8", "species": "Human", "army": "Terra Imperia", "rifle": "Terra Imperia", "spare": true },
+  { "id": "t2_0", "species": "Human", "army": "Terra Imperia", "rifle": "Terra Imperia", "spare": true },
+  { "id": "t2_1", "species": "Human", "army": "Terra Imperia", "rifle": "Terra Imperia" },
+  { "id": "t2_2", "species": "Human", "army": "Terra Imperia", "rifle": "Terra Imperia", "female": true, "goggles": true },
+  { "id": "t2_3", "species": "Human", "army": "Terra Imperia", "rifle": "Terra Imperia" },
+  { "id": "t2_4", "species": "Human", "army": "Terra Imperia", "rifle": "Terra Imperia" },
+  { "id": "t2_5", "species": "Human", "army": "Terra Imperia", "rifle": "Terra Imperia", "goggles": true },
+  { "id": "t2_6", "species": "Human", "army": "Terra Imperia", "rifle": "Terra Imperia" },
+  { "id": "t2_7", "species": "Human", "army": "Terra Imperia", "rifle": "Terra Imperia" },
+  { "id": "t2_8", "species": "Human", "army": "Terra Imperia", "rifle": "Terra Imperia", "goggles": true, "spare": true },
+  { "id": "t3_0", "species": "Human", "army": "Terra Imperia", "rifle": "Terra Imperia", "goggles": true, "spare": true },
+  { "id": "t3_1", "species": "Human", "army": "Terra Imperia", "rifle": "Terra Imperia" },
+  { "id": "t3_2", "species": "Human", "army": "Terra Imperia", "rifle": "Terra Imperia" },
+  { "id": "t3_3", "species": "Human", "army": "Terra Imperia", "rifle": "Terra Imperia", "goggles": true },
+  { "id": "t3_4", "species": "Human", "army": "Terra Imperia", "rifle": "Terra Imperia" },
+  { "id": "t3_5", "species": "Human", "army": "Terra Imperia", "rifle": "Terra Imperia", "female": true },
+  { "id": "t3_6", "species": "Human", "army": "Terra Imperia", "rifle": "Terra Imperia", "goggles": true },
+  { "id": "t3_7", "species": "Human", "army": "Terra Imperia", "rifle": "Terra Imperia" },
+  { "id": "t3_8", "species": "Human", "army": "Terra Imperia", "rifle": "Terra Imperia", "spare": true },
+  { "id": "t4_0", "species": "Human", "army": "Terra Imperia", "rifle": "Terra Imperia", "spare": true },
+  { "id": "t4_1", "species": "Human", "army": "Terra Imperia", "rifle": "Terra Imperia", "female": true, "goggles": true, "spare": true },
+  { "id": "t4_2", "species": "Human", "army": "Terra Imperia", "rifle": "Terra Imperia", "spare": true },
+  { "id": "t4_3", "species": "Human", "army": "Terra Imperia", "rifle": "Terra Imperia", "spare": true },
+  { "id": "t4_4", "species": "Human", "army": "Terra Imperia", "rifle": "Terra Imperia", "goggles": true, "spare": true },
+  { "id": "t4_5", "species": "Human", "army": "Terra Imperia", "rifle": "Terra Imperia", "spare": true },
+  { "id": "t4_6", "species": "Human", "army": "Terra Imperia", "rifle": "Terra Imperia", "spare": true },
+  { "id": "t4_7", "species": "Human", "army": "Terra Imperia", "rifle": "Terra Imperia", "goggles": true, "spare": true },
+  { "id": "t4_8", "species": "Human", "army": "Terra Imperia", "rifle": "Terra Imperia", "female": true, "spare": true },
+  { "id": "t5_0", "species": "Human", "army": "Terra Imperia", "rifle": "Terra Imperia", "spare": true },
+  { "id": "t5_1", "species": "Human", "army": "Terra Imperia", "rifle": "Terra Imperia", "spare": true },
+  { "id": "t5_2", "species": "Human", "army": "Terra Imperia", "rifle": "Terra Imperia", "goggles": true, "spare": true },
+  { "id": "t5_3", "species": "Human", "army": "Terra Imperia", "rifle": "Terra Imperia", "spare": true },
+  { "id": "t5_4", "species": "Human", "army": "Terra Imperia", "rifle": "Terra Imperia", "female": true, "spare": true },
+  { "id": "t5_5", "species": "Human", "army": "Terra Imperia", "rifle": "Terra Imperia", "goggles": true, "spare": true },
+  { "id": "t5_6", "species": "Human", "army": "Terra Imperia", "rifle": "Terra Imperia", "spare": true },
+  { "id": "t5_7", "species": "Human", "army": "Terra Imperia", "rifle": "Terra Imperia", "spare": true },
+  { "id": "t5_8", "species": "Human", "army": "Terra Imperia", "rifle": "Terra Imperia", "goggles": true, "spare": true }
+ ],
+ "shots": [
+  {
+   "set": "sol",
+   "small": "MEANWHILE",
+   "big": "MARS",
+   "seconds": 4.2,
+   "from": [88, 17, 118],
+   "to": [66, 12, 96],
+   "at": [4, 27, -54],
+   "angle": 46,
+   "place": [
+    { "id": "hawthorne", "x": 0, "y": 0.6, "z": 0, "yaw": 0, "bare": true }
+   ]
+  },
+  {
+   "set": "sol",
+   "lines": [
+    {
+     "who": "hawthorne",
+     "text": "Mars. Our first dream, and our first grave.|Red with the dust of a dead world, and soon red with something else.|It waited a thousand years for humanity. It will not wait one more day for vermin.",
+     "clip": "HawMars_1",
+     "turns": [4.7, 9.65],
+     "pause": 0.35
+    }
+   ],
+   "from": [64, 9, 84],
+   "to": [44, 9, 64],
+   "at": [10, 27, -54],
+   "angle": 46,
+   "place": [
+    { "id": "hawthorne", "x": 0, "y": 0.6, "z": 0, "yaw": 0, "bare": true }
+   ],
+   "look": [2, 14, -30]
+  },
+  {
+   "set": "sol",
+   "lines": [
+    {
+     "who": "hawthorne",
+     "text": "Look at what the Federation has become. A kennel.|Darius throws open the gates and calls the stink of them diplomacy.|Chompies in our markets, Erisians in our nurseries, Grek muttering their prayers in our ports.|He shakes their claws and smiles for the cameras, and he thinks I do not see him wipe his hand afterwards.",
+     "clip": "HawMars_2",
+     "turns": [4.12, 8.72, 15.2],
+     "pause": 0.35
+    }
+   ],
+   "from": [134, 11, 26],
+   "to": [100, 8, 2],
+   "at": [72, 29, -54],
+   "angle": 42,
+   "place": [
+    { "id": "hawthorne", "x": 0, "y": 0.6, "z": 0, "yaw": 0, "bare": true }
+   ]
+  },
+  {
+   "set": "sol",
+   "lines": [
+    {
+     "who": "hawthorne",
+     "text": "Thirty years ago we burned.|We dug our children out of the rubble with our bare hands, and not one xeno came to help.|They watched. They waited to see if we would die.|And when we did not, they came crawling to our door with gifts and lies, sniffing for the weak spot in the wall.",
+     "clip": "HawMars_3",
+     "turns": [2.63, 8.7, 12.4],
+     "pause": 0.35
+    }
+   ],
+   "from": [0, 1.5, 30],
+   "to": [0, 2.3, 14],
+   "at": [0, 3.4, 0],
+   "angle": 38,
+   "place": [
+    { "id": "hawthorne", "x": 0, "y": 0.6, "z": 0, "yaw": 0, "bare": true }
+   ]
+  },
+  {
+   "set": "sol",
+   "lines": [
+    {
+     "who": "hawthorne",
+     "text": "There is no weak spot. There is only me.|And I will not share one breath of our air with things that should never have been born.",
+     "clip": "HawMars_4",
+     "turns": [3.27],
+     "pause": 0.35
+    }
+   ],
+   "from": [1.5, 2.2, 3.0],
+   "to": [0.95, 2.15, 2.3],
+   "at": [0, 2.12, 0],
+   "angle": 36,
+   "place": [
+    { "id": "hawthorne", "x": 0, "y": 0.6, "z": 0, "yaw": 0, "bare": true }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0.05,
+     "act": "thunder"
+    }
+   ]
+  },
+  {
+   "set": "sol",
+   "lines": [
+    {
+     "who": "hawthorne",
+     "text": "We begin with Hak Chompjak.|The blind old lizard on Aridaxx, who smiles at Darius with all those teeth and keeps Eris on a chain.|Nearly four hundred years he has rotted on that throne.|I will drag him off it, and I will let his own people watch him beg.",
+     "clip": "HawMars_5",
+     "turns": [2.33, 8.86, 12.25],
+     "pause": 0.35
+    }
+   ],
+   "from": [6.5, 2.6, 3.4],
+   "to": [4.6, 2.3, 2.6],
+   "at": [0, 2.0, 0],
+   "angle": 36,
+   "place": [
+    { "id": "hawthorne", "x": 0, "y": 0.6, "z": 0, "yaw": 0, "bare": true }
+   ]
+  },
+  {
+   "set": "sol",
+   "lines": [
+    {
+     "who": "hawthorne",
+     "text": "Then Vishara Erisconos.|The pale witch who planted her creatures in our noble houses, to stand over our children while they slept and whisper their secrets home.|A billion years she has crouched on her frozen rock, watching us like a spider.|I will crush her rock to powder and scatter it into the dark.",
+     "clip": "HawMars_6",
+     "turns": [2.43, 10.86, 16.2],
+     "pause": 0.35
+    }
+   ],
+   "from": [-1.5, 2.75, -2.9],
+   "to": [-1.9, 2.95, -3.5],
+   "at": [-0.7, 2.45, 1.6],
+   "angle": 44,
+   "place": [
+    { "id": "hawthorne", "x": 0, "y": 0.6, "z": 0, "yaw": 0, "bare": true }
+   ],
+   "look": [-0.6, 2.35, 2.2]
+  },
+  {
+   "set": "sol",
+   "lines": [
+    {
+     "who": "hawthorne",
+     "text": "And then the rest. The Grek and their faceless god. The things that crawl out of the core.|The wanderer and their pathetic little crew of strays and traitors.|I want them hunted. I want them afraid of the sky. I want every one of them to know my name before the end.",
+     "clip": "HawMars_7",
+     "turns": [6.0, 9.8],
+     "pause": 0.35
+    }
+   ],
+   "from": [-7.5, 8.5, 14],
+   "to": [-5, 6.2, 9.5],
+   "at": [0, 1.9, 0],
+   "angle": 40,
+   "place": [
+    { "id": "hawthorne", "x": 0, "y": 0.6, "z": 0, "yaw": 0, "bare": true }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0.05,
+     "act": "thunder"
+    }
+   ]
+  },
+  {
+   "set": "sol",
+   "lines": [
+    {
+     "who": "hawthorne",
+     "text": "They will run, of course. Vermin always do. Let them.|Every world they flee to, we will burn. Every ship they hide in, we will open to the void.|There will be no surrender, because I will not accept it.|There will be no mercy, because there is none left in me. There will only be the silence after.",
+     "clip": "HawMars_8",
+     "turns": [4.25, 10.4, 14.0],
+     "pause": 0.35
+    }
+   ],
+   "from": [1.25, 1.75, 2.7],
+   "to": [1.0, 1.8, 2.2],
+   "at": [0, 2.15, 0],
+   "angle": 38,
+   "place": [
+    { "id": "hawthorne", "x": 0, "y": 0.6, "z": 0, "yaw": 0, "bare": true }
+   ],
+   "roll": 7
+  },
+  {
+   "set": "sol",
+   "lines": [
+    {
+     "who": "hawthorne",
+     "text": "And Darius. Poor, soft Darius, smiling at monsters while they measure his throat.|When this is done I will stand him in front of the ashes and make him count them.|Then the Federation will finally learn what it costs to choose them over us.",
+     "clip": "HawMars_9",
+     "turns": [8.15, 12.95],
+     "pause": 0.35
+    }
+   ],
+   "from": [6, 2.0, 12],
+   "to": [3, 2.1, 7],
+   "at": [0, 2.0, 0],
+   "angle": 36,
+   "place": [
+    { "id": "hawthorne", "x": 0, "y": 0.6, "z": 0, "yaw": 0, "bare": true, "pitch": 8 }
+   ]
+  },
+  {
+   "set": "sol",
+   "lines": [
+    {
+     "who": "hawthorne",
+     "text": "Earth is mine. Mars is mine.|Every moon, every rock, every breath of air between here and the dark belongs to humanity, and humanity belongs to me.|Let every crawling, chittering, unclean thing that hears this understand.|Sol. Is. MINE!",
+     "clip": "HawMars_10",
+     "turns": [3.55, 12.75, 17.55],
+     "pause": 0.35
+    }
+   ],
+   "from": [0.75, 2.2, 2.3],
+   "to": [1.3, 1.15, 5.6],
+   "at": [0, 2.2, 0],
+   "angle": 38,
+   "place": [
+    { "id": "hawthorne", "x": 0, "y": 0.6, "z": 0, "yaw": 0, "bare": true }
+   ],
+   "look": [0, 2.75, 0],
+   "acts": [
+    {
+     "line": 0,
+     "at": 18.95,
+     "act": "fists",
+     "whom": "hawthorne"
+    },
+    {
+     "line": 0,
+     "at": 19.15,
+     "act": "thunder"
+    }
+   ]
+  },
+  {
+   "set": "sol",
+   "seconds": 3.6,
+   "from": [30, 12, 50],
+   "to": [19, 7.5, 38],
+   "at": [-1, 3, 10],
+   "angle": 44,
+   "place": [
+    { "id": "hawthorne", "x": 0, "y": 0.6, "z": 0, "yaw": 0, "bare": true },
+    { "id": "t0_0", "x": -9.75, "z": 12.0, "yaw": 180 },
+    { "id": "t0_1", "x": -7.45, "z": 12.0, "yaw": 180 },
+    { "id": "t0_2", "x": -5.15, "z": 12.0, "yaw": 180 },
+    { "id": "t0_3", "x": -2.85, "z": 12.0, "yaw": 180 },
+    { "id": "t0_4", "x": -0.55, "z": 12.0, "yaw": 180 },
+    { "id": "t0_5", "x": 1.75, "z": 12.0, "yaw": 180 },
+    { "id": "t0_6", "x": 4.05, "z": 12.0, "yaw": 180 },
+    { "id": "t0_7", "x": 6.35, "z": 12.0, "yaw": 180 },
+    { "id": "t0_8", "x": 8.65, "z": 12.0, "yaw": 180 },
+    { "id": "t1_0", "x": -8.6, "z": 14.7, "yaw": 180 },
+    { "id": "t1_1", "x": -6.3, "z": 14.7, "yaw": 180 },
+    { "id": "t1_2", "x": -4.0, "z": 14.7, "yaw": 180 },
+    { "id": "t1_3", "x": -1.7, "z": 14.7, "yaw": 180 },
+    { "id": "t1_4", "x": 0.6, "z": 14.7, "yaw": 180 },
+    { "id": "t1_5", "x": 2.9, "z": 14.7, "yaw": 180 },
+    { "id": "t1_6", "x": 5.2, "z": 14.7, "yaw": 180 },
+    { "id": "t1_7", "x": 7.5, "z": 14.7, "yaw": 180 },
+    { "id": "t1_8", "x": 9.8, "z": 14.7, "yaw": 180 },
+    { "id": "t2_0", "x": -9.75, "z": 17.4, "yaw": 180 },
+    { "id": "t2_1", "x": -7.45, "z": 17.4, "yaw": 180 },
+    { "id": "t2_2", "x": -5.15, "z": 17.4, "yaw": 180 },
+    { "id": "t2_3", "x": -2.85, "z": 17.4, "yaw": 180 },
+    { "id": "t2_4", "x": -0.55, "z": 17.4, "yaw": 180 },
+    { "id": "t2_5", "x": 1.75, "z": 17.4, "yaw": 180 },
+    { "id": "t2_6", "x": 4.05, "z": 17.4, "yaw": 180 },
+    { "id": "t2_7", "x": 6.35, "z": 17.4, "yaw": 180 },
+    { "id": "t2_8", "x": 8.65, "z": 17.4, "yaw": 180 },
+    { "id": "t3_0", "x": -8.6, "z": 20.1, "yaw": 180 },
+    { "id": "t3_1", "x": -6.3, "z": 20.1, "yaw": 180 },
+    { "id": "t3_2", "x": -4.0, "z": 20.1, "yaw": 180 },
+    { "id": "t3_3", "x": -1.7, "z": 20.1, "yaw": 180 },
+    { "id": "t3_4", "x": 0.6, "z": 20.1, "yaw": 180 },
+    { "id": "t3_5", "x": 2.9, "z": 20.1, "yaw": 180 },
+    { "id": "t3_6", "x": 5.2, "z": 20.1, "yaw": 180 },
+    { "id": "t3_7", "x": 7.5, "z": 20.1, "yaw": 180 },
+    { "id": "t3_8", "x": 9.8, "z": 20.1, "yaw": 180 },
+    { "id": "t4_0", "x": -9.75, "z": 22.8, "yaw": 180 },
+    { "id": "t4_1", "x": -7.45, "z": 22.8, "yaw": 180 },
+    { "id": "t4_2", "x": -5.15, "z": 22.8, "yaw": 180 },
+    { "id": "t4_3", "x": -2.85, "z": 22.8, "yaw": 180 },
+    { "id": "t4_4", "x": -0.55, "z": 22.8, "yaw": 180 },
+    { "id": "t4_5", "x": 1.75, "z": 22.8, "yaw": 180 },
+    { "id": "t4_6", "x": 4.05, "z": 22.8, "yaw": 180 },
+    { "id": "t4_7", "x": 6.35, "z": 22.8, "yaw": 180 },
+    { "id": "t4_8", "x": 8.65, "z": 22.8, "yaw": 180 },
+    { "id": "t5_0", "x": -8.6, "z": 25.5, "yaw": 180 },
+    { "id": "t5_1", "x": -6.3, "z": 25.5, "yaw": 180 },
+    { "id": "t5_2", "x": -4.0, "z": 25.5, "yaw": 180 },
+    { "id": "t5_3", "x": -1.7, "z": 25.5, "yaw": 180 },
+    { "id": "t5_4", "x": 0.6, "z": 25.5, "yaw": 180 },
+    { "id": "t5_5", "x": 2.9, "z": 25.5, "yaw": 180 },
+    { "id": "t5_6", "x": 5.2, "z": 25.5, "yaw": 180 },
+    { "id": "t5_7", "x": 7.5, "z": 25.5, "yaw": 180 },
+    { "id": "t5_8", "x": 9.8, "z": 25.5, "yaw": 180 }
+   ],
+   "acts": [
+    {
+     "at": 0.0,
+     "act": "thunder",
+     "whom": "white"
+    },
+    {
+     "at": 0.0,
+     "act": "fists",
+     "whom": "hawthorne"
+    },
+    {
+     "at": 0.4,
+     "act": "ranks",
+     "whom": "t0_"
+    },
+    {
+     "at": 0.78,
+     "act": "ranks",
+     "whom": "t1_"
+    },
+    {
+     "at": 1.16,
+     "act": "ranks",
+     "whom": "t2_"
+    },
+    {
+     "at": 1.54,
+     "act": "ranks",
+     "whom": "t3_"
+    },
+    {
+     "at": 1.92,
+     "act": "ranks",
+     "whom": "t4_"
+    },
+    {
+     "at": 2.3,
+     "act": "ranks",
+     "whom": "t5_"
+    }
+   ]
+  },
+  {
+   "set": "sol",
+   "lines": [
+    {
+     "who": "army",
+     "text": "HAIL THE GRAND IMPERARCH! HAIL TERRA IMPERIA!",
+     "loud": true,
+     "pause": 0.5
+    }
+   ],
+   "from": [-2.1, 3.4, -3.9],
+   "to": [-2.7, 3.9, -4.9],
+   "at": [0.4, 1.9, 18],
+   "angle": 46,
+   "place": [
+    { "id": "hawthorne", "x": 0, "y": 0.6, "z": 0, "yaw": 0, "bare": true },
+    { "id": "t0_0", "x": -9.75, "z": 12.0, "yaw": 180 },
+    { "id": "t0_1", "x": -7.45, "z": 12.0, "yaw": 180 },
+    { "id": "t0_2", "x": -5.15, "z": 12.0, "yaw": 180 },
+    { "id": "t0_3", "x": -2.85, "z": 12.0, "yaw": 180 },
+    { "id": "t0_4", "x": -0.55, "z": 12.0, "yaw": 180 },
+    { "id": "t0_5", "x": 1.75, "z": 12.0, "yaw": 180 },
+    { "id": "t0_6", "x": 4.05, "z": 12.0, "yaw": 180 },
+    { "id": "t0_7", "x": 6.35, "z": 12.0, "yaw": 180 },
+    { "id": "t0_8", "x": 8.65, "z": 12.0, "yaw": 180 },
+    { "id": "t1_0", "x": -8.6, "z": 14.7, "yaw": 180 },
+    { "id": "t1_1", "x": -6.3, "z": 14.7, "yaw": 180 },
+    { "id": "t1_2", "x": -4.0, "z": 14.7, "yaw": 180 },
+    { "id": "t1_3", "x": -1.7, "z": 14.7, "yaw": 180 },
+    { "id": "t1_4", "x": 0.6, "z": 14.7, "yaw": 180 },
+    { "id": "t1_5", "x": 2.9, "z": 14.7, "yaw": 180 },
+    { "id": "t1_6", "x": 5.2, "z": 14.7, "yaw": 180 },
+    { "id": "t1_7", "x": 7.5, "z": 14.7, "yaw": 180 },
+    { "id": "t1_8", "x": 9.8, "z": 14.7, "yaw": 180 },
+    { "id": "t2_0", "x": -9.75, "z": 17.4, "yaw": 180 },
+    { "id": "t2_1", "x": -7.45, "z": 17.4, "yaw": 180 },
+    { "id": "t2_2", "x": -5.15, "z": 17.4, "yaw": 180 },
+    { "id": "t2_3", "x": -2.85, "z": 17.4, "yaw": 180 },
+    { "id": "t2_4", "x": -0.55, "z": 17.4, "yaw": 180 },
+    { "id": "t2_5", "x": 1.75, "z": 17.4, "yaw": 180 },
+    { "id": "t2_6", "x": 4.05, "z": 17.4, "yaw": 180 },
+    { "id": "t2_7", "x": 6.35, "z": 17.4, "yaw": 180 },
+    { "id": "t2_8", "x": 8.65, "z": 17.4, "yaw": 180 },
+    { "id": "t3_0", "x": -8.6, "z": 20.1, "yaw": 180 },
+    { "id": "t3_1", "x": -6.3, "z": 20.1, "yaw": 180 },
+    { "id": "t3_2", "x": -4.0, "z": 20.1, "yaw": 180 },
+    { "id": "t3_3", "x": -1.7, "z": 20.1, "yaw": 180 },
+    { "id": "t3_4", "x": 0.6, "z": 20.1, "yaw": 180 },
+    { "id": "t3_5", "x": 2.9, "z": 20.1, "yaw": 180 },
+    { "id": "t3_6", "x": 5.2, "z": 20.1, "yaw": 180 },
+    { "id": "t3_7", "x": 7.5, "z": 20.1, "yaw": 180 },
+    { "id": "t3_8", "x": 9.8, "z": 20.1, "yaw": 180 },
+    { "id": "t4_0", "x": -9.75, "z": 22.8, "yaw": 180 },
+    { "id": "t4_1", "x": -7.45, "z": 22.8, "yaw": 180 },
+    { "id": "t4_2", "x": -5.15, "z": 22.8, "yaw": 180 },
+    { "id": "t4_3", "x": -2.85, "z": 22.8, "yaw": 180 },
+    { "id": "t4_4", "x": -0.55, "z": 22.8, "yaw": 180 },
+    { "id": "t4_5", "x": 1.75, "z": 22.8, "yaw": 180 },
+    { "id": "t4_6", "x": 4.05, "z": 22.8, "yaw": 180 },
+    { "id": "t4_7", "x": 6.35, "z": 22.8, "yaw": 180 },
+    { "id": "t4_8", "x": 8.65, "z": 22.8, "yaw": 180 },
+    { "id": "t5_0", "x": -8.6, "z": 25.5, "yaw": 180 },
+    { "id": "t5_1", "x": -6.3, "z": 25.5, "yaw": 180 },
+    { "id": "t5_2", "x": -4.0, "z": 25.5, "yaw": 180 },
+    { "id": "t5_3", "x": -1.7, "z": 25.5, "yaw": 180 },
+    { "id": "t5_4", "x": 0.6, "z": 25.5, "yaw": 180 },
+    { "id": "t5_5", "x": 2.9, "z": 25.5, "yaw": 180 },
+    { "id": "t5_6", "x": 5.2, "z": 25.5, "yaw": 180 },
+    { "id": "t5_7", "x": 7.5, "z": 25.5, "yaw": 180 },
+    { "id": "t5_8", "x": 9.8, "z": 25.5, "yaw": 180 }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0,
+     "act": "fists",
+     "whom": "hawthorne"
+    },
+    {
+     "line": 0,
+     "at": 0.35,
+     "act": "fists",
+     "whom": "t"
+    }
+   ]
+  },
+  {
+   "set": "sol",
+   "small": "TERRA IMPERIA",
+   "big": "THE GRAND IMPERARCH\nHAS COME TO MARS",
+   "seconds": 5.0,
+   "from": [17, 6, 44],
+   "to": [25, 11, 56],
+   "at": [2, 16, -24],
+   "angle": 48,
+   "place": [
+    { "id": "hawthorne", "x": 0, "y": 0.6, "z": 0, "yaw": 0, "bare": true },
+    { "id": "t0_0", "x": -9.75, "z": 12.0, "yaw": 180 },
+    { "id": "t0_1", "x": -7.45, "z": 12.0, "yaw": 180 },
+    { "id": "t0_2", "x": -5.15, "z": 12.0, "yaw": 180 },
+    { "id": "t0_3", "x": -2.85, "z": 12.0, "yaw": 180 },
+    { "id": "t0_4", "x": -0.55, "z": 12.0, "yaw": 180 },
+    { "id": "t0_5", "x": 1.75, "z": 12.0, "yaw": 180 },
+    { "id": "t0_6", "x": 4.05, "z": 12.0, "yaw": 180 },
+    { "id": "t0_7", "x": 6.35, "z": 12.0, "yaw": 180 },
+    { "id": "t0_8", "x": 8.65, "z": 12.0, "yaw": 180 },
+    { "id": "t1_0", "x": -8.6, "z": 14.7, "yaw": 180 },
+    { "id": "t1_1", "x": -6.3, "z": 14.7, "yaw": 180 },
+    { "id": "t1_2", "x": -4.0, "z": 14.7, "yaw": 180 },
+    { "id": "t1_3", "x": -1.7, "z": 14.7, "yaw": 180 },
+    { "id": "t1_4", "x": 0.6, "z": 14.7, "yaw": 180 },
+    { "id": "t1_5", "x": 2.9, "z": 14.7, "yaw": 180 },
+    { "id": "t1_6", "x": 5.2, "z": 14.7, "yaw": 180 },
+    { "id": "t1_7", "x": 7.5, "z": 14.7, "yaw": 180 },
+    { "id": "t1_8", "x": 9.8, "z": 14.7, "yaw": 180 },
+    { "id": "t2_0", "x": -9.75, "z": 17.4, "yaw": 180 },
+    { "id": "t2_1", "x": -7.45, "z": 17.4, "yaw": 180 },
+    { "id": "t2_2", "x": -5.15, "z": 17.4, "yaw": 180 },
+    { "id": "t2_3", "x": -2.85, "z": 17.4, "yaw": 180 },
+    { "id": "t2_4", "x": -0.55, "z": 17.4, "yaw": 180 },
+    { "id": "t2_5", "x": 1.75, "z": 17.4, "yaw": 180 },
+    { "id": "t2_6", "x": 4.05, "z": 17.4, "yaw": 180 },
+    { "id": "t2_7", "x": 6.35, "z": 17.4, "yaw": 180 },
+    { "id": "t2_8", "x": 8.65, "z": 17.4, "yaw": 180 },
+    { "id": "t3_0", "x": -8.6, "z": 20.1, "yaw": 180 },
+    { "id": "t3_1", "x": -6.3, "z": 20.1, "yaw": 180 },
+    { "id": "t3_2", "x": -4.0, "z": 20.1, "yaw": 180 },
+    { "id": "t3_3", "x": -1.7, "z": 20.1, "yaw": 180 },
+    { "id": "t3_4", "x": 0.6, "z": 20.1, "yaw": 180 },
+    { "id": "t3_5", "x": 2.9, "z": 20.1, "yaw": 180 },
+    { "id": "t3_6", "x": 5.2, "z": 20.1, "yaw": 180 },
+    { "id": "t3_7", "x": 7.5, "z": 20.1, "yaw": 180 },
+    { "id": "t3_8", "x": 9.8, "z": 20.1, "yaw": 180 },
+    { "id": "t4_0", "x": -9.75, "z": 22.8, "yaw": 180 },
+    { "id": "t4_1", "x": -7.45, "z": 22.8, "yaw": 180 },
+    { "id": "t4_2", "x": -5.15, "z": 22.8, "yaw": 180 },
+    { "id": "t4_3", "x": -2.85, "z": 22.8, "yaw": 180 },
+    { "id": "t4_4", "x": -0.55, "z": 22.8, "yaw": 180 },
+    { "id": "t4_5", "x": 1.75, "z": 22.8, "yaw": 180 },
+    { "id": "t4_6", "x": 4.05, "z": 22.8, "yaw": 180 },
+    { "id": "t4_7", "x": 6.35, "z": 22.8, "yaw": 180 },
+    { "id": "t4_8", "x": 8.65, "z": 22.8, "yaw": 180 },
+    { "id": "t5_0", "x": -8.6, "z": 25.5, "yaw": 180 },
+    { "id": "t5_1", "x": -6.3, "z": 25.5, "yaw": 180 },
+    { "id": "t5_2", "x": -4.0, "z": 25.5, "yaw": 180 },
+    { "id": "t5_3", "x": -1.7, "z": 25.5, "yaw": 180 },
+    { "id": "t5_4", "x": 0.6, "z": 25.5, "yaw": 180 },
+    { "id": "t5_5", "x": 2.9, "z": 25.5, "yaw": 180 },
+    { "id": "t5_6", "x": 5.2, "z": 25.5, "yaw": 180 },
+    { "id": "t5_7", "x": 7.5, "z": 25.5, "yaw": 180 },
+    { "id": "t5_8", "x": 9.8, "z": 25.5, "yaw": 180 }
+   ],
+   "acts": [
+    {
+     "at": 0,
+     "act": "fists",
+     "whom": "hawthorne"
+    },
+    {
+     "at": 0,
+     "act": "fists",
+     "whom": "t"
+    }
+   ]
+  }
+ ]
+}

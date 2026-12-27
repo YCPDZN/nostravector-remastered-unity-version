@@ -303,8 +303,8 @@ namespace Nostravector
         {
             double off = Off(farm);
             if (Told.called && !Told.lions && lions == null && Standing(farm) && off < 170.0) lions = Hungry();
-            if (lions == null) return;
-            if (!Standing(farm) || off > 420.0) { lions.Remove(); lions = null; EndFight(); Sheathe(); return; }
+            if (lions == null) { party.Battle(false, 1f, dt); return; }
+            if (!Standing(farm) || off > 420.0) { party.Hush(true); lions.Remove(); lions = null; EndFight(); Sheathe(); return; }
 
             bool fights = Among;
             lions.Tick(dt, fights ? player : null);
@@ -321,6 +321,7 @@ namespace Nostravector
             }
             else if (fought) EndFight();
             Cover();
+            party.Battle(fights && lions.Left > 0, Mathf.Clamp01(health / Full), dt);
 
             if (lions.Left == 0 && !Told.lions)
             {
@@ -364,7 +365,9 @@ namespace Nostravector
             if (!Among) return false;
             var (grip, matter) = Arms.Of(camp.InHand);
             float hurt = Difficulties.DamageDealt(8f + Arms.Bite(grip, matter) * (1f + 1.15f * player.actor.Charged) * (player.actor.Combo == 2 ? 1.35f : 1f) * Levels.Might(save.growth.Level - 1));
+            int were = lions.Left;
             if (!(lions.Struck(player.at, player.heading, further, hurt) is Vector3 at)) return false;
+            if (lions.Left < were) party.Felled(null);
             sound(player.actor.Burning ? sear : thud, 0.9f);
             life.Burst(at, 0.25f, 5);
             jolt = Mathf.Max(jolt, 0.5f);
@@ -375,6 +378,7 @@ namespace Nostravector
         IEnumerator Mauled()
         {
             Mine = true;
+            party.Hush(true);
             ui.EndDuel();
             heartRate = 0f;
             ui.Letterbox(true);
@@ -435,10 +439,12 @@ namespace Nostravector
             float reach = Arms.Reach(grip), close = 1.8f + reach;
 
             // The blow of the last frame.
+            int were = lions.Left;
             if (body.Struck && lions.Struck(c.at, c.heading, reach, (6f + 0.48f * Arms.Bite(grip, matter)) * (body.Combo == 2 ? 1.35f : 1f) * Levels.Might(ally.who.Gained)) is Vector3 hit)
             {
                 sound(body.Burning ? sear : thud, 0.7f);
                 life.Burst(hit, 0.2f, 4);
+                if (lions.Left < were) party.Felled(ally.who);
                 if (!(lions.Nearest(c.at, 20f) is Vector3 other)) return new Wish();
                 lion = other;
             }

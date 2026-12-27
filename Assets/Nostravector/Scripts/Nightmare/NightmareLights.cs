@@ -17,6 +17,8 @@ namespace Nostravector
         int most, drifting;
         /// <summary>How fast they come down, for snow. 0 for what rises.</summary>
         float falls;
+        /// <summary>What carries them along. Whatever leaves the field with it comes in again on the other side.</summary>
+        Vector3 wind;
         Bounds field;
         float seed;
 
@@ -44,8 +46,9 @@ namespace Nostravector
         }
 
         /// <summary>So many of them rise through this field, over and over, or fall through it.</summary>
-        public Motes Drift(int count, Bounds where, float falling = 0f)
+        public Motes Drift(int count, Bounds where, float falling = 0f, Vector3 blows = default)
         {
+            wind = blows;
             field = where;
             falls = falling;
             drifting = Mathf.Min(count, most);
@@ -88,7 +91,9 @@ namespace Nostravector
                 var m = all[i];
                 if (i < drifting)
                 {
-                    m.at += (m.way + new Vector3(Mathf.PerlinNoise(t * 0.7f + i, seed) - 0.5f, 0f, Mathf.PerlinNoise(seed, t * 0.7f + i) - 0.5f) * 1.4f) * dt;
+                    m.at += (m.way + new Vector3(Mathf.PerlinNoise(t * 0.7f + i, seed) - 0.5f, 0f, Mathf.PerlinNoise(seed, t * 0.7f + i) - 0.5f) * 1.4f + wind * (0.7f + 0.6f * Mathf.Repeat(i * 0.618f, 1f))) * dt;
+                    if (wind.x != 0f) m.at.x = field.min.x + Mathf.Repeat(m.at.x - field.min.x, field.size.x);
+                    if (wind.z != 0f) m.at.z = field.min.z + Mathf.Repeat(m.at.z - field.min.z, field.size.z);
                     if (falls > 0f ? m.at.y < field.min.y : m.at.y > field.max.y) m = Risen(falls > 0f ? 1f : 0f);
                 }
                 else

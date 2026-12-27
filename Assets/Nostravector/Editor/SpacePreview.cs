@@ -3,11 +3,11 @@ using UnityEditor.SceneManagement;
 
 namespace Nostravector.EditorTools
 {
-    /// <summary>Plays the trial, or space with a full purse, without having got there. No save is touched.</summary>
+    /// <summary>Plays the trial, Hawthorne on Mars, or space with a full purse, without having got there. No save is touched.</summary>
     static class SpacePreview
     {
         const string Space = "Assets/Nostravector/Scenes/" + SpaceDirector.Here + ".unity", Film = "Assets/Nostravector/Scenes/" + NightmareDirector.Here + ".unity";
-        const string OfSpace = "Tools/Nostravector/Preview space", OfTrial = "Tools/Nostravector/Preview the trial";
+        const string OfSpace = "Tools/Nostravector/Preview space", OfTrial = "Tools/Nostravector/Preview the trial", OfSol = "Tools/Nostravector/Preview Hawthorne on Mars";
 
         [UnityEditor.MenuItem(OfSpace)]
         static void Fly()
@@ -18,11 +18,16 @@ namespace Nostravector.EditorTools
         [UnityEditor.MenuItem(OfSpace, true)] static bool CanFly() => Can(Space);
 
         [UnityEditor.MenuItem(OfTrial)]
-        static void Watch()
+        static void Watch() => Roll(NightmareDirector.Trial);
+        [UnityEditor.MenuItem(OfSol)]
+        static void Land() => Roll(NightmareDirector.Sol);
+        [UnityEditor.MenuItem(OfSol, true)] static bool CanLand() => Can(Film);
+
+        static void Roll(string film)
         {
             SessionState.SetInt(NightmareDirector.Preview, (int)Species.Human);
             SessionState.SetString(NightmareDirector.PreviewFrom, "");
-            SessionState.SetString(NightmareDirector.PreviewFilm, NightmareDirector.Trial);
+            SessionState.SetString(NightmareDirector.PreviewFilm, film);
             Play(Film);
         }
         [UnityEditor.MenuItem(OfTrial, true)] static bool CanWatch() => Can(Film);
