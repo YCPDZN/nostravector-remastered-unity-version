@@ -81,11 +81,30 @@ namespace Nostravector
         public int pontifexHunts, sisterHunts;
         /// <summary>The choices that will be remembered, by the names in Core/Fate.cs.</summary>
         public List<string> chosenWell = new List<string>(), chosenBadly = new List<string>();
-        /// <summary>Chapter III: Thomas Hawthorne is beaten, and the ridge is behind the main menu again. Nothing sets it yet; his last fight will.</summary>
+        /// <summary>Chapter III: Thomas Hawthorne is dead, and the ridge is behind the main menu again. NightmareDirector.cs sets it.</summary>
         public bool hawthorneBeaten;
-        /// <summary>Chapter IV: after the ambush they lay as dead for two years, and those are over. Nothing sets it yet; the ambush will.</summary>
+        /// <summary>
+        /// Chapter III, the War of Restoration: Hak Chompjak has called it; Hawthorne has raged, and Silas Brennan has left him; Nox Imperia
+        /// stands with them; Charon and Kizna have come along; Alexia Erisconos is beaten, and her sister has Eris again; Thomas Hawthorne
+        /// is on his knees; and Sol is free. NightmareDirector.cs sets those that end with a film.
+        /// </summary>
+        public bool warCalled, fractured, noxAllied, robotsAlong, alexiaBeaten, erisFree, hawthorneDown, solFree;
+        /// <summary>From the call to the end of it.</summary>
+        public bool AtWar => warCalled && !solFree;
+        /// <summary>
+        /// Chapter III, once Sol is free: the jumps they have made with the Nostra since then. On the fifth something comes aboard, and she
+        /// is lost: that is where Chapter IV begins, adrift in the escape pod. Darius Ancin has told whose work it was, and then they have
+        /// come down somewhere, died, and been found by Archamus. NightmareDirector.cs sets the last two.
+        /// </summary>
+        public int warps;
+        public bool nostraLost, betrayed, landfall;
+        /// <summary>In the pod, and nowhere yet.</summary>
+        public bool Adrift => nostraLost && !landfall;
+        /// <summary>Who was with them on the Nostra. They got away without the wanderer, and wait for the day the story brings them back.</summary>
+        public List<Comrade> parted = new List<Comrade>();
+        /// <summary>Chapter IV: after they were found they lay as dead for two years, and those are over. Nothing sets it yet; the waking on Archiostal will.</summary>
         public bool timeSkip;
-        /// <summary>The siege of Sol: Silas Brennan has broken with Hawthorne, and Venus is Nox Imperia's. Nothing sets it yet; the siege will.</summary>
+        /// <summary>The siege of Sol: Silas Brennan has broken with Hawthorne, and Venus is Nox Imperia's. NightmareDirector.cs sets it.</summary>
         public bool noxImperia;
         /// <summary>
         /// They were Terra Imperia's and have left it: James Brown below the research station, Tigris on the Cygnus Terra Imperius, Malia de Toro and

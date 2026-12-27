@@ -135,6 +135,14 @@ namespace Nostravector
         /// <summary>Thomas Hawthorne's flagship, once she is taken, and the small ship that goes down for her: she is too long for any station.</summary>
         public const int Cygnus = -200001, Lander = -200002;
 
+        /// <summary>All that is left of the Nostra. It has no decks (EscapePod.cs).</summary>
+        public const int Pod = -200003;
+        public static ShipDesign OfPod() => new ShipDesign
+        {
+            number = Pod, name = "escape pod", kind = "ESCAPE POD", make = ShipDesign.Make.Courier, grade = 0, inner = false, outer = false, shape = new Vector3(0.44f, 0.68f, 0.44f), hull = EscapePod.White, trim = Items.Hex(0xD3D8DF),
+            engine = EscapePod.Flame, speed = 190f, pulse = 8200f * 2.6f, turn = 76f, armour = 60f, range = 2600
+        };
+
         public static ShipDesign OfCygnus() => new ShipDesign
         {
             number = Cygnus, name = "Cygnus Terra Imperius", kind = "FLAGSHIP", make = ShipDesign.Make.Flagship, grade = 3, shape = new Vector3(6f, 6f, 6f), hull = Items.Hex(0x565C66), trim = Items.Hex(0x86101A), engine = new Color(1f, 0.48f, 0.16f),

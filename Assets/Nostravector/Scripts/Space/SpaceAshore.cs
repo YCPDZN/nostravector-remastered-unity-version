@@ -121,6 +121,7 @@ namespace Nostravector
             space.ground = new Grounded { world = b.world.id, x = way.x, y = way.y, z = way.z, yaw = Yaw(way, turn) };
             for (; black < 1f; black = Mathf.MoveTowards(black, 1f, Time.deltaTime / 0.35f)) { ui.Black = black; yield return null; }
             Ashore(b, true);
+            Fell();
         }
 
         /// <summary>A direction on the ground as one number, so that it can be kept: degrees from where the north pole is.</summary>
@@ -204,6 +205,7 @@ namespace Nostravector
             if (gate == null && !out_ && b == Mars && Seeks && math.length(HutAt(b) - here) < 60.0) { var hut = transform.rotation * (Vector3)(float3)(HutAt(b) - here); facing = orbit = Mathf.Atan2(hut.x, hut.z) * Mathf.Rad2Deg; }
             if (gate == null && b == Eris && math.length(CourtAt(b) - here) < 110.0) { var hall = transform.rotation * (Vector3)(float3)(CourtAt(b) - here); facing = orbit = Mathf.Atan2(hall.x, hall.z) * Mathf.Rad2Deg; }
             if (gate == null && b == Janira && math.length(CityAt(b) - here) < 160.0) { var hall = transform.rotation * (Vector3)(float3)(CityAt(b) - here); facing = orbit = Mathf.Atan2(hall.x, hall.z) * Mathf.Rad2Deg; }
+            if (gate == null && !out_ && Bastion.On(b.world.id) is Bastion camp_ && camp_ != Bastion.Janira && Stands(camp_) && math.length(PostAt(camp_, b) - here) < 160.0) { var hall = transform.rotation * (Vector3)(float3)(PostAt(camp_, b) - here); facing = orbit = Mathf.Atan2(hall.x, hall.z) * Mathf.Rad2Deg; }
             if (out_) { var north = transform.rotation * (Facing(way, 0f) * Vector3.forward); facing = orbit = Mathf.Atan2(north.x, north.z) * Mathf.Rad2Deg; }
             tilt = 5f;
             placed = false;
@@ -321,7 +323,7 @@ namespace Nostravector
             if (find != null) { offer = $"Dig out {find.many} {Items.Called(find.id)}"; does = () => Dig(find); }
             else if (toShip < 13f) { offer = $"Take off in the {Ship.name}"; does = () => StartCoroutine(Rise()); }
             if (find == null && Beside() is ResidentAgent near) { offer = $"Talk to {Speech.Name(near.who.look.callsign)}"; does = () => StartTalking(near); }
-            else if (find == null && AtRamp(up)) { offer = $"Go aboard the {Ship.name}"; does = () => StartCoroutine(Boards(99, "ramp")); }
+            else if (find == null && Ship.number != Decks.Pod && AtRamp(up)) { offer = $"Go aboard the {Ship.name}"; does = () => StartCoroutine(Boards(99, "ramp")); }
             else Offers(ref offer, ref does, find == null);
             if (find == null && !AtRamp(up)) Hermit_(ref offer, ref does, toShip);
             Court_(ref offer, ref does, toShip);

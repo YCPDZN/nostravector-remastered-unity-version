@@ -34,6 +34,7 @@ namespace Nostravector
                 bool here_ = on != null && on == Janira;
                 if (ToBack) return Janira == null ? "Jump to Janira Proxima, and return to Hak Chompjak" : here_ ? CityNear < 260f ? "Return to Hak Chompjak, on the bridge" : "Fly to Karribassa" : "Return to Hak Chompjak in Karribassa, on Janira Prime";
                 if (ToStart) return "Something is coming";
+                if (Restoring is string war) return war;
                 if (ToBase) return Janira == null ? "Go back to Janira Prime, and end the blockade" : here_ ? FortNear < 260f ? "Storm Terra Imperia\u2019s base" : "End the blockade: take Terra Imperia\u2019s base, south of Karribassa" : "Land in Karribassa, and end the blockade of Janira Prime";
                 return null;
             }
@@ -359,45 +360,47 @@ namespace Nostravector
         Transform fort, rover_, rover2;
         Streak flare_;
         float patrolIn = 40f;
-        bool sieging, sallying;
+        bool sallying;
+        string anthem;
         int landed_ = 300;
-        AudioClip siegeTheme;
 
-        double3 FortAt(Heavens.Body b) => b.at + (double3)(float3)Siege.Way * (double)(b.radius + Karribassa.Level);
+        /// <summary>The base that is near, of those that stand (Bastion.cs).</summary>
+        Bastion post;
+        double3 FortAt(Heavens.Body b) => PostAt(Bastion.Janira, b);
         float FortNear => fort != null && walker != null ? (fort.position - feet).magnitude : 99999f;
         static readonly Vector3 RoverAt = new Vector3(-7.4f, 0f, 13.2f), RoverBack = new Vector3(6.2f, 0f, 40f), GateAt = new Vector3(0f, 0f, Siege.Ring + 2.4f);
 
         /// <summary>Every frame, once it is known where the middle of the scene is.</summary>
         void Blockade_(float dt)
         {
-            var b = inside == null && ToBase ? Janira : null;
-            float far = b == null ? 1e9f : (float)math.length(FortAt(b) - here);
-            if (fort != null && far > 3300f) { Destroy(fort.gameObject); fort = null; flare_ = null; rover2 = null; }
-            if (fort == null && far < 2800f)
+            if (wings.Count > 0 && doing is Doing.Ashore or Doing.Delves) Parts_wings();
+            var (near, far) = inside == null ? Nearest_() : (null, 1e9f);
+            if (near != post || fort != null && far > 3300f) { if (fort != null) Destroy(fort.gameObject); fort = null; flare_ = null; rover2 = null; post = near; }
+            var b = post != null ? World(post) : null;
+            if (fort == null && b != null && far < 2800f)
             {
-                fort = Fort.Build(transform);
-                fort.localRotation = Facing(Siege.Way, Siege.Turn);
-                flare_ = Streak.Begin(fort, Blood_, Streak.Kind.Stripe, "Beacon");
-                rover2 = Fort.Rover(fort);
-                rover2.localPosition = RoverBack; rover2.localRotation = Quaternion.Euler(0f, 24f, 0f);
+                fort = Fort.Build(transform, post);
+                fort.localRotation = Facing(post.way, post.turn);
+                flare_ = Streak.Begin(fort, Hue(post), Streak.Kind.Stripe, "Beacon");
+                if (post == Bastion.Janira) { rover2 = Fort.Rover(fort); rover2.localPosition = RoverBack; rover2.localRotation = Quaternion.Euler(0f, 24f, 0f); }
             }
             if (fort != null)
             {
-                fort.localPosition = (Vector3)(float3)(FortAt(b) - here);
+                fort.localPosition = (Vector3)(float3)(PostAt(post, b) - here);
                 flare_.Between(fort.TransformPoint(new Vector3(0f, 6f, 0f)), fort.TransformPoint(new Vector3(0f, 460f, 0f)), Mathf.Max(1.6f, far * 0.010f), 0.55f + 0.2f * Mathf.Sin(Time.time * 2.2f));
             }
             if (rover_ != null && !ToBase) { Destroy(rover_.gameObject); rover_ = null; }
             if (rover_ == null && ToBase && city != null) { rover_ = Fort.Rover(city); rover_.localPosition = RoverAt; rover_.localRotation = Quaternion.Euler(0f, 160f, 0f); }
 
-            bool here_ = ToBase && !leaving && (cave != null && cave.camp || doing == Doing.Ashore && on != null && on == Janira);
-            if (here_ != sieging)
+            string song = Anthem();
+            if (song != anthem)
             {
-                siegeTheme ??= here_ ? Resources.Load<AudioClip>("Siege/Siege_of_Janira_Prime") : null;
-                if (here_ && siegeTheme != null) { sieging = true; AudioDirector.Instance?.Haunt(siegeTheme, 0.75f); }
-                else if (sieging) { sieging = false; AudioDirector.Instance?.Unhaunt(); }
+                var theme = song != null ? Resources.Load<AudioClip>(song) : null;
+                anthem = song;
+                if (theme != null) AudioDirector.Instance?.Haunt(theme, 0.75f); else AudioDirector.Instance?.Unhaunt();
             }
 
-            bool ashore = here_ && cave == null && party != null;
+            bool ashore = !leaving && Hostile(post) && doing == Doing.Ashore && on != null && on == World(post) && cave == null && party != null;
             if (ashore && bout.On != sallying)
             {
                 sallying = bout.On;
@@ -407,7 +410,7 @@ namespace Nostravector
             else if (!ashore) sallying = false;
             if (!ashore || bout.On || ambush.On || attends || pause.Open || (patrolIn -= dt) > 0f) return;
             // The first of them come for the city itself, and later there are patrols everywhere
-            bool first = !save.station.siegeWave;
+            bool first = post == Bastion.Janira && !save.station.siegeWave;
             var men = new List<Stranger>();
             for (int i = first ? 6 : Random.Range(2, 5); i > 0; i--) men.Add(Loyalists.Soldier(landed_++, save.growth.Level, catalog));
             if (!ambush.Lands(men)) { patrolIn = 4f; return; }
@@ -466,7 +469,7 @@ namespace Nostravector
                 return new Vector3(to.x, q.y, to.z);
             }
             p = Out(fort, Vector3.zero, Siege.Ring + 0.6f, p);
-            p = Out(fort, RoverBack, 1.7f, p);
+            if (rover2 != null) p = Out(fort, RoverBack, 1.7f, p);
             return rover_ != null ? Out(city, RoverAt, 1.7f, p) : p;
         }
 
@@ -542,6 +545,8 @@ namespace Nostravector
             for (float t = 0f; t < 5.4f; t += Time.deltaTime) yield return null;
             Sound(thud, 0.9f, 0.5f);
             ui.Notice("", "YOUR ACTIONS WILL BE REMEMBERED", 4.6f, "");
+            for (float t = 0f; t < 3f; t += Time.deltaTime) yield return null;
+            if (ToWar) yield return Rouses_all(3f);
         }
     }
 }

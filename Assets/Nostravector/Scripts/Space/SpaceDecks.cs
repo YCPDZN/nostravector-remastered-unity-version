@@ -320,6 +320,10 @@ namespace Nostravector
                 h.deck = h.place.deck;
                 h.at = h.place.spots[h.spot].at;
                 h.left = Random.Range(12f, 80f);
+                // Cut off below, and nobody comes up
+                if (!sealed_ || h.deck != 1) continue;
+                h.place = decks[2].places.First(q => q.spots.Count > 0);
+                (h.deck, h.spot, h.at) = (2, 0, h.place.spots[0].at);
             }
         }
 
@@ -446,6 +450,7 @@ namespace Nostravector
         /// <summary>Everybody's day aboard, whether anybody sees them or not.</summary>
         void Crews(float dt)
         {
+            if (sealed_) return;
             Musters_();
             foreach (var h in hands_)
             {
@@ -585,8 +590,10 @@ namespace Nostravector
             stand.Add(feet);
             foreach (var h in hands_) if (Seen_(h)) stand.Add(new Vector3(h.at.x, 0f, h.at.y));
             foreach (var a in band.Around) stand.Add(a.actor.ground);
+            if (intruder != null) stand.Add(intruder.ground);
             if (rooms.Tick(stand, dt)) Sound(swing, 0.07f, 0.55f);
             Peers(dt);
+            if (sealed_) { Stalks(dt); ui.Prompt(null); return; }
             Mutters();
             if (bout.On || talkingTo != null || dozes || airborne || Pocketed || ui.SheetOpen || ui.MapOpen || ui.PlanOpen) { ui.Prompt(null); return; }
 

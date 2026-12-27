@@ -470,6 +470,7 @@ namespace Nostravector
         /// <summary>What a ship stands on.</summary>
         public static void Legs(Transform ship, ShipDesign d)
         {
+            if (d.number == Decks.Pod) { EscapePod.Legs(ship, Stand); return; }
             var pen = new Pen();
             float l = ShipModel.Length;
             foreach (var p in new[] { new Vector3(0f, 0.075f, 0.30f), new Vector3(-0.075f, 0.085f, -0.22f), new Vector3(0.075f, 0.085f, -0.22f) })

@@ -45,6 +45,8 @@ namespace Nostravector
             public int hair, skin;
             /// <summary>Somebody who is only heard. Nobody stands there.</summary>
             public bool voice;
+            /// <summary>Whose mouth moves with it, if it is somebody's who is there.</summary>
+            public string mouth = "";
             /// <summary>Somebody as they were in the war: a model of its own, by its name in Resources/Nightmare/Cast.</summary>
             public string model = "";
             /// <summary>From the wardrobe of the Humans, by name: clothes, face and hair. Or the army whose uniform they wear.</summary>
@@ -77,6 +79,14 @@ namespace Nostravector
             public bool spare;
             /// <summary>A companion's id: with that one at the wanderer's side, this one is not there.</summary>
             public string unless = "";
+            /// <summary>And the other way round: they are only there if that companion is along.</summary>
+            public string only = "";
+            /// <summary>The colour of eyes that glow: always for whoever is dreaming, and for somebody else while something else looks out of them. And who it is that this one stands behind then.</summary>
+            public string stare = "", haunts = "";
+            /// <summary>Metres from the joint of the head up to those eyes, for faces that nobody has measured.</summary>
+            public float brow = 0.115f;
+            /// <summary>Silas Brennan, under his helmet.</summary>
+            public bool brennan;
         }
 
         /// <summary>Metres and degrees. Nobody who is not named in a shot is in it.</summary>
@@ -87,7 +97,7 @@ namespace Nostravector
             public float x, y, z, yaw;
             /// <summary>
             /// Empty for standing; or "knees", "kneel" for one knee, "down", or "aloft" with what they hold in the air. With their arms:
-            /// "offer", "spread" or "point"; "aim" what they carry, "hug", "rage", "clutch" a hand over an eye, "cradle", on their knees
+            /// "plead", "cower", "grip" somebody by the throat who is "held", and "stab" through somebody who is "impaled"; "offer", "spread" or "point"; "aim" what they carry, "hug", "rage", "clutch" a hand over an eye, "cradle", on their knees
             /// with a child in their arms, or "weep", on their knees with both hands before their eyes. "sky" for somebody who is yet to land, "back" for somebody who was thrown on theirs,
             /// and for those with wings "open", or "hover" over where they would stand. "still" for somebody who was only made to stand.
             /// </summary>
@@ -102,7 +112,9 @@ namespace Nostravector
             /// <summary>Where they walk, if they have a speed.</summary>
             public float toX, toZ, speed;
             /// <summary>As with a role.</summary>
-            public string unless = "";
+            public string unless = "", only = "";
+            /// <summary>Something else looks out of their eyes from the start.</summary>
+            public bool possessed;
 
             /// <summary>The same with something else about it, for what changes during a shot.</summary>
             public Place Now(Action<Place> change) { var p = (Place)MemberwiseClone(); change(p); return p; }
@@ -134,6 +146,7 @@ namespace Nostravector
         /// For the Hamadalians: "ebb", when the sea goes down a step in so many seconds.
         /// For the House of Commons: "doors", when they fly open.
         /// For the plain on Mars: "thunder", lightning and a blow with it, in white if "whom" says so; "ranks", when everybody whose id begins with what is in "whom" is there at once out of a violet light; and "fists", when all of them lift an arm with whatever is in it.
+        /// For Mercury: "beat" with a fist; "impale" and "draw"; "possess" and "release"; "snap" of a neck; "trip"; "lights" and "gate" of the bunker, "bang" on it; "sting", "gasp"; "heart", so many beats a second; "pose", which is in "whom"; and "vanish".
         /// Anywhere: "hush", when the music stops and does not come back; "turn" to somebody; "bow", down on one knee; "ready", with their weapon up; and "omen", when the aurora turns red.
         /// </summary>
         [Serializable]
@@ -181,7 +194,9 @@ namespace Nostravector
             /// <summary>Colours for the cards and the blows from this shot on, where a nightmare goes from one time to another.</summary>
             public string ink = "", flare = "";
             /// <summary>As with a role: this does not happen then.</summary>
-            public string unless = "";
+            public string unless = "", only = "";
+            /// <summary>The camera keeps up with whoever it follows, step by step.</summary>
+            public bool rides;
 
             public Vector3 From => Point(from);
             public Vector3 To => to != null && to.Length > 2 ? Point(to) : From;
@@ -196,6 +211,15 @@ namespace Nostravector
             cast = Array.FindAll(cast, r => r.unless != companion);
             shots = Array.FindAll(shots, s => s.unless != companion);
             foreach (var s in shots) s.place = Array.FindAll(s.place, p => p.unless != companion);
+        }
+
+        /// <summary>Whatever is only there with somebody who may not be along.</summary>
+        public void Needs(Predicate<string> along)
+        {
+            bool Here(string who) => string.IsNullOrEmpty(who) || along(who);
+            cast = Array.FindAll(cast, r => Here(r.only));
+            shots = Array.FindAll(shots, s => Here(s.only));
+            foreach (var s in shots) s.place = Array.FindAll(s.place, p => Here(p.only));
         }
 
         static TextAsset Text(Species whose) => Resources.Load<TextAsset>("Nightmare/" + whose);

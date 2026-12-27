@@ -136,7 +136,7 @@ namespace Nostravector
         /// <summary>The one that goes down to the ground and into a station for her. For all but the Cygnus that is she herself.</summary>
         public ShipDesign Small => number == Decks.Cygnus ? Of(Decks.Lander) : this;
         /// <summary>She came with the story, and nobody can buy her.</summary>
-        public bool Stays => number == Nostra || number == Decks.Cygnus;
+        public bool Stays => number == Nostra || number == Decks.Cygnus || number == Decks.Pod;
         public char Grade => "CBAS"[grade];
 
         static readonly Dictionary<int, ShipDesign> known = new Dictionary<int, ShipDesign>();
@@ -144,7 +144,7 @@ namespace Nostravector
         public static ShipDesign Of(int number)
         {
             if (known.TryGetValue(number, out var d)) return d;
-            return known[number] = number == Nostra ? Herself() : number == Decks.Jewel ? Decks.OfArchamus() : number == Decks.Cygnus ? Decks.OfCygnus() : number == Decks.Lander ? Decks.OfLander() : Built(number);
+            return known[number] = number == Nostra ? Herself() : number == Decks.Jewel ? Decks.OfArchamus() : number == Decks.Cygnus ? Decks.OfCygnus() : number == Decks.Lander ? Decks.OfLander() : number == Decks.Pod ? Decks.OfPod() : Built(number);
         }
 
         static ShipDesign Herself() => new ShipDesign
@@ -281,8 +281,8 @@ namespace Nostravector
             this.save = save;
             save.space ??= new SpaceSave();
             save.space.parcel ??= new Parcel(); save.space.ground ??= new Grounded(); save.space.cleared ??= new List<string>(); save.space.dug ??= new List<string>();
-            // The Nostra is always there. She came with the story, and she is not for sale.
-            if (!Space.ships.Exists(s => s.number == ShipDesign.Nostra)) Space.ships.Insert(0, new OwnedShip());
+            // The Nostra is always there, for as long as there is one. She came with the story, and she is not for sale.
+            if (save.station?.nostraLost != true && !Space.ships.Exists(s => s.number == ShipDesign.Nostra)) Space.ships.Insert(0, new OwnedShip());
             Space.flying = Mathf.Clamp(Space.flying, 0, Space.ships.Count - 1);
         }
 
@@ -339,6 +339,8 @@ namespace Nostravector
 
         /// <summary>One that the story gives them. There is always room for her.</summary>
         public void Grants(int number) { if (!Has(number)) Space.ships.Add(new OwnedShip { number = number }); }
+        /// <summary>She is gone for good, and they fly another one.</summary>
+        public void Loses(int number, int instead) { Grants(instead); Space.ships.RemoveAll(s => s.number == number); Fly(Slot(instead)); }
         public int Slot(int number) => Space.ships.FindIndex(s => s.number == number);
         public void Fly(int slot) { if (slot < Count) Space.flying = slot; }
         public void Earn(int credits) => Space.credits += credits;

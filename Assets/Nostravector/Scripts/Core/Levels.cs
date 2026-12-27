@@ -98,7 +98,7 @@ namespace Nostravector
             ("town", 40, p => p.town), ("clue", 80, p => p.clue), ("daniel", 350, p => p.daniel), ("arrested", 60, p => p.arrested), ("hawthorne", 100, p => p.hawthorne), ("summoned", 250, p => p.summoned), ("vision", 100, p => p.vision),
             ("khazglar", 1200, p => p.khazglar), ("charonMet", 200, p => p.charonMet), ("nyrexia", 300, p => p.nyrexia),
             ("james.beaten", 900, p => p.jamesBeaten), ("charonBack", 250, p => p.charonBack), ("hakMet", 300, p => p.hakMet),
-            ("cygnus.fake", 300, p => p.cygnusFake), ("cygnus", 1200, p => p.cygnusTaken), ("hakBack", 300, p => p.hakPrayed), ("siege", 1500, p => p.siegeWon)
+            ("cygnus.fake", 300, p => p.cygnusFake), ("cygnus", 1200, p => p.cygnusTaken), ("hakBack", 300, p => p.hakPrayed), ("siege", 1500, p => p.siegeWon), ("nox", 700, p => p.noxAllied), ("robots", 400, p => p.robotsAlong), ("eris.free", 1300, p => p.erisFree), ("war", 2000, p => p.solFree)
         };
 
         /// <summary>

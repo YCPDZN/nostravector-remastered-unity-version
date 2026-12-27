@@ -211,7 +211,7 @@ namespace Nostravector
         /// <summary>A soldier for a deck, dressed and armed.</summary>
         (PrologueActor body, string name, bool woman) Enlists(MarsBeasts.Sort sort, int number)
         {
-            var s = Loyalists.Soldier(number, cave.camp ? Siege.Level : Cygnus.LevelOf(cave.floor), catalog);
+            var s = Loyalists.Soldier(number, cave.camp ? cave.bastion.level : Cygnus.LevelOf(cave.floor), catalog);
             string name = Speech.Name(s.look.callsign);
             var body = PrologueActor.Cast(name, s.look, catalog, inside);
             body.Wield(sort.arms);

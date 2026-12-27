@@ -4,12 +4,53 @@ using UnityEngine;
 namespace Nostravector
 {
     /// <summary>
-    /// Terra Imperia's base on Janira Prime: a ring of black walls with four towers, tents, banners and a command post. The same pen draws it as it
+    /// Terra Imperia's base on Janira Prime, and the others of its kind (Bastion.cs): a ring of black walls with four towers, tents, banners and a command post. The same pen draws it as it
     /// stands on the world, with its gate shut, and as they fight in it (CampView.cs). In here its middle is at zero and its gate at -z.
     /// </summary>
     public static class Fort
     {
-        static readonly Color Black = Items.Hex(0x17171D), Plate = Items.Hex(0x2A2A33), Steel = Items.Hex(0x4A4C57), Crimson = Items.Hex(0x7A0F19), Cloth = Items.Hex(0x3A2A30), Bag = Items.Hex(0x5A4C46), Brass = Items.Hex(0x9A7434), Red = new Color(1f, 0.16f, 0.13f), Warm = new Color(1f, 0.74f, 0.46f), Blue = new Color(0.42f, 0.74f, 1f);
+        /// <summary>Drawn for Nox Imperia: the same walls, painted over in black and cold blue, with the night on every banner.</summary>
+        public static bool Night { get; private set; }
+        /// <summary>Whatever is drawn in there is drawn for whoever holds that base.</summary>
+        public static void For(Bastion whose, System.Action draw) { Night = whose != null && whose.nox; try { draw(); } finally { Night = false; } }
+
+        static Color Two(Color his, Color theirs) => Night ? theirs : his;
+        static Color Black => Two(Items.Hex(0x17171D), Items.Hex(0x101218));
+        static Color Plate => Two(Items.Hex(0x2A2A33), Items.Hex(0x20252F));
+        static Color Steel => Two(Items.Hex(0x4A4C57), Items.Hex(0x46505E));
+        static Color Crimson => Two(Items.Hex(0x7A0F19), Items.Hex(0x10263E));
+        static Color Cloth => Two(Items.Hex(0x3A2A30), Items.Hex(0x232A38));
+        static Color Red => Two(new Color(1f, 0.16f, 0.13f), new Color(0.16f, 0.66f, 1f));
+        static readonly Color Bag = Items.Hex(0x5A4C46), Brass = Items.Hex(0x9A7434), Warm = new Color(1f, 0.74f, 0.46f), Blue = new Color(0.42f, 0.74f, 1f);
+
+        /// <summary>
+        /// The banner of Nox Imperia: one of his, painted over. His crimson still shows at the edges and at the hem, and where the black
+        /// diamond was there is an eclipse: a dark moon with a thin cold ring of light.
+        /// </summary>
+        public static void DrawNox(Pen pen)
+        {
+            Color was = Items.Hex(0x5A0C14), night = Items.Hex(0x0C1322), light = new Color(0.36f, 0.78f, 1f);
+            const int Folds = 8;
+            const float Wide = 1.72f, Long = 7.2f;
+            float Out_(float x, float down) => 0.16f * down * Mathf.Sin(x * 2.6f + 0.6f);
+            Vector3 P(float x, float down) => new Vector3(x, -down * (Long - 0.8f + 0.8f * Mathf.Abs(x) / Wide), Out_(x, down));
+            for (int i = 0; i < Folds; i++)
+                for (int k = 0; k < 6; k++)
+                {
+                    float x0 = -Wide + 2f * Wide * i / Folds, x1 = -Wide + 2f * Wide * (i + 1) / Folds, u0 = k / 6f, u1 = (k + 1) / 6f;
+                    Vector3 a = P(x0, u1), b = P(x0, u0), c = P(x1, u0), d = P(x1, u1);
+                    // They were in a hurry, and the brush did not reach everywhere
+                    bool bare = i == 0 || i == Folds - 1 || k == 5 && i % 3 != 1;
+                    pen.Paint(Pen.Shade(bare ? was : night, pen.Next(0.88f, 1.12f))).Quad(a, b, c, d).Quad(d, c, b, a);
+                }
+            var m = new Vector3(0f, -2.9f, 0.24f);
+            void Disc(float r, float ahead) { for (int i = 0; i < 28; i++) { float a0 = i * Mathf.PI / 14f, a1 = (i + 1) * Mathf.PI / 14f; Vector3 q = m + new Vector3(0f, 0f, ahead), p0 = q + new Vector3(Mathf.Cos(a0), Mathf.Sin(a0), 0f) * r, p1 = q + new Vector3(Mathf.Cos(a1), Mathf.Sin(a1), 0f) * r; pen.Triangle(q, p1, p0); pen.Triangle(q, p0, p1); } }
+            pen.Shine(light); Disc(1.12f, 0f);
+            pen.Paint(night); Disc(1.02f, 0.02f);
+            // Brighter on one side, the way an eclipse is before it ends
+            pen.Shine(light);
+            for (int i = 0; i < 9; i++) { float a = (18f + i * 8f) * Mathf.Deg2Rad; pen.Box(m + new Vector3(Mathf.Cos(a) * 1.07f, Mathf.Sin(a) * 1.07f, 0.03f), Vector3.one * (0.10f + 0.06f * Mathf.Sin(i * Mathf.PI / 8f))); }
+        }
         /// <summary>Half as wide as the way in, and how far out the walls stand.</summary>
         public const float Half = 7.7f, Out = 29.4f;
 
@@ -99,7 +140,7 @@ namespace Nostravector
             pen.Within(at, turn);
             pen.Paint(Black).Tube(Vector3.zero, new Vector3(0f, tall + 0.5f, 0f), 0.13f, 0.09f, 7).Tube(new Vector3(-1.8f * size, tall, 0.14f), new Vector3(1.8f * size, tall, 0.14f), 0.07f, 0.07f, 6).Shine(Red).Box(0f, tall + 0.6f, 0f, 0.16f, 0.16f, 0.16f);
             pen.Within(new Vector3(0f, tall, 0.24f), Vector3.right * size, Vector3.up * size, Vector3.forward * size);
-            NightmareSets.DrawImperial(pen);
+            if (Night) DrawNox(pen); else NightmareSets.DrawImperial(pen);
             pen.Frame = had;
         }
 
@@ -151,19 +192,25 @@ namespace Nostravector
             pen.Frame = had;
         }
 
-        public static Transform Build(Transform parent)
+        /// <param name="whose">The one on Janira Prime without it.</param>
+        public static Transform Build(Transform parent, Bastion whose = null)
         {
-            var root = new GameObject(Siege.Name).transform;
+            whose ??= Bastion.Janira;
+            var root = new GameObject(whose.name).transform;
             root.SetParent(parent, false);
             var pen = new Pen().Seed(217);
-            // Its gate looks north, at the city
+            // Its gate looks north, before the world turns it
             pen.At(Vector3.zero, 180f);
-            pen.Paint(Items.Hex(0x3A3038)).Tube(new Vector3(0f, -0.6f, 0f), new Vector3(0f, 0.05f, 0f), 37f, 36f, 40).Box(new Vector3(0f, -0.25f, -41f), new Vector3(13f, 0.6f, 16f));
-            Draw(pen, true);
-            Barricades(pen, -46f, -30f);
-            Ship(pen, new Vector3(-58f, 78f, 30f), 32f, 1.9f);
-            Ship(pen, new Vector3(66f, 104f, -40f), -20f, 2.3f);
-            Shown.Under(root, pen, Siege.Name);
+            For(whose, () =>
+            {
+                var bare = whose == Bastion.Janira ? Items.Hex(0x3A3038) : Pen.Shade(whose.look.floor, 0.62f);
+                pen.Paint(bare).Tube(new Vector3(0f, -0.6f, 0f), new Vector3(0f, 0.05f, 0f), 37f, 36f, 40).Box(new Vector3(0f, -0.25f, -41f), new Vector3(13f, 0.6f, 16f));
+                Draw(pen, true);
+                Barricades(pen, -46f, -30f);
+                Ship(pen, new Vector3(-58f, 78f, 30f), 32f, 1.9f);
+                Ship(pen, new Vector3(66f, 104f, -40f), -20f, 2.3f);
+            });
+            Shown.Under(root, pen, whose.name);
             return root;
         }
 

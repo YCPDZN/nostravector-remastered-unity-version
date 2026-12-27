@@ -105,6 +105,7 @@ namespace Nostravector
                 if (world.id == "mars" && Olympus.Covers(way)) continue;
                 if (world.id == "eris" && Erisconos.Covers(way)) continue;
                 if (world.id == Karribassa.World && (Karribassa.Covers(way) || Siege.Covers(way))) continue;
+                if (world.id != Karribassa.World && Bastion.On(world.id)?.Covers(way) == true) continue;
                 float rough = Rough(ground, way);
                 if (rough < least) { least = rough; best = way; }
                 if (rough < 3f) break;

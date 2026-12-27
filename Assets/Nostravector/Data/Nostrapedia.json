@@ -124,6 +124,7 @@
           "name": "Darius Ancin",
           "title": "President of the Human Federation of Sol",
           "chapter": 3,
+          "needs": "ancin-loyal",
           "stance": "A believer in rules made fairly and kept for everyone. Darius thinks the Federation is only worth defending if it lives up to its own laws.",
           "facts": [
             {
@@ -1194,11 +1195,67 @@
           "wind": false
         },
         {
+          "id": "darius-catharsis",
+          "name": "Darius Ancin",
+          "title": "President of the Human Federation of Sol · the Catharsis",
+          "chapter": 4,
+          "when": "after",
+          "needs": "ancin-turned",
+          "stance": "Every rule he ever wrote was for somebody else. Darius does not raise his voice, does not break his word in public, and has never once been asked who held the leash.",
+          "facts": [
+            {
+              "label": "Species",
+              "value": "Human"
+            },
+            {
+              "label": "Born",
+              "value": "2085 AD"
+            },
+            {
+              "label": "Homeworld",
+              "value": "Earth, Sol III"
+            },
+            {
+              "label": "Rank",
+              "value": "President of the Human Federation of Sol"
+            },
+            {
+              "label": "Allegiance",
+              "value": "The Catharsis"
+            },
+            {
+              "label": "Betrayed",
+              "value": "The Federation, Thomas Hawthorne, and you"
+            },
+            {
+              "label": "Covets",
+              "value": "Carax, the capital of the Grek"
+            },
+            {
+              "label": "Alignment",
+              "value": "Lawful Evil (formerly thought Lawful Good)"
+            }
+          ],
+          "text": [
+            "For most of his life Darius Ancin was the man who kept his word. He cleared the rubble, joined the nations of Earth and gave every species a seat at one table. All of it was true, and all of it was patience.",
+            "Thomas Hawthorne was his animal on a chain: it frightened the neighbours, and it ate whatever it was thrown. When the chain broke, Darius waited for others to put the animal down for him, and nobody asked whose it had been.",
+            "He put the wanderer in Antarctica to begin with. After the War of Restoration he had the Nostra lost with something aboard her, and watched from the bridge of a black ship as she came apart.",
+            "He still signs every law himself. The Federation has never been so orderly, and its President has never answered to anything so old."
+          ],
+          "figure": "DariusAncin",
+          "model": "DariusAncin",
+          "height": 1.87,
+          "modelHeight": 1.87,
+          "lookRange": 0.9,
+          "wind": false
+        },
+        {
           "id": "hawthorne-catharsis",
           "name": "Thomas Hawthorne",
           "title": "Grand Imperarch · the Catharsis",
           "chapter": 4,
           "when": "after",
+          "needs": "hawthorne-back",
           "stance": "Something has changed. Terra Imperia’s own records no longer agree on what he is.",
           "facts": [
             {

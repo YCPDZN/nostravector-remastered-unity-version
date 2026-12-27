@@ -175,8 +175,8 @@ namespace Nostravector
         public One Add(Sort s, Vector3 at, bool warden, PrologueActor person = null)
         {
             var one = new One { sort = s, warden = warden, home = at, goal = at, round = (float)luck.NextDouble() * 6.28f, way = luck.Next(2) == 0 ? 1f : -1f, growl = 2f + (float)luck.NextDouble() * 5f, scale = warden && !s.person ? 1.6f : 1f };
-            one.health = one.most = s.health * (cave.camp ? Siege.Tough : cave.aboard ? Cygnus.Tough(cave.floor) : Olympus.Tough(cave.floor)) * (warden ? s.person ? 2f : 2.6f : 1f);
-            one.harm = s.harm * (cave.camp ? Siege.Fierce : cave.aboard ? Cygnus.Fierce(cave.floor) : Olympus.Fierce(cave.floor)) * (warden ? 1.2f : 1f);
+            one.health = one.most = s.health * (cave.camp ? cave.bastion.tough : cave.aboard ? Cygnus.Tough(cave.floor) : Olympus.Tough(cave.floor)) * (warden ? s.person ? 2f : 2.6f : 1f);
+            one.harm = s.harm * (cave.camp ? cave.bastion.fierce : cave.aboard ? Cygnus.Fierce(cave.floor) : Olympus.Fierce(cave.floor)) * (warden ? 1.2f : 1f);
             if (person != null) { one.body = new Trooper(s.kind, person, at, (float)luck.NextDouble() * 360f); all.Add(one); return one; }
             one.body = new Creature(s.kind, null, root, at, (float)luck.NextDouble() * 360f, luck, PhoneGraphics.Sparing);
             one.body.root.localScale = Vector3.one * (one.body.size * one.scale);

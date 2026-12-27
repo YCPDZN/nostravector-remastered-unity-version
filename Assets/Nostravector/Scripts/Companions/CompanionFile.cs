@@ -81,6 +81,10 @@ namespace Nostravector
             "hak" => Known(catalog, Species.Chompy, "HakChompjak"),
             "darius" => Known(catalog, Species.Human, "DariusAncin") ?? Dressed(catalog, Gender.Male, "Darius", "Swept"),
             "vishara" => Known(catalog, Species.Erisian, "Vishara"),
+            // Those of Nox Imperia, who fight beside them in the war in Sol
+            "silas" => Night(Dressed(catalog, Gender.Male, "Croxian", "Short"), true),
+            "nox-1" => Night(catalog.Soldier("NOX I", "Terra Imperia", true), false),
+            "nox-2" => Night(catalog.Soldier("NOX II", "Terra Imperia", false, Gender.Female), false),
             "josiah2" => Known(catalog, Species.Human, "JosiahWilliams"),
             "pontifex" => Known(catalog, Species.Human, "PontifexMaximus"),
             "sister" => Known(catalog, Species.Human, "SisterOfHawthorne"),
@@ -106,6 +110,13 @@ namespace Nostravector
                 face = Mathf.Max(0, Array.FindIndex(wardrobe.faces, f => f.name == who)),
                 hairStyle = Mathf.Max(0, Array.FindIndex(wardrobe.hair, h => h.name == hair))
             };
+        }
+
+        /// <summary>Terra Imperia's armour in black, with a cold blue edge.</summary>
+        static WandererLook Night(WandererLook look, bool brennan)
+        {
+            look.plate = new UnityEngine.Color(0.030f, 0.034f, 0.045f); look.edge = new UnityEngine.Color(0.10f, 0.70f, 0.95f); look.brennan = brennan;
+            return look;
         }
 
         /// <summary>In the black cape that Terra Imperia's commanders wear.</summary>

@@ -22,7 +22,9 @@ namespace Nostravector.EditorTools
             ("Legionary", 2.02f, 0.8f, "Flacario", ""),
             // For the nightmare of the Grob: Shakhak Chompjak; Roximus, who is Javek's grandfather and has his face and his eyepatch; and
             // Jacobus, who is that soldier in blue, and has a patch of his own
-            ("Shakhak", 2.00f, 0.8f, "", ""), ("Roximus", 1.98f, 0.6f, "Javek", "Javek"), ("Jacobus", 2.02f, 0.8f, "Flacario", "")
+            ("Shakhak", 2.00f, 0.8f, "", ""), ("Roximus", 1.98f, 0.6f, "Javek", "Javek"), ("Jacobus", 2.02f, 0.8f, "Flacario", ""),
+            // And what came aboard the Nostra at the end of Chapter III (SpaceNostra.cs), out of Ad Nostra
+            ("CatharsisSpawn", 2.80f, 0.8f, "", "")
         };
 
         static string WarPrefab(string model) => $"{Root}Resources/Nightmare/Cast/{model}.prefab";

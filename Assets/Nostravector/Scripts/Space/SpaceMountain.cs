@@ -58,6 +58,8 @@ namespace Nostravector
             save.station.khazglar = false;
             save.station.company.Remove("khazglar");
             space.system = "sol";
+            if (at.StartsWith("war")) { Rehearses_war(at.Substring(3)); return; }
+            if (at.StartsWith("loss")) { Rehearses_loss(at.Substring(4)); return; }
             if (at is "charon" or "citadel" or "james" or "return" or "hak" || at.StartsWith("cygnus") || at.StartsWith("siege"))
             {
                 save.station.khazglar = save.station.imperarch = true;
@@ -329,7 +331,7 @@ namespace Nostravector
             // Far from any world, so that nothing of them is left around
             here = heavens.stationAt;
             engine.volume = 0f;
-            inside = new GameObject(floor == Siege.Floor ? Siege.Name : floor > Crypt.Floor ? Cygnus.Name : "Olympus Mons").transform;
+            inside = new GameObject(Bastion.Of(floor) is Bastion post_ ? post_.name : floor > Crypt.Floor ? Cygnus.Name : "Olympus Mons").transform;
             inside.SetParent(transform, false);
             cave = new Cavern(floor);
             cavern = new CavernView(cave, inside);
@@ -532,8 +534,8 @@ namespace Nostravector
             bool awake = beasts.Nearest(feet, 14f) != null || Fights;
             if (cave.camp)
             {
-                if (Off(cave.down + cave.downWay) < 2.6f && !Fights && !awake) { offer = save.station.siegeWon ? "Back to Karribassa" : "Leave the base"; does = () => StartCoroutine(Retreats()); }
-                else if (!awake) Offers(ref offer, ref does, true);
+                if (Off(cave.down + cave.downWay) < 2.6f && !Fights && !awake) { offer = cave.bastion == Bastion.Janira && save.station.siegeWon ? "Back to Karribassa" : "Leave the base"; does = () => StartCoroutine(Retreats()); }
+                else { Offers_post(ref offer, ref does); if (offer == null && !awake) Offers(ref offer, ref does, true); }
             }
             else if (cave.aboard) Aboards_(ref offer, ref does, Off, awake);
             else if (cave.deep) { if (Off(cave.up + cave.upWay) < 2.4f && !Fights) { offer = "Climb back up to the station"; does = () => StartCoroutine(Climbs()); } else if (!Fights) Offers(ref offer, ref does, true); }
@@ -726,7 +728,7 @@ namespace Nostravector
             foreach (var g in guests) g.down = 0f;
             for (float t = 0f; t < 0.7f; t += Time.deltaTime) { black = 1f; ui.Black = 1f; yield return null; }
             scripted = false;
-            ui.Notice(orion ? "ORION DRAGGED YOU" : cave.camp && With("hak") ? "HAK CARRIED YOU" : "YOU CAME ROUND", cave.camp ? "BACK TO THE ROAD" : cave.aboard ? "BACK TO THE LIFT" : at ? "BACK TO THE GATE" : "BACK TO THE STAIRS", 4f, at ? pont != null || cave.camp ? pont?.who.waits ?? Reaper.waits : "Khazglar is waiting for you to get up" : "");
+            ui.Notice(orion ? "ORION DRAGGED YOU" : cave.camp && With("hak") ? "HAK CARRIED YOU" : cave.camp && With("silas") ? "SILAS CARRIED YOU" : "YOU CAME ROUND", cave.camp ? "BACK TO THE ROAD" : cave.aboard ? "BACK TO THE LIFT" : at ? "BACK TO THE GATE" : "BACK TO THE STAIRS", 4f, at ? pont != null || cave.camp ? pont?.who.waits ?? Reaper.waits : "Khazglar is waiting for you to get up" : "");
         }
 
         // ------------------------------------------------------------ those who came along

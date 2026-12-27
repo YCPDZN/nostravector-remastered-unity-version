@@ -1,0 +1,482 @@
+{
+ "plain": true,
+ "gentle": true,
+ "ink": "#FFDF9A",
+ "flare": "#FFB45A",
+ "tint": "#FFEFE0",
+ "faded": 2,
+ "pulse": 1.2,
+ "haze": 0.36,
+ "song": "",
+ "cast": [
+  {
+   "id": "you",
+   "self": true
+  },
+  {
+   "id": "arch",
+   "who": "ARCHAMUS",
+   "file": "archamus",
+   "shade": true
+  }
+ ],
+ "shots": [
+  {
+   "set": "landfall",
+   "from": [
+    4.7,
+    1.5,
+    6.9
+   ],
+   "to": [
+    3.3,
+    1.0,
+    5.5
+   ],
+   "at": [
+    -0.7,
+    1.0,
+    0.6
+   ],
+   "angle": 50,
+   "place": [
+    {
+     "id": "you",
+     "x": -1.0,
+     "z": -1.9,
+     "yaw": 8,
+     "toX": -0.62,
+     "toZ": 1.35,
+     "speed": 0.62,
+     "hunch": 15,
+     "pitch": 10
+    }
+   ],
+   "seconds": 9.4,
+   "acts": [
+    {
+     "line": 0,
+     "at": 0,
+     "act": "heart",
+     "seconds": 1.25
+    },
+    {
+     "line": 0,
+     "at": 0.9,
+     "act": "gasp",
+     "seconds": 0.5
+    },
+    {
+     "line": 0,
+     "at": 1.6,
+     "act": "drain",
+     "seconds": 7.5,
+     "x": 72.0
+    },
+    {
+     "line": 0,
+     "at": 2.6,
+     "act": "heart",
+     "seconds": 1.0
+    },
+    {
+     "line": 0,
+     "at": 3.2,
+     "act": "gasp",
+     "seconds": 0.45
+    },
+    {
+     "line": 0,
+     "at": 5.0,
+     "act": "trip",
+     "who": "you"
+    },
+    {
+     "line": 0,
+     "at": 5.3,
+     "act": "heart",
+     "seconds": 0.72
+    },
+    {
+     "line": 0,
+     "at": 6.6,
+     "act": "fall",
+     "who": "you"
+    },
+    {
+     "line": 0,
+     "at": 7.0,
+     "act": "heart",
+     "seconds": 0.45
+    },
+    {
+     "line": 0,
+     "at": 8.0,
+     "act": "stops"
+    },
+    {
+     "line": 0,
+     "at": 8.3,
+     "act": "dark",
+     "seconds": 1.0
+    }
+   ],
+   "look": [
+    -0.5,
+    0.5,
+    1.7
+   ],
+   "small": "",
+   "big": ""
+  },
+  {
+   "set": "void",
+   "from": [
+    0,
+    1,
+    5
+   ],
+   "to": [
+    0,
+    1,
+    5
+   ],
+   "at": [
+    0,
+    1,
+    0
+   ],
+   "angle": 40,
+   "place": [],
+   "seconds": 2.6,
+   "acts": [
+    {
+     "line": 0,
+     "at": 0,
+     "act": "dark",
+     "seconds": 0.01
+    },
+    {
+     "line": 0,
+     "at": 1.2,
+     "act": "heart",
+     "seconds": 0.0001
+    },
+    {
+     "line": 0,
+     "at": 1.3,
+     "act": "song",
+     "whom": "PrimeGood"
+    }
+   ]
+  },
+  {
+   "set": "landfall",
+   "from": [
+    1.35,
+    0.42,
+    1.0
+   ],
+   "to": [
+    1.22,
+    0.42,
+    1.2
+   ],
+   "at": [
+    -0.1,
+    1.75,
+    30
+   ],
+   "angle": 46,
+   "place": [
+    {
+     "id": "you",
+     "x": -0.55,
+     "z": 2.45,
+     "yaw": 0,
+     "pose": "down"
+    },
+    {
+     "id": "arch",
+     "x": 0.7,
+     "z": 25,
+     "yaw": 180,
+     "toX": -0.05,
+     "toZ": 11.0,
+     "speed": 1.02
+    }
+   ],
+   "lines": [
+    {
+     "who": "arch",
+     "text": "Another light falls out of the dark, and the dark calls it chance.",
+     "clip": "Landfall_1",
+     "pause": 1.6
+    },
+    {
+     "who": "arch",
+     "text": "It was never chance. Not the ship. Not the thing that came aboard. Not you.",
+     "clip": "Landfall_2",
+     "pause": 1.0
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0,
+     "act": "drain",
+     "seconds": 0.1,
+     "x": 44.0
+    }
+   ]
+  },
+  {
+   "set": "landfall",
+   "from": [
+    0.75,
+    0.2,
+    3.35
+   ],
+   "to": [
+    0.62,
+    0.2,
+    3.5
+   ],
+   "at": [
+    -0.25,
+    1.35,
+    6.6
+   ],
+   "angle": 52,
+   "place": [
+    {
+     "id": "arch",
+     "x": -0.1,
+     "z": 8.2,
+     "yaw": 180,
+     "toX": -0.3,
+     "toZ": 5.7,
+     "speed": 0.9,
+     "pitch": 12
+    }
+   ],
+   "lines": [
+    {
+     "who": "arch",
+     "text": "They told you that the end of a tyrant is the end of a war. It is the end of a page.",
+     "clip": "Landfall_3",
+     "pause": 0.8
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 3.2,
+     "act": "bow",
+     "who": "arch"
+    }
+   ]
+  },
+  {
+   "set": "landfall",
+   "from": [
+    0.9,
+    0.25,
+    1.95
+   ],
+   "to": [
+    0.74,
+    0.26,
+    2.15
+   ],
+   "at": [
+    -0.25,
+    1.75,
+    5.7
+   ],
+   "angle": 48,
+   "place": [
+    {
+     "id": "arch",
+     "x": -0.3,
+     "z": 5.7,
+     "yaw": 180,
+     "pitch": 24,
+     "hunch": 11
+    }
+   ],
+   "lines": [
+    {
+     "who": "arch",
+     "text": "Your heart has stopped. That is a small thing. I have watched stars stop.",
+     "clip": "Landfall_4",
+     "pause": 0.8
+    }
+   ]
+  },
+  {
+   "set": "landfall",
+   "from": [
+    4.9,
+    1.2,
+    4.3
+   ],
+   "to": [
+    4.3,
+    1.1,
+    4.6
+   ],
+   "at": [
+    -0.35,
+    1.45,
+    4.5
+   ],
+   "angle": 50,
+   "place": [
+    {
+     "id": "you",
+     "x": -0.55,
+     "z": 2.45,
+     "yaw": 0,
+     "pose": "down"
+    },
+    {
+     "id": "arch",
+     "x": -0.3,
+     "z": 5.7,
+     "yaw": 180,
+     "pitch": 24,
+     "hunch": 11
+    }
+   ],
+   "lines": [
+    {
+     "who": "arch",
+     "text": "Something older than your wars has seen your face now. It will not forget it. Neither will I.",
+     "clip": "Landfall_5",
+     "pause": 0.9
+    }
+   ]
+  },
+  {
+   "set": "landfall",
+   "from": [
+    -3.6,
+    0.5,
+    1.6
+   ],
+   "to": [
+    -3.1,
+    0.5,
+    2.0
+   ],
+   "at": [
+    -0.3,
+    1.45,
+    5.2
+   ],
+   "angle": 50,
+   "place": [
+    {
+     "id": "you",
+     "x": -0.55,
+     "z": 2.45,
+     "yaw": 0,
+     "pose": "down"
+    },
+    {
+     "id": "arch",
+     "x": -0.3,
+     "z": 5.7,
+     "yaw": 180,
+     "pitch": 24,
+     "hunch": 11
+    }
+   ],
+   "lines": [
+    {
+     "who": "arch",
+     "text": "Sleep, wanderer. When you open your eyes, the years will have gone on without you.",
+     "clip": "Landfall_6",
+     "pause": 1.0
+    }
+   ]
+  },
+  {
+   "set": "landfall",
+   "from": [
+    0.7,
+    0.3,
+    2.35
+   ],
+   "to": [
+    0.5,
+    0.34,
+    2.65
+   ],
+   "at": [
+    -0.25,
+    1.95,
+    5.7
+   ],
+   "angle": 46,
+   "place": [
+    {
+     "id": "arch",
+     "x": -0.3,
+     "z": 5.7,
+     "yaw": 180,
+     "pitch": 24,
+     "hunch": 11
+    }
+   ],
+   "lines": [
+    {
+     "who": "arch",
+     "text": "And you will owe me a light.",
+     "clip": "Landfall_7",
+     "pause": 2.2
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0.6,
+     "act": "pose",
+     "who": "arch",
+     "whom": "offer"
+    },
+    {
+     "line": 0,
+     "at": 2.9,
+     "act": "gold",
+     "seconds": 2.4
+    }
+   ]
+  },
+  {
+   "set": "void",
+   "from": [
+    0,
+    1,
+    5
+   ],
+   "to": [
+    0,
+    1,
+    5
+   ],
+   "at": [
+    0,
+    1,
+    0
+   ],
+   "angle": 40,
+   "place": [],
+   "seconds": 6.4,
+   "small": "ARCHAMUS FOUND YOU  ·  CHAPTER IV",
+   "big": "TO BE CONTINUED",
+   "ink": "#FFDF9A"
+  }
+ ]
+}

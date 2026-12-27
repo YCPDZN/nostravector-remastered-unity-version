@@ -71,12 +71,26 @@ namespace Nostravector
             return arm.bone.position + arm.bone.parent.rotation * turned;
         }
 
+        /// <summary>A place on the head, in metres from its joint as the character was modelled: right, up and ahead.</summary>
+        public Vector3 FromHead(Vector3 at)
+        {
+            var head = joints["Head"];
+            var turned = head.bone.localRotation * Quaternion.Inverse(head.rest) * (head.right * at.x + head.up * at.y + head.forward * at.z);
+            return head.bone.position + head.bone.parent.rotation * turned;
+        }
+
         /// <summary>Puts somebody into the scene, dressed and ready to be moved.</summary>
         public static PrologueActor Cast(string name, WandererLook look, SpeciesCatalog catalog, Transform parent)
         {
             var entry = catalog[look.species];
             bool known = !string.IsNullOrEmpty(look.person);
-            var actor = Cast(name, catalog.BodyFor(look), parent, body => { body.Apply(look, entry); if (known) body.EmptyHands(); });
+            var actor = Cast(name, catalog.BodyFor(look), parent, body => { body.Apply(look, entry); if (look.plate is Color plate) body.Dye(plate, look.edge ?? plate); if (known) body.EmptyHands(); });
+            if (look.brennan)
+            {
+                actor.body.Bareheaded();
+                JamesMeeting.SilasHelmet(actor.Head, actor.transform.rotation);
+                actor.transform.localScale = Vector3.one * 1.09f;
+            }
             // Whatever still joins a hand to a hip is hidden from here on (Editor/ModelMender.cs marks it).
             if (actor.body.Painted) actor.body.LetLimbsPart();
             return actor;

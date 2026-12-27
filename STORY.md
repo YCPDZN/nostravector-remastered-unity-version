@@ -33,7 +33,7 @@ Back in Karribassa, the reply “He knew your past. Alphinos. Your father. He ac
 ## The siege of Sol: Hawthorne's rage
 
 From the first version of the game (`nostravector-chatgpt`, `work/siege_sol_core.js`). It opens the siege of Sol, once Janira Prime is free, and it is where Nox Imperia breaks away.
-All ten are recorded, in `Assets/Nostravector/Resources/Hawthorne`, in this order, about 112 seconds together. Nothing plays them yet.
+All ten are recorded, in `Assets/Nostravector/Resources/Hawthorne`, in this order, about 112 seconds together. They are heard in the film `Resources/Nightmare/Fracture.json`.
 
 | Recording | Line |
 | --- | --- |

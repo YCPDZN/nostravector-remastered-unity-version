@@ -50,12 +50,13 @@ namespace Nostravector
         bool faced, parley, swore;
         float quietFor;
 
-        string Raiding => save.station.siegeDecided ? "Leave the base" : !faced ? $"Beat the soldiers of the base{(beasts != null && beasts.Left > 0 ? $"  \u00b7  {beasts.Left} left" : "")}" : Fights || pont != null ? consort != null ? "Beat Croxian Mascar and Malia de Toro" : "Beat Croxian Mascar" : consort != null ? "Beat Malia de Toro" : "Decide what becomes of them";
+        string Raiding => cave.bastion != Bastion.Janira ? Storming_ : save.station.siegeDecided ? "Leave the base" : !faced ? $"Beat the soldiers of the base{(beasts != null && beasts.Left > 0 ? $"  \u00b7  {beasts.Left} left" : "")}" : Fights || pont != null ? consort != null ? "Beat Croxian Mascar and Malia de Toro" : "Beat Croxian Mascar" : consort != null ? "Beat Malia de Toro" : "Decide what becomes of them";
 
         // ------------------------------------------------------------ in, and out again
 
-        IEnumerator Raids_in()
+        IEnumerator Raids_in(Bastion where = null)
         {
+            where ??= Bastion.Janira;
             doing = Doing.Delves;
             party?.Hush(true);
             ui.Prompt(null);
@@ -67,9 +68,10 @@ namespace Nostravector
             walker = null; pack = null;
             vigour = MostVigour;
             yield return null;
-            Delves(Siege.Floor, false);
+            Delves(where.floor, false);
             Snapshot();
-            ui.Notice("THE GATE IS DOWN", "TAKE THEIR BASE", 4.6f, "Ten soldiers, and whoever commands them");
+            if (where == Bastion.Venus) ui.Notice("YOU ARE STANDING IN", "THE BASE OF NOX IMPERIA", 4.6f, save.station.noxAllied ? "They know you here" : "Somebody is waiting for you in the middle of it");
+            else ui.Notice("THE GATE IS DOWN", "TAKE THEIR BASE", 4.6f, where == Bastion.Janira ? "Ten soldiers, and whoever commands them" : "Silas Brennan and two of his soldiers come with you");
             yield return null;
             doing = Doing.Walks;
         }
@@ -80,12 +82,17 @@ namespace Nostravector
             Kindles();
             faced = parley = swore = false;
             quietFor = 0f;
+            if (cave.bastion != Bastion.Janira) { Stations(); return; }
             if (save.station.siegeDecided) return;
             beasts.Garrisons();
         }
 
         /// <summary>And is gone again.</summary>
-        void Decamps() { yields.Clear(); consort = null; faced = parley = false; }
+        void Decamps()
+        {
+            yields.Clear(); consort = null; faced = parley = false;
+            if (cave.bastion != Bastion.Janira) foreach (string id in Night_.Append("vishara")) party?.Leaves(id);
+        }
 
         /// <summary>Out of the gate, or back to the bridge once there is nothing left to besiege.</summary>
         IEnumerator Retreats()
@@ -94,6 +101,7 @@ namespace Nostravector
             party?.Hush(true);
             ui.Prompt(null);
             for (; black < 1f; black = Mathf.MoveTowards(black, 1f, Time.deltaTime / 0.5f)) { ui.Black = black; yield return null; }
+            var was = cave.bastion;
             Crumble();
             if (impacts != null) Destroy(impacts.gameObject);
             impacts = null;
@@ -101,7 +109,16 @@ namespace Nostravector
             key.color = heavens.light;
             heavens.Lit();
             ship.gameObject.SetActive(true);
-            var b = Janira;
+            var b = World(was);
+            if (was != Bastion.Janira)
+            {
+                if (!space.ground.Any || space.ground.world != was.world) { var stand = was.At(Bastion.Pad); space.ground = new Grounded { world = b.world.id, x = stand.x, y = stand.y, z = stand.z, yaw = was.turn }; }
+                doorstep = was.At(Siege.Ring + 12f);
+                yield return WakeAshore(b);
+                facing = orbit = facing + was.turn;
+                Snapshot();
+                yield break;
+            }
             if (!space.ground.Any || space.ground.world != Karribassa.World) { var pad = Karribassa.At(Karribassa.Pad); space.ground = new Grounded { world = b.world.id, x = pad.x, y = pad.y, z = pad.z, yaw = 180f }; }
             doorstep = save.station.siegeWon ? Karribassa.At(17f) : Siege.At(Siege.Ring + 12f);
             yield return WakeAshore(b);
@@ -114,6 +131,7 @@ namespace Nostravector
 
         void Raids(float dt)
         {
+            if (cave.bastion != Bastion.Janira) { Storms_(dt); return; }
             Volleyed(dt);
             foreach (var k in yields) k.Tick(dt);
             if (pont != null) { if (pont.fights) Wars(dt); Stood_(dt); }
@@ -303,7 +321,7 @@ namespace Nostravector
             if (pont != null) { pont.fights = true; pont.phase = 1; pont.next = 1f; pont.Set(Pont.Does.Stalks); }
             if (consort != null) beasts.Rouses(consort);
             foreach (var a in allies) a.next = Random.Range(0.4f, 1.4f);
-            ui.Notice("TERRA IMPERIA", pont != null && consort != null ? "BOTH OF THEM AGAIN" : pont != null ? Reaper.Caps : "MALIA DE TORO", 3f, "");
+            ui.Notice("TERRA IMPERIA", pont != null && consort != null ? "BOTH OF THEM AGAIN" : pont != null ? pont.who.Caps : "MALIA DE TORO", 3f, "");
         }
 
         // ------------------------------------------------------------ and what becomes of them
@@ -413,6 +431,7 @@ namespace Nostravector
             for (float t = 0f; t < 6f; t += Time.deltaTime) yield return null;
             if (counts) yield return Remembers(0.4f);
             if (ToGrief) yield return Grieves(4.5f);
+            else if (ToWar) yield return Rouses_all(4.5f);
         }
 
         /// <summary>Everybody stands in front of whoever it is about.</summary>

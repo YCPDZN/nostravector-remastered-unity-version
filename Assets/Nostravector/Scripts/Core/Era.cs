@@ -34,6 +34,12 @@ namespace Nostravector
             // The one choice where "well" means dead (Core/Fate.cs)
             || save?.station != null && save.station.chosenBadly.Contains(Fate.Croxian) && save.station.chosenWell.Contains(Fate.Orion);
 
+        /// <summary>Darius Ancin stands with the Catharsis, for as long as Chapter IV lasts. Before and after that his file is with the leaders.</summary>
+        public static bool AncinTurned(ExpeditionSave save) => Skipped(save) && Chapter(save) == 4;
+
+        /// <summary>What is left of Thomas Hawthorne does not show himself yet: not beside Lord Zark, and not in the Nostrapedia. It comes back much later in the story.</summary>
+        public static readonly bool HawthorneBack = false;
+
         /// <summary>They have betrayed Terra Imperia, and their file is with the companions.</summary>
         public static bool Left(ExpeditionSave save, string who) => Set(PreviewLeft) || (save?.station?.Left(who) ?? false);
 

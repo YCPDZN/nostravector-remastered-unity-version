@@ -22,7 +22,7 @@ namespace Nostravector
         /// <summary>The Emperor has been met, and Hawthorne's flagship lies over Mercury (SpaceCygnus.cs).</summary>
         bool ToCygnus => save.station.hakMet && !save.station.cygnusTaken;
         /// <summary>They are at Charon's side of the story, before James or after him.</summary>
-        bool ToMoon => ToCharon || ToReturn;
+        bool ToMoon => ToCharon || ToReturn || ToRobots;
         Heavens.Body Janira => heavens.system.id == "janira" ? heavens.bodies.Find(b => b.world.id == Karribassa.World) : null;
 
         /// <summary>What to do next, once Charon and Kizna have been met. Null for nothing.</summary>
@@ -81,6 +81,7 @@ namespace Nostravector
             else if (ToBack && save.station.hakBack && save.station.karrVision) StartCoroutine(Awakes());
             else if (ToStart) StartCoroutine(Before_siege(5f));
             else if (ToJames || ToReturn || ToHak || ToCygnus || ToBack || ToBase) StartCoroutine(Reminds(4.5f));
+            else Wages();
         }
 
         /// <summary>What it means that Eris has fallen, and who did not live to see it.</summary>
@@ -114,6 +115,7 @@ namespace Nostravector
             else if (ToHak) ui.Notice("MAIN QUEST", "MEET HAK CHOMPJAK IN KARRIBASSA", 5.5f, "On Janira Prime. Janira Proxima is a short jump from Sol");
             else if (ToBack) { ui.Notice("MAIN QUEST", "RETURN TO HAK CHOMPJAK IN KARRIBASSA", 6f, "On Janira Prime. Janira Proxima is a short jump from Sol"); Sound(ping, 0.4f, 0.8f); }
             else if (ToBase) { ui.Notice("MAIN QUEST", "END THE BLOCKADE OF JANIRA PRIME", 6f, "Terra Imperia\u2019s base lies a kilometre south of Karribassa"); Sound(ping, 0.4f, 0.8f); if (save.station.siegeWave) StartCoroutine(Worries(9f)); }
+            else if (ToRobots || Next_ != null) Orders_();
             else if (ToCygnus) { ui.Notice("MAIN QUEST", "TAKE THE CYGNUS TERRA IMPERIUS", 6f, "Hawthorne\u2019s flagship lies over Mercury, in Sol. It is marked in gold"); Sound(ping, 0.4f, 0.8f); }
         }
 
