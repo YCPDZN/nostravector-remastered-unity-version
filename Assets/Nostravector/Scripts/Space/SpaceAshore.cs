@@ -202,6 +202,7 @@ namespace Nostravector
             // The hermit's hut is what they came for
             if (gate == null && !out_ && b == Mars && Seeks && math.length(HutAt(b) - here) < 60.0) { var hut = transform.rotation * (Vector3)(float3)(HutAt(b) - here); facing = orbit = Mathf.Atan2(hut.x, hut.z) * Mathf.Rad2Deg; }
             if (gate == null && b == Eris && math.length(CourtAt(b) - here) < 110.0) { var hall = transform.rotation * (Vector3)(float3)(CourtAt(b) - here); facing = orbit = Mathf.Atan2(hall.x, hall.z) * Mathf.Rad2Deg; }
+            if (gate == null && b == Janira && math.length(CityAt(b) - here) < 160.0) { var hall = transform.rotation * (Vector3)(float3)(CityAt(b) - here); facing = orbit = Mathf.Atan2(hall.x, hall.z) * Mathf.Rad2Deg; }
             if (out_) { var north = transform.rotation * (Facing(way, 0f) * Vector3.forward); facing = orbit = Mathf.Atan2(north.x, north.z) * Mathf.Rad2Deg; }
             tilt = 5f;
             placed = false;
@@ -461,7 +462,7 @@ namespace Nostravector
         /// <summary>The star as it stands here: behind a world it is night, low in the air it is red, and in the dark somebody has a lamp.</summary>
         void Daylight()
         {
-            if (inside != null) { torch.enabled = false; fill.intensity = 0f; Shader.SetGlobalVector(TorchColour, Vector4.zero); if (decks != null) return; if (cave != null) cavern.Tick(khaz != null && staged ? Vector3.Lerp(feet, khaz.at, 0.5f) : feet, key, Mathf.Min(Time.deltaTime, 0.05f)); return; }
+            if (inside != null) { torch.enabled = false; fill.intensity = 0f; Shader.SetGlobalVector(TorchColour, Vector4.zero); if (decks != null) return; if (cave != null) cavern.Tick((khaz != null || pont != null) && staged ? Vector3.Lerp(feet, pont != null ? pont.at : khaz.at, 0.5f) : feet, key, Mathf.Min(Time.deltaTime, 0.05f)); return; }
             var up = Vector3.up;
             float day = 1f;
             var toStar = -key.transform.forward;

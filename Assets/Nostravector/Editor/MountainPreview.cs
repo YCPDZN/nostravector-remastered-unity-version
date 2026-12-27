@@ -22,6 +22,31 @@ namespace Nostravector.EditorTools
         [UnityEditor.MenuItem(Entry + "8 The Caldera Throne", false, 27)] static void Eight() => Watch("throne");
         // What comes after him, at the edge of Sol (Scripts/Space/SpaceErrands.cs)
         [UnityEditor.MenuItem("Tools/Nostravector/The edge of Sol/Charon", false, 0)] static void Moon() => Watch("charon");
+        [UnityEditor.MenuItem("Tools/Nostravector/The edge of Sol/Back on Charon", false, 20)] static void Again() => Watch("return");
+        [UnityEditor.MenuItem("Tools/Nostravector/The edge of Sol/Hak Chompjak in Karribassa", false, 21)] static void Emperor() => Watch("hak");
+        // James Brown: the station with the hole in its floor, and what is below it
+        [UnityEditor.MenuItem("Tools/Nostravector/James Brown/1 Out of the sea", false, 0)] static void Rises() => SpacePreview.Roll(NightmareDirector.Rise);
+        /// <summary>On the ice in front of it. That is another scene, and BoutPreview.cs tidies up after it.</summary>
+        [UnityEditor.MenuItem("Tools/Nostravector/James Brown/2 At his door", false, 1)]
+        static void Door_()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+            SessionState.SetInt(FrontierDirector.Trial, FrontierDirector.Doorway);
+            EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>("Assets/Nostravector/Scenes/Antarctica.unity");
+            EditorApplication.EnterPlaymode();
+        }
+        [UnityEditor.MenuItem("Tools/Nostravector/James Brown/3 Inside the station", false, 2)]
+        static void Station_()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+            SessionState.SetBool(StationDirector.StormPreview, true);
+            SessionState.SetBool(Watching, true);
+            EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>("Assets/Nostravector/Scenes/Station.unity");
+            EditorApplication.EnterPlaymode();
+        }
+        [UnityEditor.MenuItem("Tools/Nostravector/James Brown/4 The fight", false, 3)] static void Pontifex() => Watch("james");
+        [UnityEditor.MenuItem("Tools/Nostravector/James Brown/He has nearly had enough", false, 20)]
+        static void Nearly() { var him = Of("pont"); if (him != null) him.GetType().GetField("health", All).SetValue(him, 60f); }
         [UnityEditor.MenuItem("Tools/Nostravector/The edge of Sol/The Citadel el Erisconos", false, 1)] static void Citadel_() => Watch("citadel");
         /// <summary>While it plays: through the curtain, and later on one blow from the end.</summary>
         [UnityEditor.MenuItem(Entry + "Go to him", false, 40)] static void Meets() => Do("feet", new Vector3(0f, 0f, 41f));

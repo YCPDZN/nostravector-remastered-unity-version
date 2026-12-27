@@ -1,0 +1,1576 @@
+{
+ "plain": true,
+ "gentle": true,
+ "ink": "#D0343A",
+ "flare": "#FF2A1A",
+ "tint": "#DCEBFF",
+ "faded": -26,
+ "pulse": 0.9,
+ "haze": 0.5,
+ "cast": [
+  {
+   "id": "hawthorne",
+   "who": "THOMAS HAWTHORNE",
+   "species": "Human",
+   "outfit": "Hawthorne",
+   "face": "Hawthorne",
+   "style": "Buzzed",
+   "beard": true,
+   "cape": "#15161B"
+  },
+  {
+   "id": "james",
+   "who": "JAMES BROWN",
+   "species": "Human",
+   "outfit": "James",
+   "face": "James",
+   "style": "Parted"
+  },
+  {
+   "id": "risen",
+   "who": "JAMES BROWN",
+   "file": "james"
+  },
+  {
+   "id": "crox",
+   "who": "CROXIAN MASCAR",
+   "file": "croxian",
+   "arms": "weapon.scythe.mascar"
+  },
+  {
+   "id": "malia",
+   "who": "MALIA DE TORO",
+   "file": "malia"
+  },
+  {
+   "id": "t0",
+   "species": "Human",
+   "army": "Terra Imperia",
+   "rifle": "Terra Imperia",
+   "goggles": true
+  },
+  {
+   "id": "t1",
+   "species": "Human",
+   "army": "Terra Imperia",
+   "rifle": "Terra Imperia"
+  },
+  {
+   "id": "t2",
+   "species": "Human",
+   "army": "Terra Imperia",
+   "rifle": "Terra Imperia",
+   "goggles": true,
+   "spare": true
+  },
+  {
+   "id": "t3",
+   "species": "Human",
+   "army": "Terra Imperia",
+   "rifle": "Terra Imperia",
+   "spare": true
+  }
+ ],
+ "shots": [
+  {
+   "set": "sea",
+   "from": [
+    34,
+    12,
+    46
+   ],
+   "to": [
+    16,
+    7,
+    28
+   ],
+   "at": [
+    0,
+    0,
+    7
+   ],
+   "angle": 42,
+   "place": [
+    {
+     "id": "hawthorne",
+     "x": -2.45,
+     "z": -3.0,
+     "yaw": 68,
+     "bare": true
+    },
+    {
+     "id": "t0",
+     "x": -4.6,
+     "z": -5.6,
+     "yaw": 58,
+     "pose": "aim"
+    },
+    {
+     "id": "t1",
+     "x": 4.4,
+     "z": -5.4,
+     "yaw": -62,
+     "pose": "aim"
+    },
+    {
+     "id": "t2",
+     "x": -6.6,
+     "z": -3.4,
+     "yaw": 86
+    },
+    {
+     "id": "t3",
+     "x": 6.4,
+     "z": -3.0,
+     "yaw": -92
+    },
+    {
+     "id": "crox",
+     "x": -1.55,
+     "z": -4.5,
+     "yaw": 32,
+     "bare": false
+    },
+    {
+     "id": "malia",
+     "x": 1.75,
+     "z": -4.3,
+     "yaw": -34,
+     "bare": true
+    },
+    {
+     "id": "james",
+     "x": 0,
+     "z": -1.08,
+     "yaw": 0,
+     "y": 1.08,
+     "pose": "back"
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0,
+     "act": "cue",
+     "whom": "float"
+    }
+   ],
+   "seconds": 5.2,
+   "small": "MEANWHILE",
+   "big": "THE SOUTHERN OCEAN"
+  },
+  {
+   "set": "sea",
+   "from": [
+    8.5,
+    3.4,
+    13.5
+   ],
+   "to": [
+    7,
+    3.2,
+    6
+   ],
+   "at": [
+    0,
+    1,
+    5
+   ],
+   "angle": 42,
+   "place": [
+    {
+     "id": "hawthorne",
+     "x": -2.45,
+     "z": -3.0,
+     "yaw": 68,
+     "bare": true
+    },
+    {
+     "id": "t0",
+     "x": -4.6,
+     "z": -5.6,
+     "yaw": 58,
+     "pose": "aim"
+    },
+    {
+     "id": "t1",
+     "x": 4.4,
+     "z": -5.4,
+     "yaw": -62,
+     "pose": "aim"
+    },
+    {
+     "id": "t2",
+     "x": -6.6,
+     "z": -3.4,
+     "yaw": 86
+    },
+    {
+     "id": "t3",
+     "x": 6.4,
+     "z": -3.0,
+     "yaw": -92
+    },
+    {
+     "id": "crox",
+     "x": -1.55,
+     "z": -4.5,
+     "yaw": 32,
+     "bare": false
+    },
+    {
+     "id": "malia",
+     "x": 1.75,
+     "z": -4.3,
+     "yaw": -34,
+     "bare": true
+    },
+    {
+     "id": "james",
+     "x": 0,
+     "z": -1.08,
+     "yaw": 0,
+     "y": 1.08,
+     "pose": "back"
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0,
+     "act": "cue",
+     "whom": "winch"
+    }
+   ],
+   "lines": [
+    {
+     "who": "hawthorne",
+     "text": "There he is. Face down in the black water, right where the wanderer left him.|Get him out of there.",
+     "clip": "Rise_1",
+     "pause": 0.6,
+     "turns": [
+      5.3
+     ]
+    }
+   ],
+   "look": [
+    0,
+    1.1,
+    0
+   ]
+  },
+  {
+   "set": "sea",
+   "from": [
+    1.7,
+    2.3,
+    -0.9
+   ],
+   "to": [
+    1.2,
+    2,
+    -1.5
+   ],
+   "at": [
+    0,
+    1.2,
+    -2.6
+   ],
+   "angle": 42,
+   "place": [
+    {
+     "id": "hawthorne",
+     "x": -2.45,
+     "z": -3.0,
+     "yaw": 68,
+     "bare": true
+    },
+    {
+     "id": "t0",
+     "x": -4.6,
+     "z": -5.6,
+     "yaw": 58,
+     "pose": "aim"
+    },
+    {
+     "id": "t1",
+     "x": 4.4,
+     "z": -5.4,
+     "yaw": -62,
+     "pose": "aim"
+    },
+    {
+     "id": "t2",
+     "x": -6.6,
+     "z": -3.4,
+     "yaw": 86
+    },
+    {
+     "id": "t3",
+     "x": 6.4,
+     "z": -3.0,
+     "yaw": -92
+    },
+    {
+     "id": "crox",
+     "x": -1.55,
+     "z": -4.5,
+     "yaw": 32,
+     "bare": false
+    },
+    {
+     "id": "malia",
+     "x": 1.75,
+     "z": -4.3,
+     "yaw": -34,
+     "bare": true
+    },
+    {
+     "id": "james",
+     "x": 0,
+     "z": -1.08,
+     "yaw": 0,
+     "y": 1.08,
+     "pose": "back"
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0,
+     "act": "cue",
+     "whom": "slab"
+    }
+   ],
+   "lines": [
+    {
+     "who": "hawthorne",
+     "text": "Look at him. Frozen through.|The cold took his fingers first, then his breath, then his heart, and it took its time.|Hours in that water, Brown, with nothing to do but think about how you failed me.",
+     "clip": "Rise_2",
+     "pause": 0.35,
+     "turns": [
+      3.17,
+      9.14
+     ]
+    }
+   ]
+  },
+  {
+   "set": "sea",
+   "from": [
+    -0.75,
+    1.85,
+    -1.55
+   ],
+   "to": [
+    -1.2,
+    1.82,
+    -1.95
+   ],
+   "at": [
+    -2.45,
+    1.72,
+    -3.0
+   ],
+   "angle": 38,
+   "place": [
+    {
+     "id": "hawthorne",
+     "x": -2.45,
+     "z": -3.0,
+     "yaw": 68,
+     "bare": true
+    },
+    {
+     "id": "t0",
+     "x": -4.6,
+     "z": -5.6,
+     "yaw": 58,
+     "pose": "aim"
+    },
+    {
+     "id": "t1",
+     "x": 4.4,
+     "z": -5.4,
+     "yaw": -62,
+     "pose": "aim"
+    },
+    {
+     "id": "t2",
+     "x": -6.6,
+     "z": -3.4,
+     "yaw": 86
+    },
+    {
+     "id": "t3",
+     "x": 6.4,
+     "z": -3.0,
+     "yaw": -92
+    },
+    {
+     "id": "crox",
+     "x": -1.55,
+     "z": -4.5,
+     "yaw": 32,
+     "bare": false
+    },
+    {
+     "id": "malia",
+     "x": 1.75,
+     "z": -4.3,
+     "yaw": -34,
+     "bare": true
+    },
+    {
+     "id": "james",
+     "x": 0,
+     "z": -1.08,
+     "yaw": 0,
+     "y": 1.08,
+     "pose": "back"
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0,
+     "act": "cue",
+     "whom": "slab"
+    }
+   ],
+   "lines": [
+    {
+     "who": "hawthorne",
+     "text": "You were my eyes on the ice. My Pontifex.|And you let a stray from nowhere throw you off a pier like rubbish.|Dying does not excuse you. Nothing excuses you.",
+     "clip": "Rise_3",
+     "pause": 0.35,
+     "turns": [
+      3.85,
+      8.06
+     ]
+    }
+   ]
+  },
+  {
+   "set": "sea",
+   "from": [
+    1.9,
+    3.0,
+    -0.2
+   ],
+   "to": [
+    1.3,
+    2.5,
+    -0.9
+   ],
+   "at": [
+    0,
+    1.6,
+    -2.5
+   ],
+   "angle": 42,
+   "place": [
+    {
+     "id": "hawthorne",
+     "x": -2.45,
+     "z": -3.0,
+     "yaw": 68,
+     "bare": true
+    },
+    {
+     "id": "t0",
+     "x": -4.6,
+     "z": -5.6,
+     "yaw": 58,
+     "pose": "aim"
+    },
+    {
+     "id": "t1",
+     "x": 4.4,
+     "z": -5.4,
+     "yaw": -62,
+     "pose": "aim"
+    },
+    {
+     "id": "t2",
+     "x": -6.6,
+     "z": -3.4,
+     "yaw": 86
+    },
+    {
+     "id": "t3",
+     "x": 6.4,
+     "z": -3.0,
+     "yaw": -92
+    },
+    {
+     "id": "crox",
+     "x": -1.55,
+     "z": -4.5,
+     "yaw": 32,
+     "bare": false
+    },
+    {
+     "id": "malia",
+     "x": 1.75,
+     "z": -4.3,
+     "yaw": -34,
+     "bare": true
+    },
+    {
+     "id": "james",
+     "x": 0,
+     "z": -1.08,
+     "yaw": 0,
+     "y": 1.08,
+     "pose": "back"
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0,
+     "act": "cue",
+     "whom": "open"
+    }
+   ],
+   "lines": [
+    {
+     "who": "hawthorne",
+     "text": "Open his chest.|Every Pontifex Maximus carries the heart of Terra Imperia, and his has stopped.|Give him a better one.",
+     "clip": "Rise_4",
+     "pause": 0.35,
+     "turns": [
+      1.73,
+      7.2
+     ]
+    }
+   ],
+   "look": [
+    0,
+    1.35,
+    -2.4
+   ]
+  },
+  {
+   "set": "sea",
+   "from": [
+    -3.6,
+    2.4,
+    1
+   ],
+   "to": [
+    -2.6,
+    2,
+    0
+   ],
+   "at": [
+    0,
+    1.2,
+    -2.2
+   ],
+   "angle": 42,
+   "place": [
+    {
+     "id": "hawthorne",
+     "x": -2.45,
+     "z": -3.0,
+     "yaw": 68,
+     "bare": true
+    },
+    {
+     "id": "t0",
+     "x": -4.6,
+     "z": -5.6,
+     "yaw": 58,
+     "pose": "aim"
+    },
+    {
+     "id": "t1",
+     "x": 4.4,
+     "z": -5.4,
+     "yaw": -62,
+     "pose": "aim"
+    },
+    {
+     "id": "t2",
+     "x": -6.6,
+     "z": -3.4,
+     "yaw": 86
+    },
+    {
+     "id": "t3",
+     "x": 6.4,
+     "z": -3.0,
+     "yaw": -92
+    },
+    {
+     "id": "crox",
+     "x": -1.55,
+     "z": -4.5,
+     "yaw": 32,
+     "bare": false
+    },
+    {
+     "id": "malia",
+     "x": 1.75,
+     "z": -4.3,
+     "yaw": -34,
+     "bare": true
+    },
+    {
+     "id": "james",
+     "x": 0,
+     "z": -1.08,
+     "yaw": 0,
+     "y": 1.08,
+     "pose": "back"
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0,
+     "act": "cue",
+     "whom": "shock"
+    }
+   ],
+   "lines": [
+    {
+     "who": "hawthorne",
+     "text": "Burn the ice out of his veins. Again. AGAIN.",
+     "clip": "Rise_5",
+     "pause": 0.35,
+     "loud": true
+    }
+   ]
+  },
+  {
+   "set": "sea",
+   "from": [
+    0.55,
+    2.15,
+    -1.35
+   ],
+   "to": [
+    0.4,
+    2.0,
+    -1.75
+   ],
+   "at": [
+    0,
+    1.3,
+    -2.75
+   ],
+   "angle": 42,
+   "place": [
+    {
+     "id": "hawthorne",
+     "x": -2.45,
+     "z": -3.0,
+     "yaw": 68,
+     "bare": true
+    },
+    {
+     "id": "t0",
+     "x": -4.6,
+     "z": -5.6,
+     "yaw": 58,
+     "pose": "aim"
+    },
+    {
+     "id": "t1",
+     "x": 4.4,
+     "z": -5.4,
+     "yaw": -62,
+     "pose": "aim"
+    },
+    {
+     "id": "t2",
+     "x": -6.6,
+     "z": -3.4,
+     "yaw": 86
+    },
+    {
+     "id": "t3",
+     "x": 6.4,
+     "z": -3.0,
+     "yaw": -92
+    },
+    {
+     "id": "crox",
+     "x": -1.55,
+     "z": -4.5,
+     "yaw": 32,
+     "bare": true
+    },
+    {
+     "id": "malia",
+     "x": 1.75,
+     "z": -4.3,
+     "yaw": -34,
+     "bare": true
+    },
+    {
+     "id": "james",
+     "x": 0,
+     "z": -1.08,
+     "yaw": 0,
+     "y": 1.08,
+     "pose": "back"
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0,
+     "act": "cue",
+     "whom": "wake"
+    }
+   ],
+   "lines": [
+    {
+     "who": "james",
+     "text": "AAAAAAAAAAAAGH—!",
+     "clip": "Rise_6",
+     "pause": 1.3,
+     "loud": true
+    }
+   ]
+  },
+  {
+   "set": "sea",
+   "from": [
+    2.6,
+    2.7,
+    -0.1
+   ],
+   "to": [
+    2.0,
+    2.3,
+    -0.7
+   ],
+   "at": [
+    0,
+    1.25,
+    -2.2
+   ],
+   "angle": 42,
+   "place": [
+    {
+     "id": "hawthorne",
+     "x": -2.45,
+     "z": -3.0,
+     "yaw": 68,
+     "bare": true
+    },
+    {
+     "id": "t0",
+     "x": -4.6,
+     "z": -5.6,
+     "yaw": 58,
+     "pose": "aim"
+    },
+    {
+     "id": "t1",
+     "x": 4.4,
+     "z": -5.4,
+     "yaw": -62,
+     "pose": "aim"
+    },
+    {
+     "id": "t2",
+     "x": -6.6,
+     "z": -3.4,
+     "yaw": 86
+    },
+    {
+     "id": "t3",
+     "x": 6.4,
+     "z": -3.0,
+     "yaw": -92
+    },
+    {
+     "id": "crox",
+     "x": -1.55,
+     "z": -4.5,
+     "yaw": 32,
+     "bare": true
+    },
+    {
+     "id": "malia",
+     "x": 1.75,
+     "z": -4.3,
+     "yaw": -34,
+     "bare": true
+    },
+    {
+     "id": "james",
+     "x": 0,
+     "z": -1.08,
+     "yaw": 0,
+     "y": 1.08,
+     "pose": "back"
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0,
+     "act": "cue",
+     "whom": "thrash"
+    }
+   ],
+   "lines": [
+    {
+     "who": "hawthorne",
+     "text": "Hold him down. HOLD HIM!",
+     "clip": "Rise_7",
+     "pause": 0.3,
+     "loud": true
+    }
+   ]
+  },
+  {
+   "set": "sea",
+   "from": [
+    -0.55,
+    2.05,
+    -1.5
+   ],
+   "to": [
+    -0.35,
+    1.95,
+    -1.9
+   ],
+   "at": [
+    0,
+    1.3,
+    -2.8
+   ],
+   "angle": 42,
+   "place": [
+    {
+     "id": "hawthorne",
+     "x": -2.45,
+     "z": -3.0,
+     "yaw": 68,
+     "bare": true
+    },
+    {
+     "id": "t0",
+     "x": -4.6,
+     "z": -5.6,
+     "yaw": 58,
+     "pose": "aim"
+    },
+    {
+     "id": "t1",
+     "x": 4.4,
+     "z": -5.4,
+     "yaw": -62,
+     "pose": "aim"
+    },
+    {
+     "id": "t2",
+     "x": -6.6,
+     "z": -3.4,
+     "yaw": 86
+    },
+    {
+     "id": "t3",
+     "x": 6.4,
+     "z": -3.0,
+     "yaw": -92
+    },
+    {
+     "id": "crox",
+     "x": -1.55,
+     "z": -4.5,
+     "yaw": 32,
+     "bare": true
+    },
+    {
+     "id": "malia",
+     "x": 1.75,
+     "z": -4.3,
+     "yaw": -34,
+     "bare": true
+    },
+    {
+     "id": "james",
+     "x": 0,
+     "z": -1.08,
+     "yaw": 0,
+     "y": 1.08,
+     "pose": "back"
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0,
+     "act": "cue",
+     "whom": "thrash"
+    }
+   ],
+   "lines": [
+    {
+     "who": "james",
+     "text": "STOP— please— it’s inside me— I can feel it— STOP—",
+     "clip": "Rise_8",
+     "pause": 0.35,
+     "loud": true
+    }
+   ]
+  },
+  {
+   "set": "sea",
+   "from": [
+    3.2,
+    3.4,
+    0.6
+   ],
+   "to": [
+    2.4,
+    2.8,
+    -0.4
+   ],
+   "at": [
+    0,
+    1.2,
+    -2.2
+   ],
+   "angle": 42,
+   "place": [
+    {
+     "id": "hawthorne",
+     "x": -2.45,
+     "z": -3.0,
+     "yaw": 68,
+     "bare": true
+    },
+    {
+     "id": "t0",
+     "x": -4.6,
+     "z": -5.6,
+     "yaw": 58,
+     "pose": "aim"
+    },
+    {
+     "id": "t1",
+     "x": 4.4,
+     "z": -5.4,
+     "yaw": -62,
+     "pose": "aim"
+    },
+    {
+     "id": "t2",
+     "x": -6.6,
+     "z": -3.4,
+     "yaw": 86
+    },
+    {
+     "id": "t3",
+     "x": 6.4,
+     "z": -3.0,
+     "yaw": -92
+    },
+    {
+     "id": "crox",
+     "x": -1.55,
+     "z": -4.5,
+     "yaw": 32,
+     "bare": true
+    },
+    {
+     "id": "malia",
+     "x": 1.75,
+     "z": -4.3,
+     "yaw": -34,
+     "bare": true
+    },
+    {
+     "id": "james",
+     "x": 0,
+     "z": -1.08,
+     "yaw": 0,
+     "y": 1.08,
+     "pose": "back"
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0,
+     "act": "cue",
+     "whom": "rebuild"
+    }
+   ],
+   "lines": [
+    {
+     "who": "hawthorne",
+     "text": "Pain means the heart has taken.|Bolt the armour on. Every plate. Into the bone.",
+     "clip": "Rise_9",
+     "pause": 0.35,
+     "turns": [
+      2.55
+     ]
+    }
+   ]
+  },
+  {
+   "set": "sea",
+   "from": [
+    -1.9,
+    3.5,
+    -0.4
+   ],
+   "to": [
+    -1.3,
+    3.0,
+    -0.9
+   ],
+   "at": [
+    0,
+    1.2,
+    -2.1
+   ],
+   "angle": 42,
+   "place": [
+    {
+     "id": "hawthorne",
+     "x": -2.45,
+     "z": -3.0,
+     "yaw": 68,
+     "bare": true
+    },
+    {
+     "id": "t0",
+     "x": -4.6,
+     "z": -5.6,
+     "yaw": 58,
+     "pose": "aim"
+    },
+    {
+     "id": "t1",
+     "x": 4.4,
+     "z": -5.4,
+     "yaw": -62,
+     "pose": "aim"
+    },
+    {
+     "id": "t2",
+     "x": -6.6,
+     "z": -3.4,
+     "yaw": 86
+    },
+    {
+     "id": "t3",
+     "x": 6.4,
+     "z": -3.0,
+     "yaw": -92
+    },
+    {
+     "id": "crox",
+     "x": -1.55,
+     "z": -4.5,
+     "yaw": 32,
+     "bare": true
+    },
+    {
+     "id": "malia",
+     "x": 1.75,
+     "z": -4.3,
+     "yaw": -34,
+     "bare": true
+    },
+    {
+     "id": "james",
+     "x": 0,
+     "z": -1.08,
+     "yaw": 0,
+     "y": 1.08,
+     "pose": "back"
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0,
+     "act": "cue",
+     "whom": "rebuild"
+    }
+   ],
+   "lines": [
+    {
+     "who": "james",
+     "text": "AAAAAAAAAAAAAAAAAAAAAH—",
+     "clip": "Rise_10",
+     "pause": 2.2,
+     "loud": true
+    }
+   ]
+  },
+  {
+   "set": "sea",
+   "from": [
+    0.75,
+    1.85,
+    -0.9
+   ],
+   "to": [
+    0.6,
+    1.75,
+    -1.25
+   ],
+   "at": [
+    0,
+    1.35,
+    -2.5
+   ],
+   "angle": 42,
+   "place": [
+    {
+     "id": "hawthorne",
+     "x": -2.45,
+     "z": -3.0,
+     "yaw": 68,
+     "bare": true
+    },
+    {
+     "id": "t0",
+     "x": -4.6,
+     "z": -5.6,
+     "yaw": 58,
+     "pose": "aim"
+    },
+    {
+     "id": "t1",
+     "x": 4.4,
+     "z": -5.4,
+     "yaw": -62,
+     "pose": "aim"
+    },
+    {
+     "id": "t2",
+     "x": -6.6,
+     "z": -3.4,
+     "yaw": 86
+    },
+    {
+     "id": "t3",
+     "x": 6.4,
+     "z": -3.0,
+     "yaw": -92
+    },
+    {
+     "id": "crox",
+     "x": -1.55,
+     "z": -4.5,
+     "yaw": 32,
+     "bare": false
+    },
+    {
+     "id": "malia",
+     "x": 1.75,
+     "z": -4.3,
+     "yaw": -34,
+     "bare": true
+    },
+    {
+     "id": "james",
+     "x": 0,
+     "z": -1.08,
+     "yaw": 0,
+     "y": 1.08,
+     "pose": "back"
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0,
+     "act": "cue",
+     "whom": "silence"
+    }
+   ],
+   "seconds": 3.4
+  },
+  {
+   "set": "sea",
+   "from": [
+    4.2,
+    1.3,
+    1.6
+   ],
+   "to": [
+    3.5,
+    1.6,
+    0.4
+   ],
+   "at": [
+    0.6,
+    1.35,
+    -2
+   ],
+   "angle": 42,
+   "place": [
+    {
+     "id": "hawthorne",
+     "x": -2.45,
+     "z": -3.0,
+     "yaw": 68,
+     "bare": true
+    },
+    {
+     "id": "t0",
+     "x": -4.6,
+     "z": -5.6,
+     "yaw": 58,
+     "pose": "aim"
+    },
+    {
+     "id": "t1",
+     "x": 4.4,
+     "z": -5.4,
+     "yaw": -62,
+     "pose": "aim"
+    },
+    {
+     "id": "t2",
+     "x": -6.6,
+     "z": -3.4,
+     "yaw": 86
+    },
+    {
+     "id": "t3",
+     "x": 6.4,
+     "z": -3.0,
+     "yaw": -92
+    },
+    {
+     "id": "crox",
+     "x": -1.55,
+     "z": -4.5,
+     "yaw": 32,
+     "bare": false
+    },
+    {
+     "id": "malia",
+     "x": 1.75,
+     "z": -4.3,
+     "yaw": -34,
+     "bare": true
+    },
+    {
+     "id": "risen",
+     "x": 1.6,
+     "z": -2,
+     "yaw": -100
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0,
+     "act": "cue",
+     "whom": "rise"
+    }
+   ],
+   "lines": [
+    {
+     "who": "hawthorne",
+     "text": "There. Breathe, James.|It will hurt for the rest of your life. Good.|Pain is how you will remember who owns it.",
+     "clip": "Rise_11",
+     "pause": 0.35,
+     "turns": [
+      2.66,
+      6.35
+     ]
+    }
+   ],
+   "look": [
+    1.6,
+    1.45,
+    -2
+   ]
+  },
+  {
+   "set": "sea",
+   "from": [
+    -0.1,
+    1.95,
+    -1.7
+   ],
+   "to": [
+    0.35,
+    1.92,
+    -1.8
+   ],
+   "at": [
+    1.6,
+    1.8,
+    -2
+   ],
+   "angle": 38,
+   "place": [
+    {
+     "id": "hawthorne",
+     "x": -2.45,
+     "z": -3.0,
+     "yaw": 68,
+     "bare": true
+    },
+    {
+     "id": "t0",
+     "x": -4.6,
+     "z": -5.6,
+     "yaw": 58,
+     "pose": "aim"
+    },
+    {
+     "id": "t1",
+     "x": 4.4,
+     "z": -5.4,
+     "yaw": -62,
+     "pose": "aim"
+    },
+    {
+     "id": "t2",
+     "x": -6.6,
+     "z": -3.4,
+     "yaw": 86
+    },
+    {
+     "id": "t3",
+     "x": 6.4,
+     "z": -3.0,
+     "yaw": -92
+    },
+    {
+     "id": "crox",
+     "x": -1.55,
+     "z": -4.5,
+     "yaw": 32,
+     "bare": false
+    },
+    {
+     "id": "malia",
+     "x": 1.75,
+     "z": -4.3,
+     "yaw": -34,
+     "bare": true
+    },
+    {
+     "id": "risen",
+     "x": 1.6,
+     "z": -2,
+     "yaw": -100
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0,
+     "act": "cue",
+     "whom": "stands"
+    }
+   ],
+   "lines": [
+    {
+     "who": "risen",
+     "text": "…Grand… Imperarch.",
+     "clip": "Rise_12",
+     "pause": 0.6
+    }
+   ]
+  },
+  {
+   "set": "sea",
+   "from": [
+    -6,
+    3,
+    4
+   ],
+   "to": [
+    -4,
+    2.4,
+    2
+   ],
+   "at": [
+    0,
+    1.4,
+    -2.5
+   ],
+   "angle": 42,
+   "place": [
+    {
+     "id": "hawthorne",
+     "x": -2.45,
+     "z": -3.0,
+     "yaw": 68,
+     "bare": true
+    },
+    {
+     "id": "t0",
+     "x": -4.6,
+     "z": -5.6,
+     "yaw": 58,
+     "pose": "aim"
+    },
+    {
+     "id": "t1",
+     "x": 4.4,
+     "z": -5.4,
+     "yaw": -62,
+     "pose": "aim"
+    },
+    {
+     "id": "t2",
+     "x": -6.6,
+     "z": -3.4,
+     "yaw": 86
+    },
+    {
+     "id": "t3",
+     "x": 6.4,
+     "z": -3.0,
+     "yaw": -92
+    },
+    {
+     "id": "crox",
+     "x": -1.55,
+     "z": -4.5,
+     "yaw": 32,
+     "bare": false
+    },
+    {
+     "id": "malia",
+     "x": 1.75,
+     "z": -4.3,
+     "yaw": -34,
+     "bare": true
+    },
+    {
+     "id": "risen",
+     "x": 1.6,
+     "z": -2,
+     "yaw": -100
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0,
+     "act": "cue",
+     "whom": "stands"
+    },
+    {
+     "line": 0,
+     "at": 8.2,
+     "act": "bow",
+     "who": "risen"
+    }
+   ],
+   "lines": [
+    {
+     "who": "hawthorne",
+     "text": "Your old station is mine now. Hold it.|The wanderer will come back to the ice. They always come back.|And you will be waiting. Do not fail me twice.",
+     "clip": "Rise_13",
+     "pause": 0.4,
+     "turns": [
+      3.51,
+      7.69
+     ]
+    }
+   ]
+  },
+  {
+   "set": "sea",
+   "from": [
+    -0.2,
+    1.0,
+    -1.5
+   ],
+   "to": [
+    0.2,
+    1.1,
+    -1.65
+   ],
+   "at": [
+    1.6,
+    1.25,
+    -2
+   ],
+   "angle": 40,
+   "place": [
+    {
+     "id": "hawthorne",
+     "x": -2.45,
+     "z": -3.0,
+     "yaw": 68,
+     "bare": true
+    },
+    {
+     "id": "t0",
+     "x": -4.6,
+     "z": -5.6,
+     "yaw": 58,
+     "pose": "aim"
+    },
+    {
+     "id": "t1",
+     "x": 4.4,
+     "z": -5.4,
+     "yaw": -62,
+     "pose": "aim"
+    },
+    {
+     "id": "t2",
+     "x": -6.6,
+     "z": -3.4,
+     "yaw": 86
+    },
+    {
+     "id": "t3",
+     "x": 6.4,
+     "z": -3.0,
+     "yaw": -92
+    },
+    {
+     "id": "crox",
+     "x": -1.55,
+     "z": -4.5,
+     "yaw": 32,
+     "bare": false
+    },
+    {
+     "id": "malia",
+     "x": 1.75,
+     "z": -4.3,
+     "yaw": -34,
+     "bare": true
+    },
+    {
+     "id": "risen",
+     "x": 1.6,
+     "z": -2,
+     "yaw": -100,
+     "pose": "kneel"
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0,
+     "act": "cue",
+     "whom": "stands"
+    }
+   ],
+   "seconds": 4,
+   "small": "PONTIFEX MAXIMUS OF TERRA IMPERIA",
+   "big": "JAMES BROWN"
+  }
+ ]
+}

@@ -186,6 +186,7 @@ namespace Nostravector
             if (felledOn.TryGetValue($"{heavens.system.id}/{b.world.id}", out var felled)) foreach (var way in felled) Spot_(way, -1f);
             if (b == Mars) Spot_(Olympus.Shelf, 47f);
             if (b == Eris) Spot_(Erisconos.Way, 102f);
+            if (b == Janira) Spot_(Karribassa.Way, 156f);
             if (b == Moon && reactor != null) Spot_(reactorWay, 8.5f);
             if (spots.Count == 0) return null;
             var all = spots.ToArray();
@@ -230,7 +231,7 @@ namespace Nostravector
             party = new Party(haunt.world, haunt.life, body, folk, save, null, catalog)
             {
                 Shared = c => Share(c.file), Threatened = c => Threaten(c.file), Charted = OpenChart, Guild = OpenGuild, Home = OpenHome, Earned = Teach, Traded = () => Snapshot(),
-                Chat = c => c.file.id == "orion" ? Told_(OrionSays) : c.file.id == "nico" ? Told_(NicoSays) : c.file.id == "khazglar" ? Told_(Olympus.Chats) : c.file.id == "nyrexia" ? Told_(Erisconos.Chats) : null
+                Chat = c => c.file.id == "orion" ? Told_(OrionSays) : c.file.id == "nico" ? Told_(NicoSays) : c.file.id == "khazglar" ? Told_(Olympus.Chats) : c.file.id == "nyrexia" ? Told_(Erisconos.Chats) : c.file.id == "james-ti" ? Told_(Crypt.Chats) : null
             };
             camping = new Camp(haunt.world, haunt.life, body, folk, save, haunt.town, haunt.ore, radio) { Catalog = catalog, Gates = OpenGates, Beside = () => decks != null && decks[deck].places.Exists(p => p.use == "craft" && (p.at - Flat(feet)).magnitude < 2.6f) };
             camping.Changed += () => { Keep(); Snapshot(); };

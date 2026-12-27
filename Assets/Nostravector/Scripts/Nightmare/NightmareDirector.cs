@@ -37,6 +37,8 @@ namespace Nostravector
         public const string Trial = "Trial";
         /// <summary>Thomas Hawthorne on Mars, once they have come out of Olympus Mons with Khazglar.</summary>
         public const string Sol = "Sol";
+        /// <summary>James Brown is taken out of the Southern Ocean, once they have spoken to Charon and Kizna.</summary>
+        public const string Rise = "Rise";
         string showing;
 
         /// <summary>This wanderer still has it before them. Whatever takes them out into space in Chapter III asks, and loads Here.</summary>
@@ -116,6 +118,8 @@ namespace Nostravector
         Starfall starfall;
         /// <summary>The sea of this place, if it has one that can go away.</summary>
         Tide tide;
+        /// <summary>The slab at the edge of the ice, and all that is done there.</summary>
+        Revival revival;
         /// <summary>How much of a light that does not go out at once is still in everybody's eyes.</summary>
         float glare;
         /// <summary>The fire of the rift in this place is violet and not green.</summary>
@@ -410,6 +414,7 @@ namespace Nostravector
             {
                 if (showing == Trial) save.station.tried = true;
                 else if (showing == Sol) save.station.imperarch = true;
+                else if (showing == Rise) save.station.jamesRisen = true;
                 else save.station.nightmare = true;
                 SaveSystem.Write(save);
             }
@@ -610,7 +615,7 @@ namespace Nostravector
             if (file.plain) { jolt = red = 0f; }
             else if (same) { Sound(swing, 0.16f); jolt = 0.12f; red = 0f; }
             else Cut(0.35f);
-            heartRate = file.plain ? file.pulse : file.gentle ? 1.1f : 1.62f;
+            heartRate = revival != null ? revival.Rate : file.plain ? file.pulse : file.gentle ? 1.1f : 1.62f;
             dreaming = file.plain ? file.haze : 1f;
 
             if (shot.lines.Length == 0)
@@ -816,7 +821,7 @@ namespace Nostravector
                     crimson.Burst(a.ground + new Vector3(0f, 0.15f, 0f), 130, 9f, 1.3f, 0.06f, 0.5f);
                 }
             }
-            if (magic != null && a.Winged && !a.HasLegs && p.thrown < 0f && p.leaping < 0f && a.supine <= 0f) Lord(p, dt); else a.Pose(dt);
+            if (magic != null && a.Winged && !a.HasLegs && p.thrown < 0f && p.leaping < 0f && a.supine <= 0f) Lord(p, dt); else { revival?.Ready(p.role.id, a, dt); a.Pose(dt); revival?.Settle(p.role.id, a); }
             Carry(p);
             if (p.falling && !p.unhurt) a.Body.Bleed(a.Bone("Chest").position, 0.24f);
             p.sweep?.Follow(a.Palm, a.Fist, p.whom != null || a.Attacking || p.leaping >= 0f, dt);
@@ -949,6 +954,7 @@ namespace Nostravector
                 flash = Blast;
                 return;
             }
+            if (act.act == "cue") { if (revival != null) { revival.Cue(act.whom); heartRate = revival.Rate; } return; }
             if (act.act == "song") { StartCoroutine(Change(act.whom)); return; }
             if (act.act == "ebb") { if (tide != null) tide.Ebb(act.seconds); return; }
             if (act.act == "hush") { louder = 0f; return; }
@@ -1535,7 +1541,8 @@ namespace Nostravector
             stage?.Invoke(dt);
             blood.Tick(dt);
             magic?.Tick(dt);
-            if (magic != null)
+            // Before the first picture there is nobody to light
+            if (magic != null && mood != null)
             {
                 if (magic.Pushing > 0.4f) jolt = Mathf.Max(jolt, 0.22f);
                 // Whoever stands in it is lit by it.
@@ -1557,6 +1564,12 @@ namespace Nostravector
                 lava.intensity = 34f + 5f * Mathf.Sin(time * 5.3f) + 3f * Mathf.Sin(time * 13.1f) + 60f * surge;
             }
 
+            if (revival != null)
+            {
+                jolt = Mathf.Max(jolt, revival.shake);
+                if (revival.flash > 0f) { red = Mathf.Max(red, revival.flash * Calm); flash = revival.hue; }
+                revival.shake = revival.flash = 0f;
+            }
             jolt = Mathf.MoveTowards(jolt, 0f, real * 2.2f);
             red = Mathf.MoveTowards(red, 0f, real * 2.4f);
             if (glare > 0f) { glare -= real * 0.62f; red = Mathf.Max(red, Mathf.Clamp01(glare)); }
@@ -1568,8 +1581,9 @@ namespace Nostravector
             score.volume = loudness * 0.62f * music * music * (voice.isPlaying ? 0.62f : 1f) * Mathf.Lerp(0.55f, 1f, going);
 
             // One sheet does for both: red while something hits, black for the rest.
-            ui.FadeColour = red > 0f && black < 1f ? Color.Lerp(flash, Color.black, black) : Color.black;
-            ui.Fade = Mathf.Max(black, red);
+            bool nothing = revival != null && revival.Dark;
+            ui.FadeColour = red > 0f && black < 1f && !nothing ? Color.Lerp(flash, Color.black, black) : Color.black;
+            ui.Fade = nothing ? 1f : Mathf.Max(black, red);
             ui.Lids = lids;
             lens.weight = dreaming;
             edge.intensity.Override(0.38f + 0.10f * beat * Mathf.Max(Calm, 0.3f));
@@ -1642,6 +1656,7 @@ namespace Nostravector
             foreach (var pair in sets) pair.Value.gameObject.SetActive(pair.Key == set);
             reckoning = sets[set].GetComponentInChildren<Reckoning>();
             tide = sets[set].GetComponentInChildren<Tide>();
+            revival = sets[set].GetComponentInChildren<Revival>();
             dark = set == NightmareSets.Conqrix || set == NightmareSets.Tribes || set == NightmareSets.Landed || set == NightmareSets.Empire;
             mood = NightmareSets.Of(set);
             RenderSettings.ambientMode = AmbientMode.Trilight;

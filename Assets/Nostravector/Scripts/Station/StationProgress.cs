@@ -45,6 +45,12 @@ namespace Nostravector
         public bool imperarch;
         /// <summary>Chapter III: they have set foot on Charon; Charon and Kizna have told them that they will come later; Nyrexia Erisconos came along.</summary>
         public bool charon, charonMet, nyrexia;
+        /// <summary>
+        /// Chapter III: Hawthorne has had James Brown taken out of the sea, which NightmareDirector.cs sets; they heard him through the door of the
+        /// research station; he went down below it, and they spared him or did not; Charon and Kizna have heard of it; Hak Chompjak called;
+        /// and they met him in Karribassa.
+        /// </summary>
+        public bool jamesRisen, jamesHeard, jamesBeaten, jamesSpared, charonBack, hakCalled, hakMet;
         /// <summary>The choices that will be remembered, by the names in Core/Fate.cs.</summary>
         public List<string> chosenWell = new List<string>(), chosenBadly = new List<string>();
         /// <summary>Chapter III: Thomas Hawthorne is beaten, and the ridge is behind the main menu again. Nothing sets it yet; his last fight will.</summary>

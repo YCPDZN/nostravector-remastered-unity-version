@@ -168,6 +168,10 @@
     background-color: rgba(4, 5, 10, 0.78);
 }
 
+.talk.talk--film {
+    bottom: 112px;
+}
+
 .talk__head {
     flex-direction: row;
     align-items: flex-end;

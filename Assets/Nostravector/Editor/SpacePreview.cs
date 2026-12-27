@@ -23,7 +23,7 @@ namespace Nostravector.EditorTools
         static void Land() => Roll(NightmareDirector.Sol);
         [UnityEditor.MenuItem(OfSol, true)] static bool CanLand() => Can(Film);
 
-        static void Roll(string film)
+        internal static void Roll(string film)
         {
             SessionState.SetInt(NightmareDirector.Preview, (int)Species.Human);
             SessionState.SetString(NightmareDirector.PreviewFrom, "");

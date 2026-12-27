@@ -31,6 +31,8 @@ namespace Nostravector
         public string title = "", home = "", born = "", nature = "", about = "";
         /// <summary>What the names of their recordings in Resources/Companions begin with. Without a recording a line is only written.</summary>
         public string voice = "";
+        /// <summary>The same for the answers to an order, if somebody recorded those at another time of their life.</summary>
+        public string ordersVoice = "";
         /// <summary>The weapon they bring along, as an item. They can trade it. Empty for none.</summary>
         public string arms = "";
         /// <summary>The level they come with. They rise from there together with the wanderer (Levels.cs).</summary>
@@ -47,7 +49,7 @@ namespace Nostravector
         /// <summary>What everybody calls them. Lords are called by their name, and MC Irie by all of it.</summary>
         public string First => name.StartsWith("MC ") ? name : name.StartsWith("Lord ") ? name.Substring(5) : name.Split(' ')[0];
 
-        public (string text, string recording) Answer(Order order) => (orders[(int)order], $"Companions/{voice}_Order_{(int)order + 1}");
+        public (string text, string recording) Answer(Order order) => (orders[(int)order], $"Companions/{(ordersVoice.Length > 0 ? ordersVoice : voice)}_Order_{(int)order + 1}");
 
         public (string text, string recording) Says(Moment moment, Alignment alignment)
         {
@@ -71,6 +73,7 @@ namespace Nostravector
             "khazglar" => Known(catalog, Species.Hamadalian, "Khazglar"),
             "charon" => Known(catalog, Species.Human, "Charon"),
             "kizna" => Known(catalog, Species.Human, "Kizna"),
+            "james-ti" => Known(catalog, Species.Human, "JamesPontifex"),
             "nyrexia" => Known(catalog, Species.Erisian, "Nyrexia"),
             "tyrotaronus" => Known(catalog, Species.Oilkoumene, "Tyrotaronus"),
             "sevirrus" => Known(catalog, Species.Chompy, "Sevirrus"),

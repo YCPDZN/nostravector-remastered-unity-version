@@ -134,6 +134,7 @@ namespace Nostravector
             if (mountain.Length > 0) { Rehearses(mountain); return; }
             if (toured.Length > 0) { ShowsDecks(toured); return; }
 #endif
+            if (Below) { Below = false; if (real) { ComesDown(); return; } }
             int slept = space.aboard;
             Arrive(space.docked);
             if (slept > 0) StartCoroutine(WakesAboard(slept));
@@ -141,6 +142,7 @@ namespace Nostravector
             AudioDirector.Instance?.FadeMusic(0.72f, 3f);
             if (Seeks && !save.station.mountain) StartCoroutine(Tells());
             else if (real && !witnessed && !save.station.charon) StartCoroutine(Bids(5f));
+            if (real) Resumes_();
         }
 
         void Sound(AudioClip clip, float loud, float pitch = 1f)
@@ -154,7 +156,7 @@ namespace Nostravector
         ExpeditionSave Snapshot()
         {
             if (!real || pause?.Loading == true || doing == Doing.Gone) return null;
-            save.location = cave != null ? "Olympus Mons, Mars" : decks != null ? $"Aboard the {Ship.name}" : doing == Doing.Walks || space.docked ? heavens.station.name : space.ground.Any && on != null ? on.world.name : heavens.system.name;
+            save.location = cave != null ? cave.deep ? "Research station" : "Olympus Mons, Mars" : decks != null ? $"Aboard the {Ship.name}" : doing == Doing.Walks || space.docked ? heavens.station.name : space.ground.Any && on != null ? on.world.name : heavens.system.name;
             SaveSystem.Write(save);
             savedAt = Time.time;
             return save;

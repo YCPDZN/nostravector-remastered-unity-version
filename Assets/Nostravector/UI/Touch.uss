@@ -671,6 +671,10 @@
     padding: 14px 24px 10px 24px;
 }
 
+.touch .talk.talk--film {
+    bottom: 60px;
+}
+
 .touch .talk__who {
     font-size: 20px;
 }
