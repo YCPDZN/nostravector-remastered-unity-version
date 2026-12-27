@@ -15,8 +15,8 @@ namespace Nostravector
 
         public static readonly Olympus.Storey Look = new Olympus.Storey
         {
-            name = "The Drowned Forge", warden = "James Brown", rock = C(0x5C8298), floor = C(0x4A6A80), vein = C(0xFF2B30), lamp = C(0x9AD2FF), dark = C(0x070B12), growth = C(0x9CC4DC),
-            heat = 0.75f, pools = 0f, pillars = 0f, glass = 0f, gloss = 0.85f, light = 1.05f, lives = System.Array.Empty<string>()
+            name = "The Drowned Forge", warden = "James Brown", rock = C(0x4E7088), floor = C(0x3C586C), vein = C(0xFF2B30), lamp = C(0x9AD2FF), dark = C(0x070B12), growth = C(0x9CC4DC),
+            heat = 0.75f, pools = 0f, pillars = 0f, glass = 0f, gloss = 0.7f, light = 0.72f, lives = System.Array.Empty<string>()
         };
 
         public struct Line { public string text; public int voice; public string Recording => "James/Jam_" + voice; }

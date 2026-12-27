@@ -225,7 +225,7 @@ namespace Nostravector
                 pen.Shine(Crimson).Tube(new Vector3(0f, 0f, -0.056f), new Vector3(0f, 0f, 0.056f), 0.058f, 0.058f, 12);
                 for (int k = 0; k < 4; k++) { float a = k * Mathf.PI * 0.5f; pen.Paint(steel).Box(0.095f * Mathf.Cos(a), 0.095f * Mathf.Sin(a), 0f, 0.03f, 0.03f, 0.13f); }
             });
-            straps = Part("Straps", pen => { foreach (float z in new[] { -1.40f, -1.95f, -2.62f }) pen.Paint(Items.Hex(0x0A0A0B)).Box(0f, 1.47f, z, 1.0f, 0.035f, 0.11f).Box(-0.60f, 1.27f, z, 0.035f, 0.42f, 0.11f).Box(0.60f, 1.27f, z, 0.035f, 0.42f, 0.11f); });
+            straps = Part("Straps", pen => { foreach (float z in new[] { -1.40f, -1.95f, -2.62f }) pen.Paint(Items.Hex(0x0A0A0B)).Box(0f, 1.405f, z, 0.62f, 0.022f, 0.085f).Block(new Vector3(-0.74f, 1.08f, z - 0.042f), new Vector3(-0.70f, 1.08f, z - 0.042f), new Vector3(-0.70f, 1.08f, z + 0.042f), new Vector3(-0.74f, 1.08f, z + 0.042f), new Vector3(-0.33f, 1.416f, z - 0.042f), new Vector3(-0.30f, 1.394f, z - 0.042f), new Vector3(-0.30f, 1.394f, z + 0.042f), new Vector3(-0.33f, 1.416f, z + 0.042f)).Block(new Vector3(0.70f, 1.08f, z - 0.042f), new Vector3(0.74f, 1.08f, z - 0.042f), new Vector3(0.74f, 1.08f, z + 0.042f), new Vector3(0.70f, 1.08f, z + 0.042f), new Vector3(0.30f, 1.394f, z - 0.042f), new Vector3(0.33f, 1.416f, z - 0.042f), new Vector3(0.33f, 1.416f, z + 0.042f), new Vector3(0.30f, 1.394f, z + 0.042f)); });
 
             ship = Part("Cygnus Terra Imperius", NightmareSets.DrawCygnus);
             ship.localScale = Vector3.one * 0.22f;
@@ -504,7 +504,7 @@ namespace Nostravector
             Between(cable, end, hook);
             for (int i = 0; i < 4; i++) { slings[i].gameObject.SetActive(hangs); if (hangs) Between(slings[i], hook, litter.localPosition + litter.localRotation * new Vector3(i % 2 == 0 ? -0.38f : 0.38f, 0.10f, i < 2 ? -1.1f : 1.1f)); }
             // What runs off him on the way up
-            if (cue == "winch" && since > 1f && since < 5f && Random.value < dt * 22f) steam.Burst(low + new Vector3(Random.Range(-0.3f, 0.3f), -0.1f, Random.Range(-0.9f, 0.9f)), 1, 0.3f, 0.8f, 0.035f, 0.1f);
+            if (cue == "winch" && since > 1f && since < 5f && Random.value < dt * 22f) steam.Burst(low + new Vector3(Random.Range(-0.3f, 0.3f), -0.1f, Random.Range(-0.9f, 0.9f)), 1, 0.3f, 0.8f, 0.018f, 0.1f);
 
             // The machine: down into him, and up again
             lowered = Mathf.MoveTowards(lowered, Works ? 1f : 0f, dt / 1.3f);
@@ -550,8 +550,8 @@ namespace Nostravector
                 if (Random.value < 0.4f) { Sound(zap, 0.55f, Random.Range(0.75f, 1.1f)); shake = Mathf.Max(shake, 0.35f); if (Calm > 0.5f) { flash = 0.22f; hue = Random.value < 0.5f ? Crimson : Cold; } }
             }
             for (int i = 0; i < 2; i++) bolts[i].Along(paths[i], 0.035f, struck && nextBolt < 0.12f ? 2.2f : 0f);
-            foreach (var r in rime) if (r.gameObject.activeSelf && (Works && cue != "open" && since > 1.4f)) { r.gameObject.SetActive(false); steam.Burst(r.position, 16, 1.1f, 1.4f, 0.05f, 0.3f); }
-            if (!hangs && !quiet && Random.value < dt * (Works ? 11f : 4f)) steam.Burst(Chest + new Vector3(Random.Range(-0.3f, 0.3f), 0.05f, Random.Range(-0.6f, 0.9f)), 1, 0.7f, 1.6f, 0.045f, 0.1f);
+            foreach (var r in rime) if (r.gameObject.activeSelf && (Works && cue != "open" && since > 1.4f)) { r.gameObject.SetActive(false); steam.Burst(r.position, 22, 0.9f, 1.3f, 0.016f, 0.3f); }
+            if (!hangs && !quiet && Random.value < dt * (Works ? 11f : 4f)) steam.Burst(Chest + new Vector3(Random.Range(-0.3f, 0.3f), 0.05f, Random.Range(-0.6f, 0.9f)), 1, 0.6f, 1.5f, 0.017f, 0.1f);
 
             // Plate after plate
             if (cue == "rebuild" && (nextClank -= dt) <= 0f && plates < armour.Count)

@@ -1541,7 +1541,8 @@ namespace Nostravector
             stage?.Invoke(dt);
             blood.Tick(dt);
             magic?.Tick(dt);
-            if (magic != null)
+            // Before the first picture there is nobody to light
+            if (magic != null && mood != null)
             {
                 if (magic.Pushing > 0.4f) jolt = Mathf.Max(jolt, 0.22f);
                 // Whoever stands in it is lit by it.

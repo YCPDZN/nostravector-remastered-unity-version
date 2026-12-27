@@ -216,6 +216,8 @@ namespace Nostravector
 #endif
             stormed = Stormed;
 #if UNITY_EDITOR
+            rehearsal |= stormed && Trial;
+            Trial = false;
             stormed |= rehearsal && UnityEditor.SessionState.GetBool(StormPreview, false);
             UnityEditor.SessionState.EraseBool(StormPreview);
 #endif
@@ -551,7 +553,7 @@ namespace Nostravector
         public static bool JustDreamt;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => JustDreamt = false;
+        static void ResetStatics() => JustDreamt = Stormed = Trial = Failed = false;
 
         IEnumerator Leave(string scene)
         {

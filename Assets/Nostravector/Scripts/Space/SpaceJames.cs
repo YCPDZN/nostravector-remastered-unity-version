@@ -15,6 +15,9 @@ namespace Nostravector
         /// <summary>The station loads this scene to take them down to him (StationStorm.cs). It sets this first, and it is asked once.</summary>
         public static bool Below;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void NotBelow() => Below = false;
+
         class Pont
         {
             public enum Does { Waits, Stalks, Reaps, Charges, Leaps, Volleys, Blinks, Drags, Spirals, Rests, Howls, Kneels }
@@ -159,10 +162,10 @@ namespace Nostravector
             if (a == null || !a.Body.gameObject.activeInHierarchy) { furnace.Hide(); ember_.intensity = 0f; return; }
             float fast = pont == null ? 0.6f : pont.fights ? 1.2f + 0.45f * pont.phase : 1f, beat = Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Time.time * Mathf.PI * fast)), 4f);
             kindled = Mathf.MoveTowards(kindled, pont == null ? 0f : 1f, dt / 3.2f);
-            var at = a.Bone("Chest").position + a.transform.forward * 0.20f + a.transform.up * 0.06f;
-            furnace.Around(at, 0.55f + 0.35f * beat + (pont != null && pont.phase > 1 ? 0.25f : 0f), kindled * (0.55f + 0.9f * beat));
-            ember_.transform.position = at + a.transform.forward * 0.35f;
-            ember_.intensity = kindled * (5f + 9f * beat);
+            var at = a.Bone("Chest").position + a.transform.forward * 0.16f + a.transform.up * 0.20f;
+            furnace.Around(at, 0.50f + 0.25f * beat + (pont != null && pont.phase > 1 ? 0.20f : 0f), kindled * (0.16f + 0.30f * beat));
+            ember_.transform.position = at + a.transform.forward * 0.9f;
+            ember_.intensity = kindled * (0.9f + 1.8f * beat);
             if ((beats -= dt * fast) > 0f || kindled <= 0f) return;
             beats = 1f;
             float far = (a.ground - feet).magnitude;
@@ -219,6 +222,7 @@ namespace Nostravector
             var stand = new Vector3(Mathf.Clamp(feet.x, -3f, 3f), 0f, Mathf.Max(feet.z, Cavern.HallLong + 7f));
             feet = stand;
             Gathers(stand);
+            Behind_(stand, Vector3.back);
             walker.Wield(null);
             Sound(warp, 0.4f, 0.6f);
             Vector3 from = pont.at, goal = stand + new Vector3(0f, 0f, 7.2f);
@@ -279,6 +283,19 @@ namespace Nostravector
                 a.who.who.Put(cave.Inside(stand + new Vector3(s * 1.9f, 0f, -0.7f - Mathf.Abs(s) * 0.3f), 0.4f), 0f);
                 a.who.who.actor.Wield(null);
                 a.who.pack.Jumped();
+            }
+        }
+
+        /// <summary>Whoever came along from the guild steps back in a row, where they are in nobody's way.</summary>
+        /// <param name="away">From him to the player.</param>
+        void Behind_(Vector3 stand, Vector3 away)
+        {
+            var side = Vector3.Cross(Vector3.up, away);
+            for (int i = 0; i < guests.Count; i++)
+            {
+                guests[i].down = 0f;
+                var at = cave.Inside(stand + away * (4.6f + 1.3f * (i / 6)) + side * ((i % 6 - 2.5f) * 1.3f), 0.4f);
+                band.Set(guests[i].guest, at, Direction(Flat(-away)));
             }
         }
 
@@ -383,7 +400,7 @@ namespace Nostravector
                     float wind = k.sudden ? 0.62f : k.phase == 3 ? 0.72f : 0.95f;
                     if (!k.struck) { Turn_(220f); Marks_(k.at, Pont.Reap, k.time / wind); ring = true; if (far > 2.6f) { var on_ = Ahead(k.yaw); k.at = cave.Inside(k.at + new Vector3(on_.x, 0f, on_.y) * (2.6f * dt), 0.5f); } }
                     if (!k.struck && (a.Struck || k.time > 1.8f)) { k.struck = true; Reaped(k.at); }
-                    if (k.struck && !a.Attacking) { bool again = k.phase > 1 && !k.sudden && far < 5f && Random.value < 0.4f; k.sudden = again; if (again) Starts(Pont.Does.Reaps); else Rest_(0.8f / swift); }
+                    if (k.struck && !a.Attacking) { bool again = k.phase > 1 && !k.sudden && far < 5f && Random.value < 0.4f; k.sudden = again; if (again) Starts(Pont.Does.Reaps); else Rest_(1.05f / swift); }
                     break;
                 }
 
@@ -407,13 +424,13 @@ namespace Nostravector
                     {
                         if (hammered.Contains(i) || Beside(Flat(Whom(i)), Flat(was), Flat(k.at)) > Pont.Lane) continue;
                         hammered.Add(i);
-                        if (i == 0) { if (height < 1.3f) Wounds(17f * k.hard, k.at, "DODGED"); }
+                        if (i == 0) { if (height < 1.3f) Wounds(15f * k.hard, k.at, "DODGED"); }
                         else if (Friend(i - 1).down <= 0f && !Friend(i - 1).Body.Untouchable) Knocks(i - 1, k.at, true);
                     }
                     if (u < 1f) break;
                     a.hunch = 0f;
                     // Later on he turns on his heel and comes back
-                    if (k.phase == 3 && !k.sudden && Random.value < 0.6f) { k.sudden = true; Starts(Pont.Does.Charges); k.time = 0.25f; } else { k.sudden = false; Rest_(1.05f / swift); }
+                    if (k.phase == 3 && !k.sudden && Random.value < 0.6f) { k.sudden = true; Starts(Pont.Does.Charges); k.time = 0.25f; } else { k.sudden = false; Rest_(1.3f / swift); }
                     break;
                 }
 
@@ -428,7 +445,7 @@ namespace Nostravector
                     Marks_(k.to, Pont.Drop, u); ring = true;
                     if (u < 1f) break;
                     k.up = 0f; a.squash = 1f;
-                    Booms(k.to, Pont.Drop, 18f * k.hard, 1f);
+                    Booms(k.to, Pont.Drop, 16f * k.hard, 1f);
                     ring = false;
                     Rest_(1.1f / swift);
                     break;
@@ -580,7 +597,7 @@ namespace Nostravector
             Sound(swing, 0.9f, 0.55f); Sound(smash, 0.45f, 0.8f);
             jolted = Mathf.Max(jolted, 0.55f);
             Ripple(at, Pont.Reap + 0.6f);
-            if ((Flat(feet) - Flat(at)).magnitude < Pont.Reap && height < 1.6f) Wounds(15f * pont.hard, at, "ROLLED CLEAR");
+            if ((Flat(feet) - Flat(at)).magnitude < Pont.Reap && height < 1.6f) Wounds(13f * pont.hard, at, "ROLLED CLEAR");
             for (int i = 0; i < Friends; i++) if (Friend(i).down <= 0f && !Friend(i).Body.Untouchable && (Flat(Friend(i).At) - Flat(at)).magnitude < Pont.Reap * 0.8f) Knocks(i, at, true);
         }
 
@@ -603,7 +620,7 @@ namespace Nostravector
                 if (!over && !scripted && height < 1.1f && Beside(Flat(feet), Flat(b.at - b.way * dt), Flat(b.at)) < 0.55f)
                 {
                     if (walker.Untouchable) { folk.Word("DODGED", 0.5f, null); b.life = Mathf.Min(b.life, 0.01f); }
-                    else { Wounds(8f * (pont?.hard ?? 1f), b.at - b.way * 0.1f, "DODGED"); over = true; }
+                    else { Wounds(7f * (pont?.hard ?? 1f), b.at - b.way * 0.1f, "DODGED"); over = true; }
                 }
                 for (int k = 0; k < Friends && !over; k++) if (Friend(k).down <= 0f && !Friend(k).Body.Untouchable && (Flat(Friend(k).At) - Flat(b.at)).magnitude < 0.5f) { Knocks(k, b.at - b.way * 0.1f, false); over = true; }
                 if (over)
@@ -745,6 +762,7 @@ namespace Nostravector
                 m.who.who.actor.Wield(null);
                 m.who.pack.Jumped();
             }
+            Behind_(feet, way);
             folk.Skip(true);
             a.Wield(null);
             yield return Growls(Crypt.Beaten, Around_him(2));

@@ -26,7 +26,16 @@ namespace Nostravector.EditorTools
         [UnityEditor.MenuItem("Tools/Nostravector/The edge of Sol/Hak Chompjak in Karribassa", false, 21)] static void Emperor() => Watch("hak");
         // James Brown: the station with the hole in its floor, and what is below it
         [UnityEditor.MenuItem("Tools/Nostravector/James Brown/1 Out of the sea", false, 0)] static void Rises() => SpacePreview.Roll(NightmareDirector.Rise);
-        [UnityEditor.MenuItem("Tools/Nostravector/James Brown/2 The station", false, 1)]
+        /// <summary>On the ice in front of it. That is another scene, and BoutPreview.cs tidies up after it.</summary>
+        [UnityEditor.MenuItem("Tools/Nostravector/James Brown/2 At his door", false, 1)]
+        static void Door_()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+            SessionState.SetInt(FrontierDirector.Trial, FrontierDirector.Doorway);
+            EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>("Assets/Nostravector/Scenes/Antarctica.unity");
+            EditorApplication.EnterPlaymode();
+        }
+        [UnityEditor.MenuItem("Tools/Nostravector/James Brown/3 Inside the station", false, 2)]
         static void Station_()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;
@@ -35,7 +44,7 @@ namespace Nostravector.EditorTools
             EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>("Assets/Nostravector/Scenes/Station.unity");
             EditorApplication.EnterPlaymode();
         }
-        [UnityEditor.MenuItem("Tools/Nostravector/James Brown/3 The fight", false, 2)] static void Pontifex() => Watch("james");
+        [UnityEditor.MenuItem("Tools/Nostravector/James Brown/4 The fight", false, 3)] static void Pontifex() => Watch("james");
         [UnityEditor.MenuItem("Tools/Nostravector/James Brown/He has nearly had enough", false, 20)]
         static void Nearly() { var him = Of("pont"); if (him != null) him.GetType().GetField("health", All).SetValue(him, 60f); }
         [UnityEditor.MenuItem("Tools/Nostravector/The edge of Sol/The Citadel el Erisconos", false, 1)] static void Citadel_() => Watch("citadel");

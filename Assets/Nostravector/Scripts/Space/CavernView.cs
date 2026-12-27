@@ -419,7 +419,7 @@ namespace Nostravector
                 made.Frame = had;
             }
             Hangs(s + new Vector3(0f, 12.4f, 3.4f), Vector3.back, 0.95f);
-            foreach (float side in new[] { -1f, 1f }) { Hangs(s + new Vector3(side * 7.4f, 10.4f, 0.6f), new Vector3(-side * 0.35f, 0f, -1f).normalized, 0.8f); foreach (float z in new[] { 9.5f, 18.5f, 27.5f }) Hangs(new Vector3(side * (Cavern.HallWide - 0.9f), 4.75f, z), new Vector3(-side, 0f, 0f), 0.42f); }
+            foreach (float side in new[] { -1f, 1f }) { Hangs(s + new Vector3(side * 7.4f, 10.4f, 0.6f), new Vector3(-side * 0.35f, 0f, -1f).normalized, 0.8f); foreach (float z in new[] { 9.5f, 18.5f }) Hangs(new Vector3(side * (Cavern.HallWide - 0.9f), 4.75f, z), new Vector3(-side, 0f, 0f), 0.42f); }
             // Ice that has been here longer than any of them
             var luck = new Pen().Seed(77);
             for (int i = 0; i < 54; i++)

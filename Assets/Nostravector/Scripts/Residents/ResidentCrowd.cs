@@ -330,6 +330,20 @@ namespace Nostravector
             a.actor.stray = !dashing && speed.sqrMagnitude > 0.09f ? Mathf.DeltaAngle(a.yaw, Mathf.Atan2(speed.x, speed.y) * Mathf.Rad2Deg) : 0f;
         }
 
+        /// <summary>For a scene: over there, at once, looking that way.</summary>
+        public void Set(ResidentAgent a, Vector3 where, float yaw)
+        {
+            a.at = new Vector2(where.x, where.z) - Origin;
+            a.yaw = yaw;
+            a.pace = 0f;
+            var body = a.actor;
+            body.Calm();
+            body.ground = Stand(a.at);
+            body.yaw = yaw;
+            body.pace = body.hunch = body.stray = 0f;
+            body.Pose(0f);
+        }
+
         /// <summary>It is over, and they have something to say about it.</summary>
         public void Disengage(ResidentAgent a, string text)
         {

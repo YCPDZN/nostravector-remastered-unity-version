@@ -10,6 +10,20 @@ namespace Nostravector
     public partial class FrontierDirector
     {
         partial void Trying(ref bool trial);
+        /// <summary>Beside the ship at the station, with all of Chapter III done up to him.</summary>
+        void Occupied()
+        {
+            Downpour();
+            var story = save.station;
+            story.khazglar = story.mountain = story.imperarch = story.nightmare = story.charon = story.charonMet = story.jamesRisen = true;
+            if (!story.company.Contains("nico")) story.company.Add("nico");
+            save.chapter = 3;
+            save.space ??= new SpaceSave();
+            save.space.landed = true;
+            save.place = new Place { scene = Here, x = 1.6f, z = -9f, heading = 180f, orbit = 180f };
+            StationDirector.Trial = true;
+        }
+
         partial void Try(ref Keys keys, float dt);
         partial void Borrow();
 
@@ -35,6 +49,7 @@ namespace Nostravector
         partial void Borrow()
         {
             if (trying == Rainy) { Downpour(); return; }
+            if (trying == Doorway) { Occupied(); return; }
             if (trying < 3) return;
             var own = SaveSystem.Load();
             if (own == null) return;
@@ -69,6 +84,8 @@ namespace Nostravector
 
         /// <summary>The number of the trial in which it rains.</summary>
         public const int Rainy = 5;
+        /// <summary>And of the one in which James Brown waits behind the door of the research station.</summary>
+        public const int Doorway = 6;
         bool brewed;
 
         /// <summary>A field in France on a summer morning, with everything in Antarctica long over.</summary>
@@ -89,6 +106,7 @@ namespace Nostravector
                 if (!brewed && rain != null && planet.Ready) { brewed = true; rain.left = rain.kind.warns + 2f; }
                 return;
             }
+            if (trying == Doorway) return;
             if (trying > 2) { if (planet.Ready && fade <= 0.2f) Jumped(ref keys, dt); return; }
             if (trying == 0 || !planet.Ready || fade > 0.2f) return;
             if (!bout.On)

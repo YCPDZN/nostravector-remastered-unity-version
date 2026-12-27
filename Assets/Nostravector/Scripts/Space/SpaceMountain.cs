@@ -465,7 +465,7 @@ namespace Nostravector
             Action does = null;
             float Off(Vector3 at) => new Vector2(at.x - feet.x, at.z - feet.z).magnitude;
             bool awake = beasts.Nearest(feet, 14f) != null || Fights;
-            if (cave.deep) { if (Off(cave.up + cave.upWay) < 2.4f && !Fights) { offer = "Climb back up to the station"; does = () => StartCoroutine(Climbs()); } else Offers(ref offer, ref does, true); }
+            if (cave.deep) { if (Off(cave.up + cave.upWay) < 2.4f && !Fights) { offer = "Climb back up to the station"; does = () => StartCoroutine(Climbs()); } else if (!Fights) Offers(ref offer, ref does, true); }
             else if (Off(cave.up + cave.upWay) < 2.4f && !(cave.throne && khaz != null))
             {
                 if (cave.throne) { offer = "Walk down the mountain"; does = () => StartCoroutine(Leave(null, null)); }

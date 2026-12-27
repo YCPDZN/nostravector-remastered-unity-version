@@ -12,6 +12,8 @@ namespace Nostravector
     {
         /// <summary>Whoever loads this scene to go down to him sets it first, and it is asked once.</summary>
         public static bool Stormed;
+        /// <summary>They came here from a preview, and nothing of it is to be saved.</summary>
+        public static bool Trial;
         /// <summary>The same for Tools > Nostravector.</summary>
         public const string StormPreview = "Nostravector.StationStorm";
 
@@ -80,12 +82,12 @@ namespace Nostravector
             at = new Vector2(5.9f, 0f);
             heading = orbit = -90f;
             windTo = 0.10f;
-            RenderSettings.ambientSkyColor = new Color(0.075f, 0.050f, 0.056f); RenderSettings.ambientEquatorColor = new Color(0.070f, 0.040f, 0.044f); RenderSettings.ambientGroundColor = new Color(0.050f, 0.022f, 0.024f);
+            RenderSettings.ambientSkyColor = new Color(0.150f, 0.105f, 0.115f); RenderSettings.ambientEquatorColor = new Color(0.135f, 0.085f, 0.092f); RenderSettings.ambientGroundColor = new Color(0.095f, 0.050f, 0.054f);
             foreach (var l in room.GetComponentsInChildren<Light>(true))
             {
                 if (l == heat || l == cold) continue;
                 l.color = Color.Lerp(l.color, Red, 0.72f);
-                l.intensity *= 0.22f;
+                l.intensity *= 0.55f;
                 dimmed.Add(l);
             }
             foreach (var r in room.GetComponentsInChildren<Renderer>(true)) if (r.name.StartsWith("Glow_Lamp")) r.material.SetColor("_BaseColor", new Color(1.5f, 0.12f, 0.10f));
@@ -94,9 +96,13 @@ namespace Nostravector
             Built("Banner", pen => { pen.On(new Vector3(1.55f, 2.62f, -2.84f), Vector3.right * 0.30f, Vector3.up * 0.30f, Vector3.forward * 0.30f); NightmareSets.DrawImperial(pen); });
             Built("Banner", pen => { pen.On(new Vector3(-0.17f, 2.62f, -1.9f), Vector3.forward * 0.27f, Vector3.up * 0.27f, Vector3.left * 0.27f); NightmareSets.DrawImperial(pen); });
             turning = VillainMenu.Lamp("Alarm", LightType.Spot, Red, false, room.transform);
-            turning.transform.localPosition = new Vector3(3.2f, 2.5f, 0f); turning.spotAngle = 78f; turning.innerSpotAngle = 30f; turning.range = 12f; turning.intensity = 30f;
+            turning.transform.localPosition = new Vector3(3.2f, 2.5f, 0f); turning.spotAngle = 78f; turning.innerSpotAngle = 30f; turning.range = 14f; turning.intensity = 70f;
             deep = VillainMenu.Lamp("From below", LightType.Point, Red, false, room.transform);
-            deep.transform.localPosition = new Vector3(-3.9f, -1.5f, 1.15f); deep.range = 6.5f; deep.intensity = 9f;
+            deep.transform.localPosition = new Vector3(-3.9f, -1.5f, 1.15f); deep.range = 8f; deep.intensity = 24f;
+            // Somebody left a work lamp over the hole, so that nobody falls into it
+            var over = VillainMenu.Lamp("Work lamp", LightType.Spot, new Color(1f, 0.90f, 0.78f), false, room.transform);
+            over.spotAngle = 96f; over.innerSpotAngle = 50f;
+            VillainMenu.Rim(over, new Vector3(-2.2f, 2.55f, 1.15f), new Vector3(-3.2f, -0.6f, 1.15f), 20f);
             ui.Tasks(("Enter the research station", true), ("Go down the stairwell", false));
         }
 
@@ -197,9 +203,11 @@ namespace Nostravector
             for (int i = 0; i < steps; i++)
             {
                 float x = x1 - (i + 0.5f) * Tread, y = -(i + 1) * Rise;
-                pen.Paint(Pen.Shade(Steel, i % 2 == 0 ? 1f : 1.12f)).Box(x, y - 0.03f, mid, Tread + 0.03f, 0.06f, wide - 0.10f);
+                pen.Paint(Pen.Shade(Steel, i % 2 == 0 ? 1.7f : 1.9f)).Box(x, y - 0.03f, mid, Tread + 0.03f, 0.06f, wide - 0.10f);
                 pen.Paint(Pen.Shade(Steel, 0.6f)).Box(x - Tread * 0.5f + 0.01f, y - Rise * 0.5f, mid, 0.02f, Rise, wide - 0.10f);
-                pen.Paint(Hazard).Box(x - Tread * 0.5f + 0.02f, y + 0.002f, mid, 0.035f, 0.008f, wide - 0.14f);
+                pen.Paint(Pen.Shade(Hazard, 1.5f)).Box(x - Tread * 0.5f + 0.02f, y + 0.002f, mid, 0.05f, 0.010f, wide - 0.14f);
+                // A small light at both ends of every other step
+                if (i % 2 == 0) foreach (float s in new[] { -1f, 1f }) pen.Shine(new Color(1f, 0.62f, 0.34f)).Box(x, y + 0.07f, mid + s * (wide * 0.5f - 0.02f), 0.10f, 0.03f, 0.02f);
             }
             // The walls of the shaft, and the tunnel that goes on from its foot
             foreach (float s in new[] { -1f, 1f })
@@ -211,8 +219,8 @@ namespace Nostravector
                     Vector3 p = new Vector3(a, low, z), q = new Vector3(a, high, z), r = new Vector3(b, high, z), o = new Vector3(b, low, z);
                     if (s < 0f) pen.Quad(p, o, r, q).Quad(p, q, r, o); else pen.Quad(p, q, r, o).Quad(p, o, r, q);
                 }
-                for (int i = 0; i < 5; i++) { float a = x0 + i * 0.5f; Wall(a, a + 0.5f, -0.95f, 0f, Pen.Shade(Steel, pen.Next(0.8f, 1f))); for (int k = 0; k < 3; k++) Wall(a, a + 0.5f, -0.95f - (k + 1) * 0.65f, -0.95f - k * 0.65f, Pen.Shade(Ice, pen.Next(0.4f, 0.6f))); }
-                for (int i = 0; i < 8; i++) { float a = x0 - (i + 1) * 0.65f; Wall(a, a + 0.65f, Low, -0.25f, Pen.Shade(Ice, pen.Next(0.35f, 0.55f))); }
+                for (int i = 0; i < 5; i++) { float a = x0 + i * 0.5f; Wall(a, a + 0.5f, -0.95f, 0f, Pen.Shade(Steel, pen.Next(0.8f, 1f))); for (int k = 0; k < 3; k++) Wall(a, a + 0.5f, -0.95f - (k + 1) * 0.65f, -0.95f - k * 0.65f, Pen.Shade(Ice, pen.Next(0.8f, 1.1f))); }
+                for (int i = 0; i < 8; i++) { float a = x0 - (i + 1) * 0.65f; Wall(a, a + 0.65f, Low, -0.25f, Pen.Shade(Ice, pen.Next(0.7f, 1f))); }
                 pen.Shine(Red).Box((x0 + x1) * 0.5f, -1.02f, z - s * 0.012f, x1 - x0, 0.03f, 0.02f).Box((x0 + End) * 0.5f, -1.9f, z - s * 0.012f, x0 - End, 0.03f, 0.02f);
                 // A rail to hold on to
                 pen.Paint(Worn_).Tube(new Vector3(x1, 0.92f, z + s * 0.03f), new Vector3(x0, 0.92f, z + s * 0.03f), 0.018f, 0.018f, 8).Tube(new Vector3(x1, 0.48f, z + s * 0.03f), new Vector3(x0, 0.48f, z + s * 0.03f), 0.012f, 0.012f, 6);
@@ -233,7 +241,7 @@ namespace Nostravector
         {
             float t = Time.time, calm = GameSettings.ReducedMotion ? 0.3f : 1f;
             turning.transform.localRotation = Quaternion.Euler(22f, t * 130f * calm, 0f);
-            deep.intensity = 9f * (1f + 0.35f * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(t * 4.4f)), 6f) + 0.08f * Mathf.Sin(t * 13f));
+            deep.intensity = 24f * (1f + 0.35f * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(t * 4.4f)), 6f) + 0.08f * Mathf.Sin(t * 13f));
             heartRate = sinks ? 1.5f : (at - Top).magnitude < 3.2f ? 1.0f : 0f;
         }
 
@@ -292,7 +300,7 @@ namespace Nostravector
             }
             yield return new WaitForSeconds(0.4f);
             if (!rehearsal) SaveSystem.Write(save);
-            SpaceDirector.Below = true;
+            SpaceDirector.Below = !rehearsal;
 #if UNITY_EDITOR
             if (rehearsal) UnityEditor.SessionState.SetString(SpaceDirector.MountainAt, "james");
 #endif
