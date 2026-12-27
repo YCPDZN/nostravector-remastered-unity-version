@@ -2,9 +2,11 @@
 
 In this folder, with .NET 8:
 
-- `dotnet build sim3.csproj`, then `sim3.dll test`, `play`, `sit` or `folk` (`folk 1` to `folk 7` for one part of it: who lives where, talking and sparring, Terra Imperia, towns, cabins, speed, the Catharsis). `test` compares with `/tmp/oldnames`: the names of ships 1 and 3000 on two lines,
+- `dotnet build sim3.csproj`, then `sim3.dll test`, `play`, `sit`, `keys` or `folk` (`folk 1` to `folk 7` for one part of it: who lives where, talking and sparring, Terra Imperia, towns, cabins, speed, the Catharsis). `test` compares with `/tmp/oldnames`: the names of ships 1 and 3000 on two lines,
   `Celestra Eclipse` and `Rostra Errant`.
 - `python3 look.py <folder> <scene> ...` draws pictures; the scenes are listed at its top. Needs glslang-tools, spirv-cross and node with playwright
   (`NODE_PATH`). `WIDE=2560` makes them larger. It also says so when a shader makes a number that is none.
 - `python3 shaders.py <Editor/Data>` compiles every pass of the space shaders with Unity's own compiler against the real URP library. The folder comes
   out of `https://download.unity3d.com/download_unity/b22767f04f04/LinuxEditorInstaller/Unity.tar.xz`; its `Managed/UnityEngine` also serves to compile the C#.
+
+`homes`: companions, building, orders, rovers and teleporters on other worlds and in stations. The classes are the ones of the Earth.

@@ -21,7 +21,7 @@ namespace Nostravector
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Forget() => meshes.Clear();
 
-        public ShipDesign design;
+        [System.NonSerialized] public ShipDesign design;
         /// <summary>How hard the engines push: 0 to 1, and up to 2 in pulse.</summary>
         public float thrust;
         Material skin;

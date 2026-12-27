@@ -10,7 +10,7 @@ using Random = UnityEngine.Random;
 namespace Nostravector
 {
     /// <summary>
-    /// The opening of the game. The Milky Way, down to Earth, and onto the Antarctic ice, where the wanderer
+    /// The opening of the game. The Milky Way, down to Earth, what happened to the world (Introduction.cs), in words on black, and onto the Antarctic ice, where the wanderer
     /// collapses and James Brown finds them. Words and voices are from the browser game.
     /// Space or a click moves a line along; Esc skips to the next part.
     /// </summary>
@@ -67,6 +67,7 @@ namespace Nostravector
 
         // Our sun in the galaxy's own space: between two arms, six tenths of the way out.
         static readonly Vector3 Sun = new Vector3(-0.330f, 0.0015f, -0.490f);
+        static readonly Color Snow = new Color(0.62f, 0.70f, 0.82f);
 
         /// <summary>One number that glides to its target.</summary>
         class Dial
@@ -95,13 +96,17 @@ namespace Nostravector
         Action<float, float> shot;      // what the camera and actors do: seconds since last frame, seconds into the shot
         Vector3 windOffset, look;
         float shotTime, roll, shake, heartRate, heartVolume, nextBeat, nextAlarm;
-        bool alarming, next, skip, trail, lanternOut;
+        bool alarming, next, skip, trail, lanternOut, preview;
 
         // ------------------------------------------------------------ set-up
 
         void Start()
         {
-            save = SaveSystem.Load();
+#if UNITY_EDITOR
+            preview = UnityEditor.SessionState.GetBool(Introduction.Preview, false);
+            UnityEditor.SessionState.EraseBool(Introduction.Preview);
+#endif
+            save = preview ? null : SaveSystem.Load();
             Mobile.Fit(GetComponent<UIDocument>(), true);
             ui = new PrologueView(GetComponent<UIDocument>().rootVisualElement);
             ui.Next += () => next = true;
@@ -160,8 +165,78 @@ namespace Nostravector
         IEnumerator Play()
         {
             yield return MilkyWay();
+            yield return Before();
             yield return Antarctica();
             yield return Leave();
+        }
+
+        /// <summary>How the world came to be what it is, in the middle of a black screen. The next key brings the next page, and Esc the ice.</summary>
+        IEnumerator Before()
+        {
+            shot = null;
+            fade.Set(1f);
+            windLevel.Go(0f, 1.8f);
+            AudioDirector.Instance?.FadeMusic(0.5f, 4f);
+            yield return Shade(Color.black, 1.8f);
+            yield return Wait(0.8f);
+            var pages = Introduction.Pages;
+            var voices = new AudioClip[pages.Length];
+            for (int i = 0; i < voices.Length; i++)
+                if ((voices[i] = Resources.Load<AudioClip>($"Introduction/Voice_{i + 1}")) != null) voices[i].LoadAudioData();
+            string year = null;
+            for (int i = 0; i < pages.Length && !skip; i++)
+            {
+                var (now, words, from, late) = pages[i];
+                bool turns = now != null && now != year, voiced = voices[i] != null, dated = voiced && from > 0f, last = i == pages.Length - 1;
+                if (dated) Speak(voices, i);
+                if (turns)
+                {
+                    // The year stands alone for a moment, or for as long as the voice takes to say it
+                    ui.Year(year = now);
+                    yield return Pause(dated ? from : 1.5f);
+                    if (skip) break;
+                }
+                if (!dated) Speak(voices, i);
+                int cut = voiced && late > 0f ? words.IndexOf("\n\n") : -1;
+                ui.Page(cut < 0 ? words : words.Insert(cut, "<alpha=#00>"), last);
+                if (cut >= 0)
+                {
+                    next = false;
+                    yield return Pause(late, false);
+                    ui.Page(words, last);
+                }
+                yield return Pause(voiced ? (voice.isPlaying ? voices[i].length - voice.time : 0f) + (last ? 1.8f : 0.5f) : Introduction.Reading(words) + (last ? 1.2f : 0f), cut < 0);
+                voice.Stop();
+                ui.Page(null, last);
+                if (last || pages[i + 1].year != null) ui.Year(null);
+                yield return Wait(last ? 1.6f : 0.95f);
+            }
+            voice.Stop();
+            ui.Page(null, false);
+            ui.Year(null);
+            if (skip) { skip = false; yield return Wait(0.7f); }
+            // The black turns into driven snow
+            AudioDirector.Instance?.FadeMusic(0f, 2f);
+            windLevel.Go(0.42f, 1.8f);
+            yield return Shade(Snow, 1.8f);
+            skip = false;
+        }
+
+        /// <summary>What lies over the picture takes on another colour. Skipping does not cut it short, or the screen would flash.</summary>
+        IEnumerator Shade(Color to, float seconds)
+        {
+            var from = ui.FadeColour;
+            for (float t = 0f; t < seconds; t += Time.deltaTime) { ui.FadeColour = Color.Lerp(from, to, Mathf.SmoothStep(0f, 1f, t / seconds)); yield return null; }
+            ui.FadeColour = to;
+        }
+
+        /// <summary>Waits, unless somebody presses on.</summary>
+        /// <param name="whole">False when this is only a part of a page: whoever has pressed on wants to be past all of it.</param>
+        IEnumerator Pause(float seconds, bool whole = true)
+        {
+            if (whole) next = false;
+            for (float t = 0f; t < seconds && !skip && !next; t += Time.deltaTime) yield return null;
+            if (whole) next = false;
         }
 
         IEnumerator MilkyWay()
@@ -272,7 +347,7 @@ namespace Nostravector
         {
             Enter(ice, polarSky);
             view.farClipPlane = 9000f;
-            ui.FadeColour = new Color(0.62f, 0.70f, 0.82f);
+            ui.FadeColour = Snow;
             fade.Set(1f); fade.Go(0f, 2.8f);
             windLevel.Go(0.42f, 1.5f);
             storm.Set(0.10f); mist.Set(0f); snowOn.Set(0.55f);
@@ -432,6 +507,9 @@ namespace Nostravector
         /// <summary>Chapter I has begun: keep it in the save, so Continue goes straight past the prologue.</summary>
         IEnumerator Leave()
         {
+#if UNITY_EDITOR
+            if (preview) { UnityEditor.EditorApplication.ExitPlaymode(); yield break; }
+#endif
             if (save != null && save.chapter < 1)
             {
                 save.chapter = 1;

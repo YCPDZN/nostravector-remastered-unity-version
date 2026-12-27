@@ -27,12 +27,15 @@ namespace Nostravector
     /// <summary>Everything that is written over space: the cockpit, the marks, the sheets of a station and the map of the galaxy.</summary>
     public class SpaceView
     {
-        readonly VisualElement hud, over, fader, barTop, barBottom, dash, shipBox, placeBox, notice, speech, prompt, gains, sheet, rows, about, hull, shield, throttle, map, info, pain;
-        readonly Label place, realm, goal, ship, shipKind, purse, speed, mode, small, big, note, speaker, words, promptText, arms, title, sub, foot, infoName, infoText, infoFoot;
+        readonly VisualElement hud, over, fader, barTop, barBottom, dash, sheet, rows, about, hull, shield, throttle, map, info, pain;
+        readonly VisualElement keys, bright;
+        /// <summary>The screen of Earth, which shows everything that is there as well.</summary>
+        public FrontierView Earth;
+        (string, string)[] keysNow;
+        readonly Label speed, mode, arms, title, sub, foot, infoName, infoText, infoFoot;
         readonly List<(VisualElement box, VisualElement dot, Label text)> marks = new List<(VisualElement, VisualElement, Label)>();
-        readonly List<(Label label, float until)> gained = new List<(Label, float)>();
         readonly StarMap stars;
-        float noticeUntil, speechUntil;
+        float speechUntil;
         int marked;
 
         static VisualElement Box(VisualElement into, string style)
@@ -54,10 +57,6 @@ namespace Nostravector
         public SpaceView(VisualElement root)
         {
             hud = root.Q("hud"); over = root.Q("over"); fader = root.Q("fader"); barTop = root.Q("barTop"); barBottom = root.Q("barBottom");
-            placeBox = Box(hud, "space__place");
-            place = Text(placeBox, "space__name"); realm = Text(placeBox, "space__small"); goal = Text(placeBox, "space__goal");
-            shipBox = Box(hud, "space__ship");
-            ship = Text(shipBox, "space__name"); shipKind = Text(shipBox, "space__small"); purse = Text(shipBox, "space__small");
             dash = Box(hud, "space__dash");
             speed = Text(dash, "space__speed"); mode = Text(dash, "space__mode");
             throttle = Box(Box(dash, "space__track"), "space__fill");
@@ -88,17 +87,15 @@ namespace Nostravector
                     p.BeginPath(); p.MoveTo(new Vector2(d, d)); p.LineTo(new Vector2(r.width - d, d)); p.LineTo(new Vector2(r.width - d, r.height - d)); p.LineTo(new Vector2(d, r.height - d)); p.ClosePath(); p.Stroke();
                 }
             };
-            gains = Box(hud, "space__gains");
-            prompt = Box(hud, "space__prompt");
-            // On a phone it is the button for what it says
-            prompt.name = "prompt";
-            promptText = Text(prompt, "space__prompttext");
-
-            speech = Box(over, "space__speech");
-            speaker = Text(speech, "space__speaker"); words = Text(speech, "space__words");
-            notice = Box(over, "space__notice");
-            small = Text(notice, "space__noticesmall"); big = Text(notice, "space__noticebig"); note = Text(notice, "space__noticenote");
-
+            // The same row as on Earth
+            keys = Box(hud, "hints");
+            keys.AddToClassList("keys");
+            keys.AddToClassList("space__keys");
+            Show(keys, false);
+            // Lightning, over the picture and under the words
+            bright = Box(hud, "space__flash");
+            bright.SendToBack();
+            Show(bright, false);
             sheet = Box(over, "sheet");
             sheet.pickingMode = PickingMode.Position;
             title = Text(sheet, "sheet__title"); sub = Text(sheet, "sheet__sub");
@@ -126,7 +123,7 @@ namespace Nostravector
                 close.pickingMode = PickingMode.Position;
                 close.RegisterCallback<ClickEvent>(_ => Shut?.Invoke());
             }
-            foreach (var e in new[] { speech, sheet, map, prompt }) Show(e, false);
+            foreach (var e in new[] { sheet, map }) Show(e, false);
         }
 
         /// <summary>What is drawn over the scene in flight.</summary>
@@ -147,13 +144,40 @@ namespace Nostravector
             barTop.EnableInClassList("is-on", on);
             barBottom.EnableInClassList("is-on", on);
             Show(hud, !on);
+            Films = on;
         }
+
+        /// <summary>A scene has the whole screen.</summary>
+        public bool Films { get; private set; }
 
         /// <summary>The cockpit is only there in flight.</summary>
         public void Flying(bool on) { Show(dash, on); Show(Glass, on); if (!on) Marks(0); }
 
-        public void Place(string name, string below, string todo) { place.text = name.ToUpperInvariant(); realm.text = below; goal.text = todo ?? ""; }
-        public void Ship(ShipDesign d, int credits, int cells) { ship.text = d.name.ToUpperInvariant(); shipKind.text = $"{d.kind}  \u00b7  CLASS {d.Grade}"; purse.text = $"{credits:N0} credits  \u00b7  {cells} warp cells"; }
+        /// <summary>The whole picture lights up. Not for anybody who wants less of that.</summary>
+        public void Lightning(float much, Color colour)
+        {
+            much *= GameSettings.ReducedMotion ? 0f : 0.42f;
+            Show(bright, much > 0.004f);
+            if (much <= 0.004f) return;
+            colour.a = much * much * 2.2f;
+            bright.style.backgroundColor = colour;
+        }
+        /// <summary>The keys along the bottom. Null for none.</summary>
+        public void Shortcuts((string key, string what)[] now, bool flight)
+        {
+            if (now == keysNow) return;
+            keysNow = now;
+            Show(keys, now != null);
+            keys.EnableInClassList("is-on", now != null);
+            keys.EnableInClassList("space__keys--flight", flight);
+            if (now == null) return;
+            keys.Clear();
+            foreach (var (key, what) in now)
+            {
+                var pair = Box(keys, "space__key");
+                Text(pair, "hints__key", key); Text(pair, "hints__text", what);
+            }
+        }
         public void Dash(float metres, string how, float push, float whole, float guard, int rockets, string high)
         {
             shield.style.width = Length.Percent(100f * Mathf.Clamp01(guard));
@@ -167,42 +191,22 @@ namespace Nostravector
 
         public void Mode(string how) => mode.text = how;
 
-        public void Prompt(string text)
-        {
-            Show(prompt, text != null);
-            prompt.EnableInClassList("is-on", text != null);
-            if (text != null) promptText.text = Mobile.On ? text : "E    " + text;
-        }
-
-        public void Notice(string above, string main, float seconds, string below = "")
-        {
-            small.text = above; big.text = main; note.text = below;
-            Show(note, below.Length > 0);
-            notice.AddToClassList("is-on");
-            noticeUntil = Time.time + seconds;
-        }
-        public void NoNotice() { noticeUntil = 0f; notice.RemoveFromClassList("is-on"); }
+        public void Prompt(string text) => Earth.Prompt(text);
+        public void Notice(string above, string main, float seconds, string below = "") => Earth.Notice(above, main, seconds, below);
+        public void Gain(string text) => Earth.Gain(text);
 
         public void Speak(string who, string text)
         {
-            speaker.text = who; words.text = text;
-            Show(speech, true);
+            Earth.Speak(who, false);
+            Earth.Type(text, text.Length);
             speechUntil = Time.time + 2.2f + text.Length * 0.05f;
-        }
-
-        public void Gain(string text)
-        {
-            if (gained.Count > 5) { gained[0].label.RemoveFromHierarchy(); gained.RemoveAt(0); }
-            gained.Add((Text(gains, "space__gain", text), Time.time + 4.5f));
         }
 
         public void Tick(float dt)
         {
-            if (noticeUntil > 0f && Time.time > noticeUntil) NoNotice();
             hurt = Mathf.MoveTowards(hurt, 0f, dt * 1.6f);
             pain.style.opacity = hurt * 0.8f;
-            if (speechUntil > 0f && Time.time > speechUntil) { speechUntil = 0f; Show(speech, false); }
-            while (gained.Count > 0 && Time.time > gained[0].until) { gained[0].label.RemoveFromHierarchy(); gained.RemoveAt(0); }
+            if (speechUntil > 0f && Time.time > speechUntil) { speechUntil = 0f; Earth.Hush(); }
             if (MapOpen) stars.Tick(dt);
         }
 

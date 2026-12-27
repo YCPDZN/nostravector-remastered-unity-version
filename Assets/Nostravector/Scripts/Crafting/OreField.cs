@@ -41,7 +41,7 @@ namespace Nostravector
             new Lode { item = "sunstone", name = "Sunstone", tier = 2, blows = 4, least = 2, most = 4, hours = 12f },
             new Lode { item = "lunar", name = "Lunar ore", tier = 3, blows = 4, least = 2, most = 4, hours = 24f },
             new Lode { item = "bedrock", name = "Bedrock", tier = 3, blows = 5, least = 3, most = 6, hours = 12f },
-            // Nothing on Earth gives this. Carax will.
+            // Nothing on Earth gives this, only Carax does (Space/WorldGrowth.cs).
             new Lode { item = "carax", name = "Carax ore", tier = 4, blows = 6, least = 1, most = 3, hours = 48f }
         };
 
@@ -96,7 +96,7 @@ namespace Nostravector
         IEnumerable<Cell> Everywhere() { yield return station; foreach (var c in cells.Values) yield return c; }
 
         /// <summary>For the map: everything that is near and still there.</summary>
-        public IEnumerable<Node> Near { get { foreach (var c in Everywhere()) if (c.near) foreach (var n in c.nodes) if (n.shown != null) yield return n; } }
+        public virtual IEnumerable<Node> Near { get { foreach (var c in Everywhere()) if (c.near) foreach (var n in c.nodes) if (n.shown != null) yield return n; } }
 
         void Stock()
         {
@@ -196,7 +196,7 @@ namespace Nostravector
 
         // ------------------------------------------------------------ every frame
 
-        public void Tick(Vector3 player, float dt)
+        public virtual void Tick(Vector3 player, float dt)
         {
             if ((again -= dt) <= 0f) { again = 60f; if (station.nodes.Count < ByTheStation.Length && planet.FromHome(player) > 60.0) Stock(); Watch(player); }
             else if ((player - looked).sqrMagnitude > 100f) Watch(player);
@@ -235,7 +235,7 @@ namespace Nostravector
         static float Girth(Node n) => (n.lode.item == Crate ? 0.62f : 0.72f) * n.size;
 
         /// <summary>Nobody walks through a boulder. They can be stood on.</summary>
-        public Vector3 Around(Vector3 p, float room)
+        public virtual Vector3 Around(Vector3 p, float room)
         {
             foreach (var c in Everywhere())
                 foreach (var n in c.nodes)
@@ -251,7 +251,7 @@ namespace Nostravector
         }
 
         /// <summary>What somebody stands in front of, for the prompt.</summary>
-        public Node Facing(Vector3 at, float heading)
+        public virtual Node Facing(Vector3 at, float heading)
         {
             float a = heading * Mathf.Deg2Rad, best = 1.35f;
             var ahead = at + new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * 0.9f;
@@ -267,7 +267,7 @@ namespace Nostravector
         }
 
         /// <summary>One blow with the best pickaxe they have. Null node when there is nothing to hit.</summary>
-        public Blow Strike(Vector3 at, float heading, int pick, float force = 0f)
+        public virtual Blow Strike(Vector3 at, float heading, int pick, float force = 0f)
         {
             var n = Facing(at, heading);
             var result = new Blow { node = n };
@@ -329,7 +329,7 @@ namespace Nostravector
                 return;
             }
             var ore = Items.Get(item);
-            Color rock = item switch { "sunstone" => Items.Hex(0x9A7A52), "bedrock" => Items.Hex(0x2A2B30), "obsidian" => Items.Hex(0x2A2736), "lunar" => Items.Hex(0x8D949E), "carax" => Items.Hex(0x1E0E28), _ => Items.Hex(0x6B7078) };
+            Color rock = item switch { "sunstone" => Items.Hex(0x9A7A52), "bedrock" => Items.Hex(0x2A2B30), "obsidian" => Items.Hex(0x2A2736), "lunar" => Items.Hex(0x8D949E), "carax" => Items.Hex(0x3A2348), _ => Items.Hex(0x6B7078) };
             pen.Paint(rock).Boulder(new Vector3(0f, 0.36f, 0f), new Vector3(1.55f, 1.05f, 1.35f), 0.13f, 0.12f);
             pen.Boulder(new Vector3(pen.Next(0.45f, 0.65f), 0.14f, pen.Next(-0.4f, 0.4f)), new Vector3(0.62f, 0.5f, 0.6f), 0.15f, 0.12f);
             bool gem = ore.shape == Shape.Gem, bright = item == "crystal" || item == "sunstone" || item == "lunar" || item == "carax";

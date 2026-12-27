@@ -120,7 +120,7 @@ namespace Nostravector
             Add("sunstone", "Sunstone", 0xFFA63D, Shape.Gem, "Lies in the hottest deserts, full of light. Needs a metal pickaxe. Solar walls and armour are made of it.");
             Add("lunar", "Lunar ore", 0xDCE6F5, Shape.Gem, "Pieces of the Moon that fell on the ice. Needs a diamond pickaxe.");
             Add("bedrock", "Bedrock", 0x44464E, Shape.Lump, "Where the highest mountains wear through. Needs a diamond pickaxe.");
-            Add("carax", "Carax ore", 0xFF2E88, Shape.Gem, "The best there is. It is only found on Carax, and nobody has a ship that goes there yet.");
+            Add("carax", "Carax ore", 0xFF2E88, Shape.Gem, "The best there is. It is only found on Carax, at the heart of the galaxy, and takes a lunar pickaxe.");
             Add("plate", "Metal plate", 0xA9B4C2, Shape.Plate, "For machines, armour and metal walls.");
 
             Add("pick.stone", "Stone pickaxe", 0x8E949D, Shape.Pick, "Breaks crystal, iron and obsidian.");
@@ -137,6 +137,7 @@ namespace Nostravector
             Add("sign", "Sign", 0xA87B4B, Shape.Goods, "Says whatever you write on it.");
             Add("lantern", "Lantern", 0xFFB45A, Shape.Goods, "Light for a room or a doorstep.");
             Add("teleporter", "Teleporter", 0x4FC3FF, Shape.Goods, "Step from one to any other, however far away.");
+            Add("thermal", "Thermal cell", 0x7FF0E0, Shape.Gem, "Gives your suit back half of its protection, in a storm, in the heat and in the cold.");
             Add("rover", "Rover", 0xD9A13A, Shape.Goods, "Six wheels and a warm cabin with room for two.");
 
             Make("plate", "Materials", Bench.Table, ("scrap", 3));
@@ -155,6 +156,7 @@ namespace Nostravector
             Make("mannequin", "For the camp", Bench.Table, ("wood", 4), ("cloth", 1));
             Make("sign", "For the camp", Bench.Hands, ("wood", 2));
             Make("lantern", "For the camp", Bench.Hands, ("wood", 1), ("scrap", 1), ("coal", 1));
+            Make("thermal", "For the suit", Bench.Hands, ("crystal", 3));
             foreach (var (grip, shape, name, group, wood, cost, about) in Weapons)
                 foreach (var m in Blades)
                 {

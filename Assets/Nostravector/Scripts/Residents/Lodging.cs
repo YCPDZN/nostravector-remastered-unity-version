@@ -16,6 +16,8 @@ namespace Nostravector
         public Alignment alignment = Alignment.Neutral;
         /// <summary>The city they are from, and the corner of it where they are found.</summary>
         public string city = "";
+        /// <summary>The star system and the world or station that is on, as in "sol/mars" and "sol/#mars". Empty for Earth.</summary>
+        public string world = "";
         public double latitude, longitude;
         public float roam = 4f;
         /// <summary>The resident whose house they live in, since that one moved in with the player. Empty while they live in their city.</summary>
@@ -37,6 +39,8 @@ namespace Nostravector
     {
         /// <summary>The resident, and the building they live in.</summary>
         public string who = "", site = "";
+        /// <summary>The world that building stands on, as in "sol/mars". Empty for Earth.</summary>
+        public string world = "";
         /// <summary>When they moved in, and when they last put something in the chest.</summary>
         public long since, paid;
         /// <summary>They are from a city, and in Works.townsfolk. Everybody else is one of the player's residents.</summary>
@@ -97,23 +101,36 @@ namespace Nostravector
         static readonly (string item, int count)[] Brings = { ("wood", 3), ("stone", 4), ("coal", 2), ("cloth", 2), ("wood", 2), ("scrap", 3) };
 
         readonly Works works;
-        readonly Settlement town;
+        readonly Func<IEnumerable<(string world, SiteView view)>> buildings;
+        /// <summary>The world the player is on. Nobody can tell from here what has become of a bed on another.</summary>
+        readonly Func<string> here;
 
-        public Lodging(Works works, Settlement town) { this.works = works; this.town = town; works.roommates ??= new List<Roommate>(); works.lease ??= new Lease(); }
+        public Lodging(Works works, Settlement town) : this(works, () => town.Sites.Select(v => ("", v)), () => "") { }
+        /// <param name="buildings">All there are, those of the player and those of others, the nearest first.</param>
+        public Lodging(Works works, Func<IEnumerable<(string world, SiteView view)>> buildings, Func<string> here)
+        {
+            this.works = works; this.buildings = buildings; this.here = here;
+            works.roommates ??= new List<Roommate>(); works.lease ??= new Lease();
+        }
+
+        static bool Same(string a, string b) => (a ?? "") == (b ?? "");
+        IEnumerable<(string world, SiteView view)> Own => buildings().Where(b => b.view.site.owner.Length == 0);
+        /// <summary>They live on the world the player is on.</summary>
+        public bool Near(Roommate m) => Same(m.world, here());
 
         public IReadOnlyList<Roommate> All => works.roommates;
         public Roommate Of(Resident r) => works.roommates.Find(m => m.who == r.id);
-        public SiteView House(Roommate m) => town.Sites.Find(v => v.site.id == m.site && v.site.owner.Length == 0);
+        public SiteView House(Roommate m) => Own.FirstOrDefault(b => b.view.site.id == m.site && Same(b.world, m.world)).view;
 
         static int Beds(Site s) => s.pieces.Count(p => p.kind == "bed");
         int Lodgers(Site s) => works.roommates.Count(m => m.site == s.id);
 
         /// <summary>A building of the player's with a closed room and a bed to spare, or null.</summary>
-        public SiteView Room() => works.roommates.Count >= Most ? null : town.Sites.FirstOrDefault(v => v.site.owner.Length == 0 && Beds(v.site) - 1 > Lodgers(v.site) && v.AnyShelter().HasValue);
+        public SiteView Room() => works.roommates.Count >= Most ? null : Own.FirstOrDefault(b => Beds(b.view.site) - 1 > Lodgers(b.view.site) && b.view.AnyShelter().HasValue).view;
 
         public Roommate Take(Resident r, SiteView house, DateTime utc)
         {
-            var m = new Roommate { who = r.id, site = house.site.id, since = utc.Ticks, paid = utc.Ticks };
+            var m = new Roommate { who = r.id, site = house.site.id, world = Own.FirstOrDefault(b => b.view == house).world ?? "", since = utc.Ticks, paid = utc.Ticks };
             works.roommates.Add(m);
             return m;
         }
@@ -129,7 +146,7 @@ namespace Nostravector
         }
 
         /// <summary>Whoever stays for good waits for a new bed when theirs is gone.</summary>
-        public bool Waits(Roommate m) => !(House(m) is SiteView v) || Beds(v.site) < 2 || !v.AnyShelter().HasValue;
+        public bool Waits(Roommate m) => Near(m) && (!(House(m) is SiteView v) || Beds(v.site) < 2 || !v.AnyShelter().HasValue);
 
         /// <summary>
         /// Those whose bed or whose roof is gone. The last to move in is the first without one. Whoever stays for good comes before all
@@ -142,11 +159,12 @@ namespace Nostravector
             foreach (var m in order)
             {
                 bool known = residents.Any(r => r.id == m.who);
+                if (known && !Near(m)) continue;
                 var v = House(m);
                 // A wall that is being moved is no reason to go, but no room at all is.
                 if (known && v != null && order.TakeWhile(o => o != m).Count(o => o.site == m.site) < Beds(v.site) - 1 && v.AnyShelter().HasValue) continue;
                 if (!known || !m.Stays) { out_.Add(m); continue; }
-                var other = town.Sites.FirstOrDefault(o => o.site.owner.Length == 0 && o.site.id != m.site && Beds(o.site) - 1 > Lodgers(o.site) && o.AnyShelter().HasValue);
+                var other = Own.FirstOrDefault(o => o.view.site.id != m.site && Same(o.world, m.world) && Beds(o.view.site) - 1 > Lodgers(o.view.site) && o.view.AnyShelter().HasValue).view;
                 if (other != null) m.site = other.site.id;
             }
             foreach (var m in out_) works.roommates.Remove(m);
@@ -154,7 +172,7 @@ namespace Nostravector
         }
 
         /// <summary>Beds in the player's buildings that nobody sleeps in yet.</summary>
-        public int Free => Math.Max(0, Math.Min(Most - works.roommates.Count, town.Sites.Where(v => v.site.owner.Length == 0 && v.AnyShelter().HasValue).Sum(v => Math.Max(0, Beds(v.site) - 1 - Lodgers(v.site)))));
+        public int Free => Math.Max(0, Math.Min(Most - works.roommates.Count, Own.Where(b => b.view.AnyShelter().HasValue).Sum(b => Math.Max(0, Beds(b.view.site) - 1 - Lodgers(b.view.site)))));
 
         /// <summary>How many rents have come together since the last one.</summary>
         public static int Owes(Roommate m, DateTime utc) => (int)Math.Max(0.0, Math.Min(Behind, (utc.Ticks - m.paid) / (double)TimeSpan.TicksPerMinute / Rent));

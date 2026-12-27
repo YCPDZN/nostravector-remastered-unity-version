@@ -136,7 +136,7 @@ namespace Nostravector
                 clear = town.Around(clear, 1.5f);
                 if ((clear - step).sqrMagnitude > 1e-4f) speed *= 1f - Mathf.Min(1f, dt * 6f);
                 var nose = clear + Quaternion.Euler(0f, heading, 0f) * new Vector3(0f, 0f, speed < 0f ? -2.2f : 2.2f);
-                if (planet.Height(nose.x, nose.z) < Planet.SeaLevel(nose.x, nose.z) - 0.35f) speed = 0f;     // it does not swim
+                if (planet.Height(nose.x, nose.z) < planet.Sea(nose.x, nose.z) - 0.35f) speed = 0f;     // it does not swim
                 else at = new Vector3(clear.x, at.y, clear.z);
             }
             Settle(1f - Mathf.Exp(-dt * 9f));

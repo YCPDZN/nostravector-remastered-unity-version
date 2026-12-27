@@ -73,11 +73,11 @@ namespace Nostravector
                     float h = planet.Height(p.x + x * 2f, p.z + z * 2f);
                     low = Mathf.Min(low, h); high = Mathf.Max(high, h);
                 }
-            if (high - low > 1.1f || low < Planet.SeaLevel(p.x, p.z) + 0.3f) return false;
+            if (high - low > 1.1f || low < planet.Sea(p.x, p.z) + 0.3f) return false;
             p.y = high + 0.08f;
             // The same rules as for the player: not where everybody meets, not at the station and not into somebody's house.
             if (planet.AtHome && (new Vector2(p.x, p.z).magnitude < 22f || new Vector2(p.x - 5f, p.z + 20f).magnitude < 14f)) return false;
-            if (town.Joining(p, 6f) != null || town.Neighbour(p, 9f) != null || town.Sights.Built(p, 4f) || life.Blocked(p, 2.3f)) return false;
+            if (town.Joining(p, 6f) != null || town.Neighbour(p, 9f) != null || town.Sights != null && town.Sights.Built(p, 4f) || planet.Taken(p) != null || life.Blocked(p, 2.3f)) return false;
             foreach (var n in ore.Near) if (new Vector2(n.at.x - p.x, n.at.z - p.z).magnitude < 3.4f) return false;
             return true;
         }

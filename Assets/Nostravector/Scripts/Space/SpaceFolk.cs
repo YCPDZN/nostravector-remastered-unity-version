@@ -59,7 +59,8 @@ namespace Nostravector
             var guest = root.Q("folk");
             folk = new FrontierView(guest, 0);
             folk.Guest(guest);
-            folk.Cancelled += () => { if (talkingTo != null) StopTalking(); };
+            folk.Cancelled += () => { if (talkingTo != null) StopTalking(); else if (folk.Sheet.Open) Stow(); else if (folk.MapOpen) Folds(); };
+            folk.MapChanged += Chart;
             // Over the picture and under the black
             if (guest.parent != null) guest.PlaceBehind(guest.parent.Q("fader"));
 
@@ -69,7 +70,7 @@ namespace Nostravector
             crowd.digs = false;
             crowd.lost = 200f;
             crowd.Present = _ => Present();
-            crowd.Must = r => locals.Exists(l => l.who == r && l.post.HasValue);
+            crowd.Must = r => lodging.Of(r) != null || Rents(r) || locals.Exists(l => l.who == r && l.post.HasValue);
             crowd.Post = a => Known(a)?.post;
             crowd.Solid = p => Clear(p, true);
             crowd.Open = p => (Clear(p, true) - p).sqrMagnitude < 0.01f;
@@ -80,7 +81,7 @@ namespace Nostravector
             ambush = new Ambush(bout, save, catalog, own, Footing)
             {
                 Player = () => feet,
-                Calm = () => doing is Doing.Walks or Doing.Ashore && talkingTo == null && !leaving && !pause.Open && !ui.SheetOpen && !ui.MapOpen && height <= 0f && black < 0.01f && Time.time - metAt > 25f,
+                Calm = () => doing is Doing.Walks or Doing.Ashore && talkingTo == null && !leaving && !pause.Open && !ui.SheetOpen && !ui.MapOpen && !Pocketed && !airborne && !swims && black < 0.01f && Time.time - metAt > 25f,
                 Busy = r => talkingTo?.who == r || lives.Follows(r),
                 Find = r => crowd.Around.Find(a => a.who == r && (a.at - crowd.Player).magnitude < 60f) is ResidentAgent a ? (crowd, a) : ((ResidentCrowd, ResidentAgent)?)null,
                 // Hawthorne's people go where Humans are
@@ -93,6 +94,8 @@ namespace Nostravector
             ambush.pack.Open = crowd.Open;
             ambush.pack.Others = crowd;
             ambush.pack.Said += (a, text) => folk.Log(a, text);
+            OpenBand();
+            OpenCrew();
             crowd.gameObject.SetActive(false);
             ambush.pack.gameObject.SetActive(false);
         }
@@ -100,12 +103,23 @@ namespace Nostravector
         // ------------------------------------------------------------ who is here
 
         /// <summary>How high the floor or the ground is there.</summary>
-        float Footing(float x, float z) => inside != null ? Within(new Vector3(x, 0f, z), 0.4f).y : on != null ? Onto(new Vector3(x, 0f, z)).at.y : 0f;
+        float Footing(float x, float z) => inside != null ? Within(new Vector3(x, 0f, z), 0.4f).y : haunt?.on != null ? Floor_(x, z) : on != null ? Onto(new Vector3(x, 0f, z)).at.y : 0f;
+        float Floor_(float x, float z) { float h = haunt.world.Height(x, z); return Mathf.Max(h, haunt.town.Top(x, z, h + 0.6f)); }
 
         /// <summary>Out of whatever stands there.</summary>
         Vector3 Clear(Vector3 p, bool theirs)
         {
-            if (inside == null) return AroundHouses(p, 0.45f);
+            if (inside == null)
+            {
+                p = AroundHouses(p, 0.45f);
+                if (haunt == null || haunt.on == null) return p;
+                // Nor through the walls of whatever the player has built
+                float y = p.y;
+                p.y = Footing(p.x, p.z);
+                p = haunt.town.Around(p);
+                p.y = y;
+                return p;
+            }
             // Those who work behind a desk come out from behind it, and go back there
             if (theirs && p.z < -45.4f) foreach (var d in SpaceStation.Desks) if (Mathf.Abs(p.x - d.x) < 3.6f) { p.z = Mathf.Max(p.z, d.z - 1f); p.y = SpaceStation.Terrace; return p; }
             return Within(AroundCabins(p, 0.45f), 0.45f);
@@ -127,11 +141,16 @@ namespace Nostravector
             crowd.gameObject.SetActive(true);
             ambush.pack.gameObject.SetActive(true);
             crowd.MoveTo(Vector2.zero, true);
+            band.gameObject.SetActive(true);
+            band.MoveTo(Vector2.zero, true);
+            hands.gameObject.SetActive(true);
+            hands.MoveTo(Vector2.zero, true);
             me.actor = walker;
             walker.Body.Darken(Morals.Dusk(save.standing.at));
             going = Vector2.zero;
             if (inside != null) { words.place = own.place = heavens.station.name; words.where = heavens.station.kind == SpaceStation.Kind.Den ? "at.den" : "at.station"; Aboard(); }
             else { words.place = own.place = on.world.name; words.where = Populace.Talk(Populace.Realm(on.world)); }
+            Joins();
         }
 
         /// <summary>And is gone again. Before anything of the place is taken away.</summary>
@@ -142,7 +161,13 @@ namespace Nostravector
             folk.StopTalking();
             bout.Stop(null);
             ambush.Leave();
+            Disbands();
+            Parts();
+            hands.MoveTo(Vector2.zero, true);
+            hands.gameObject.SetActive(false);
             crowd.MoveTo(Vector2.zero, true);
+            band.MoveTo(Vector2.zero, true);
+            band.gameObject.SetActive(false);
             crowd.gameObject.SetActive(false);
             ambush.pack.gameObject.SetActive(false);
             locals.Clear();
@@ -168,6 +193,8 @@ namespace Nostravector
             foreach (var (id, x, z, turn) in new[] { ("orion", -9.4f, -8f, 60f), ("nico", -11.0f, -6f, 100f) })
             {
                 if (!save.station.fled && real) break;
+                // Whoever travels with the player walks beside them
+                if (Mates.Any(m => m.id == id)) continue;
                 var file = CompanionFile.Get(id);
                 if (!(file?.Look(catalog) is WandererLook look)) continue;
                 look.callsign = file.name.ToUpperInvariant();
@@ -209,10 +236,12 @@ namespace Nostravector
         List<(Resident, Vector2, float)> Present()
         {
             if (inside == null) Townsfolk();
-            var here_ = locals.Where(l => !ambush.Has(l.who)).Select(l => (l.who, l.at, l.roam)).ToList();
+            var here_ = locals.Where(l => !ambush.Has(l.who) && Town_(l.who.id) == null && (!Ours.Has(l.who.id) || talkingTo?.who.id == l.who.id && !Ours.Follows(l.who.id))).Select(l => (l.who, l.at, l.roam)).ToList();
             if (inside != null)
                 foreach (var (who, spot, there) in Tenants)
-                    if (there && !ambush.Has(who) && !lives.Follows(who)) here_.Add((who, spot, 7f));
+                    if (there && !ambush.Has(who) && !lives.Follows(who) && !Helps(who)) here_.Add((who, spot, 7f));
+            here_.AddRange(AtBase().Where(b => !Helps(b.Item1)));
+            here_.AddRange(Boarders());
             return here_;
         }
 
@@ -221,7 +250,7 @@ namespace Nostravector
         void StartTalking(ResidentAgent who)
         {
             talkingTo = who;
-            crowd.Attend(who);
+            CrowdOf(who).Attend(who);
             var known = Known(who);
             Offer(known?.lines != null ? Next(known) : who.who is Stranger ? words.Say(Random.value < 0.6f ? inside != null ? "board" : "town" : "toPlayer", who.who, who.mind) : own.Say("up.toPlayer", who.who, who.mind));
         }
@@ -232,10 +261,11 @@ namespace Nostravector
 
         void Farewell(string line)
         {
+            var from = CrowdOf(talkingTo);
             talkingTo = null;
             hushed = Time.unscaledTime;
             folk.StopTalking();
-            crowd.Dismiss(line);
+            from.Dismiss(line);
         }
 
         void Offer(string line)
@@ -263,6 +293,8 @@ namespace Nostravector
                 choices.Add(("Where have you been?", () => Offer(lives.OfTravels(own, r, mind))));
                 if (Loyalists.Of(r) is var side && side != Cause.None) choices.Add(($"Why {Loyalists.Called(side)}?", () => Offer(Loyalists.Reason(side))));
             }
+            if (HomeChoice(known) is (string, Action) home) choices.Add(home);
+            if (known?.post == null && Town_(r.id) == null && GuildChoice() is (string, Action) join) choices.Add(join);
             choices.Add(("Care to spar?", Challenge));
             // One good and one evil way to treat them, once.
             if (!Settled("met." + r.id))
@@ -311,7 +343,7 @@ namespace Nostravector
         void Deed(int points, string what)
         {
             var before = save.standing.Side;
-            save.standing.Deed(points, Array.Empty<CompanionFile>());
+            foreach (var (text, good) in save.standing.Deed(points, Mates)) folk.Gain(text, good);
             folk.Gain($"{(points > 0 ? "Heroic +" : "Villainous \u2212")}{Mathf.Abs(points)}  \u00b7  {what}", points > 0);
             if (save.standing.Side != before) ui.Notice("YOUR ALIGNMENT", Morals.Rank(save.standing.at), 5f);
             if (walker != null) walker.Body.Darken(Morals.Dusk(save.standing.at));
@@ -334,11 +366,12 @@ namespace Nostravector
         void Challenge()
         {
             var who = talkingTo;
+            var from = CrowdOf(who);
             var player = new Resident { id = "player", look = save.look };
             var speech = who.who is Stranger ? words : own;
             Farewell(speech.Exchanged("spar", player, new Personality(player), who.who, who.mind).second);
             wished = dodged = 0f;
-            bout.Begin(new FoeInCrowd(crowd, who, speech, save.look));
+            bout.Begin(new FoeInCrowd(from, who, speech, save.look));
             ambush.Sparring(who.who);
         }
 
@@ -367,15 +400,10 @@ namespace Nostravector
             if (!bout.Over) { if (!bout.On) learnt = false; return; }
             if (learnt) return;
             learnt = true;
-            var growth = save.growth;
-            int before = growth.Level;
-            float raw = bout.Taught(before);
-            if (raw <= 0f || before >= Levels.Top) return;
-            int gained = Difficulties.Experience(raw);
-            growth.experience += gained;
-            folk.Gain($"+{gained} XP");
-            Residents.PlayerLevel = growth.Level;
-            if (growth.Level > before) ui.Notice($"LEVEL {growth.Level}", Levels.Brings(before, growth.Level), 5f);
+            float raw = bout.Taught(save.growth.Level);
+            if (raw <= 0f || save.growth.Level >= Levels.Top) return;
+            folk.Gain($"+{Difficulties.Experience(raw)} XP");
+            Teach(raw);
             Snapshot();
         }
 
@@ -388,6 +416,8 @@ namespace Nostravector
             crowd.PlayerInScene = Flat(feet);
             crowd.Ring = bout.On ? Flat(bout.Target) : (Vector2?)null;
             crowd.Tick(dt, DateTime.UtcNow);
+            March(dt);
+            Lend(dt);
             bout.Tick(dt, view);
             Learn();
             jolted = Mathf.Max(jolted, bout.TakeJolt());
@@ -397,25 +427,34 @@ namespace Nostravector
         void Seen(float dt)
         {
             everybody.Clear();
-            if (crowd.gameObject.activeSelf) { everybody.AddRange(crowd.Around); everybody.AddRange(ambush.pack.Around); }
+            if (crowd.gameObject.activeSelf) { everybody.AddRange(crowd.Around); everybody.AddRange(band.Around); everybody.AddRange(hands.Around); everybody.AddRange(ambush.pack.Around); }
             foreach (var a in everybody)
             {
                 var way = a.actor.ground - view.transform.position;
                 a.actor.gameObject.SetActive(a == talkingTo || way.x * way.x + way.z * way.z > 0.8f && !InTheWay(a.actor.ground));
             }
+            if (party != null)
+                foreach (var c in party.Imported)
+                    if (c.Shown) c.who.actor.Body.gameObject.SetActive((c.who.actor.ground + new Vector3(0f, 1.2f, 0f) - view.transform.position).sqrMagnitude > 1.7f && !InTheWay(c.who.actor.ground));
             folk.Tick(dt, 0f, everybody, 0, talkingTo, view, false);
         }
 
         /// <summary>Whom one can speak to right now.</summary>
-        ResidentAgent Beside() => bout.On || height > 0f ? null : crowd.Nearest(Reach);
+        ResidentAgent Beside() => bout.On || airborne || swims || Building ? null : Nearest();
 
         /// <summary>The scene was laid out again around their feet.</summary>
         void Relaid(Func<Vector3, Vector3> move)
         {
             foreach (var l in locals) { var p = move(new Vector3(l.at.x, 0f, l.at.y)); l.at = new Vector2(p.x, p.z); }
             crowd.Shift(move, 220f);
+            band.Shift(move, 220f);
+            if (plot is (Vector3, float) p_) plot = (move(p_.at), p_.turn + Turned(move));
+            hands.Shift(move, 220f);
             ambush.Shift(move);
         }
+
+        /// <summary>By how many degrees the scene was turned about.</summary>
+        static float Turned(Func<Vector3, Vector3> move) { var way = move(Vector3.forward) - move(Vector3.zero); return Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg; }
 
         static Vector2 Flat(Vector3 p) => new Vector2(p.x, p.z);
 

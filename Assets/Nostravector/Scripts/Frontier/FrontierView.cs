@@ -127,7 +127,7 @@ namespace Nostravector
             fader.style.opacity = fade;
             while (entries.Count > 0 && entries[0].until < clock) Drop();
             foreach (var (line, until) in entries) line.style.opacity = Mathf.Clamp01((until - clock) / 2f);
-            count.text = !home ? ""
+            count.text = purse != null ? purse : !home ? ""
                 : residents == 0 ? "Nobody lives here yet. Send a wanderer into the world from Wanderers, on the main menu."
                 : ours == 0 ? "Everybody is elsewhere on Earth. They come and go every few minutes."
                 : ours == 1 ? "1 resident nearby" : $"{ours} residents nearby";

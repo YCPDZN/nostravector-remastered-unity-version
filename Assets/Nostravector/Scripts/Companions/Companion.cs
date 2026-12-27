@@ -13,7 +13,8 @@ namespace Nostravector
     public class Companion
     {
         /// <summary>Metres from the player at which somebody is left behind and catches up, and the farthest they look for something to dig.</summary>
-        const float Behind = 170f, Search = 62f;
+        const float Search = 62f;
+        float Behind => planet.Wide;
         /// <summary>They dig with metal, so they can break most of what lies around, but not the rarest things.</summary>
         const int Pick = 2;
         static readonly string Tool = Items.Picks[Pick];
@@ -274,14 +275,14 @@ namespace Nostravector
                 float a = Random.Range(0f, Mathf.PI * 2f), r = Random.Range(least, most);
                 var p = about + new Vector3(Mathf.Sin(a) * r, 0f, Mathf.Cos(a) * r);
                 p.y = planet.Height(p.x, p.z);
-                if (p.y > Planet.SeaLevel(p.x, p.z) - 0.3f && !(who.town != null && who.town.Built(p))) return p;
+                if (p.y > planet.Sea(p.x, p.z) - 0.3f && !(who.town != null && who.town.Built(p))) return p;
             }
             return about;
         }
 
         void Explore(float dt)
         {
-            if (!going) { goal = Somewhere(player.at, 26f, 85f); going = true; there = false; tries = 0; }
+            if (!going) { goal = Somewhere(player.at, 26f * Part, 85f * Part); going = true; there = false; tries = 0; }
             if (!there)
             {
                 if (tries > 3) { going = false; Stand(dt); return; }
@@ -304,7 +305,7 @@ namespace Nostravector
 
         void Wander(float dt)
         {
-            if (Far(anchor, player.at) > 80f) { anchor = player.at; going = false; }
+            if (Far(anchor, player.at) > Mathf.Min(80f, Behind * 0.6f)) { anchor = player.at; going = false; }
             if (!going)
             {
                 if ((wait -= dt) > 0f) { Stand(dt); Glance(); return; }
@@ -320,7 +321,9 @@ namespace Nostravector
 
         // ------------------------------------------------------------ the base
 
-        Vector3 Home => planet.SceneOf(Terra.Direction(home.latitude, home.longitude) * (Terra.Radius + home.height));
+        Vector3 Home => planet.At(home.latitude, home.longitude, home.height);
+        /// <summary>On a small world everything is closer.</summary>
+        float Part => planet.Wide / 170f;
 
         void Leave(float dt)
         {
@@ -330,11 +333,11 @@ namespace Nostravector
                 float far = Far(who.at, player.at);
                 walked += dt;
                 // A long way off: they set out, and are there once they are out of sight.
-                if (Far(at, player.at) > 230f && (far > 95f || walked > 16f) || tries > 5) { Away = true; return; }
+                if (planet.Apart(at, player.at) > 230f * Part && (far > 95f * Part || walked > 16f) || tries > 5) { Away = true; return; }
                 if (!Go(at, 1.4f, false, dt)) return;
                 there = true;
             }
-            if (Far(at, player.at) > 300f) { Away = true; return; }
+            if (planet.Apart(at, player.at) > 300f * Part) { Away = true; return; }
             Stand(dt);
             Glance();
         }
@@ -344,7 +347,7 @@ namespace Nostravector
         {
             var at = Home;
             who.at = at;
-            if (Far(at, player.at) > 210f) return;
+            if (planet.Apart(at, player.at) > 210f * Part) return;
             Away = false;
             there = true;
             who.Put(at, Random.Range(0f, 360f));

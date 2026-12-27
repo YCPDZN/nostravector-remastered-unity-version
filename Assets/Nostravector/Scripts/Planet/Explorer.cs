@@ -65,7 +65,7 @@ namespace Nostravector
         {
             at = where;
             was = float.NegativeInfinity;
-            float floor = Floor(where.x, where.z), sea = Planet.SeaLevel(where.x, where.z);
+            float floor = Floor(where.x, where.z), sea = planet.Sea(where.x, where.z);
             swimming = floor < sea - Wade;
             afloat = swimming ? 1f : 0f;
             at = new Vector3(where.x, swimming ? sea : floor, where.z);
@@ -76,6 +76,18 @@ namespace Nostravector
             airborne = false;
             actor.ground = at;
             actor.yaw = yaw;
+        }
+
+        /// <summary>In space something else moves the player, and this only says where they are, for whoever follows them.</summary>
+        public void Mirror(Vector3 where, float yaw, Vector2 pace, float above, bool flies, bool swims)
+        {
+            at = where;
+            was = where.y;
+            heading = yaw;
+            speed = pace;
+            Above = above;
+            airborne = flies;
+            swimming = swims;
         }
 
         /// <summary>The scene was laid against another place.</summary>
@@ -92,7 +104,7 @@ namespace Nostravector
         {
             Landed = Splashed = Jumped = false;
             was = at.y;                     // nobody falls through a floor between two frames
-            float sea = Planet.SeaLevel(at.x, at.z), floor = Floor(at.x, at.z);
+            float sea = planet.Sea(at.x, at.z), floor = Floor(at.x, at.z);
 
             // ---- up and down
             bool jetting = false;
@@ -150,7 +162,7 @@ namespace Nostravector
                 // Not up a wall, and not into the sea.
                 var ahead = at + new Vector3(speed.x, 0f, speed.y).normalized * 0.5f;
                 float there = Floor(ahead.x, ahead.z);
-                if (there - floor > 0.95f || there < Planet.SeaLevel(ahead.x, ahead.z) - Wade * 0.8f) speed = Vector2.zero;
+                if (there - floor > 0.95f || there < planet.Sea(ahead.x, ahead.z) - Wade * 0.8f) speed = Vector2.zero;
             }
             var step = at + new Vector3(speed.x, 0f, speed.y) * dt;
             if (life != null && !swimming && power < 0.5f) step = life.Around(step);
@@ -158,7 +170,7 @@ namespace Nostravector
             if (town != null) step = town.Around(step);
             at.x = step.x; at.z = step.z;
             floor = Floor(at.x, at.z);
-            sea = Planet.SeaLevel(at.x, at.z);
+            sea = planet.Sea(at.x, at.z);
 
             // ---- which of the three they are in now
             if (airborne)

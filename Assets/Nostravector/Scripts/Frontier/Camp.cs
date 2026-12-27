@@ -59,6 +59,16 @@ namespace Nostravector
         public bool Building => builder.On;
         public bool Driving => Rover != null;
 
+        /// <summary>The same on another world, for whoever has landed there. What stands there is kept with that world.</summary>
+        public Camp(Planet planet, PlanetLife life, Explorer player, FrontierView ui, ExpeditionSave save, Settlement town, OreField ore, Radio radio)
+        {
+            this.planet = planet; this.life = life; this.player = player; this.ui = ui; this.save = save; this.town = town; this.ore = ore; this.radio = radio;
+            builder = new Builder(planet, life, town, ore, save.belongings);
+            player.town = town;
+            player.ore = ore;
+            builder.Built += Built;
+        }
+
         public Camp(Planet planet, PlanetLife life, Explorer player, FrontierView ui, ExpeditionSave save)
         {
             this.planet = planet; this.life = life; this.player = player; this.ui = ui; this.save = save;
@@ -105,7 +115,7 @@ namespace Nostravector
         {
             builder.Close();
             bool sign = piece.kind == "sign";
-            if (!sign && piece.text.Length == 0) piece.text = "Camp " + (1 + save.works.Teleporters.Count(t => t.pad != piece));
+            if (!sign && piece.text.Length == 0) piece.text = "Camp " + (1 + town.Works.Teleporters.Count(t => t.pad != piece));
             town.Redraw(site);
             ui.Sheet.Write(sign ? "SIGN" : "TELEPORTER", sign ? "What should it say?" : "What is this place called?", piece.text, sign ? 60 : 24, text =>
             {
@@ -290,6 +300,7 @@ namespace Nostravector
             once = false;
             if (Building && kind == null) { builder.Close(); return; }
             if (Driving) return;
+            if (planet.Closed is string no) { ui.Gain(no, false); return; }
             ui.CloseSheet();
             placeable = Time.unscaledTime + 0.3f;
             builder.Open(kind ?? (Waiting ? Pieces.Get("table") : null));
@@ -300,11 +311,12 @@ namespace Nostravector
         {
             if (Driving) { ui.Gain("Get out of the rover first", false); return; }
             ToggleBuilding(kind);
+            if (!Building) return;
             once = true;
             ui.Gain($"Look where it should go, then {(Mobile.On ? "tap PLACE" : "click")}");
         }
 
-        bool Waiting => Bag.Count("table") > 0 && !save.works.sites.Exists(s => s.pieces.Exists(p => p.kind == "table"));
+        bool Waiting => Bag.Count("table") > 0 && !town.Works.sites.Exists(s => s.pieces.Exists(p => p.kind == "table"));
 
         public void Place() { if (Time.unscaledTime >= placeable && !builder.Place()) ui.PlanSays(builder.Why); }
         public void Dismantle() { string why = builder.Dismantle(); if (why != null) ui.PlanSays(why); }
@@ -363,6 +375,11 @@ namespace Nostravector
                 {
                     row.about += "\n\nChoose it to put it on.";
                     row.chosen = () => { Bag.Wear(s.id); Worn(); ShowTab(0); };
+                }
+                else if (s.id == "thermal")
+                {
+                    row.about += "\n\nChoose it to use it.";
+                    row.chosen = () => { bool did = Bag.Recharge(); ui.Gain(did ? $"Suit protection at {Bag.heat:0}%" : "Your suit is full", did); if (did) { Sounded?.Invoke(built, 0.35f); Changed?.Invoke(); } ShowTab(0); };
                 }
                 else if (kind != null)
                 {
@@ -556,8 +573,14 @@ namespace Nostravector
 
         static readonly string[] PadGroups = { "THE STATION AND YOUR OWN", "CITIES", "WONDERS OF THE WORLD", "OUT IN THE WILD" };
 
+        /// <summary>Where a teleporter leads, for another world. Null on Earth.</summary>
+        public Action<SiteView, Placed> Gates;
+        /// <summary>Lets the player call one of their teleporters something else.</summary>
+        public void Rename(SiteView site, Placed pad) => Name(site, pad);
+
         void Pads(Placed here)
         {
+            if (Gates != null) { Gates(near.site, here); return; }
             bool open = save.station.WorldOpen;
             var page = new CraftPage { title = "TELEPORTER", foot = open ? "Every teleporter reaches every other one. The cities and the wonders have their own." : "Your own teleporters and the station's reach each other.", empty = "There is no other teleporter yet. Build one and it links up by itself." };
             var self = planet.DirectionAt(player.at);

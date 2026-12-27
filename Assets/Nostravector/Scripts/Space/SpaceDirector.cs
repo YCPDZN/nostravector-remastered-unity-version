@@ -41,7 +41,8 @@ namespace Nostravector
         SpaceView ui;
         PauseMenu pause;
         TouchPad touch;
-        TouchPad.Button fire, boost, brake, chart, launch;
+        TouchPad.Button fire, boost, brake, chart, launch, sack, builds, command;
+        TouchPad.Button[] planning = Array.Empty<TouchPad.Button>();
         bool real, leaving, locked;
         float black = 1f, savedAt;
         AudioSource engine;
@@ -59,6 +60,11 @@ namespace Nostravector
 #if UNITY_EDITOR
             bool rehearsal = UnityEditor.SessionState.GetBool(Preview, false);
             UnityEditor.SessionState.EraseBool(Preview);
+            bool footage = UnityEditor.SessionState.GetBool(Footage, false);
+            UnityEditor.SessionState.EraseBool(Footage);
+            string stormy = UnityEditor.SessionState.GetString(StormAt, "");
+            UnityEditor.SessionState.EraseString(StormAt);
+            rehearsal |= footage || stormy.Length > 0;
 #else
             bool rehearsal = false;
 #endif
@@ -73,6 +79,7 @@ namespace Nostravector
             save.works ??= new Works();
             save.guild ??= new Guild();
             save.residents ??= new List<Resident>();
+            save.outlands ??= new List<Outland>();
             if (rehearsal) { save.space = new SpaceSave { credits = 1500000, cells = 25, taught = true, rockets = 12 }; save.station.nightmare = true; }
             space = save.space;
             hangar = new Hangar(save);
@@ -82,7 +89,8 @@ namespace Nostravector
             var root = GetComponent<UIDocument>().rootVisualElement;
             ui = new SpaceView(root);
             OpenFolk(root);
-            pause = new PauseMenu(root, Snapshot, folk.Refocus, () => { if (!leaving) StartCoroutine(Quit()); });
+            ui.Earth = folk;
+            pause = new PauseMenu(root, Snapshot, folk.Refocus, () => { if (!leaving) StartCoroutine(Quit()); }, OpenChart, OpenPhone, OpenGuild, OpenHome, OpenOrders);
             if (Mobile.On)
             {
                 touch = new TouchPad(root, "Left thumb: up and down for the engines, sideways to roll.  Right thumb steers.");
@@ -91,6 +99,11 @@ namespace Nostravector
                 brake = touch.Add("BRAKE", "pad__guard");
                 chart = touch.Add("GALAXY", "pad__map");
                 launch = touch.Add("ROCKET", "pad__special");
+                sack = touch.Add("BAG", "pad__bag");
+                builds = touch.Add("BUILD", "pad__build");
+                command = touch.Add("ORDERS", "pad__orders");
+                planning = new[] { touch.Add("PIECE", "pad__plan"), touch.Add("MATERIAL", "pad__plan"), touch.Add("TURN", "pad__plan"), touch.Add("REMOVE", "pad__plan") };
+                foreach (var (button, style) in planning.Zip(new[] { "piece", "matter", "turn", "away" }, (b, n) => (b, n))) button.element.AddToClassList("pad__plan--" + style);
             }
             ui.Picked = Points;
             ui.Shut = () => { if (ui.MapOpen) CloseMap(); else ui.Back(); };
@@ -101,12 +114,17 @@ namespace Nostravector
             bolt = Sounds.Flash(); smash = Sounds.Smash(); thud = Sounds.Thud(); warp = Sounds.Warp(); beep = Sounds.Beep(); motor = Sounds.Motor(); step = Sounds.Beep();
             swing = Sounds.Swing(); blast = Sounds.Blast(); zap = Sounds.Zap(); ping = Sounds.Ping();
             blasts = Blasts.Begin(transform);
+            OpenPockets(root);
             Lamps();
             Eye();
             view.farClipPlane = 90000f;
             view.nearClipPlane = 0.25f;
 
             key.intensity = Sunlight;
+#if UNITY_EDITOR
+            if (footage) Cast();
+            else if (stormy.Length > 0) Weather(stormy);
+#endif
             Arrive(space.docked);
             if (real) { save.place = new Place { scene = Here }; save.chapter = Mathf.Max(save.chapter, 3); space.landed = false; Snapshot(); }
             AudioDirector.Instance?.FadeMusic(0.72f, 3f);
@@ -158,7 +176,16 @@ namespace Nostravector
             public Vector2 turn;
             public Vector2 move;
             public float push, roll;
-            public bool pulse, fire, fired, use, map, back, sprint, up, down, choose, brake, rocket, pick, jump, hold, guard, swap, start;
+            public bool pulse, fire, fired, use, map, back, sprint, up, down, choose, brake, rocket, pick, jump, hold, guard, start;
+            /// <summary>The same keys as in Chapters I and II: the bag, building, orders, alignment, phone, guild, home, a dodge and a stroll.</summary>
+            public bool craft, build, orders, align, phone, guild, home, dodge, stroll;
+            /// <summary>The radio of the ship: the next station, and the next programme on it.</summary>
+            public bool tune, skip;
+            /// <summary>One of the orders by its number, 1 to share with a companion and -1 to threaten them, and the next thing to hold or the one before.</summary>
+            public int order, deed, swap;
+            /// <summary>While something is built: the next piece or the one before, the next material, turning it, and taking down what they look at.</summary>
+            public int piece, matter;
+            public bool rotate, remove;
         }
 
         Keys Read(float dt)
@@ -176,8 +203,15 @@ namespace Nostravector
                 k.pulse = k.sprint = Down(keys.leftShiftKey) || Down(keys.rightShiftKey);
                 k.fire = Down(keys.fKey); k.fired = Hit(keys.fKey);
                 k.brake = Down(keys.xKey);
-                k.rocket = Hit(keys.rKey); k.pick = Hit(keys.tKey) || Hit(keys.tabKey);
-                k.swap = Hit(keys.qKey);
+                k.rocket = k.rotate = Hit(keys.rKey); k.pick = Hit(keys.tKey); k.matter = k.pick ? 1 : 0; k.remove = Hit(keys.xKey);
+                k.piece = (Hit(keys.digit2Key) ? 1 : 0) - (Hit(keys.digit1Key) ? 1 : 0);
+                k.tune = Hit(keys.qKey); k.skip = Hit(keys.nKey);
+                k.swap = k.tune ? 1 : 0;
+                k.craft = Hit(keys.cKey) || Hit(keys.iKey) || Hit(keys.tabKey);
+                k.build = Hit(keys.bKey); k.orders = Hit(keys.gKey); k.align = Hit(keys.lKey); k.phone = Hit(keys.pKey); k.guild = Hit(keys.uKey); k.home = Hit(keys.hKey);
+                k.dodge = Hit(keys.vKey); k.stroll = Down(keys.leftCtrlKey) || Down(keys.rightCtrlKey);
+                k.order = Hit(keys.digit1Key) ? 1 : Hit(keys.digit2Key) ? 2 : Hit(keys.digit3Key) ? 3 : Hit(keys.digit4Key) ? 4 : Hit(keys.digit5Key) ? 5 : 0;
+                k.deed = (Hit(keys.digit6Key) ? 1 : 0) - (Hit(keys.digit7Key) ? 1 : 0);
                 k.jump = Hit(keys.spaceKey); k.hold = Down(keys.spaceKey);
                 k.use = Hit(keys.eKey);
                 k.map = Hit(keys.mKey);
@@ -192,6 +226,8 @@ namespace Nostravector
                 k.fire |= mouse.leftButton.isPressed; k.fired |= mouse.leftButton.wasPressedThisFrame;
                 k.guard |= mouse.rightButton.isPressed;
                 k.rocket |= mouse.rightButton.wasPressedThisFrame; k.pick |= mouse.middleButton.wasPressedThisFrame;
+                float wheel = mouse.scroll.ReadValue().y;
+                if (Mathf.Abs(wheel) > 0.01f) k.swap = k.piece = wheel < 0f ? 1 : -1;
             }
             var pad = Gamepad.current;
             if (pad != null)
@@ -211,12 +247,27 @@ namespace Nostravector
                 k.map |= pad.selectButton.wasPressedThisFrame;
                 k.back |= pad.buttonEast.wasPressedThisFrame || pad.startButton.wasPressedThisFrame;
                 k.start = pad.startButton.wasPressedThisFrame;
+                if (doing == Doing.Flies) { k.tune |= pad.dpad.right.wasPressedThisFrame; k.skip |= pad.dpad.left.wasPressedThisFrame; k.phone |= pad.dpad.down.wasPressedThisFrame; }
+                else if (Building)
+                {
+                    k.piece += (pad.dpad.up.wasPressedThisFrame ? 1 : 0) - (pad.dpad.down.wasPressedThisFrame ? 1 : 0);
+                    if (pad.dpad.right.wasPressedThisFrame) k.matter = 1;
+                    k.rotate |= pad.leftShoulder.wasPressedThisFrame; k.remove |= pad.leftTrigger.wasPressedThisFrame;
+                    k.build |= pad.dpad.left.wasPressedThisFrame; k.fired |= pad.rightTrigger.wasPressedThisFrame;
+                }
+                else if (!bout.On)
+                {
+                    k.craft |= pad.dpad.up.wasPressedThisFrame; k.build |= pad.dpad.right.wasPressedThisFrame; k.orders |= pad.dpad.left.wasPressedThisFrame; k.phone |= pad.dpad.down.wasPressedThisFrame;
+                    if (pad.leftShoulder.wasPressedThisFrame) { k.swap = 1; k.tune = true; }
+                    k.skip |= Driving && pad.buttonWest.wasPressedThisFrame;
+                    k.stroll |= left.magnitude > 0.1f && left.magnitude < 0.6f;
+                }
                 if (bout.On)
                 {
                     // In a fight the buttons do what they do on Earth
                     k.jump |= pad.buttonEast.wasPressedThisFrame; k.guard |= pad.leftTrigger.isPressed || pad.leftShoulder.isPressed;
                     k.fire |= pad.rightTrigger.isPressed; k.fired |= pad.rightTrigger.wasPressedThisFrame;
-                    k.pick |= pad.rightStickButton.wasPressedThisFrame; k.swap |= pad.dpad.right.wasPressedThisFrame;
+                    k.pick |= pad.rightStickButton.wasPressedThisFrame; if (pad.dpad.right.wasPressedThisFrame) k.swap = 1;
                 }
                 k.up |= pad.dpad.up.wasPressedThisFrame; k.down |= pad.dpad.down.wasPressedThisFrame;
                 k.choose |= pad.buttonSouth.wasPressedThisFrame;
@@ -229,6 +280,10 @@ namespace Nostravector
                 k.fire |= fire.Held; k.fired |= fire.Pressed; k.brake |= brake.Held; k.guard |= brake.Held;
                 k.use |= touch.Use.Pressed; k.map |= chart.Pressed; k.back |= touch.Menu.Pressed;
                 k.jump |= boost.Pressed; k.hold |= boost.Held; k.rocket |= launch.Pressed;
+                k.craft |= sack.Pressed; k.build |= builds.Pressed; k.orders |= command.Pressed;
+                if (planning[0].Pressed) k.piece = 1;
+                if (planning[1].Pressed) k.matter = 1;
+                k.rotate |= planning[2].Pressed; k.remove |= planning[3].Pressed;
             }
             k.push = Mathf.Clamp(k.push, -1f, 1f); k.roll = Mathf.Clamp(k.roll, -1f, 1f);
             k.move = Vector2.ClampMagnitude(k.move, 1f);
@@ -256,8 +311,12 @@ namespace Nostravector
             if (!pause.Open && doing is Doing.Walks or Doing.Ashore) { dt *= bout.Tempo; me.at = feet; me.heading = facing; ambush.Tick(dt); }
             bool paused = pause.Open || pause.JustChanged, open = ui.SheetOpen || ui.MapOpen, talks = talkingTo != null || Time.unscaledTime - hushed < 0.15f;
             Thumbs();
-            touch?.Tick(!paused && !open && !talks && (doing is Doing.Flies or Doing.Walks or Doing.Ashore));
+            touch?.Tick(!paused && !open && !talks && !Pocketed && (doing is Doing.Flies or Doing.Walks or Doing.Ashore));
             var keys = Read(dt);
+#if UNITY_EDITOR || REHEARSAL
+            if (films) keys = Acts();
+#endif
+            if (Pockets(keys, !paused && !leaving && !open && !talks && !bout.On)) keys = default;
             if (paused || leaving) keys = default;
             else if (ui.SheetOpen)
             {
@@ -281,36 +340,49 @@ namespace Nostravector
                 if (keys.start || Keyboard.current?.escapeKey.wasPressedThisFrame == true || touch?.Menu.Pressed == true) { pause.Show(); keys = default; }
                 keys.use = false;
             }
+            else if (keys.back && Building) { camping.Cancel(); keys = default; }
             else if (keys.back) { pause.Show(); keys = default; }
-            else if (keys.map && doing is Doing.Flies or Doing.Walks or Doing.Ashore) { OpenMap(); keys = default; }
-            Hold(!Mobile.On && !paused && !talks && !ui.SheetOpen && !ui.MapOpen && doing is Doing.Flies or Doing.Walks or Doing.Ashore && !leaving && !Mobile.On);
+            else if (keys.map && doing is Doing.Flies or Doing.Walks or Doing.Ashore) { if (doing == Doing.Ashore) Unfolds(); else OpenMap(); keys = default; }
+            Hold(!Mobile.On && !paused && !talks && !Pocketed && !ui.SheetOpen && !ui.MapOpen && doing is Doing.Flies or Doing.Walks or Doing.Ashore && !leaving && !Mobile.On);
 
-            if (!leaving && doing is Doing.Flies or Doing.Walks or Doing.Ashore) black = Mathf.MoveTowards(black, 0f, dt / 1.2f);
+            if (!leaving && !dozes && doing is Doing.Flies or Doing.Walks or Doing.Ashore) black = Mathf.MoveTowards(black, 0f, dt / 1.2f);
             ui.Black = black;
             if (doing == Doing.Flies) Fly(keys, dt);
             else if (doing == Doing.Walks) Walk(keys, dt);
             else if (doing == Doing.Ashore) Stroll(keys, dt);
             Towns();
+            Homes(dt);
+            Weathers(paused ? 0f : dt);
             heavens.Tick(here, key, inside != null, dt);
             Daylight();
             Shots(dt);
             Seen(even);
-            ui.Ship(hangar.Flown, space.credits, space.cells);
-            if (doing is Doing.Ashore or Doing.Lands && (on ?? heavens.Within) is Heavens.Body ground) ui.Place(ground.world.name, $"{ground.world.type}  \u00b7  {heavens.system.name}", null);
-            else ui.Place(doing == Doing.Walks ? heavens.station.name : heavens.system.name, doing == Doing.Walks ? $"{heavens.station.realm}  \u00b7  {heavens.station.trade}" + (heavens.station.trade.EndsWith("market") ? "" : " station") : $"{heavens.ports[0].station.realm}  \u00b7  {heavens.system.starType}", Goal);
+            Whereabouts(dt);
+            Carried(keys, even);
             ui.Tick(dt);
             pause.Tick();
+#if UNITY_EDITOR || REHEARSAL
+            Frames();
+#endif
             if (real && !leaving && Time.time - savedAt > 90f && doing is Doing.Flies or Doing.Walks or Doing.Ashore) Snapshot();
         }
 
         /// <summary>What the buttons on the glass of a phone say: in flight one thing, in a fight another.</summary>
         void Thumbs()
         {
-            if (touch == null || thumbs == bout.On) return;
-            thumbs = bout.On;
-            fire.Text = thumbs ? "STRIKE" : "FIRE"; boost.Text = thumbs ? "DODGE" : "PULSE"; brake.Text = thumbs ? "GUARD" : "BRAKE";
+            if (touch == null) return;
+            int now = bout.On ? 1 : Building ? 2 : Driving ? 3 : doing is Doing.Walks or Doing.Ashore ? 4 : 0;
+            if (now == thumbs) return;
+            thumbs = now;
+            static void On(TouchPad.Button b, bool on) => b.element.EnableInClassList("is-on", on);
+            fire.Text = now switch { 1 => "STRIKE", 2 => "PLACE", 3 => "SKIP", 4 => "ATTACK", _ => "FIRE" };
+            boost.Text = now switch { 0 => "PULSE", 1 => "DODGE", _ => "JUMP" };
+            brake.Text = now == 0 ? "BRAKE" : "GUARD";
+            builds.Text = now == 2 ? "DONE" : "BUILD";
+            On(launch, now == 0); On(sack, now != 1); On(builds, now is 2 or 4); On(command, now is 0 or 4); On(brake, now is 0 or 1 or 4); On(boost, now != 3);
+            foreach (var b in planning) On(b, now == 2);
         }
-        bool thumbs;
+        int thumbs = -1;
 
         string Goal
         {

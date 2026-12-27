@@ -73,7 +73,7 @@ namespace Nostravector
                 chip[i].label = Layers[i];
                 chip[i].EnableInClassList("is-chosen", LayerOn(i));
             }
-            chip[Layers.Length].label = MapNear ? "Show the Earth" : "Show nearby";
+            chip[Layers.Length].label = !MapNear ? "Show nearby" : worldName == "Earth" ? "Show the Earth" : "Show all of " + worldName;
         }
 
         /// <summary>One of the layers, or with the number after them Earth and nearby.</summary>
@@ -112,7 +112,7 @@ namespace Nostravector
         /// <param name="place">Turns a latitude and longitude into a place on the sheet, 0 to 1 from the left and from the top; null when it is off the sheet.</param>
         public void Spots(List<MapSpot> spots, Texture2D near, Func<double, double, Vector2?> place)
         {
-            atlasTitle.text = near != null ? "NEARBY" : "EARTH";
+            atlasTitle.text = near != null ? "NEARBY" : worldName.ToUpperInvariant();
             sheet.EnableInClassList("atlas__sheet--near", near != null);
             sheet.style.backgroundImage = near != null ? new StyleBackground(near) : earth;
             float wide = sheet.resolvedStyle.width, high = sheet.resolvedStyle.height;

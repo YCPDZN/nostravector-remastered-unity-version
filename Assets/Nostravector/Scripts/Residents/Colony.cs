@@ -26,27 +26,35 @@ namespace Nostravector
         readonly Guild guild;
         readonly Func<string, Resident> person;
         readonly Func<Resident, DateTime, string> says;
+        readonly Func<double3, bool> taken;
+        readonly string system, world;
+        readonly float dry;
         readonly Dictionary<string, SiteView> houses = new Dictionary<string, SiteView>();
         SiteView heart;
         int turn;
 
         /// <param name="says">What is on the sign beside somebody's door.</param>
-        public Colony(Planet planet, Settlement town, Guild guild, Func<string, Resident> person, Func<Resident, DateTime, string> says)
+        public Colony(Planet planet, Settlement town, Guild guild, Func<string, Resident> person, Func<Resident, DateTime, string> says) : this(planet, town, guild, person, says, "", "", Sights.Covers, Dry) { }
+
+        /// <summary>On another world.</summary>
+        /// <param name="taken">Somebody lives there already.</param>
+        /// <param name="dry">Metres above the sea from which on somebody can live there.</param>
+        public Colony(Planet planet, Settlement town, Guild guild, Func<string, Resident> person, Func<Resident, DateTime, string> says, string system, string world, Func<double3, bool> taken, float dry)
         {
-            this.planet = planet; this.town = town; this.guild = guild; this.person = person; this.says = says;
+            this.planet = planet; this.town = town; this.guild = guild; this.person = person; this.says = says; this.system = system; this.world = world; this.taken = taken; this.dry = dry;
         }
 
         // ------------------------------------------------------------ where there is room
 
         /// <summary>The spot so many metres east and north of another one.</summary>
-        static (double latitude, double longitude) Beside(double latitude, double longitude, float east, float north)
+        (double latitude, double longitude) Beside(double latitude, double longitude, float east, float north)
         {
             var d = Terra.Direction(latitude, longitude);
             var up = Planet.North(d);
-            return Terra.Place(math.normalize(d * Terra.Radius + math.cross(d, up) * east + up * north));
+            return Terra.Place(math.normalize(d * planet.Size + math.cross(d, up) * east + up * north));
         }
 
-        float Height(double latitude, double longitude) => planet.Terra.At(Terra.Direction(latitude, longitude), 1f).height;
+        float Height(double latitude, double longitude) => planet.GroundAt(latitude, longitude);
 
         /// <summary>A plot for every member there could ever be, or null when the ground is no good.</summary>
         public List<Vector2> Survey(double latitude, double longitude)
@@ -57,14 +65,14 @@ namespace Nostravector
             {
                 var (la, lo) = Beside(latitude, longitude, p.x, p.y);
                 var d = Terra.Direction(la, lo);
-                return !Sights.Covers(d) && !built.Exists(b => Planet.Between(b, d) < 11.0);
+                return !taken(d) && !built.Exists(b => Planet.Between(b, d) * (planet.Size / Terra.Radius) < 11.0);
             }
-            return Ground(0f, 0f) < Dry ? null : Plots(Ground, Free, Guild.Most);
+            return Ground(0f, 0f) < dry ? null : Plots(Ground, Free, Guild.Most, dry);
         }
 
         /// <summary>The plots lie in rings around the middle, the nearest first, on ground that is dry and as level as there is.</summary>
         /// <param name="ground">Metres above the sea, so many metres east and north of the middle.</param>
-        public static List<Vector2> Plots(Func<float, float, float> ground, Func<Vector2, bool> free, int count)
+        public static List<Vector2> Plots(Func<float, float, float> ground, Func<Vector2, bool> free, int count, float dry = Dry)
         {
             foreach (float steepest in Steepest)
             {
@@ -80,7 +88,7 @@ namespace Nostravector
                         var p = new Vector2(Mathf.Sin(a), Mathf.Cos(a)) * far;
                         if (!free(p)) continue;
                         var (low, high) = Under(ground, p);
-                        if (low < Dry || high - low > steepest) continue;
+                        if (low < dry || high - low > steepest) continue;
                         plots.Add(p);
                         if (plots.Count == count) return plots;
                     }
@@ -110,7 +118,7 @@ namespace Nostravector
         public void Raise(DateTime utc)
         {
             Clear();
-            if (!guild.Formed || !guild.based) return;
+            if (!guild.At(system, world)) return;
             float ground = Height(guild.latitude, guild.longitude);
             var (la, lo) = Beside(guild.latitude, guild.longitude, 1.7f, 0f);
             var middle = new Site { id = Heart, owner = Heart, latitude = guild.latitude, longitude = guild.longitude, height = ground + 0.02f };
@@ -166,6 +174,9 @@ namespace Nostravector
         }
 
         // ------------------------------------------------------------ for whoever asks
+
+        /// <summary>The lantern in the middle, in the scene. Null while they live somewhere else.</summary>
+        public Vector3? Hearth => heart != null ? heart.at : (Vector3?)null;
 
         static Vector3 Middle(SiteView v) => v.Scene(new Vector3(ResidentLives.Middle, 0f, ResidentLives.Middle));
 

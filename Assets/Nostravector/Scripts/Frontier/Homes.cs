@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using static Nostravector.Housekeeping;
 using Random = UnityEngine.Random;
 
 namespace Nostravector
@@ -12,45 +13,10 @@ namespace Nostravector
     /// </summary>
     public partial class FrontierDirector
     {
-        /// <summary>An odd job at a finished house: what it takes, and what is said when it is done.</summary>
-        class Job
-        {
-            public string name, about, done;
-            public (string item, int count)[] needs = Array.Empty<(string, int)>();
-        }
-
-        static readonly Job[] Jobs =
-        {
-            new Job { name = "Sweep the snow off the porch", about = "It takes nothing but a pair of arms. It will be back tomorrow.", done = "The porch is clear" },
-            new Job { name = "Knock the ice off the roof", about = "It takes nothing but good aim.", done = "The roof is free of ice" },
-            new Job { name = "Mend the roof", about = "There is a drip over the bed. There is always a drip over the bed.", needs = new[] { ("wood", 3) }, done = "The roof is tight again" },
-            new Job { name = "Fill the lanterns", about = "They burn all night so that others find their way.", needs = new[] { ("coal", 2) }, done = "The lanterns are full" },
-            new Job { name = "Stop the draught at the windows", about = "Cloth in the cracks does it.", needs = new[] { ("cloth", 2) }, done = "No more draught" },
-            new Job { name = "Shore up the wall", about = "It leans a little. It would rather not.", needs = new[] { ("stone", 4) }, done = "The wall stands straight" },
-            new Job { name = "Stack firewood by the door", about = "Enough for a week, or for one bad night.", needs = new[] { ("wood", 5) }, done = "The firewood is stacked" }
-        };
-        /// <summary>Minutes until there is something else to do at a house, and metres within which it can be done.</summary>
-        const double JobEvery = 20;
-        const float AtHouse = 7.5f;
-
         Lodging lodging;
         float householdIn = 4f, sinceHousehold;
 
         // ------------------------------------------------------------ helping with a house
-
-        static long JobSlot(DateTime utc) => (long)(utc.Ticks / (double)TimeSpan.TicksPerMinute / JobEvery);
-
-        /// <summary>What there is to do at a finished house right now. Null when the player has done it.</summary>
-        static Job JobAt(Resident r, DateTime utc) =>
-            !ResidentLives.Finished(r, utc) || r.jobAt == JobSlot(utc) ? null : Jobs[(int)(Residents.Hash($"{JobSlot(utc)}|{r.id}|job") * Jobs.Length) % Jobs.Length];
-
-        /// <summary>The next piece of a house that is not up yet, or null.</summary>
-        static Placed NextPiece(Resident r, DateTime utc)
-        {
-            var plan = ResidentLives.Plan(r, 3);
-            int up = ResidentLives.House(r, utc).Count;
-            return up < plan.Count ? plan[up] : null;
-        }
 
         /// <summary>What a piece takes: building material, or for furniture the thing itself or whatever it is made of.</summary>
         (string item, int count)[] PriceOf(Placed piece)
@@ -111,8 +77,6 @@ namespace Nostravector
             }
             ui.Sheet.Show(page);
         }
-
-        static string Article(string thing) => $"{("aeiou".IndexOf(char.ToLowerInvariant(thing[0])) >= 0 ? "an" : "a")} {thing.ToLowerInvariant()}".Replace("a stairs", "the stairs");
 
         void Build(Resident r, int most)
         {
@@ -203,8 +167,6 @@ namespace Nostravector
             ui.Talk(talkingTo, line, choices.ToArray());
         }
 
-        static readonly string[] Winds = { "north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west" };
-
         /// <summary>They say yes, and where it is.</summary>
         string OfHelp(Resident r, Personality mind)
         {
@@ -222,9 +184,6 @@ namespace Nostravector
             ui.Gain($"{Speech.Name(r.look.callsign)}\u2019s house: {door.magnitude:0} m {Winds[(wind + 8) % 8]} of the lantern in Antarctica. Press {(Mobile.On ? "USE" : "E")} there to help");
             return line;
         }
-
-        /// <summary>Most of them are glad of the company. The others want to see first what kind of neighbour they would get.</summary>
-        static bool Willing(Resident r) => r.helped + r.jobs > 0 || Residents.Hash(r.id + "|roommate") < (r.alignment == Alignment.Villain ? 0.45f : 0.75f);
 
         void AskIn(Resident r, Personality mind)
         {

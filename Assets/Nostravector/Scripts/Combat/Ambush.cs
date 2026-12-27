@@ -81,6 +81,20 @@ namespace Nostravector
         /// <summary>Sends them all at once, for tests and for whoever cannot wait.</summary>
         public void Now() => next = 0f;
 
+        /// <summary>So many who have joined Terra Imperia, for the preview in the editor: these first, and then made-up ones. Nothing happens while somebody is here already.</summary>
+        public void Jump(int many, IEnumerable<Resident> first)
+        {
+            if (mine || bout.On || called.Count > 0) return;
+            Side = Cause.Imperia;
+            coming.Clear();
+            many = Mathf.Min(many, Limit);
+            coming.AddRange(first.Take(many));
+            while (coming.Count < many) coming.Add(Loyalists.Follower(number++, save.growth.Level, catalog));
+            joined.Clear();
+            mine = true; spoke = true; beaten = 0;
+            nextCall = clock;
+        }
+
         // ------------------------------------------------------------ joining and leaving
 
         /// <summary>Whoever was written that way joins, and whoever was written anew leaves.</summary>

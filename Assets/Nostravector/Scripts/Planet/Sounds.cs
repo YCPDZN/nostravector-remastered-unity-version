@@ -281,6 +281,57 @@ namespace Nostravector
             }, true);
         }
 
+        // ------------------------------------------------------------ storms
+
+        /// <summary>Wind that never quite stops: a low push with a whistle in it.</summary>
+        public static AudioClip Gale()
+        {
+            float a = 0f, b = 0f, low = 0f, band = 0f;
+            return Make("Gale", 9f, (t, r) =>
+            {
+                float gust = 0.62f + 0.24f * Mathf.Sin(t * Mathf.PI * 2f / 4.5f) + 0.14f * Mathf.Sin(t * Mathf.PI * 2f / 1.8f + 1f), w = White(r);
+                a += (w - a) * (0.05f + 0.07f * gust); b += (a - b) * 0.010f;
+                // The whistle: noise through something that rings, higher the harder it blows
+                float ring = 0.030f + 0.030f * gust;
+                low += ring * band; band += ring * (w * 0.12f - low - 0.05f * band);
+                return (a - b) * gust + band * 0.10f * gust * gust;
+            }, true);
+        }
+
+        /// <summary>Rain on the ground all around, and single drops near by.</summary>
+        public static AudioClip Rain()
+        {
+            float a = 0f, b = 0f, drop = 0f;
+            return Make("Rain", 7f, (t, r) =>
+            {
+                float w = White(r);
+                a += (w - a) * 0.42f; b += (a - b) * 0.09f;
+                drop *= 0.994f;
+                if (r.NextDouble() < 0.0011) drop = 0.35f + 0.65f * (float)r.NextDouble();
+                return (a - b) * 0.55f + w * drop * 0.35f;
+            }, true);
+        }
+
+        /// <summary>Thunder: it cracks, and then it rolls for a while.</summary>
+        public static AudioClip Thunder()
+        {
+            float low = 0f, mid = 0f, deep = 0f;
+            return Make("Thunder", 4.2f, (t, r) =>
+            {
+                float w = White(r);
+                mid += (w - mid) * 0.11f; low += (w - low) * 0.014f; deep += (low - deep) * 0.03f;
+                float roll = 0.55f + 0.45f * Mathf.Sin(t * 9f + 2f * Mathf.Sin(t * 3.1f));
+                return mid * Mathf.Exp(-t * 7f) * 1.2f + (low * 7f * roll + deep * 9f) * Mathf.Exp(-t * 0.95f) * Mathf.Clamp01(t * 14f);
+            });
+        }
+
+        /// <summary>The suit warns of the weather: up and down, three times.</summary>
+        public static AudioClip Alarm() => Make("Alarm", 1.65f, (t, r) =>
+        {
+            float u = t % 0.55f, on = Mathf.Clamp01(u * 60f) * Mathf.Clamp01((0.42f - u) * 40f), high = u < 0.21f ? 740f : 554f;
+            return on * (Mathf.Sin(t * Mathf.PI * 2f * high) + 0.35f * Mathf.Sin(t * Mathf.PI * 4f * high) + 0.15f * Mathf.Sin(t * Mathf.PI * 6f * high));
+        });
+
         // ------------------------------------------------------------ the night of the lions
 
         /// <summary>An old telephone in a coat: two bells, twice.</summary>

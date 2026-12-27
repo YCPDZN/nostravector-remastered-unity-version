@@ -223,6 +223,49 @@
     color: var(--frost);
 }
 
+/* The introduction: words in the middle of a black screen, and the year above them. */
+.page {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.9s;
+}
+
+.page.is-on {
+    opacity: 1;
+}
+
+.page--year {
+    bottom: auto;
+    top: 25%;
+}
+
+.page__words {
+    max-width: 1180px;
+    font-size: 42px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    color: var(--frost);
+}
+
+.page__words--large {
+    font-size: 78px;
+}
+
+.page__year {
+    padding-left: 30px;
+    font-size: 34px;
+    letter-spacing: 30px;
+    color: var(--slate);
+    -unity-font-definition: var(--regular);
+}
+
 .chapter {
     left: 0;
     right: 0;

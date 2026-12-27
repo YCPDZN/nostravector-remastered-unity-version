@@ -21,7 +21,6 @@ namespace Nostravector
         Transform camp;
         Light torch, fill;
         Jetpack pack;
-        bool jets;
 
         /// <summary>The first time they come into a town.</summary>
         void Greets()
@@ -30,6 +29,7 @@ namespace Nostravector
             {
                 if (t.greeted || Away(t) > 34f) continue;
                 t.greeted = true;
+                Finds(At(t));
                 ui.Notice("YOU HAVE COME TO", t.plan.name.ToUpperInvariant(), 4.5f, Populace.About(t.plan.realm));
                 return;
             }
@@ -144,25 +144,34 @@ namespace Nostravector
         }
 
         /// <summary>They went to bed on a world, and there they are.</summary>
-        IEnumerator Awake(Heavens.Body b)
+        /// <param name="gate">They come out of this teleporter, and the ship has come after them.</param>
+        IEnumerator WakeAshore(Heavens.Body b, Gate gate = null)
         {
             doing = Doing.Lands;
             NoDust();
+            if (Through != null && !Through.hall && Through.world == b.world.id) gate = Through;
+            Through = null;
+            if (gate != null)
+            {
+                var spot = Berth(b, gate);
+                space.ground = new Grounded { world = b.world.id, x = spot.x, y = spot.y, z = spot.z, yaw = Random.Range(0f, 360f) };
+            }
             var way = space.ground.Way;
             shipAt = Ground(b, way) + (double3)(float3)way * (double)SpaceStation.Stand;
             shipTurn = Facing(way, space.ground.yaw);
             here = shipAt;
             ship.thrust = 0f;
-            SpaceStation.Legs(ship.transform, Ship);
+            ship.transform.SetPositionAndRotation(Vector3.zero, shipTurn);
+            if (ship.transform.Find("Legs") == null) SpaceStation.Legs(ship.transform, Ship);
             black = 1f;
             // Until there is ground to stand on
             for (float t = 0f; t < 12f; t += Time.deltaTime) { ui.Black = 1f; if (t > 1.2f && b.land != null && b.land.Ready && b.land.Tiles > 30) break; yield return null; }
-            Ashore(b, false);
+            Ashore(b, false, gate);
         }
 
         // ------------------------------------------------------------ on foot
 
-        void Ashore(Heavens.Body b, bool fresh)
+        void Ashore(Heavens.Body b, bool fresh, Gate gate = null)
         {
             on = b;
             doing = Doing.Ashore;
@@ -170,6 +179,7 @@ namespace Nostravector
             ui.Flying(false);
             var up = (Vector3)(float3)math.normalize(shipAt - b.at);
             var way = ((Vector3)(float3)(shipAt - b.at) + shipTurn * new Vector3(9.5f, 0f, 2f)).normalized;
+            if (gate != null) way = (Vector3)(float3)Terra.Direction(gate.latitude, gate.longitude);
             here = Ground(b, way);
             transform.rotation = Quaternion.identity;
             Upright(way);
@@ -177,23 +187,25 @@ namespace Nostravector
             walker = PrologueActor.Cast("Wanderer", save.look, catalog, camp);
             Armoury.Dress(walker, save.look, catalog, save.belongings);
             pack = Jetpack.Wear(walker, save.look);
-            jets = false;
             walker.pace = 0f;
-            walker.terrain = (x, z) => Onto(new Vector3(x, 0f, z)).at.y;
             feet = Vector3.zero;
-            height = rising = 0f;
+            Lands();
+            // In front of the teleporter, with their back to it
+            if (gate != null) feet = Onto(new Vector3(0f, 0f, 1.7f)).at;
             var to = transform.rotation * (shipTurn * Vector3.forward);
             facing = orbit = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg + 35f;
+            if (gate != null) facing = orbit = 0f;
             tilt = 5f;
             placed = false;
             engine.volume = 0f;
             black = 1f;
             Stands();
             Meet();
+            if (gate != null) Beam.Flash(feet);
             var w = b.world;
             if (fresh)
             {
-                ui.Notice("YOU ARE STANDING ON", w.name.ToUpperInvariant(), 7f, string.Join("  \u00b7  ", new[] { w.type, w.weather, w.Temperature }.Where(t => !string.IsNullOrEmpty(t))) + (Hamlet.Lived(w, b.relief) ? "\n" + Populace.About(Populace.Realm(w)) : "") + (Mobile.On ? "" : "\nSpace jumps, and hold it to fly.  Shift runs.  E picks things up"));
+                ui.Notice("YOU ARE STANDING ON", w.name.ToUpperInvariant(), 7f, string.Join("  \u00b7  ", new[] { w.type, w.weather, w.Temperature }.Where(t => !string.IsNullOrEmpty(t))) + (Hamlet.Lived(w, b.relief) ? "\n" + Populace.About(Populace.Realm(w)) : "") + (Mobile.On ? "" : "\nSpace jumps, and hold it to fly.  Shift runs.  E picks things up\nB builds.  G gives your companions orders"));
                 Snapshot();
             }
         }
@@ -210,11 +222,18 @@ namespace Nostravector
         {
             var from = here - on.at;
             var back = Quaternion.Inverse(transform.rotation);
-            var to = from + (double3)(float3)(back * new Vector3(p.x, 0f, p.z));
-            var way = (Vector3)(float3)math.normalize(to);
-            float h = on.relief.Height(way);
-            var ground = (double3)(float3)way * (double)(on.radius + h);
-            return (transform.rotation * (Vector3)(float3)(ground - from), way, h);
+            // Straight down, and not towards the middle of the world: otherwise every step on a small one leads back a little
+            double far = math.length(from), flat = p.x * (double)p.x + p.z * (double)p.z;
+            float Drop(double size) => (float)(System.Math.Sqrt(System.Math.Max(size * size - flat, 0.0)) - far);
+            var way = Vector3.up;
+            float h = 0f, y = Drop(far);
+            for (int i = 0; i < (flat > 9.0 ? 2 : 1); i++)
+            {
+                way = (Vector3)(float3)math.normalize(from + (double3)(float3)(back * new Vector3(p.x, y, p.z)));
+                h = on.relief.Height(way);
+                y = Drop(on.radius + (double)h);
+            }
+            return (new Vector3(p.x, y, p.z), way, h);
         }
 
         void Stands()
@@ -226,90 +245,109 @@ namespace Nostravector
 
         void Stroll(Keys keys, float dt)
         {
-            Turns(keys, -38f, 70f, dt);
-            float size = walker.Body.Height / 1.85f;
-            var way = Moves(keys, 4.4f * size, 8.4f * size, height <= 0f, dt);
+            if (dozes) keys = default;
+            if (Driving)
+            {
+                Rolls(keys, dt);
+                ui.MarksBegin();
+                TownMarks(feet, 60f);
+                HomeMarks();
+                ShipMark(((Vector3)(float3)(shipAt - here) - Quaternion.Inverse(transform.rotation) * feet).magnitude);
+                ui.MarksEnd();
+                return;
+            }
+            Works_(ref keys);
+            Turns(keys, dt);
+            float stood = height;
+            Leaps(keys, 260f, dt);
+            Under(stood);
+            float Deep(float high) => on.relief.wet ? Mathf.Max(0f, -high) : 0f;
+            // Nobody swims in lava
+            bool burns = on.world.seaGlow || on.relief.sort == "lava";
+            // As high as somebody steps up without a jump
+            float reaches = feet.y + height + StepUp;
+            var (now, _, high) = Footed(feet, reaches);
+            float before = now.y + (Deep(high) > Wade ? Deep(high) : 0f);
+            var way = Moves(keys, line => { var ahead = Footed(feet + new Vector3(line.x, 0f, line.y) * 0.6f, reaches); return (Mathf.Max(ahead.at.y, ahead.at.y + Deep(ahead.high) - Wade) - Mathf.Max(now.y, now.y + Deep(high) - Wade)) / 0.6f; }, Deep(high), dt);
             float run = way.magnitude;
             if (run > 1e-5f)
             {
-                var (now, _, _) = Onto(feet);
-                var step = AroundHouses(feet + new Vector3(way.x, 0f, way.y), 0.45f);
-                var (then, _, deep) = Onto(step);
-                // Not up a wall, and not into deep water
-                float climbs = (then.y - now.y) / run;
-                if (height > 0.3f || !(climbs > 1.5f) && !(on.relief.wet && deep < -0.7f && deep < on.relief.Height(Onto(feet).way))) feet = new Vector3(then.x, 0f, then.z);
-                else { walker.pace = Mathf.Min(walker.pace, 1f); going = Vector2.ClampMagnitude(going, 1f); }
+                var step = Past(feet + new Vector3(way.x, height, way.y));
+                var (then, _, below) = Footed(step, reaches);
+                if (burns && Deep(below) > 0.7f && Deep(below) > Deep(high)) { walker.pace = Mathf.Min(walker.pace, 1f); going = Vector2.ClampMagnitude(going, 1f); }
+                // Not into the side of a hill
+                else if (airborne && then.y - now.y > height + StepUp + run) going = Vector2.zero;
+                else { feet = new Vector3(then.x, 0f, then.z); high = below; }
             }
-            // The smaller the world, the less it holds on to them
-            float pull = 9.8f * Mathf.Lerp(0.28f, 1f, Mathf.InverseLerp(700f, 7000f, on.radius));
-            bool grounded = height <= 0f;
-            // In a fight the same key dodges
-            if (grounded && keys.jump && !bout.On) { rising = 4.6f; height = 0.01f; Sound(thud, 0.12f, 1.4f); }
-            // They come on when the jump is spent, and then burn until the key is let go: on and off by the speed they would only stutter
-            bool flies = jets = !grounded && keys.hold && fuel > 0f && (jets || rising < 4f);
-            fuel = Mathf.MoveTowards(fuel, flies ? 0f : 1f, dt * (flies ? 0.12f : grounded ? 0.8f : 0f));
-            if (!grounded || rising > 0f)
-            {
-                rising = !flies ? rising - pull * dt : Mathf.MoveTowards(rising, 4f, (rising < 4f ? 17f : pull) * dt);
-                rising = Mathf.Clamp(rising, -24f, 7f);
-                height += rising * dt;
-                if (height <= 0f) { if (rising < -4f) Sound(thud, Mathf.Clamp01(-rising / 18f), 0.8f); walker.squash = Mathf.Clamp01(-rising / 12f); height = 0f; rising = 0f; }
-            }
-            walker.airborne = height > 0.05f;
-            walker.climb = rising;
-            walker.thrust = flies ? 1f : 0f;
-            var (ground, up, _) = Onto(feet);
+            var (ground, up, stands) = Footed(feet, reaches);
             feet = ground;
-            walker.ground = feet + new Vector3(0f, height, 0f);
-            walker.yaw = facing;
-            walker.Pose(dt);
-            pack.Tick(dt);
-            if (walker.Stepped && height <= 0f) Sound(thud, 0.05f, 1.7f);
+            high = stands;
+            float sea = Deep(high);
+            Uneven(before, ground.y + (sea > Wade ? sea : 0f), going.magnitude, dt);
+            if (!airborne)
+            {
+                if (!swims && sea > Wade) { swims = true; going *= 0.4f; Sound(smash, 0.3f, 1.7f); }
+                else if (swims && sea < Wade - 0.08f) swims = false;
+            }
+            floats = Mathf.MoveTowards(floats, swims ? 1f : 0f, dt / 0.45f);
+            // Swimmers hang from the surface, waders stand on the bottom
+            Poses(swims ? Mathf.Lerp(sea - Wade, sea, floats) : airborne ? height + (sea > Wade ? sea : 0f) : Mathf.Lerp(0f, sea, floats), dt);
+            if (walker.Stepped && !airborne && !swims) Sound(thud, 0.05f, 1.7f);
+            Around_(dt);
             People(dt);
             Behind(dt);
-
-            // The ground is round. Every few steps it is laid out again around them.
-            if (feet.x * feet.x + feet.z * feet.z > 20f * 20f)
-            {
-                var had = transform.rotation;
-                var was = feet;
-                here = Ground(on, up);
-                Upright(up);
-                var turned = transform.rotation * Quaternion.Inverse(had);
-                eye = turned * (eye - was); focusAt = turned * (focusAt - was);
-                feet = Vector3.zero;
-                walker.ground = new Vector3(0f, height, 0f);
-                walker.transform.position = turned * (walker.transform.position - was);
-                pack.Jumped();
-                Relaid(p => turned * (p - was));
-                view.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(focusAt - eye));
-                Stands();
-                Towns();
-            }
-            if (bout.On || talkingTo != null) { ui.Prompt(null); ui.MarksBegin(); ui.MarksEnd(); return; }
+            Follows();
+            up = Onto(feet).way;
+            if (bout.On || talkingTo != null || dozes) { ui.Prompt(null); ui.MarksBegin(); ui.MarksEnd(); return; }
 
             string offer = null;
             System.Action does = null;
             float toShip = Vector3.ProjectOnPlane((Vector3)(float3)(shipAt - here) - Quaternion.Inverse(transform.rotation) * feet, up).magnitude;
-            var find = on.land != null && height < 1f ? on.land.Near(up, 3.4f) : null;
+            var find = on.land != null && height < 1f && !swims ? on.land.Near(up, 3.4f) : null;
             if (find != null) { offer = $"Dig out {find.many} {Items.Called(find.id)}"; does = () => Dig(find); }
             else if (toShip < 13f) { offer = $"Take off in the {Ship.name}"; does = () => StartCoroutine(Rise()); }
             if (find == null && Beside() is ResidentAgent near) { offer = $"Talk to {Speech.Name(near.who.look.callsign)}"; does = () => StartTalking(near); }
+            else Offers(ref offer, ref does, find == null);
+            if (Building) { offer = null; does = null; }
             ui.Prompt(offer);
             if (keys.use && does != null) { ui.Prompt(null); does(); }
 
             ui.MarksBegin();
             TownMarks(feet, 60f);
+            HomeMarks();
             Greets();
-            if (toShip > 40f) ui.Mark(view, ship.transform.TransformPoint(ship.Heart + new Vector3(0f, 6f, 0f)), Ship.name.ToUpperInvariant(), $"{toShip:N0} m", Ship.engine);
+            ShipMark(toShip);
             ui.MarksEnd();
+        }
+
+        void ShipMark(float far)
+        {
+            if (far > 40f) ui.Mark(view, ship.transform.TransformPoint(ship.Heart + new Vector3(0f, 6f, 0f)), Ship.name.ToUpperInvariant(), $"{far:N0} m", Ship.engine);
+        }
+
+        /// <summary>The nearest thing the player has built, so that they find it again.</summary>
+        void HomeMarks()
+        {
+            if (haunt == null) return;
+            SiteView best = null;
+            float least = 2500f;
+            foreach (var v in haunt.town.Sites)
+            {
+                float far = (v.at - feet).magnitude;
+                if (v.site.owner.Length > 0 || far > least) continue;
+                least = far;
+                best = v;
+            }
+            if (colony?.Hearth is Vector3 hearth && (hearth - feet).magnitude is float far_ && far_ > 60f && far_ < 2500f) ui.Mark(view, hearth + new Vector3(0f, 5f, 0f), Ours.name.ToUpperInvariant(), far_ < 1000f ? $"Your base  \u00b7  {far_:N0} m" : $"Your base  \u00b7  {far_ / 1000f:0.0} km", Palette.Ember);
+            if (best != null && least > 45f + best.reach) ui.Mark(view, best.Scene(new Vector3(0f, 6f, 0f)), "YOUR PLACE", least < 1000f ? $"{least:N0} m" : $"{least / 1000f:0.0} km", Palette.Signal);
         }
 
         void Behind(float dt)
         {
-            var (focus, wanted, blend, angle) = Shot(4.6f, 58f, dt);
+            var (focus, wanted, blend, angle) = Shot(dt);
             wanted.y = Mathf.Max(wanted.y, Mathf.Max(Onto(wanted).at.y, on.relief.wet ? Onto(wanted).at.y - Onto(wanted).high : -9999f) + 0.45f);
             wanted = Beneath(ship.transform, wanted);
+            if (haunt != null && talkingTo == null) wanted = haunt.town.Clear(walker.ground + new Vector3(0f, 1.4f, 0f), wanted);
             // Not into a house
             var clear = AroundHouses(wanted, 0.3f);
             if (talkingTo == null && (clear - wanted).sqrMagnitude > 1e-6f) wanted = Vector3.Lerp(focus, wanted, 0.45f) + new Vector3(0f, 0.6f, 0f);
@@ -355,12 +393,12 @@ namespace Nostravector
             Color soil = Galaxy.Colour(on.world.low, Color.gray);
             var from = heading * new Vector3(24f, 5f, -34f);
             float puff = 0f;
-            const float Long = 4.2f;
+            const float Long = 3.6f;
             for (float t = 0f; t < Long; t += Time.deltaTime)
             {
-                float dt = Time.deltaTime, u = t / Long, lift = u * u * 95f, away = Mathf.Pow(Mathf.Clamp01((u - 0.45f) / 0.55f), 2f) * 80f;
+                float dt = Time.deltaTime, u = t / Long, lift = u * u * 200f, away = Mathf.Pow(Mathf.Clamp01((u - 0.45f) / 0.55f), 2f) * 125f;
                 here = shipAt + (double3)(float3)(up * lift + shipTurn * Vector3.forward * away);
-                heading = shipTurn * Quaternion.Euler(-16f * Mathf.SmoothStep(0f, 1f, (u - 0.35f) / 0.5f), 0f, 0f);
+                heading = shipTurn * Quaternion.Euler(-42f * Mathf.SmoothStep(0f, 1f, (u - 0.35f) / 0.5f), 0f, 0f);
                 ship.transform.SetPositionAndRotation(Vector3.zero, heading);
                 ship.thrust = Mathf.Lerp(0.35f, 1f, u);
                 engine.volume = (0.14f + 0.22f * u) * GameSettings.Master * GameSettings.Effects;
@@ -383,8 +421,8 @@ namespace Nostravector
             if (legs != null) Destroy(legs.gameObject);
             on = null;
             space.ground = new Grounded();
-            speed = 70f;
-            push = 0.7f;
+            speed = 165f;
+            push = 1f;
             ui.Letterbox(false);
             ui.Flying(true);
             doing = Doing.Flies;
@@ -420,7 +458,8 @@ namespace Nostravector
                 if (heavens.Within.relief.air) c = Color.Lerp(c, new Color(1f, 0.46f, 0.22f), heavens.Depth * Mathf.InverseLerp(0.36f, 0f, mu) * 0.8f);
             }
             key.color = c;
-            key.intensity = Sunlight * heavens.Lightness * day;
+            // A storm lets less of it through
+            key.intensity = Sunlight * heavens.Lightness * day * (1f - 0.62f * Stormy) * (1f + 1.5f * flash);
             fill.transform.rotation = Quaternion.LookRotation(toStar + new Vector3(0.2f, -0.5f, 0.1f));
             fill.color = Color.Lerp(RenderSettings.ambientEquatorColor, Color.white, 0.25f);
             fill.intensity = 0.42f * (1f - 0.7f * heavens.Depth);

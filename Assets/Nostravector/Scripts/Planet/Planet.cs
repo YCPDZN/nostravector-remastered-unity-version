@@ -39,9 +39,9 @@ namespace Nostravector
         public event Action<Func<Vector3, Vector3>> Moved;
         /// <summary>Raised just before the land is thrown away. Whoever has a job that still reads it must complete it now.</summary>
         public event Action Closing;
-        public bool AtHome { get; private set; } = true;
+        public bool AtHome { get; protected set; } = true;
         /// <summary>False while the ground around the player is still being made.</summary>
-        public bool Ready { get; private set; }
+        public bool Ready { get; protected set; }
         public int Shown { get; private set; }
         public Material Ground { get; private set; }
 
@@ -83,7 +83,7 @@ namespace Nostravector
             AtHome = math.length(up - home) < 1e-9;
         }
 
-        void OnDestroy()
+        protected virtual void OnDestroy()
         {
             Closing?.Invoke();
             foreach (var p in working) { p.handle.Complete(); p.job.points.Dispose(); p.job.extent.Dispose(); }
@@ -114,23 +114,23 @@ namespace Nostravector
         }
 
         double3 Ball(Vector3 p) => up * (Terra.Radius + p.y) + east * p.x + north * p.z;
-        public double3 DirectionAt(Vector3 scene) => math.normalize(Ball(scene));
-        public Vector3 SceneOf(double3 ball) => new Vector3((float)math.dot(ball, east), (float)(math.dot(ball, up) - Terra.Radius), (float)math.dot(ball, north));
+        public virtual double3 DirectionAt(Vector3 scene) => math.normalize(Ball(scene));
+        public virtual Vector3 SceneOf(double3 ball) => new Vector3((float)math.dot(ball, east), (float)(math.dot(ball, up) - Terra.Radius), (float)math.dot(ball, north));
         public Vector3 SceneDirection(double3 d) => new Vector3((float)math.dot(d, east), (float)math.dot(d, up), (float)math.dot(d, north));
-        public Vector3 Stand(double latitude, double longitude)
+        public virtual Vector3 Stand(double latitude, double longitude)
         {
             var d = Terra.Direction(latitude, longitude);
             return SceneOf(d * (Terra.Radius + Terra.At(d, 1f).height));
         }
 
         /// <summary>The spot so many metres east and north of the station's lantern, wherever the player is.</summary>
-        public (double latitude, double longitude) HomePlace(float x, float z) => Terra.Place(math.normalize(home * Terra.Radius + homeEast * x + homeNorth * z));
+        public virtual (double latitude, double longitude) HomePlace(float x, float z) => Terra.Place(math.normalize(home * Terra.Radius + homeEast * x + homeNorth * z));
 
-        public (double latitude, double longitude) PlaceOf(Vector3 scene) => Terra.Place(DirectionAt(scene));
-        public Soil SoilAt(Vector3 scene) => Terra.At(DirectionAt(scene), 1f);
+        public virtual (double latitude, double longitude) PlaceOf(Vector3 scene) => Terra.Place(DirectionAt(scene));
+        public virtual Soil SoilAt(Vector3 scene) => Terra.At(DirectionAt(scene), 1f);
 
         /// <summary>How high the ground is in the scene at x and z.</summary>
-        public float Height(float x, float z) => HeightIn(up, east, north, x, z);
+        public virtual float Height(float x, float z) => HeightIn(up, east, north, x, z);
         /// <summary>The same in the station's own frame, wherever the player is.</summary>
         public float HomeHeight(float x, float z) => HeightIn(home, homeEast, homeNorth, x, z);
 
@@ -143,8 +143,36 @@ namespace Nostravector
         /// <summary>The surface of the sea in the scene.</summary>
         public static float SeaLevel(float x, float z) => (float)(-(x * (double)x + z * (double)z) / (2.0 * Terra.Radius));
 
+        // ------------------------------------------------------------ what is different on another world (Space/FarWorld.cs)
+
+        /// <summary>The surface of the sea in the scene, wherever this is. Far below everything where there is none.</summary>
+        public virtual float Sea(float x, float z) => SeaLevel(x, z);
+        /// <summary>A spot so many metres above the sea.</summary>
+        public virtual Vector3 At(double latitude, double longitude, float height) => SceneOf(Terra.Direction(latitude, longitude) * (Terra.Radius + height));
+        /// <summary>The ground there, in metres above the sea.</summary>
+        public virtual float GroundAt(double latitude, double longitude) => Terra.At(Terra.Direction(latitude, longitude), 1f).height;
+        /// <summary>How high a point of the scene is above the sea right under it.</summary>
+        public virtual float Lift(Vector3 scene)
+        {
+            var (latitude, longitude) = PlaceOf(scene);
+            return scene.y - At(latitude, longitude, 0f).y;
+        }
+        /// <summary>How something stands there that is turned so many degrees from north.</summary>
+        public virtual Quaternion Upright(double latitude, double longitude, float turn) => Quaternion.Euler(0f, turn + NorthIn(At(latitude, longitude, 0f)), 0f);
+        /// <summary>From the middle of the world to the sea.</summary>
+        public virtual double Size => Terra.Radius;
+        /// <summary>Metres from the player at which the scene still fits the ground. Companions stay within.</summary>
+        public virtual float Wide => 170f;
+        /// <summary>Metres between two spots, for whoever wants to know whether they can be seen.</summary>
+        public virtual float Apart(Vector3 a, Vector3 b) => new Vector2(a.x - b.x, a.z - b.z).magnitude;
+        /// <summary>Why nobody can build at all here, or null.</summary>
+        public virtual string Closed => null;
+        /// <summary>Why this one spot has to stay free, or null.</summary>
+        public virtual string Taken(Vector3 at) => null;
+        protected void Shifted(Func<Vector3, Vector3> move) => Moved?.Invoke(move);
+
         /// <summary>Which way true north lies from a place, in degrees about the scene's up. It only turns slowly as one travels.</summary>
-        public float NorthIn(Vector3 scene) => Bearing(SceneDirection(North(DirectionAt(scene))));
+        public virtual float NorthIn(Vector3 scene) => Bearing(SceneDirection(North(DirectionAt(scene))));
         /// <summary>The shortest way back to the station.</summary>
         public float TowardsHome(Vector3 scene) => Bearing(SceneDirection(home - DirectionAt(scene)));
         static float Bearing(Vector3 way) => Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg;

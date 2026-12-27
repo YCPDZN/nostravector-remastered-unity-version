@@ -52,6 +52,8 @@ namespace Nostravector
         public Guild guild = new Guild();
         /// <summary>What was built in this world, by any of them.</summary>
         public Works works = new Works();
+        /// <summary>And on others, each with its own.</summary>
+        public List<Outland> outlands = new List<Outland>();
         public DateTime SavedAt => new DateTime(savedAtUtcTicks, DateTimeKind.Utc).ToLocalTime();
 
         public Wanderer Playing => new Wanderer { id = id, look = look, chapter = chapter, location = location, station = station, place = place, belongings = belongings, standing = standing, growth = growth, phone = phone, space = space };

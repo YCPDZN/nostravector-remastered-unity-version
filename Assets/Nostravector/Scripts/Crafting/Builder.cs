@@ -165,7 +165,7 @@ namespace Nostravector
             at = new Vector3(hit.x, founding, hit.z);
             if (Kind.id != "floor") Why = "Start with a floor";
             else if (high - low > 2.2f) Why = "Too steep";
-            else if (low < Planet.SeaLevel(hit.x, hit.z) - 0.4f) Why = "Not in the sea";
+            else if (low < planet.Sea(hit.x, hit.z) - 0.4f) Why = "Not in the sea";
         }
 
         /// <summary>Furniture goes where the player looks, or on the nearest free spot beside it: a stone in the way should stop nobody.</summary>
@@ -201,7 +201,7 @@ namespace Nostravector
                 turn = site.turn + next.turn;
             }
             else { turn = own + spin * 45f; founding = floor; }
-            if (floor < Planet.SeaLevel(at.x, at.z) - 0.2f) { Why = "Not in the sea"; return; }
+            if (floor < planet.Sea(at.x, at.z) - 0.2f) { Why = "Not in the sea"; return; }
             var q = Quaternion.Euler(0f, turn, 0f);
             for (int i = 0; i < 9 && Why == null; i++)
             {
@@ -319,7 +319,8 @@ namespace Nostravector
                 if (Flat(at) < 20f) return "This is where everybody meets. Build a little further out";
                 if (Flat(at - new Vector3(5f, 0f, -20f)) < 12f) return "Too close to the station";
             }
-            var sight = town.Sights.At(at);
+            if (planet.Taken(at) is string no) return no;
+            var sight = town.Sights != null ? town.Sights.At(at) : null;
             if (sight != null && town.Sights.Built(at, 2.5f)) return $"{sight.sight.name} is built already. Go a little further out";
             if (town.Neighbour(at, 7f) != null) return "Too close to somebody\u2019s house";
             float room = Kind.snap == Snap.Free ? 0.4f : 1.4f;
@@ -412,7 +413,7 @@ namespace Nostravector
             }
             ghost.gameObject.SetActive(true);
             // A hair larger than the real thing, so it never flickers against what stands there.
-            ghost.SetPositionAndRotation(at + new Vector3(0f, 0.012f, 0f), Quaternion.Euler(0f, turn, 0f));
+            ghost.SetPositionAndRotation(at + new Vector3(0f, 0.012f, 0f), site != null ? site.root.rotation * Quaternion.Euler(0f, next.turn, 0f) : Quaternion.Euler(0f, turn, 0f));
             ghost.localScale = Vector3.one * 1.003f;
             foreach (var r in ghost.GetComponentsInChildren<MeshRenderer>()) { r.sharedMaterial = Why == null ? fits : fails; r.shadowCastingMode = ShadowCastingMode.Off; }
         }

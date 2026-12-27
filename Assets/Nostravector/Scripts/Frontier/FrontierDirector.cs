@@ -77,6 +77,7 @@ namespace Nostravector
             save.station ??= new StationProgress();
             save.belongings ??= new Belongings();
             save.growth ??= new Growth();
+            if (trial) Borrow();
             save.works ??= new Works();
             save.guild ??= new Guild();
             var from = new Vector3(1.6f, 0f, -6.5f);
@@ -839,6 +840,7 @@ namespace Nostravector
             float storm = tale.Storm;
             bool inside = camp.town.Covered(player.at);
             sky.Blizzard = storm;
+            Rains(dt, inside);
             windOffset += new Vector3(-3.2f, -0.9f, 1.1f) * (dt * (1f + 4.5f * storm));
             float flicker = 1f + 0.05f * Mathf.Sin(Time.time * 11f) + 0.04f * Mathf.Sin(Time.time * 23f);
             lanternLight.intensity = 3.2f * flicker;

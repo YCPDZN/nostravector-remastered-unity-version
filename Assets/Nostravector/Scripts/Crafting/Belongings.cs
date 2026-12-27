@@ -36,6 +36,14 @@ namespace Nostravector
         /// <summary>The weapons of companions who no longer carry their own.</summary>
         public List<Lent> lent = new List<Lent>();
 
+        /// <summary>A thermal cell goes into the suit. Not into one that is full.</summary>
+        public bool Recharge()
+        {
+            if (heat > FullHeat - 1f || !Take("thermal", 1)) return false;
+            heat = Math.Min(FullHeat, heat + FullHeat * 0.5f);
+            return true;
+        }
+
         public int Count(string id) => Count(bag, id);
         public void Add(string id, int count) => Add(bag, id, count);
         public bool Take(string id, int count) => Take(bag, id, count);

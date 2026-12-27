@@ -4,21 +4,25 @@ namespace Nostravector
 {
     /// <summary>
     /// A bout to try out, from Tools > Nostravector > Preview a bout in the editor: on the ice by the station, with somebody new after every
-    /// bout, and without a save. Either you fight, or the wanderer fights by themselves and you watch. A built game knows nothing of it.
+    /// bout, and without a save. Either you fight, or the wanderer fights by themselves and you watch. Or Terra Imperia jumps the wanderer who
+    /// is played, one of them or ten: they fight by themselves until a key is pressed. A built game knows nothing of it.
     /// </summary>
     public partial class FrontierDirector
     {
         partial void Trying(ref bool trial);
         partial void Try(ref Keys keys, float dt);
+        partial void Borrow();
 
 #if UNITY_EDITOR
-        /// <summary>For the editor's session: 0 for no trial, 1 to fight, 2 to watch; and how many there have been.</summary>
+        /// <summary>For the editor's session: 0 for no trial, 1 to fight, 2 to watch, 3 to be jumped by one and 4 by ten; and how many there have been.</summary>
         public const string Trial = "Nostravector.Trial", Trials = "Nostravector.Trials";
         static readonly Species[] Folk = { Species.Taredesiban, Species.Erisian, Species.Human, Species.Conqrix, Species.Grek, Species.Chompy, Species.Oilkoumene, Species.Hamadalian, Species.Grob, Species.Minotaurus };
         static readonly string[] Kit = { "weapon.sword.sapphire", "weapon.naginata.diamond", "weapon.axe.metal", "weapon.scythe.ruby", "weapon.spear.emerald", "weapon.sword.metal", "hands" };
         int trying, trials;
-        float idle, chance;
+        float idle, chance, touched = -99f;
         FoeOnTrial rival;
+        /// <summary>The player's own residents who have joined Terra Imperia. They come first.</summary>
+        readonly System.Collections.Generic.List<Resident> sworn = new System.Collections.Generic.List<Resident>();
 
         partial void Trying(ref bool trial)
         {
@@ -27,8 +31,65 @@ namespace Nostravector
             trial = trying > 0;
         }
 
+        /// <summary>Whoever is jumped is the wanderer who is played, with what they carry and have learnt. Only a copy: nothing goes back.</summary>
+        partial void Borrow()
+        {
+            if (trying == Rainy) { Downpour(); return; }
+            if (trying < 3) return;
+            var own = SaveSystem.Load();
+            if (own == null) return;
+            if (own.residents != null) sworn.AddRange(own.residents.FindAll(r => Loyalists.Drawn(r.look.species, r.personality) == Cause.Imperia));
+            save.look = own.look;
+            save.belongings = own.belongings ?? save.belongings;
+            save.growth = own.growth ?? save.growth;
+            if (Arms.IsWeapon(save.belongings.InHand)) return;
+            save.belongings.Add(Kit[0], 1);
+            save.belongings.Hold(Kit[0]);
+        }
+
+        /// <summary>One of them, or one after the other until there are ten.</summary>
+        void Jumped(ref Keys keys, float dt)
+        {
+            if (ui.MapOpen || pause.Open || camp.SheetOpen || chartOf.Open || mobile.Open || talkingTo != null) { idle = 0f; return; }
+            if (keys.move.sqrMagnitude > 0.04f || keys.attack || keys.guard || keys.dodge || keys.jump) touched = Time.time;
+            if (!bout.On)
+            {
+                idle = ambush.On ? 0f : idle + dt;
+                if (idle > 1.5f) { idle = 0f; ambush.Jump(trying == 3 ? 1 : Ambush.Most, sworn); }
+                return;
+            }
+            // Whoever presses a key fights for themselves
+            if (Time.time - touched < 5f) return;
+            keys = default;
+            if (!bout.Fighting) return;
+            PrologueActor blow = null;
+            foreach (var a in ambush.pack.Around) if (a.actor.Attacking && a.actor.ToHit < 0.34f && (Flat(player.at) - Flat(a.actor.ground)).magnitude < 3f && (blow == null || a.actor.ToHit < blow.ToHit)) blow = a.actor;
+            Duels(ref keys, blow);
+        }
+
+        /// <summary>The number of the trial in which it rains.</summary>
+        public const int Rainy = 5;
+        bool brewed;
+
+        /// <summary>A field in France on a summer morning, with everything in Antarctica long over.</summary>
+        void Downpour()
+        {
+            var own = SaveSystem.Load();
+            if (own != null) { save.look = own.look; save.belongings = own.belongings ?? save.belongings; save.growth = own.growth ?? save.growth; }
+            foreach (var f in typeof(StationProgress).GetFields())
+                if (f.FieldType == typeof(bool) && f.Name != "nightmare" && f.Name != "hawthorneBeaten" && f.Name != "roamer") f.SetValue(save.station, true);
+            save.works = new Works { clock = 2400.0 * (1.0 + 10.5 / 24.0) };
+            save.place = new Place { scene = Here, roaming = true, latitude = 47.3, longitude = 1.2 };
+        }
+
         partial void Try(ref Keys keys, float dt)
         {
+            if (trying == Rainy)
+            {
+                if (!brewed && rain != null && planet.Ready) { brewed = true; rain.left = rain.kind.warns + 2f; }
+                return;
+            }
+            if (trying > 2) { if (planet.Ready && fade <= 0.2f) Jumped(ref keys, dt); return; }
             if (trying == 0 || !planet.Ready || fade > 0.2f) return;
             if (!bout.On)
             {
@@ -51,11 +112,19 @@ namespace Nostravector
             if (trying < 2) return;
             keys = default;
             if (!bout.Fighting) return;
-            // Nobody at the keys: somebody who fights well, but not too well.
+            float near = (Flat(player.at) - Flat(bout.Target)).magnitude;
+            Duels(ref keys, rival.Body.Attacking && rival.Body.ToHit < 0.34f && near < 3f ? rival.Body : null);
+            if (!rival.Body.Attacking) chance = Random.value;
+        }
+
+        PrologueActor before;
+        /// <summary>Nobody at the keys: somebody who fights well, but not too well.</summary>
+        /// <param name="blow">Whoever is about to hit them. Null for nobody.</param>
+        void Duels(ref Keys keys, PrologueActor blow)
+        {
             float far = (Flat(player.at) - Flat(bout.Target)).magnitude;
-            var them = rival.Body;
-            bool comes = them.Attacking && them.ToHit < 0.34f && far < 3f;
-            if (!them.Attacking) chance = Random.value;
+            bool comes = blow != null;
+            if (trying > 2 && blow != before) { before = blow; if (comes) chance = Random.value; }
             if (comes && chance < 0.45f) { keys.guard = true; return; }
             if (comes && chance < 0.70f) { keys.dodge = true; keys.move = new Vector2(chance < 0.57f ? 1f : -1f, 0.2f); return; }
             if (comes && chance < 0.85f) { keys.attack = true; return; }

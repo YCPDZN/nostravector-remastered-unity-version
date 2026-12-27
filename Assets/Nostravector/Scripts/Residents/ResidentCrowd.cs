@@ -129,12 +129,12 @@ namespace Nostravector
         /// <summary>For a crowd without a middle of its own: the scene was laid against another place. Who is far off now is left behind.</summary>
         public void Shift(Func<Vector3, Vector3> move, float farthest)
         {
-            Vector2 Over(Vector2 p) { var q = move(new Vector3(p.x, 0f, p.y)); return new Vector2(q.x, q.z); }
+            Vector2 Over(Vector2 p, float height = 0f) { var q = move(new Vector3(p.x, height, p.y)); return new Vector2(q.x, q.z); }
             Player = Over(Player);
             for (int i = Around.Count - 1; i >= 0; i--)
             {
                 var a = Around[i];
-                a.at = Over(a.at);
+                a.at = Over(a.at, a.actor.ground.y);
                 a.centre = Over(a.centre);
                 if (a.task?.to != null) a.task.to = Over(a.task.to.Value);
                 if (a.task?.face != null) a.task.face = Over(a.task.face.Value);
@@ -202,8 +202,6 @@ namespace Nostravector
             bool told = false;
             foreach (var a in Around)
             {
-                // Whoever fights for Zark goes about nearly in black
-                a.actor.Body.Darken(Loyalists.Of(a.who) == Cause.Catharsis && Loyalists.Turned ? 0.85f : 0f);
                 int level = Residents.Level(a.who, now);
                 if (level > a.level && !told && !(a.who is Stranger)) { told = true; Speak(a, speech.Say("ding", a.who, a.mind)); }
                 a.level = level;

@@ -22,8 +22,9 @@ namespace Nostravector
         readonly Dictionary<(int, int), List<int>> buckets = new Dictionary<(int, int), List<int>>();
         readonly HashSet<(int, int, int)> floors = new HashSet<(int, int, int)>(), covers = new HashSet<(int, int, int)>(), sides = new HashSet<(int, int, int)>();
         readonly List<Swinging> doors = new List<Swinging>();
-        Vector3 right, forward;
-        bool stale = true;
+        Vector3 right, forward, up = Vector3.up;
+        double size = Terra.Radius;
+        bool stale = true, leans;
 
         public SiteView(Site site, Transform parent)
         {
@@ -35,9 +36,20 @@ namespace Nostravector
 
         public void Place(Planet planet)
         {
-            at = planet.SceneOf(Terra.Direction(site.latitude, site.longitude) * (Terra.Radius + site.height));
-            Face(site.turn + planet.NorthIn(at));
-            root.SetPositionAndRotation(at, Quaternion.Euler(0f, turn, 0f));
+            size = planet.Size;
+            at = planet.At(site.latitude, site.longitude, site.height);
+            var stands = planet.Upright(site.latitude, site.longitude, site.turn);
+            up = stands * Vector3.up;
+            leans = up.y < 0.99999f;
+            if (!leans) { up = Vector3.up; Face(site.turn + planet.NorthIn(at)); stands = Quaternion.Euler(0f, turn, 0f); }
+            else
+            {
+                // On a small round world a building some way off stands at an angle to the ground here
+                right = stands * Vector3.right;
+                forward = stands * Vector3.forward;
+                turn = Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg;
+            }
+            root.SetPositionAndRotation(at, stands);
         }
 
         public void Face(float degrees)
@@ -48,17 +60,20 @@ namespace Nostravector
             forward = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a));
         }
 
-        public Vector3 Local(Vector3 scene) { var d = scene - at; return new Vector3(Vector3.Dot(d, right), d.y, Vector3.Dot(d, forward)); }
-        public Vector3 Scene(Vector3 local) => at + right * local.x + forward * local.z + new Vector3(0f, local.y, 0f);
+        public Vector3 Local(Vector3 scene) { var d = scene - at; return new Vector3(Vector3.Dot(d, right), Vector3.Dot(d, up), Vector3.Dot(d, forward)); }
+        public Vector3 Scene(Vector3 local) => at + right * local.x + forward * local.z + up * local.y;
         public Vector3 Scene(Placed p) => Scene(new Vector3(p.x, p.y, p.z));
 
         /// <summary>Where a piece is on the planet, also when the site lies far beyond the scene.</summary>
-        public (double latitude, double longitude) PlaceOf(Placed p)
+        public (double latitude, double longitude) PlaceOf(Placed p) => PlaceOf(site, p, size);
+
+        /// <param name="size">From the middle of that world to its sea.</param>
+        public static (double latitude, double longitude) PlaceOf(Site site, Placed p, double size)
         {
             double a = site.turn * System.Math.PI / 180.0, e = p.x * System.Math.Cos(a) + p.z * System.Math.Sin(a), n = -p.x * System.Math.Sin(a) + p.z * System.Math.Cos(a);
             var d = Terra.Direction(site.latitude, site.longitude);
             var north = Planet.North(d);
-            return Terra.Place(math.normalize(d * Terra.Radius + math.cross(d, north) * e + north * n));
+            return Terra.Place(math.normalize(d * size + math.cross(d, north) * e + north * n));
         }
 
         /// <summary>After pieces came or went.</summary>
@@ -108,6 +123,7 @@ namespace Nostravector
         {
             var p = Local(new Vector3(x, 0f, z));
             float best = float.NegativeInfinity;
+            if (leans) return Leaning(x, z, limit);
             var near = Bucket(p);
             if (near == null) return best;
             foreach (int i in near)
@@ -116,6 +132,26 @@ namespace Nostravector
                 if (p.x < b.x0 || p.x > b.x1 || p.z < b.z0 || p.z > b.z1) continue;
                 float top = b.TopAt(p.x, p.z) + at.y;
                 if (top <= limit && top > best) best = top;
+            }
+            return best;
+        }
+
+        /// <summary>The same for a building that stands at an angle: where the line straight down through that spot meets each top.</summary>
+        float Leaning(float x, float z, float limit)
+        {
+            var foot = Local(new Vector3(x, 0f, z));
+            var rise = new Vector3(right.y, up.y, forward.y);
+            float best = float.NegativeInfinity;
+            var near = Bucket(foot + rise * at.y);
+            if (near == null) return best;
+            foreach (int i in near)
+            {
+                var b = blocks[i];
+                float t = (b.y1 - foot.y) / rise.y;
+                var q = foot + rise * t;
+                if (b.ramp != 0) { t = (b.TopAt(q.x, q.z) - foot.y) / rise.y; q = foot + rise * t; t = (b.TopAt(q.x, q.z) - foot.y) / rise.y; }
+                if (q.x < b.x0 || q.x > b.x1 || q.z < b.z0 || q.z > b.z1) continue;
+                if (t <= limit && t > best) best = t;
             }
             return best;
         }
@@ -151,7 +187,7 @@ namespace Nostravector
             foreach (int i in near)
             {
                 var b = blocks[i];
-                if (p.x > b.x0 - 0.15f && p.x < b.x1 + 0.15f && p.z > b.z0 - 0.15f && p.z < b.z1 + 0.15f && b.y0 > p.y + 0.9f) best = Mathf.Min(best, b.y0 + at.y);
+                if (p.x > b.x0 - 0.15f && p.x < b.x1 + 0.15f && p.z > b.z0 - 0.15f && p.z < b.z1 + 0.15f && b.y0 > p.y + 0.9f) best = Mathf.Min(best, scene.y + (b.y0 - p.y));
             }
             return best;
         }
@@ -329,14 +365,15 @@ namespace Nostravector
         readonly List<(Vector3 at, Color colour, float far)> lit = new List<(Vector3, Color, float)>();
         float lookAgain;
 
-        public static Settlement Begin(Planet planet, PlanetLife life, Works works)
+        public static Settlement Begin(Planet planet, PlanetLife life, Works works) => Begin(planet, life, works, true);
+        /// <summary>On another world. There are no cities, no wonders and no ferry there.</summary>
+        public static Settlement Out(Planet planet, PlanetLife life, Works works) => Begin(planet, life, works, false);
+
+        static Settlement Begin(Planet planet, PlanetLife life, Works works, bool earth)
         {
             var s = new GameObject("Settlement").AddComponent<Settlement>();
             s.planet = planet; s.life = life; s.Works = works;
-            s.Sights = SightShow.Begin(planet);
-            s.Ship = Ship.Begin();
-            s.Ship.gameObject.SetActive(false);
-            s.Sights.Stood += _ => life.Mow();
+            if (earth) s.Open();
             foreach (var site in works.sites) s.Adopt(site);
             foreach (var r in works.rovers) s.Rovers.Add(Rover.Make(r, planet, life, s, s.transform));
             for (int i = 0; i < s.lamps.Length; i++)
@@ -350,11 +387,20 @@ namespace Nostravector
             life.Built = s.Built;
             planet.Moved += move =>
             {
+                if (s == null) return;
                 foreach (var v in s.Sites) v.Place(planet);
                 foreach (var r in s.Rovers) r.Shift(move);
                 s.lookAgain = 0f;
             };
             return s;
+        }
+
+        void Open()
+        {
+            Sights = SightShow.Begin(planet);
+            Ship = Ship.Begin();
+            Ship.gameObject.SetActive(false);
+            Sights.Stood += _ => life.Mow();
         }
 
         /// <summary>Puts a site into the scene, a resident's house or one of the player's.</summary>
@@ -373,8 +419,7 @@ namespace Nostravector
         {
             var (latitude, longitude) = planet.PlaceOf(at);
             // The middle lies on the vertical through that spot, at the height asked for.
-            var foot = planet.SceneOf(Terra.Direction(latitude, longitude) * Terra.Radius);
-            var site = new Site { id = Person.NewId(), latitude = latitude, longitude = longitude, height = height - foot.y, turn = turn - planet.NorthIn(at) };
+            var site = new Site { id = Person.NewId(), latitude = latitude, longitude = longitude, height = planet.Lift(new Vector3(at.x, height, at.z)), turn = turn - planet.NorthIn(at) };
             Works.sites.Add(site);
             return Adopt(site);
         }
@@ -405,7 +450,7 @@ namespace Nostravector
         }
 
         /// <summary>Looks again at once, after a jump.</summary>
-        public void Look(Vector3 player) { Sights.Now(player); lookAgain = 0f; Tick(player, 0f); }
+        public void Look(Vector3 player) { if (Sights != null) Sights.Now(player); lookAgain = 0f; Tick(player, 0f); }
 
         public void Tick(Vector3 player, float dt)
         {
@@ -451,7 +496,7 @@ namespace Nostravector
                     fires.Add((at, fire, (at - player).sqrMagnitude, fire ? new Color(1f, 0.50f, 0.20f) : new Color(1f, 0.66f, 0.34f)));
                 }
             lit.Clear();
-            Sights.Lamps(player, 40f, lit);
+            if (Sights != null) Sights.Lamps(player, 40f, lit);
             foreach (var (at, colour, far) in lit) fires.Add((at, false, far, colour));
             fires.Sort((a, b) => a.far.CompareTo(b.far));
             for (int i = 0; i < lamps.Length; i++)
@@ -474,14 +519,14 @@ namespace Nostravector
         /// <summary>The highest floor, roof or step at a spot that is not above the limit. Minus infinity for none.</summary>
         public float Top(float x, float z, float limit)
         {
-            float best = Mathf.Max(Sights.Top(x, z, limit), Ship.Top(x, z, limit));
+            float best = Sights != null ? Mathf.Max(Sights.Top(x, z, limit), Ship.Top(x, z, limit)) : float.NegativeInfinity;
             foreach (var v in near) if (!Far(v, x, z, 0f)) best = Mathf.Max(best, v.Top(x, z, limit));
             return best;
         }
 
         public Vector3 Around(Vector3 p, float room = 0.26f)
         {
-            p = Ship.Around(Sights.Around(p, room, StepUp, Tall), room, StepUp, Tall);
+            if (Sights != null) p = Ship.Around(Sights.Around(p, room, StepUp, Tall), room, StepUp, Tall);
             foreach (var v in near) if (!Far(v, p.x, p.z, room)) p = v.Around(p, room, StepUp, Tall);
             foreach (var r in Rovers) if (!r.Driven) p = r.Around(p, room);
             return p;
@@ -489,7 +534,7 @@ namespace Nostravector
 
         public float Ceiling(Vector3 p)
         {
-            float best = Mathf.Min(Sights.Ceiling(p), Ship.Ceiling(p));
+            float best = Sights != null ? Mathf.Min(Sights.Ceiling(p), Ship.Ceiling(p)) : float.PositiveInfinity;
             foreach (var v in near) if (!Far(v, p.x, p.z, 1f)) best = Mathf.Min(best, v.Ceiling(p));
             return best;
         }
@@ -511,6 +556,7 @@ namespace Nostravector
                 }
                 to = clear;
             }
+            if (Sights == null) return to;
             clear = from;
             for (int i = 1; i <= Steps; i++)
             {
@@ -523,7 +569,7 @@ namespace Nostravector
 
         public bool Built(Vector3 p)
         {
-            if (Sights.Built(p)) return true;
+            if (Sights != null && Sights.Built(p)) return true;
             foreach (var v in Sites) if (!Far(v, p.x, p.z, 0f) && Mathf.Abs(v.at.y - p.y) < 60f && v.Covers(p)) return true;
             return false;
         }
