@@ -153,7 +153,7 @@ namespace Nostravector
                 Refresh();
                 return;
             }
-            if (SaveSystem.HasUnslotted(current()) && !Sure(slot, "Your game now is not in any slot. Choose this again to load and lose it.")) return;
+            if (SaveSystem.HasUnslotted(current()) && !Sure(slot, "Your game now is not in any slot. Choose this again to load and lose it." + (SaveSystem.Along(current(), there) > 0 ? " Residents made since then come along." : ""))) return;
             if (!SaveSystem.LoadSlot(slot)) { Say("This save could not be loaded.", true); return; }
             AudioDirector.Instance?.Play(Cue.Confirm);
             loaded(slot);

@@ -24,7 +24,8 @@ namespace Nostravector
         readonly Dictionary<ResidentAgent, Tag> shown = new Dictionary<ResidentAgent, Tag>();
         readonly List<ResidentAgent> gone = new List<ResidentAgent>();
         readonly List<(Label line, float until)> entries = new List<(Label, float)>();
-        readonly int residents;
+        /// <summary>How many live in this world.</summary>
+        public int residents;
         float clock, ready;
 
         public FrontierView(VisualElement root, int residents)
@@ -128,7 +129,7 @@ namespace Nostravector
             while (entries.Count > 0 && entries[0].until < clock) Drop();
             foreach (var (line, until) in entries) line.style.opacity = Mathf.Clamp01((until - clock) / 2f);
             count.text = purse != null ? purse : !home ? ""
-                : residents == 0 ? "Nobody lives here yet. Send a wanderer into the world from Wanderers, on the main menu."
+                : residents == 0 ? Mobile.On ? "Nobody lives here yet. Choose New Resident in the menu." : "Nobody lives here yet. Press J to make a resident."
                 : ours == 0 ? "Everybody is elsewhere on Earth. They come and go every few minutes."
                 : ours == 1 ? "1 resident nearby" : $"{ours} residents nearby";
 

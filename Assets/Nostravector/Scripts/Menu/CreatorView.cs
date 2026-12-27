@@ -195,7 +195,7 @@ namespace Nostravector
         static readonly string[] Builds = { "First", "Second" };
         static readonly string[] BeardChoices = { "Off", "On" };
 
-        readonly WandererStage stage;
+        readonly ILookStage stage;
         readonly Action changed;
         readonly Label title, home, lore;
         readonly List<SettingRow> rows = new List<SettingRow>();
@@ -205,7 +205,7 @@ namespace Nostravector
         readonly List<VisualElement> actions = new List<VisualElement>();
         readonly HashSet<VisualElement> portraitRows = new HashSet<VisualElement>();
 
-        public CreatorView(VisualElement root, WandererStage stage, Action changed, Action confirmed, Action back)
+        public CreatorView(VisualElement root, ILookStage stage, Action changed, Action confirmed, Action back)
         {
             this.stage = stage;
             this.changed = changed;
@@ -277,6 +277,15 @@ namespace Nostravector
             Visible(difficultyRow, withDifficulty);
             Callsign.SetValueWithoutNotify(Draft.callsign == "WANDERER" ? "" : Draft.callsign);
             Changed();
+        }
+
+        /// <summary>Other words for the same form, where it is not a wanderer who is made. After Begin.</summary>
+        public void Call(string heading, string label, string detail, string aboutSpecies)
+        {
+            title.text = heading;
+            confirm.label = label;
+            confirm.detail = detail;
+            speciesRow.Detail = aboutSpecies;
         }
 
         public WandererLook Finish()

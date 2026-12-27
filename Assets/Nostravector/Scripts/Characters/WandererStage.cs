@@ -6,7 +6,7 @@ namespace Nostravector
     /// The spot on the ridge where the player's wanderer stands. Shows the saved character on load
     /// and whatever the creator is editing, and lends the spot to the people in the Nostrapedia.
     /// </summary>
-    public class WandererStage : MonoBehaviour
+    public class WandererStage : MonoBehaviour, ILookStage
     {
         [SerializeField] SpeciesCatalog catalog;
         [SerializeField] WandererBody current;

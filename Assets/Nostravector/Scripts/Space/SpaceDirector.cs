@@ -90,7 +90,7 @@ namespace Nostravector
             ui = new SpaceView(root);
             OpenFolk(root);
             ui.Earth = folk;
-            pause = new PauseMenu(root, Snapshot, folk.Refocus, () => { if (!leaving) StartCoroutine(Quit()); }, OpenChart, OpenPhone, OpenGuild, OpenHome, OpenOrders);
+            pause = new PauseMenu(root, Snapshot, folk.Refocus, () => { if (!leaving) StartCoroutine(Quit()); }, OpenChart, OpenPhone, OpenGuild, OpenHome, OpenOrders, catalog, SendsIn);
             if (Mobile.On)
             {
                 touch = new TouchPad(root, "Left thumb: up and down for the engines, sideways to roll.  Right thumb steers.");
@@ -178,7 +178,7 @@ namespace Nostravector
             public float push, roll;
             public bool pulse, fire, fired, use, map, back, sprint, up, down, choose, brake, rocket, pick, jump, hold, guard, start;
             /// <summary>The same keys as in Chapters I and II: the bag, building, orders, alignment, phone, guild, home, a dodge and a stroll.</summary>
-            public bool craft, build, orders, align, phone, guild, home, dodge, stroll;
+            public bool craft, build, orders, align, phone, guild, home, make, dodge, stroll;
             /// <summary>The radio of the ship: the next station, and the next programme on it.</summary>
             public bool tune, skip;
             /// <summary>One of the orders by its number, 1 to share with a companion and -1 to threaten them, and the next thing to hold or the one before.</summary>
@@ -208,7 +208,7 @@ namespace Nostravector
                 k.tune = Hit(keys.qKey); k.skip = Hit(keys.nKey);
                 k.swap = k.tune ? 1 : 0;
                 k.craft = Hit(keys.cKey) || Hit(keys.iKey) || Hit(keys.tabKey);
-                k.build = Hit(keys.bKey); k.orders = Hit(keys.gKey); k.align = Hit(keys.lKey); k.phone = Hit(keys.pKey); k.guild = Hit(keys.uKey); k.home = Hit(keys.hKey);
+                k.build = Hit(keys.bKey); k.orders = Hit(keys.gKey); k.align = Hit(keys.lKey); k.phone = Hit(keys.pKey); k.guild = Hit(keys.uKey); k.home = Hit(keys.hKey); k.make = Hit(keys.jKey);
                 k.dodge = Hit(keys.vKey); k.stroll = Down(keys.leftCtrlKey) || Down(keys.rightCtrlKey);
                 k.order = Hit(keys.digit1Key) ? 1 : Hit(keys.digit2Key) ? 2 : Hit(keys.digit3Key) ? 3 : Hit(keys.digit4Key) ? 4 : Hit(keys.digit5Key) ? 5 : 0;
                 k.deed = (Hit(keys.digit6Key) ? 1 : 0) - (Hit(keys.digit7Key) ? 1 : 0);

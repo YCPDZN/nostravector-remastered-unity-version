@@ -17,9 +17,11 @@ namespace Nostravector
         readonly Dictionary<string, PrologueActor> cast = new Dictionary<string, PrologueActor>();
         Camera eye;
         PrologueActor now;
-        float clock;
+        float clock, close;
 
         public RenderTexture Picture { get; private set; }
+        /// <summary>The camera comes in for their face.</summary>
+        public bool Near { get; set; }
 
         public static Portrait Begin(int wide, int high)
         {
@@ -68,10 +70,23 @@ namespace Nostravector
             now.gameObject.SetActive(true);
             now.Body.Darken(dusk);
             clock = 0f;
-            float high = now.Body.Height;
-            eye.transform.localPosition = new Vector3(0f, high * 0.56f, high * 2.35f);
-            eye.transform.localRotation = Quaternion.LookRotation(new Vector3(0f, high * 0.50f, 0f) - eye.transform.localPosition, Vector3.up);
             Pose(0f);
+        }
+
+        /// <summary>Somebody whose looks are still being chosen. They keep turning where they were, whatever they put on.</summary>
+        public void Dress(WandererLook look, SpeciesCatalog catalog, float dusk)
+        {
+            const string Draft = "draft";
+            float at = clock;
+            if (cast.TryGetValue(Draft, out var before))
+            {
+                cast.Remove(Draft);
+                if (now == before) now = null;
+                before.gameObject.SetActive(false);
+                Destroy(before.gameObject);
+            }
+            Show(Draft, stage => PrologueActor.Cast("Draft", look, catalog, stage), dusk);
+            clock = at;
         }
 
         void LateUpdate() { if (now != null) Pose(Mathf.Min(Time.unscaledDeltaTime, 0.05f)); }
@@ -79,6 +94,11 @@ namespace Nostravector
         void Pose(float dt)
         {
             clock += dt;
+            float high = now.Body.Height;
+            close = Mathf.MoveTowards(close, Near ? 1f : 0f, dt / 0.7f);
+            float k = Mathf.SmoothStep(0f, 1f, close);
+            eye.transform.localPosition = new Vector3(0f, high * Mathf.Lerp(0.56f, 0.90f, k), high * Mathf.Lerp(2.35f, 0.95f, k));
+            eye.transform.localRotation = Quaternion.LookRotation(new Vector3(0f, high * Mathf.Lerp(0.50f, 0.86f, k), 0f) - eye.transform.localPosition, Vector3.up);
             now.ground = transform.position;
             now.yaw = Mathf.Sin(clock * 0.35f) * 31f;
             now.Pose(dt);
