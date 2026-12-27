@@ -351,7 +351,7 @@ namespace Nostravector
         void Cancel()
         {
             // A fist fight can be paused, although the story has the camera.
-            if (story.Holds && !escape.Brawling || leaving || jumping) return;
+            if (story.Holds && !escape.Brawling || leaving || jumping || Cutscenes.On) return;
             // On a gamepad the button that goes back in a menu is the one that rolls away in the open.
             // The interface may hear of it some frames later, or when it is let go.
             if (Rolled && !ui.MapOpen && !camp.SheetOpen && !camp.Building && !camp.Driving && talkingTo == null && !pause.Open && !mobile.Open) return;

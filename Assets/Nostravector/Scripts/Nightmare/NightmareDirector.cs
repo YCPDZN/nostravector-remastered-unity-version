@@ -375,7 +375,8 @@ namespace Nostravector
             if (first > 0) { score.Play(); louder = 1f; }
             else if (!file.plain)
             {
-                yield return Taken();
+                // Watched again, it goes straight into the memories
+                if (!Cutscenes.On) yield return Taken();
                 if (!skip) yield return Title();
             }
             foreach (var shot in file.shots)
@@ -399,7 +400,7 @@ namespace Nostravector
             }
             yield return Black();
             skip = false;
-            yield return Woken();
+            if (!Cutscenes.On) yield return Woken();
             Finish();
         }
 
@@ -418,7 +419,7 @@ namespace Nostravector
         void Leave()
         {
             AudioDirector.Instance?.FadeMusic(1f, 2f);
-            SceneManager.LoadScene(rehearsal || save == null ? menuScene : SaveSystem.SceneFor(save));
+            SceneManager.LoadScene(rehearsal || save == null || Cutscenes.On ? menuScene : SaveSystem.SceneFor(save));
         }
 
         static readonly Vector3 Window = new Vector3(0.25f, 0f, 1.35f);

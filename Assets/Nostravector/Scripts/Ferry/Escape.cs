@@ -70,6 +70,8 @@ namespace Nostravector
         /// <summary>This scene is seen to its end: nothing skips it.</summary>
         bool whole;
         bool skipped, speaking, drove, real;
+        /// <summary>Whoever skips a scene they watch again has seen enough of it.</summary>
+        bool stopped;
         string speaker;
         /// <summary>The player can do as they like in this frame, so time may run against them.</summary>
         bool hands;
@@ -395,7 +397,7 @@ namespace Nostravector
         {
             if (whole) return false;
             var keys = Keyboard.current; var pad = Gamepad.current;
-            if (keys != null && keys.escapeKey.wasPressedThisFrame || pad != null && pad.buttonEast.wasPressedThisFrame || ui.SkipTapped) skipped = true;
+            if (keys != null && keys.escapeKey.wasPressedThisFrame || pad != null && pad.buttonEast.wasPressedThisFrame || ui.SkipTapped) skipped = stopped = true;
             return skipped;
         }
 

@@ -113,7 +113,7 @@ namespace Nostravector
 
     /// <summary>
     /// The game being played is one JSON file that keeps itself up to date. Beside it are three slots the player fills and loads by hand.
-    /// Grow ExpeditionSave as the game gains state.
+    /// Grow ExpeditionSave as the game gains state. While a scene is watched again (Cutscenes.cs) everybody gets a copy, and nothing is written.
     /// </summary>
     public static class SaveSystem
     {
@@ -124,7 +124,7 @@ namespace Nostravector
 
         public static ExpeditionSave Load()
         {
-            var save = Read(FilePath);
+            var save = Cutscenes.Staged(Read(FilePath));
             Difficulties.Current = save?.difficulty ?? Difficulty.Normal;
             Residents.PlayerLevel = save?.growth?.Level ?? 1;
             return save;
@@ -145,6 +145,7 @@ namespace Nostravector
 
         public static void Write(ExpeditionSave save)
         {
+            if (Cutscenes.On) return;
             save.savedAtUtcTicks = DateTime.UtcNow.Ticks;
             Difficulties.Current = save.difficulty;
             Residents.PlayerLevel = save.growth?.Level ?? 1;
@@ -204,6 +205,7 @@ namespace Nostravector
         /// <summary>Copies the game into a slot.</summary>
         public static bool SaveToSlot(int slot, ExpeditionSave save)
         {
+            if (Cutscenes.On) return false;
             Write(save);
             return Write(save, SlotPath(slot));
         }
@@ -211,6 +213,7 @@ namespace Nostravector
         /// <summary>Makes a slot the game being played. The slot itself stays as it is. Residents made since then come along.</summary>
         public static bool LoadSlot(int slot)
         {
+            if (Cutscenes.On) return false;
             var save = ReadSlot(slot);
             if (save == null) return false;
             if (Read(FilePath) is ExpeditionSave now) Residents.Follow(now.Playable, now.residents, save.Playable, save.residents);
@@ -223,6 +226,7 @@ namespace Nostravector
 
         public static void DeleteSlot(int slot)
         {
+            if (Cutscenes.On) return;
             try { File.Delete(SlotPath(slot)); }
             catch (Exception e) { Debug.LogError($"Slot {slot + 1} could not be deleted: {e.Message}"); }
         }

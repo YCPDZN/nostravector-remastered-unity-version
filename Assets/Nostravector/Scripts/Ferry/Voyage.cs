@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using Random = UnityEngine.Random;
 
 namespace Nostravector
@@ -70,9 +71,16 @@ namespace Nostravector
             player.actor.gameObject.SetActive(true);
             player.actor.Wield(null);
             yield return null;
-            yield return AtSea();
-            yield return Collapse();
-            yield return Narration();
+            if (!Cutscenes.Is(Cutscenes.Road)) yield return AtSea();
+            if (!Cutscenes.Is(Cutscenes.Ferry)) yield return Collapse();
+            if (!Cutscenes.On || Cutscenes.Is(Cutscenes.Road) && !stopped) yield return Narration();
+            if (Cutscenes.On)
+            {
+                Dark(1f);
+                yield return new WaitForSeconds(0.4f);
+                yield return SceneManager.LoadSceneAsync(Cutscenes.Menu);
+                yield break;
+            }
             yield return Awake_();
             playing = null;
         }
@@ -237,6 +245,7 @@ namespace Nostravector
             var fadeOut = StartCoroutine(Darken(1f, 2.4f));
             for (float t = 0f; dark < 1f; t += Time.deltaTime) { All(); Shot = (ship.Scene(new Vector3(-16f, 7f, -34f - t)), ship.Scene(new Vector3(0f, 5f, 0f)), 44f); Roll = 0f; See(0f, 0f, 0f, 0f, 0f); yield return null; }
             yield return fadeOut;
+            if (Cutscenes.On && stopped) yield break;
 
             // ---- the last day
             blood.Clean();

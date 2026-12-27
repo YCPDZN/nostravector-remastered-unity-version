@@ -24,17 +24,18 @@ namespace Nostravector
 
         static bool introPlayed;
 
-        VisualElement screen, mainView, settingsPanel, creatorPanel, creditsView, filesPanel, pagePanel, peoplePanel, personPanel, mindPanel, importPanel, slotsPanel, dialog, fader, wordmark, division, hints;
+        VisualElement screen, mainView, settingsPanel, creatorPanel, creditsView, filesPanel, pagePanel, peoplePanel, personPanel, mindPanel, importPanel, slotsPanel, cutsPanel, dialog, fader, wordmark, division, hints;
         VectorEmblem emblem;
         SelectionMarker marker;
         Label detail, dialogTitle, dialogText;
-        MenuItem continueItem, wandererItem, filesItem, saveItem, loadItem, deleteItem, dialogYes, dialogNo;
+        MenuItem continueItem, wandererItem, filesItem, cutsItem, saveItem, loadItem, deleteItem, dialogYes, dialogNo;
         SettingsView settings;
         CreatorView creator;
         NostrapediaView files;
         WanderersView people;
         ImportView imports;
         SlotsView slots;
+        CutscenesView cuts;
         VillainMenu nightmare;
         HawthorneMenu imperarch;
 
@@ -70,6 +71,7 @@ namespace Nostravector
             personPanel = root.Q("personView");
             mindPanel = root.Q("mindView");
             slotsPanel = root.Q("slotsView");
+            cutsPanel = root.Q("cutscenesView");
             importPanel = root.Q("importView");
             dialog = root.Q("dialog");
             fader = root.Q("fader");
@@ -83,6 +85,8 @@ namespace Nostravector
             dialogText = root.Q<Label>("dialogText");
             root.Q<Label>("version").text = $"v{Application.version}";
 
+            // Back from a scene that was watched again: until here nothing could be saved
+            string watched = Cutscenes.Over();
             save = SaveSystem.Load();
             continueItem = Line(root, "continue", FieldShape.Route, Launch);
             Line(root, "newGame", FieldShape.Gate, () => OpenCreator(Draft.NewGame));
@@ -91,6 +95,7 @@ namespace Nostravector
             deleteItem = Line(root, "deleteSave", FieldShape.Adrift, () => OpenSlots(SlotMode.Delete));
             wandererItem = Line(root, "wanderer", FieldShape.Ring, () => OpenPeople(null, Cue.Confirm));
             filesItem = Line(root, "nostrapedia", FieldShape.Chart, OpenFiles);
+            cutsItem = Line(root, "cutscenes", FieldShape.Gate, () => { cuts.Begin(save); Show(cutsPanel, MenuShot.Settings, Cue.Confirm); });
             Line(root, "settings", FieldShape.Lattice, () => Show(settingsPanel, MenuShot.Settings, Cue.Confirm));
             Line(root, "credits", FieldShape.Chart, () => Show(creditsView, MenuShot.Credits, Cue.Confirm));
             // Nobody quits an app on a phone; they leave it.
@@ -106,6 +111,8 @@ namespace Nostravector
 
             slots = new SlotsView(slotsPanel, () => save, _ => LoadGame(), Back) { Busy = () => locked, Kept = KeepWanderer };
             foreach (var line in slots.Lines) Watch(line);
+
+            cuts = new CutscenesView(cutsPanel, Rewatch, Watch, Back);
 
             settings = new SettingsView(settingsPanel, Back);
             foreach (var line in settings.Lines) Watch(line);
@@ -147,7 +154,7 @@ namespace Nostravector
             screen.RegisterCallback<NavigationMoveEvent>(OnMove, TrickleDown.TrickleDown);
             screen.RegisterCallback<NavigationCancelEvent>(OnCancel, TrickleDown.TrickleDown);
 
-            foreach (var panel in new[] { settingsPanel, creatorPanel, creditsView, filesPanel, pagePanel, peoplePanel, personPanel, mindPanel, importPanel, slotsPanel })
+            foreach (var panel in new[] { settingsPanel, creatorPanel, creditsView, filesPanel, pagePanel, peoplePanel, personPanel, mindPanel, importPanel, slotsPanel, cutsPanel })
             {
                 panel.AddToClassList("is-away");
                 panel.AddToClassList("is-gone");
@@ -157,6 +164,16 @@ namespace Nostravector
             imperarch = HawthorneMenu.Begin(stage, menuCamera, screen);
             view = mainView;
             lines = mainLines;
+            if (watched != null && save != null)
+            {
+                // To the list, where they came from
+                cuts.Begin(save, watched);
+                foreach (string style in new[] { "is-away", "is-gone" }) { mainView.AddToClassList(style); cutsPanel.RemoveFromClassList(style); }
+                screen.AddToClassList("is-inside");
+                view = cutsPanel;
+                lines = cuts.Lines;
+                mainMemory = cutsItem;
+            }
 
             wordmark.AddToClassList("is-dark");
             division.AddToClassList("is-dark");
@@ -205,11 +222,11 @@ namespace Nostravector
             return item;
         }
 
-        /// <summary>Continue and Wanderers only make sense once somebody has set out.</summary>
+        /// <summary>Continue, Wanderers and Cutscenes only make sense once somebody has set out.</summary>
         void RefreshMainLines()
         {
             bool saved = save != null;
-            continueItem.style.display = wandererItem.style.display = saved ? DisplayStyle.Flex : DisplayStyle.None;
+            continueItem.style.display = wandererItem.style.display = cutsItem.style.display = saved ? DisplayStyle.Flex : DisplayStyle.None;
             saveItem.style.display = saved ? DisplayStyle.Flex : DisplayStyle.None;
             loadItem.style.display = deleteItem.style.display = SaveSystem.AnySlot ? DisplayStyle.Flex : DisplayStyle.None;
             if (saved) continueItem.detail = $"{save.look.callsign}, {save.look.species}. {save.difficulty} difficulty. Expedition {save.expedition:00}, {save.location}. Saved {save.SavedAt:d MMMM, HH:mm}.";
@@ -256,6 +273,7 @@ namespace Nostravector
             menuCamera.SubjectHeight = stage.Height;
             if (behind != Backdrop.Ridge) Stand(behind);
             else if (full) menuCamera.Move(MenuShot.Main);
+            if (view == cutsPanel) menuCamera.Cut(MenuShot.Settings);
             StartCoroutine(Fade(0f, full ? 2.6f : 0.9f));
 
             float seconds = full ? 2.4f : 0.7f;
@@ -274,11 +292,11 @@ namespace Nostravector
             foreach (var line in mainLines)
             {
                 line.RemoveFromClassList("is-waiting");
-                yield return Wait(0.07f);
+                if (view == mainView) yield return Wait(0.07f);
             }
             hints.RemoveFromClassList("is-dark");
             locked = false;
-            Select(mainLines[0], true);
+            Select(view == cutsPanel ? cuts.Current : mainLines[0], true);
         }
 
         static IEnumerator Wait(float seconds)
@@ -331,6 +349,7 @@ namespace Nostravector
                 if (line is PersonItem somebody && somebody.Person != people.Current) people.Preview(somebody.Person);
             }
             if (view == importPanel && lines != dialogLines && !locked) imports.Look(line);
+            if (view == cutsPanel && lines != dialogLines && !Mobile.Touching) cuts.Reveal(line);
             Tell(line);
         }
 
@@ -428,7 +447,7 @@ namespace Nostravector
         void Show(VisualElement next, MenuShot shot, Cue cue)
         {
             AudioDirector.Instance?.Play(cue);
-            stage.FrontView = next != mainView && next != creditsView && (next != slotsPanel || slots.Keeping);
+            stage.FrontView = next != mainView && next != creditsView && next != cutsPanel && (next != slotsPanel || slots.Keeping);
             StartCoroutine(Swap(next));
             // Looking at the wanderer, or at other people, is for the ridge.
             var behind = Behind;
@@ -485,7 +504,7 @@ namespace Nostravector
             view.RemoveFromClassList("is-away");
             lines = view == settingsPanel ? settings.Lines : view == creatorPanel ? creator.Lines : view == creditsView ? creditLines
                 : view == filesPanel ? files.Lines : view == pagePanel ? files.PageLines
-                : view == peoplePanel ? people.ListLines : view == personPanel ? people.PageLines : view == mindPanel ? people.MindLines : view == importPanel ? imports.Lines : view == slotsPanel ? slots.Lines : mainLines;
+                : view == peoplePanel ? people.ListLines : view == personPanel ? people.PageLines : view == mindPanel ? people.MindLines : view == importPanel ? imports.Lines : view == slotsPanel ? slots.Lines : view == cutsPanel ? cuts.Lines : mainLines;
             markerY = float.NaN;
             markerVelocity = 0f;
             pulse = 0f;
@@ -742,6 +761,26 @@ namespace Nostravector
             // Or among the stars, if that is where they are.
             if (!begin && !inside && SaveSystem.InSpace(save) && Application.CanStreamedLevelBeLoaded(SpaceDirector.Here)) { yield return SceneManager.LoadSceneAsync(SpaceDirector.Here); yield break; }
             yield return SceneManager.LoadSceneAsync(begin ? prologueScene : inside ? stationScene : Application.CanStreamedLevelBeLoaded(worldScene) ? worldScene : expeditionScene);
+        }
+
+        /// <summary>A scene of the story, as it was. It comes back to the list.</summary>
+        void Rewatch(Cutscenes.Cut cut)
+        {
+            if (locked || !Application.CanStreamedLevelBeLoaded(cut.scene)) return;
+            StartCoroutine(RewatchRoutine(cut));
+        }
+
+        IEnumerator RewatchRoutine(Cutscenes.Cut cut)
+        {
+            locked = true;
+            GameSettings.Save();
+            AudioDirector.Instance?.Play(Cue.Confirm);
+            AudioDirector.Instance?.FadeMusic(0f, 0.9f);
+            pulse = 1f;
+            foreach (var element in new[] { view, detail, hints }) element.AddToClassList("is-leaving");
+            yield return Fade(1f, 0.9f);
+            Cutscenes.Begin(cut);
+            yield return SceneManager.LoadSceneAsync(cut.scene);
         }
 
         void Quit()
