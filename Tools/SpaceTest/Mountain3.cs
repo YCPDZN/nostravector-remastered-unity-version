@@ -1,9 +1,12 @@
 using System;using System.Linq;using System.Collections;using System.Collections.Generic;using System.Reflection;using UnityEngine;using UnityEngine.InputSystem;using Unity.Mathematics;
-// sim3.dll mountain [floors|way|climb|throne]: Khazglar on Olympus Mons, from the nightmare to the crew.
+// sim3.dll mountain [floors|way|climb|throne|guild]; GUILD=6 takes that many residents along on climb and throne: Khazglar on Olympus Mons, from the nightmare to the crew.
 namespace Nostravector{
 public static partial class Run3{
 static Cavern Cave=>Get<Cavern>("cave");static MarsBeasts Bs=>Get<MarsBeasts>("beasts");static float Vig{get=>Get<float>("vigour");set=>Set("vigour",value);}
-static ExpeditionSave Told(){var s=Rich();s.station.joined=s.station.fled=s.station.nightmare=true;s.station.khazglar=false;s.station.company.Add("nico");s.space.visited.Add("sol");s.growth.experience=5457;s.belongings.Add("weapon.sword.metal",1);s.belongings.HoldNext(1);return s;}
+static ExpeditionSave Told(){var s=Rich();s.station.joined=s.station.fled=s.station.nightmare=true;s.station.khazglar=false;s.station.company.Add("nico");s.space.visited.Add("sol");s.growth.experience=5457;s.belongings.Add("weapon.sword.metal",1);s.belongings.HoldNext(1);Take_(s,int.Parse(Environment.GetEnvironmentVariable("GUILD")??"0"));return s;}
+/// <summary>So many residents are in the guild and follow.</summary>
+static void Take_(ExpeditionSave s,int n){if(n==0)return;s.residents=Settlers(n);s.guild.name="Test";foreach(var q in s.residents){s.guild.Join(q.id);s.guild.Of(q.id).follows=true;}}
+static ResidentCrowd Band_=>Get<ResidentCrowd>("band");
 static string Goal_=>(string)typeof(SpaceDirector).GetProperty("Goal",B).GetValue(d);
 static void Floors_(){
  for(int f=1;f<=8;f++){var c=new Cavern(f);var again=new Cavern(f);
@@ -75,6 +78,21 @@ static void Throne_(float skill,int seed,bool talk){SpaceView.Loud=talk;Frontier
  SpaceView.Loud=talk;Secs(80,()=>{if(!talk&&fr%20==0)Press(k.escapeKey);},()=>Doing=="Walks");Must(s.station.khazglar&&s.station.company.Contains("khazglar")&&Get<Party>("party").Mate("khazglar")!=null,"he is in the crew, with "+Get<Party>("party").Imported.Count()+" along");Secs(4);
  Must(Goal_=="Go back down to Mars","goal: "+Goal_);Walk_(()=>Cave.up+Cave.upWay*1.4f,30);Secs(.3f);Must(Ui.prompt=="Walk down the mountain","at the foot of the throne: "+Ui.prompt);Press(k.eKey);Frame();Secs(18,null,()=>Doing=="Ashore");Secs(2);Must(Doing=="Ashore"&&Get<Party>("party").Mate("khazglar")!=null,"down on Mars, and he came along; goal "+(Goal_??"none"));}
 
+/// <summary>Only the residents fight: the player stands there, and Orion and Nico are not there or do nothing.</summary>
+static void Guild_Fights(){SpaceView.Loud=false;FrontierView.Loud=false;
+ foreach(int n in new[]{1,3}){var s=Told();s.station.company.Clear();s.station.joined=false;Take_(s,n);In_(1,s);Secs(4);Must(((IList)Get<object>("allies")).Count==0&&Band_.Around.Count==n,$"{Band_.Around.Count} of {n} residents are inside, and nobody else");
+  int blows=0,down=0,rock=0;var hit=new HashSet<string>();int before=Bs.all.Count;float health=Bs.all.Sum(o=>o.health);
+  // From one creature to the next, until each of them has had a go
+  for(int go=0;go<5&&(go<2||hit.Count<n)&&Bs.all.Exists(o=>!o.warden);go++){var one=Bs.all.First(o=>!o.warden);Set("feet",Cave.Inside(one.body.at+new Vector3(3,0,3),.4f));
+   Secs(25,()=>{Set("vigour",100f);foreach(var a in Band_.Around){if(a.actor.Struck){blows++;hit.Add(a.who.id);}if(!Cave.Free(a.actor.ground,.2f))rock++;}foreach(var g in(IList)Get<object>("guests"))if((float)g.GetType().GetField("down").GetValue(g)>0)down++;},()=>!Bs.all.Contains(one));}
+  Must(hit.Count==n&&Bs.all.Sum(o=>o.health)<health&&Bs.all.Count<before,$"   {hit.Count} of {n} struck, {blows} blows, {before-Bs.all.Count} creatures fell, {health-Bs.all.Sum(o=>o.health):0} harm done");Must(rock==0,"   nobody stood in the rock");
+  // And they follow round the corners
+  float far=0;int lost=0;Bs.all.Clear();Walk_(()=>Cave.up+Cave.upWay*1.3f,60);Secs(3);foreach(var a in Band_.Around){float w=Cave.Walked(a.actor.ground,Ft);far=Math.Max(far,w);if(w>12)lost++;}Must(Band_.Around.Count==n&&lost==0,$"   all at the stairs up, the furthest {far:0} m away");}
+ {var s=Told();Take_(s,3);s.station.climbed=7;In_(8,s);Secs(4);Walk_(()=>new Vector3(0,0,25),12);Secs(1);Walk_(()=>new Vector3(0,0,42),14);Secs(200,()=>{if(fr%20==0)Press(Keyboard.current.escapeKey);},()=>Doing=="Walks");
+  foreach(var a in(IList)Get<object>("allies"))((Companion)a.GetType().GetField("who").GetValue(a)).led=null;
+  float Left(){var q=Get<object>("khaz");return(float)q.GetType().GetField("health").GetValue(q);}float h=Left();var hit=new HashSet<string>();int downs=0,was=0;Secs(30,()=>{Set("vigour",100f);foreach(var a in Band_.Around)if(a.actor.Struck)hit.Add(a.who.id);int now=((IList)Get<object>("guests")).Cast<object>().Count(g=>(float)g.GetType().GetField("down").GetValue(g)>0);if(now>was)downs+=now-was;was=now;});
+  Must(Band_.Around.All(a=>a.actor.ground.z>28)&&Band_.Around.Count==3,"all three are inside the ring of fire with the player");Must(hit.Count==3&&Left()<h,$"   {hit.Count} of 3 struck at Khazglar and took {h-Left():0} of {h:0} in 30 s; he knocked them down {downs} times");}
+}
 static void Mountain(string[] a){string w=a.Length>1?a[1]:"";float skill=a.Length>2?float.Parse(a[2]):.6f;int seed=a.Length>3?int.Parse(a[3]):5;
- if(w==""||w=="floors")Floors_();if(w==""||w=="way")Way_();if(w==""||w=="climb")Climb_(skill,seed);if(w==""||w=="throne")Throne_(skill,seed,w==""||a.Length<3);}
+ if(w==""||w=="floors")Floors_();if(w==""||w=="way")Way_();if(w==""||w=="guild")Guild_Fights();if(w==""||w=="climb")Climb_(skill,seed);if(w==""||w=="throne")Throne_(skill,seed,w==""||a.Length<3);}
 }}

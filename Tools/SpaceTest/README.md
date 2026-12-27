@@ -12,3 +12,5 @@ In this folder, with .NET 8:
 `homes`: companions, building, orders, rovers and teleporters on other worlds and in stations. The classes are the ones of the Earth.
 
 `new`: residents who are made in the middle of the game, and who comes along when an older save is loaded.
+
+`mountain`: Khazglar on Olympus Mons. `mountain guild` for the residents' part in the fights; `GUILD=6` takes that many of them along on `mountain climb` and `mountain throne`.

@@ -325,6 +325,7 @@ namespace Nostravector
             folk.EndDuel();
             Unmeet();
             allies.Clear();
+            guests.Clear();
             if (walker != null) Destroy(walker.gameObject);
             walker = null; pack = null;
             beasts?.Remove(); beasts = null;
@@ -373,6 +374,7 @@ namespace Nostravector
             clawed -= dt;
             // Out of danger they get their breath back
             if (vigour > 0f && unhurt > (Fights ? 2.5f : 6f)) vigour = Mathf.MoveTowards(vigour, MostVigour, dt * MostVigour * (Fights ? 0.015f : 0.03f));
+            guests.RemoveAll(g => !band.Around.Contains(g.guest));
             beasts.Tick(dt);
             Fight(dt);
             Around_(dt);
@@ -449,7 +451,7 @@ namespace Nostravector
         {
             prey.Clear();
             prey.Add((feet + new Vector3(0f, height, 0f), vigour > 0f && !scripted && !leaving));
-            foreach (var a in allies) prey.Add((a.who.who.at, a.who.Shown && a.down <= 0f));
+            for (int i = 0; i < Friends; i++) prey.Add((Friend(i).At, Friend(i).Shown && Friend(i).down <= 0f));
             return prey;
         }
         readonly List<(Vector3 at, bool free)> prey = new List<(Vector3, bool)>();
@@ -564,6 +566,7 @@ namespace Nostravector
             placed = false;
             vigour = MostVigour * (at ? 1f : 0.6f);
             foreach (var a in allies) { a.down = 0f; a.who.who.Put(cave.Inside(feet + new Vector3(a.who.side, 0f, -0.6f), 0.4f), facing); a.who.pack.Jumped(); }
+            foreach (var g in guests) g.down = 0f;
             for (float t = 0f; t < 0.7f; t += Time.deltaTime) { black = 1f; ui.Black = 1f; yield return null; }
             scripted = false;
             ui.Notice(orion ? "ORION DRAGGED YOU" : "YOU CAME ROUND", at ? "BACK TO THE GATE" : "BACK TO THE STAIRS", 4f, at ? "Khazglar is waiting for you to get up" : "");
@@ -571,8 +574,25 @@ namespace Nostravector
 
         // ------------------------------------------------------------ those who came along
 
-        class Comrade_ { public Companion who; public int cuts; public float next, down, lost; public Vector3 been; }
+        /// <summary>A companion, or a resident who walks with the player.</summary>
+        class Comrade_
+        {
+            public Companion who; public ResidentAgent guest;
+            public string arm;
+            public bool armed;
+            public int cuts; public float next, down, lost; public Vector3 been;
+            public PrologueActor Body => guest != null ? guest.actor : who.who.actor;
+            public Vector3 At => guest != null ? guest.actor.ground : who.who.at;
+            public float Heading => guest != null ? guest.yaw : who.who.heading;
+            public bool Shown => guest != null || who.Shown;
+            public string Weapon => guest != null ? arm : who.Weapon;
+            public float Might => Levels.Might(guest != null ? guest.level - 1 : who.Gained);
+        }
         readonly List<Comrade_> allies = new List<Comrade_>();
+        /// <summary>The residents among them. The creatures and Khazglar count them after the companions.</summary>
+        readonly List<Comrade_> guests = new List<Comrade_>();
+        int Friends => allies.Count + guests.Count;
+        Comrade_ Friend(int i) => i < allies.Count ? allies[i] : guests[i - allies.Count];
         bool With(string id) => allies.Exists(a => a.who.file.id == id);
 
         /// <summary>In here they keep close, find their way round the corners, and go for whatever comes.</summary>
@@ -593,12 +613,12 @@ namespace Nostravector
         /// <summary>One of them was hit. Nobody is lost in here; they need a moment.</summary>
         void Knocks(int which, Vector3 from, bool hard)
         {
-            if (which < 0 || which >= allies.Count) return;
-            var a = allies[which];
-            var body = a.who.who.actor;
+            if (which < 0 || which >= Friends) return;
+            var a = Friend(which);
+            var body = a.Body;
             if (hard) { a.down = 3f; body.Reel(1.6f); } else body.Flinch(0f, 0.3f);
             Sound(thud, 0.5f, 1.1f);
-            impacts.Hit(a.who.who.at + new Vector3(0f, 1.1f, 0f), (a.who.who.at - from).normalized, Impacts.Red, hard ? 0.8f : 0.2f);
+            impacts.Hit(a.At + new Vector3(0f, 1.1f, 0f), (a.At - from).normalized, Impacts.Red, hard ? 0.8f : 0.2f);
         }
 
         Wish? Leads(Comrade_ a)
@@ -611,51 +631,7 @@ namespace Nostravector
             if (a.down > 0f) { a.down -= dt; body.hunch = 24f * Mathf.Clamp01(a.down); return new Wish(); }
             body.hunch = 0f;
             if (staged) return new Wish { face = Stares(c.at) };
-            Vector3? aim = null;
-            bool him = false;
-            if (vigour > 0f && !scripted)
-            {
-                var one = beasts.Nearest(c.at, 13f);
-                if (one != null && cave.Walked(one.body.at, feet) < 17f) aim = one.body.at;
-                else if (Fights) { aim = khaz.at; him = true; }
-            }
-            if (aim is Vector3 foe)
-            {
-                body.Wield(a.who.Weapon);
-                var (grip, matter) = Arms.Of(a.who.Weapon);
-                float reach = Arms.Reach(grip), close = 1.75f + reach + (him ? 0.2f : 0f);
-                if (body.Struck)
-                {
-                    float hurt = (6f + 0.48f * Arms.Bite(grip, matter)) * (body.Combo == 2 ? 1.35f : 1f) * Levels.Might(a.who.Gained);
-                    var hit = him ? StruckHim(c.at, c.heading, reach, 60f, hurt * 1.6f) : beasts.Struck(c.at, c.heading, reach, 45f, hurt, false);
-                    if (hit.HasValue) Sound(smash, 0.35f, 1.3f);
-                }
-                var gap = Flat(foe) - Flat(c.at);
-                float far = gap.magnitude, face = Direction(gap);
-                var way = far > 0.05f ? gap / far : Vector2.up;
-                if (body.Attacking)
-                {
-                    if (a.cuts > 0 && far < close + 0.9f && body.Attack()) { a.cuts--; Sound(swing, 0.3f); }
-                    float rush = body.Rush;
-                    return new Wish { face = face, dashing = rush > 0f && far > 1.6f, dash = way * rush };
-                }
-                var aside = Apart(c.at, feet, 1.4f);
-                foreach (var o in allies) if (o != a) aside += Apart(c.at, o.who.who.at, 1.2f);
-                // Nobody stays where the hammer comes down
-                if (him && khaz.Threatens(c.at) is Vector2 out_) return new Wish { way = out_, sprint = true };
-                if (a.next > 0f)
-                {
-                    float keep = Mathf.Abs(far - 3.8f) < 0.4f ? 0f : Mathf.Clamp(far - 3.8f, -0.6f, 0.6f);
-                    return new Wish { way = Vector2.ClampMagnitude(way * keep + aside, 1f), face = face };
-                }
-                if (far > close)
-                {
-                    var to = Flat(cave.Toward(c.at, foe)) - Flat(c.at);
-                    return new Wish { way = Vector2.ClampMagnitude(to.normalized + aside, 1f), sprint = far > 6f, face = far < 4f ? face : (float?)null };
-                }
-                if (Mathf.Abs(Mathf.DeltaAngle(c.heading, face)) < 25f && body.Attack()) { a.cuts = Random.Range(0, 3); a.next = Random.Range(1.5f, 2.6f); Sound(swing, 0.3f); }
-                return new Wish { face = face };
-            }
+            if (Charges(a) is Wish blow) return blow;
             // Beside the player, round the corners and not through them
             body.Wield(walker.Grip > Grip.Pick ? a.who.Weapon : null);
             var beside = cave.Inside(feet + Quaternion.Euler(0f, facing, 0f) * new Vector3(Mathf.Clamp(a.who.side * 0.8f, -2.4f, 2.4f), 0f, -0.9f), 0.4f);
@@ -669,6 +645,85 @@ namespace Nostravector
             var line = on_.magnitude > 0.05f ? on_.normalized : Vector2.zero;
             foreach (var o in allies) if (o != a) line += Apart(c.at, o.who.who.at, 0.9f);
             return new Wish { way = Vector2.ClampMagnitude(line, 1f), stroll = walk < 3f && pace < 2.2f, sprint = walk > 7f || pace > 6f && walk > 2f };
+        }
+
+        /// <summary>They go for whatever is after them, all in the same way: companions and residents. Null when nothing is.</summary>
+        Wish? Charges(Comrade_ a)
+        {
+            var body = a.Body;
+            var at = a.At;
+            Vector3? aim = null;
+            bool him = false;
+            if (vigour > 0f && !scripted)
+            {
+                var one = beasts.Nearest(at, 13f);
+                if (one != null && cave.Walked(one.body.at, feet) < 17f) aim = one.body.at;
+                else if (Fights) { aim = khaz.at; him = true; }
+            }
+            if (!(aim is Vector3 foe)) return null;
+            body.Wield(a.Weapon);
+            var (grip, matter) = Arms.Of(a.Weapon);
+            float reach = Arms.Reach(grip), close = 1.75f + reach + (him ? 0.2f : 0f);
+            if (body.Struck)
+            {
+                float hurt = (6f + 0.48f * Arms.Bite(grip, matter)) * (body.Combo == 2 ? 1.35f : 1f) * a.Might;
+                var hit = him ? StruckHim(at, a.Heading, reach, 60f, hurt * (a.guest != null ? 1f : 1.6f)) : beasts.Struck(at, a.Heading, reach, 45f, hurt, false);
+                if (hit.HasValue) Sound(smash, 0.35f, 1.3f);
+            }
+            var gap = Flat(foe) - Flat(at);
+            float far = gap.magnitude, face = Direction(gap);
+            var way = far > 0.05f ? gap / far : Vector2.up;
+            if (body.Attacking)
+            {
+                if (a.cuts > 0 && far < close + 0.9f && body.Attack()) { a.cuts--; Sound(swing, 0.3f); }
+                float rush = body.Rush;
+                return new Wish { face = face, dashing = rush > 0f && far > 1.6f, dash = way * rush };
+            }
+            var aside = Apart(at, feet, 1.4f);
+            for (int i = 0; i < Friends; i++) if (Friend(i) != a) aside += Apart(at, Friend(i).At, 1.2f);
+            // Nobody stays where the hammer comes down
+            if (him && khaz.Threatens(at) is Vector2 out_) return new Wish { way = out_, sprint = true };
+            if (a.next > 0f)
+            {
+                float keep = Mathf.Abs(far - 3.8f) < 0.4f ? 0f : Mathf.Clamp(far - 3.8f, -0.6f, 0.6f);
+                return new Wish { way = Vector2.ClampMagnitude(way * keep + aside, 1f), face = face };
+            }
+            if (far > close)
+            {
+                var to = Flat(cave.Toward(at, foe)) - Flat(at);
+                return new Wish { way = Vector2.ClampMagnitude(to.normalized + aside, 1f), sprint = far > 6f, face = far < 4f ? face : (float?)null };
+            }
+            if (Mathf.Abs(Mathf.DeltaAngle(a.Heading, face)) < 25f && body.Attack()) { a.cuts = Random.Range(0, 3); a.next = Random.Range(1.5f, 2.6f); Sound(swing, 0.3f); }
+            return new Wish { face = face };
+        }
+
+        /// <summary>One of the guild, or a new resident, who walks with the player. In a fight they are moved here, and otherwise by their crowd.</summary>
+        bool Guards(ResidentAgent r, float dt)
+        {
+            if (cave == null) return false;
+            var a = guests.Find(g => g.guest == r);
+            if (a == null) guests.Add(a = new Comrade_ { guest = r, arm = Nostravector.Foe.Lent(Arms.For(r.who, r.mind, r.level), Residents.Hash(r.who.id + "|lent")), next = Random.Range(0.2f, 1f) });
+            a.next -= dt;
+            // The fire has closed between them
+            if (cave.throne && cave.shut && a.At.z < Cavern.Gate.z != feet.z < Cavern.Gate.z) { band.Rejoin(r); return false; }
+            Wish? wish;
+            if (a.down > 0f) { a.down -= dt; r.actor.hunch = 24f * Mathf.Clamp01(a.down); wish = new Wish(); }
+            else { if (a.armed) r.actor.hunch = 0f; wish = Charges(a); }
+            if (wish is Wish w)
+            {
+                a.armed = true;
+                a.lost = 0f;
+                var speed = w.dashing ? w.dash : w.way * (w.sprint ? Explorer.Sprint : Explorer.Run);
+                band.Step(r, speed, w.dashing, w.face ?? (speed.sqrMagnitude > 0.01f ? Direction(speed) : r.yaw), dt);
+                return true;
+            }
+            if (a.armed) { a.armed = false; r.actor.Calm(); r.actor.Wield(Arms.For(r.who, r.mind, r.level)); }
+            // They have lost their way
+            float walk = cave.Walked(a.At, feet);
+            a.lost = walk > 9f && (a.At - a.been).magnitude < 0.6f * dt ? a.lost + dt : 0f;
+            a.been = a.At;
+            if (walk > 34f || a.lost > 2.5f) { a.lost = 0f; band.Rejoin(r); }
+            return false;
         }
 
         /// <summary>A step away from somebody who is too close.</summary>
