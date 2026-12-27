@@ -37,7 +37,7 @@ namespace Nostravector
             band = new GameObject("Guild").AddComponent<ResidentCrowd>();
             band.escort = band.scattered = true;
             band.digs = false;
-            band.Present = _ => Marching ? Ours.People(save.residents).Where(Comes).Take(bandMost).Select(r => (r, Flat(feet), 5f)).ToList() : new List<(Resident, Vector2, float)>();
+            band.Present = _ => Marching ? Newcomers.Concat(Ours.People(save.residents)).Distinct().Where(Comes).Take(bandMost).Select(r => (r, Flat(feet), 5f)).ToList() : new List<(Resident, Vector2, float)>();
             band.Solid = p => Clear(p, true);
             band.Open = p => (Clear(p, true) - p).sqrMagnitude < 0.01f;
             band.Landing = () => Flat(feet);
@@ -48,12 +48,13 @@ namespace Nostravector
                 Beam.Flash(a.actor.ground);
                 // Six of them at once are loud enough as one.
                 if (Time.time - beamedAt > 0.3f) { beamedAt = Time.time; Sound(warp, 0.24f); }
-                if (here && heralds.Remove(a.who.id)) band.Say(a, own.Say("guild.arrive", a.who, a.mind));
+                if (here && heralds.Remove(a.who.id)) band.Say(a, own.Say(IsNew(a.who) ? "greet" : "guild.arrive", a.who, a.mind));
             };
             band.Said += (a, text) => folk.Log(a, text);
             // They wade, and do not walk along the bottom of the sea.
             band.Begin(catalog, (x, z) => haunt?.on == null ? Footing(x, z) : Mathf.Max(Floor_(x, z), haunt.world.Sea(x, z) - 0.8f), own, bandMost);
             band.gameObject.SetActive(false);
+            lives.Visiting = IsNew;
         }
 
         /// <summary>The player goes on foot.</summary>
@@ -62,7 +63,7 @@ namespace Nostravector
         /// <summary>Whether somebody walks with the player now. Whoever was about already steps out of the other crowd.</summary>
         bool Comes(Resident r)
         {
-            if (!Ours.Follows(r.id) || ambush.Has(r) || Helps(r)) return false;
+            if (!lives.Follows(r) || ambush.Has(r) || Helps(r)) return false;
             if (talkingTo?.who.id == r.id && !band.Around.Contains(talkingTo)) return false;
             // Somebody met in a town is another person there than the one the save knows, with the same id.
             var a = crowd.Around.Find(o => o.who.id == r.id);

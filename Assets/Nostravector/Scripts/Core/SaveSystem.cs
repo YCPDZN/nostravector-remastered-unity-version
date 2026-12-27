@@ -58,6 +58,7 @@ namespace Nostravector
 
         public Wanderer Playing => new Wanderer { id = id, look = look, chapter = chapter, location = location, station = station, place = place, belongings = belongings, standing = standing, growth = growth, phone = phone, space = space };
         public int Wanderers => 1 + others.Count;
+        public IEnumerable<Person> Playable { get { yield return Playing; foreach (var w in others) yield return w; } }
         /// <summary>Somebody always has to stay playable.</summary>
         public bool CanSend => others.Count > 0 && residents.Count < Residents.Most;
 
@@ -207,12 +208,18 @@ namespace Nostravector
             return Write(save, SlotPath(slot));
         }
 
-        /// <summary>Makes a slot the game being played. The slot itself stays as it is.</summary>
+        /// <summary>Makes a slot the game being played. The slot itself stays as it is. Residents made since then come along.</summary>
         public static bool LoadSlot(int slot)
         {
             var save = ReadSlot(slot);
-            return save != null && Write(save, FilePath);
+            if (save == null) return false;
+            if (Read(FilePath) is ExpeditionSave now) Residents.Follow(now.Playable, now.residents, save.Playable, save.residents);
+            return Write(save, FilePath);
         }
+
+        /// <summary>How many residents would come along into that save.</summary>
+        public static int Along(ExpeditionSave now, ExpeditionSave there) =>
+            now == null || there == null ? 0 : Residents.Follow(now.Playable, now.residents, there.Playable, new List<Resident>(there.residents));
 
         public static void DeleteSlot(int slot)
         {

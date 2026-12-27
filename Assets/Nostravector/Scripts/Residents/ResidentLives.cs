@@ -85,7 +85,9 @@ namespace Nostravector
         /// <summary>They have left their plot by the lantern for the guild's base.</summary>
         public bool Moved(Resident r) => guild != null && guild.based && guild.Has(r.id);
         /// <summary>They go where the player goes.</summary>
-        public bool Follows(Resident r) => guild != null && guild.Follows(r.id);
+        public bool Follows(Resident r) => guild != null && guild.Follows(r.id) || Visiting(r);
+        /// <summary>Whoever has just been made in the middle of the game, and is with the player for their first minutes.</summary>
+        public Func<Resident, bool> Visiting = _ => false;
 
         /// <summary>The player's own house, for a resident who moved in there. Null for everybody else.</summary>
         public Landmark Lodge(Resident r)

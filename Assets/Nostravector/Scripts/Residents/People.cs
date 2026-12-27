@@ -61,6 +61,33 @@ namespace Nostravector
         public const string Antarctica = "Antarctica";
         public const double LevelMinutes = 30;
 
+        /// <summary>Somebody made in the middle of the game, who goes into the world at once.</summary>
+        public static Resident Made(string id, WandererLook look, Alignment alignment, string personality, DateTime utc) =>
+            new Resident { id = id, look = look, alignment = alignment, personality = personality ?? "", sentAtUtcTicks = utc.Ticks };
+
+        /// <summary>
+        /// An older save of the same game is loaded. Whoever was sent into the world after it was made comes along, instead of being gone for good.
+        /// Whoever can still be played there stays playable. Returns how many came along, and none when the two are different games.
+        /// </summary>
+        public static int Follow(IEnumerable<Person> playableNow, IReadOnlyList<Resident> now, IEnumerable<Person> playableThen, List<Resident> then)
+        {
+            var known = new HashSet<string>();
+            foreach (var p in playableThen) known.Add(p.id);
+            foreach (var r in then) known.Add(r.id);
+            bool same = false;
+            foreach (var p in playableNow) same |= known.Contains(p.id);
+            foreach (var r in now) same |= known.Contains(r.id);
+            if (!same) return 0;
+            int came = 0;
+            foreach (var r in now)
+            {
+                if (then.Count >= Most || !known.Add(r.id)) continue;
+                then.Add(r);
+                came++;
+            }
+            return came;
+        }
+
         /// <summary>The level of the wanderer who is being played.</summary>
         public static int PlayerLevel { get; set; } = 1;
 

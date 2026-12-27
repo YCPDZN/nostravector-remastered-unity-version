@@ -28,7 +28,7 @@ namespace Nostravector
         Guild Ours => save.guild;
         /// <summary>The residents, and those who are only in the guild.</summary>
         IEnumerable<Resident> Everyone => save.residents.Concat(Ours.recruits);
-        bool Follows(Resident r) => Ours.Follows(r.id);
+        bool Follows(Resident r) => lives.Follows(r);
         Resident Someone(string id) => Ours.Person(id, save.residents);
 
         void OpenGuild(bool rich)
@@ -39,7 +39,7 @@ namespace Nostravector
             colony.Raise(DateTime.UtcNow);
             band = new GameObject("Guild").AddComponent<ResidentCrowd>();
             band.escort = band.scattered = true;
-            band.Present = _ => Marching ? Ours.People(save.residents).Where(Steps).Take(bandMost).Select(r => (r, Flat(player.at), 5f)).ToList() : new List<(Resident, Vector2, float)>();
+            band.Present = _ => Marching ? Newcomers.Concat(Ours.People(save.residents)).Distinct().Where(Steps).Take(bandMost).Select(r => (r, Flat(player.at), 5f)).ToList() : new List<(Resident, Vector2, float)>();
             band.Solid = p => camp.town.Around(p);
             band.Open = p => (camp.town.Around(p) - p).sqrMagnitude < 0.0004f;
             band.Landing = () => Flat(player.at);
@@ -50,11 +50,12 @@ namespace Nostravector
                 Beam.Flash(a.actor.ground);
                 // Six of them at once are loud enough as one.
                 if (Time.time - beamedAt > 0.3f) { beamedAt = Time.time; effects.pitch = 1f; effects.PlayOneShot(warp, 0.24f * GameSettings.Master * GameSettings.Effects); }
-                if (here && heralds.Remove(a.who.id)) band.Say(a, speech.Say("guild.arrive", a.who, a.mind));
+                if (here && heralds.Remove(a.who.id)) band.Say(a, speech.Say(IsNew(a.who) ? "greet" : "guild.arrive", a.who, a.mind));
             };
             band.Said += (agent, text) => ui.Log(agent, text);
             // They wade through a ford, and do not walk along the bottom of the sea.
             band.Begin(catalog, (x, z) => { float h = Mathf.Max(planet.Height(x, z), Planet.SeaLevel(x, z) - 0.8f); return Mathf.Max(h, camp.town.Top(x, z, h + 0.6f)); }, speech, bandMost);
+            lives.Visiting = IsNew;
             folk.Taken = id => Ours.Has(id) || Town(id) != null;
             folk.Settled = Settled;
             folk.crowd.Must = r => Rents(r) || lodging.Of(r) != null;

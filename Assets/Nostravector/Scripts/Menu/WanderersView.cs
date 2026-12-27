@@ -29,31 +29,23 @@ namespace Nostravector
     /// </summary>
     public class WanderersView
     {
-        public readonly List<VisualElement> ListLines = new List<VisualElement>(), PageLines = new List<VisualElement>(), MindLines = new List<VisualElement>();
+        public readonly List<VisualElement> ListLines = new List<VisualElement>(), PageLines = new List<VisualElement>();
+        public List<VisualElement> MindLines => mind.Lines;
         /// <summary>Whoever is being looked at.</summary>
         public Person Current { get; private set; }
-        public TextField Words { get; }
+        public TextField Words => mind.Words;
         /// <summary>The menu does these.</summary>
         public Action<Person> Opened, Played, Edited, Sending, Sent, Minded;
         public Action Created, Imports, Back;
-
-        static readonly string[] Alignments = { "Hero", "Neutral", "Villain" };
-        static readonly string[] AlignmentNotes =
-        {
-            "Looks out for others, and for you.", "Keeps to their own business.", "Taunts, argues and picks fights with heroes. Never harms you."
-        };
 
         readonly WandererStage stage;
         readonly Action changed;
         readonly Action<VisualElement> watch;
         readonly VisualElement pageRoot;
         readonly ScrollView list = new ScrollView(ScrollViewMode.Vertical) { focusable = false };
-        readonly VisualElement ideas = new VisualElement { pickingMode = PickingMode.Ignore };
-        readonly Label mindTitle, mindNote, reading;
-        readonly ChipRow alignmentRow;
-        readonly MenuItem listBack, mindConfirm;
+        readonly MindForm mind;
+        readonly MenuItem listBack;
         ExpeditionSave save;
-        Alignment alignment = Alignment.Neutral;
 
         public WanderersView(VisualElement listRoot, VisualElement pageRoot, VisualElement mindRoot, WandererStage stage, Action changed, Action<VisualElement> watch)
         {
@@ -68,36 +60,7 @@ namespace Nostravector
             listRoot.Add(list);
             listBack = Item(listRoot, "BACK", "", () => Back());
 
-            var mindPanel = mindRoot;
-            mindRoot = Mobile.Rows(mindPanel);
-            mindTitle = Text(mindRoot, "", "view__title");
-            mindNote = Text(mindRoot, "", "mind__note");
-            Words = new TextField { multiline = true, maxLength = 400 };
-            Words.AddToClassList("mind__words");
-            Words.RegisterValueChangedCallback(_ => Read());
-            if (!Mobile.On) Words.RegisterCallback<PointerEnterEvent>(_ => Words.Focus());
-            mindRoot.Add(Words);
-            watch(Words);
-            ideas.AddToClassList("ideas");
-            foreach (string idea in Personality.Ideas)
-            {
-                var chip = Text(ideas, idea, "chip");
-                chip.AddToClassList("idea");
-                chip.pickingMode = PickingMode.Position;
-                chip.RegisterCallback<ClickEvent>(_ =>
-                {
-                    string before = Words.value.Trim().TrimEnd('.', ',');
-                    Words.value = before.Length > 0 ? $"{before}, {idea}" : idea;
-                    AudioDirector.Instance?.Play(Cue.Adjust);
-                });
-            }
-            mindRoot.Add(ideas);
-            alignmentRow = new ChipRow("Alignment", "", Alignments, () => (int)alignment, v => { alignment = (Alignment)v; Read(); });
-            mindRoot.Add(alignmentRow);
-            watch(alignmentRow);
-            reading = Text(mindRoot, "", "mind__reading");
-            mindConfirm = Item(mindPanel, "", "", () => { if (Current is Resident r) { Keep(r); Minded(r); } else Sent(Current); });
-            MindLines.AddRange(new VisualElement[] { Words, alignmentRow, mindConfirm, Item(mindPanel, "BACK", "", () => Back()) });
+            mind = new MindForm(mindRoot, () => { if (Current is Resident r) { Keep(r); Minded(r); } else Sent(Current); }, () => Back(), watch);
         }
 
         /// <summary>One line for the main menu.</summary>
@@ -233,27 +196,13 @@ namespace Nostravector
         public void OpenMind()
         {
             var resident = Current as Resident;
-            string name = Speech.Name(Current.look.callsign);
-            mindTitle.text = resident != null ? "PERSONALITY" : "SEND INTO THE WORLD";
-            mindNote.text = $"Describe {name} in your own words, or {(Mobile.On ? "tap" : "click")} some ideas. Put a catchphrase in quotes.";
-            alignment = resident?.alignment ?? (Current as Wanderer)?.standing?.Side ?? Alignment.Neutral;
-            Words.SetValueWithoutNotify(resident?.personality ?? "");
-            mindConfirm.label = resident != null ? "SAVE" : $"SEND {Current.look.callsign}";
-            mindConfirm.detail = resident != null ? "They change from now on." : "For good. They can never be played again.";
-            alignmentRow.Refresh();
-            Read();
+            mind.Open(resident != null ? "PERSONALITY" : "SEND INTO THE WORLD", Current.id, Current.look, resident?.alignment ?? (Current as Wanderer)?.standing?.Side ?? Alignment.Neutral, resident?.personality,
+                resident != null ? "SAVE" : $"SEND {Current.look.callsign}", resident != null ? "They change from now on." : "For good. They can never be played again.");
         }
 
-        public (Alignment alignment, string words) Mind => (alignment, Words.value.Trim());
+        public (Alignment alignment, string words) Mind => mind.Mind;
 
         void Keep(Resident r) => (r.alignment, r.personality) = Mind;
-
-        void Read()
-        {
-            alignmentRow.Refresh();
-            alignmentRow.Detail = AlignmentNotes[(int)alignment];
-            reading.text = "They read as: " + new Personality(Current.id, alignment, Words.value).Summary + (Loyalists.Reading(Current.look.species, Words.value) is string sworn ? " " + sworn : "");
-        }
 
         // ------------------------------------------------------------ pieces
 

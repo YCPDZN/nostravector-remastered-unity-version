@@ -87,6 +87,7 @@ namespace Nostravector
             if (camping != null && keys.build && !camping.Driving) { page = Page.None; camping.ToggleBuilding(); return true; }
             // While they build, the other keys are for that
             if (Building && !keys.craft) return false;
+            if (keys.make) { pause.Make(); return true; }
             if (keys.build) { folk.Gain(Driving ? "Get out of the rover first" : "Land on a world first, then build", false); return true; }
             if (keys.order > 0)
             {

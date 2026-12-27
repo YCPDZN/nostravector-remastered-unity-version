@@ -6,7 +6,7 @@ using UnityEngine.UIElements;
 
 namespace Nostravector
 {
-    /// <summary>Esc while walking around: carry on, save, load, or go to the main menu. Time stands still behind it.</summary>
+    /// <summary>Esc while walking around: carry on, see to the residents, save, load, or go to the main menu. Time stands still behind it.</summary>
     public class PauseMenu
     {
         readonly VisualElement cover = new VisualElement(), list = new VisualElement { pickingMode = PickingMode.Ignore }, slotsRoot = new VisualElement { pickingMode = PickingMode.Ignore };
@@ -15,6 +15,11 @@ namespace Nostravector
         readonly Action resumed;
         VisualElement remembered;
         bool inSlots;
+        /// <summary>Everything about residents. Null where nobody can be sent into the world.</summary>
+        readonly ResidentMaker maker;
+        /// <summary>Its page was opened by its own key, so going back leads into the game.</summary>
+        bool direct;
+        bool Making => maker != null && maker.Open;
         int changedAt = -10;
 
         public bool Open { get; private set; }
@@ -29,7 +34,9 @@ namespace Nostravector
         /// <param name="home">Opens the page about tenants and rent, where there is one.</param>
         /// <param name="phone">The same for the Nostraphone.</param>
         /// <param name="orders">Opens the orders for the companions, where they have no button on the glass.</param>
-        public PauseMenu(VisualElement root, Func<ExpeditionSave> current, Action resumed, Action leave, Action chart = null, Action phone = null, Action guild = null, Action home = null, Action orders = null)
+        /// <param name="desk">For the page about residents, where there is one.</param>
+        public PauseMenu(VisualElement root, Func<ExpeditionSave> current, Action resumed, Action leave, Action chart = null, Action phone = null, Action guild = null, Action home = null, Action orders = null,
+            ResidentDesk desk = null)
         {
             this.resumed = resumed;
             // The style sheets may sit on the screen beside this rather than on the root above it.
@@ -47,6 +54,7 @@ namespace Nostravector
             if (phone != null) Add("NOSTRAPHONE", () => { Close(); phone(); });
             if (guild != null) Add("GUILD", () => { Close(); guild(); });
             if (home != null) Add("HOME AND RENT", () => { Close(); home(); });
+            if (desk != null) Add("RESIDENTS", () => ShowMaker());
             Add("SAVE GAME", () => ShowSlots(SlotMode.Save));
             Add("LOAD GAME", () => ShowSlots(SlotMode.Load));
             Add("DELETE A SAVE", () => ShowSlots(SlotMode.Delete));
@@ -59,6 +67,7 @@ namespace Nostravector
             }, ShowList);
             cover.Add(list);
             cover.Add(slotsRoot);
+            if (desk != null) maker = new ResidentMaker(cover, desk, FocusSoon, () => { AudioDirector.Instance?.Play(Cue.Launch); Close(); }, () => { if (direct) Close(); else ShowList(); });
             cover.style.display = DisplayStyle.None;
             root.Add(cover);
 
@@ -68,20 +77,30 @@ namespace Nostravector
                 cover.focusController.IgnoreEvent(e);
                 int step = e.direction == NavigationMoveEvent.Direction.Down || e.direction == NavigationMoveEvent.Direction.Next ? 1
                     : e.direction == NavigationMoveEvent.Direction.Up || e.direction == NavigationMoveEvent.Direction.Previous ? -1 : 0;
+                var at = cover.focusController.focusedElement as VisualElement;
+                if (Making)
+                {
+                    if (maker.Typing(at)) return;
+                    at = maker.Line(at);
+                    int aside = e.direction == NavigationMoveEvent.Direction.Right ? 1 : e.direction == NavigationMoveEvent.Direction.Left ? -1 : 0;
+                    if (aside != 0 && at is SettingRow row) { row.Step(aside); return; }
+                }
                 if (step == 0) return;
-                int index = Mathf.Max(Lines.IndexOf(cover.focusController.focusedElement as VisualElement), 0);
-                Lines[(index + step + Lines.Count) % Lines.Count].Focus();
+                int index = Mathf.Max(Lines.IndexOf(at), 0);
+                var next = Lines[(index + step + Lines.Count) % Lines.Count];
+                next.Focus();
+                if (Mobile.On) next.GetFirstAncestorOfType<ScrollView>()?.ScrollTo(next);
             }, TrickleDown.TrickleDown);
             cover.RegisterCallback<NavigationCancelEvent>(e =>
             {
                 e.StopPropagation();
                 if (JustChanged) return;
-                if (inSlots) ShowList(); else Close();
+                if (Making) maker.Back(); else if (inSlots) ShowList(); else Close();
             }, TrickleDown.TrickleDown);
-            cover.RegisterCallback<FocusInEvent>(e => remembered = e.target as VisualElement);
+            cover.RegisterCallback<FocusInEvent>(e => remembered = Making ? maker.Line(e.target as VisualElement) ?? remembered : e.target as VisualElement);
         }
 
-        List<VisualElement> Lines => inSlots ? slots.Lines : lines;
+        List<VisualElement> Lines => Making ? maker.Lines : inSlots ? slots.Lines : lines;
 
         void Add(string text, Action chosen)
         {
@@ -104,10 +123,27 @@ namespace Nostravector
             ShowList();
         }
 
+        /// <summary>Straight to the page on which a resident is made.</summary>
+        public void Make()
+        {
+            if (Open || maker == null) return;
+            Show();
+            ShowMaker(true);
+        }
+
+        /// <summary>To the page about residents.</summary>
+        public void See()
+        {
+            if (maker == null || Making) return;
+            Show();
+            ShowMaker();
+        }
+
         public void Close()
         {
             if (!Open) return;
             Open = false;
+            if (Making) maker.Close();
             changedAt = Time.frameCount;
             Time.timeScale = 1f;
             (cover.focusController?.focusedElement as VisualElement)?.Blur();
@@ -132,6 +168,14 @@ namespace Nostravector
             FocusSoon(from != null && lines.Contains(from) ? from : lines[0]);
         }
 
+        void ShowMaker(bool byKey = false)
+        {
+            direct = byKey;
+            inSlots = false;
+            list.style.display = slotsRoot.style.display = DisplayStyle.None;
+            if (direct) maker.BeginNew(); else maker.Begin();
+        }
+
         void ShowSlots(SlotMode mode)
         {
             inSlots = true;
@@ -145,13 +189,13 @@ namespace Nostravector
         void FocusSoon(VisualElement line)
         {
             remembered = line;
-            cover.schedule.Execute(() => { if (Open) line.Focus(); }).StartingIn(20);
+            cover.schedule.Execute(() => { if (Open && remembered == line) line.Focus(); }).StartingIn(20);
         }
 
         /// <summary>Clicking beside the list drops the focus; this picks it up again.</summary>
         public void Tick()
         {
-            if (Open && !JustChanged && cover.panel != null && cover.focusController.focusedElement == null && remembered != null) remembered.Focus();
+            if (Open && !JustChanged && cover.panel != null && cover.focusController.focusedElement == null && remembered != null && !(Mobile.On && remembered is TextField)) remembered.Focus();
         }
     }
 }

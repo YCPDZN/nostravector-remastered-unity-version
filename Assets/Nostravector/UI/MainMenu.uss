@@ -1082,3 +1082,40 @@
 .touch .imperarch__name {
     font-size: 14px;
 }
+
+/* ---------- making a resident, in the pause menu */
+.maker .creator__form {
+    top: 120px;
+}
+
+/* Under the picture: beside it there is only room on a wide screen. */
+.maker .creator__lore {
+    left: 930px;
+    right: auto;
+    top: 782px;
+    width: 500px;
+}
+
+.maker__mind {
+    top: 150px;
+    width: 640px;
+}
+
+.maker__people .menu-item {
+    flex-shrink: 0;
+}
+
+.maker__people {
+    flex-shrink: 0;
+    margin-bottom: 12px;
+}
+
+.maker__figure {
+    position: absolute;
+    left: 930px;
+    top: 150px;
+    width: 500px;
+    height: 613px;
+    border-width: 1px;
+    border-color: rgba(127, 137, 156, 0.22);
+}

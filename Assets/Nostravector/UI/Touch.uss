@@ -1435,3 +1435,21 @@
 .touch .brawl__keys {
     display: none;
 }
+
+/* ---------- making a resident, in the pause menu */
+.touch .maker .creator__form {
+    top: 20px;
+}
+
+.touch .maker .creator__lore {
+    left: auto;
+    top: auto;
+    width: auto;
+}
+
+.touch .maker__figure {
+    left: 58%;
+    top: 40px;
+    width: 400px;
+    height: 490px;
+}

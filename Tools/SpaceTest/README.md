@@ -10,3 +10,5 @@ In this folder, with .NET 8:
   out of `https://download.unity3d.com/download_unity/b22767f04f04/LinuxEditorInstaller/Unity.tar.xz`; its `Managed/UnityEngine` also serves to compile the C#.
 
 `homes`: companions, building, orders, rovers and teleporters on other worlds and in stations. The classes are the ones of the Earth.
+
+`new`: residents who are made in the middle of the game, and who comes along when an older save is loaded.
