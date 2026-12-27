@@ -295,6 +295,8 @@ namespace Nostravector
                 skipped_ = false;
                 going = Vector2.zero;
                 party?.Hush(true);
+                // Whatever title is still up makes way
+                ui.Notice("", "", 0f, "");
                 if (voice_ == null) { voice_ = gameObject.AddComponent<AudioSource>(); voice_.playOnAwake = false; }
                 return;
             }
