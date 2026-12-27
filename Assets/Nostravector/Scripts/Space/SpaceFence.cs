@@ -36,7 +36,7 @@ namespace Nostravector
         const float Gravity = 15f, Spring = 6.1f, Wade = 1.28f, StepUp = 0.55f;
         /// <summary>In the air, in the water, and out of fuel until the key is let go.</summary>
         bool airborne, swims, spent;
-        float soars, power, floats;
+        float soars, power, floats, pressed;
 
         /// <summary>Both feet on the ground, or in the water, wherever they have just been put.</summary>
         void Lands()
@@ -54,8 +54,9 @@ namespace Nostravector
             if (!airborne)
             {
                 fuel = Mathf.MoveTowards(fuel, 1f, dt * (swims ? 0.16f : 0.45f));
-                // In a fight the same key dodges
-                if (keys.jump && !bout.On && !Battles) { airborne = true; swims = false; rising = Spring; soars = 0f; Sound(thud, 0.12f, 1.4f); }
+                // In a fight the same key dodges. Against the beasts of a mountain it still flies, for whoever holds it
+                pressed = keys.hold ? pressed + dt : 0f;
+                if (!bout.On && (Battles ? pressed > 0.42f && !walker.Dodging : keys.jump)) { airborne = true; swims = false; rising = Spring; soars = 0f; Sound(thud, 0.12f, 1.4f); }
             }
             else
             {

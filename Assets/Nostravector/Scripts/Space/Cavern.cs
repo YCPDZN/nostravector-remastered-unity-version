@@ -432,7 +432,7 @@ namespace Nostravector
                 if (face <= 0f) continue;
                 if (!throne && d > 2.5f && !Sees(from, g.at)) { if (d > 9f) continue; face *= 0.12f; }
                 float much = g.bright * face * fade * fade / (1f + 0.10f * d2);
-                var c = Color.Lerp(g.colour, Color.white, 0.32f).linear;
+                var c = Color.Lerp(g.colour, Color.white, 0.44f).linear;
                 sum += new Vector3(c.r, c.g, c.b) * (much * 2.1f);
             }
             return sum;
