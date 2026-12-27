@@ -400,7 +400,7 @@ namespace Nostravector
                     float wind = k.sudden ? 0.62f : k.phase == 3 ? 0.72f : 0.95f;
                     if (!k.struck) { Turn_(220f); Marks_(k.at, Pont.Reap, k.time / wind); ring = true; if (far > 2.6f) { var on_ = Ahead(k.yaw); k.at = cave.Inside(k.at + new Vector3(on_.x, 0f, on_.y) * (2.6f * dt), 0.5f); } }
                     if (!k.struck && (a.Struck || k.time > 1.8f)) { k.struck = true; Reaped(k.at); }
-                    if (k.struck && !a.Attacking) { bool again = k.phase > 1 && !k.sudden && far < 5f && Random.value < 0.4f; k.sudden = again; if (again) Starts(Pont.Does.Reaps); else Rest_(1.05f / swift); }
+                    if (k.struck && !a.Attacking) { bool again = k.phase > 1 && !k.sudden && far < 5f && Random.value < 0.4f; k.sudden = again; if (again) Starts(Pont.Does.Reaps); else Rest_(0.8f / swift); }
                     break;
                 }
 
@@ -424,13 +424,13 @@ namespace Nostravector
                     {
                         if (hammered.Contains(i) || Beside(Flat(Whom(i)), Flat(was), Flat(k.at)) > Pont.Lane) continue;
                         hammered.Add(i);
-                        if (i == 0) { if (height < 1.3f) Wounds(15f * k.hard, k.at, "DODGED"); }
+                        if (i == 0) { if (height < 1.3f) Wounds(17f * k.hard, k.at, "DODGED"); }
                         else if (Friend(i - 1).down <= 0f && !Friend(i - 1).Body.Untouchable) Knocks(i - 1, k.at, true);
                     }
                     if (u < 1f) break;
                     a.hunch = 0f;
                     // Later on he turns on his heel and comes back
-                    if (k.phase == 3 && !k.sudden && Random.value < 0.6f) { k.sudden = true; Starts(Pont.Does.Charges); k.time = 0.25f; } else { k.sudden = false; Rest_(1.3f / swift); }
+                    if (k.phase == 3 && !k.sudden && Random.value < 0.6f) { k.sudden = true; Starts(Pont.Does.Charges); k.time = 0.25f; } else { k.sudden = false; Rest_(1.05f / swift); }
                     break;
                 }
 
@@ -445,7 +445,7 @@ namespace Nostravector
                     Marks_(k.to, Pont.Drop, u); ring = true;
                     if (u < 1f) break;
                     k.up = 0f; a.squash = 1f;
-                    Booms(k.to, Pont.Drop, 16f * k.hard, 1f);
+                    Booms(k.to, Pont.Drop, 18f * k.hard, 1f);
                     ring = false;
                     Rest_(1.1f / swift);
                     break;
@@ -597,7 +597,7 @@ namespace Nostravector
             Sound(swing, 0.9f, 0.55f); Sound(smash, 0.45f, 0.8f);
             jolted = Mathf.Max(jolted, 0.55f);
             Ripple(at, Pont.Reap + 0.6f);
-            if ((Flat(feet) - Flat(at)).magnitude < Pont.Reap && height < 1.6f) Wounds(13f * pont.hard, at, "ROLLED CLEAR");
+            if ((Flat(feet) - Flat(at)).magnitude < Pont.Reap && height < 1.6f) Wounds(15f * pont.hard, at, "ROLLED CLEAR");
             for (int i = 0; i < Friends; i++) if (Friend(i).down <= 0f && !Friend(i).Body.Untouchable && (Flat(Friend(i).At) - Flat(at)).magnitude < Pont.Reap * 0.8f) Knocks(i, at, true);
         }
 
@@ -620,7 +620,7 @@ namespace Nostravector
                 if (!over && !scripted && height < 1.1f && Beside(Flat(feet), Flat(b.at - b.way * dt), Flat(b.at)) < 0.55f)
                 {
                     if (walker.Untouchable) { folk.Word("DODGED", 0.5f, null); b.life = Mathf.Min(b.life, 0.01f); }
-                    else { Wounds(7f * (pont?.hard ?? 1f), b.at - b.way * 0.1f, "DODGED"); over = true; }
+                    else { Wounds(8f * (pont?.hard ?? 1f), b.at - b.way * 0.1f, "DODGED"); over = true; }
                 }
                 for (int k = 0; k < Friends && !over; k++) if (Friend(k).down <= 0f && !Friend(k).Body.Untouchable && (Flat(Friend(k).At) - Flat(b.at)).magnitude < 0.5f) { Knocks(k, b.at - b.way * 0.1f, false); over = true; }
                 if (over)
