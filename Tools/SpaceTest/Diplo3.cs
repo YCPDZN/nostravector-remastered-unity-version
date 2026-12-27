@@ -10,7 +10,7 @@ static void Rules_(){
  var s=Envoys_();var told=new List<string>();var d=new Diplomacy(s){Tell=(a,b,c)=>told.Add(b),Say=(a,g)=>told.Add(a)};
  foreach(var f in d.Realms)Console.WriteLine($"   {f.name}: {d.Holds(f).Count} worlds, led by {d.Head(f)}");
  Must(d.Realms.Count()==8&&Faction.All.All(f=>f.capital==""||Diplomacy.At(f.capital).world!=null),"eight realms, and their capitals exist");Must(d.Holds(Fc("chompy")).Count==284&&d.Holds(Fc("timpur")).Count==139&&d.Holds(Fc("grek")).Count==124&&d.Holds(Fc("imperia")).Count==2,"with their worlds");
- Must(Faction.All.All(f=>f.capital==""||Faction.Of(Diplomacy.At(f.capital).world.Native(3),3)==f),"and the capitals are theirs");
+ Must(Faction.All.All(f=>f.capital==""||f.id==Faction.Nox||Faction.Of(Diplomacy.At(f.capital).world.Native(3),3)==f),"and the capitals are theirs");
  d.Declare(Fc("imperia"),WarAim.Tribute);Must(d.War(Fc("imperia"))==null,"nobody declares war on Hawthorne");
  // Annihilation, and the Emperor's puppets with him
  var ch=Fc("chompy");var a=Galaxy.Get("steca");var ar=a.worlds.First(w=>w.id=="aridaxx");d.Declare(ch,WarAim.Annihilation);Must(d.Fights(Fc("timpur"))&&d.Fights(Fc("erisian"))&&!d.Fights(Fc("grek")),"his puppets come: "+told.Last());

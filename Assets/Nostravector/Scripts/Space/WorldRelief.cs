@@ -19,6 +19,8 @@ namespace Nostravector
         public readonly string sort;
         /// <summary>Mars has a mountain that is no accident.</summary>
         readonly bool mons;
+        /// <summary>A base that is fought in under the open sky.</summary>
+        readonly Bastion base_;
         /// <summary>And on Eris the Citadel stands on level ground.</summary>
         readonly bool court;
         /// <summary>The level ground of Karribassa is on this one.</summary>
@@ -34,6 +36,7 @@ namespace Nostravector
             mons = world.id == "mars";
             court = world.id == "eris";
             capital = world.id == Karribassa.World;
+            base_ = capital ? null : Bastion.On(world.id);
             seed = unchecked((uint)world.seed * 2654435761u) | 1u;
             gas = world.kind == "gas";
             air = world.atmosphere.Length > 0 || gas;
@@ -186,6 +189,7 @@ namespace Nostravector
                 float near = Rough(p * (radius / 46f), seed + 900u, All(radius / 46f, 4));
                 metres += near * (1.7f + 2.6f * range) * (wet ? Step(-2f, 6f, metres) : 1f);
             }
+            if (base_ != null) metres = base_.Raise(p, metres);
             return mons ? Olympus.Raise(p, metres) : court ? Erisconos.Raise(p, metres) : capital ? Siege.Raise(p, Karribassa.Raise(p, metres)) : metres;
         }
 

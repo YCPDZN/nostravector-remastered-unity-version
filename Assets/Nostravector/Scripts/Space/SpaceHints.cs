@@ -56,7 +56,7 @@ namespace Nostravector
             if (cave != null)
             {
                 folk.Hour(DateTime.UtcNow.TimeOfDay.TotalHours);
-                folk.Sign(cave.look.name, cave.camp ? "Janira Prime  \u00b7  a kilometre from Karribassa" : cave.aboard ? cave.throne ? Cygnus.Name : $"{Cygnus.Name}  \u00b7  deck {Cygnus.Deck(cave.floor)} of {Cygnus.Decks}" : cave.deep ? $"{Crypt.Place}  \u00b7  below {Crypt.Name.ToLowerInvariant()}" : $"{Olympus.Name}  \u00b7  floor {cave.floor} of {Olympus.Floors}");
+                folk.Sign(cave.look.name, cave.camp ? cave.bastion.place : cave.aboard ? cave.throne ? Cygnus.Name : $"{Cygnus.Name}  \u00b7  deck {Cygnus.Deck(cave.floor)} of {Cygnus.Decks}" : cave.deep ? $"{Crypt.Place}  \u00b7  below {Crypt.Name.ToLowerInvariant()}" : $"{Olympus.Name}  \u00b7  floor {cave.floor} of {Olympus.Floors}");
             }
             else if (decks != null)
             {

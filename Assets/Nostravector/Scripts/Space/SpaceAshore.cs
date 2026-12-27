@@ -204,6 +204,7 @@ namespace Nostravector
             if (gate == null && !out_ && b == Mars && Seeks && math.length(HutAt(b) - here) < 60.0) { var hut = transform.rotation * (Vector3)(float3)(HutAt(b) - here); facing = orbit = Mathf.Atan2(hut.x, hut.z) * Mathf.Rad2Deg; }
             if (gate == null && b == Eris && math.length(CourtAt(b) - here) < 110.0) { var hall = transform.rotation * (Vector3)(float3)(CourtAt(b) - here); facing = orbit = Mathf.Atan2(hall.x, hall.z) * Mathf.Rad2Deg; }
             if (gate == null && b == Janira && math.length(CityAt(b) - here) < 160.0) { var hall = transform.rotation * (Vector3)(float3)(CityAt(b) - here); facing = orbit = Mathf.Atan2(hall.x, hall.z) * Mathf.Rad2Deg; }
+            if (gate == null && !out_ && Bastion.On(b.world.id) is Bastion camp_ && camp_ != Bastion.Janira && Stands(camp_) && math.length(PostAt(camp_, b) - here) < 160.0) { var hall = transform.rotation * (Vector3)(float3)(PostAt(camp_, b) - here); facing = orbit = Mathf.Atan2(hall.x, hall.z) * Mathf.Rad2Deg; }
             if (out_) { var north = transform.rotation * (Facing(way, 0f) * Vector3.forward); facing = orbit = Mathf.Atan2(north.x, north.z) * Mathf.Rad2Deg; }
             tilt = 5f;
             placed = false;

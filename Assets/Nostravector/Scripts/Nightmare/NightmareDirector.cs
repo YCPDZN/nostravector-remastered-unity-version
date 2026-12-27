@@ -18,7 +18,7 @@ namespace Nostravector
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
     [DefaultExecutionOrder(600)]        // before FaceMotion, which follows the head
-    public class NightmareDirector : MonoBehaviour
+    public partial class NightmareDirector : MonoBehaviour
     {
         /// <summary>The scene, and the chapter it belongs to.</summary>
         public const string Here = "Nightmare";
@@ -45,6 +45,12 @@ namespace Nostravector
         public const string Vision = "Vision";
         /// <summary>Orion Mascar aboard the Nostra, if his son was killed at the siege of Janira Prime.</summary>
         public const string Grief = "Grief";
+        /// <summary>Hawthorne hears that Janira Prime is lost, and Silas Brennan leaves him with everybody who has had enough: once Hak Chompjak has called the War of Restoration.</summary>
+        public const string Fracture = "Fracture";
+        /// <summary>Vishara and Alexia Erisconos, once the siege of Eris is won.</summary>
+        public const string Sister = "Sister";
+        /// <summary>How Thomas Hawthorne dies on Mercury, and Sol free after it.</summary>
+        public const string End = "End";
         string showing;
 
         /// <summary>This wanderer still has it before them. Whatever takes them out into space in Chapter III asks, and loads Here.</summary>
@@ -102,6 +108,13 @@ namespace Nostravector
             public Transform gun, child;
             public Quaternion[] wings;
             public float beating, flap;
+            /// <summary>How far they are off the ground, a neck that is bent to one side for a moment, somebody else behind their eyes, and the light of those.</summary>
+            public float lift, snap;
+            /// <summary>For a ghost: how far he has stepped out of whom, 0 to 1.</summary>
+            public float beside;
+            public Part haunted;
+            public bool possessed;
+            public Stare stare;
         }
 
         ExpeditionSave save;
@@ -110,7 +123,7 @@ namespace Nostravector
         NightmareFile file;
         readonly Dictionary<string, Part> parts = new Dictionary<string, Part>();
         /// <summary>Those who are only heard, and what stands over their lines.</summary>
-        readonly Dictionary<string, string> heard = new Dictionary<string, string>();
+        readonly Dictionary<string, string> heard = new Dictionary<string, string>(), mouths = new Dictionary<string, string>();
         readonly Dictionary<string, Transform> sets = new Dictionary<string, Transform>();
         NightmareSets.Mood mood;
         PrologueActor wanderer, orion, nico;
@@ -182,6 +195,7 @@ namespace Nostravector
             if (file == null) { Leave(); return; }
             if (save.station?.nyrexia == true) file.Spares(Fate.Nyrexia);
             // What Orion Mascar says about Malia de Toro depends on whether she lives
+            file.Needs(id => save.party?.Exists(c => c.id == id) == true || rehearsal || Cutscenes.On && save.station?.company.Contains(id) == true);
             if (showing == Grief) file.Spares(save.station?.chosenBadly.Contains(Fate.Malia) == true ? "malia.dead" : "malia.lives");
 
             Mobile.Fit(GetComponent<UIDocument>(), true);
@@ -261,9 +275,10 @@ namespace Nostravector
 
         void Cast(NightmareFile.Role role)
         {
-            if (role.voice) { heard[role.id] = role.who; return; }
+            if (role.voice) { heard[role.id] = role.who; if (role.mouth.Length > 0) mouths[role.id] = role.mouth; return; }
             PrologueActor actor;
-            if (role.self) actor = PrologueActor.Cast(role.id, save.look, catalog, transform);
+            if (role.brennan) actor = JamesMeeting.SilasBrennan(catalog, transform);
+            else if (role.self) actor = PrologueActor.Cast(role.id, save.look, catalog, transform);
             else if (role.model.Length > 0)
             {
                 var made = Resources.Load<GameObject>("Nightmare/Cast/" + role.model);
@@ -428,6 +443,9 @@ namespace Nostravector
                 else if (showing == Coup) save.station.Usurped();
                 else if (showing == Vision) save.station.karrVision = true;
                 else if (showing == Grief) save.station.orionGone = true;
+                else if (showing == Fracture) save.station.fractured = save.station.noxImperia = true;
+                else if (showing == Sister) save.station.erisFree = true;
+                else if (showing == End) save.station.hawthorneBeaten = true;
                 else save.station.nightmare = true;
                 SaveSystem.Write(save);
             }
@@ -618,10 +636,10 @@ namespace Nostravector
             if (magic != null && parts.TryGetValue(shot.light, out var blessed)) magic.Shine(() => blessed.actor.ground, true);
             float length = shot.lines.Length == 0 ? shot.seconds : 0f;
             var clips = new AudioClip[shot.lines.Length];
-            for (int i = 0; i < clips.Length; i++) { clips[i] = Resources.Load<AudioClip>("Nightmare/" + shot.lines[i].clip); length += Length(clips[i], shot.lines[i].text) + shot.lines[i].pause; }
+            for (int i = 0; i < clips.Length; i++) { clips[i] = Resources.Load<AudioClip>(shot.lines[i].clip.Contains("/") ? shot.lines[i].clip : "Nightmare/" + shot.lines[i].clip); length += Length(clips[i], shot.lines[i].text) + shot.lines[i].pause; }
             stage = dt => { foreach (var p in parts.Values) if (p.actor.gameObject.activeSelf) Act(p, dt); };
             parts.TryGetValue(shot.follow, out var followed);
-            Glide(shot.From, shot.To, shot.At, shot.angle, length, shot.Look, followed);
+            Glide(shot.From, shot.To, shot.At, shot.angle, length, shot.Look, followed, shot.rides);
             if (magic != null) magic.war = shot.storm;
             roll = shot.roll * Calm;
             if (file.plain && black > 0.5f) Fade(0f, 1.1f); else Darken(false);
@@ -650,17 +668,21 @@ namespace Nostravector
                 yield break;
             }
 
+            // The name of a place is gone before the next picture, whoever is still speaking
+            if (card) StartCoroutine(After(4.4f, () => ui.Chapter(false)));
             for (int i = 0; i < shot.lines.Length && !skip; i++)
             {
                 var line = shot.lines[i];
-                parts.TryGetValue(line.who, out var speaker);
+                // Somebody else may be speaking with their mouth
+                bool borrowed = mouths.TryGetValue(line.who, out string mouth);
+                parts.TryGetValue(borrowed ? mouth : line.who, out var speaker);
                 int n = i, done = 0;
                 float said = Length(clips[i], line.text);
                 float When(NightmareFile.Act a) => a.after ? said + a.at : a.at;
                 var due = Array.FindAll(shot.acts, a => a.line == n);
                 Array.Sort(due, (a, b) => When(a).CompareTo(When(b)));
                 if (speaker != null) speaker.speaking = true;
-                yield return Say(speaker?.role.who ?? (heard.TryGetValue(line.who, out var unseen) ? unseen : ""), line.text, clips[i], speaker?.actor.Body, line.pause, line.turns, t =>
+                yield return Say((borrowed ? null : speaker?.role.who) ?? (heard.TryGetValue(line.who, out var unseen) ? unseen : ""), line.text, clips[i], speaker?.actor.Body, line.pause, line.turns, t =>
                 {
                     while (done < due.Length && t >= When(due[done])) Do(due[done++]);
                     if (line.loud) jolt = Mathf.Max(jolt, 0.14f + 0.10f * Mathf.PerlinNoise(t * 9f, 3f));
@@ -693,6 +715,11 @@ namespace Nostravector
             p.bowing = p.unhurt = p.rising = p.lifts = false;
             p.lifted = 0f;
             a.raise = 0f;
+            // Whoever hangs there already does not have to be lifted again
+            p.lift = place.pose == "held" ? 0.52f : place.pose == "impaled" ? 0.24f : 0f;
+            if (Array.IndexOf(Holds, place.pose) >= 0 && place.pose != "plead" && place.pose != "cower") p.gesture = 1f;
+            p.snap = 0f;
+            if (p.role.stare.Length > 0 && !p.role.self) { p.possessed = place.possessed; a.Body.Possess(place.possessed ? 0.10f : 0f, place.possessed); }
             if (p.gun != null) p.gun.gameObject.SetActive(!place.bare && place.pose != "sky");
             p.rest = Random.Range(0.1f, 0.9f);
             p.sweep?.End();
@@ -767,6 +794,8 @@ namespace Nostravector
                 a.hunch += place.hunch;
                 a.headPitch += place.pitch;
                 a.headYaw += place.turn;
+                // The neck, bent to one side the way Sevirrus did it
+                if (p.snap > 0f) { float bent = Mathf.Sin(Mathf.Clamp01(p.snap / 0.7f) * Mathf.PI); a.sway += 11f * bent; a.headYaw += 26f * bent; a.headPitch -= 7f * bent; }
             }
             Gesture(p, dt);
             if (p.lifts)
@@ -848,6 +877,7 @@ namespace Nostravector
         void Gesture(Part p, float dt)
         {
             var a = p.actor;
+            if (Grips(p, dt)) return;
             if (Array.IndexOf(Gestures, p.place.pose) < 0) { a.raise = p.gun != null && p.gun.gameObject.activeSelf ? 0.45f : 0f; return; }
             p.gesture = Mathf.MoveTowards(p.gesture, 1f, dt / 0.9f);
             float k = Mathf.SmoothStep(0f, 1f, p.gesture), t = Time.time + p.seed, small = Mathf.Sin(t * 1.3f) * 3f + (p.speaking ? Mathf.Sin(t * 3.7f) * 3f : 0f);
@@ -957,6 +987,7 @@ namespace Nostravector
                 if (!rift.opened) Swallow(rift.transform.position, 0.4f);
                 return;
             }
+            if (Grasps(act)) return;
             if (act.act == "omen") { if (aurora != null) aurora.redTo = 1f; Sound(thunder, 0.7f); Sound(warp, 0.6f); jolt = Mathf.Max(jolt, 0.5f); return; }
             if (act.act == "slow") { slowed = act.seconds; return; }
             if (act.act == "shatter")
@@ -1407,7 +1438,7 @@ namespace Nostravector
         /// <summary>The music sinks away, and something else comes up in its place.</summary>
         IEnumerator Change(string to)
         {
-            var next = to.Length > 0 ? Resources.Load<AudioClip>("Nightmare/" + to) : theme;
+            var next = to.Length > 0 ? Resources.Load<AudioClip>(to.Contains("/") ? to : "Nightmare/" + to) : theme;
             if (next == null || next == song) yield break;
             song = next;
             louder = 0f;
@@ -1612,9 +1643,10 @@ namespace Nostravector
             edge.intensity.Override(0.38f + 0.10f * beat * Mathf.Max(Calm, 0.3f));
             split.intensity.Override(Mathf.Clamp01(0.08f + 0.18f * beat + jolt * 0.7f) * Calm);
             camera_?.Invoke(dt);
+            Grasped(dt);
         }
 
-        void Glide(Vector3 from, Vector3 to, Vector3 at, float angle, float seconds, Vector3? atLast = null, Part along = null)
+        void Glide(Vector3 from, Vector3 to, Vector3 at, float angle, float seconds, Vector3? atLast = null, Part along = null, bool rides = false)
         {
             float t = 0f;
             var start = along != null ? along.actor.ground : Vector3.zero;
@@ -1624,7 +1656,8 @@ namespace Nostravector
                 t += dt;
                 float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / Mathf.Max(seconds, 0.1f)) * 0.5f + 0.25f) * 1.4545f - 0.2273f;
                 if (Calm <= 0f) k = 1f;
-                if (along != null) gone = Vector3.Lerp(gone, along.actor.ground - start, 1f - Mathf.Exp(-dt * 9f));
+                if (along != null) gone = Vector3.Lerp(gone, along.actor.ground - start, rides ? 1f : 1f - Mathf.Exp(-dt * 9f));
+                if (rides) { Aim(Vector3.Lerp(from, to, k) + gone, (atLast.HasValue ? Vector3.Lerp(at, atLast.Value, k) : at) + gone, angle, at + gone); return; }
                 Aim(Vector3.Lerp(from, to, k) + gone * 0.55f, (atLast.HasValue ? Vector3.Lerp(at, atLast.Value, k) : at) + gone * 0.85f, angle, at + gone * 0.85f);
             };
         }
@@ -1679,6 +1712,8 @@ namespace Nostravector
             foreach (var pair in sets) pair.Value.gameObject.SetActive(pair.Key == set);
             reckoning = sets[set].GetComponentInChildren<Reckoning>();
             tide = sets[set].GetComponentInChildren<Tide>();
+            bunker = sets[set].GetComponentInChildren<Bunker>();
+            if (bunker != null) { bunker.steady = false; bunker.Open = false; }
             revival = sets[set].GetComponentInChildren<Revival>();
             dark = set == NightmareSets.Conqrix || set == NightmareSets.Tribes || set == NightmareSets.Landed || set == NightmareSets.Empire;
             mood = NightmareSets.Of(set);

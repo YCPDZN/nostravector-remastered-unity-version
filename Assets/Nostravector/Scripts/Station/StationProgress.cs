@@ -81,11 +81,19 @@ namespace Nostravector
         public int pontifexHunts, sisterHunts;
         /// <summary>The choices that will be remembered, by the names in Core/Fate.cs.</summary>
         public List<string> chosenWell = new List<string>(), chosenBadly = new List<string>();
-        /// <summary>Chapter III: Thomas Hawthorne is beaten, and the ridge is behind the main menu again. Nothing sets it yet; his last fight will.</summary>
+        /// <summary>Chapter III: Thomas Hawthorne is dead, and the ridge is behind the main menu again. NightmareDirector.cs sets it.</summary>
         public bool hawthorneBeaten;
+        /// <summary>
+        /// Chapter III, the War of Restoration: Hak Chompjak has called it; Hawthorne has raged, and Silas Brennan has left him; Nox Imperia
+        /// stands with them; Charon and Kizna have come along; Alexia Erisconos is beaten, and her sister has Eris again; Thomas Hawthorne
+        /// is on his knees; and Sol is free. NightmareDirector.cs sets those that end with a film.
+        /// </summary>
+        public bool warCalled, fractured, noxAllied, robotsAlong, alexiaBeaten, erisFree, hawthorneDown, solFree;
+        /// <summary>From the call to the end of it.</summary>
+        public bool AtWar => warCalled && !solFree;
         /// <summary>Chapter IV: after the ambush they lay as dead for two years, and those are over. Nothing sets it yet; the ambush will.</summary>
         public bool timeSkip;
-        /// <summary>The siege of Sol: Silas Brennan has broken with Hawthorne, and Venus is Nox Imperia's. Nothing sets it yet; the siege will.</summary>
+        /// <summary>The siege of Sol: Silas Brennan has broken with Hawthorne, and Venus is Nox Imperia's. NightmareDirector.cs sets it.</summary>
         public bool noxImperia;
         /// <summary>
         /// They were Terra Imperia's and have left it: James Brown below the research station, Tigris on the Cygnus Terra Imperius, Malia de Toro and

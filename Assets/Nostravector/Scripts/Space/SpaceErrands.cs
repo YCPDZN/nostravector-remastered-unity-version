@@ -201,7 +201,7 @@ namespace Nostravector
             // One in a frame, so that nobody notices
             if (reactor != null)
             {
-                if (!Puts("charon", reactor, new Vector3(-0.9f, 0f, 3.5f), 0f, true, CompanionFile.Get("charon").Look(catalog))) Puts("kizna", reactor, new Vector3(1.5f, 0f, 3.1f), 0f, true, CompanionFile.Get("kizna").Look(catalog));
+                if (!save.station.robotsAlong && !Puts("charon", reactor, new Vector3(-0.9f, 0f, 3.5f), 0f, true, CompanionFile.Get("charon").Look(catalog))) Puts("kizna", reactor, new Vector3(1.5f, 0f, 3.1f), 0f, true, CompanionFile.Get("kizna").Look(catalog));
             }
             else if (city != null) Citizens();
             else if (court != null && (court.position - feet).sqrMagnitude < 200f * 200f)
@@ -209,7 +209,9 @@ namespace Nostravector
                 bool put = ToEris && Puts("nyrexia", court, new Vector3(3.4f, 0f, -26f), 0f, true, CompanionFile.Get("nyrexia").Look(catalog), "weapon.spear.eris")
                     // Alexia is banished until she takes the place of her sister
                     || !save.station.hakCalled && !save.station.erisFallen && Puts("vishara", court, new Vector3(0f, 0f, -28.3f), 0f, false, Of_(Species.Erisian, "Vishara"))
-                    || save.station.erisFallen && Puts("alexia", court, new Vector3(0f, 0f, -28.3f), 0f, false, Of_(Species.Erisian, "Alexia"));
+                    || save.station.erisFree && Puts("vishara", court, new Vector3(0f, 0f, -28.3f), 0f, false, Of_(Species.Erisian, "Vishara"))
+                    // While they lay siege to her she is in her base, and not at court
+                    || save.station.erisFallen && !save.station.erisFree && !save.station.robotsAlong && Puts("alexia", court, new Vector3(0f, 0f, -28.3f), 0f, false, Of_(Species.Erisian, "Alexia"));
                 for (int i = 0; i < Citadel.Guards.Length && !put; i++)
                 {
                     var (at, turn) = Citadel.Guards[i];
@@ -243,6 +245,7 @@ namespace Nostravector
         {
             if (on == null) return;
             FortMark(from);
+            PostMark(from);
             if (on == Eris && Warned)
             {
                 var at = transform.rotation * (Vector3)(float3)(CourtAt(on) - here);
@@ -272,7 +275,8 @@ namespace Nostravector
                 if (near_) mark(CityAt(j), 0f, ToAudience ? "Karribassa  \u00b7  Hak Chompjak" : "Karribassa", ToAudience || ToBase ? Gold : Royal); else mark(j.at, j.radius, ToBase ? "Janira Prime  \u00b7  The blockade" : "Janira Prime  \u00b7  Hak Chompjak", Gold);
                 if (ToBase && near_) mark(FortAt(j), 0f, "Terra Imperia\u2019s base", Blood_);
             }
-            if (ToMoon && Moon is Heavens.Body c) mark(c.at, c.radius, "Charon  \u00b7  Main quest", Gold);
+            WarMark(mark);
+            if ((ToCharon || ToReturn) && Moon is Heavens.Body c) mark(c.at, c.radius, "Charon  \u00b7  Main quest", Gold);
             if (!ToEris || !(Eris is Heavens.Body e)) return;
             bool seen = Vector3.Dot((Vector3)(float3)math.normalize(here - e.at), Erisconos.Way) > e.radius / (float)math.length(here - e.at) * 0.96f;
             if (seen) mark(CourtAt(e), 0f, "Citadel el Erisconos  \u00b7  Nyrexia", Violet); else mark(e.at, e.radius, "Eris  \u00b7  Side quest", Violet);
@@ -284,6 +288,7 @@ namespace Nostravector
         void Court_(ref string offer, ref Action does, float toShip)
         {
             if (on == null || !Warned || airborne || Mathf.Abs(height) > 1f) return;
+            if (Posts_(ref offer, ref does)) return;
             if (on == Moon && Near_("charon", "kizna", 4.2f)) { offer = "Talk to Charon and Kizna"; does = () => StartCoroutine(Robots()); }
             else if (on == Janira)
             {
@@ -432,6 +437,7 @@ namespace Nostravector
         IEnumerator Robots()
         {
             if (ToReturn) { yield return Returns(); yield break; }
+            if (ToRobots) { yield return Recruits_(); yield break; }
             bool fresh = !save.station.charonMet;
             var lines = fresh ? Erisconos.Robots : Erisconos.Later;
             Attends(true);

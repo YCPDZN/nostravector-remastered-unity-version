@@ -87,6 +87,9 @@ namespace Nostravector
         public Species species;
         public Color32 colour;
         public int from = 3, until = 5;
+        /// <summary>Some come and go with the story. Null for those who are always there.</summary>
+        public Func<StationProgress, bool> there;
+        public bool Lives(int chapter, StationProgress story) => chapter >= from && chapter <= until && (there == null || story != null && there(story));
         /// <summary>Who governs its worlds.</summary>
         public string[] governors = Array.Empty<string>();
 
@@ -98,10 +101,13 @@ namespace Nostravector
             new Faction { id = "catharsis", name = "The Catharsis", flag = "The Catharsis", people = "Catharsis", fleet = "Catharsis", species = Species.Human, colour = new Color32(227, 36, 47, 255), until = 4, governors = new[] { "Herald Vyx", "Herald Ossen" } },
             new Faction { id = "sol", name = "Human Federation of Sol", flag = "Human Federation of Sol", people = "Human", fleet = "Federation Navy", capital = "sol/mars", species = Species.Human, colour = new Color32(63, 134, 255, 255), governors = new[] { "Marshal Okafor", "Marshal Brandt", "Marshal Reyes" } },
             new Faction { id = "erisian", name = "The Erisian Empire", flag = "The Erisian Empire", people = "Erisian", fleet = "Erisian Guard", capital = "sol/eris", species = Species.Erisian, colour = new Color32(255, 111, 196, 255), governors = new[] { "Lady Seraveth", "Lord Aldrecai", "Lady Ysmira" } },
-            new Faction { id = Imperia, name = "Terra Imperia", flag = "Terra Imperia", people = "Human", fleet = "Terra Imperia", capital = "sol/venus", species = Species.Human, colour = new Color32(31, 196, 160, 255), until = 3, governors = new[] { "Aurelian Voss", "Septimus Crane" } },
+            new Faction { id = Imperia, name = "Terra Imperia", flag = "Terra Imperia", people = "Human", fleet = "Terra Imperia", capital = "sol/venus", species = Species.Human, colour = new Color32(31, 196, 160, 255), until = 3, there = s => !s.hawthorneBeaten, governors = new[] { "Aurelian Voss", "Septimus Crane" } },
+            new Faction { id = Nox, name = "Nox Imperia", flag = "Nox Imperia", people = "Human", fleet = "Nox Imperia", capital = "sol/venus", species = Species.Human, colour = new Color32(58, 170, 255, 255), there = s => s.noxImperia, governors = new[] { "Silas Brennan" } },
+            new Faction { id = Exiles, name = "The Erisian Resistance", flag = "The Erisian Resistance", people = "Erisian", fleet = "Erisian Resistance", species = Species.Erisian, colour = new Color32(201, 154, 224, 255), until = 3, there = s => s.warCalled && !s.erisFree },
+            new Faction { id = Humans, name = "The Human Resistance", flag = "The Human Resistance", people = "Human", fleet = "Human Resistance", species = Species.Human, colour = new Color32(159, 208, 255, 255), until = 3, there = s => s.warCalled && !s.hawthorneBeaten },
             new Faction { id = "order", name = "The Order of Archamus", flag = "The Order of Archamus", people = "Archamite", fleet = "Order of Archamus", capital = "malana/archiostal", species = Species.Grek, colour = new Color32(255, 211, 106, 255), until = 3, governors = new[] { "Brother Om-Tesh", "Sister Ur-Ven" } }
         };
-        public const string Imperia = "imperia";
+        public const string Imperia = "imperia", Nox = "nox", Exiles = "erisres", Humans = "humres";
         public static Faction Get(string id) => Array.Find(All, f => f.id == id);
         /// <summary>Whose flag that is, or null for nobody's.</summary>
         public static Faction Of(string flag, int chapter) => Array.Find(All, f => chapter >= f.from && chapter <= f.until && flag != null && flag.StartsWith(f.flag, StringComparison.Ordinal));
@@ -160,7 +166,7 @@ namespace Nostravector
         public Statecraft State => save.space.state ??= new Statecraft();
         public int Chapter => ChapterOf(save);
         static int ChapterOf(ExpeditionSave save) => Mathf.Clamp(save.chapter, 3, 5);
-        bool Lives(Faction f) => f != null && Chapter >= f.from && Chapter <= f.until;
+        bool Lives(Faction f) => f != null && f.Lives(Chapter, save.station);
 
         public string Realm => Named(save);
         static string Named(ExpeditionSave save) => string.IsNullOrEmpty(save.space?.state?.realm) ? "The Wanderer\u2019s Dominion" : save.space.state.realm;
@@ -187,20 +193,21 @@ namespace Nostravector
         public string Head(Faction f) => f.id switch
         {
             "chompy" => "Emperor Hak Chompjak V", "timpur" => "Timpur IV, First Consul, answering to Aridaxx", "grek" => Chapter >= 4 ? "Archamus and Am-Grek, co-leaders" : "Am-Grek, High Hierarch", "catharsis" => "Lord Zark",
-            "sol" => "President Darius Ancin", "erisian" => save.station.erisFallen && Chapter == 3 ? "Alexia Erisconos, usurper" : "Vishara Erisconos, Matriarch", Faction.Imperia => "Thomas Hawthorne, Grand Imperarch", _ => "Archamus"
+            "sol" => "President Darius Ancin", "erisian" => Usurped(save) ? "Alexia Erisconos, usurper" : "Vishara Erisconos, Matriarch", Faction.Imperia => "Thomas Hawthorne, Grand Imperarch", Faction.Nox => "Silas Brennan", Faction.Exiles => "Vishara Erisconos, Matriarch in exile", Faction.Humans => "Darius Ancin, President in exile", _ => "Archamus"
         };
         public string Leader(Faction f) => Treaty(f) is Treaty { terms: Terms.Vassal, leader: { Length: > 0 } who } ? $"{Companion(who)}, your companion" : Head(f);
         static string Companion(string id) => CompanionFile.Get(id)?.name ?? id;
 
         /// <summary>Why nobody can go to war with them, or null.</summary>
         public string Locked(Faction f) => f.id == Faction.Imperia ? "Hawthorne does not wait to be asked. When Terra Imperia\u2019s war comes, it will be he who declares it."
+            : f.id is Faction.Nox or Faction.Exiles or Faction.Humans ? $"{f.name} fights beside you against Terra Imperia."
             : f.id == "catharsis" && Chapter == 4 ? "Lord Zark cannot be beaten yet. The Catharsis stands until the siege of Carax." : null;
 
         /// <summary>Who comes when they call: the Emperor's puppets, and the Emperor for his puppets.</summary>
         public IEnumerable<Faction> Beside(Faction f)
         {
             var bloc = new List<string> { "chompy", "timpur" };
-            if (!(save.station.erisFallen && Chapter == 3)) bloc.Add("erisian");
+            if (!Usurped(save)) bloc.Add("erisian");
             return bloc.Contains(f.id) ? bloc.Where(id => id != f.id).Select(Faction.Get).Where(o => Lives(o) && Of(o) == Terms.None && War(o) == null) : Enumerable.Empty<Faction>();
         }
 
@@ -494,6 +501,16 @@ namespace Nostravector
 
         // ------------------------------------------------------------ flags
 
+        /// <summary>The story has moved on: whoever is gone is at war with nobody, and the flags are laid out again.</summary>
+        public void Flies()
+        {
+            State.wars.RemoveAll(w => !Lives(Faction.Get(w.with)));
+            Fly(save);
+        }
+
+        /// <summary>Alexia Erisconos sits on her sister's throne.</summary>
+        static bool Usurped(ExpeditionSave save) => save.station?.erisFallen == true && !save.station.erisFree && ChapterOf(save) == 3;
+
         /// <summary>
         /// Lays all of it over the flags of the story: on the maps, on the phone and wherever a realm is named. Who lives somewhere and how a
         /// place is built goes by the flag of the story as before.
@@ -505,8 +522,19 @@ namespace Nostravector
             Galaxy.Fly(flags, colours);
             if (save == null || save.chapter < 3) return;
             int chapter = ChapterOf(save);
-            bool fallen = chapter == 3 && save.station?.erisFallen == true;
+            bool fallen = Usurped(save);
             if (fallen) foreach (var l in Lands(Faction.Get("erisian"), chapter)) flags[l.world] = "The Erisian Empire \u00b7 puppet of Terra Imperia";
+            var story = save.station;
+            if (story != null && story.noxImperia && Galaxy.Get("sol") is StarSystem sol)
+            {
+                // Venus is Silas Brennan's, and once Hawthorne is dead the rest of what he held in Sol is the Federation's again
+                foreach (var w in sol.worlds)
+                {
+                    if (w.id == "venus") flags[w] = "Nox Imperia \u00b7 held by Silas Brennan";
+                    else if (chapter == 3 && story.hawthorneBeaten && Faction.Of(w.Native(chapter), chapter)?.id == Faction.Imperia) flags[w] = "Human Federation of Sol \u00b7 restored";
+                }
+                colours["Nox Imperia"] = Faction.Get(Faction.Nox).colour;
+            }
             var s = save.space?.state;
             if (s == null || s.wars == null || s.treaties == null || s.worlds == null) return;
             string realm = Named(save);

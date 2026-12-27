@@ -1,0 +1,799 @@
+{
+ "plain": true,
+ "gentle": true,
+ "ink": "#EDA8D4",
+ "flare": "#C79BFF",
+ "tint": "#F0E8FF",
+ "lit": "#C27DFF",
+ "dim": "#6FDCFF",
+ "faded": 2,
+ "pulse": 0.95,
+ "haze": 0.24,
+ "song": "ChildOfEris",
+ "cast": [
+  {
+   "id": "alexia",
+   "who": "ALEXIA ERISCONOS",
+   "file": "nyrexia",
+   "wears": "alexia"
+  },
+  {
+   "id": "vishara",
+   "who": "VISHARA ERISCONOS",
+   "file": "nyrexia",
+   "wears": "vishara"
+  },
+  {
+   "id": "g1",
+   "species": "Erisian",
+   "female": false,
+   "arms": "weapon.spear.eris",
+   "armour": "#E8E4F2",
+   "trim": "#F08CC8"
+  },
+  {
+   "id": "g2",
+   "species": "Erisian",
+   "female": true,
+   "arms": "weapon.spear.eris",
+   "armour": "#E8E4F2",
+   "trim": "#F08CC8"
+  },
+  {
+   "id": "you",
+   "self": true
+  },
+  {
+   "id": "tom",
+   "species": "Human",
+   "outfit": "Thomas",
+   "face": "Thomas",
+   "style": "Swept",
+   "only": "orion-thomas"
+  }
+ ],
+ "shots": [
+  {
+   "set": "citadel",
+   "from": [
+    2.8,
+    2.7,
+    3.6
+   ],
+   "to": [
+    2.0,
+    2.0,
+    1.2
+   ],
+   "at": [
+    0,
+    1.5,
+    -9.4
+   ],
+   "angle": 52,
+   "place": [
+    {
+     "id": "alexia",
+     "x": 0,
+     "z": -9.4,
+     "yaw": 0,
+     "pose": "knees",
+     "bare": true
+    },
+    {
+     "id": "vishara",
+     "x": 0,
+     "z": 4.6,
+     "yaw": 180,
+     "toX": 0,
+     "toZ": -1.2,
+     "speed": 1.1,
+     "bare": true
+    },
+    {
+     "id": "you",
+     "x": 1.9,
+     "z": 6.2,
+     "yaw": 180,
+     "toX": 1.9,
+     "toZ": 1.2,
+     "speed": 1.0
+    },
+    {
+     "id": "tom",
+     "x": 3.2,
+     "z": 6.8,
+     "yaw": 180,
+     "toX": 3.2,
+     "toZ": 1.8,
+     "speed": 1.0,
+     "only": "orion-thomas"
+    },
+    {
+     "id": "g1",
+     "x": -2.4,
+     "z": -11.6,
+     "yaw": 28
+    },
+    {
+     "id": "g2",
+     "x": 2.4,
+     "z": -11.6,
+     "yaw": -28
+    }
+   ],
+   "seconds": 5.4,
+   "acts": [
+    {
+     "line": 0,
+     "at": 0,
+     "act": "song",
+     "whom": "ChildOfEris"
+    }
+   ],
+   "small": "ERIS  ·  THE CITADEL EL ERISCONOS",
+   "big": "VISHARA COMES FOR HER SISTER"
+  },
+  {
+   "set": "citadel",
+   "from": [
+    1.55,
+    1.0,
+    -7.5
+   ],
+   "to": [
+    1.15,
+    1.05,
+    -7.8
+   ],
+   "at": [
+    0,
+    1.05,
+    -9.4
+   ],
+   "angle": 38,
+   "place": [
+    {
+     "id": "alexia",
+     "x": 0,
+     "z": -9.4,
+     "yaw": 0,
+     "pose": "knees",
+     "bare": true,
+     "pitch": -10
+    },
+    {
+     "id": "vishara",
+     "x": 0,
+     "z": -3.2,
+     "yaw": 180,
+     "toX": 0,
+     "toZ": -6.6,
+     "speed": 0.9,
+     "bare": true
+    },
+    {
+     "id": "g1",
+     "x": -2.4,
+     "z": -11.6,
+     "yaw": 28
+    },
+    {
+     "id": "g2",
+     "x": 2.4,
+     "z": -11.6,
+     "yaw": -28
+    }
+   ],
+   "lines": [
+    {
+     "who": "alexia",
+     "text": "NO! DO NOT LOOK AT ME LIKE THAT, VISHARA! NOT YOU! NOT AFTER EVERYTHING I DID TO ESCAPE THAT LOOK!",
+     "clip": "Sister_1",
+     "pause": 0.35,
+     "loud": true
+    }
+   ]
+  },
+  {
+   "set": "citadel",
+   "from": [
+    2.6,
+    1.3,
+    -12.4
+   ],
+   "to": [
+    1.9,
+    1.25,
+    -11.8
+   ],
+   "at": [
+    0,
+    1.1,
+    -8.4
+   ],
+   "angle": 44,
+   "place": [
+    {
+     "id": "alexia",
+     "x": 0,
+     "z": -9.4,
+     "yaw": 0,
+     "pose": "knees",
+     "bare": true
+    },
+    {
+     "id": "vishara",
+     "x": 0,
+     "z": -6.6,
+     "yaw": 180,
+     "bare": true
+    },
+    {
+     "id": "you",
+     "x": 1.5,
+     "z": -1.6,
+     "yaw": 180
+    },
+    {
+     "id": "tom",
+     "x": 2.9,
+     "z": -1.2,
+     "yaw": 192,
+     "only": "orion-thomas"
+    }
+   ],
+   "lines": [
+    {
+     "who": "alexia",
+     "text": "I HAD THE THRONE! I HAD THE FLEETS! FOR ONCE, THEY SPOKE MY NAME WITHOUT ASKING WHERE MY SISTER WAS! AND NOW YOU HAVE COME TO TAKE EVEN THAT FROM ME!",
+     "clip": "Sister_2",
+     "pause": 0.35,
+     "loud": true
+    }
+   ]
+  },
+  {
+   "set": "citadel",
+   "from": [
+    -1.4,
+    1.75,
+    -4.4
+   ],
+   "to": [
+    -1.1,
+    1.7,
+    -5.0
+   ],
+   "at": [
+    0,
+    0.95,
+    -9.2
+   ],
+   "angle": 42,
+   "place": [
+    {
+     "id": "alexia",
+     "x": 0,
+     "z": -9.4,
+     "yaw": 0,
+     "pose": "knees",
+     "bare": true,
+     "pitch": -12
+    },
+    {
+     "id": "vishara",
+     "x": 0,
+     "z": -6.6,
+     "yaw": 180,
+     "bare": true
+    },
+    {
+     "id": "g1",
+     "x": -2.4,
+     "z": -11.6,
+     "yaw": 28
+    },
+    {
+     "id": "g2",
+     "x": 2.4,
+     "z": -11.6,
+     "yaw": -28
+    }
+   ],
+   "lines": [
+    {
+     "who": "alexia",
+     "text": "HAWTHORNE PROMISED ME I WOULD NEVER HAVE TO STAND IN YOUR SHADOW AGAIN! I GAVE HIM OUR WORLDS! I GAVE HIM EVERYTHING, AND HE LEFT ME HERE TO LOSE IT ALONE!",
+     "clip": "Sister_3",
+     "pause": 0.35,
+     "loud": true
+    }
+   ]
+  },
+  {
+   "set": "citadel",
+   "from": [
+    0.75,
+    0.95,
+    -7.95
+   ],
+   "to": [
+    0.55,
+    0.98,
+    -8.15
+   ],
+   "at": [
+    0,
+    1.0,
+    -9.4
+   ],
+   "angle": 36,
+   "place": [
+    {
+     "id": "alexia",
+     "x": 0,
+     "z": -9.4,
+     "yaw": 0,
+     "pose": "knees",
+     "bare": true,
+     "pitch": -14
+    },
+    {
+     "id": "vishara",
+     "x": 0,
+     "z": -6.6,
+     "yaw": 180,
+     "bare": true
+    }
+   ],
+   "lines": [
+    {
+     "who": "alexia",
+     "text": "SAY SOMETHING! SCREAM AT ME! TELL ME YOU HATE ME! I CANNOT BEAR YOU STANDING THERE AS THOUGH I AM ALREADY NOTHING TO YOU!",
+     "clip": "Sister_4",
+     "pause": 0.35,
+     "loud": true
+    }
+   ]
+  },
+  {
+   "set": "citadel",
+   "from": [
+    1.1,
+    1.25,
+    -5.7
+   ],
+   "to": [
+    0.85,
+    1.15,
+    -6.1
+   ],
+   "at": [
+    0,
+    0.85,
+    -7.8
+   ],
+   "angle": 40,
+   "place": [
+    {
+     "id": "alexia",
+     "x": 0,
+     "z": -7.8,
+     "yaw": 0,
+     "pose": "knees",
+     "bare": true,
+     "pitch": -16
+    },
+    {
+     "id": "vishara",
+     "x": 0,
+     "z": -6.6,
+     "yaw": 180,
+     "bare": true
+    },
+    {
+     "id": "g1",
+     "x": -2.4,
+     "z": -11.6,
+     "yaw": 28
+    },
+    {
+     "id": "g2",
+     "x": 2.4,
+     "z": -11.6,
+     "yaw": -28
+    }
+   ],
+   "lines": [
+    {
+     "who": "alexia",
+     "text": "I AM YOUR SISTER! YOU CANNOT JUST CUT ME OUT OF YOUR LIFE! PLEASE, VISHARA! PLEASE! DO NOT LET THIS BE ALL THAT IS LEFT OF ME!",
+     "clip": "Sister_5",
+     "pause": 0.8,
+     "loud": true
+    }
+   ]
+  },
+  {
+   "set": "citadel",
+   "from": [
+    -1.3,
+    1.5,
+    -9.4
+   ],
+   "to": [
+    -0.95,
+    1.55,
+    -8.7
+   ],
+   "at": [
+    0,
+    1.62,
+    -6.4
+   ],
+   "angle": 36,
+   "place": [
+    {
+     "id": "alexia",
+     "x": 0,
+     "z": -7.6,
+     "yaw": 0,
+     "pose": "knees",
+     "bare": true
+    },
+    {
+     "id": "vishara",
+     "x": 0,
+     "z": -6.4,
+     "yaw": 180,
+     "bare": true,
+     "pose": "rage"
+    },
+    {
+     "id": "you",
+     "x": 1.5,
+     "z": -1.6,
+     "yaw": 180
+    },
+    {
+     "id": "tom",
+     "x": 2.9,
+     "z": -1.2,
+     "yaw": 192,
+     "only": "orion-thomas"
+    }
+   ],
+   "lines": [
+    {
+     "who": "vishara",
+     "text": "YOU SOLD OUR PEOPLE TO HAWTHORNE, YOU SELFISH BITCH! YOU TURNED OUR HOME INTO HIS PRISON AND EXPECT ME TO COMFORT YOU BECAUSE YOU LOST YOUR THRONE?|I DISOWN YOU, ALEXIA! YOU ARE NO SISTER OF MINE! GUARDS, TAKE HER AWAY! GET OUT OF MY SIGHT!",
+     "clip": "Sister_6",
+     "pause": 0.35,
+     "loud": true
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 11.4,
+     "act": "pose",
+     "who": "vishara",
+     "whom": "point"
+    }
+   ]
+  },
+  {
+   "set": "citadel",
+   "from": [
+    2.5,
+    1.5,
+    -9.2
+   ],
+   "to": [
+    2.1,
+    1.5,
+    -8.7
+   ],
+   "at": [
+    0,
+    1.35,
+    -6.9
+   ],
+   "angle": 42,
+   "place": [
+    {
+     "id": "alexia",
+     "x": 0,
+     "z": -7.6,
+     "yaw": 0,
+     "pose": "knees",
+     "bare": true
+    },
+    {
+     "id": "vishara",
+     "x": 0,
+     "z": -6.4,
+     "yaw": 180,
+     "bare": true,
+     "pose": "rage"
+    },
+    {
+     "id": "g1",
+     "x": -2.4,
+     "z": -11.6,
+     "yaw": 28,
+     "toX": -1.0,
+     "toZ": -8.5,
+     "speed": 1.3
+    },
+    {
+     "id": "g2",
+     "x": 2.4,
+     "z": -11.6,
+     "yaw": -28,
+     "toX": 1.0,
+     "toZ": -8.5,
+     "speed": 1.3
+    }
+   ],
+   "lines": [
+    {
+     "who": "vishara",
+     "text": "DO NOT DARE ASK ME TO REMEMBER THAT WE ARE FAMILY! OUR PEOPLE HAD FAMILIES TOO! THE GUARDS WHO REFUSED YOUR ORDERS! THE PRISONERS WHO NEVER CAME HOME!|DID YOU REMEMBER THEM WHEN YOU HANDED HAWTHORNE THE KEYS?",
+     "clip": "Sister_7",
+     "pause": 0.35,
+     "loud": true
+    }
+   ]
+  },
+  {
+   "set": "citadel",
+   "from": [
+    3.2,
+    1.6,
+    -5.2
+   ],
+   "to": [
+    2.7,
+    1.6,
+    -5.6
+   ],
+   "at": [
+    0,
+    1.3,
+    -7.0
+   ],
+   "angle": 42,
+   "place": [
+    {
+     "id": "alexia",
+     "x": 0,
+     "z": -7.6,
+     "yaw": 0,
+     "pose": "knees",
+     "bare": true,
+     "pitch": 8,
+     "hunch": 8
+    },
+    {
+     "id": "vishara",
+     "x": 0,
+     "z": -6.4,
+     "yaw": 180,
+     "bare": true
+    },
+    {
+     "id": "g1",
+     "x": -0.95,
+     "z": -8.4,
+     "yaw": 22
+    },
+    {
+     "id": "g2",
+     "x": 0.95,
+     "z": -8.4,
+     "yaw": -22
+    }
+   ],
+   "lines": [
+    {
+     "who": "vishara",
+     "text": "I WOULD HAVE LISTENED TO YOUR ANGER! I WOULD HAVE FACED WHAT I DID WRONG! BUT YOU DID NOT COME TO ME AS A SISTER! YOU CAME WITH A BEAM AT MY BACK AND AN EMPIRE READY TO PUT CHAINS AROUND OUR WORLD!",
+     "clip": "Sister_8",
+     "pause": 0.35,
+     "loud": true
+    }
+   ]
+  },
+  {
+   "set": "citadel",
+   "from": [
+    -0.85,
+    1.62,
+    -7.9
+   ],
+   "to": [
+    -0.65,
+    1.64,
+    -7.65
+   ],
+   "at": [
+    0,
+    1.66,
+    -6.4
+   ],
+   "angle": 32,
+   "place": [
+    {
+     "id": "vishara",
+     "x": 0,
+     "z": -6.4,
+     "yaw": 180,
+     "bare": true,
+     "pose": "point"
+    },
+    {
+     "id": "alexia",
+     "x": 0,
+     "z": -7.6,
+     "yaw": 0,
+     "pose": "knees",
+     "bare": true
+    },
+    {
+     "id": "you",
+     "x": 1.5,
+     "z": -1.6,
+     "yaw": 180
+    },
+    {
+     "id": "tom",
+     "x": 2.9,
+     "z": -1.2,
+     "yaw": 192,
+     "only": "orion-thomas"
+    }
+   ],
+   "lines": [
+    {
+     "who": "vishara",
+     "text": "YOU WILL LIVE, ALEXIA! YOU WILL SIT IN YOUR CELL WHILE THE PEOPLE YOU BETRAYED REBUILD WHAT YOU HELPED DESTROY! THERE WILL BE NO THRONE, NO PARDON, AND NO HAWTHORNE COMING TO SAVE YOU!",
+     "clip": "Sister_9",
+     "pause": 0.6,
+     "loud": true
+    }
+   ]
+  },
+  {
+   "set": "citadel",
+   "from": [
+    0.7,
+    1.75,
+    -2.7
+   ],
+   "to": [
+    0.45,
+    1.72,
+    -3.7
+   ],
+   "at": [
+    -0.7,
+    1.45,
+    -7.6
+   ],
+   "angle": 44,
+   "place": [
+    {
+     "id": "alexia",
+     "x": -0.6,
+     "z": -8.2,
+     "yaw": -90,
+     "bare": true,
+     "hunch": 12,
+     "pitch": 18,
+     "toX": -8.6,
+     "toZ": -9.4,
+     "speed": 1.0
+    },
+    {
+     "id": "vishara",
+     "x": 0,
+     "z": -6.4,
+     "yaw": 180,
+     "bare": true
+    },
+    {
+     "id": "g1",
+     "x": -1.7,
+     "z": -7.6,
+     "yaw": -90,
+     "toX": -9.6,
+     "toZ": -8.6,
+     "speed": 1.0
+    },
+    {
+     "id": "g2",
+     "x": 0.5,
+     "z": -9.0,
+     "yaw": -90,
+     "toX": -7.6,
+     "toZ": -10.4,
+     "speed": 1.0
+    },
+    {
+     "id": "you",
+     "x": 1.5,
+     "z": -1.6,
+     "yaw": 180
+    },
+    {
+     "id": "tom",
+     "x": 2.9,
+     "z": -1.2,
+     "yaw": 192,
+     "only": "orion-thomas"
+    }
+   ],
+   "lines": [
+    {
+     "who": "vishara",
+     "text": "TAKE HER OUT OF THIS COURT! I WILL NOT HEAR ANOTHER EXCUSE!|WANDERER, ERIS WILL STAND WITH YOU AGAIN. NOW GO TO MERCURY, AND MAKE SURE HAWTHORNE NEVER DOES THIS TO ANOTHER WORLD!",
+     "clip": "Sister_10",
+     "pause": 1.2
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 3.7,
+     "act": "turn",
+     "who": "vishara",
+     "whom": "you"
+    }
+   ]
+  },
+  {
+   "set": "citadel",
+   "from": [
+    -0.35,
+    1.7,
+    -5.1
+   ],
+   "to": [
+    -0.2,
+    1.7,
+    -4.6
+   ],
+   "at": [
+    1.7,
+    1.45,
+    -1.5
+   ],
+   "angle": 40,
+   "place": [
+    {
+     "id": "vishara",
+     "x": 0,
+     "z": -6.4,
+     "yaw": 14,
+     "bare": true
+    },
+    {
+     "id": "you",
+     "x": 1.5,
+     "z": -1.6,
+     "yaw": 180
+    },
+    {
+     "id": "tom",
+     "x": 2.9,
+     "z": -1.2,
+     "yaw": 192,
+     "only": "orion-thomas"
+    }
+   ],
+   "seconds": 2.6
+  }
+ ]
+}

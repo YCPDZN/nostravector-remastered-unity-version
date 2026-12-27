@@ -25,6 +25,9 @@ namespace Nostravector
 
         /// <summary>Terra Imperia's black, for the capes of those who lead it. Nobody else has a say about the colour of theirs, and no save knows it.</summary>
         [NonSerialized] public UnityEngine.Color? cloak;
+        /// <summary>Somebody else's armour, painted over; and Silas Brennan, whom nobody has seen without his helmet.</summary>
+        [NonSerialized] public UnityEngine.Color? plate, edge;
+        [NonSerialized] public bool brennan;
         public static readonly UnityEngine.Color Imperial = new UnityEngine.Color32(0x15, 0x16, 0x1B, 0xFF);
 
         public WandererLook Clone() => (WandererLook)MemberwiseClone();

@@ -64,6 +64,7 @@ namespace Nostravector
         {
             foreach (var f in foes) Destroy(f.model.gameObject);
             foes.Clear();
+            Parts_wings();
             foreach (var g in guns) if (g.look != null) Destroy(g.look.gameObject);
             guns.Clear();
             foreach (var b in bolts) { b.left = 0f; b.look.Hide(); b.glow.Hide(); }
@@ -222,6 +223,7 @@ namespace Nostravector
             {
                 // Where a realm lives that they are at war with, its ships come more often than pirates, and pay no heed to what was paid to those
                 if (Prowling() is Faction hunter && (truce == space.system || !diplomacy.War(hunter).theirs || Random.value < 0.6f)) { Patrol(hunter); raidIn = diplomacy.War(hunter).theirs ? Random.Range(170f, 330f) : Random.Range(60f, 120f); }
+                else if (Contested) Raids_red();
                 else if (truce != space.system) Raid();
             }
 
@@ -230,6 +232,7 @@ namespace Nostravector
             if (keys.rocket) Send();
 
             for (int i = foes.Count - 1; i >= 0; i--) Steer(foes[i], dt);
+            Wings(dt);
             foreach (var g in guns) Aim(g, dt);
             Guard();
             Rockets(dt);

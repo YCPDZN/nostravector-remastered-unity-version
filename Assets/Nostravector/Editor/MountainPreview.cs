@@ -67,6 +67,21 @@ namespace Nostravector.EditorTools
         [UnityEditor.MenuItem(Siege_ + "7 Orion, if his son is dead", false, 6)] static void SiegeGrief() => SpacePreview.Roll(NightmareDirector.Grief);
         [UnityEditor.MenuItem(Siege_ + "Both of them have nearly had enough", false, 20)]
         static void SiegeNearly() { foreach (string who in new[] { "pont", "consort" }) { var one = Of(who); if (one != null) one.GetType().GetField("health", All).SetValue(one, 40f); } }
+        // The War of Restoration (Scripts/Space/SpaceWar.cs and SpaceSol.cs)
+        const string Sol_ = "Tools/Nostravector/The siege of Sol/";
+        [UnityEditor.MenuItem(Sol_ + "1 The call", false, 0)] static void WarCall() => Watch("warcall");
+        [UnityEditor.MenuItem(Sol_ + "2 The fracture", false, 1)] static void WarFracture() => SpacePreview.Roll(NightmareDirector.Fracture);
+        [UnityEditor.MenuItem(Sol_ + "3 Venus", false, 2)] static void WarVenus() => Watch("warvenus");
+        [UnityEditor.MenuItem(Sol_ + "4 Silas Brennan", false, 3)] static void WarSilas() => Watch("warsilas");
+        [UnityEditor.MenuItem(Sol_ + "5 Charon and Kizna", false, 4)] static void WarCharon() => Watch("warcharon");
+        [UnityEditor.MenuItem(Sol_ + "6 The siege of Eris", false, 5)] static void WarEris() => Watch("wareris");
+        [UnityEditor.MenuItem(Sol_ + "7 Alexia Erisconos", false, 6)] static void WarAlexia() => Watch("waralexia");
+        [UnityEditor.MenuItem(Sol_ + "8 No sister of mine", false, 7)] static void WarSister() => SpacePreview.Roll(NightmareDirector.Sister);
+        [UnityEditor.MenuItem(Sol_ + "9 The siege of Mercury", false, 8)] static void WarMercury() => Watch("warmercury");
+        [UnityEditor.MenuItem(Sol_ + "10 Thomas Hawthorne", false, 9)] static void WarHawthorne() => Watch("warhawthorne");
+        [UnityEditor.MenuItem(Sol_ + "11 The end of the Grand Imperarch", false, 10)] static void WarEnd() => SpacePreview.Roll(NightmareDirector.End);
+        [UnityEditor.MenuItem(Sol_ + "12 Sol is free", false, 11)] static void WarPeace() => Watch("warpeace");
+        [UnityEditor.MenuItem(Sol_ + "Whoever it is has nearly had enough", false, 30)] static void WarNearly() => Nearly();
         /// <summary>While it plays: through the curtain, and later on one blow from the end.</summary>
         [UnityEditor.MenuItem(Entry + "Go to him", false, 40)] static void Meets() => Do("feet", new Vector3(0f, 0f, 41f));
         [UnityEditor.MenuItem(Entry + "He has nearly had enough", false, 41)]

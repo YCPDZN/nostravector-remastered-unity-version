@@ -366,6 +366,7 @@ namespace Nostravector
             else if (far < 2600.0 && !pulsing && friends && !(foes.Count > 0 && far > 900.0)) { offer = $"Dock at {heavens.station.name}"; does = () => StartCoroutine(Dock()); }
             else if (near != null && near.pictured && room < near.radius * 0.30f && !pulsing && foes.Count == 0) { offer = save.station.jamesRisen ? "Set down on the Earth" : "Set down in New London"; does = () => { if (save.station.jamesRisen) Lands_where(); else StartCoroutine(Land(false)); }; }
             else if (OverHermit(near) && !pulsing && foes.Count == 0) { offer = "Land at Khazglar\u2019s hermitage"; does = () => StartCoroutine(Touch(near, Olympus.At(Olympus.Pad))); }
+            else if (OverPost(near) is Bastion below_ && !pulsing && foes.Count == 0) { offer = $"Land before {(below_ == Bastion.Venus ? "the base of Nox Imperia" : below_.name)}"; does = () => StartCoroutine(Touch(near, below_.At(Bastion.Pad))); }
             else if (OverCourt(near) && !pulsing && foes.Count == 0) { offer = "Land at the Citadel el Erisconos"; does = () => StartCoroutine(Touch(near, Erisconos.At(Erisconos.Pad))); }
             else if (OverCity(near) && !pulsing && foes.Count == 0) { offer = "Land in Karribassa"; does = () => StartCoroutine(Touch(near, Karribassa.At(Karribassa.Pad))); }
             else if (near != null && Landable(near) && room < 190f && !pulsing && foes.Count == 0)

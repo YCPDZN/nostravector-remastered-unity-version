@@ -88,7 +88,7 @@ namespace Nostravector
                 h.land = new Outland { system = heavens.system.id };
                 if (cave != null)
                 {
-                    h.world.name = cave.camp ? Siege.Name : cave.aboard ? Cygnus.Name : "Mountain";
+                    h.world.name = cave.camp ? cave.bastion.name : cave.aboard ? Cygnus.Name : "Mountain";
                     h.world.closed = cave.camp ? "Nobody builds in the middle of a siege" : cave.aboard ? "Nobody builds on a warship" : "Nobody builds inside the mountain";
                     h.world.floor = (_, _) => 0f;
                     h.world.berth = x => cave.down + cave.downWay * 2.4f;
@@ -187,6 +187,7 @@ namespace Nostravector
             if (b == Mars) Spot_(Olympus.Shelf, 47f);
             if (b == Eris) Spot_(Erisconos.Way, 102f);
             if (b == Janira) Spot_(Karribassa.Way, 156f);
+            else if (b.world != null && Bastion.On(b.world.id) is Bastion post_ && Stands(post_)) Spot_(post_.way, 100f);
             if (b == Moon && reactor != null) Spot_(reactorWay, 8.5f);
             if (spots.Count == 0) return null;
             var all = spots.ToArray();

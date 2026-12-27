@@ -36,8 +36,9 @@ namespace Nostravector
         public readonly bool deep;
         /// <summary>One of the decks of the Cygnus Terra Imperius, or her bridge (Cygnus.cs).</summary>
         public readonly bool aboard;
-        /// <summary>Terra Imperia's base on Janira Prime, under the open sky (Siege.cs).</summary>
+        /// <summary>One of the bases under the open sky (Bastion.cs), and which.</summary>
         public readonly bool camp;
+        public readonly Bastion bastion;
         public readonly List<Room> rooms = new List<Room>(), path = new List<Room>();
         public readonly List<Glow> glows = new List<Glow>();
         public readonly List<Thing> things = new List<Thing>();
@@ -58,9 +59,10 @@ namespace Nostravector
         {
             this.floor = floor;
             deep = floor == Crypt.Floor;
-            camp = floor == Siege.Floor;
+            bastion = Bastion.Of(floor);
+            camp = bastion != null;
             aboard = floor > Crypt.Floor && !camp;
-            look = camp ? Siege.Look : aboard ? Cygnus.Of(floor) : deep ? Crypt.Look : Olympus.Of(floor);
+            look = camp ? bastion.look : aboard ? Cygnus.Of(floor) : deep ? Crypt.Look : Olympus.Of(floor);
             throne = camp || floor is Olympus.Floors or Crypt.Floor or Cygnus.Bridge;
             var luck = new System.Random(9100 + floor * 7919);
             if (throne) Chamber(); else if (aboard) Berths(luck); else Maze(luck);

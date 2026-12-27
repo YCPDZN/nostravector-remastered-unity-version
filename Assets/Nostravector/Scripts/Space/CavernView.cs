@@ -140,7 +140,7 @@ namespace Nostravector
         static Vector3 Rest(Cavern cave)
         {
             // Out in the open there is always the evening sky
-            if (cave.camp) return new Vector3(0.92f, 0.74f, 0.86f);
+            if (cave.camp) return cave.bastion.rest;
             // Down in the ice only the lamps light it, and what is in the cracks stays there
             var c = (Color.Lerp(Color.Lerp(cave.look.lamp, cave.look.vein, cave.deep || cave.aboard ? 0.04f : 0.25f), Color.white, 0.42f) * 0.74f).linear;
             return new Vector3(c.r, c.g, c.b) * cave.look.light;
@@ -523,9 +523,9 @@ namespace Nostravector
                 // Out in the open the last of the sun is on everybody, from over the wall
                 if (cave.camp)
                 {
-                    key.transform.rotation = Quaternion.Euler(34f, 205f, 0f);
-                    key.color = new Color(1f, 0.72f, 0.60f);
-                    key.intensity = (1.7f + 1.4f * flash) * up;
+                    key.transform.rotation = Quaternion.Euler(cave.bastion.from);
+                    key.color = cave.bastion.light;
+                    key.intensity = (cave.bastion.strong + 1.4f * flash) * up;
                 }
             }
             var hand = root.TransformPoint(around + new Vector3(0f, 2.1f, 0f));
