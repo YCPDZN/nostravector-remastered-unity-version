@@ -26,7 +26,8 @@ namespace Nostravector
     }
 
     /// <summary>
-    /// The radio in the rovers. A station goes on sending while nobody listens, so whoever comes back to it is further into the
+    /// The radio of the Nostra, of the rovers and of the Jewel of Archamus. The Nostra's is on from the start, the others' only once somebody has
+    /// switched it on. Nothing plays anywhere else. A station goes on sending while nobody listens, so whoever comes back to it is further into the
     /// programme. For another station: put its recordings into Resources/Radio and add it to the list below. The rest finds it there.
     /// </summary>
     public class Radio : MonoBehaviour
@@ -61,7 +62,7 @@ namespace Nostravector
         RadioStation playing;
         AudioClip[] clips;
         int at;
-        bool inside, held;
+        bool inside, held, hers;
         float level, started;
 
         /// <summary>0 to 1: how much of it is left while somebody speaks.</summary>
@@ -70,7 +71,7 @@ namespace Nostravector
         public bool still;
 
         /// <summary>The station it is set to. Null for switched off.</summary>
-        public RadioStation Station => Array.Find(Stations, s => s.id == works.radio);
+        public RadioStation Station => Array.Find(Stations, s => s.id == (hers ? works.radio : works.tuned));
         /// <summary>Somebody sits in the rover and hears it.</summary>
         public bool On => inside && playing != null;
         /// <summary>What is on the air. Null for nothing.</summary>
@@ -88,7 +89,8 @@ namespace Nostravector
             return r;
         }
 
-        public void Enter() { inside = true; Tune(); }
+        /// <param name="nostra">They are aboard the Nostra. Her radio keeps a station of its own.</param>
+        public void Enter(bool nostra = false) { inside = true; hers = nostra; Tune(); }
 
         /// <summary>The door closes behind them. What is left fades away in Update.</summary>
         public void Exit() => inside = false;
@@ -97,7 +99,8 @@ namespace Nostravector
         public void Next()
         {
             int i = Array.IndexOf(Stations, Station) + 1;
-            works.radio = i < Stations.Length ? Stations[i].id : "";
+            string id = i < Stations.Length ? Stations[i].id : "";
+            if (hers) works.radio = id; else works.tuned = id;
             dial.PlayOneShot(tuning, 0.35f * GameSettings.Master * GameSettings.Effects);
             Tune();
         }

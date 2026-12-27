@@ -9,7 +9,7 @@ namespace Nostravector
 {
     /// <summary>
     /// What the wanderer has with them wherever they go: the bag, the alignment chart, the Nostraphone, the guild, their home and their
-    /// companions, on the same keys as in Chapters I and II, and the radio, which plays in every ship as it does in the rovers.
+    /// companions, on the same keys as in Chapters I and II, and the radio of the Nostra and of the Jewel of Archamus.
     /// </summary>
     public partial class SpaceDirector
     {
@@ -22,7 +22,10 @@ namespace Nostravector
         enum Page { None, Bag, Orders, Guild, Home, State }
         Page page;
         int bagTab, stowed = -10;
-        bool aboard, still, told;
+        bool still, told;
+        /// <summary>Whose radio is on: the Nostra's, the Jewel's, or nobody's.</summary>
+        enum Dial { None, Nostra, Jewel }
+        Dial dial;
         readonly Dictionary<string, Stranger> friends = new Dictionary<string, Stranger>();
         readonly HashSet<string> viral = new HashSet<string>();
         List<Contact> contacts;
@@ -161,23 +164,36 @@ namespace Nostravector
             if ((prizeIn -= 0.3f) <= 0f) { prizeIn = 3f; Fame(); }
         }
 
-        /// <summary>The radio of the ship. It is the one of the rovers, set to the same station.</summary>
+        /// <summary>The radio of the ship they fly, if she has one. Only the Nostra and the Jewel do.</summary>
+        Dial Fitted => Ship.number == ShipDesign.Nostra ? Dial.Nostra : Ship.number == Decks.Jewel ? Dial.Jewel : Dial.None;
+
+        /// <summary>The Nostra's is heard on her decks and in flight, the Jewel's in flight. In a building, in a station or on foot there is none.</summary>
+        Dial Listening()
+        {
+            // Below the ground, in the mountain or on the Cygnus's lower decks, whichever ship waits outside
+            if (cave != null) return Dial.None;
+            if (decks != null) return Fitted == Dial.Nostra ? Dial.Nostra : Dial.None;
+            if (doing is Doing.Flies or Doing.Docks or Doing.Leaves or Doing.Jumps or Doing.Rises) return Fitted;
+            // Coming down, or going through one of her own doors, it plays on. A door of anything else does not switch it on.
+            return doing is Doing.Lands or Doing.Delves ? dial : Dial.None;
+        }
+
         void Broadcast(Keys keys)
         {
             // In a rover it is the camp that switches it on and off
-            bool sits = decks != null || !(doing is Doing.Walks or Doing.Ashore or Doing.Gone);
-            if (sits != aboard)
+            var heard = Listening();
+            if (heard != dial)
             {
-                aboard = sits;
-                if (!sits) radio.Exit();
+                dial = heard;
+                if (heard == Dial.None) radio.Exit();
                 else
                 {
-                    radio.Enter();
+                    radio.Enter(heard == Dial.Nostra);
                     if (!told && !Mobile.On) { told = true; folk.Gain(radio.On ? $"On the radio: {radio.Station.name}  \u00b7  Q for another station, N for the next programme" : "The radio is off  \u00b7  Q to switch it on"); }
                 }
             }
-            if (doing == Doing.Flies && keys.tune) { radio.Next(); Announce(); Snapshot(); }
-            else if (doing == Doing.Flies && keys.skip) { radio.Skip(); Announce(); }
+            if (doing == Doing.Flies && dial != Dial.None && keys.tune) { radio.Next(); Announce(); Snapshot(); }
+            else if (doing == Doing.Flies && dial != Dial.None && keys.skip) { radio.Skip(); Announce(); }
             radio.still = pause.Open;
             radio.hush = leaving || doing == Doing.Gone ? 0f : mobile.Loud || party != null && party.Speaking ? 0.3f : 1f;
             // The score makes room for it. Whatever else asked for music in the meantime has to wait.

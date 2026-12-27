@@ -17,9 +17,11 @@ namespace Nostravector
             ("W S", "Speed"), ("A D", "Roll"), ("SHIFT", "Pulse drive"), ("X", "Brake"), ("CLICK", "Fire"), ("RIGHT", "Rocket"), ("T", "Target"),
             ("E", "Walk the decks"), ("Q", "Station"), ("N", "Next track"), ("C", "Bag"), ("M", "Map"), ("ESC", "Menu")
         };
+        /// <summary>The same in a ship without a radio.</summary>
+        static readonly (string key, string what)[] QuietKeys = System.Array.FindAll(FlightKeys, k => k.key is not ("Q" or "N"));
 
         /// <summary>On foot and in a rover the row is that of Earth. In the ship it says what the ship does. Null while something else has the keyboard.</summary>
-        (string key, string what)[] Shortcuts => doing != Doing.Flies || Mobile.On || leaving || pause.Open || Pocketed || ui.SheetOpen || ui.MapOpen ? null : FlightKeys;
+        (string key, string what)[] Shortcuts => doing != Doing.Flies || Mobile.On || leaving || pause.Open || Pocketed || ui.SheetOpen || ui.MapOpen ? null : Fitted == Dial.None ? QuietKeys : FlightKeys;
 
         float signsAt, airAt;
         int shownXp = -1;

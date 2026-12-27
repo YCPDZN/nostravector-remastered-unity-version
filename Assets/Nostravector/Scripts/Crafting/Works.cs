@@ -63,8 +63,10 @@ namespace Nostravector
         public double rested;
         /// <summary>From before that: seconds that were slept away, by which the sun was ahead of the real time.</summary>
         public double slept;
-        /// <summary>The station the rovers' radio is set to. Empty for switched off.</summary>
+        /// <summary>The station the Nostra's radio is set to. Empty for switched off.</summary>
         public string radio = "core";
+        /// <summary>The same for the rovers and the Jewel of Archamus, where it is off until the player switches it on.</summary>
+        public string tuned = "";
         /// <summary>Residents who live in one of the player's buildings, in the order they moved in.</summary>
         public List<Roommate> roommates = new List<Roommate>();
         /// <summary>The player's tenants and their landlord, who are people from the cities.</summary>
