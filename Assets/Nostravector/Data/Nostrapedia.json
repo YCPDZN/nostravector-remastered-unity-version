@@ -866,6 +866,240 @@
           "wind": false
         },
         {
+          "id": "james-left",
+          "needs": "left-james",
+          "name": "James Brown",
+          "title": "Pontifex Maximus, once",
+          "chapter": 3,
+          "stance": "Owes you his life and resents every hour of it. James follows your orders, and nobody else’s.",
+          "facts": [
+            {
+              "label": "Species",
+              "value": "Human"
+            },
+            {
+              "label": "Once",
+              "value": "Pontifex Maximus of Terra Imperia"
+            },
+            {
+              "label": "Left Terra Imperia",
+              "value": "Antarctica, below the research station"
+            },
+            {
+              "label": "Answers to",
+              "value": "Nobody, he says. You, in practice"
+            },
+            {
+              "label": "Alignment",
+              "value": "Chaotic Neutral"
+            }
+          ],
+          "text": [
+            "James Brown pulled you out of the snow, led you to a pier and drowned there. Thomas Hawthorne had him taken out of the sea, put a furnace where his heart had been and made him Pontifex Maximus of Terra Imperia.",
+            "You beat him below his own research station, and you let him live. He would not have done the same, and he told you so. Then he got up and came along.",
+            "He says he owes you a life and means to pay it back. He has not decided yet whether to forgive you for it."
+          ],
+          "figure": "JamesPontifex",
+          "model": "JamesPontifex",
+          "height": 1.95,
+          "modelHeight": 1.95,
+          "lookRange": 0.6,
+          "wind": true
+        },
+        {
+          "id": "tigris-left",
+          "needs": "left-tigris",
+          "name": "Tigris",
+          "title": "Spymistress, once",
+          "chapter": 3,
+          "stance": "Still says little and still forgets nothing. The difference is whom she tells.",
+          "facts": [
+            {
+              "label": "Species",
+              "value": "Human"
+            },
+            {
+              "label": "Born",
+              "value": "Struck from the record"
+            },
+            {
+              "label": "Once",
+              "value": "Spymistress of Terra Imperia"
+            },
+            {
+              "label": "Left Terra Imperia",
+              "value": "Aboard the Cygnus Terra Imperius"
+            },
+            {
+              "label": "Loyalty",
+              "value": "Her own people, and now you"
+            }
+          ],
+          "text": [
+            "The first Tigris you fought aboard the Cygnus Terra Imperius was a fake. The second was not, and she lost as well.",
+            "You spared her. A spymistress knows exactly what Terra Imperia does with people who have failed it, because she used to arrange it. She did not go back.",
+            "Her spies still sit in cantinas, ports and ministries across Sol. What they hear still reaches her. It no longer reaches Hawthorne."
+          ],
+          "figure": "Tigris",
+          "model": "Tigris",
+          "height": 1.74,
+          "modelHeight": 1.74,
+          "lookRange": 0.7,
+          "wind": true
+        },
+        {
+          "id": "malia-left",
+          "needs": "left-malia",
+          "name": "Malia de Toro",
+          "title": "General, once",
+          "chapter": 3,
+          "stance": "Professional to the bone. Malia used to question her orders quietly. She has stopped being quiet.",
+          "facts": [
+            {
+              "label": "Species",
+              "value": "Human"
+            },
+            {
+              "label": "Born",
+              "value": "2096 AD, Spain"
+            },
+            {
+              "label": "Once",
+              "value": "General of Terra Imperia"
+            },
+            {
+              "label": "Left Terra Imperia",
+              "value": "The siege of Janira Prime"
+            },
+            {
+              "label": "Partner",
+              "value": "Croxian Mascar"
+            },
+            {
+              "label": "Weapon",
+              "value": "The sword of Toledo"
+            },
+            {
+              "label": "Alignment",
+              "value": "Lawful Neutral"
+            }
+          ],
+          "text": [
+            "Malia de Toro was one of the youngest generals Terra Imperia ever had. Her campaigns ran on time, and her soldiers came home.",
+            "At the siege of Janira Prime you had her beaten, and you spared her. She had questioned Hawthorne’s orders for a long time, and that day she stopped carrying them out.",
+            "She is sharp, organised and very difficult to surprise. She has one rule, and she brought it with her: everybody comes home."
+          ],
+          "figure": "Malia",
+          "model": "Malia",
+          "height": 1.75,
+          "modelHeight": 1.75,
+          "lookRange": 0.7,
+          "wind": false
+        },
+        {
+          "id": "croxian-left",
+          "needs": "left-croxian",
+          "name": "Croxian Mascar",
+          "title": "General, once",
+          "chapter": 3,
+          "stance": "He believed in his soldiers more than in the cause. He has a better cause now.",
+          "facts": [
+            {
+              "label": "Species",
+              "value": "Human"
+            },
+            {
+              "label": "Born",
+              "value": "2094 AD"
+            },
+            {
+              "label": "From",
+              "value": "United Kingdom"
+            },
+            {
+              "label": "Once",
+              "value": "General of Terra Imperia"
+            },
+            {
+              "label": "Left Terra Imperia",
+              "value": "The siege of Janira Prime"
+            },
+            {
+              "label": "Parents",
+              "value": "Orion and Talina Mascar"
+            },
+            {
+              "label": "Partner",
+              "value": "Malia de Toro"
+            },
+            {
+              "label": "Weapon",
+              "value": "Reaper Mascar, a scythe with four blades"
+            },
+            {
+              "label": "Alignment",
+              "value": "Neutral Good"
+            }
+          ],
+          "text": [
+            "Croxian Mascar is the son of Orion and Talina Mascar. He joined the army young, as his father had warned him not to, and rose to general under Thomas Hawthorne.",
+            "You had sworn to find him. At the siege of Janira Prime you had him beaten, and you let him live. He left Terra Imperia that day.",
+            "He fights beside you with the same scythe, and says that this time it is for something worth it. Malia de Toro is the one person he never lies to. Talking to his father is the harder part."
+          ],
+          "figure": "Croxian",
+          "model": "Croxian",
+          "height": 1.85,
+          "modelHeight": 1.85,
+          "lookRange": 0.9,
+          "wind": true
+        },
+        {
+          "id": "silas-left",
+          "needs": "left-silas",
+          "name": "Silas Brennan",
+          "title": "Founder of Nox Imperia",
+          "chapter": 3,
+          "stance": "He never asked why an order was given. Now he gives them, and nobody asks him either.",
+          "facts": [
+            {
+              "label": "Species",
+              "value": "Human"
+            },
+            {
+              "label": "Once",
+              "value": "Hawthorne’s right-hand man"
+            },
+            {
+              "label": "Left Terra Imperia",
+              "value": "The siege of Sol"
+            },
+            {
+              "label": "Leads",
+              "value": "Nox Imperia"
+            },
+            {
+              "label": "Seat",
+              "value": "Venus"
+            },
+            {
+              "label": "Allies",
+              "value": "The Erisian Restoration · the Human Federation of Sol"
+            }
+          ],
+          "text": [
+            "Silas Brennan was Thomas Hawthorne’s right-hand man, and loyal to him before anything else. In the siege of Sol he broke with him.",
+            "He did not come alone. The faction he formed is called Nox Imperia. It took Venus, and it has allied itself with the Erisian Restoration and the Human Federation of Sol.",
+            "He once left James Brown on the ice with orders to keep you warm, and close, because Terra Imperia would want a look at you. These days the two of you want the same thing."
+          ],
+          "figure": "SilasBrennan",
+          "model": "Croxian",
+          "helmet": true,
+          "height": 2.02,
+          "modelHeight": 1.85,
+          "lookRange": 0.6,
+          "wind": false
+        },
+        {
           "id": "josiah2",
           "name": "Josiah Williams II",
           "title": "Heir of two families",
@@ -1239,6 +1473,8 @@
         },
         {
           "id": "silas",
+          "when": "before",
+          "needs": "stays-silas",
           "name": "Silas Brennan",
           "title": "Right hand of Thomas Hawthorne",
           "chapter": 3,
@@ -1284,6 +1520,8 @@
         },
         {
           "id": "james",
+          "when": "before",
+          "needs": "stays-james",
           "name": "James Brown",
           "title": "Pontifex Maximus of Terra Imperia",
           "chapter": 3,
@@ -1323,6 +1561,7 @@
         },
         {
           "id": "alexia",
+          "when": "before",
           "name": "Alexia Erisconos",
           "title": "Princess of Eris · ally of Terra Imperia",
           "chapter": 3,
@@ -1367,6 +1606,8 @@
         },
         {
           "id": "tigris",
+          "when": "before",
+          "needs": "stays-tigris",
           "name": "Tigris",
           "title": "Spymistress of Terra Imperia",
           "chapter": 3,
@@ -1406,6 +1647,8 @@
         },
         {
           "id": "malia",
+          "when": "before",
+          "needs": "stays-malia",
           "name": "Malia de Toro",
           "title": "General of Terra Imperia",
           "chapter": 3,
@@ -1449,6 +1692,8 @@
         },
         {
           "id": "croxian",
+          "when": "before",
+          "needs": "stays-croxian",
           "name": "Croxian Mascar",
           "title": "General of Terra Imperia",
           "chapter": 2,
@@ -1500,6 +1745,7 @@
         },
         {
           "id": "pontifex",
+          "when": "before",
           "name": "Pontifex Maximus",
           "title": "The anointed of Terra Imperia",
           "chapter": 3,
@@ -1544,6 +1790,7 @@
         },
         {
           "id": "sister",
+          "when": "before",
           "name": "Sister of Hawthorne",
           "title": "The anointed of Terra Imperia",
           "chapter": 3,

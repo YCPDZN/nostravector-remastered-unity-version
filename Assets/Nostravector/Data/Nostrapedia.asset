@@ -505,6 +505,135 @@ MonoBehaviour:
       - "Kizna is Charon\u2019s sister, built alongside him on the moon of Pluto: lighter, quicker and more precise. Where Charon was made to lift, Kizna was made to watch over things."
       - "The moon\u2019s reactor needs them both until the next alignment, so the two of them cannot simply leave. Kizna has already decided that when they can, they will come and find you."
       - She will not explain why she chose you, only that she did, and that the choice is final. She warns you before you walk into danger, quietly corrects your maths, and apologises to the people she has to fight. Charon calls her the sensible one. Kizna has never argued with that.
+    - id: james-left
+      name: James Brown
+      title: Pontifex Maximus, once
+      chapter: 3
+      body: {fileID: 8829743851770520527, guid: 2a82d31761ab138a220a35f7f0fcfc23, type: 3}
+      when: 
+      needs: left-james
+      stance: "Owes you his life and resents every hour of it. James follows your orders, and nobody else\u2019s."
+      facts:
+      - label: Species
+        value: Human
+      - label: Once
+        value: Pontifex Maximus of Terra Imperia
+      - label: Left Terra Imperia
+        value: Antarctica, below the research station
+      - label: Answers to
+        value: Nobody, he says. You, in practice
+      - label: Alignment
+        value: Chaotic Neutral
+      text:
+      - James Brown pulled you out of the snow, led you to a pier and drowned there. Thomas Hawthorne had him taken out of the sea, put a furnace where his heart had been and made him Pontifex Maximus of Terra Imperia.
+      - You beat him below his own research station, and you let him live. He would not have done the same, and he told you so. Then he got up and came along.
+      - He says he owes you a life and means to pay it back. He has not decided yet whether to forgive you for it.
+    - id: tigris-left
+      name: Tigris
+      title: Spymistress, once
+      chapter: 3
+      body: {fileID: 2513727439834212385, guid: 3ca89fd6e1686c24b9d0aef5da77c336, type: 3}
+      when: 
+      needs: left-tigris
+      stance: Still says little and still forgets nothing. The difference is whom she tells.
+      facts:
+      - label: Species
+        value: Human
+      - label: Born
+        value: Struck from the record
+      - label: Once
+        value: Spymistress of Terra Imperia
+      - label: Left Terra Imperia
+        value: Aboard the Cygnus Terra Imperius
+      - label: Loyalty
+        value: Her own people, and now you
+      text:
+      - The first Tigris you fought aboard the Cygnus Terra Imperius was a fake. The second was not, and she lost as well.
+      - You spared her. A spymistress knows exactly what Terra Imperia does with people who have failed it, because she used to arrange it. She did not go back.
+      - Her spies still sit in cantinas, ports and ministries across Sol. What they hear still reaches her. It no longer reaches Hawthorne.
+    - id: malia-left
+      name: Malia de Toro
+      title: General, once
+      chapter: 3
+      body: {fileID: 6060319374459721324, guid: a087e3ebd0eceaa3df258c2e82efa32b, type: 3}
+      when: 
+      needs: left-malia
+      stance: Professional to the bone. Malia used to question her orders quietly. She has stopped being quiet.
+      facts:
+      - label: Species
+        value: Human
+      - label: Born
+        value: 2096 AD, Spain
+      - label: Once
+        value: General of Terra Imperia
+      - label: Left Terra Imperia
+        value: The siege of Janira Prime
+      - label: Partner
+        value: Croxian Mascar
+      - label: Weapon
+        value: The sword of Toledo
+      - label: Alignment
+        value: Lawful Neutral
+      text:
+      - Malia de Toro was one of the youngest generals Terra Imperia ever had. Her campaigns ran on time, and her soldiers came home.
+      - "At the siege of Janira Prime you had her beaten, and you spared her. She had questioned Hawthorne\u2019s orders for a long time, and that day she stopped carrying them out."
+      - 'She is sharp, organised and very difficult to surprise. She has one rule, and she brought it with her: everybody comes home.'
+    - id: croxian-left
+      name: Croxian Mascar
+      title: General, once
+      chapter: 3
+      body: {fileID: 1621534971002569845, guid: 9caa1c740bce1123575607ca44266b5d, type: 3}
+      when: 
+      needs: left-croxian
+      stance: He believed in his soldiers more than in the cause. He has a better cause now.
+      facts:
+      - label: Species
+        value: Human
+      - label: Born
+        value: 2094 AD
+      - label: From
+        value: United Kingdom
+      - label: Once
+        value: General of Terra Imperia
+      - label: Left Terra Imperia
+        value: The siege of Janira Prime
+      - label: Parents
+        value: Orion and Talina Mascar
+      - label: Partner
+        value: Malia de Toro
+      - label: Weapon
+        value: Reaper Mascar, a scythe with four blades
+      - label: Alignment
+        value: Neutral Good
+      text:
+      - Croxian Mascar is the son of Orion and Talina Mascar. He joined the army young, as his father had warned him not to, and rose to general under Thomas Hawthorne.
+      - You had sworn to find him. At the siege of Janira Prime you had him beaten, and you let him live. He left Terra Imperia that day.
+      - He fights beside you with the same scythe, and says that this time it is for something worth it. Malia de Toro is the one person he never lies to. Talking to his father is the harder part.
+    - id: silas-left
+      name: Silas Brennan
+      title: Founder of Nox Imperia
+      chapter: 3
+      body: {fileID: 3019097111443849337, guid: 213fbc34df90c0a42bea50bb6ad408a7, type: 3}
+      when: 
+      needs: left-silas
+      stance: He never asked why an order was given. Now he gives them, and nobody asks him either.
+      facts:
+      - label: Species
+        value: Human
+      - label: Once
+        value: "Hawthorne\u2019s right-hand man"
+      - label: Left Terra Imperia
+        value: The siege of Sol
+      - label: Leads
+        value: Nox Imperia
+      - label: Seat
+        value: Venus
+      - label: Allies
+        value: "The Erisian Restoration \u00b7 the Human Federation of Sol"
+      text:
+      - "Silas Brennan was Thomas Hawthorne\u2019s right-hand man, and loyal to him before anything else. In the siege of Sol he broke with him."
+      - He did not come alone. The faction he formed is called Nox Imperia. It took Venus, and it has allied itself with the Erisian Restoration and the Human Federation of Sol.
+      - He once left James Brown on the ice with orders to keep you warm, and close, because Terra Imperia would want a look at you. These days the two of you want the same thing.
     - id: josiah2
       name: Josiah Williams II
       title: Heir of two families
@@ -718,8 +847,8 @@ MonoBehaviour:
       title: Right hand of Thomas Hawthorne
       chapter: 3
       body: {fileID: 3019097111443849337, guid: 213fbc34df90c0a42bea50bb6ad408a7, type: 3}
-      when: 
-      needs: 
+      when: before
+      needs: stays-silas
       stance: Loyal to Hawthorne before anything else. Silas does not ask why an order was given, only how soon it has to be done.
       facts:
       - label: Species
@@ -743,8 +872,8 @@ MonoBehaviour:
       title: Pontifex Maximus of Terra Imperia
       chapter: 3
       body: {fileID: 8829743851770520527, guid: 2a82d31761ab138a220a35f7f0fcfc23, type: 3}
-      when: 
-      needs: 
+      when: before
+      needs: stays-james
       stance: Faithful to the order, never to people. James keeps his oaths to Terra Imperia and none of the promises he made to you.
       facts:
       - label: Species
@@ -765,7 +894,7 @@ MonoBehaviour:
       title: "Princess of Eris \xB7 ally of Terra Imperia"
       chapter: 3
       body: {fileID: 2063547278204863061, guid: 7b703d0143050f1779d8d6cfe4ad58e6, type: 3}
-      when: 
+      when: before
       needs: 
       stance: "Patient, proud and done waiting. Alexia believes Eris has slept behind her sister\u2019s caution for long enough."
       facts:
@@ -790,8 +919,8 @@ MonoBehaviour:
       title: Spymistress of Terra Imperia
       chapter: 3
       body: {fileID: 2513727439834212385, guid: 3ca89fd6e1686c24b9d0aef5da77c336, type: 3}
-      when: 
-      needs: 
+      when: before
+      needs: stays-tigris
       stance: "Says little and forgets nothing. Tigris trusts Hawthorne\u2019s cause, her own people, and nobody she has not had followed."
       facts:
       - label: Species
@@ -812,8 +941,8 @@ MonoBehaviour:
       title: General of Terra Imperia
       chapter: 3
       body: {fileID: 6060319374459721324, guid: a087e3ebd0eceaa3df258c2e82efa32b, type: 3}
-      when: 
-      needs: 
+      when: before
+      needs: stays-malia
       stance: Professional to the bone. Malia follows orders well and questions them quietly.
       facts:
       - label: Species
@@ -836,8 +965,8 @@ MonoBehaviour:
       title: General of Terra Imperia
       chapter: 2
       body: {fileID: 1621534971002569845, guid: 9caa1c740bce1123575607ca44266b5d, type: 3}
-      when: 
-      needs: 
+      when: before
+      needs: stays-croxian
       stance: Duty first. Croxian believes in his soldiers more than in the cause they fight for.
       facts:
       - label: Species
@@ -864,7 +993,7 @@ MonoBehaviour:
       title: The anointed of Terra Imperia
       chapter: 3
       body: {fileID: 1253160404785422993, guid: 3609a6d4c17a2e048918b7cbafd01f9b, type: 3}
-      when: 
+      when: before
       needs: 
       stance: The heart they are given does not tire. Neither does the hatred that comes with it.
       facts:
@@ -889,7 +1018,7 @@ MonoBehaviour:
       title: The anointed of Terra Imperia
       chapter: 3
       body: {fileID: 5682494166279587835, guid: e10372cf496c4a04986d6fb6913e8b54, type: 3}
-      when: 
+      when: before
       needs: 
       stance: She sings while she fights. The ones who have heard the end of the song are not available for comment.
       facts:

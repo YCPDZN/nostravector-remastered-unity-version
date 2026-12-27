@@ -57,6 +57,13 @@ namespace Nostravector
         public bool hawthorneBeaten;
         /// <summary>Chapter IV: after the ambush they lay as dead for two years, and those are over. Nothing sets it yet; the ambush will.</summary>
         public bool timeSkip;
+        /// <summary>The siege of Sol: Silas Brennan has broken with Hawthorne, and Venus is Nox Imperia's. Nothing sets it yet; the siege will.</summary>
+        public bool noxImperia;
+        /// <summary>
+        /// They were Terra Imperia's and have left it: James Brown below the research station, Tigris on the Cygnus Terra Imperius, Malia de Toro and
+        /// Croxian Mascar at the siege of Janira Prime, each of them if they were spared; and Silas Brennan with Nox Imperia. By their names in Core/Fate.cs.
+        /// </summary>
+        public bool Left(string who) => who == "silas" && noxImperia || who == Fate.James && jamesSpared || chosenWell.Contains(who) || company.Contains(who);
         /// <summary>They were out in the world before there was a ferry to take, so nothing is closed behind them again.</summary>
         public bool roamer;
         /// <summary>The chapter in Antarctica is over, and the teleporters reach the rest of the world.</summary>

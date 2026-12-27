@@ -13,6 +13,9 @@ namespace Nostravector
         /// <summary>Tools > Nostravector > Preview Zark's menu, and the same with Orion Mascar among them.</summary>
         public const string Preview = "Nostravector.ZarkPreview", PreviewOrion = "Nostravector.ZarkOrionPreview";
 
+        /// <summary>Tools > Nostravector > Preview everybody who leaves Terra Imperia.</summary>
+        public const string PreviewLeft = "Nostravector.LeftPreview";
+
         static bool Set(string key) =>
 #if UNITY_EDITOR
             UnityEditor.SessionState.GetBool(key, false);
@@ -30,6 +33,9 @@ namespace Nostravector
         public static bool OrionTaken(ExpeditionSave save) => Set(Preview) && Set(PreviewOrion)
             // The one choice where "well" means dead (Core/Fate.cs)
             || save?.station != null && save.station.chosenBadly.Contains(Fate.Croxian) && save.station.chosenWell.Contains(Fate.Orion);
+
+        /// <summary>They have betrayed Terra Imperia, and their file is with the companions.</summary>
+        public static bool Left(ExpeditionSave save, string who) => Set(PreviewLeft) || (save?.station?.Left(who) ?? false);
 
         /// <summary>Blood red: always in Chapter IV once the two years are over, and from Chapter V on if the player wants it.</summary>
         public static bool Red(ExpeditionSave save) => Skipped(save) && (Chapter(save) == 4 || GameSettings.BloodRed);
