@@ -126,7 +126,7 @@ namespace Nostravector
             Rest();
             ui.Letterbox(false);
             var s = heavens.station;
-            ui.Notice("WELCOME ABOARD", s.name.ToUpperInvariant(), 6.5f, $"{s.realm}  \u00b7  {s.trade}  \u00b7  {s.Wealth}  \u00b7  {s.mood}");
+            ui.Notice("WELCOME ABOARD", s.name.ToUpperInvariant(), 6.5f, $"{s.Flies}  \u00b7  {s.trade}  \u00b7  {s.Wealth}  \u00b7  {s.mood}");
             Step(true);
             Snapshot();
         }

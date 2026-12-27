@@ -21,7 +21,7 @@ namespace Nostravector
         }
 
         /// <summary>The realm that holds a world in Chapter III, where space opens.</summary>
-        public static string Realm(StarWorld world) => Galaxy.Realm(world.Flag(Loyalists.From));
+        public static string Realm(StarWorld world) => Galaxy.Realm(world.Native(Loyalists.From));
 
         /// <summary>The people somebody belongs to. The same id always gives the same.</summary>
         public static Species Of(string realm, string id)

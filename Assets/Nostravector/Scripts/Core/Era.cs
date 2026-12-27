@@ -46,6 +46,7 @@ namespace Nostravector
         public static void Dress(VisualElement root, ExpeditionSave save)
         {
             CompanionFile.Kept = save;
+            Diplomacy.Fly(save);
             bool red = Red(save);
             Palette.Red = red;
             if (red && blood == null) blood = Resources.Load<StyleSheet>("Menu/Blood");

@@ -100,14 +100,21 @@ namespace Nostravector
             "Sevirrus heard that voice once, and it gave him an empire. I only asked for some quiet.", "It spreads whether you fight it or not. I got tired of fighting."
         };
 
+        // Those who guard a world of a realm the player is at war with
+        static readonly string[] GuardCharge = { "This world is ours. You will have to take it out of my hands.", "You land here? You?", "You wanted a war. Here it is.", "Not one step further." };
+        static readonly string[] GuardJoining = { "Guards! Hold the base!", "With the governor!", "Do not let them past!", "Here! They are over here!" };
+        static readonly string[] GuardBeaten = { "Enough\u2026 the base is yours.", "We yield. Leave us our names.", "Take it, then. Somebody will take it back." };
+        static readonly string[] GuardWinning = { "And tell the others what it costs to land here.", "Back to your ship. Go.", "This world stands." };
+        static readonly string[] GuardOff = { "Run, and do not land here again!", "They are leaving. Hold your places." };
+
         static string One(string[] lines) => lines[Random.Range(0, lines.Length)];
-        static string One(Cause side, string[] imperia, string[] dark) => One(side == Cause.Catharsis ? dark : imperia);
-        public static string Shout(Cause side) => One(side, Charge, DarkCharge);
-        public static string Come(Cause side) => One(side, Joining, DarkJoining);
+        static string One(Cause side, string[] imperia, string[] dark, string[] guards = null) => One(side == Cause.Catharsis ? dark : side == Cause.None && guards != null ? guards : imperia);
+        public static string Shout(Cause side) => One(side, Charge, DarkCharge, GuardCharge);
+        public static string Come(Cause side) => One(side, Joining, DarkJoining, GuardJoining);
         public static string Spring(Cause side) => One(side, Trap, DarkTrap);
         public static string Reason(Cause side) => One(side, Why, DarkWhy);
         /// <param name="won">Whether they did. Null when nobody did.</param>
-        public static string After(Cause side, bool? won) => won == null ? One(side, Off, DarkOff) : won.Value ? One(side, Winning, DarkWinning) : One(side, Beaten, DarkBeaten);
+        public static string After(Cause side, bool? won) => won == null ? One(side, Off, DarkOff, GuardOff) : won.Value ? One(side, Winning, DarkWinning, GuardWinning) : One(side, Beaten, DarkBeaten, GuardBeaten);
         /// <summary>What one of them mutters now and then. Null for something else, and for everybody else.</summary>
         public static string Muse(Resident r)
         {

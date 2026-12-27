@@ -279,7 +279,7 @@ namespace Nostravector
             m.SetVector("_Where", new Vector4(w.seed % 97 * 0.37f, w.seed % 53 * 0.61f, w.seed % 31 * 0.83f, 0f));
             m.SetVector("_Shape", new Vector4(r.high, b.radius, b.pictured ? -1f : r.gas ? 1f : 0f, r.wet ? 1f : 0f));
             float snow = w.kind == "ice" ? -0.4f : r.sort switch { "lush" => 0.58f, "ocean" => 0.66f, "frozen" => 0.30f, "arid" => 1.05f, _ => 3f }, poles = r.sort switch { "lush" => 0.85f, "ocean" => 0.85f, "frozen" => 0.8f, "arid" => 1.15f, _ => 0f };
-            bool settled = w.kind == "earth" && w.Flag(3).Length > 0 && !w.Flag(3).StartsWith("Unclaimed");
+            bool settled = w.kind == "earth" && w.Native(3).Length > 0 && !w.Native(3).StartsWith("Unclaimed");
             m.SetVector("_Climate", new Vector4(snow, poles, settled ? 1f : 0f, r.gas ? w.spot ? 1f : 0f : r.sort == "lava" ? 1f : 0f));
         }
 

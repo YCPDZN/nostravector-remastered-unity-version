@@ -386,6 +386,7 @@ namespace Nostravector
         /// <summary>What it brings to beat Terra Imperia off, and what it costs not to.</summary>
         void Beaten(bool won, int many)
         {
+            if (won && ambush.Holds != null) { Held(true, many); return; }
             if (won)
             {
                 int pay = 150 + 120 * many;

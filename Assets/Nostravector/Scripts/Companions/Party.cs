@@ -88,12 +88,12 @@ namespace Nostravector
 
         readonly SpeciesCatalog catalog;
 
-        /// <summary>Null for somebody without a body, or who is here already.</summary>
+        /// <summary>Null for somebody without a body, who is here already, or who serves another realm.</summary>
         Companion Add(string id)
         {
             var file = CompanionFile.Get(id);
             var look = file?.Look(catalog);
-            if (look == null || imported.Exists(c => c.file == file)) return null;
+            if (look == null || imported.Exists(c => c.file == file) || save.space?.state?.Away(id) == true) return null;
             var actor = PrologueActor.Cast(file.name, look, catalog, root);
             if (file.imported) actor.Body.WearCape(false);         // nobody has one in the game they come from
             var who = new Companion(file, new Explorer(actor, planet, life), Jetpack.Wear(actor, look), planet, life, player, this)
@@ -123,6 +123,18 @@ namespace Nostravector
             who.who.ore = ore;
             who.who.Put(at, heading);
             return who;
+        }
+
+        /// <summary>Somebody goes to serve another realm, at once.</summary>
+        public void Leaves(string id)
+        {
+            if (!(Mate(id) is Companion who) || !imported.Remove(who)) return;
+            Beam.Flash(who.who.at);
+            UnityEngine.Object.Destroy(lamps[who].gameObject);
+            lamps.Remove(who);
+            if (chosen == who) chosen = null;
+            Part(id);
+            UnityEngine.Object.Destroy(who.who.actor.gameObject);
         }
 
         /// <summary>Like Join, but the save does not remember it: they are gone the next time. For trying somebody out in the Editor.</summary>

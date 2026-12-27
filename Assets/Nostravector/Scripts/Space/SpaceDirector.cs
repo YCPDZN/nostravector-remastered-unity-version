@@ -87,6 +87,7 @@ namespace Nostravector
             if (rehearsal) { save.space = new SpaceSave { credits = 1500000, cells = 25, taught = true, rockets = 12 }; save.station.nightmare = true; }
             space = save.space;
             hangar = new Hangar(save);
+            OpensDiplomacy();
             if (Galaxy.Get(space.system) == null) space.system = "sol";
 
             Mobile.Fit(GetComponent<UIDocument>(), true);
@@ -96,7 +97,7 @@ namespace Nostravector
             OpenFolk(root);
             ui.Earth = folk;
             pause = new PauseMenu(root, Snapshot, folk.Refocus, () => { if (!leaving) StartCoroutine(Quit()); }, OpenChart, OpenPhone, OpenGuild, OpenHome, OpenOrders,
-                new ResidentDesk { catalog = catalog, save = () => save, where = r => lives.Words(r, DateTime.UtcNow), sent = SendsIn });
+                new ResidentDesk { catalog = catalog, save = () => save, where = r => lives.Words(r, DateTime.UtcNow), sent = SendsIn }, OpenDiplomacy);
             if (Mobile.On)
             {
                 touch = new TouchPad(root, "Left thumb: up and down for the engines, sideways to roll.  Right thumb steers.");
@@ -194,7 +195,7 @@ namespace Nostravector
             public float push, roll;
             public bool pulse, fire, fired, use, map, back, sprint, up, down, choose, brake, rocket, pick, jump, hold, guard, start;
             /// <summary>The same keys as in Chapters I and II: the bag, building, orders, alignment, phone, guild, home, a dodge and a stroll.</summary>
-            public bool craft, build, orders, align, phone, guild, home, make, dodge, stroll;
+            public bool craft, build, orders, align, phone, guild, home, make, dodge, stroll, state;
             /// <summary>The radio of the ship: the next station, and the next programme on it.</summary>
             public bool tune, skip;
             /// <summary>One of the orders by its number, 1 to share with a companion and -1 to threaten them, and the next thing to hold or the one before.</summary>
@@ -224,7 +225,7 @@ namespace Nostravector
                 k.tune = Hit(keys.qKey); k.skip = Hit(keys.nKey);
                 k.swap = k.tune ? 1 : 0;
                 k.craft = Hit(keys.cKey) || Hit(keys.iKey) || Hit(keys.tabKey);
-                k.build = Hit(keys.bKey); k.orders = Hit(keys.gKey); k.align = Hit(keys.lKey); k.phone = Hit(keys.pKey); k.guild = Hit(keys.uKey); k.home = Hit(keys.hKey); k.make = Hit(keys.jKey);
+                k.build = Hit(keys.bKey); k.orders = Hit(keys.gKey); k.align = Hit(keys.lKey); k.phone = Hit(keys.pKey); k.guild = Hit(keys.uKey); k.home = Hit(keys.hKey); k.make = Hit(keys.jKey); k.state = Hit(keys.oKey);
                 k.dodge = Hit(keys.vKey); k.stroll = Down(keys.leftCtrlKey) || Down(keys.rightCtrlKey);
                 k.order = Hit(keys.digit1Key) ? 1 : Hit(keys.digit2Key) ? 2 : Hit(keys.digit3Key) ? 3 : Hit(keys.digit4Key) ? 4 : Hit(keys.digit5Key) ? 5 : 0;
                 k.deed = (Hit(keys.digit6Key) ? 1 : 0) - (Hit(keys.digit7Key) ? 1 : 0);
@@ -459,7 +460,7 @@ namespace Nostravector
             pointed = to;
             var s = SpaceStation.Of(to);
             int far = Galaxy.Distance(heavens.system, to);
-            string text = $"{s.realm}\n{to.starType}  \u00b7  {to.worlds.Length} worlds\n\n{s.name}\n{s.trade}  \u00b7  {s.Wealth}  \u00b7  {s.mood}\nPays {Percent(s.gives)} for goods, asks {Percent(s.asks)} for warp cells";
+            string text = $"{s.Flies}\n{to.starType}  \u00b7  {to.worlds.Length} worlds\n\n{s.name}\n{s.trade}  \u00b7  {s.Wealth}  \u00b7  {s.mood}\nPays {Percent(s.gives)} for goods, asks {Percent(s.asks)} for warp cells";
             if (to != heavens.system) text += $"\n\n{far:N0} light years  \u00b7  {Hangar.Cells(far)} of your {space.cells} warp cells";
             text += $"\n{to.worlds.Count(w => w.kind != "station" && !w.minor)} stations" + (SpaceStation.Den(to) == null ? "" : space.cleared.Contains(to.id) ? "  \u00b7  its pirates have given up" : "  \u00b7  pirates have one of them");
             if (space.visited.Contains(to.id)) text += "\nYou have been there";

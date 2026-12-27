@@ -9,6 +9,7 @@ namespace Nostravector
     {
         void Desk(int which)
         {
+            if (which != 3 && Closed(heavens.station)) return;
             Sound(beep, 0.25f);
             if (which == 0) Dealership();
             else if (which == 1) Market();

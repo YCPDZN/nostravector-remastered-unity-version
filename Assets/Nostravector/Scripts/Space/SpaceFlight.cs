@@ -476,7 +476,7 @@ namespace Nostravector
             doing = Doing.Flies;
             ui.Flying(true);
             var s = heavens.station;
-            ui.Notice(s.realm.ToUpperInvariant(), heavens.system.name.ToUpperInvariant(), 5f, $"{s.name}  \u00b7  {s.trade}  \u00b7  {s.Wealth}" + (heavens.den != null && !space.cleared.Contains(space.system) ? "\nPirates have a station in this system" : ""));
+            ui.Notice(s.Flies.ToUpperInvariant(), heavens.system.name.ToUpperInvariant(), 5f, $"{s.name}  \u00b7  {s.trade}  \u00b7  {s.Wealth}" + (heavens.den != null && !space.cleared.Contains(space.system) ? "\nPirates have a station in this system" : ""));
         }
 
         // ------------------------------------------------------------ away from here

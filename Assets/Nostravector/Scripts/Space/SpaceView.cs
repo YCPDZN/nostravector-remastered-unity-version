@@ -314,6 +314,7 @@ namespace Nostravector
             MapOpen = on;
             Show(map, on);
             if (!on) return;
+            stars.Recolour(3);
             stars.Here = here;
             stars.Choose(here, true);
         }

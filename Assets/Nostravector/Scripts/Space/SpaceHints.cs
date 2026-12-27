@@ -66,13 +66,13 @@ namespace Nostravector
             {
                 var s = heavens.station;
                 folk.Hour(DateTime.UtcNow.TimeOfDay.TotalHours);
-                folk.Sign(s.name, $"{s.realm}  \u00b7  {s.trade}" + (s.trade.EndsWith("market") ? "" : " station"));
+                folk.Sign(s.name, $"{s.Flies}  \u00b7  {s.trade}" + (s.trade.EndsWith("market") ? "" : " station"));
             }
             else
             {
                 var d = hangar.Flown;
                 folk.Hour($"{d.name.ToUpperInvariant()}   CLASS {d.Grade}");
-                folk.Sign(heavens.system.name, $"{heavens.ports[0].station.realm}  \u00b7  {heavens.system.worlds.Length} worlds");
+                folk.Sign(heavens.system.name, $"{heavens.ports[0].station.Flies}  \u00b7  {heavens.system.worlds.Length} worlds");
             }
         }
 

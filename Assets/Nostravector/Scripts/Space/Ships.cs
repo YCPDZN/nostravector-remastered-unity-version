@@ -66,6 +66,8 @@ namespace Nostravector
         public List<Gate> gates = new List<Gate>();
         /// <summary>The deck of their ship they walk on, 1 for the highest. 0 while they are not inside her.</summary>
         public int aboard;
+        /// <summary>Their wars, their worlds and whom they have lent to whom.</summary>
+        public Statecraft state = new Statecraft();
     }
 
     /// <summary>What the player has built on one world. Its places are said in that world's own latitude and longitude.</summary>
@@ -250,6 +252,16 @@ namespace Nostravector
             };
             d.outer = captain || luck.Next(2) == 0;
             d.speed = captain ? 190f : Next(225f, 300f); d.turn = captain ? 34f : Next(58f, 80f); d.armour = captain ? 520f : 62f + 22f * d.grade;
+            return d;
+        }
+
+        /// <summary>A ship of the navy of a realm: better kept than those of the pirates, and in its colours.</summary>
+        public static ShipDesign Navy(Faction f, int seed)
+        {
+            var d = Of(seed, false);
+            d.name = f.fleet; d.kind = "WARSHIP";
+            d.hull = Color.Lerp(f.colour, new Color(0.13f, 0.14f, 0.17f), 0.72f); d.trim = f.colour; d.engine = Color.Lerp(f.colour, Color.white, 0.25f);
+            d.armour *= 1.1f;
             return d;
         }
     }

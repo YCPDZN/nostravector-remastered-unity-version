@@ -16,6 +16,8 @@ In this folder, with .NET 8:
 `mountain`: Khazglar on Olympus Mons. `mountain guild` for the residents' part in the fights; `GUILD=6` takes that many of them along on `mountain climb` and `mountain throne`.
 `james coup`: the fall of Eris after James Brown, with Nyrexia in the crew and without, and who holds the court afterwards.
 
+`diplomacy [rules|sheet|space|ground]`: the realms, wars and what comes of them, colonies and governors, lent companions, patrols in space and the garrison of a world.
+
 `cygnus [decks|storm|bridge|kill|ship]`: the Cygnus Terra Imperius, from the hangar to her helm, and flying her. `cygnus fight .6 4` for Tigris alone (skill and seed), as `james fight .6 4` for James Brown.
 `far [charon|eris|fate]`: Charon and Kizna, Nyrexia on Eris, and the choices that are remembered.
 `mountain talk` for what the companions say in those fights and how often, `mountain sol` for when Hawthorne comes down on Mars and whether his film has all its recordings.

@@ -121,7 +121,7 @@ namespace Nostravector
             // One of them is in the browser game already.
             var real = kind == Kind.Great ? Array.Find(system.worlds, w => w.kind == "station") : null;
             name = kind == Kind.Outpost ? Named(system, world).name : real != null ? real.name : system.id == "sol" ? "Sol Reach" : $"{system.name} {Kinds[luck.Next(Kinds.Length)]}";
-            realm = Galaxy.Realm(kind == Kind.Outpost ? world.Flag(3) : system.Flag(3));
+            realm = Galaxy.Realm(kind == Kind.Outpost ? world.Native(3) : system.Native(3));
             if (realm.Length == 0) realm = "Unclaimed";
             trade = Trades[luck.Next(Trades.Length)];
             wealth = Mathf.Clamp(luck.Next(4) + (Galaxy.Banner(realm).HasValue ? 1 : 0) - (luck.Next(3) == 0 ? 1 : 0) - (kind == Kind.Outpost ? 1 : 0), 0, 3);
@@ -131,6 +131,8 @@ namespace Nostravector
             light = Galaxy.Banner(realm) is Color32 banner ? Color.Lerp(banner, Color.white, 0.18f) : Items.Hex(Lights[luck.Next(Lights.Length)]);
             other = Items.Hex(Lights[luck.Next(Lights.Length)]);
         }
+        /// <summary>Whose it is now. The realm is that of the people who built it.</summary>
+        public string Flies => kind == Kind.Den ? realm : Galaxy.Realm(kind == Kind.Outpost ? world.Flag(3) : system.Flag(3)) is { Length: > 0 } now ? now : realm;
         /// <summary>0 to 3: how likely it is that somebody jumps on a ship here.</summary>
         public int Danger => kind == Kind.Den ? 3 : Array.IndexOf(Moods, mood);
         /// <summary>The ships on its pads.</summary>

@@ -34,9 +34,10 @@ namespace Nostravector
         /// <param name="home">Opens the page about tenants and rent, where there is one.</param>
         /// <param name="phone">The same for the Nostraphone.</param>
         /// <param name="orders">Opens the orders for the companions, where they have no button on the glass.</param>
+        /// <param name="diplomacy">Opens the page about the realms, wars and colonies, where there is one.</param>
         /// <param name="desk">For the page about residents, where there is one.</param>
         public PauseMenu(VisualElement root, Func<ExpeditionSave> current, Action resumed, Action leave, Action chart = null, Action phone = null, Action guild = null, Action home = null, Action orders = null,
-            ResidentDesk desk = null)
+            ResidentDesk desk = null, Action diplomacy = null)
         {
             this.resumed = resumed;
             // The style sheets may sit on the screen beside this rather than on the root above it.
@@ -54,6 +55,7 @@ namespace Nostravector
             if (phone != null) Add("NOSTRAPHONE", () => { Close(); phone(); });
             if (guild != null) Add("GUILD", () => { Close(); guild(); });
             if (home != null) Add("HOME AND RENT", () => { Close(); home(); });
+            if (diplomacy != null) Add("DIPLOMACY", () => { Close(); diplomacy(); });
             if (desk != null) Add("RESIDENTS", () => ShowMaker());
             Add("SAVE GAME", () => ShowSlots(SlotMode.Save));
             Add("LOAD GAME", () => ShowSlots(SlotMode.Load));

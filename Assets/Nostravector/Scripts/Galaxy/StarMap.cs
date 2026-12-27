@@ -35,6 +35,13 @@ namespace Nostravector
         Vector2? towards;
         float zoom = 2.3f, moved, apart;
 
+        /// <summary>The colours of the realms as they are now.</summary>
+        public void Recolour(int chapter)
+        {
+            foreach (var s in stars) s.banner = Galaxy.Banner(s.system.Flag(chapter));
+            sky.MarkDirtyRepaint();
+        }
+
         public StarMap(int chapter)
         {
             stars = Galaxy.Systems.Select(s => new Star { system = s, at = Seen(s.At), colour = Galaxy.Colour(s.colour, Color.white), banner = Galaxy.Banner(s.Flag(chapter)) }).ToList();

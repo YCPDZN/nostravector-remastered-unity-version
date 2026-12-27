@@ -37,7 +37,9 @@ namespace Nostravector
         public string[] bands = Array.Empty<string>();
         public float[] squash = Array.Empty<float>();
 
-        public string Flag(int chapter) => Galaxy.Era(chapter, faction, faction4, faction5);
+        /// <summary>The flag that flies there now. Native is the one of the story, whatever the player has done since.</summary>
+        public string Flag(int chapter) => Galaxy.Flown(this) ?? Native(chapter);
+        public string Native(int chapter) => Galaxy.Era(chapter, faction, faction4, faction5);
 
         /// <summary>The colour it has from far away.</summary>
         public Color Colour => Galaxy.Colour(kind == "gas" && bands.Length > 0 ? bands[0] : sea.Length > 0 && (seaGlow || sort == "ocean") ? sea : low.Length > 0 && kind == "earth" ? low : mid.Length > 0 ? mid : low, Palette.Silver);
@@ -69,7 +71,9 @@ namespace Nostravector
         public StarWorld[] worlds = Array.Empty<StarWorld>();
 
         public Vector2 At => new Vector2(x, y);
-        public string Flag(int chapter) => Galaxy.Era(chapter, faction, faction4, faction5);
+        /// <summary>The flag that flies there now. Native is the one of the story, whatever the player has done since.</summary>
+        public string Flag(int chapter) => Galaxy.Flown(this) ?? Native(chapter);
+        public string Native(int chapter) => Galaxy.Era(chapter, faction, faction4, faction5);
         public string About(int chapter) => Galaxy.Era(chapter, about, about4, about5);
     }
 
@@ -116,11 +120,20 @@ namespace Nostravector
             ["Oilkoumene exiles"] = new Color32(184, 168, 255, 255), ["The Xonexi\u2013Milky Way Gateway"] = new Color32(143, 227, 255, 255)
         };
 
+        static Dictionary<object, string> flown = new Dictionary<object, string>();
+        static Dictionary<string, Color32> dyed = new Dictionary<string, Color32>();
+        /// <summary>Flags that have changed hands because of the player, by world and by system, and the colours of realms that the story does not know (Diplomacy.cs).</summary>
+        public static void Fly(Dictionary<object, string> flags, Dictionary<string, Color32> colours) { flown = flags; dyed = colours; }
+        internal static string Flown(object at) => flown.TryGetValue(at, out string flag) ? flag : null;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { flown = new Dictionary<object, string>(); dyed = new Dictionary<string, Color32>(); }
+
         /// <summary>The name of the realm alone, without what is said about it.</summary>
         public static string Realm(string flag) { int end = flag.IndexOf(" \u00b7 ", StringComparison.Ordinal); return end < 0 ? flag : flag.Substring(0, end); }
 
         /// <summary>The colour of a realm on the map, or null for space that belongs to nobody.</summary>
-        public static Color32? Banner(string flag) => Realms.TryGetValue(Realm(flag), out var c) ? c : (Color32?)null;
+        public static Color32? Banner(string flag) => Realms.TryGetValue(Realm(flag), out var c) || dyed.TryGetValue(Realm(flag), out c) ? c : (Color32?)null;
 
         internal static Color Colour(string hex, Color otherwise) => !string.IsNullOrEmpty(hex) && ColorUtility.TryParseHtmlString(hex, out var c) ? c : otherwise;
     }

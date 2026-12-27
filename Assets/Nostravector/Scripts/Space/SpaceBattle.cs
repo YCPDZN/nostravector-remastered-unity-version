@@ -20,6 +20,9 @@ namespace Nostravector
             public float speed, shield, most, hull, whole, until, cool, calm, warp;
             public int burst;
             public bool boss, off, home;
+            /// <summary>The realm they fly for, and the companion of the player who does. Null for pirates.</summary>
+            public Faction side;
+            public string pilot;
             public ShipDesign Design => model.design;
             public Vector3 Way => turn * Vector3.forward;
             public Vector3 Moves => Way * speed;
@@ -74,11 +77,12 @@ namespace Nostravector
             wave = 0;
             raidIn = Random.Range(110f, 230f);
             guard = hangar.Shield;
+            if (Prowling() is Faction hunter && !diplomacy.War(hunter).theirs) raidIn = Random.Range(35f, 60f);
         }
 
-        Foe Join(double3 at, Quaternion turn, bool boss, bool home)
+        Foe Join(double3 at, Quaternion turn, bool boss, bool home, ShipDesign design = null)
         {
-            var f = new Foe { model = ShipModel.Begin(transform, Raiders.Of(Random.Range(1, 99999), boss), false), at = at, turn = turn, boss = boss, home = home, warp = home ? 0f : 1f };
+            var f = new Foe { model = ShipModel.Begin(transform, design ?? Raiders.Of(Random.Range(1, 99999), boss), false), at = at, turn = turn, boss = boss, home = home, warp = home ? 0f : 1f };
             f.whole = f.hull = f.Design.armour;
             f.most = f.shield = boss ? 260f : 26f + 16f * f.Design.grade;
             f.speed = home ? 60f : 420f;
@@ -213,8 +217,13 @@ namespace Nostravector
 
             // Alone out there for long enough, and somebody notices. Not on a world, not beside a station, and not before the first nightmare
             bool alone = heavens.Depth < 0.02f && foes.Count == 0 && lair != Lair.Fights && lair != Lair.Warned && math.length(heavens.stationAt - here) > 6000.0 && (!real || save.station.nightmare) && !leaving;
-            if (alone) raidIn -= dt * (0.35f + 0.42f * heavens.ports[0].station.Danger + (heavens.den != null && !space.cleared.Contains(space.system) ? 0.4f : 0f));
-            if (alone && raidIn <= 0f && truce != space.system) Raid();
+            if (alone) raidIn -= Stalked ? dt : dt * (0.35f + 0.42f * heavens.ports[0].station.Danger + (heavens.den != null && !space.cleared.Contains(space.system) ? 0.4f : 0f));
+            if (alone && raidIn <= 0f)
+            {
+                // Where a realm lives that they are at war with, its ships come more often than pirates, and pay no heed to what was paid to those
+                if (Prowling() is Faction hunter && (truce == space.system || !diplomacy.War(hunter).theirs || Random.value < 0.6f)) { Patrol(hunter); raidIn = diplomacy.War(hunter).theirs ? Random.Range(170f, 330f) : Random.Range(60f, 120f); }
+                else if (truce != space.system) Raid();
+            }
 
             if (target != null && !foes.Contains(target)) target = null;
             if (keys.pick || target == null) Pick(keys.pick);
@@ -337,7 +346,7 @@ namespace Nostravector
         void Guard()
         {
             var p = heavens.port;
-            if (foes.Count == 0 || p == heavens.den || Time.time < guardShot || math.length(p.at - here) > 3600.0) return;
+            if (foes.Count == 0 || p == heavens.den || foes[0].side is Faction side && diplomacy.Refuses(p.station.system, p.station.world) == side || Time.time < guardShot || math.length(p.at - here) > 3600.0) return;
             guardShot = Time.time + 0.32f;
             var f = foes[Random.Range(0, foes.Count)];
             var from = p.at + (double3)(float3)(p.turn * new Vector3(Random.value < 0.5f ? 60f : -60f, 40f, 200f));
@@ -484,7 +493,8 @@ namespace Nostravector
             for (int i = 0; i < many; i++) Drop(f.at, f.Moves * 0.25f + Random.insideUnitSphere * 26f, f.boss);
             bool last = foes.Count == 1;
             Leave(f);
-            if (!last) Say("RAIDER", Dying);
+            if (f.side != null) Sunk(f);
+            if (!last) { if (f.side != null) Say(f.side.fleet.ToUpperInvariant(), Sinking); else Say("RAIDER", Dying); }
             else if (lair != Lair.Fights) { ui.Notice("THEY ARE GONE", "ALL CLEAR", 3f, "Fly near what is left of them to pick it up"); Snapshot(); }
         }
 

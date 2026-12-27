@@ -19,7 +19,7 @@ namespace Nostravector
         Radio radio;
         AudioClip buzz;
         /// <summary>Which key opened the sheet, and closes it again.</summary>
-        enum Page { None, Bag, Orders, Guild, Home }
+        enum Page { None, Bag, Orders, Guild, Home, State }
         Page page;
         int bagTab, stowed = -10;
         bool aboard, still, told;
@@ -76,7 +76,7 @@ namespace Nostravector
             {
                 if (folk.Sheet.Writing) return true;
                 if (keys.order > 0 && party != null && party.Asking) { party.Quick((Order)(keys.order - 1)); return true; }
-                if (keys.craft && page == Page.Bag || keys.orders && page == Page.Orders || keys.guild && page == Page.Guild || keys.home && page == Page.Home) Stow();
+                if (keys.craft && page == Page.Bag || keys.orders && page == Page.Orders || keys.guild && page == Page.Guild || keys.home && page == Page.Home || keys.state && page == Page.State) Stow();
                 else Opens(keys);
                 return true;
             }
@@ -112,6 +112,7 @@ namespace Nostravector
             else if (keys.orders) OpenOrders();
             else if (keys.guild) OpenGuild();
             else if (keys.home) OpenHome();
+            else if (keys.state) OpenDiplomacy();
             else if (keys.align) OpenChart();
             else if (keys.phone) OpenPhone();
             else return false;
@@ -152,6 +153,7 @@ namespace Nostravector
             Broadcast(keys);
             if (!real || leaving) return;
             Household(dt);
+            Diplomats(dt);
             if ((peace || mobile.Open) && (writeIn -= dt) <= 0f) { writeIn = Random.Range(260f, 520f); if (save.phone.begun) Unasked(); }
             if ((ringIn -= dt) > 0f) return;
             ringIn = 0.3f;
@@ -317,7 +319,7 @@ namespace Nostravector
                 if (save.party != null) ids.AddRange(save.party.Select(c => c.id));
                 if (save.station.joined) ids.Add("orion");
                 ids.AddRange(save.station.company);
-                return ids.Distinct().Select(CompanionFile.Get).Where(f => f != null);
+                return ids.Distinct().Where(id => space?.state?.Away(id) != true).Select(CompanionFile.Get).Where(f => f != null);
             }
         }
 
@@ -346,6 +348,7 @@ namespace Nostravector
             p.rows.Add(new CraftRow { label = "Alignment", about = "Where you stand between hero and villain, and what your companions have become beside you.", chosen = OpenChart });
             p.rows.Add(new CraftRow { label = "Guild", about = "Those who go where you go, and live where you want to live.", chosen = OpenGuild });
             p.rows.Add(new CraftRow { label = "Home and rent", about = "Your roommates, your tenants and what they owe you, and the room you rent in a city.", chosen = OpenHome });
+            if (Diplomatic) p.rows.Add(new CraftRow { label = "Diplomacy", about = "The realms of the galaxy, your wars and your colonies, and whom your companions serve.", chosen = OpenDiplomacy });
             Sheet(Page.Orders, p);
         }
 

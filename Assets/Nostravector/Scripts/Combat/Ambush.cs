@@ -44,6 +44,8 @@ namespace Nostravector
         public Action<bool, int> Settled = (_, __) => { };
         /// <summary>Whose people they are who came last.</summary>
         public Cause Side { get; private set; }
+        /// <summary>The realm whose garrison came last, for a world of its own. Null for everybody else.</summary>
+        public string Holds { get; private set; }
 
         readonly List<Resident> called = new List<Resident>(), coming = new List<Resident>();
         readonly HashSet<string> joined = new HashSet<string>();
@@ -85,7 +87,7 @@ namespace Nostravector
         public void Jump(int many, IEnumerable<Resident> first)
         {
             if (mine || bout.On || called.Count > 0) return;
-            Side = Cause.Imperia;
+            Side = Cause.Imperia; Holds = null;
             coming.Clear();
             many = Mathf.Min(many, Limit);
             coming.AddRange(first.Take(many));
@@ -93,6 +95,21 @@ namespace Nostravector
             joined.Clear();
             mine = true; spoke = true; beaten = 0;
             nextCall = clock;
+        }
+
+        /// <summary>The governor of a world the player is at war with, and the guards after them. Not while somebody else is here.</summary>
+        public bool Defend(List<Stranger> garrison, string whose)
+        {
+            if (mine || bout.On || called.Count > 0 || !Calm()) return false;
+            Side = Cause.None;
+            Holds = whose;
+            coming.Clear();
+            coming.AddRange(garrison.Take(Limit));
+            joined.Clear();
+            mine = true; spoke = true; beaten = 0;
+            nextCall = clock;
+            next = Mathf.Max(next, clock + 240f);
+            return true;
         }
 
         // ------------------------------------------------------------ joining and leaving
@@ -144,6 +161,7 @@ namespace Nostravector
         public void Sparring(Resident with)
         {
             if (!Loyalists.Hostile(with) || with is Stranger) return;
+            Holds = null;
             Side = Loyalists.Of(with);
             var others = Loyal.Where(r => r != with && Loyalists.Of(r) == Side).ToList();
             if (others.Count == 0 || Random.value > 0.85f) return;
@@ -164,6 +182,7 @@ namespace Nostravector
 
         void Attack()
         {
+            Holds = null;
             var rested = Loyal.Where(r => !seen.TryGetValue(r.id, out float at) || clock - at > Rested).ToList();
             bool patrols = save.chapter == Loyalists.From && Patrolled();
             if (rested.Count > 0 && (!patrols || Random.value < 0.7f))
@@ -213,7 +232,7 @@ namespace Nostravector
             {
                 Begun();
                 bool soldier = who.who is Stranger;
-                bout.Begin(foe, soldier ? "TERRA IMPERIA HAS FOUND YOU" : "SWORN TO " + Loyalists.Called(Side).ToUpperInvariant(), $"{foe.name.ToUpperInvariant()} ATTACKS YOU", true);
+                bout.Begin(foe, Holds != null ? $"THEY HOLD THIS WORLD FOR {Holds.ToUpperInvariant()}" : soldier ? "TERRA IMPERIA HAS FOUND YOU" : "SWORN TO " + Loyalists.Called(Side).ToUpperInvariant(), $"{foe.name.ToUpperInvariant()} ATTACKS YOU", true);
                 crowd.Say(who, Loyalists.Shout(Side));
             }
             else if (bout.Join(foe)) crowd.Say(who, Loyalists.Come(Side));
