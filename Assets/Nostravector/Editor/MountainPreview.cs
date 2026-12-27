@@ -24,6 +24,7 @@ namespace Nostravector.EditorTools
         [UnityEditor.MenuItem("Tools/Nostravector/The edge of Sol/Charon", false, 0)] static void Moon() => Watch("charon");
         [UnityEditor.MenuItem("Tools/Nostravector/The edge of Sol/Back on Charon", false, 20)] static void Again() => Watch("return");
         [UnityEditor.MenuItem("Tools/Nostravector/The edge of Sol/Hak Chompjak in Karribassa", false, 21)] static void Emperor() => Watch("hak");
+        [UnityEditor.MenuItem("Tools/Nostravector/The edge of Sol/The fall of Eris", false, 22)] static void Coup() => SpacePreview.Roll(NightmareDirector.Coup);
         // James Brown: the station with the hole in its floor, and what is below it
         [UnityEditor.MenuItem("Tools/Nostravector/James Brown/1 Out of the sea", false, 0)] static void Rises() => SpacePreview.Roll(NightmareDirector.Rise);
         /// <summary>On the ice in front of it. That is another scene, and BoutPreview.cs tidies up after it.</summary>

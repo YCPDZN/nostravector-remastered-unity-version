@@ -52,6 +52,12 @@ namespace Nostravector
         /// </summary>
         public bool jamesRisen, jamesHeard, jamesBeaten, jamesSpared, charonBack, hakCalled, hakMet;
         /// <summary>
+        /// Chapter III: Alexia Erisconos has overthrown Vishara, and Eris is Terra Imperia's puppet; Nyrexia died there, because nobody had taken
+        /// her along; and it has been told to them. NightmareDirector.cs sets the first two.
+        /// </summary>
+        public bool erisFallen, erisMourned, erisTold;
+        public void Usurped() { erisFallen = true; erisMourned = !nyrexia; }
+        /// <summary>
         /// Chapter III, aboard the Cygnus Terra Imperius: the double on the bridge has said his piece; he is beaten and the Grand Imperarch has
         /// spoken; Tigris is beaten, and the ship is theirs.
         /// </summary>

@@ -75,6 +75,8 @@ namespace Nostravector
             public bool dark;
             /// <summary>Phones do without them.</summary>
             public bool spare;
+            /// <summary>A companion's id: with that one at the wanderer's side, this one is not there.</summary>
+            public string unless = "";
         }
 
         /// <summary>Metres and degrees. Nobody who is not named in a shot is in it.</summary>
@@ -99,6 +101,8 @@ namespace Nostravector
             public float hunch, pitch, turn;
             /// <summary>Where they walk, if they have a speed.</summary>
             public float toX, toZ, speed;
+            /// <summary>As with a role.</summary>
+            public string unless = "";
 
             /// <summary>The same with something else about it, for what changes during a shot.</summary>
             public Place Now(Action<Place> change) { var p = (Place)MemberwiseClone(); change(p); return p; }
@@ -176,12 +180,22 @@ namespace Nostravector
             public string light = "";
             /// <summary>Colours for the cards and the blows from this shot on, where a nightmare goes from one time to another.</summary>
             public string ink = "", flare = "";
+            /// <summary>As with a role: this does not happen then.</summary>
+            public string unless = "";
 
             public Vector3 From => Point(from);
             public Vector3 To => to != null && to.Length > 2 ? Point(to) : From;
             public Vector3 At => Point(at);
             public Vector3? Look => look != null && look.Length > 2 ? Point(look) : (Vector3?)null;
             static Vector3 Point(float[] p) => new Vector3(p[0], p[1], p[2]);
+        }
+
+        /// <summary>Somebody travels with the wanderer, so whatever would have happened to them otherwise does not.</summary>
+        public void Spares(string companion)
+        {
+            cast = Array.FindAll(cast, r => r.unless != companion);
+            shots = Array.FindAll(shots, s => s.unless != companion);
+            foreach (var s in shots) s.place = Array.FindAll(s.place, p => p.unless != companion);
         }
 
         static TextAsset Text(Species whose) => Resources.Load<TextAsset>("Nightmare/" + whose);

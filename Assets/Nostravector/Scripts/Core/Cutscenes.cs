@@ -34,7 +34,8 @@ namespace Nostravector
             new Cut { id = "trial", chapter = "Chapter II", name = "THE TRIAL", about = "New London  \u00b7  The House of Commons", scene = "Nightmare", film = "Trial", reached = s => s.station.tried || s.chapter >= 3 },
             new Cut { id = Nightmare, chapter = "Chapter III", name = "THE NIGHTMARE", about = "Above the Earth", scene = "Nightmare", reached = s => s.station.nightmare && NightmareFile.Exists(s.look.species) },
             new Cut { id = "sol", chapter = "Chapter III", name = "THE GRAND IMPERARCH COMES TO MARS", about = "Mars  \u00b7  The plain below Olympus Mons", scene = "Nightmare", film = "Sol", reached = s => s.station.imperarch },
-            new Cut { id = "rise", chapter = "Chapter III", name = "THE PONTIFEX MAXIMUS", about = "The Southern Ocean  \u00b7  Hawthorne takes back what is his", scene = "Nightmare", film = "Rise", reached = s => s.station.jamesRisen }
+            new Cut { id = "rise", chapter = "Chapter III", name = "THE PONTIFEX MAXIMUS", about = "The Southern Ocean  \u00b7  Hawthorne takes back what is his", scene = "Nightmare", film = "Rise", reached = s => s.station.jamesRisen },
+            new Cut { id = "coup", chapter = "Chapter III", name = "THE FALL OF ERIS", about = "The Citadel el Erisconos  \u00b7  Alexia comes home", scene = "Nightmare", film = "Coup", reached = s => s.station.erisFallen }
         };
 
         /// <summary>The one that is on, from the moment its scene is loaded until the menu is back. Null while the game is only a game.</summary>

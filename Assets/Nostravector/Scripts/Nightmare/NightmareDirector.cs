@@ -39,6 +39,8 @@ namespace Nostravector
         public const string Sol = "Sol";
         /// <summary>James Brown is taken out of the Southern Ocean, once they have spoken to Charon and Kizna.</summary>
         public const string Rise = "Rise";
+        /// <summary>Alexia Erisconos takes Eris from her sister, once James Brown is beaten. With Nyrexia, if nobody took her along.</summary>
+        public const string Coup = "Coup";
         string showing;
 
         /// <summary>This wanderer still has it before them. Whatever takes them out into space in Chapter III asks, and loads Here.</summary>
@@ -174,6 +176,7 @@ namespace Nostravector
             file = showing != null ? NightmareFile.Named(showing) : NightmareFile.Of(whose);
             if (rehearsal && file == null) file = NightmareFile.Of(Species.Chompy);
             if (file == null) { Leave(); return; }
+            if (save.station?.nyrexia == true) file.Spares(Fate.Nyrexia);
 
             Mobile.Fit(GetComponent<UIDocument>(), true);
             Era.Dress(GetComponent<UIDocument>().rootVisualElement, save);
@@ -416,6 +419,7 @@ namespace Nostravector
                 if (showing == Trial) save.station.tried = true;
                 else if (showing == Sol) save.station.imperarch = true;
                 else if (showing == Rise) save.station.jamesRisen = true;
+                else if (showing == Coup) save.station.Usurped();
                 else save.station.nightmare = true;
                 SaveSystem.Write(save);
             }

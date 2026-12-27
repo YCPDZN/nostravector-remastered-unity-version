@@ -72,7 +72,7 @@ namespace Nostravector
                 if (at.StartsWith("cygnus"))
                 {
                     var story = save.station;
-                    story.jamesBeaten = story.jamesSpared = story.charonBack = story.hakCalled = story.hakMet = true;
+                    story.jamesBeaten = story.jamesSpared = story.charonBack = story.hakCalled = story.hakMet = story.erisFallen = story.erisTold = true;
                     if (save.belongings.InHand == null) { save.belongings.Add("weapon.sword.obsidian", 1); save.belongings.HoldNext(1); }
                     string where_ = at.Substring(6);
                     int floor_ = where_ == "" ? 0 : where_ is "bridge" or "tigris" ? Cygnus.Bridge : where_ == "helm" ? -1 : Crypt.Floor + int.Parse(where_);
@@ -85,7 +85,7 @@ namespace Nostravector
                     if (floor_ > 0) StartCoroutine(Storms(floor_));
                     return;
                 }
-                if (at is "return" or "hak") save.station.jamesBeaten = save.station.jamesSpared = true;
+                if (at is "return" or "hak") save.station.jamesBeaten = save.station.jamesSpared = save.station.erisFallen = save.station.erisTold = true;
                 if (at == "hak") { save.station.charonBack = save.station.hakCalled = true; space.system = "janira"; }
                 bool moon = at is "charon" or "return";
                 var to = moon ? Erisconos.Landing : at == "hak" ? Karribassa.At(Karribassa.Pad) : Erisconos.At(Erisconos.Pad);

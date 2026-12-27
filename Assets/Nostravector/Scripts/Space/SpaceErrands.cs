@@ -18,7 +18,7 @@ namespace Nostravector
         /// <summary>Hawthorne has said what he wants, so there is no time to lose.</summary>
         bool Warned => save.station.imperarch;
         bool ToCharon => Warned && !save.station.charonMet;
-        bool ToEris => Warned && !save.station.nyrexia && !save.station.chosenBadly.Contains(Fate.Nyrexia);
+        bool ToEris => Warned && !save.station.nyrexia && !save.station.erisFallen && !save.station.chosenBadly.Contains(Fate.Nyrexia);
         Heavens.Body InSol(string id) => heavens.system.id == "sol" ? heavens.bodies.Find(b => b.world.id == id) : null;
         Heavens.Body Moon => InSol("charon");
         Heavens.Body Eris => InSol("eris");
@@ -203,7 +203,9 @@ namespace Nostravector
             else if (court != null && (court.position - feet).sqrMagnitude < 200f * 200f)
             {
                 bool put = ToEris && Puts("nyrexia", court, new Vector3(3.4f, 0f, -26f), 0f, true, CompanionFile.Get("nyrexia").Look(catalog), "weapon.spear.eris")
-                    || !save.station.hakCalled && Puts("vishara", court, new Vector3(0f, 0f, -28.3f), 0f, false, Of_(Species.Erisian, "Vishara")) || !save.station.hakCalled && Puts("alexia", court, new Vector3(-3.2f, 0f, -27.2f), 0f, false, Of_(Species.Erisian, "Alexia"));
+                    // Alexia is banished until she takes the place of her sister
+                    || !save.station.hakCalled && !save.station.erisFallen && Puts("vishara", court, new Vector3(0f, 0f, -28.3f), 0f, false, Of_(Species.Erisian, "Vishara"))
+                    || save.station.erisFallen && Puts("alexia", court, new Vector3(0f, 0f, -28.3f), 0f, false, Of_(Species.Erisian, "Alexia"));
                 for (int i = 0; i < Citadel.Guards.Length && !put; i++)
                 {
                     var (at, turn) = Citadel.Guards[i];

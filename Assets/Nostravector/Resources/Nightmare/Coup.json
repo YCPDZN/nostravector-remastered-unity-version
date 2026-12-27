@@ -1,0 +1,542 @@
+{
+  "plain": true,
+  "gentle": true,
+  "ink": "#A9ECFF",
+  "flare": "#86B4FF",
+  "tint": "#E6F1FF",
+  "lit": "#C27DFF",
+  "dim": "#6FDCFF",
+  "faded": 2,
+  "pulse": 0.9,
+  "haze": 0.22,
+  "cast": [
+    {"id": "alexia", "who": "ALEXIA ERISCONOS", "file": "nyrexia", "wears": "alexia", "arms": "weapon.sword.obsidian", "edge": "#C58BFF"},
+    {"id": "vishara", "who": "VISHARA ERISCONOS", "file": "nyrexia", "wears": "vishara", "dark": true, "arms": "weapon.spear.eris", "edge": "#8FE4FF"},
+    {"id": "nyrexia", "who": "NYREXIA ERISCONOS", "file": "nyrexia", "unless": "nyrexia"},
+    {"id": "g1", "species": "Erisian", "armour": "#2A1840", "trim": "#B070FF", "female": false, "arms": "weapon.spear.lunar"},
+    {"id": "g2", "species": "Erisian", "armour": "#2A1840", "trim": "#B070FF", "female": true, "arms": "weapon.spear.lunar"},
+    {"id": "g3", "species": "Erisian", "armour": "#2A1840", "trim": "#B070FF", "female": false, "arms": "weapon.spear.lunar"},
+    {"id": "g4", "species": "Erisian", "armour": "#2A1840", "trim": "#B070FF", "female": true, "arms": "weapon.spear.lunar"},
+    {"id": "g5", "species": "Erisian", "armour": "#2A1840", "trim": "#B070FF", "female": false, "arms": "weapon.spear.lunar", "spare": true},
+    {"id": "g6", "species": "Erisian", "armour": "#2A1840", "trim": "#B070FF", "female": true, "arms": "weapon.spear.lunar", "spare": true},
+    {"id": "g7", "species": "Erisian", "armour": "#2A1840", "trim": "#B070FF", "female": false, "arms": "weapon.spear.lunar", "spare": true},
+    {"id": "g8", "species": "Erisian", "armour": "#2A1840", "trim": "#B070FF", "female": true, "arms": "weapon.spear.lunar", "spare": true}
+  ],
+  "shots": [
+    {
+      "set": "eris",
+      "small": "MEANWHILE",
+      "big": "THE CITADEL EL ERISCONOS",
+      "seconds": 6.6,
+      "from": [1.1, 3.4, 25],
+      "to": [0.5, 1.7, 15.5],
+      "at": [0, 12.5, -60],
+      "angle": 54,
+      "place": [
+        {"id": "alexia", "x": 0, "z": 9, "yaw": 180, "toX": 0, "toZ": -2, "speed": 1.35},
+        {"id": "g1", "x": -1.5, "z": 11.2, "yaw": 180, "toX": -1.5, "toZ": 0.1999999999999993, "speed": 1.35},
+        {"id": "g2", "x": 1.5, "z": 11.2, "yaw": 180, "toX": 1.5, "toZ": 0.1999999999999993, "speed": 1.35},
+        {"id": "g3", "x": -1.5, "z": 13.2, "yaw": 180, "toX": -1.5, "toZ": 2.1999999999999993, "speed": 1.35},
+        {"id": "g4", "x": 1.5, "z": 13.2, "yaw": 180, "toX": 1.5, "toZ": 2.1999999999999993, "speed": 1.35}
+      ],
+      "acts": [
+        {"line": 0, "at": 0, "act": "song", "whom": "ChildOfEris"}
+      ]
+    },
+    {
+      "set": "eris",
+      "seconds": 3.6,
+      "from": [1.7, 1.0, 4.0],
+      "to": [1.3, 1.25, 3.3],
+      "at": [0, 1.5, 8.2],
+      "angle": 44,
+      "follow": "alexia",
+      "place": [
+        {"id": "alexia", "x": 0, "z": 8.6, "yaw": 180, "toX": 0, "toZ": 2, "speed": 1.35, "pitch": -3},
+        {"id": "g1", "x": -1.5, "z": 10.6, "yaw": 180, "toX": -1.5, "toZ": 4.0, "speed": 1.35},
+        {"id": "g2", "x": 1.5, "z": 10.6, "yaw": 180, "toX": 1.5, "toZ": 4.0, "speed": 1.35},
+        {"id": "g3", "x": -1.5, "z": 12.6, "yaw": 180, "toX": -1.5, "toZ": 6.0, "speed": 1.35},
+        {"id": "g4", "x": 1.5, "z": 12.6, "yaw": 180, "toX": 1.5, "toZ": 6.0, "speed": 1.35}
+      ]
+    },
+    {
+      "set": "citadel",
+      "seconds": 3.8,
+      "from": [2.5, 3.2, -15.7],
+      "to": [1.7, 2.7, -15.3],
+      "at": [-0.2, 1.3, -2],
+      "angle": 52,
+      "place": [
+        {"id": "vishara", "x": 0, "z": -13.3, "yaw": 0, "y": 0.6},
+        {"id": "alexia", "x": 0, "z": 12.5, "yaw": 180, "toX": 0, "toZ": 6, "speed": 1.5},
+        {"id": "g1", "x": -2.75, "z": -8.6, "yaw": 90},
+        {"id": "g2", "x": 2.75, "z": -8.6, "yaw": -90},
+        {"id": "g3", "x": -2.75, "z": -4.6, "yaw": 90},
+        {"id": "g4", "x": 2.75, "z": -4.6, "yaw": -90},
+        {"id": "g5", "x": -2.75, "z": -0.6, "yaw": 90},
+        {"id": "g6", "x": 2.75, "z": -0.6, "yaw": -90},
+        {"id": "g7", "x": -2.75, "z": 3.4, "yaw": 90},
+        {"id": "g8", "x": 2.75, "z": 3.4, "yaw": -90},
+        {"id": "nyrexia", "x": 2.1, "z": -13.0, "yaw": -25, "unless": "nyrexia", "y": 0.6}
+      ]
+    },
+    {
+      "set": "citadel",
+      "from": [1.7, 1.35, -9.4],
+      "to": [1.2, 1.6, -10.2],
+      "at": [0, 2.35, -13.3],
+      "angle": 42,
+      "place": [
+        {"id": "vishara", "x": 0, "z": -13.3, "yaw": 0, "y": 0.6, "pitch": 6},
+        {"id": "nyrexia", "x": 2.1, "z": -13.0, "yaw": -25, "unless": "nyrexia", "y": 0.6}
+      ],
+      "lines": [
+        {"who": "vishara", "text": "Alexia. You were banished from this Citadel. Guards!", "clip": "Eris_2", "pause": 0.5}
+      ],
+      "acts": [
+        {"line": 0, "at": 2.95, "act": "raise", "who": "vishara"}
+      ]
+    },
+    {
+      "set": "citadel",
+      "seconds": 3.0,
+      "from": [-0.7, 0.7, 0.2],
+      "to": [-0.4, 0.9, 1.2],
+      "at": [0, 1.6, 6],
+      "angle": 50,
+      "place": [
+        {"id": "alexia", "x": 0, "z": 9.2, "yaw": 180, "toX": 0, "toZ": 5.4, "speed": 1.5},
+        {"id": "g1", "x": -2.75, "z": 3.0, "yaw": 90, "toX": -0.85, "toZ": 3.0, "speed": 2.6},
+        {"id": "g2", "x": 2.75, "z": 3.0, "yaw": -90, "toX": 0.85, "toZ": 3.0, "speed": 2.6},
+        {"id": "g3", "x": -2.75, "z": 7.2, "yaw": 90},
+        {"id": "g4", "x": 2.75, "z": 7.2, "yaw": -90}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.85, "act": "turn", "who": "g1", "whom": "alexia"},
+        {"line": 0, "at": 0.95, "act": "turn", "who": "g2", "whom": "alexia"},
+        {"line": 0, "at": 1.35, "act": "ready", "who": "g1"},
+        {"line": 0, "at": 1.45, "act": "ready", "who": "g2"}
+      ]
+    },
+    {
+      "set": "citadel",
+      "from": [0.35, 1.45, 0.6],
+      "to": [0.15, 1.6, 1.7],
+      "at": [0, 1.62, 5.4],
+      "angle": 38,
+      "place": [
+        {"id": "alexia", "x": 0, "z": 5.4, "yaw": 180},
+        {"id": "g1", "x": -0.95, "z": 3.4, "yaw": 0},
+        {"id": "g2", "x": 0.95, "z": 3.4, "yaw": 0},
+        {"id": "g3", "x": -2.75, "z": 7.2, "yaw": 90},
+        {"id": "g4", "x": 2.75, "z": 7.2, "yaw": -90}
+      ],
+      "lines": [
+        {"who": "alexia", "text": "Your guards answer to me now, sister. They have for a long time.", "clip": "Eris_3", "pause": 0.4}
+      ],
+      "acts": [
+        {"line": 0, "at": 2.2, "act": "turn", "who": "g1", "whom": "vishara"},
+        {"line": 0, "at": 2.5, "act": "turn", "who": "g2", "whom": "vishara"}
+      ]
+    },
+    {
+      "set": "citadel",
+      "seconds": 3.4,
+      "from": [1.6, 2.75, -16.4],
+      "to": [1.2, 2.55, -15.7],
+      "at": [-0.1, 1.3, -3],
+      "angle": 50,
+      "place": [
+        {"id": "vishara", "x": 0, "z": -13.3, "yaw": 0, "y": 0.6},
+        {"id": "alexia", "x": 0, "z": 3.4, "yaw": 180, "toX": 0, "toZ": -1.6, "speed": 1.6},
+        {"id": "g1", "x": -2.75, "z": -8.6, "yaw": 90},
+        {"id": "g2", "x": 2.75, "z": -8.6, "yaw": -90},
+        {"id": "g3", "x": -2.75, "z": -4.6, "yaw": 90},
+        {"id": "g4", "x": 2.75, "z": -4.6, "yaw": -90},
+        {"id": "g5", "x": -2.75, "z": -0.6, "yaw": 90},
+        {"id": "g6", "x": 2.75, "z": -0.6, "yaw": -90},
+        {"id": "g7", "x": -2.75, "z": 3.4, "yaw": 90},
+        {"id": "g8", "x": 2.75, "z": 3.4, "yaw": -90},
+        {"id": "nyrexia", "x": 2.1, "z": -13.0, "yaw": -25, "unless": "nyrexia", "y": 0.6}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.35, "act": "turn", "who": "g8", "whom": "vishara"},
+        {"line": 0, "at": 0.48, "act": "turn", "who": "g7", "whom": "vishara"},
+        {"line": 0, "at": 0.61, "act": "turn", "who": "g6", "whom": "vishara"},
+        {"line": 0, "at": 0.74, "act": "turn", "who": "g5", "whom": "vishara"},
+        {"line": 0, "at": 0.87, "act": "turn", "who": "g4", "whom": "vishara"},
+        {"line": 0, "at": 1.0, "act": "turn", "who": "g3", "whom": "vishara"},
+        {"line": 0, "at": 1.13, "act": "turn", "who": "g2", "whom": "vishara"},
+        {"line": 0, "at": 1.26, "act": "turn", "who": "g1", "whom": "vishara"},
+        {"line": 0, "at": 1.0, "act": "ready", "who": "g8"},
+        {"line": 0, "at": 1.1, "act": "ready", "who": "g7"},
+        {"line": 0, "at": 1.2, "act": "ready", "who": "g6"},
+        {"line": 0, "at": 1.3, "act": "ready", "who": "g5"},
+        {"line": 0, "at": 1.4, "act": "ready", "who": "g4"},
+        {"line": 0, "at": 1.5, "act": "ready", "who": "g3"},
+        {"line": 0, "at": 1.6, "act": "ready", "who": "g2"},
+        {"line": 0, "at": 1.7000000000000002, "act": "ready", "who": "g1"}
+      ]
+    },
+    {
+      "set": "citadel",
+      "from": [-1.9, 1.35, -8.9],
+      "to": [-1.3, 1.6, -9.8],
+      "at": [0, 2.3, -12.6],
+      "angle": 40,
+      "place": [
+        {"id": "vishara", "x": 0, "z": -12.6, "yaw": 0, "y": 0.6, "pose": "offer", "pitch": 4},
+        {"id": "nyrexia", "x": 2.1, "z": -13.0, "yaw": -25, "unless": "nyrexia", "y": 0.6}
+      ],
+      "lines": [
+        {"who": "vishara", "text": "Everything you are, I gave you. The name. The Citadel. Eris itself.", "clip": "Eris_4", "pause": 0.3}
+      ]
+    },
+    {
+      "set": "citadel",
+      "from": [1.15, 1.5, -9.2],
+      "to": [0.85, 1.58, -8.8],
+      "at": [0, 1.66, -6.4],
+      "angle": 36,
+      "place": [
+        {"id": "alexia", "x": 0, "z": -6.4, "yaw": 180, "pitch": -4},
+        {"id": "g1", "x": -1.9, "z": -4.4, "yaw": 180},
+        {"id": "g2", "x": 1.9, "z": -4.4, "yaw": 180},
+        {"id": "g3", "x": -3.0, "z": -2.6, "yaw": 180},
+        {"id": "g4", "x": 3.0, "z": -2.6, "yaw": 180}
+      ],
+      "lines": [
+        {"who": "alexia", "text": "You gave me a cage, and called it a crown.", "clip": "Eris_5", "pause": 0.35}
+      ]
+    },
+    {
+      "set": "citadel",
+      "from": [0.95, 2.0, -10.5],
+      "to": [0.6, 2.12, -10.9],
+      "at": [0, 2.3, -12.6],
+      "angle": 34,
+      "roll": -3,
+      "place": [
+        {"id": "vishara", "x": 0, "z": -12.6, "yaw": 0, "y": 0.6, "pitch": 3},
+        {"id": "nyrexia", "x": 2.1, "z": -13.0, "yaw": -25, "unless": "nyrexia", "y": 0.6}
+      ],
+      "lines": [
+        {"who": "vishara", "text": "Eris will never kneel to you.", "clip": "Eris_6", "pause": 0.5}
+      ]
+    },
+    {
+      "set": "citadel",
+      "seconds": 3.8,
+      "from": [3.7, 4.9, -12.0],
+      "to": [2.4, 3.5, -10.8],
+      "at": [0, 0.7, -5.2],
+      "angle": 52,
+      "place": [
+        {"id": "alexia", "x": 0, "z": -5.8, "yaw": 180},
+        {"id": "g1", "x": -1.9, "z": -8.2, "yaw": 90},
+        {"id": "g2", "x": 1.9, "z": -8.2, "yaw": -90},
+        {"id": "g3", "x": -2.6, "z": -5.9, "yaw": 90},
+        {"id": "g4", "x": 2.6, "z": -5.9, "yaw": -90},
+        {"id": "g5", "x": -1.9, "z": -3.7, "yaw": 90},
+        {"id": "g6", "x": 1.9, "z": -3.7, "yaw": -90},
+        {"id": "g7", "x": -3.3, "z": -1.8, "yaw": 120},
+        {"id": "g8", "x": 3.3, "z": -1.8, "yaw": -120}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.3, "act": "turn", "who": "g1", "whom": "alexia"},
+        {"line": 0, "at": 0.39, "act": "turn", "who": "g2", "whom": "alexia"},
+        {"line": 0, "at": 0.48, "act": "turn", "who": "g3", "whom": "alexia"},
+        {"line": 0, "at": 0.5700000000000001, "act": "turn", "who": "g4", "whom": "alexia"},
+        {"line": 0, "at": 0.6599999999999999, "act": "turn", "who": "g5", "whom": "alexia"},
+        {"line": 0, "at": 0.75, "act": "turn", "who": "g6", "whom": "alexia"},
+        {"line": 0, "at": 0.8400000000000001, "act": "turn", "who": "g7", "whom": "alexia"},
+        {"line": 0, "at": 0.9299999999999999, "act": "turn", "who": "g8", "whom": "alexia"},
+        {"line": 0, "at": 0.8, "act": "bow", "who": "g1"},
+        {"line": 0, "at": 0.9400000000000001, "act": "bow", "who": "g2"},
+        {"line": 0, "at": 1.08, "act": "bow", "who": "g3"},
+        {"line": 0, "at": 1.2200000000000002, "act": "bow", "who": "g4"},
+        {"line": 0, "at": 1.36, "act": "bow", "who": "g5"},
+        {"line": 0, "at": 1.5, "act": "bow", "who": "g6"},
+        {"line": 0, "at": 1.6400000000000001, "act": "bow", "who": "g7"},
+        {"line": 0, "at": 1.7800000000000002, "act": "bow", "who": "g8"}
+      ]
+    },
+    {
+      "set": "citadel",
+      "from": [1.35, 0.95, -8.7],
+      "to": [0.9, 1.15, -8.3],
+      "at": [0, 1.6, -5.8],
+      "angle": 42,
+      "place": [
+        {"id": "alexia", "x": 0, "z": -5.8, "yaw": 180, "pitch": -5},
+        {"id": "g3", "x": -2.6, "z": -5.9, "yaw": 88, "pose": "kneel", "pitch": 14},
+        {"id": "g4", "x": 2.6, "z": -5.9, "yaw": -88, "pose": "kneel", "pitch": 14},
+        {"id": "g5", "x": -1.9, "z": -3.7, "yaw": 138, "pose": "kneel", "pitch": 14},
+        {"id": "g6", "x": 1.9, "z": -3.7, "yaw": -138, "pose": "kneel", "pitch": 14},
+        {"id": "g7", "x": -3.3, "z": -1.8, "yaw": 140, "pose": "kneel", "pitch": 14},
+        {"id": "g8", "x": 3.3, "z": -1.8, "yaw": -140, "pose": "kneel", "pitch": 14}
+      ],
+      "lines": [
+        {"who": "alexia", "text": "Eris already has. Take her below. The Citadel has a new Matriarch.", "clip": "Eris_7", "pause": 0.5}
+      ]
+    },
+    {
+      "set": "citadel",
+      "seconds": 4.7,
+      "from": [-4.0, 1.35, -5.6],
+      "to": [-3.3, 1.5, -7.0],
+      "at": [0, 1.6, -9.2],
+      "angle": 58,
+      "storm": 0.0,
+      "place": [
+        {"id": "vishara", "x": 0, "z": -12.6, "yaw": 0, "y": 0.6, "pitch": 6},
+        {"id": "alexia", "x": 0, "z": -3.6, "yaw": 180, "toX": 0, "toZ": -8.2, "speed": 1.35},
+        {"id": "nyrexia", "x": 2.1, "z": -13.0, "yaw": -25, "unless": "nyrexia", "y": 0.6}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.35, "act": "bolt", "who": "vishara", "whom": "alexia", "then": "guard"},
+        {"line": 0, "at": 1.45, "act": "bolt", "who": "vishara", "whom": "alexia", "then": "guard"},
+        {"line": 0, "at": 2.5, "act": "bolt", "who": "vishara", "whom": "alexia", "then": "guard"},
+        {"line": 0, "at": 3.5, "act": "raise", "who": "vishara"}
+      ]
+    },
+    {
+      "set": "citadel",
+      "seconds": 5.0,
+      "from": [2.9, 0.85, -6.9],
+      "to": [2.3, 1.05, -7.7],
+      "at": [0, 1.45, -9.7],
+      "angle": 52,
+      "roll": 5,
+      "place": [
+        {"id": "vishara", "x": 0, "z": -10.6, "yaw": 0, "haste": 1.25},
+        {"id": "alexia", "x": 0, "z": -6.2, "yaw": 180, "toX": 0, "toZ": -8.75, "speed": 5.5, "haste": 1.35}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.42, "act": "strike", "who": "alexia", "whom": "vishara", "then": "guard"},
+        {"line": 0, "at": 1.05, "act": "strike", "who": "vishara", "whom": "alexia", "then": "guard"},
+        {"line": 0, "at": 1.65, "act": "strike", "who": "alexia", "whom": "vishara", "then": "guard"},
+        {"line": 0, "at": 2.4, "act": "strike", "who": "vishara", "whom": "alexia", "then": "parry"},
+        {"line": 0, "at": 3.35, "act": "counter", "who": "alexia", "whom": "vishara", "then": "yield"},
+        {"line": 0, "at": 3.5, "act": "slow", "seconds": 0.6}
+      ]
+    },
+    {
+      "set": "citadel",
+      "seconds": 3.2,
+      "from": [-3.6, 2.7, -6.6],
+      "to": [-2.9, 2.3, -7.2],
+      "at": [-1.1, 0.9, -10.4],
+      "angle": 48,
+      "place": [
+        {"id": "vishara", "x": -1.5, "z": -10.3, "yaw": 20, "pose": "knees", "pitch": 14, "hunch": 6, "bare": true},
+        {"id": "g1", "x": -3.6, "z": -12.6, "yaw": 30, "toX": -2.9, "toZ": -11.0, "speed": 1.6},
+        {"id": "g2", "x": 1.4, "z": -7.0, "yaw": 225, "toX": -0.35, "toZ": -8.9, "speed": 2.0},
+        {"id": "g3", "x": 2.3, "z": -10.9, "yaw": -90, "toX": 0.1, "toZ": -11.2, "speed": 1.9},
+        {"id": "alexia", "x": 0.5, "z": -9.0, "yaw": 170, "toX": 1.0, "toZ": -11.4, "speed": 1.2}
+      ],
+      "acts": [
+        {"line": 0, "at": 1.1, "act": "turn", "who": "g1", "whom": "vishara"},
+        {"line": 0, "at": 1.2, "act": "turn", "who": "g2", "whom": "vishara"},
+        {"line": 0, "at": 1.15, "act": "turn", "who": "g3", "whom": "vishara"},
+        {"line": 0, "at": 1.6, "act": "ready", "who": "g1"},
+        {"line": 0, "at": 1.7, "act": "ready", "who": "g2"},
+        {"line": 0, "at": 1.75, "act": "ready", "who": "g3"}
+      ]
+    },
+    {
+      "set": "citadel",
+      "unless": "nyrexia",
+      "from": [-1.35, 1.62, -7.2],
+      "to": [-0.9, 1.6, -7.5],
+      "at": [1.1, 1.4, -10.4],
+      "angle": 46,
+      "place": [
+        {"id": "alexia", "x": 0.0, "z": -8.9, "yaw": 141},
+        {"id": "vishara", "x": -1.6, "z": -10.9, "yaw": 39, "pose": "knees", "pitch": 6, "hunch": 6, "bare": true},
+        {"id": "nyrexia", "x": 2.7, "z": -11.5, "yaw": -39, "toX": 1.2, "toZ": -10.4, "speed": 2.4},
+        {"id": "g1", "x": -3.0, "z": -11.3, "yaw": 55},
+        {"id": "g3", "x": -2.9, "z": -9.5, "yaw": 120},
+        {"id": "g2", "x": 3.6, "z": -12.1, "yaw": -45}
+      ],
+      "lines": [
+        {"who": "nyrexia", "text": "Alexia, stop! She is our sister!", "clip": "Coup_1", "pause": 0.3}
+      ]
+    },
+    {
+      "set": "citadel",
+      "unless": "nyrexia",
+      "from": [2.11, 1.68, -10.82],
+      "to": [1.95, 1.66, -10.62],
+      "at": [0, 1.6, -8.9],
+      "angle": 36,
+      "place": [
+        {"id": "alexia", "x": 0.0, "z": -8.9, "yaw": 141},
+        {"id": "nyrexia", "x": 1.2, "z": -10.4, "yaw": -39},
+        {"id": "g1", "x": -3.0, "z": -11.3, "yaw": 55},
+        {"id": "g3", "x": -2.9, "z": -9.5, "yaw": 120}
+      ],
+      "lines": [
+        {"who": "alexia", "text": "So are you. It never stopped either of you looking down at me.", "clip": "Coup_2", "pause": 0.35}
+      ]
+    },
+    {
+      "set": "citadel",
+      "unless": "nyrexia",
+      "from": [-0.21, 1.66, -7.92],
+      "to": [-0.05, 1.64, -8.12],
+      "at": [1.2, 1.6, -10.4],
+      "angle": 34,
+      "place": [
+        {"id": "alexia", "x": 0.0, "z": -8.9, "yaw": 141},
+        {"id": "nyrexia", "x": 1.2, "z": -10.4, "yaw": -39},
+        {"id": "g2", "x": 3.6, "z": -12.1, "yaw": -45}
+      ],
+      "lines": [
+        {"who": "nyrexia", "text": "You would hand Eris to Hawthorne? To a man who wants every one of us dead?", "clip": "Coup_3", "pause": 0.3}
+      ]
+    },
+    {
+      "set": "citadel",
+      "unless": "nyrexia",
+      "from": [3.0, 1.05, -7.6],
+      "to": [2.7, 1.1, -7.9],
+      "at": [0.5, 1.25, -9.8],
+      "angle": 44,
+      "place": [
+        {"id": "alexia", "x": 0.0, "z": -8.9, "yaw": 141},
+        {"id": "nyrexia", "x": 1.2, "z": -10.4, "yaw": -39},
+        {"id": "vishara", "x": -1.6, "z": -10.9, "yaw": 39, "pose": "knees", "pitch": 6, "hunch": 6, "bare": true},
+        {"id": "g1", "x": -3.0, "z": -11.3, "yaw": 55},
+        {"id": "g3", "x": -2.9, "z": -9.5, "yaw": 120},
+        {"id": "g2", "x": 3.6, "z": -12.1, "yaw": -45}
+      ],
+      "lines": [
+        {"who": "alexia", "text": "I already have. And he does not want me dead. Only you.", "clip": "Coup_4", "pause": 2.0}
+      ],
+      "acts": [
+        {"line": 0, "at": 0.1, "after": true, "act": "strike", "who": "alexia", "whom": "nyrexia"}
+      ]
+    },
+    {
+      "set": "citadel",
+      "unless": "nyrexia",
+      "from": [-0.35, 1.05, -9.55],
+      "to": [-0.55, 1.0, -9.8],
+      "at": [-1.6, 1.0, -10.9],
+      "angle": 36,
+      "place": [
+        {"id": "vishara", "x": -1.6, "z": -10.9, "yaw": 39, "pose": "knees", "pitch": 6, "hunch": 6, "bare": true},
+        {"id": "g1", "x": -2.7, "z": -11.7, "yaw": 45},
+        {"id": "g3", "x": -2.7, "z": -10.2, "yaw": 105}
+      ],
+      "lines": [
+        {"who": "vishara", "text": "NYREXIA!", "clip": "Coup_5", "pause": 0.7, "loud": true}
+      ]
+    },
+    {
+      "set": "citadel",
+      "unless": "nyrexia",
+      "from": [0.9, 1.05, -7.5],
+      "to": [1.25, 0.95, -8.05],
+      "at": [2.2, 0.8, -10.1],
+      "angle": 40,
+      "place": [
+        {"id": "nyrexia", "x": 1.2, "z": -10.4, "yaw": 39, "pose": "down", "bare": true},
+        {"id": "alexia", "x": -0.3, "z": -8.7, "yaw": 121},
+        {"id": "vishara", "x": 2.3, "z": -10.25, "yaw": -59, "pose": "knees", "pitch": 12, "hunch": 10, "bare": true}
+      ],
+      "lines": [
+        {"who": "vishara", "text": "Look at her, Alexia. Look at what you have done. She was the youngest of us.|She slipped her guards to watch the ships come in, she laughed in these halls when no one else dared, and she loved you.|Even after your banishment, she loved you. She begged me to bring you home.|And you cut her down like a beast at the slaughter.", "clip": "Coup_7", "pause": 0.35, "turns": [5.4, 12.0, 16.65]}
+      ]
+    },
+    {
+      "set": "citadel",
+      "unless": "nyrexia",
+      "from": [3.35, 1.35, -10.95],
+      "to": [3.05, 1.3, -10.75],
+      "at": [0, 1.4, -8.85],
+      "angle": 42,
+      "place": [
+        {"id": "nyrexia", "x": 1.2, "z": -10.4, "yaw": 39, "pose": "down", "bare": true},
+        {"id": "alexia", "x": -0.3, "z": -8.7, "yaw": 121},
+        {"id": "vishara", "x": 2.3, "z": -10.25, "yaw": -59, "pose": "knees", "pitch": -6, "bare": true},
+        {"id": "g1", "x": -3.0, "z": -11.3, "yaw": 55},
+        {"id": "g3", "x": -2.9, "z": -9.5, "yaw": 120}
+      ],
+      "lines": [
+        {"who": "vishara", "text": "Our mother broke the Grob with her own hands so that her daughters would never kneel to anything again.|A billion years this Citadel has stood, and never once has an Erisconos spilled her own sister’s blood on its floor.|Never once. Until you.|You have not taken a crown tonight, Alexia. You have made yourself a curse on our mother’s name.", "clip": "Coup_8", "pause": 0.4, "turns": [6.15, 12.85, 15.7]}
+      ]
+    },
+    {
+      "set": "citadel",
+      "unless": "nyrexia",
+      "from": [0.85, 1.56, -8.95],
+      "to": [1.15, 1.58, -9.3],
+      "at": [2.25, 1.62, -10.4],
+      "angle": 34,
+      "place": [
+        {"id": "nyrexia", "x": 1.2, "z": -10.4, "yaw": 39, "pose": "down", "bare": true},
+        {"id": "vishara", "x": 2.25, "z": -10.4, "yaw": -59, "pitch": 2, "bare": true}
+      ],
+      "lines": [
+        {"who": "vishara", "text": "So hear me, and remember it every night you sit on my throne.|I am going to hunt you down like the whore that you are.|You sold yourself to Hawthorne for a chair and a title, and you will learn exactly what a whore’s wages are worth.|There is no world in this system, no ship, no hole in the dark deep enough to hide you from me.", "clip": "Coup_9", "pause": 0.3, "turns": [4.9, 8.2, 15.2]}
+      ]
+    },
+    {
+      "set": "citadel",
+      "unless": "nyrexia",
+      "from": [-0.95, 1.7, -7.95],
+      "to": [-0.8, 1.68, -8.05],
+      "at": [2.2, 1.45, -10.4],
+      "angle": 38,
+      "place": [
+        {"id": "nyrexia", "x": 1.2, "z": -10.4, "yaw": 39, "pose": "down", "bare": true},
+        {"id": "alexia", "x": -0.3, "z": -8.7, "yaw": 121},
+        {"id": "vishara", "x": 2.25, "z": -10.4, "yaw": -59, "pose": "point", "bare": true},
+        {"id": "g2", "x": 3.9, "z": -12.0, "yaw": -45}
+      ],
+      "lines": [
+        {"who": "vishara", "text": "And it will not end with you. I will purge your side of the dynasty for taking what you took from me.|Every daughter you raise, every house that bent the knee to you tonight, every guard who turned his blade on me:|I will tear them out of the line of Erisconos, root and branch, until no one on Eris remembers you ever had a name.", "clip": "Coup_10", "pause": 0.35, "turns": [6.1, 12.3]}
+      ],
+      "acts": [
+        {"line": 0, "at": 11.0, "act": "turn", "who": "g2", "whom": "vishara"}
+      ]
+    },
+    {
+      "set": "citadel",
+      "unless": "nyrexia",
+      "from": [3.3, 0.7, -7.7],
+      "to": [2.85, 0.72, -8.25],
+      "at": [2.1, 0.7, -10.0],
+      "angle": 42,
+      "place": [
+        {"id": "nyrexia", "x": 1.2, "z": -10.4, "yaw": 39, "pose": "down", "bare": true},
+        {"id": "vishara", "x": 2.3, "z": -10.25, "yaw": -59, "pose": "knees", "pitch": 14, "hunch": 8, "bare": true}
+      ],
+      "lines": [
+        {"who": "vishara", "text": "She was my sister. She was YOUR sister!|And you butchered her for a man who will throw you away the moment you stop being useful.|Enjoy your puppet throne, Alexia. Enjoy every breath you stole from her, because I will be the last thing you ever see.|My sister… damn you! DAMN YOU!", "clip": "Coup_11", "pause": 1.2, "turns": [3.4, 8.95, 16.65]}
+      ]
+    },
+    {
+      "set": "citadel",
+      "from": [0.35, 1.7, -8.7],
+      "to": [0, 2.1, -11.0],
+      "at": [0, 2.3, -13.2],
+      "angle": 40,
+      "place": [
+        {"id": "alexia", "x": 0, "z": -13.2, "yaw": 0, "y": 0.6, "pitch": 4},
+        {"id": "vishara", "x": -1.5, "z": -10.3, "yaw": 20, "pose": "knees", "pitch": 14, "hunch": 6, "bare": true},
+        {"id": "g1", "x": -2.9, "z": -11.0, "yaw": 60},
+        {"id": "g2", "x": -0.5, "z": -9.0, "yaw": 218},
+        {"id": "g3", "x": -3.0, "z": -9.2, "yaw": 125},
+        {"id": "vishara", "x": 2.3, "z": -10.25, "yaw": 150, "pose": "knees", "pitch": 22, "hunch": 14, "bare": true, "unless": "nyrexia"},
+        {"id": "nyrexia", "x": 1.2, "z": -10.4, "yaw": 39, "pose": "down", "bare": true, "unless": "nyrexia"}
+      ],
+      "lines": [
+        {"who": "alexia", "text": "Send word to the Grand Imperarch. The Erisian Empire is his.", "clip": "Coup_6", "pause": 0.7},
+        {"who": "alexia", "text": "And you, wanderer. When I’m finished with her… I’ll come for you.", "clip": "Eris_8", "pause": 1.6}
+      ]
+    }
+  ]
+}

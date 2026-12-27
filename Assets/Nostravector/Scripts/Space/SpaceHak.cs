@@ -45,19 +45,26 @@ namespace Nostravector
             while (!(doing is Doing.Flies or Doing.Walks or Doing.Ashore) || bout.On || attends || talkingTo != null || ui.SheetOpen || ui.MapOpen || pause.Open || Pocketed || foes.Count > 0 || cave != null || voice_ != null && voice_.isPlaying) yield return null;
         }
 
-        /// <summary>A while after they have spoken to the robots it is told what Hawthorne does in the meantime. Afterwards they are where they were.</summary>
-        IEnumerator Meanwhile(float after)
+        /// <summary>James Brown is beaten, and Terra Imperia's war of vassalisation has worked on Eris.</summary>
+        bool ToCoup => save.station.jamesBeaten && !save.station.erisFallen;
+
+        /// <summary>
+        /// A while after they have spoken to the robots it is told what Hawthorne does in the meantime, and after James Brown what Alexia
+        /// Erisconos does. Afterwards they are where they were.
+        /// </summary>
+        IEnumerator Meanwhile(float after, string film = NightmareDirector.Rise)
         {
-            if (!ToFilm) yield break;
+            bool Due() => film == NightmareDirector.Rise ? ToFilm : ToCoup;
+            if (!Due()) yield break;
             yield return Quiet_(after);
-            if (leaving || !ToFilm) yield break;
+            if (leaving || !Due()) yield break;
             Snapshot();
             leaving = true;
             party?.Hush(true);
             ui.Prompt(null);
             AudioDirector.Instance?.FadeMusic(0f, 1.2f);
             Sound(thud, 0.9f, 0.5f);
-            NightmareDirector.Showing = NightmareDirector.Rise;
+            NightmareDirector.Showing = film;
             yield return To(NightmareDirector.Here);
         }
 
@@ -65,8 +72,29 @@ namespace Nostravector
         void Resumes_()
         {
             if (ToFilm) StartCoroutine(Meanwhile(6f));
+            else if (ToCoup) StartCoroutine(Meanwhile(8f, NightmareDirector.Coup));
+            else if (save.station.erisFallen && !save.station.erisTold) StartCoroutine(Mourns());
             else if (ToCall) StartCoroutine(Transmits(7f));
             else if (ToJames || ToReturn || ToHak || ToCygnus) StartCoroutine(Reminds(4.5f));
+        }
+
+        /// <summary>What it means that Eris has fallen, and who did not live to see it.</summary>
+        IEnumerator Mourns()
+        {
+            yield return Quiet_(2.5f);
+            if (leaving) yield break;
+            save.station.erisTold = true;
+            Sound(thud, 0.8f, 0.5f);
+            ui.Notice("THE WAR OF VASSALISATION", "ERIS FALLS", 5.5f, "Alexia Erisconos has overthrown Vishara. The Erisian Empire is a puppet of Terra Imperia now");
+            Snapshot();
+            if (save.station.erisMourned)
+            {
+                yield return Quiet_(6f);
+                Sound(thud, 0.9f, 0.5f);
+                ui.Notice("NYREXIA ERISCONOS", "IS DEAD", 5f, "");
+            }
+            yield return Quiet_(6f);
+            if (!leaving) Resumes_();
         }
 
         IEnumerator Reminds(float after)
