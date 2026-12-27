@@ -1339,7 +1339,7 @@ MonoBehaviour:
       chapter: 0
       body: {fileID: 8308977294878291189, guid: 2077043414fb8a44ba305c068d253504, type: 3}
       when: 
-      needs: 
+      needs: gareth
       stance: Kind, loyal, and a danger to every staircase he meets.
       facts:
       - label: Species
@@ -1357,11 +1357,11 @@ MonoBehaviour:
       - He is cheerful, loyal and almost impossible to keep upright. Yet put a pistol in each of his hands and something changes. Gareth fights dual-wielding, both guns blazing, and somehow the shots land where they should even when Gareth himself does not. His colleagues are still arguing about whether it is skill or extraordinary luck.
     - id: gareth-suit
       name: Gareth Williams
-      title: Grade 7 Civil Servant, in the suit
+      title: Grade 7 Civil Servant
       chapter: 0
       body: {fileID: 6938912461954783251, guid: a851595e3bde9eb47a7ef1b7e4bec93b, type: 3}
       when: 
-      needs: 
+      needs: gareth-turned
       stance: The same man, on the day he stopped apologising.
       facts:
       - label: Species

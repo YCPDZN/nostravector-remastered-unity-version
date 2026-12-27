@@ -19,7 +19,7 @@ namespace Nostravector
             [Tooltip("The file stays redacted until the save reaches this chapter.")] public int chapter = 1;
             public WandererBody body;
             [Tooltip("before: only until the two years of Chapter IV are over. after: only from then on. Empty for always.")] public string when;
-            [Tooltip("orion: only if Orion Mascar was killed after his son. Empty for always.")] public string needs;
+            [Tooltip("orion: only if Orion Mascar was killed after his son. gareth and gareth-turned: Gareth Williams, before and after he has become a villain. Empty for always.")] public string needs;
             public string stance;
             public Fact[] facts = Array.Empty<Fact>();
             public string[] text = Array.Empty<string>();
@@ -40,8 +40,9 @@ namespace Nostravector
         /// <summary>The files a section holds at this point of the story: Terra Imperia is the Catharsis later on, and some of its people are not who they were.</summary>
         public Entry[] Of(Section section, ExpeditionSave save)
         {
-            bool later = Era.Skipped(save), orion = Era.OrionTaken(save);
-            return Array.FindAll(section.entries, e => (string.IsNullOrEmpty(e.when) || e.when == "after" == later) && (e.needs != "orion" || orion));
+            bool later = Era.Skipped(save), orion = Era.OrionTaken(save), turned = CompanionFile.Get("pbc-gareth")?.Turned ?? false;
+            bool Fits(string needs) => needs switch { "orion" => orion, "gareth" => !turned, "gareth-turned" => turned, _ => true };
+            return Array.FindAll(section.entries, e => (string.IsNullOrEmpty(e.when) || e.when == "after" == later) && Fits(e.needs));
         }
 
         public static string Name(Section section, ExpeditionSave save) => !string.IsNullOrEmpty(section.later) && Era.Skipped(save) ? section.later : section.title;

@@ -90,7 +90,7 @@ namespace Nostravector
         /// <summary>The game they are in, so somebody who has turned can look like it. Era.cs sets it with every scene.</summary>
         public static ExpeditionSave Kept { get; set; }
         /// <summary>They have become a villain at this wanderer's side.</summary>
-        bool Turned => Morals.Of(Kept?.standing?.Known(id)?.at ?? 0f) == Alignment.Villain;
+        public bool Turned => Morals.Of(Kept?.standing?.Known(id)?.at ?? 0f) == Alignment.Villain;
 
         WandererLook Dressed(SpeciesCatalog catalog, Gender gender, string who, string hair)
         {
