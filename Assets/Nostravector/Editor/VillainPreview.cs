@@ -12,7 +12,7 @@ namespace Nostravector.EditorTools
         {
             bool on = !SessionState.GetBool(MainMenuController.VillainPreview, false);
             SessionState.SetBool(MainMenuController.VillainPreview, on);
-            if (on) SessionState.SetBool(MainMenuController.HawthornePreview, false);
+            if (on) { SessionState.SetBool(MainMenuController.HawthornePreview, false); SessionState.SetBool(Era.Preview, false); }
         }
 
         [UnityEditor.MenuItem(Entry, true)]

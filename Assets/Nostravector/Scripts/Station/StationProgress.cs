@@ -55,6 +55,8 @@ namespace Nostravector
         public List<string> chosenWell = new List<string>(), chosenBadly = new List<string>();
         /// <summary>Chapter III: Thomas Hawthorne is beaten, and the ridge is behind the main menu again. Nothing sets it yet; his last fight will.</summary>
         public bool hawthorneBeaten;
+        /// <summary>Chapter IV: after the ambush they lay as dead for two years, and those are over. Nothing sets it yet; the ambush will.</summary>
+        public bool timeSkip;
         /// <summary>They were out in the world before there was a ferry to take, so nothing is closed behind them again.</summary>
         public bool roamer;
         /// <summary>The chapter in Antarctica is over, and the teleporters reach the rest of the world.</summary>

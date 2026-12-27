@@ -9,12 +9,16 @@ namespace Nostravector
     /// </summary>
     public static class Palette
     {
-        public static readonly Color Void = Hex(0x04050A);
-        public static readonly Color Hull = Hex(0x0C101A);
-        public static readonly Color Slate = Hex(0x7F899C);
-        public static readonly Color Silver = Hex(0xCDD2DC);
-        public static readonly Color Frost = Hex(0xF1F4FA);
-        public static readonly Color Signal = Hex(0x8FB6FF);
+        /// <summary>Era.cs sets it: in the red age the cold colours are blood.</summary>
+        public static bool Red { get; set; }
+        public static Color Void => Red ? RedVoid : ColdVoid;
+        public static Color Hull => Red ? RedHull : ColdHull;
+        public static Color Slate => Red ? RedSlate : ColdSlate;
+        public static Color Silver => Red ? RedSilver : ColdSilver;
+        public static Color Frost => Red ? RedFrost : ColdFrost;
+        public static Color Signal => Red ? RedSignal : ColdSignal;
+        static readonly Color ColdVoid = Hex(0x04050A), ColdHull = Hex(0x0C101A), ColdSlate = Hex(0x7F899C), ColdSilver = Hex(0xCDD2DC), ColdFrost = Hex(0xF1F4FA), ColdSignal = Hex(0x8FB6FF),
+            RedVoid = Hex(0x090103), RedHull = Hex(0x1A0506), RedSlate = Hex(0xAC4A43), RedSilver = Hex(0xFF5A4E), RedFrost = Hex(0xFFD0C8), RedSignal = Hex(0xFF3B2F);
         public static readonly Color Ember = Hex(0xFFB27A);
         /// <summary>Residents who turned villain. Nothing else is red.</summary>
         public static readonly Color Rival = Hex(0xEE8078);

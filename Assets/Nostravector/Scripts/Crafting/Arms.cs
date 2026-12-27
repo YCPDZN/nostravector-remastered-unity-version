@@ -36,6 +36,17 @@ namespace Nostravector
         /// <summary>James Brown's, since Hawthorne made his Pontifex Maximus of him: black steel, a red stone at the head of it, and two horns.</summary>
         public static readonly Matter Pontifex = new Matter { id = "pontifex", item = "", name = "Pontifex", body = new Color(0.17f, 0.18f, 0.21f), edge = new Color(0.42f, 0.10f, 0.11f), glow = new Color(1f, 0.12f, 0.14f), guard = 30 };
 
+        /// <summary>What a Sister of Hawthorne carries: the same steel as a Pontifex, and cyan where his is red.</summary>
+        public static readonly Matter Sister = new Matter { id = "sister", item = "", name = "Sister", body = new Color(0.17f, 0.18f, 0.21f), edge = new Color(0.08f, 0.34f, 0.40f), glow = new Color(0.10f, 0.90f, 1f), guard = 28 };
+
+        /// <summary>The chains of Josiah Richards and Kevin Murderhorn, the rifles of Peter Chambers and Josiah Williams II, and Gareth Williams's pistols.</summary>
+        public static readonly Matter
+            Office = new Matter { id = "office", item = "", name = "Office", body = new Color(0.86f, 0.64f, 0.24f), edge = new Color(0.98f, 0.84f, 0.48f), guard = 32 },
+            Debt = new Matter { id = "debt", item = "", name = "Debt", body = new Color(0.10f, 0.10f, 0.12f), edge = new Color(0.24f, 0.24f, 0.28f), guard = 28 },
+            Deputy = new Matter { id = "deputy", item = "", name = "Deputy", body = new Color(0.14f, 0.15f, 0.17f), edge = new Color(0.30f, 0.20f, 0.13f), guard = 26 },
+            Williams = new Matter { id = "williams", item = "", name = "Williams", body = new Color(0.24f, 0.25f, 0.24f), edge = new Color(0.34f, 0.32f, 0.26f), guard = 25 },
+            Triplicate = new Matter { id = "triplicate", item = "", name = "Triplicate", body = new Color(0.20f, 0.21f, 0.23f), edge = new Color(0.36f, 0.24f, 0.16f), guard = 17 };
+
         /// <summary>What Orion Mascar's sword is made of: a hilt, and light.</summary>
         public static readonly Matter Thermal = new Matter { id = "thermal", item = "", name = "Thermal", body = new Color(0.23f, 0.25f, 0.28f), edge = new Color(0.43f, 0.46f, 0.51f), glow = new Color(0.20f, 0.58f, 1f), guard = 26 };
 
@@ -76,6 +87,12 @@ namespace Nostravector
             (Grip.Sword, new Matter { id = "irie", item = "", name = "Sound clash", body = new Color(0.07f, 0.08f, 0.08f), edge = new Color(0.86f, 0.66f, 0.12f), glow = new Color(0.10f, 0.72f, 0.26f), guard = 18 }, "Sound clash blade", "MC Irie\u2019s. Black, gold and green, and louder than it looks."),
             (Grip.Scythe, Mascar, "Reaper Mascar", "Croxian Mascar\u2019s scythe. Four blades on one shaft, and an edge of cyan light in each."),
             (Grip.Scythe, Pontifex, "Scythe of the Pontifex", "James Brown\u2019s, since the sea gave him back. The stone in it beats when his heart does."),
+            (Grip.Scythe, Sister, "Sister\u2019s reaper", "A Sister of Hawthorne\u2019s. The other one is hers as well."),
+            (Grip.Axe, Office, "Chain of office", "Josiah Richards\u2019s, from a government that was never formed. Gold, heavy, and entirely official."),
+            (Grip.Axe, Debt, "Chain of debt", "Kevin Murderhorn\u2019s. Black iron, one link for every year he owes."),
+            (Grip.Spear, Deputy, "Deputy\u2019s rifle", "Peter Chambers\u2019s, with a bayonet. He prefers a distance, and is never without a second plan."),
+            (Grip.Spear, Williams, "Father\u2019s rifle", "Josiah Williams II\u2019s. It was his father\u2019s before the occupation. The bayonet is his own idea."),
+            (Grip.Sword, Triplicate, "Twin pistols", "Gareth Williams\u2019s. He mostly hits people with them. Nobody has had the heart to say anything, because it works."),
             (Grip.Sword, new Matter { id = "toledo", item = "", name = "Toledo", body = new Color(0.79f, 0.82f, 0.85f), edge = new Color(0.55f, 0.16f, 0.16f), guard = 16 }, "Toledo sword", "Malia de Toro\u2019s. Spanish steel, kept sharper than any order she was ever given."),
             (Grip.Axe, Hermit, "Craftsman\u2019s hammer", "Khazglar\u2019s. It has mended more engines than it has broken bones."),
             (Grip.Axe, Cutter, "Grinding cutter", "Charon\u2019s. Made for ice, rock and airlock doors."),
@@ -86,7 +103,7 @@ namespace Nostravector
         };
 
         /// <summary>Those of them whose name keeps its capital inside a sentence.</summary>
-        public static readonly string[] Titled = { "thermal", "mascar", "pontifex", "collective", "toledo", "andromeda" };
+        public static readonly string[] Titled = { "thermal", "mascar", "pontifex", "collective", "toledo", "andromeda", "sister" };
 
         public static bool IsWeapon(string id) => Of(id).grip > Grip.Pick;
 
@@ -150,6 +167,9 @@ namespace Nostravector
             pen.At(Vector3.zero);
             switch (grip)
             {
+                case Grip.Sword when m == Triplicate:
+                    Pistols(pen, m);
+                    break;
                 case Grip.Sword when Burns(m):
                     Hilt(pen, m);
                     break;
@@ -170,6 +190,9 @@ namespace Nostravector
                     }
                     break;
                 }
+                case Grip.Axe when m == Office || m == Debt:
+                    Chained(pen, m);
+                    break;
                 case Grip.Axe when m == Hermit:
                     Haft(pen, shaft, leather, -0.34f, 0.52f);
                     // Square stone with a bronze shoe at either end.
@@ -226,6 +249,9 @@ namespace Nostravector
                     Wedge(pen, new Vector3(0f, 0.030f, 0.44f), new Vector3(0f, 0.125f, 0.425f), 0.020f, 0.002f, 0.034f, 0.004f);
                     if (shines) { pen.Shine(m.glow).Box(0f, -0.085f, 0.437f, 0.036f, 0.010f, 0.10f); pen.Box(0f, 0f, 0.505f, 0.030f, 0.030f, 0.014f); }
                     break;
+                case Grip.Spear when m == Deputy || m == Williams:
+                    Bayonet(pen, m);
+                    break;
                 case Grip.Spear:
                     pen.Paint(shaft).Tube(new Vector3(0f, 0f, -0.90f), new Vector3(0f, 0f, 0.80f), 0.0145f, 0.0145f, 8);
                     pen.Paint(leather).Tube(new Vector3(0f, 0f, -0.12f), new Vector3(0f, 0f, 0.12f), 0.0180f, 0.0180f, 8);
@@ -249,7 +275,7 @@ namespace Nostravector
                     }
                     break;
                 }
-                case Grip.Scythe when m == Pontifex:
+                case Grip.Scythe when m == Pontifex || m == Sister:
                     Horned(pen, m);
                     break;
                 case Grip.Scythe when m == Mascar:
@@ -300,6 +326,63 @@ namespace Nostravector
             (-0.552f, -0.096f, -0.531f, -0.139f, -0.540f, -0.121f, -0.535f, -0.133f),
             (-0.598f, -0.152f, -0.587f, -0.176f, -0.592f, -0.166f, -0.589f, -0.173f)
         };
+
+        /// <summary>A length of heavy chain out of a wrapped grip, with a seal of the same metal at the end of it.</summary>
+        static void Chained(Pen pen, Matter m)
+        {
+            Color dark = Pen.Shade(m.body, 0.75f);
+            pen.Paint(Items.Hex(0x2A2320)).Tube(new Vector3(0f, 0f, -0.16f), new Vector3(0f, 0f, 0.12f), 0.019f, 0.021f, 10);
+            pen.Paint(m.edge).Tube(new Vector3(0f, 0f, -0.185f), new Vector3(0f, 0f, -0.155f), 0.027f, 0.027f, 10).Tube(new Vector3(0f, 0f, 0.115f), new Vector3(0f, 0f, 0.14f), 0.027f, 0.024f, 10);
+            // It hangs a little, towards the edge. Every other link lies across.
+            const int Links = 9;
+            Vector3 At(float k) => new Vector3(0f, -0.075f * Mathf.Sin(k * Mathf.PI * 0.62f), 0.15f + 0.40f * k);
+            for (int i = 0; i < Links; i++)
+            {
+                Vector3 a = At(i / (float)Links), b = At((i + 1.25f) / Links), along = (b - a).normalized, side = i % 2 == 0 ? Vector3.right : Vector3.Cross(along, Vector3.right).normalized;
+                pen.Paint(i % 2 == 0 ? m.body : dark);
+                foreach (float s in Both) pen.Tube(a + side * (s * 0.017f), b + side * (s * 0.017f), 0.0075f, 0.0075f, 6);
+                pen.Tube(a - side * 0.017f, a + side * 0.017f, 0.0075f, 0.0075f, 6).Tube(b - side * 0.017f, b + side * 0.017f, 0.0075f, 0.0075f, 6);
+            }
+            var end = At(1f) + new Vector3(0f, -0.012f, 0.055f);
+            pen.Paint(m.body).Tube(end - new Vector3(0.022f, 0f, 0f), end + new Vector3(0.022f, 0f, 0f), 0.066f, 0.066f, 14);
+            pen.Paint(m.edge).Tube(end - new Vector3(0.028f, 0f, 0f), end + new Vector3(0.028f, 0f, 0f), 0.046f, 0.046f, 14);
+            pen.Paint(dark).Crystal(end + new Vector3(0f, -0.055f, 0.03f), new Vector3(0f, -0.6f, 1f), 0.016f, 0.075f);
+        }
+
+        /// <summary>A rifle held like a spear, which is what it is with a knife at the end.</summary>
+        static void Bayonet(Pen pen, Matter m)
+        {
+            Color steel = m.body, dark = Pen.Shade(m.body, 0.6f);
+            // Stock, body, handguard, barrel
+            pen.Paint(m.edge).Box(0f, -0.030f, -0.42f, 0.034f, 0.105f, 0.200f, 0.9f).Box(0f, -0.004f, -0.255f, 0.028f, 0.046f, 0.150f);
+            pen.Paint(steel).Box(0f, 0.004f, -0.05f, 0.042f, 0.070f, 0.280f).Box(0f, 0.050f, -0.02f, 0.022f, 0.018f, 0.240f);
+            pen.Paint(dark).Box(0f, -0.078f, 0.030f, 0.026f, 0.115f, 0.052f).Box(0f, -0.062f, -0.135f, 0.026f, 0.080f, 0.036f);
+            pen.Paint(m.edge).Box(0f, 0f, 0.245f, 0.040f, 0.048f, 0.300f);
+            pen.Paint(dark).Tube(new Vector3(0f, 0.006f, 0.38f), new Vector3(0f, 0.006f, 0.74f), 0.0105f, 0.0105f, 8).Tube(new Vector3(0f, 0.006f, 0.72f), new Vector3(0f, 0.006f, 0.80f), 0.0165f, 0.0165f, 8);
+            // What he looks through
+            pen.Paint(steel).Tube(new Vector3(0f, 0.088f, -0.10f), new Vector3(0f, 0.088f, 0.09f), 0.0165f, 0.0205f, 10);
+            pen.Shine(new Color(0.18f, 0.42f, 0.62f)).Tube(new Vector3(0f, 0.088f, 0.0905f), new Vector3(0f, 0.088f, 0.093f), 0.0165f, 0.0165f, 10);
+            pen.Paint(dark).Box(0f, -0.024f, 0.735f, 0.020f, 0.028f, 0.070f);
+            Color blade = new Color(0.66f, 0.68f, 0.71f);
+            pen.Paint(blade);
+            Wedge(pen, new Vector3(0f, -0.026f, 0.77f), new Vector3(0f, -0.026f, 1.02f), 0.0045f, 0.0040f, 0.0150f, 0.0140f);
+            Wedge(pen, new Vector3(0f, -0.026f, 1.02f), new Vector3(0f, -0.020f, 1.12f), 0.0040f, 0.0008f, 0.0140f, 0.0010f);
+        }
+
+        /// <summary>Two pistols, back to back in one hand. He has another way of holding them on paper.</summary>
+        static void Pistols(Pen pen, Matter m)
+        {
+            Color dark = Pen.Shade(m.body, 0.62f);
+            foreach (float s in Both)
+            {
+                float x = s * 0.021f;
+                pen.Paint(m.edge).Box(x, -0.006f, -0.005f, 0.026f, 0.050f, 0.120f, 0.92f);
+                pen.Paint(m.body).Box(x, 0.030f, 0.115f, 0.028f, 0.042f, 0.250f);
+                pen.Paint(dark).Box(x, -0.002f, 0.150f, 0.022f, 0.024f, 0.150f).Tube(new Vector3(x, 0.034f, 0.238f), new Vector3(x, 0.034f, 0.262f), 0.0092f, 0.0092f, 8);
+                pen.Box(x, 0.054f, 0.225f, 0.005f, 0.008f, 0.010f).Box(x, 0.054f, 0.005f, 0.016f, 0.008f, 0.012f);
+                foreach (float z in new[] { 0.015f, 0.030f, 0.045f }) pen.Box(x, 0.032f, z, 0.0296f, 0.030f, 0.004f);
+            }
+        }
 
         /// <summary>James's scythe: a long blade and a short one like the horns of a moon, a channel of red light in both, and a stone between them.</summary>
         static void Horned(Pen pen, Matter m)

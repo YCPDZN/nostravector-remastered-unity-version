@@ -1,0 +1,1636 @@
+/* Made by Tools/blood.py out of the other stylesheets. Change those, and run it again. */
+
+/* ---------- MainMenu.uss */
+.blood .screen {
+    color: rgb(252, 91, 79);
+}
+
+.blood .brand__division {
+    color: rgb(170, 72, 66);
+}
+
+.blood .menu-item {
+    color: rgba(252, 91, 79, 0.56);
+}
+
+.blood .menu-item:hover {
+    color: rgba(255, 191, 182, 0.85);
+}
+
+.blood .menu-item:focus {
+    color: rgb(255, 191, 182);
+}
+
+.blood .view__title {
+    color: rgb(255, 191, 182);
+}
+
+.blood .group {
+    color: rgb(170, 72, 66);
+}
+
+.blood .row {
+    border-bottom-color: rgba(170, 72, 66, 0.16);
+    color: rgba(252, 91, 79, 0.72);
+}
+
+.blood .row:hover {
+    color: rgba(255, 191, 182, 0.92);
+}
+
+.blood .row:focus {
+    color: rgb(255, 191, 182);
+    border-bottom-color: rgba(252, 91, 79, 0.62);
+}
+
+.blood .slider__track {
+    background-color: rgba(170, 72, 66, 0.36);
+}
+
+.blood .slider__fill {
+    background-color: rgb(252, 91, 79);
+}
+
+.blood .slider__knob {
+    background-color: rgb(255, 191, 182);
+}
+
+.blood .stepper__arrow {
+    color: rgb(170, 72, 66);
+}
+
+.blood .stepper__arrow:hover {
+    color: rgb(255, 191, 182);
+}
+
+.blood .creator__home {
+    color: rgb(255, 191, 182);
+}
+
+.blood .creator__text {
+    color: rgba(252, 91, 79, 0.82);
+}
+
+.blood .chip {
+    color: rgba(170, 72, 66, 0.95);
+    border-bottom-color: rgba(252, 91, 79, 0);
+}
+
+.blood .chip:hover {
+    color: rgb(252, 91, 79);
+}
+
+.blood .chip--on {
+    color: rgb(255, 191, 182);
+    border-bottom-color: rgb(255, 191, 182);
+}
+
+.blood .callsign > .unity-base-field__input {
+    background-color: rgba(7, 1, 2, 0.45);
+    border-color: rgba(170, 72, 66, 0.35);
+    color: rgb(255, 191, 182);
+    --unity-cursor-color: rgb(255, 191, 182);
+    --unity-selection-color: rgba(255, 59, 47, 0.35);
+}
+
+.blood .callsign > .unity-base-field__input:focus {
+    border-color: rgb(252, 91, 79);
+}
+
+.blood .slot {
+    background-color: rgba(7, 1, 2, 0.46);
+    border-color: rgba(170, 72, 66, 0.35);
+    color: rgb(170, 72, 66);
+}
+
+.blood .slot:focus {
+    background-color: rgba(170, 72, 66, 0.16);
+    border-color: rgb(255, 191, 182);
+}
+
+.blood .slot__who {
+    color: rgb(255, 191, 182);
+}
+
+.blood .slot__about {
+    color: rgb(252, 91, 79);
+}
+
+.blood .slot--empty > .slot__who,
+.blood .slot--empty > .slot__about {
+    color: rgb(170, 72, 66);
+}
+
+.blood .slots__note {
+    color: rgb(252, 91, 79);
+}
+
+.blood .pause {
+    background-color: rgba(7, 1, 2, 0.8);
+    color: rgb(252, 91, 79);
+}
+
+.blood .file-item {
+    border-bottom-color: rgba(170, 72, 66, 0.16);
+}
+
+.blood .file-item__chapter {
+    color: rgb(170, 72, 66);
+}
+
+.blood .file__name {
+    color: rgb(255, 191, 182);
+}
+
+.blood .file__title {
+    color: rgb(252, 91, 79);
+}
+
+.blood .file__notice {
+    color: rgb(255, 59, 47);
+}
+
+.blood .fact {
+    border-bottom-color: rgba(170, 72, 66, 0.16);
+}
+
+.blood .fact__label {
+    color: rgb(170, 72, 66);
+}
+
+.blood .fact__value {
+    color: rgb(252, 91, 79);
+}
+
+.blood .file__stance {
+    color: rgb(255, 191, 182);
+}
+
+.blood .file__text {
+    color: rgba(252, 91, 79, 0.86);
+}
+
+.blood .cut {
+    color: rgba(252, 91, 79, 0.56);
+}
+
+.blood .cut:hover {
+    color: rgba(255, 191, 182, 0.85);
+}
+
+.blood .cut:focus {
+    color: rgb(255, 191, 182);
+}
+
+.blood .cut__about {
+    color: rgb(170, 72, 66);
+}
+
+.blood .person__note {
+    color: rgb(170, 72, 66);
+}
+
+.blood .person--resident {
+    color: rgba(170, 72, 66, 0.95);
+}
+
+.blood .person--resident:focus {
+    color: rgb(255, 191, 182);
+}
+
+.blood .is-unavailable {
+    color: rgba(170, 72, 66, 0.5);
+}
+
+.blood .mind__note {
+    color: rgb(252, 91, 79);
+}
+
+.blood .mind__words > .unity-base-field__input {
+    background-color: rgba(7, 1, 2, 0.45);
+    border-color: rgba(170, 72, 66, 0.35);
+    color: rgb(255, 191, 182);
+    --unity-cursor-color: rgb(255, 191, 182);
+    --unity-selection-color: rgba(255, 59, 47, 0.35);
+}
+
+.blood .mind__words > .unity-base-field__input:focus {
+    border-color: rgb(252, 91, 79);
+}
+
+.blood .mind__reading {
+    color: rgb(252, 91, 79);
+}
+
+.blood .credits__role {
+    color: rgb(170, 72, 66);
+}
+
+.blood .credits__name {
+    color: rgb(252, 91, 79);
+}
+
+.blood .detail {
+    color: rgb(170, 72, 66);
+}
+
+.blood .hints {
+    background-color: rgba(7, 1, 2, 0.5);
+    color: rgb(170, 72, 66);
+}
+
+.blood .hints__version {
+    color: rgba(170, 72, 66, 0.75);
+}
+
+.blood .hints__key {
+    color: rgb(252, 91, 79);
+    border-color: rgba(170, 72, 66, 0.6);
+}
+
+.blood .dialog {
+    background-color: rgba(7, 1, 2, 0.8);
+}
+
+.blood .dialog__title {
+    color: rgb(255, 191, 182);
+}
+
+.blood .dialog__text {
+    color: rgb(252, 91, 79);
+}
+
+.blood .dialog-item {
+    color: rgb(252, 91, 79);
+    border-color: rgba(170, 72, 66, 0.45);
+}
+
+.blood .dialog-item:focus {
+    color: rgb(7, 1, 2);
+    background-color: rgb(255, 191, 182);
+    border-color: rgb(255, 191, 182);
+}
+
+.blood .fader {
+    background-color: rgb(7, 1, 2);
+}
+
+.blood .placeholder__title {
+    color: rgb(255, 191, 182);
+}
+
+.blood .placeholder__text {
+    color: rgb(252, 91, 79);
+}
+
+.blood .maker__figure {
+    border-color: rgba(170, 72, 66, 0.22);
+}
+
+/* ---------- Prologue.uss */
+.blood .lid {
+    background-color: rgb(3, 0, 1);
+}
+
+.blood .lid__edge {
+    background-color: rgba(3, 0, 1, 0.55);
+}
+
+.blood .quote__text {
+    color: rgb(255, 191, 182);
+    text-shadow: 0 0 18px rgba(7, 1, 2, 0.95);
+}
+
+.blood .quote__number {
+    color: rgb(230, 84, 73);
+    text-shadow: 0 0 10px rgba(7, 1, 2, 0.95);
+}
+
+.blood .sol__ring {
+    border-color: rgb(255, 191, 182);
+}
+
+.blood .sol__name {
+    color: rgb(255, 191, 182);
+}
+
+.blood .place__name {
+    color: rgb(255, 191, 182);
+    text-shadow: 0 0 22px rgba(7, 1, 2, 0.75);
+}
+
+.blood .place__fact {
+    color: rgb(252, 91, 79);
+    text-shadow: 0 0 12px rgba(7, 1, 2, 0.9);
+}
+
+.blood .alert {
+    background-color: rgba(23, 4, 5, 0.62);
+}
+
+.blood .alert__value {
+    color: rgb(255, 191, 182);
+}
+
+.blood .speech {
+    background-color: rgba(7, 1, 2, 0.66);
+}
+
+.blood .speech__line {
+    color: rgb(255, 191, 182);
+}
+
+.blood .page__words {
+    color: rgb(255, 191, 182);
+}
+
+.blood .page__year {
+    color: rgb(170, 72, 66);
+}
+
+.blood .chapter__number {
+    color: rgb(170, 72, 66);
+}
+
+.blood .chapter__name {
+    color: rgb(255, 191, 182);
+}
+
+.blood .skip__text {
+    color: rgb(252, 91, 79);
+}
+
+.blood .ending__small {
+    color: rgb(255, 191, 182);
+    text-shadow: 0 0 14px rgba(7, 1, 2, 0.95);
+}
+
+.blood .ending__big {
+    color: rgb(255, 191, 182);
+    text-shadow: 0 0 24px rgba(7, 1, 2, 0.9);
+}
+
+.blood .ending__note {
+    color: rgb(252, 91, 79);
+}
+
+/* ---------- Station.uss */
+.blood .task__mark {
+    border-color: rgb(255, 191, 182);
+}
+
+.blood .task--done > .task__mark {
+    background-color: rgb(170, 72, 66);
+    border-color: rgb(170, 72, 66);
+}
+
+.blood .task__text {
+    color: rgb(255, 191, 182);
+    text-shadow: 0 1px 6px rgba(7, 1, 2, 0.9);
+}
+
+.blood .task--done > .task__text {
+    color: rgb(170, 72, 66);
+}
+
+.blood .drift {
+    color: rgb(252, 91, 79);
+}
+
+.blood .notice__small {
+    color: rgb(252, 91, 79);
+    text-shadow: 0 0 12px rgba(7, 1, 2, 0.95);
+}
+
+.blood .notice__big {
+    color: rgb(255, 191, 182);
+    text-shadow: 0 0 22px rgba(7, 1, 2, 0.9);
+}
+
+.blood .speech--dream .speech__who {
+    color: rgb(255, 214, 206);
+}
+
+/* ---------- Frontier.uss */
+.blood .tag__bubble {
+    background-color: rgba(7, 1, 2, 0.72);
+    color: rgb(255, 191, 182);
+}
+
+.blood .tag__name {
+    text-shadow: 0 1px 5px rgba(7, 1, 2, 0.9);
+}
+
+.blood .tag__about {
+    color: rgb(252, 91, 79);
+    text-shadow: 0 1px 4px rgba(7, 1, 2, 0.9);
+}
+
+.blood .corner__place {
+    color: rgb(255, 191, 182);
+    text-shadow: 0 1px 6px rgba(7, 1, 2, 0.7);
+}
+
+.blood .corner__count {
+    color: rgb(252, 91, 79);
+    text-shadow: 0 1px 5px rgba(7, 1, 2, 0.8);
+}
+
+.blood .grown__level {
+    color: rgb(255, 191, 182);
+    text-shadow: 0 1px 5px rgba(7, 1, 2, 0.9);
+}
+
+.blood .grown__track {
+    background-color: rgba(170, 72, 66, 0.36);
+}
+
+.blood .grown__more {
+    text-shadow: 0 1px 5px rgba(7, 1, 2, 0.9);
+}
+
+.blood .log__line {
+    background-color: rgba(7, 1, 2, 0.46);
+    color: rgb(252, 91, 79);
+}
+
+.blood .prompt__text {
+    color: rgb(255, 191, 182);
+    text-shadow: 0 1px 5px rgba(7, 1, 2, 0.9);
+}
+
+.blood .talk {
+    background-color: rgba(7, 1, 2, 0.78);
+}
+
+.blood .talk__about {
+    color: rgb(170, 72, 66);
+}
+
+.blood .talk__line {
+    color: rgb(255, 191, 182);
+}
+
+.blood .talk__choice {
+    border-left-color: rgba(252, 91, 79, 0);
+    color: rgba(252, 91, 79, 0.66);
+}
+
+.blood .talk__choice:focus {
+    color: rgb(255, 191, 182);
+    border-left-color: rgb(255, 191, 182);
+}
+
+.blood .corner__hour {
+    color: rgb(255, 191, 182);
+    text-shadow: 0 1px 5px rgba(7, 1, 2, 0.8);
+}
+
+.blood .corner__where {
+    color: rgb(252, 91, 79);
+    text-shadow: 0 1px 5px rgba(7, 1, 2, 0.8);
+}
+
+.blood .compass__needle {
+    background-color: rgb(255, 191, 182);
+}
+
+.blood .compass__mark {
+    color: rgb(252, 91, 79);
+    text-shadow: 0 1px 5px rgba(7, 1, 2, 0.9);
+}
+
+.blood .tank {
+    background-color: rgba(7, 1, 2, 0.55);
+}
+
+.blood .tank__fuel {
+    background-color: rgb(255, 59, 47);
+}
+
+.blood .speech--cold .speech__who {
+    color: rgb(255, 59, 47);
+}
+
+.blood .atlas {
+    background-color: rgba(7, 1, 2, 0.86);
+}
+
+.blood .atlas__title {
+    color: rgb(255, 191, 182);
+}
+
+.blood .atlas__sheet {
+    border-color: rgba(170, 72, 66, 0.4);
+}
+
+.blood .atlas__group {
+    color: rgb(170, 72, 66);
+}
+
+.blood .atlas__line {
+    color: rgb(252, 91, 79);
+}
+
+.blood .atlas__chip {
+    border-color: rgba(170, 72, 66, 0.45);
+    color: rgb(170, 72, 66);
+}
+
+.blood .atlas__chip.is-chosen {
+    border-color: rgb(255, 59, 47);
+    color: rgb(255, 191, 182);
+    background-color: rgba(255, 59, 47, 0.16);
+}
+
+.blood .atlas__chip:focus {
+    border-color: rgb(255, 191, 182);
+}
+
+.blood .atlas__note {
+    color: rgb(252, 91, 79);
+}
+
+.blood .atlas__dot {
+    border-color: rgb(7, 1, 2);
+    background-color: rgb(255, 191, 182);
+}
+
+.blood .atlas__dot--wanderer {
+    background-color: rgb(255, 59, 47);
+}
+
+.blood .atlas__dot--pad {
+    background-color: rgb(255, 59, 47);
+}
+
+.blood .atlas__dot--city {
+    background-color: rgb(255, 145, 134);
+}
+
+.blood .atlas__dot--region .atlas__name {
+    color: rgb(241, 87, 75);
+    background-color: rgba(7, 1, 2, 0.45);
+}
+
+.blood .atlas__name {
+    color: rgb(255, 191, 182);
+    background-color: rgba(7, 1, 2, 0.55);
+}
+
+.blood .corner {
+    background-color: rgba(7, 1, 2, 0.3);
+}
+
+.blood .compass {
+    background-color: rgba(7, 1, 2, 0.26);
+}
+
+.blood .keys {
+    background-color: rgba(7, 1, 2, 0.62);
+    color: rgb(252, 91, 79);
+}
+
+.blood .tank {
+    border-color: rgba(7, 1, 2, 0.6);
+}
+
+.blood .notice__small,
+.blood .notice__big {
+    background-color: rgba(7, 1, 2, 0.34);
+}
+
+.blood .duel {
+    background-color: rgba(7, 1, 2, 0.5);
+}
+
+.blood .duel__name {
+    color: rgb(255, 191, 182);
+    text-shadow: 0 1px 6px rgba(7, 1, 2, 0.95);
+}
+
+.blood .duel__level,
+.blood .duel__holding {
+    color: rgb(252, 91, 79);
+    text-shadow: 0 1px 5px rgba(7, 1, 2, 0.95);
+}
+
+.blood .duel__points {
+    color: rgb(255, 191, 182);
+    text-shadow: 0 1px 5px rgba(7, 1, 2, 0.95);
+}
+
+.blood .duel__warning {
+    text-shadow: 0 1px 5px rgba(7, 1, 2, 0.9);
+}
+
+.blood .duel__number {
+    color: rgb(255, 191, 182);
+    -unity-text-outline-color: rgba(7, 1, 2, 0.85);
+    text-shadow: 0 2px 6px rgba(7, 1, 2, 0.95);
+}
+
+.blood .duel__count {
+    -unity-text-outline-color: rgba(7, 1, 2, 0.7);
+    text-shadow: 0 2px 10px rgba(7, 1, 2, 0.95);
+}
+
+.blood .duel__taken {
+    color: rgb(255, 191, 182);
+    -unity-text-outline-color: rgba(7, 1, 2, 0.7);
+    text-shadow: 0 1px 6px rgba(7, 1, 2, 0.95);
+}
+
+.blood .duel__word {
+    color: rgb(255, 191, 182);
+    -unity-text-outline-color: rgba(7, 1, 2, 0.8);
+    text-shadow: 0 3px 16px rgba(7, 1, 2, 0.95);
+}
+
+.blood .speech.speech--duel {
+    background-color: rgba(7, 1, 2, 0.5);
+}
+
+.blood .flare {
+    background-color: rgb(255, 214, 206);
+}
+
+.blood .align {
+    background-color: rgba(7, 1, 2, 0.93);
+    color: rgb(252, 91, 79);
+}
+
+.blood .align__title {
+    color: rgb(255, 191, 182);
+}
+
+.blood .align__hero {
+    color: rgb(255, 59, 47);
+}
+
+.blood .align__grey {
+    color: rgb(187, 77, 69);
+}
+
+.blood .align__figure {
+    border-color: rgba(170, 72, 66, 0.22);
+}
+
+.blood .align__name {
+    color: rgb(170, 72, 66);
+}
+
+.blood .align__number {
+    color: rgb(252, 91, 79);
+}
+
+.blood .align__small {
+    color: rgb(170, 72, 66);
+}
+
+.blood .align__track {
+    background-color: rgba(255, 145, 134, 0.14);
+}
+
+.blood .align__left {
+    background-color: rgb(255, 110, 98);
+}
+
+.blood .align__card {
+    border-color: rgba(255, 145, 134, 0.12);
+    background-color: rgba(17, 3, 4, 0.5);
+    color: rgb(252, 91, 79);
+}
+
+.blood .align__card.is-chosen {
+    border-color: rgba(255, 145, 134, 0.65);
+    background-color: rgba(50, 10, 11, 0.6);
+    color: rgb(255, 191, 182);
+}
+
+.blood .align__none {
+    color: rgb(170, 72, 66);
+}
+
+.blood .align__note {
+    color: rgb(170, 72, 66);
+}
+
+.blood .align__question {
+    color: rgb(18, 3, 4);
+}
+
+.blood .brawl__name {
+    color: rgb(255, 191, 182);
+    text-shadow: 0 1px 5px rgba(7, 1, 2, 0.9);
+}
+
+.blood .brawl__versus {
+    text-shadow: 0 1px 6px rgba(7, 1, 2, 0.95);
+}
+
+.blood .brawl__note {
+    color: rgba(255, 128, 116, 0.75);
+    text-shadow: 0 1px 4px rgba(7, 1, 2, 0.9);
+}
+
+.blood .brawl__combo {
+    text-shadow: 0 2px 8px rgba(7, 1, 2, 0.95);
+}
+
+.blood .brawl__keys {
+    color: rgba(255, 128, 116, 0.82);
+    text-shadow: 0 1px 5px rgba(7, 1, 2, 0.95);
+}
+
+/* ---------- Craft.uss */
+.blood .craft {
+    background-color: rgba(7, 1, 2, 0.88);
+    border-color: rgba(170, 72, 66, 0.3);
+}
+
+.blood .craft__title {
+    color: rgb(255, 191, 182);
+}
+
+.blood .craft__tab {
+    border-bottom-color: rgba(170, 72, 66, 0);
+    color: rgb(170, 72, 66);
+}
+
+.blood .craft__tab:hover {
+    color: rgb(252, 91, 79);
+}
+
+.blood .craft__tab.is-chosen {
+    border-bottom-color: rgb(255, 59, 47);
+    color: rgb(255, 191, 182);
+}
+
+.blood .craft__close {
+    color: rgb(252, 91, 79);
+}
+
+.blood .craft__group {
+    color: rgb(170, 72, 66);
+}
+
+.blood .craft__row {
+    border-left-color: rgba(252, 91, 79, 0);
+    color: rgb(252, 91, 79);
+}
+
+.blood .craft__row:focus {
+    color: rgb(255, 191, 182);
+    border-left-color: rgb(255, 191, 182);
+    background-color: rgba(255, 59, 47, 0.12);
+}
+
+.blood .craft__row.is-dim {
+    color: rgba(170, 72, 66, 0.85);
+}
+
+.blood .craft__side {
+    color: rgb(170, 72, 66);
+}
+
+.blood .craft__empty {
+    color: rgb(170, 72, 66);
+}
+
+.blood .craft__details {
+    border-left-color: rgba(170, 72, 66, 0.25);
+}
+
+.blood .craft__name {
+    color: rgb(255, 191, 182);
+}
+
+.blood .craft__about {
+    color: rgb(252, 91, 79);
+}
+
+.blood .craft__foot {
+    color: rgb(170, 72, 66);
+}
+
+.blood .craft__words > .unity-base-field__input {
+    background-color: rgba(7, 1, 2, 0.45);
+    border-color: rgba(170, 72, 66, 0.45);
+    color: rgb(255, 191, 182);
+    --unity-cursor-color: rgb(255, 191, 182);
+}
+
+.blood .plan {
+    background-color: rgba(7, 1, 2, 0.62);
+}
+
+.blood .plan__title {
+    color: rgb(255, 191, 182);
+}
+
+.blood .plan__price,
+.blood .plan__why {
+    color: rgb(252, 91, 79);
+}
+
+.blood .heat {
+    background-color: rgba(7, 1, 2, 0.42);
+}
+
+.blood .heat__text {
+    color: rgb(252, 91, 79);
+}
+
+.blood .heat__track {
+    background-color: rgba(170, 72, 66, 0.3);
+}
+
+.blood .heat__storm {
+    color: rgb(255, 191, 182);
+}
+
+/* ---------- Phone.uss */
+.blood .ringing {
+    border-color: rgba(255, 59, 47, 0.55);
+    background-color: rgba(7, 1, 2, 0.62);
+    color: rgb(255, 191, 182);
+}
+
+.blood .ringing__glyph {
+    color: rgb(255, 59, 47);
+}
+
+.blood .phone-cover {
+    color: rgb(252, 91, 79);
+}
+
+.blood .phone {
+    border-color: rgb(105, 33, 30);
+    background-color: rgb(17, 3, 4);
+}
+
+.blood .phone__glass {
+    background-color: rgb(30, 5, 6);
+}
+
+.blood .phone--tube .phone__glass {
+    background-color: rgb(15, 2, 4);
+}
+
+.blood .phone__status {
+    color: rgb(255, 191, 182);
+}
+
+.blood .phone__carrier {
+    color: rgb(170, 72, 66);
+}
+
+.blood .phone__head {
+    border-bottom-color: rgba(170, 72, 66, 0.18);
+}
+
+.blood .phone__title {
+    color: rgb(255, 191, 182);
+}
+
+.blood .phone__under {
+    color: rgb(170, 72, 66);
+}
+
+.blood .phone__group {
+    color: rgb(170, 72, 66);
+}
+
+.blood .phone__note {
+    color: rgb(170, 72, 66);
+}
+
+.blood .phone__foot {
+    border-top-color: rgba(170, 72, 66, 0.18);
+}
+
+.blood .phone__pill {
+    background-color: rgba(255, 191, 182, 0.55);
+}
+
+.blood .phone__bar:hover > .phone__pill,
+.blood .phone__bar:focus > .phone__pill {
+    background-color: rgb(255, 191, 182);
+}
+
+.blood .key {
+    border-color: rgba(255, 59, 47, 0);
+}
+
+.blood .key:focus {
+    border-color: rgba(255, 59, 47, 0.85);
+}
+
+.blood .round {
+    color: rgb(252, 91, 79);
+}
+
+.blood .round:hover {
+    color: rgb(255, 214, 206);
+    background-color: rgba(255, 191, 182, 0.08);
+}
+
+.blood .badge {
+    color: rgb(255, 214, 206);
+}
+
+.blood .banner {
+    background-color: rgb(75, 19, 18);
+}
+
+.blood .banner__who {
+    color: rgb(255, 191, 182);
+}
+
+.blood .home__clock {
+    color: rgb(255, 191, 182);
+}
+
+.blood .home__day {
+    color: rgb(252, 91, 79);
+}
+
+.blood .app__tile {
+    color: rgb(255, 214, 206);
+}
+
+.blood .app--tube {
+    background-color: rgb(255, 191, 182);
+}
+
+.blood .app--camera {
+    background-color: rgb(124, 28, 22);
+}
+
+.blood .app--stars {
+    background-color: rgb(143, 32, 26);
+}
+
+.blood .app__name {
+    color: rgb(255, 191, 182);
+}
+
+.blood .home__calm {
+    color: rgb(170, 72, 66);
+}
+
+.blood .card {
+    background-color: rgba(204, 46, 37, 0.14);
+}
+
+.blood .card:hover {
+    background-color: rgba(204, 46, 37, 0.24);
+}
+
+.blood .card__title {
+    color: rgb(255, 191, 182);
+}
+
+.blood .words > .unity-base-field__input {
+    background-color: rgba(204, 46, 37, 0.13);
+    border-color: rgba(170, 72, 66, 0.35);
+    color: rgb(255, 191, 182);
+    --unity-cursor-color: rgb(255, 191, 182);
+    --unity-selection-color: rgba(255, 59, 47, 0.45);
+}
+
+.blood .words:focus > .unity-base-field__input {
+    border-color: rgb(255, 59, 47);
+}
+
+.blood .words .unity-base-text-field__input--placeholder > .unity-text-element,
+.blood .words .unity-base-text-field__input--placeholder {
+    color: rgb(170, 72, 66);
+}
+
+.blood .someone:hover {
+    background-color: rgba(204, 46, 37, 0.12);
+}
+
+.blood .someone__name {
+    color: rgb(255, 191, 182);
+}
+
+.blood .someone__when {
+    color: rgb(170, 72, 66);
+}
+
+.blood .someone__words {
+    color: rgb(170, 72, 66);
+}
+
+.blood .someone.is-new .someone__words {
+    color: rgb(252, 91, 79);
+}
+
+.blood .chat__when {
+    color: rgb(170, 72, 66);
+}
+
+.blood .bubble--mine {
+    color: rgb(255, 214, 206);
+    background-color: rgb(200, 45, 36);
+}
+
+.blood .bubble--theirs {
+    color: rgb(255, 191, 182);
+    background-color: rgb(69, 15, 15);
+}
+
+.blood .bubble--typing {
+    color: rgb(170, 72, 66);
+}
+
+.blood .chip-key {
+    color: rgb(252, 91, 79);
+    background-color: rgba(204, 46, 37, 0.16);
+}
+
+.blood .chip-key:hover {
+    color: rgb(255, 214, 206);
+    background-color: rgba(204, 46, 37, 0.28);
+}
+
+.blood .chip-key.is-chosen {
+    color: rgb(22, 4, 5);
+    background-color: rgb(255, 145, 134);
+}
+
+.blood .chip-key--loud {
+    color: rgb(255, 214, 206);
+}
+
+.blood .chip-key--loud.is-chosen {
+    color: rgb(252, 91, 79);
+    background-color: rgba(204, 46, 37, 0.2);
+}
+
+.blood .write__send {
+    color: rgb(255, 59, 47);
+}
+
+.blood .tube__name {
+    color: rgb(255, 214, 206);
+}
+
+.blood .tab {
+    color: rgb(170, 72, 66);
+}
+
+.blood .tab:hover,
+.blood .tab.is-chosen {
+    color: rgb(255, 214, 206);
+}
+
+.blood .film__length {
+    color: rgb(255, 214, 206);
+}
+
+.blood .film__caption {
+    color: rgb(255, 214, 206);
+}
+
+.blood .film__track {
+    background-color: rgba(255, 214, 206, 0.28);
+}
+
+.blood .film__pause {
+    color: rgb(255, 214, 206);
+}
+
+.blood .after {
+    color: rgb(255, 214, 206);
+    background-color: rgba(255, 214, 206, 0.12);
+}
+
+.blood .after:hover {
+    background-color: rgba(255, 214, 206, 0.22);
+}
+
+.blood .video:hover {
+    background-color: rgba(255, 214, 206, 0.05);
+}
+
+.blood .video__title {
+    color: rgb(255, 214, 206);
+}
+
+.blood .video__about {
+    color: rgb(190, 77, 69);
+}
+
+.blood .watch__title {
+    color: rgb(255, 214, 206);
+}
+
+.blood .watch__tally {
+    color: rgb(190, 77, 69);
+}
+
+.blood .watch__channel {
+    color: rgb(255, 214, 206);
+}
+
+.blood .vote {
+    color: rgb(252, 91, 79);
+    background-color: rgba(255, 214, 206, 0.09);
+}
+
+.blood .vote:hover {
+    background-color: rgba(255, 214, 206, 0.17);
+}
+
+.blood .vote.is-chosen {
+    color: rgb(22, 4, 5);
+    background-color: rgb(255, 145, 134);
+}
+
+.blood .watch__heading {
+    color: rgb(190, 77, 69);
+}
+
+.blood .remark__who {
+    color: rgb(190, 77, 69);
+}
+
+.blood .remark__tag {
+    color: rgb(19, 3, 5);
+    background-color: rgb(190, 77, 69);
+}
+
+.blood .remark__tag--you {
+    background-color: rgb(255, 59, 47);
+}
+
+.blood .remark__words {
+    color: rgb(255, 145, 134);
+}
+
+.blood .remark__nested {
+    border-left-color: rgba(255, 214, 206, 0.18);
+}
+
+.blood .remark__hidden {
+    color: rgb(141, 53, 48);
+}
+
+.blood .leader:hover {
+    background-color: rgba(255, 214, 206, 0.05);
+}
+
+.blood .leader__name {
+    color: rgb(190, 77, 69);
+}
+
+.blood .leader.is-followed .leader__name {
+    color: rgb(255, 214, 206);
+}
+
+.blood .whose:hover {
+    background-color: rgba(255, 214, 206, 0.07);
+}
+
+.blood .channel__name {
+    color: rgb(255, 214, 206);
+}
+
+.blood .channel__fans {
+    color: rgb(255, 214, 206);
+}
+
+.blood .channel__views {
+    color: rgb(190, 77, 69);
+}
+
+.blood .prize {
+    color: rgba(190, 77, 69, 0.34);
+}
+
+.blood .prize--2.is-on {
+    color: rgb(252, 91, 79);
+}
+
+.blood .prize--4.is-on {
+    color: rgb(251, 57, 45);
+}
+
+.blood .prizes__track {
+    background-color: rgba(255, 214, 206, 0.13);
+}
+
+.blood .prizes__goal {
+    color: rgb(190, 77, 69);
+}
+
+.blood .wide {
+    color: rgb(255, 214, 206);
+}
+
+.blood .wide:focus {
+    border-color: rgb(255, 214, 206);
+}
+
+.blood .clip:hover {
+    background-color: rgba(255, 214, 206, 0.05);
+}
+
+.blood .clip__title {
+    color: rgb(255, 214, 206);
+}
+
+.blood .clip__numbers {
+    color: rgb(190, 77, 69);
+}
+
+.blood .record__light {
+    color: rgb(255, 214, 206);
+}
+
+.blood .record__dot {
+    background-color: rgb(255, 214, 206);
+}
+
+.blood .record__time {
+    color: rgb(255, 214, 206);
+}
+
+.blood .record__title {
+    color: rgb(255, 214, 206);
+}
+
+.blood .record__take {
+    color: rgb(190, 77, 69);
+}
+
+.blood .record__track {
+    background-color: rgba(255, 214, 206, 0.12);
+}
+
+.blood .record__good {
+    background-color: rgba(255, 59, 47, 0.55);
+}
+
+.blood .record__best {
+    background-color: rgb(255, 191, 182);
+}
+
+.blood .record__verdict {
+    color: rgb(252, 91, 79);
+}
+
+.blood .record__verdict.is-good {
+    color: rgb(255, 214, 206);
+}
+
+.blood .record__star {
+    border-color: rgba(190, 77, 69, 0.6);
+}
+
+.blood .record__star.is-fair {
+    background-color: rgb(190, 77, 69);
+    border-color: rgb(190, 77, 69);
+}
+
+.blood .leaf__title {
+    color: rgb(255, 191, 182);
+}
+
+.blood .leaf__words {
+    color: rgb(252, 91, 79);
+}
+
+.blood .leaf__more {
+    color: rgb(170, 72, 66);
+}
+
+.blood .print {
+    background-color: rgb(43, 9, 9);
+}
+
+.blood .print__gone {
+    color: rgb(170, 72, 66);
+}
+
+.blood .print__flash {
+    background-color: rgb(255, 214, 206);
+}
+
+.blood .shutter {
+    border-color: rgba(255, 191, 182, 0.45);
+}
+
+.blood .shutter:focus {
+    border-color: rgb(255, 59, 47);
+}
+
+.blood .shutter__ring {
+    background-color: rgb(255, 191, 182);
+}
+
+.blood .shutter:hover > .shutter__ring {
+    background-color: rgb(255, 214, 206);
+}
+
+.blood .stars__name {
+    color: rgba(255, 214, 206, 0.85);
+}
+
+.blood .stars__name.is-chosen {
+    color: rgb(255, 214, 206);
+}
+
+.blood .stars__key {
+    color: rgb(255, 191, 182);
+    background-color: rgba(69, 15, 15, 0.82);
+}
+
+.blood .stars__title {
+    color: rgb(255, 191, 182);
+}
+
+.blood .stars__under,
+.blood .stars__flag {
+    color: rgb(170, 72, 66);
+}
+
+.blood .stars__flag {
+    color: rgb(252, 91, 79);
+}
+
+.blood .stars__about {
+    color: rgb(252, 91, 79);
+}
+
+.blood .star--star:hover {
+    background-color: rgba(204, 46, 37, 0.12);
+}
+
+.blood .star__name {
+    color: rgb(255, 191, 182);
+}
+
+.blood .star__words {
+    color: rgb(170, 72, 66);
+}
+
+/* ---------- Space.uss */
+.blood .space__speed {
+    color: rgb(255, 191, 182);
+}
+
+.blood .space__mode {
+    color: rgb(255, 59, 47);
+}
+
+.blood .space__track {
+    background-color: rgba(252, 91, 79, 0.18);
+}
+
+.blood .space__fill {
+    background-color: rgb(255, 59, 47);
+}
+
+.blood .space__fill--hull {
+    background-color: rgb(255, 191, 182);
+}
+
+.blood .space__fill--push {
+    background-color: rgb(255, 59, 47);
+}
+
+.blood .space__fill--shield {
+    background-color: rgb(255, 59, 47);
+}
+
+.blood .space__lifename {
+    color: rgb(170, 72, 66);
+}
+
+.blood .space__lifetrack {
+    background-color: rgba(252, 91, 79, 0.18);
+}
+
+.blood .space__arms {
+    color: rgb(252, 91, 79);
+}
+
+.blood .space__noticenote {
+    color: rgb(252, 91, 79);
+}
+
+.blood .sheet {
+    background-color: rgba(8, 1, 3, 0.88);
+    border-top-color: rgb(255, 59, 47);
+}
+
+.blood .sheet__title {
+    color: rgb(255, 191, 182);
+}
+
+.blood .sheet__sub {
+    color: rgb(170, 72, 66);
+}
+
+.blood .sheet__group {
+    color: rgb(170, 72, 66);
+}
+
+.blood .sheet__row {
+    border-left-color: rgba(252, 91, 79, 0);
+}
+
+.blood .sheet__row.is-on {
+    border-left-color: rgb(255, 191, 182);
+    background-color: rgba(255, 59, 47, 0.14);
+}
+
+.blood .sheet__label {
+    color: rgb(252, 91, 79);
+}
+
+.blood .sheet__row.is-on .sheet__label {
+    color: rgb(255, 191, 182);
+}
+
+.blood .sheet__row.is-dim .sheet__label {
+    color: rgba(170, 72, 66, 0.85);
+}
+
+.blood .sheet__side {
+    color: rgb(170, 72, 66);
+}
+
+.blood .sheet__abouttitle {
+    color: rgb(255, 191, 182);
+}
+
+.blood .sheet__abouttext {
+    color: rgb(252, 91, 79);
+}
+
+.blood .sheet__statname {
+    color: rgb(170, 72, 66);
+}
+
+.blood .sheet__stattrack {
+    background-color: rgba(252, 91, 79, 0.16);
+}
+
+.blood .sheet__statvalue {
+    color: rgb(252, 91, 79);
+}
+
+.blood .sheet__foot {
+    color: rgb(170, 72, 66);
+}
+
+.blood .space__map {
+    background-color: rgb(7, 1, 2);
+}
+
+.blood .space__mapinfo {
+    background-color: rgba(8, 1, 3, 0.86);
+    border-left-color: rgb(255, 59, 47);
+}
+
+.blood .stars__name {
+    color: rgb(252, 91, 79);
+}
+
+.blood .space__close {
+    color: rgb(170, 72, 66);
+}
+
+.blood .space__close:hover {
+    color: rgb(255, 191, 182);
+}
+
+.blood .deck__corner {
+    background-color: rgba(8, 1, 3, 0.62);
+    border-top-color: rgba(255, 59, 47, 0.7);
+}
+
+.blood .deck__title {
+    color: rgb(252, 91, 79);
+}
+
+.blood .deck__who {
+    color: rgb(255, 191, 182);
+}
+
+.blood .deck__number {
+    color: rgb(255, 191, 182);
+}
+
+.blood .deck__dot {
+    border-color: rgba(8, 1, 3, 0.9);
+}
+
+.blood .deck__whole {
+    background-color: rgba(8, 1, 3, 0.94);
+}
+
+.blood .deck__column {
+    border-top-color: rgba(255, 59, 47, 0.18);
+}
+
+.blood .deck__column.is-on {
+    border-top-color: rgb(255, 59, 47);
+    background-color: rgba(255, 59, 47, 0.06);
+}
+
+.blood .deck__heading {
+    color: rgb(170, 72, 66);
+}
+
+.blood .deck__name {
+    color: rgb(255, 191, 182);
+}
+
+.blood .deck__key {
+    color: rgb(255, 59, 47);
+}
+
+.blood .deck__place {
+    color: rgb(252, 91, 79);
+}
+
+/* ---------- Touch.uss */
+.blood.touch .hints {
+    background-color: rgba(7, 1, 2, 0);
+}
+
+.blood.touch .is-inside > .detail {
+    color: rgb(252, 91, 79);
+    text-shadow: 0 1px 6px rgba(7, 1, 2, 0.95);
+}
+
+.blood.touch .skip {
+    border-color: rgba(252, 91, 79, 0.5);
+    background-color: rgba(7, 1, 2, 0.5);
+}
+
+.blood.touch .skip__text {
+    color: rgb(255, 191, 182);
+}
+
+.blood.touch .craft__row.is-picked {
+    color: rgb(255, 191, 182);
+    border-left-color: rgb(255, 191, 182);
+    background-color: rgba(255, 59, 47, 0.12);
+}
+
+.blood.touch .craft__choose {
+    border-color: rgba(255, 191, 182, 0.5);
+    color: rgb(255, 191, 182);
+}
+
+.blood.touch .craft__choose.is-dim {
+    border-color: rgba(170, 72, 66, 0.45);
+}
+
+.blood .pad__ring {
+    border-color: rgba(255, 191, 182, 0.42);
+    background-color: rgba(7, 1, 2, 0.22);
+}
+
+.blood .pad__ring.is-held {
+    border-color: rgba(255, 191, 182, 0.72);
+}
+
+.blood .pad__ring--sprint,
+.blood .pad__ring--sprint.is-held {
+    border-color: rgb(255, 59, 47);
+}
+
+.blood .pad__knob {
+    background-color: rgba(255, 191, 182, 0.42);
+}
+
+.blood .pad__button,
+.blood.touch .prompt {
+    border-color: rgba(255, 191, 182, 0.5);
+    background-color: rgba(7, 1, 2, 0.42);
+    color: rgb(255, 191, 182);
+}
+
+.blood .pad__button.is-held,
+.blood.touch .prompt.is-held {
+    background-color: rgba(255, 191, 182, 0.34);
+}
+
+.blood .pad__tip {
+    color: rgb(255, 191, 182);
+    background-color: rgba(7, 1, 2, 0.5);
+}
+
+/* ---------- pictures */
+.blood .brand__wordmark {
+    -unity-background-image-tint-color: rgb(255, 96, 82);
+}

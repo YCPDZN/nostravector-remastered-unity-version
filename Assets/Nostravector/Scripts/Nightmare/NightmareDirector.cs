@@ -176,6 +176,7 @@ namespace Nostravector
             if (file == null) { Leave(); return; }
 
             Mobile.Fit(GetComponent<UIDocument>(), true);
+            Era.Dress(GetComponent<UIDocument>().rootVisualElement, save);
             ui = new PrologueView(GetComponent<UIDocument>().rootVisualElement);
             ui.Next += () => next = true;
             ui.Skip += () => skip = true;

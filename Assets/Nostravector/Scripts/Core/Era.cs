@@ -1,0 +1,56 @@
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Nostravector
+{
+    /// <summary>
+    /// What the age looks like. After the ambush in Chapter IV two years go by, and when they are over the galaxy belongs to the Catharsis:
+    /// Lord Zark holds the world on the main menu, Terra Imperia is filed under the Catharsis, and everything that is written or can be pressed
+    /// is blood red. From Chapter V on the player chooses, in the settings.
+    /// </summary>
+    public static class Era
+    {
+        /// <summary>Tools > Nostravector > Preview Zark's menu, and the same with Orion Mascar among them.</summary>
+        public const string Preview = "Nostravector.ZarkPreview", PreviewOrion = "Nostravector.ZarkOrionPreview";
+
+        static bool Set(string key) =>
+#if UNITY_EDITOR
+            UnityEditor.SessionState.GetBool(key, false);
+#else
+            false;
+#endif
+
+        /// <summary>The two years are over.</summary>
+        public static bool Skipped(ExpeditionSave save) => Set(Preview) || save != null && (save.chapter >= 5 || save.chapter == 4 && (save.station?.timeSkip ?? false));
+
+        /// <summary>The chapter they have reached.</summary>
+        public static int Chapter(ExpeditionSave save) => Set(Preview) ? Mathf.Max(4, save?.chapter ?? 0) : save?.chapter ?? 0;
+
+        /// <summary>Orion Mascar was killed after his son was, and the Catharsis took what was left of him.</summary>
+        public static bool OrionTaken(ExpeditionSave save) => Set(Preview) && Set(PreviewOrion)
+            // The one choice where "well" means dead (Core/Fate.cs)
+            || save?.station != null && save.station.chosenBadly.Contains(Fate.Croxian) && save.station.chosenWell.Contains(Fate.Orion);
+
+        /// <summary>Blood red: always in Chapter IV once the two years are over, and from Chapter V on if the player wants it.</summary>
+        public static bool Red(ExpeditionSave save) => Skipped(save) && (Chapter(save) == 4 || GameSettings.BloodRed);
+
+        static StyleSheet blood;
+
+        /// <summary>Every screen calls this with its root before it builds its views, and the menu again whenever another game is chosen.</summary>
+        public static void Dress(VisualElement root, ExpeditionSave save)
+        {
+            CompanionFile.Kept = save;
+            bool red = Red(save);
+            Palette.Red = red;
+            if (red && blood == null) blood = Resources.Load<StyleSheet>("Menu/Blood");
+            // Blood.uss is made out of all the others by Tools/blood.py. Each rule in it asks for this class.
+            if (red && blood != null && !root.styleSheets.Contains(blood)) root.styleSheets.Add(blood);
+            root.EnableInClassList("blood", red);
+            root.Query<VectorEmblem>().ForEach(e => e.MarkDirtyRepaint());
+            root.Query<SelectionMarker>().ForEach(e => e.MarkDirtyRepaint());
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { Palette.Red = false; blood = null; }
+    }
+}

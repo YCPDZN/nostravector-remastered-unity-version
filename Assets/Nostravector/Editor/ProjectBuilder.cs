@@ -370,7 +370,10 @@ namespace Nostravector.EditorTools
             EditorUtility.SetDirty(catalog);
         }
         /// <summary>People from the Nostrapedia who appear in the story as they are.</summary>
-        static readonly string[] Story = { "Nico", "Khazglar", "Charon", "Kizna", "Nyrexia", "Tyrotaronus", "Sevirrus", "ThomasHawthorne", "Irie", "Tigris", "Vishara", "Alexia", "JamesPontifex", "HakChompjak" };
+        static readonly string[] Story = { "Nico", "Khazglar", "Charon", "Kizna", "Nyrexia", "Tyrotaronus", "Sevirrus", "ThomasHawthorne", "Irie", "Tigris", "Vishara", "Alexia", "JamesPontifex", "HakChompjak",
+            // Chapter IV, the anointed, and the people of Project BC
+            "LordZark", "CatharsisHawthorne", "CatharsisOrion", "Draven", "TajiriJuko", "Taravesh", "PontifexMaximus", "SisterOfHawthorne", "JosiahWilliams",
+            "JosiahRichards", "PeterChambers", "GarethWilliams", "GarethWilliamsSuit", "KevinMurderhorn" };
 
         static SpeciesEntry BuildEntry(SpeciesData d)
         {
@@ -535,11 +538,11 @@ namespace Nostravector.EditorTools
         // ------------------------------------------------------------ Nostrapedia
 
         [System.Serializable] class CastFile { public CastSection[] sections; }
-        [System.Serializable] class CastSection { public string title; public bool secret; public CastEntry[] entries; }
+        [System.Serializable] class CastSection { public string title, later; public bool secret; public CastEntry[] entries; }
         [System.Serializable]
         class CastEntry
         {
-            public string id, name, title, stance, figure, model;
+            public string id, name, title, stance, figure, model, when, needs;
             /// <summary>The colour of their cape. Only for models that Cape.fbx has one for; empty for none.</summary>
             public string cape;
             public int chapter;
@@ -555,10 +558,10 @@ namespace Nostravector.EditorTools
         {
             var sections = ReadCast().sections.Select(s => new Nostrapedia.Section
             {
-                title = s.title, secret = s.secret,
+                title = s.title, later = s.later, secret = s.secret,
                 entries = s.entries.Select(e => new Nostrapedia.Entry
                 {
-                    id = e.id, name = e.name, title = e.title, chapter = e.chapter, stance = e.stance, facts = e.facts, text = e.text, body = BuildCastBody(e)
+                    id = e.id, name = e.name, title = e.title, chapter = e.chapter, when = e.when, needs = e.needs, stance = e.stance, facts = e.facts, text = e.text, body = BuildCastBody(e)
                 }).ToArray()
             }).ToArray();
 

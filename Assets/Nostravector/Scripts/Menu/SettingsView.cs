@@ -133,6 +133,8 @@ namespace Nostravector
         public readonly List<VisualElement> Lines = new List<VisualElement>();
         readonly VisualElement rowsRoot;
         readonly List<SettingRow> rows = new List<SettingRow>();
+        readonly SettingRow red;
+        readonly int place;
 
         public SettingsView(VisualElement root, Action back)
         {
@@ -155,6 +157,11 @@ namespace Nostravector
             Row(new ChoiceRow("Frame rate limit", Mobile.On ? "30 keeps the phone cooler and the battery fuller." : "Used only while VSync is off.", FrameLimitNames, () => GameSettings.FrameLimit, v => GameSettings.FrameLimit = v));
             Row(new SliderRow("Brightness", "Raise it until the far peaks are just visible.", () => GameSettings.Brightness, v => GameSettings.Brightness = v));
 
+            red = new ChoiceRow("Interface", "Blood red, as it was in Chapter IV, or the way it has always been.", () => NormalRed, () => GameSettings.BloodRed ? 1 : 0, v => GameSettings.BloodRed = v == 1);
+            place = Lines.Count;
+            Row(red);
+            Reach(0);
+
             Group("Accessibility");
             Row(new ChoiceRow("Reduced motion", "Shorter camera moves, no drift or pointer parallax.", () => OffOn, () => GameSettings.ReducedMotion ? 1 : 0, v => GameSettings.ReducedMotion = v == 1));
 
@@ -170,6 +177,16 @@ namespace Nostravector
             Action(actions, "BACK", "", back);
         }
 
+        /// <summary>The colour of everything is a choice only once Chapter V has begun.</summary>
+        public void Reach(int chapter)
+        {
+            bool there = chapter >= 5;
+            red.style.display = there ? DisplayStyle.Flex : DisplayStyle.None;
+            if (there == Lines.Contains(red)) return;
+            if (there) Lines.Insert(place, red); else Lines.Remove(red);
+        }
+
+        static readonly string[] NormalRed = { "Normal", "Blood red" };
         static readonly string[] OffOn = { "Off", "On" };
 
         static IReadOnlyList<string> ResolutionNames()

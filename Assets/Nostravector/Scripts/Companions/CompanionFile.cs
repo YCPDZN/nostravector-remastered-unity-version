@@ -77,8 +77,20 @@ namespace Nostravector
             "nyrexia" => Known(catalog, Species.Erisian, "Nyrexia"),
             "tyrotaronus" => Known(catalog, Species.Oilkoumene, "Tyrotaronus"),
             "sevirrus" => Known(catalog, Species.Chompy, "Sevirrus"),
+            "josiah2" => Known(catalog, Species.Human, "JosiahWilliams"),
+            "pontifex" => Known(catalog, Species.Human, "PontifexMaximus"),
+            "sister" => Known(catalog, Species.Human, "SisterOfHawthorne"),
+            "pbc-josiah" => Known(catalog, Species.Human, "JosiahRichards"),
+            "pbc-peter" => Known(catalog, Species.Human, "PeterChambers"),
+            "pbc-gareth" => Known(catalog, Species.Human, Turned ? "GarethWilliamsSuit" : "GarethWilliams"),
+            "pbc-kevin" => Known(catalog, Species.Human, "KevinMurderhorn"),
             _ => null
         };
+
+        /// <summary>The game they are in, so somebody who has turned can look like it. Era.cs sets it with every scene.</summary>
+        public static ExpeditionSave Kept { get; set; }
+        /// <summary>They have become a villain at this wanderer's side.</summary>
+        public bool Turned => Morals.Of(Kept?.standing?.Known(id)?.at ?? 0f) == Alignment.Villain;
 
         WandererLook Dressed(SpeciesCatalog catalog, Gender gender, string who, string hair)
         {
@@ -104,7 +116,7 @@ namespace Nostravector
         public static CompanionFile Get(string id) => Array.Find(All, c => c.id == id);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Forget() => all = null;
+        static void Forget() { all = null; Kept = null; }
     }
 
     /// <summary>Somebody from another game who was brought into this save.</summary>

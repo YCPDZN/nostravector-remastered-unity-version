@@ -225,6 +225,7 @@ namespace Nostravector
             progress = rehearsal || save == null ? new StationProgress() : save.station;
             Mobile.Fit(GetComponent<UIDocument>(), true);
             var root = GetComponent<UIDocument>().rootVisualElement;
+            Era.Dress(root, save);
             ui = new StationView(root);
             if (Mobile.On) touch = new TouchPad(root, "Left thumb walks, past the ring runs.  Right thumb looks around.");
             pause = new PauseMenu(root, Snapshot, null, () => StartCoroutine(Leave(menuScene)));

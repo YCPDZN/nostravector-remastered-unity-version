@@ -91,6 +91,7 @@ namespace Nostravector
 
             Mobile.Fit(GetComponent<UIDocument>(), true);
             var root = GetComponent<UIDocument>().rootVisualElement;
+            Era.Dress(root, save);
             ui = new SpaceView(root);
             OpenFolk(root);
             ui.Earth = folk;
