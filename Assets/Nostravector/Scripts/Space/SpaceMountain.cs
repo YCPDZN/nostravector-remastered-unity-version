@@ -480,7 +480,7 @@ namespace Nostravector
             clawed -= dt;
             // Out of danger they get their breath back
             if (vigour > 0f && unhurt > (Fights ? 2.5f : 6f)) vigour = Mathf.MoveTowards(vigour, MostVigour, dt * MostVigour * (Fights ? 0.015f : 0.03f));
-            guests.RemoveAll(g => !band.Around.Contains(g.guest));
+            Counts_();
             beasts.Tick(dt);
             Fight(dt);
             Around_(dt);
@@ -819,6 +819,9 @@ namespace Nostravector
             return new Wish { face = face };
         }
 
+        /// <summary>Whoever has gone home is not counted on any more.</summary>
+        void Counts_() => guests.RemoveAll(g => !band.Around.Contains(g.guest));
+
         /// <summary>One of the guild, or a new resident, who walks with the player. In a fight they are moved here, and otherwise by their crowd.</summary>
         bool Guards(ResidentAgent r, float dt)
         {
@@ -826,6 +829,8 @@ namespace Nostravector
             var a = guests.Find(g => g.guest == r);
             if (a == null) guests.Add(a = new Comrade_ { guest = r, arm = Nostravector.Foe.Lent(Arms.For(r.who, r.mind, r.level), Residents.Hash(r.who.id + "|lent")), next = Random.Range(0.2f, 1f) });
             a.next -= dt;
+            // In a scene they stay where they were put
+            if (staged) { a.down = 0f; band.Step(r, Vector2.zero, false, r.yaw, dt); return true; }
             // The fire has closed between them
             if (cave.throne && cave.shut && a.At.z < Cavern.Gate.z != feet.z < Cavern.Gate.z) { band.Rejoin(r); return false; }
             Wish? wish;
