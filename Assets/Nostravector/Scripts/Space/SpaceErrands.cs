@@ -30,6 +30,7 @@ namespace Nostravector
             {
                 if (Claimed) return Mars == null ? "Go back to Sol, and set foot on Mars with Khazglar" : on == Mars ? null : "Set foot on Mars with Khazglar";
                 if (!Warned) return null;
+                if (Onwards is string next && !(ToEris && on != null && on == Eris)) return next;
                 if (ToEris && on != null && on == Eris) return CourtNear < 170f ? "Speak to Nyrexia Erisconos" : "Fly to the Citadel el Erisconos: Nyrexia is there";
                 if (ToCharon) return Moon == null ? "Go back to Sol, and head to Charon" : on == Moon ? "Talk to Charon and Kizna, beside your ship" : "Head to Charon, the moon of Pluto";
                 return ToEris && Eris != null && lair != Lair.Fights ? "Optional: recruit Nyrexia Erisconos on Eris" : null;
@@ -46,7 +47,7 @@ namespace Nostravector
             }
             yield return Free(after);
             if (ToCharon && !save.station.charon) { ui.Notice("MAIN QUEST", "HEAD TO CHARON", 5.5f, "The moon of Pluto, at the edge of Sol. It is marked in gold"); Sound(ping, 0.4f, 0.8f); yield return Free(6.5f); }
-            if (ToEris) { ui.Notice("SIDE QUEST  \u00b7  OPTIONAL", "RECRUIT NYREXIA ERISCONOS", 5.5f, "On Eris, in the Citadel el Erisconos. It is marked in violet"); Sound(ping, 0.4f, 1.1f); }
+            if (ToEris && !save.station.jamesRisen) { ui.Notice("SIDE QUEST  \u00b7  OPTIONAL", "RECRUIT NYREXIA ERISCONOS", 5.5f, "On Eris, in the Citadel el Erisconos. It is marked in violet"); Sound(ping, 0.4f, 1.1f); }
         }
 
         // ------------------------------------------------------------ the places
@@ -83,15 +84,17 @@ namespace Nostravector
             if (reactor != null)
             {
                 reactor.localPosition = (Vector3)(float3)(reactorAt - here);
-                if (ToCharon && !attends) amber.Between(reactor.TransformPoint(new Vector3(1.75f, 5.2f, 0f)), reactor.TransformPoint(new Vector3(1.75f, 260f, 0f)), 0.9f, 0.5f + 0.12f * Mathf.Sin(Time.time * 1.6f));
+                if (ToMoon && !attends) amber.Between(reactor.TransformPoint(new Vector3(1.75f, 5.2f, 0f)), reactor.TransformPoint(new Vector3(1.75f, 260f, 0f)), 0.9f, 0.5f + 0.12f * Mathf.Sin(Time.time * 1.6f));
                 else amber.Hide();
             }
+            Capital();
             Figures(dt);
         }
 
         /// <summary>They have just stepped out. On Charon somebody has been waiting for that.</summary>
         void Settles(Heavens.Body b)
         {
+            if (b != null && b == Janira && ToHak) StartCoroutine(Welcomes());
             if (b != Moon || !Warned) return;
             // In front of her and off to the side where they come out, wherever it is most level
             var way = Vector3.zero;
@@ -139,11 +142,13 @@ namespace Nostravector
                 moved = true;
                 return new Vector3(at.x + dx / d * close, local.y, at.y + dz / d * close);
             }
-            var root_ = court != null && (court.position - p).sqrMagnitude < 130f * 130f ? court : reactor;
-            if (root_ == null || (root_.position - p).sqrMagnitude > 130f * 130f) return p;
+            var root_ = court != null && (court.position - p).sqrMagnitude < 130f * 130f ? court : city != null ? city : reactor;
+            float wide_ = root_ != null && root_ == city ? 180f : 130f;
+            if (root_ == null || (root_.position - p).sqrMagnitude > wide_ * wide_) return p;
             var q = root_.InverseTransformPoint(p);
             if (q.y > 14f || q.y < -14f) return p;
             if (root_ == court) foreach (var (at, reach) in Citadel.Solids) q = Out(root_, q, at, reach + wide * 0.5f);
+            else if (root_ == city) foreach (var (at, reach) in Karribassa.Solids) q = Out(root_, q, at, reach + wide * 0.5f);
             else { q = Out(root_, q, Vector2.zero, Citadel.Hatch + wide * 0.5f); q = Out(root_, q, new Vector2(-6.4f, -3.6f), 2.7f + wide * 0.5f); }
             foreach (var f in figures) if (f.root == root_) q = Out(root_, q, new Vector2(f.spot.x, f.spot.z), 0.35f + wide * 0.5f);
             if (!moved) return p;
@@ -194,10 +199,11 @@ namespace Nostravector
             {
                 if (!Puts("charon", reactor, new Vector3(-0.9f, 0f, 3.5f), 0f, true, CompanionFile.Get("charon").Look(catalog))) Puts("kizna", reactor, new Vector3(1.5f, 0f, 3.1f), 0f, true, CompanionFile.Get("kizna").Look(catalog));
             }
+            else if (city != null) Citizens();
             else if (court != null && (court.position - feet).sqrMagnitude < 200f * 200f)
             {
                 bool put = ToEris && Puts("nyrexia", court, new Vector3(3.4f, 0f, -26f), 0f, true, CompanionFile.Get("nyrexia").Look(catalog), "weapon.spear.eris")
-                    || Puts("vishara", court, new Vector3(0f, 0f, -28.3f), 0f, false, Of_(Species.Erisian, "Vishara")) || Puts("alexia", court, new Vector3(-3.2f, 0f, -27.2f), 0f, false, Of_(Species.Erisian, "Alexia"));
+                    || !save.station.hakCalled && Puts("vishara", court, new Vector3(0f, 0f, -28.3f), 0f, false, Of_(Species.Erisian, "Vishara")) || !save.station.hakCalled && Puts("alexia", court, new Vector3(-3.2f, 0f, -27.2f), 0f, false, Of_(Species.Erisian, "Alexia"));
                 for (int i = 0; i < Citadel.Guards.Length && !put; i++)
                 {
                     var (at, turn) = Citadel.Guards[i];
@@ -215,7 +221,7 @@ namespace Nostravector
                 a.yaw = f.yaw;
                 // Whoever speaks is looked at, and otherwise whoever has come
                 if (attends && speaks != null && speaks != f) at = Direction(Flat(speaks.actor.ground - a.ground));
-                float head = sees && f.id[0] != 'g' ? Mathf.Clamp(Mathf.DeltaAngle(f.yaw, at), -48f, 48f) : 0f;
+                float head = sees && f.id[0] != 'g' && !f.id.StartsWith("folk") ? Mathf.Clamp(Mathf.DeltaAngle(f.yaw, at), -48f, 48f) : 0f;
                 a.headYaw = Mathf.MoveTowards(a.headYaw, head, 120f * dt);
                 a.Pose(dt);
             }
@@ -236,7 +242,12 @@ namespace Nostravector
                 if (Who_("nyrexia") is Figure n && far < 150f) { float to = (n.actor.ground - from).magnitude; if (to > 6f) ui.Mark(view, n.Face + new Vector3(0f, 0.7f, 0f), "NYREXIA ERISCONOS", $"{to:N0} m", Violet); }
                 else if (far > 110f && (ToEris || far < 900f)) ui.Mark(view, at + new Vector3(0f, 30f, 0f), "CITADEL EL ERISCONOS", (ToEris ? "Nyrexia  \u00b7  " : "") + Metres(far), Violet);
             }
-            else if (on == Moon && ToCharon && Who_("charon") is Figure c)
+            else if (on == Janira && ToHak)
+            {
+                if (Who_("hak") is Figure h) { float to = (h.actor.ground - from).magnitude; if (to > 6f) ui.Mark(view, h.Face + new Vector3(0f, 0.8f, 0f), "HAK CHOMPJAK", Metres(to), Gold); }
+                else { var at = transform.rotation * (Vector3)(float3)(CityAt(on) - here); ui.Mark(view, at + new Vector3(0f, 30f, 0f), "KARRIBASSA", Metres((at - from).magnitude), Gold); }
+            }
+            else if (on == Moon && ToMoon && Who_("charon") is Figure c)
             {
                 float to = (c.actor.ground - from).magnitude;
                 if (to > 6f) ui.Mark(view, c.Face + new Vector3(0f, 0.9f, 0f), "CHARON AND KIZNA", Metres(to), Gold);
@@ -246,7 +257,13 @@ namespace Nostravector
         /// <summary>In flight.</summary>
         void CourtMark(Action<double3, float, string, Color> mark)
         {
-            if (ToCharon && Moon is Heavens.Body c) mark(c.at, c.radius, "Charon  \u00b7  Main quest", Gold);
+            if (ToJames && InSol("earth") is Heavens.Body earth) mark(earth.at, earth.radius, "Earth  \u00b7  James Brown", Gold);
+            if (Janira is Heavens.Body j && (ToHak || math.length(CityAt(j) - here) < 4000.0))
+            {
+                bool near_ = Vector3.Dot((Vector3)(float3)math.normalize(here - j.at), Karribassa.Way) > j.radius / (float)math.length(here - j.at) * 0.96f;
+                if (near_) mark(CityAt(j), 0f, ToHak ? "Karribassa  \u00b7  Hak Chompjak" : "Karribassa", ToHak ? Gold : Royal); else mark(j.at, j.radius, "Janira Prime  \u00b7  Hak Chompjak", Gold);
+            }
+            if (ToMoon && Moon is Heavens.Body c) mark(c.at, c.radius, "Charon  \u00b7  Main quest", Gold);
             if (!ToEris || !(Eris is Heavens.Body e)) return;
             bool seen = Vector3.Dot((Vector3)(float3)math.normalize(here - e.at), Erisconos.Way) > e.radius / (float)math.length(here - e.at) * 0.96f;
             if (seen) mark(CourtAt(e), 0f, "Citadel el Erisconos  \u00b7  Nyrexia", Violet); else mark(e.at, e.radius, "Eris  \u00b7  Side quest", Violet);
@@ -259,6 +276,11 @@ namespace Nostravector
         {
             if (on == null || !Warned || airborne || Mathf.Abs(height) > 1f) return;
             if (on == Moon && Near_("charon", "kizna", 4.2f)) { offer = "Talk to Charon and Kizna"; does = () => StartCoroutine(Robots()); }
+            else if (on == Janira)
+            {
+                if (Near_("hak", "hak", 3.6f)) { offer = "Talk to Hak Chompjak V"; does = () => StartCoroutine(Emperor()); }
+                else if (ToHak && toShip < 13f && math.length(CityAt(on) - shipAt) > 400.0) { offer = "Board your ship"; does = Helms; }
+            }
             else if (on == Eris)
             {
                 if (Near_("nyrexia", "nyrexia", 3.6f)) { offer = "Talk to Nyrexia Erisconos"; does = () => StartCoroutine(Princess()); }
@@ -267,12 +289,19 @@ namespace Nostravector
         }
         bool Near_(string a, string b, float far) => figures.Exists(f => (f.id == a || f.id == b) && Flat(f.actor.ground - feet).magnitude < far);
 
+        IEnumerator Welcomes()
+        {
+            for (float t = 0f; t < 5f; t += Time.deltaTime) yield return null;
+            if (doing == Doing.Ashore && on == Janira && CityNear < 400f && !attends) { ui.Notice("KARRIBASSA", "THE EMPEROR IS WAITING", 5f, "On the bridge, in front of the Hall of Oaths"); Sound(ping, 0.4f, 0.8f); }
+        }
+
         /// <summary>Somewhere else on Eris: straight to her, or up.</summary>
         void Helms()
         {
             var p = new SheetPage { title = Ship.name.ToUpperInvariant(), sub = "Where to?", foot = "Esc to stay here" };
-            p.rows.Add(new SheetRow { label = "Fly to the Citadel el Erisconos", side = "Nyrexia", title = "CITADEL EL ERISCONOS", about = "The seat of the Matriarch of Eris. In front of its gate there is room for a ship.", chosen = () => { ui.CloseSheet(); StartCoroutine(Hop(Erisconos.At(Erisconos.Pad), "THE CITADEL EL ERISCONOS", "In front of the gate")); } });
-            p.rows.Add(new SheetRow { label = "Take off", title = "INTO SPACE", about = "Up, and away from Eris.", chosen = () => { ui.CloseSheet(); StartCoroutine(Rise()); } });
+            if (on == Janira) p.rows.Add(new SheetRow { label = "Fly to Karribassa", side = "Hak Chompjak", title = "KARRIBASSA", about = "The capital of Janira Prime. Its spaceport lies at the head of the avenue, and the Emperor is waiting on the bridge.", chosen = () => { ui.CloseSheet(); StartCoroutine(Hop(Karribassa.At(Karribassa.Pad), "KARRIBASSA", "Hak Chompjak is waiting on the bridge in front of the Hall of Oaths")); } });
+            else p.rows.Add(new SheetRow { label = "Fly to the Citadel el Erisconos", side = "Nyrexia", title = "CITADEL EL ERISCONOS", about = "The seat of the Matriarch of Eris. In front of its gate there is room for a ship.", chosen = () => { ui.CloseSheet(); StartCoroutine(Hop(Erisconos.At(Erisconos.Pad), "THE CITADEL EL ERISCONOS", "In front of the gate")); } });
+            p.rows.Add(new SheetRow { label = "Take off", title = "INTO SPACE", about = $"Up, and away from {on.world.name}.", chosen = () => { ui.CloseSheet(); StartCoroutine(Rise()); } });
             ui.Open(p);
         }
 
@@ -344,7 +373,7 @@ namespace Nostravector
             speaks = f; angleOf = angle; saidFor = 0f;
             if (clip != null) { voice_.clip = clip; voice_.volume = GameSettings.Master; voice_.Play(); }
             f.actor.Body.Speak(voice_, line.text, length);
-            folk.Speak(CompanionFile.Get(line.who).name.ToUpperInvariant(), false);
+            folk.Speak(line.who == "hak" ? "HAK CHOMPJAK V" : CompanionFile.Get(line.who).name.ToUpperInvariant(), false);
             yield return null;
             for (float t = 0f; t < length + 0.4f; t += Time.deltaTime)
             {
@@ -386,6 +415,7 @@ namespace Nostravector
         /// <summary>Charon and Kizna, who cannot leave yet.</summary>
         IEnumerator Robots()
         {
+            if (ToReturn) { yield return Returns(); yield break; }
             bool fresh = !save.station.charonMet;
             var lines = fresh ? Erisconos.Robots : Erisconos.Later;
             Attends(true);
@@ -399,6 +429,7 @@ namespace Nostravector
             Sound(ping, 0.5f, 0.7f);
             ui.Notice("CHARON AND KIZNA", "THEY WILL JOIN YOU LATER", 6f, "When the reactor of Charon can run without them, they will find you");
             Snapshot();
+            StartCoroutine(Meanwhile(7f));
         }
 
         /// <summary>Once for all, wherever the story is told over again.</summary>

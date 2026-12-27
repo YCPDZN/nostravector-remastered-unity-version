@@ -339,7 +339,7 @@ namespace Nostravector
         static readonly Dictionary<string, Quarter[]> Haunts = new Dictionary<string, Quarter[]>
         {
             ["james"] = new[] { Quarter.Cockpit, Quarter.Lounge }, ["orion"] = new[] { Quarter.War, Quarter.Charts, Quarter.Comms }, ["nico"] = new[] { Quarter.Armoury, Quarter.Battery, Quarter.Lounge }, ["irie"] = new[] { Quarter.Mess, Quarter.Lounge },
-            ["khazglar"] = new[] { Quarter.Core, Quarter.Light, Quarter.Garden }, ["charon"] = new[] { Quarter.Core, Quarter.Workshop }, ["kizna"] = new[] { Quarter.Hold, Quarter.Armoury }, ["nyrexia"] = new[] { Quarter.Garden, Quarter.Lounge, Quarter.Lab },
+            ["khazglar"] = new[] { Quarter.Core, Quarter.Light, Quarter.Garden }, ["charon"] = new[] { Quarter.Core, Quarter.Workshop }, ["kizna"] = new[] { Quarter.Hold, Quarter.Armoury }, ["james-ti"] = new[] { Quarter.Hold, Quarter.Battery }, ["nyrexia"] = new[] { Quarter.Garden, Quarter.Lounge, Quarter.Lab },
             ["croxian"] = new[] { Quarter.Battery, Quarter.Armoury, Quarter.Hold }, ["malia"] = new[] { Quarter.War, Quarter.Medical }, ["javek"] = new[] { Quarter.Core, Quarter.Lab }, ["tyrotaronus"] = new[] { Quarter.Light, Quarter.Garden, Quarter.Charts }, ["sevirrus"] = new[] { Quarter.Lounge, Quarter.Charts },
             ["orion-thomas"] = new[] { Quarter.Lab, Quarter.Medical }
         };

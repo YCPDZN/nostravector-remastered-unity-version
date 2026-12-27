@@ -138,7 +138,8 @@ namespace Nostravector
         /// <summary>What light is left where no lamp reaches.</summary>
         static Vector3 Rest(Cavern cave)
         {
-            var c = (Color.Lerp(Color.Lerp(cave.look.lamp, cave.look.vein, 0.25f), Color.white, 0.42f) * 0.74f).linear;
+            // Down in the ice only the lamps light it, and what is in the cracks stays there
+            var c = (Color.Lerp(Color.Lerp(cave.look.lamp, cave.look.vein, cave.deep ? 0.04f : 0.25f), Color.white, 0.42f) * 0.74f).linear;
             return new Vector3(c.r, c.g, c.b) * cave.look.light;
         }
 
@@ -339,8 +340,8 @@ namespace Nostravector
                     if ((p - cave.down).magnitude < 3.4f || (p - cave.up).magnitude < 3.4f || Mathf.Abs(p.x - r.Middle.x) < 3.2f || Mathf.Abs(p.z - r.Middle.z) < 3.2f) continue;
                     pen.Paint(Pen.Shade(l.rock, pen.Next(0.7f, 1f))).Boulder(p, new Vector3(1f, 0.7f, 0.9f) * pen.Next(0.35f, 1.3f), 0.25f);
                 }
-            if (cave.throne) Throne(made, pen);
-            Arch(made, cave.down, cave.downWay, new Color(0.80f, 0.62f, 0.46f), null);
+            if (cave.deep) Forge(made); else if (cave.throne) Throne(made, pen);
+            if (!cave.deep) Arch(made, cave.down, cave.downWay, new Color(0.80f, 0.62f, 0.46f), null);
             Baked(root, pen, "Stones", l.heat * 0.35f);
             Baked(root, made, "Works", 0f, true);
             Baked(root, hot, "Pools", 2f);
@@ -390,6 +391,44 @@ namespace Nostravector
                     for (int i = 0; i < 6; i++) pen.Shine(light).Box(-Half + 0.22f + i * 0.46f, 1.75f, 0.12f, 0.055f, 3.5f, 0.055f);
             }
             pen.At(Vector3.zero);
+        }
+
+        /// <summary>The slab he was made on, the machine over it, and whose place this is.</summary>
+        void Forge(Pen made)
+        {
+            var s = Cavern.Seat;
+            Color steel = new Color(0.26f, 0.29f, 0.33f), dark = new Color(0.10f, 0.105f, 0.12f), red = new Color(1f, 0.14f, 0.13f);
+            made.Paint(dark).Tube(s + new Vector3(0f, -0.3f, 1.4f), s + new Vector3(0f, 0.02f, 1.4f), 5.2f, 5.0f, 9);
+            made.Shine(red).Ring(s + new Vector3(0f, 0.03f, 1.4f), 4.4f, 4.52f, 0.02f, 36);
+            made.Paint(steel).Box(s + new Vector3(0f, 0.95f, 1.5f), new Vector3(3.0f, 0.28f, 1.6f)).Paint(dark).Box(s + new Vector3(0f, 0.45f, 1.5f), new Vector3(2.2f, 0.9f, 1.0f), 0.9f);
+            foreach (float x in new[] { -0.9f, 0f, 0.9f }) made.Paint(dark).Box(s + new Vector3(x, 1.12f, 1.5f), new Vector3(0.14f, 0.05f, 1.66f));
+            foreach (float side in new[] { -1f, 1f })
+            {
+                made.Paint(dark).Box(s + new Vector3(side * 2.2f, 2.6f, 2.6f), new Vector3(0.5f, 5.6f, 0.5f), 0.9f).Shine(red).Box(s + new Vector3(side * 2.2f, 2.9f, 2.33f), new Vector3(0.07f, 1.8f, 0.03f));
+                made.Paint(steel).Tube(s + new Vector3(side * 1.2f, 5.2f, 2.0f), s + new Vector3(side * 0.7f, 2.3f, 1.5f), 0.09f, 0.05f, 8).Paint(dark).Tube(s + new Vector3(side * 0.7f, 2.3f, 1.5f), s + new Vector3(side * 0.62f, 1.75f, 1.5f), 0.10f, 0.01f, 6);
+                // Tanks of what they burn the ice out of people with
+                made.Paint(steel).Tube(s + new Vector3(side * 4.0f, 0f, 1.2f), s + new Vector3(side * 4.0f, 2.3f, 1.2f), 0.62f, 0.62f, 12).Dome(s + new Vector3(side * 4.0f, 2.3f, 1.2f), new Vector3(0.62f, 0.4f, 0.62f), 0f, 1f, 12, 4).Shine(red).Box(s + new Vector3(side * 4.0f, 1.2f, 0.565f), new Vector3(0.12f, 1.4f, 0.04f));
+            }
+            made.Paint(dark).Box(s + new Vector3(0f, 5.4f, 2.4f), new Vector3(5.2f, 0.5f, 0.9f)).Paint(steel).Tube(s + new Vector3(0f, 5.2f, 2.0f), s + new Vector3(0f, 2.9f, 1.5f), 0.11f, 0.07f, 8).Shine(red).Dome(s + new Vector3(0f, 2.75f, 1.5f), Vector3.one * 0.20f, -1f, 1f, 10, 6);
+            // Their banners: one over the slab, and on both sides of the hall
+            void Hangs(Vector3 at, Vector3 way, float size)
+            {
+                var had = made.Frame;
+                made.On(at, Vector3.Cross(Vector3.up, way) * size, Vector3.up * size, way * size);
+                NightmareSets.DrawImperial(made);
+                made.Frame = had;
+            }
+            Hangs(s + new Vector3(0f, 12.4f, 3.4f), Vector3.back, 0.95f);
+            foreach (float side in new[] { -1f, 1f }) { Hangs(s + new Vector3(side * 7.4f, 10.4f, 0.6f), new Vector3(-side * 0.35f, 0f, -1f).normalized, 0.8f); foreach (float z in new[] { 9.5f, 18.5f, 27.5f }) Hangs(new Vector3(side * (Cavern.HallWide - 0.9f), 4.75f, z), new Vector3(-side, 0f, 0f), 0.42f); }
+            // Ice that has been here longer than any of them
+            var luck = new Pen().Seed(77);
+            for (int i = 0; i < 54; i++)
+            {
+                float a = luck.Next(0f, 6.283f), r = luck.Next(24.8f, 27.2f);
+                var at = Cavern.Centre + new Vector3(Mathf.Sin(a) * r, -0.4f, Mathf.Cos(a) * r);
+                if (at.z < Cavern.HallLong + 5f && Mathf.Abs(at.x) < 9f) continue;
+                made.Paint(Pen.Shade(cave.look.growth, luck.Next(0.55f, 1f))).Crystal(at, new Vector3(luck.Next(-0.35f, 0.35f) - Mathf.Sin(a) * 0.25f, 1f, luck.Next(-0.35f, 0.35f) - Mathf.Cos(a) * 0.25f), luck.Next(0.25f, 0.75f), luck.Next(1.2f, 5.2f));
+            }
         }
 
         void Throne(Pen made, Pen pen)

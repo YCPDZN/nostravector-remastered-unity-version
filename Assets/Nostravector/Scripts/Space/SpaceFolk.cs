@@ -151,7 +151,7 @@ namespace Nostravector
             me.actor = walker;
             walker.Body.Darken(Morals.Dusk(save.standing.at));
             going = Vector2.zero;
-            if (cave != null) words.place = own.place = Olympus.Name;
+            if (cave != null) words.place = own.place = cave.deep ? "the research station" : Olympus.Name;
             else if (decks != null) words.place = own.place = "the " + Ship.name;
             else if (inside != null) { words.place = own.place = heavens.station.name; words.where = heavens.station.kind == SpaceStation.Kind.Den ? "at.den" : "at.station"; Aboard(); }
             else { words.place = own.place = on.world.name; words.where = Populace.Talk(Populace.Realm(on.world)); }

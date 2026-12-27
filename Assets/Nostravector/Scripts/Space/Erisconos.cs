@@ -66,6 +66,21 @@ namespace Nostravector
         /// <summary>Whoever asks again hears that again.</summary>
         public static readonly Line[] Later = { Robots[3], Robots[4] };
 
+        /// <summary>When they come back from the ice: what they have heard, and what they say in either case.</summary>
+        public static readonly Line[] Killed =
+        {
+            C(6, "You\u2019re back. We heard the station go quiet. I\u2019m sorry. Whatever he became, he was your friend once."),
+            K(7, "Hawthorne lost his Pontifex Maximus today. He\u2019ll want a new one. And he\u2019ll want you.")
+        }, Spared =
+        {
+            C(8, "You\u2019re back. And you let the man who tried to freeze you walk out of there alive. Kizna, hide the reactor."),
+            K(9, "We heard what happened at the station. You spared him. Hawthorne won\u2019t forgive that, and neither will his Sisters.")
+        }, Both =
+        {
+            C(10, "While you were gone, Hawthorne\u2019s drill crews came back. I dropped another mountain on them. I\u2019m running out of mountains."),
+            K(11, "The alignment is close. Keep your comms open, wanderer. When this moon can spare us, you\u2019ll be the first to know.")
+        };
+
         /// <summary>In front of the hall of her sister.</summary>
         public static readonly Line[] Princess =
         {

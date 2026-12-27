@@ -28,6 +28,7 @@ namespace Nostravector
         {
             get
             {
+                if (cave != null && cave.deep) return pont == null ? "Climb back up to the station" : Fights ? "Beat James Brown" : "James Brown is waiting";
                 if (cave != null)
                 {
                     if (cave.throne) return khaz == null ? "Go back down to Mars" : Fights ? "Beat Khazglar" : "Go in to Khazglar, with Orion and Nico beside you";
@@ -55,13 +56,23 @@ namespace Nostravector
             save.station.khazglar = false;
             save.station.company.Remove("khazglar");
             space.system = "sol";
-            if (at is "charon" or "citadel")
+            if (at is "charon" or "citadel" or "james" or "return" or "hak")
             {
                 save.station.khazglar = save.station.imperarch = true;
                 save.station.climbed = Olympus.Floors;
                 save.station.company.Add("khazglar");
-                var to = at == "charon" ? Erisconos.Landing : Erisconos.At(Erisconos.Pad);
-                space.ground = new Grounded { world = at == "charon" ? "charon" : "eris", x = to.x, y = to.y, z = to.z, yaw = 180f };
+                if (at is "james" or "return" or "hak") save.station.charon = save.station.charonMet = save.station.jamesRisen = true;
+                if (at == "james")
+                {
+                    if (save.belongings.InHand == null) { save.belongings.Add("weapon.sword.obsidian", 1); save.belongings.HoldNext(1); }
+                    ComesDown();
+                    return;
+                }
+                if (at is "return" or "hak") save.station.jamesBeaten = save.station.jamesSpared = true;
+                if (at == "hak") { save.station.charonBack = save.station.hakCalled = true; space.system = "janira"; }
+                bool moon = at is "charon" or "return";
+                var to = moon ? Erisconos.Landing : at == "hak" ? Karribassa.At(Karribassa.Pad) : Erisconos.At(Erisconos.Pad);
+                space.ground = new Grounded { world = moon ? "charon" : at == "hak" ? Karribassa.World : "eris", x = to.x, y = to.y, z = to.z, yaw = 180f };
                 space.docked = false;
                 Arrive(false);
                 return;
@@ -299,7 +310,7 @@ namespace Nostravector
             facingOff = null;
             Meet();
             Allies();
-            if (cave.throne) Throne();
+            if (cave.deep) Forge(); else if (cave.throne) Throne();
             cavern.Tick(feet, key, 0.01f);
         }
 
@@ -454,7 +465,8 @@ namespace Nostravector
             Action does = null;
             float Off(Vector3 at) => new Vector2(at.x - feet.x, at.z - feet.z).magnitude;
             bool awake = beasts.Nearest(feet, 14f) != null || Fights;
-            if (Off(cave.up + cave.upWay) < 2.4f && !(cave.throne && khaz != null))
+            if (cave.deep) { if (Off(cave.up + cave.upWay) < 2.4f && !Fights) { offer = "Climb back up to the station"; does = () => StartCoroutine(Climbs()); } else Offers(ref offer, ref does, true); }
+            else if (Off(cave.up + cave.upWay) < 2.4f && !(cave.throne && khaz != null))
             {
                 if (cave.throne) { offer = "Walk down the mountain"; does = () => StartCoroutine(Leave(null, null)); }
                 else if (save.station.climbed >= cave.floor) { int to = cave.floor + 1; offer = $"Climb on  \u00b7  {Olympus.Of(to).name}"; does = () => StartCoroutine(Mounts(to, false)); }
@@ -622,8 +634,9 @@ namespace Nostravector
             }
             black = 1f;
             walker.collapse = 0f;
-            bool orion = allies.Exists(a => a.who.file.id == "orion"), at = cave.throne && khaz != null;
-            if (at) Retries();
+            bool orion = allies.Exists(a => a.who.file.id == "orion"), at = cave.throne && (khaz != null || pont != null);
+            if (at && pont != null) RetriesJames();
+            else if (at) Retries();
             else
             {
                 beasts.Calm();
@@ -638,7 +651,7 @@ namespace Nostravector
             foreach (var g in guests) g.down = 0f;
             for (float t = 0f; t < 0.7f; t += Time.deltaTime) { black = 1f; ui.Black = 1f; yield return null; }
             scripted = false;
-            ui.Notice(orion ? "ORION DRAGGED YOU" : "YOU CAME ROUND", at ? "BACK TO THE GATE" : "BACK TO THE STAIRS", 4f, at ? "Khazglar is waiting for you to get up" : "");
+            ui.Notice(orion ? "ORION DRAGGED YOU" : "YOU CAME ROUND", at ? "BACK TO THE GATE" : "BACK TO THE STAIRS", 4f, at ? pont != null ? "James Brown is waiting for you to get up" : "Khazglar is waiting for you to get up" : "");
         }
 
         // ------------------------------------------------------------ those who came along
@@ -728,7 +741,7 @@ namespace Nostravector
             {
                 var one = beasts.Nearest(at, 13f);
                 if (one != null && cave.Walked(one.body.at, feet) < 17f) aim = one.body.at;
-                else if (Fights) { aim = khaz.at; him = true; }
+                else if (Fights) { aim = pont != null ? pont.at : khaz.at; him = true; }
             }
             if (!(aim is Vector3 foe)) return null;
             body.Wield(a.Weapon);
@@ -754,7 +767,7 @@ namespace Nostravector
             var aside = Apart(at, feet, 1.4f);
             for (int i = 0; i < Friends; i++) if (Friend(i) != a) aside += Apart(at, Friend(i).At, 1.2f);
             // Nobody stays where the hammer comes down
-            if (him && khaz.Threatens(at) is Vector2 out_) return new Wish { way = out_, sprint = true };
+            if (him && (pont != null ? pont.Threatens(at) : khaz.Threatens(at)) is Vector2 out_) return new Wish { way = out_, sprint = true };
             if (a.next > 0f)
             {
                 float keep = Mathf.Abs(far - 3.8f) < 0.4f ? 0f : Mathf.Clamp(far - 3.8f, -0.6f, 0.6f);

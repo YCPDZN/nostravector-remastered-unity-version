@@ -33,6 +33,9 @@ namespace Nostravector
         /// <summary>What Croxian Mascar's scythe is made of: slate, dark couplings and cyan light.</summary>
         public static readonly Matter Mascar = new Matter { id = "mascar", item = "", name = "Mascar", body = new Color(0.28f, 0.32f, 0.41f), edge = new Color(0.125f, 0.13f, 0.18f), glow = new Color(0.31f, 0.94f, 0.97f), guard = 34 };
 
+        /// <summary>James Brown's, since Hawthorne made his Pontifex Maximus of him: black steel, a red stone at the head of it, and two horns.</summary>
+        public static readonly Matter Pontifex = new Matter { id = "pontifex", item = "", name = "Pontifex", body = new Color(0.17f, 0.18f, 0.21f), edge = new Color(0.42f, 0.10f, 0.11f), glow = new Color(1f, 0.12f, 0.14f), guard = 30 };
+
         /// <summary>What Orion Mascar's sword is made of: a hilt, and light.</summary>
         public static readonly Matter Thermal = new Matter { id = "thermal", item = "", name = "Thermal", body = new Color(0.23f, 0.25f, 0.28f), edge = new Color(0.43f, 0.46f, 0.51f), glow = new Color(0.20f, 0.58f, 1f), guard = 26 };
 
@@ -72,6 +75,7 @@ namespace Nostravector
             (Grip.Sword, new Matter { id = "luck", item = "", name = "Lucky", body = new Color(0.68f, 0.71f, 0.72f), edge = new Color(0.48f, 0.29f, 0.16f), guard = 13 }, "Lucky machete", "Nico Brown\u2019s, from the shed behind the farmhouse. The pistols stay in their holsters."),
             (Grip.Sword, new Matter { id = "irie", item = "", name = "Sound clash", body = new Color(0.07f, 0.08f, 0.08f), edge = new Color(0.86f, 0.66f, 0.12f), glow = new Color(0.10f, 0.72f, 0.26f), guard = 18 }, "Sound clash blade", "MC Irie\u2019s. Black, gold and green, and louder than it looks."),
             (Grip.Scythe, Mascar, "Reaper Mascar", "Croxian Mascar\u2019s scythe. Four blades on one shaft, and an edge of cyan light in each."),
+            (Grip.Scythe, Pontifex, "Scythe of the Pontifex", "James Brown\u2019s, since the sea gave him back. The stone in it beats when his heart does."),
             (Grip.Sword, new Matter { id = "toledo", item = "", name = "Toledo", body = new Color(0.79f, 0.82f, 0.85f), edge = new Color(0.55f, 0.16f, 0.16f), guard = 16 }, "Toledo sword", "Malia de Toro\u2019s. Spanish steel, kept sharper than any order she was ever given."),
             (Grip.Axe, Hermit, "Craftsman\u2019s hammer", "Khazglar\u2019s. It has mended more engines than it has broken bones."),
             (Grip.Axe, Cutter, "Grinding cutter", "Charon\u2019s. Made for ice, rock and airlock doors."),
@@ -82,7 +86,7 @@ namespace Nostravector
         };
 
         /// <summary>Those of them whose name keeps its capital inside a sentence.</summary>
-        public static readonly string[] Titled = { "thermal", "mascar", "collective", "toledo", "andromeda" };
+        public static readonly string[] Titled = { "thermal", "mascar", "pontifex", "collective", "toledo", "andromeda" };
 
         public static bool IsWeapon(string id) => Of(id).grip > Grip.Pick;
 
@@ -245,6 +249,9 @@ namespace Nostravector
                     }
                     break;
                 }
+                case Grip.Scythe when m == Pontifex:
+                    Horned(pen, m);
+                    break;
                 case Grip.Scythe when m == Mascar:
                     Fourfold(pen, m);
                     break;
@@ -293,6 +300,34 @@ namespace Nostravector
             (-0.552f, -0.096f, -0.531f, -0.139f, -0.540f, -0.121f, -0.535f, -0.133f),
             (-0.598f, -0.152f, -0.587f, -0.176f, -0.592f, -0.166f, -0.589f, -0.173f)
         };
+
+        /// <summary>James's scythe: a long blade and a short one like the horns of a moon, a channel of red light in both, and a stone between them.</summary>
+        static void Horned(Pen pen, Matter m)
+        {
+            Color steel = Pen.Shade(m.body, 1.5f), bright = Pen.Shade(m.body, 2.3f);
+            pen.Paint(m.body).Tube(new Vector3(0f, 0f, -0.66f), new Vector3(0f, 0f, 1.12f), 0.0185f, 0.0180f, 8).Tube(new Vector3(0f, 0f, -0.80f), new Vector3(0f, 0f, -0.66f), 0.0015f, 0.0215f, 6);
+            pen.Paint(m.edge);
+            foreach (float z in new[] { -0.62f, -0.12f, 0.12f, 0.30f, 0.62f, 0.90f }) pen.Tube(new Vector3(0f, 0f, z - 0.013f), new Vector3(0f, 0f, z + 0.013f), 0.0235f, 0.0235f, 8);
+            pen.Shine(m.glow);
+            foreach (float s in Both) pen.Box(s * 0.0175f, 0f, 0.76f, 0.004f, 0.006f, 0.22f);
+            // The head, and the stone in it
+            pen.Paint(m.body).Tube(new Vector3(-0.026f, 0f, 1.12f), new Vector3(0.026f, 0f, 1.12f), 0.078f, 0.078f, 12).Paint(m.edge).Tube(new Vector3(-0.031f, 0f, 1.12f), new Vector3(0.031f, 0f, 1.12f), 0.055f, 0.055f, 12);
+            pen.Shine(m.glow).Tube(new Vector3(-0.036f, 0f, 1.12f), new Vector3(0.036f, 0f, 1.12f), 0.036f, 0.036f, 10);
+            pen.Paint(steel).Crystal(new Vector3(0f, 0f, 1.18f), Vector3.forward, 0.026f, 0.20f);
+            const float T = 0.0115f;
+            // Back towards whoever holds it, and the short one the other way
+            foreach (var (s, k) in new[] { (-1f, 1f), (1f, 0.62f) })
+            {
+                Vector2 P(float y, float z) => new Vector2(s * y * k, 1.12f + z * k);
+                (float, float, float, float, float) S(float by, float bz, float ey, float ez, float thick) { Vector2 b = P(by, bz), e = P(ey, ez); return (b.x, b.y, e.x, e.y, thick); }
+                Curve(pen, steel, bright, P(0.045f, 0.075f), P(0.045f, -0.050f), T, S(0.20f, 0.135f, 0.18f, -0.005f, T), S(0.38f, 0.130f, 0.34f, -0.010f, T * 0.95f), S(0.56f, 0.060f, 0.50f, -0.060f, T * 0.85f), S(0.71f, -0.075f, 0.65f, -0.155f, T * 0.7f), S(0.82f, -0.265f, 0.818f, -0.270f, 0.0008f));
+                var vein = new[] { P(0.07f, 0.030f), P(0.20f, 0.085f), P(0.37f, 0.082f), P(0.54f, 0.020f), P(0.67f, -0.095f) };
+                pen.Shine(m.glow);
+                for (int i = 0; i + 1 < vein.Length; i++) pen.Tube(new Vector3(0f, vein[i].x, vein[i].y), new Vector3(0f, vein[i + 1].x, vein[i + 1].y), T + 0.0030f, (i == 3 ? T * 0.6f : T) + 0.0025f, 6);
+                // Thorns along the back
+                foreach (var (y, z) in new[] { (0.17f, 0.125f), (0.31f, 0.135f), (0.46f, 0.100f) }) { var a = P(y, z); pen.Paint(m.edge).Crystal(new Vector3(0f, a.x, a.y - 0.01f), new Vector3(0f, s * 0.35f, 1f), 0.012f * k + 0.003f, 0.085f * k + 0.01f); }
+            }
+        }
 
         /// <summary>Croxian's scythe: four blades one below the other, and a spike at the foot.</summary>
         static void Fourfold(Pen pen, Matter m)

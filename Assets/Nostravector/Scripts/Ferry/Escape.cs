@@ -344,7 +344,7 @@ namespace Nostravector
 
         IEnumerator Say(string who, string text, string file, bool cold = false, float pause = 0.7f)
         {
-            var clip = Resources.Load<AudioClip>("Ferry/" + file);
+            var clip = Resources.Load<AudioClip>(file.StartsWith("/") ? file.Substring(1) : "Ferry/" + file);
             float length = clip != null ? clip.length : text.Length * 0.058f + 1.1f, rate = Mathf.Clamp(length * 0.82f / text.Length, 0.012f, 0.055f);
             if (clip != null) { voice.clip = clip; voice.volume = GameSettings.Master; voice.Play(); }
             speaking = true;

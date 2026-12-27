@@ -74,7 +74,7 @@ namespace Nostravector
         static readonly Vector3[] Poles = { new Vector3(-7.6f, 10.6f, -2.4f), new Vector3(7.6f, 10.6f, -2.4f), new Vector3(-13.6f, 12.6f, -5.6f), new Vector3(13.6f, 12.6f, -5.6f) };
 
         /// <summary>Black and crimson, with a hem of two points, hanging down from its bar.</summary>
-        static void DrawImperial(Pen pen)
+        public static void DrawImperial(Pen pen)
         {
             Color cloth = Items.Hex(0x86101A), black = Items.Hex(0x120305), light = new Color(1f, 0.20f, 0.18f);
             const int Folds = 8;

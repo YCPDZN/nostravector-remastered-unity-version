@@ -342,9 +342,10 @@ namespace Nostravector
             Den(keys, ref offer, ref does);
             if (offer != null) { }
             else if (far < 2600.0 && !pulsing && friends && !(foes.Count > 0 && far > 900.0)) { offer = $"Dock at {heavens.station.name}"; does = () => StartCoroutine(Dock()); }
-            else if (near != null && near.pictured && room < near.radius * 0.30f && !pulsing && foes.Count == 0) { offer = "Set down in New London"; does = () => StartCoroutine(Land()); }
+            else if (near != null && near.pictured && room < near.radius * 0.30f && !pulsing && foes.Count == 0) { offer = save.station.jamesRisen ? "Set down on the Earth" : "Set down in New London"; does = () => { if (save.station.jamesRisen) Lands_where(); else StartCoroutine(Land(false)); }; }
             else if (OverHermit(near) && !pulsing && foes.Count == 0) { offer = "Land at Khazglar\u2019s hermitage"; does = () => StartCoroutine(Touch(near, Olympus.At(Olympus.Pad))); }
             else if (OverCourt(near) && !pulsing && foes.Count == 0) { offer = "Land at the Citadel el Erisconos"; does = () => StartCoroutine(Touch(near, Erisconos.At(Erisconos.Pad))); }
+            else if (OverCity(near) && !pulsing && foes.Count == 0) { offer = "Land in Karribassa"; does = () => StartCoroutine(Touch(near, Karribassa.At(Karribassa.Pad))); }
             else if (near != null && Landable(near) && room < 190f && !pulsing && foes.Count == 0)
             {
                 // Only looked for now and then: it is a good deal of ground
@@ -458,12 +459,12 @@ namespace Nostravector
 
         // ------------------------------------------------------------ away from here
 
-        /// <summary>Down to the square in New London, where the story left from.</summary>
-        IEnumerator Land()
+        /// <summary>Down to the square in New London, where the story left from, or to the station on the ice, where it began.</summary>
+        IEnumerator Land(bool south)
         {
             doing = Doing.Leaves;
             ui.Letterbox(true);
-            ui.Notice("THE EARTH", "NEW LONDON", 4f);
+            ui.Notice("THE EARTH", south ? "ANTARCTICA" : "NEW LONDON", 4f);
             Sound(motor, 0.4f);
             for (float t = 0f; t < 1.6f; t += Time.deltaTime)
             {
@@ -476,7 +477,7 @@ namespace Nostravector
             }
             space.landed = true;
             space.docked = false;
-            save.place = new Place { scene = "Antarctica", roaming = true, latitude = Escape.LondonLatitude, longitude = Escape.LondonLongitude };
+            save.place = south ? new Place { scene = "Antarctica", x = 1.6f, z = -9f, heading = 180f, orbit = 180f } : new Place { scene = "Antarctica", roaming = true, latitude = Escape.LondonLatitude, longitude = Escape.LondonLongitude };
             yield return To("Antarctica");
         }
 

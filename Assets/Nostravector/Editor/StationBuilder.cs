@@ -43,6 +43,9 @@ namespace Nostravector.EditorTools
             }
             foreach (string glow in new[] { "Heater", "Window", "Screen" }) Texture($"{art}Glow_{glow}.jpg", t => t.wrapMode = TextureWrapMode.Clamp);
             Model(art + "Station.fbx", ModelImporterAnimationType.None);
+            // StationStorm.cs cuts a hole into its floor
+            var station = (ModelImporter)AssetImporter.GetAtPath(Root + art + "Station.fbx");
+            if (!station.isReadable) { station.isReadable = true; station.SaveAndReimport(); }
         }
 
         static void BuildStationMaterials()

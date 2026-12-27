@@ -14,7 +14,7 @@ namespace Nostravector
     /// Words, voices and the floor plan are from the browser game. One metre is one unit; the door between the rooms is at the origin.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
-    public class StationDirector : MonoBehaviour
+    public partial class StationDirector : MonoBehaviour
     {
         const float WalkSpeed = 1.75f, RunSpeed = 3.0f, Girth = 0.27f;
         const string Here = "Station";
@@ -214,13 +214,19 @@ namespace Nostravector
             UnityEditor.SessionState.EraseInt(DreamPreview);
             if (rehearsal && dreamer >= 0) { asleep = true; save = new ExpeditionSave { look = new WandererLook { species = (Species)dreamer } }; }
 #endif
+            stormed = Stormed;
+#if UNITY_EDITOR
+            stormed |= rehearsal && UnityEditor.SessionState.GetBool(StormPreview, false);
+            UnityEditor.SessionState.EraseBool(StormPreview);
+#endif
+            Stormed = false;
             progress = rehearsal || save == null ? new StationProgress() : save.station;
             Mobile.Fit(GetComponent<UIDocument>(), true);
             var root = GetComponent<UIDocument>().rootVisualElement;
             ui = new StationView(root);
             if (Mobile.On) touch = new TouchPad(root, "Left thumb walks, past the ring runs.  Right thumb looks around.");
             pause = new PauseMenu(root, Snapshot, null, () => StartCoroutine(Leave(menuScene)));
-            if (progress.woke && save.place.scene == Here)
+            if (!stormed && progress.woke && save.place.scene == Here)
             {
                 at = new Vector2(save.place.x, save.place.z);
                 heading = save.place.heading;
@@ -244,6 +250,14 @@ namespace Nostravector
             james.walk = player.walk = 0f;
             dream.SetActive(false);
             AudioDirector.Instance?.FadeMusic(0.22f, 3f);
+            if (stormed)
+            {
+                Storms();
+                AudioDirector.Instance?.FadeMusic(0f, 1.5f);
+                StartCoroutine(StormIn());
+                return;
+            }
+            Closes_();
             if (save != null && !progress.dreaming && save.location != "Research station") { save.location = "Research station"; Keep(); }
             if (Cutscenes.On) ui.Skip(true);
             StartCoroutine(asleep || Cutscenes.Is(Cutscenes.Dream) ? Sleep() : progress.dreaming ? Warned() : progress.woke ? Resume() : ComeRound());
@@ -260,7 +274,7 @@ namespace Nostravector
 
         void Keep()
         {
-            if (save == null || rehearsal || pause?.Loading == true) return;
+            if (save == null || rehearsal || stormed || pause?.Loading == true) return;
             if (!progress.left) save.place = new Place { scene = Here, x = at.x, z = at.y, heading = heading, orbit = orbit };
             SaveSystem.Write(save);
         }
@@ -644,7 +658,8 @@ namespace Nostravector
             bool run = false, use = false;
             bool free = !busy && !pause.Open && !pause.JustChanged;
             if (free) ReadControls(dt, out move, out run, out use);
-            if (player.gameObject.activeSelf) Walk(move, run, dt);
+            if (player.gameObject.activeSelf && !sinks) Walk(move, run, dt);
+            if (stormed) Flares(dt);
             if (james.gameObject.activeSelf) TurnJames(dt);
 
             shotTime += dt;
@@ -730,6 +745,7 @@ namespace Nostravector
             if (p.x < -6.9f + Girth || p.x > 6.82f - Girth || Mathf.Abs(p.y) > 2.9f - Girth) return true;
             foreach (var s in Solid)
                 if (p.x > s.x - Girth && p.x < s.y + Girth && p.y > s.z - Girth && p.y < s.w + Girth) return true;
+            if (stormed && p.x > Well.x - Girth && p.x < Well.y + Girth && p.y > Well.z - 0.08f - Girth && p.y < Well.w + 0.08f + Girth) return true;
             return james.gameObject.activeSelf && (p - Flat(james.ground)).magnitude < (player.Winged ? 1.35f : 0.62f);
         }
 
@@ -753,6 +769,7 @@ namespace Nostravector
 
         void Offer(bool use)
         {
+            if (stormed) { StormOffer(use); return; }
             Spot best = null;
             float nearest = float.MaxValue;
             bool toJames = false;
@@ -766,6 +783,8 @@ namespace Nostravector
                 float d = (s.at - at).magnitude;
                 if (d < s.reach && d < nearest) { best = s; nearest = d; toJames = false; }
             }
+            // It is not one of the five, and nobody has to look at it
+            if (progress.talked && (Trapdoor.at - at).magnitude is float off && off < Trapdoor.reach && off < nearest) { best = Trapdoor; toJames = false; }
             if (best == null && !toJames) { ui.Prompt(null); return; }
 
             bool sleep = best?.id == "bunk" && SleepReady, exit = best?.id == "hatch" && progress.slept;

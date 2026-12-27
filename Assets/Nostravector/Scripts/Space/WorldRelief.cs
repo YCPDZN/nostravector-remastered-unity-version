@@ -21,6 +21,8 @@ namespace Nostravector
         readonly bool mons;
         /// <summary>And on Eris the Citadel stands on level ground.</summary>
         readonly bool court;
+        /// <summary>The level ground of Karribassa is on this one.</summary>
+        readonly bool capital;
         readonly uint seed;
         readonly float level, craters, dunes, steps, peaks, hills;
         readonly Vector3 dune;
@@ -31,6 +33,7 @@ namespace Nostravector
             this.radius = radius;
             mons = world.id == "mars";
             court = world.id == "eris";
+            capital = world.id == Karribassa.World;
             seed = unchecked((uint)world.seed * 2654435761u) | 1u;
             gas = world.kind == "gas";
             air = world.atmosphere.Length > 0 || gas;
@@ -183,7 +186,7 @@ namespace Nostravector
                 float near = Rough(p * (radius / 46f), seed + 900u, All(radius / 46f, 4));
                 metres += near * (1.7f + 2.6f * range) * (wet ? Step(-2f, 6f, metres) : 1f);
             }
-            return mons ? Olympus.Raise(p, metres) : court ? Erisconos.Raise(p, metres) : metres;
+            return mons ? Olympus.Raise(p, metres) : court ? Erisconos.Raise(p, metres) : capital ? Karribassa.Raise(p, metres) : metres;
         }
 
         /// <summary>0 dry to 1 wet: where things grow.</summary>

@@ -104,6 +104,7 @@ namespace Nostravector
                 // The hermit has his mountain to himself
                 if (world.id == "mars" && Olympus.Covers(way)) continue;
                 if (world.id == "eris" && Erisconos.Covers(way)) continue;
+                if (world.id == Karribassa.World && Karribassa.Covers(way)) continue;
                 float rough = Rough(ground, way);
                 if (rough < least) { least = rough; best = way; }
                 if (rough < 3f) break;

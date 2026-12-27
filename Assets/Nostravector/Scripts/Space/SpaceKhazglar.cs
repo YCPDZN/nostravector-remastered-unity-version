@@ -39,7 +39,7 @@ namespace Nostravector
         }
 
         Khaz khaz;
-        bool Fights => khaz != null && khaz.fights;
+        bool Fights => khaz != null && khaz.fights || pont != null && pont.fights;
         /// <summary>They stand and listen, and look at whoever speaks.</summary>
         bool staged;
         Vector3 regards;
@@ -91,6 +91,7 @@ namespace Nostravector
 
         void Unthrone()
         {
+            Unforge();
             khaz = null;
             staged = false;
             curtain = null; where = shockwave = glare = null;
@@ -106,6 +107,7 @@ namespace Nostravector
             Curtains(dt);
             Waves(dt);
             Rocks(dt);
+            if (cave.deep) { Lurks(dt); return; }
             if (khaz == null) return;
             if (khaz.fights) Duels(dt);
             else if (khaz.does == Khaz.Does.Sits && !scripted)
@@ -120,6 +122,7 @@ namespace Nostravector
         /// <summary>His body where he is.</summary>
         void Stands_(float dt)
         {
+            if (pont != null) { Burns(dt); Stood_(dt); return; }
             if (khaz == null) return;
             var a = khaz.actor;
             a.ground = khaz.at + new Vector3(0f, khaz.up, 0f);
@@ -693,6 +696,7 @@ namespace Nostravector
         /// <summary>A blow against him.</summary>
         Vector3? StruckHim(Vector3 from, float heading, float further, float sweep, float hurt)
         {
+            if (pont != null) return StruckJames(from, heading, further, sweep, hurt);
             if (!Fights || khaz.does == Khaz.Does.Kneels || khaz.up > 1.6f) return null;
             var gap = Flat(khaz.at) - Flat(from);
             if (gap.magnitude > 2.0f + further || gap.magnitude > 0.8f && Mathf.Abs(Mathf.DeltaAngle(heading, Direction(gap))) > sweep + 14f) return null;
@@ -736,6 +740,7 @@ namespace Nostravector
 
         bool Bars_Khazglar()
         {
+            if (pont != null) return Bars_James();
             if (!Fights || scripted) return false;
             bool windup = khaz.does is Khaz.Does.Slams or Khaz.Does.High or Khaz.Does.Leaps && !khaz.struck, open = khaz.does == Khaz.Does.Rests || threw;
             folk.Duel("Khazglar", khaz.health / Khaz.Most, 1f, vigour / MostVigour, 1f, khaz.Chest, false, windup, open, view, Khaz.Level, save.growth.Level);

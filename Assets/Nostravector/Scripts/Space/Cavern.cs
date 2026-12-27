@@ -32,6 +32,8 @@ namespace Nostravector
         public readonly int floor;
         public readonly Olympus.Storey look;
         public readonly bool throne;
+        /// <summary>Not the mountain at all, but what was melted into the ice below the research station.</summary>
+        public readonly bool deep;
         public readonly List<Room> rooms = new List<Room>(), path = new List<Room>();
         public readonly List<Glow> glows = new List<Glow>();
         public readonly List<Thing> things = new List<Thing>();
@@ -51,7 +53,8 @@ namespace Nostravector
         public Cavern(int floor)
         {
             this.floor = floor;
-            look = Olympus.Of(floor);
+            deep = floor > Olympus.Floors;
+            look = deep ? Crypt.Look : Olympus.Of(floor);
             throne = floor >= Olympus.Floors;
             var luck = new System.Random(9100 + floor * 7919);
             if (throne) Chamber(); else Maze(luck);
@@ -178,6 +181,8 @@ namespace Nostravector
         {
             down = new Vector3(0f, 0f, 0.4f); downWay = Vector3.forward;
             up = Seat + new Vector3(-13.5f, 0f, -9.5f); upWay = (Centre - up).normalized;
+            // There is only one way in, and it is the way out
+            if (deep) { up = down; upWay = downWay; }
             for (int i = 0; i < 3; i++)
                 foreach (float s in new[] { -1f, 1f }) Torch(new Vector3(s * (HallWide - 0.35f), 0f, 5f + i * 9f), new Vector3(-s, 0f, 0f));
             // Braziers around the ring, with the throne between two of them
