@@ -35,8 +35,10 @@ namespace Nostravector
             if (foot)
             {
                 folk.Fuel(fuel, airborne && power > 0f);
-                var way = Flat(ship.transform.position - feet);
-                bool far = way.magnitude > 18f && !bout.On;
+                var way = Flat((cave != null ? cave.throne && khaz == null ? cave.up : cave.Toward(feet, cave.throne ? Cavern.Centre : cave.up + cave.upWay) : ship.transform.position) - feet);
+                bool far = way.magnitude > (cave != null ? 1f : 18f) && !bout.On;
+                if (cave != null) folk.Compass(orbit, 0f, far && !Fights ? Direction(way) : (float?)null, $"THE WAY UP  {cave.Walked(feet, cave.up + cave.upWay * 2f):0} m");
+                else
                 folk.Compass(orbit, haunt != null ? haunt.world.NorthIn(feet) : 0f, far ? Direction(way) : (float?)null, way.magnitude < 1000f ? $"YOUR SHIP  {way.magnitude:0} m" : $"YOUR SHIP  {way.magnitude / 1000f:0.0} km");
             }
             if (folk.MapOpen) { charts?.Tick(6); if (charts != null && !folk.MapNear && charts.Whole != null && !globed) Chart(); }
@@ -48,7 +50,12 @@ namespace Nostravector
             if (doing == Doing.Ashore && on != null && foot) { Stands_(); return; }
             airNow = null;
             folk.Purse(purse);
-            if (doing == Doing.Walks)
+            if (cave != null)
+            {
+                folk.Hour(DateTime.UtcNow.TimeOfDay.TotalHours);
+                folk.Sign(cave.look.name, $"{Olympus.Name}  \u00b7  floor {cave.floor} of {Olympus.Floors}");
+            }
+            else if (doing == Doing.Walks)
             {
                 var s = heavens.station;
                 folk.Hour(DateTime.UtcNow.TimeOfDay.TotalHours);

@@ -468,7 +468,7 @@ namespace Nostravector
 
         (string place, string spot) Filming()
         {
-            string name = inside != null ? heavens.station.name : on != null ? on.world.name : heavens.system.name;
+            string name = cave != null ? Olympus.Name : inside != null ? heavens.station.name : on != null ? on.world.name : heavens.system.name;
             return (name.StartsWith("The ") ? "the " + name.Substring(4) : name, name);
         }
 

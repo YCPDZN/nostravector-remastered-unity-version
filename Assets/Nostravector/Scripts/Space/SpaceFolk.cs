@@ -81,7 +81,7 @@ namespace Nostravector
             ambush = new Ambush(bout, save, catalog, own, Footing)
             {
                 Player = () => feet,
-                Calm = () => doing is Doing.Walks or Doing.Ashore && talkingTo == null && !leaving && !pause.Open && !ui.SheetOpen && !ui.MapOpen && !Pocketed && !airborne && !swims && black < 0.01f && Time.time - metAt > 25f,
+                Calm = () => cave == null && doing is Doing.Walks or Doing.Ashore && talkingTo == null && !leaving && !pause.Open && !ui.SheetOpen && !ui.MapOpen && !Pocketed && !airborne && !swims && black < 0.01f && Time.time - metAt > 25f,
                 Busy = r => talkingTo?.who == r || lives.Follows(r),
                 Find = r => crowd.Around.Find(a => a.who == r && (a.at - crowd.Player).magnitude < 60f) is ResidentAgent a ? (crowd, a) : ((ResidentCrowd, ResidentAgent)?)null,
                 // Hawthorne's people go where Humans are
@@ -103,12 +103,13 @@ namespace Nostravector
         // ------------------------------------------------------------ who is here
 
         /// <summary>How high the floor or the ground is there.</summary>
-        float Footing(float x, float z) => inside != null ? Within(new Vector3(x, 0f, z), 0.4f).y : haunt?.on != null ? Floor_(x, z) : on != null ? Onto(new Vector3(x, 0f, z)).at.y : 0f;
+        float Footing(float x, float z) => cave != null ? 0f : inside != null ? Within(new Vector3(x, 0f, z), 0.4f).y : haunt?.on != null ? Floor_(x, z) : on != null ? Onto(new Vector3(x, 0f, z)).at.y : 0f;
         float Floor_(float x, float z) { float h = haunt.world.Height(x, z); return Mathf.Max(h, haunt.town.Top(x, z, h + 0.6f)); }
 
         /// <summary>Out of whatever stands there.</summary>
         Vector3 Clear(Vector3 p, bool theirs)
         {
+            if (cave != null) { float up = p.y; p = cave.Inside(p, 0.4f); p.y = up; return p; }
             if (inside == null)
             {
                 p = AroundHouses(p, 0.45f);
@@ -148,7 +149,8 @@ namespace Nostravector
             me.actor = walker;
             walker.Body.Darken(Morals.Dusk(save.standing.at));
             going = Vector2.zero;
-            if (inside != null) { words.place = own.place = heavens.station.name; words.where = heavens.station.kind == SpaceStation.Kind.Den ? "at.den" : "at.station"; Aboard(); }
+            if (cave != null) words.place = own.place = Olympus.Name;
+            else if (inside != null) { words.place = own.place = heavens.station.name; words.where = heavens.station.kind == SpaceStation.Kind.Den ? "at.den" : "at.station"; Aboard(); }
             else { words.place = own.place = on.world.name; words.where = Populace.Talk(Populace.Realm(on.world)); }
             Joins();
         }
@@ -235,6 +237,7 @@ namespace Nostravector
 
         List<(Resident, Vector2, float)> Present()
         {
+            if (cave != null) return new List<(Resident, Vector2, float)>();
             if (inside == null) Townsfolk();
             var here_ = locals.Where(l => !ambush.Has(l.who) && Town_(l.who.id) == null && (!Ours.Has(l.who.id) || talkingTo?.who.id == l.who.id && !Ours.Follows(l.who.id))).Select(l => (l.who, l.at, l.roam)).ToList();
             if (inside != null)

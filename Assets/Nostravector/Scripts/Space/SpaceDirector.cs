@@ -31,7 +31,7 @@ namespace Nostravector
         [SerializeField] SpeciesCatalog catalog;
         [SerializeField] string menuScene = "MainMenu";
 
-        enum Doing { Flies, Docks, Walks, Leaves, Jumps, Lands, Ashore, Rises, Gone }
+        enum Doing { Flies, Docks, Walks, Leaves, Jumps, Lands, Ashore, Rises, Delves, Gone }
         Doing doing = Doing.Flies;
 
         ExpeditionSave save;
@@ -62,9 +62,11 @@ namespace Nostravector
             UnityEditor.SessionState.EraseBool(Preview);
             bool footage = UnityEditor.SessionState.GetBool(Footage, false);
             UnityEditor.SessionState.EraseBool(Footage);
+            string mountain = UnityEditor.SessionState.GetString(MountainAt, "");
+            UnityEditor.SessionState.EraseString(MountainAt);
             string stormy = UnityEditor.SessionState.GetString(StormAt, "");
             UnityEditor.SessionState.EraseString(StormAt);
-            rehearsal |= footage || stormy.Length > 0;
+            rehearsal |= footage || stormy.Length > 0 || mountain.Length > 0;
 #else
             bool rehearsal = false;
 #endif
@@ -126,9 +128,13 @@ namespace Nostravector
             if (footage) Cast();
             else if (stormy.Length > 0) Weather(stormy);
 #endif
+#if UNITY_EDITOR
+            if (mountain.Length > 0) { Rehearses(mountain); return; }
+#endif
             Arrive(space.docked);
             if (real) { save.place = new Place { scene = Here }; save.chapter = Mathf.Max(save.chapter, 3); space.landed = false; Snapshot(); }
             AudioDirector.Instance?.FadeMusic(0.72f, 3f);
+            if (Seeks && !save.station.mountain) StartCoroutine(Tells());
         }
 
         void Sound(AudioClip clip, float loud, float pitch = 1f)
@@ -142,7 +148,7 @@ namespace Nostravector
         ExpeditionSave Snapshot()
         {
             if (!real || pause?.Loading == true || doing == Doing.Gone) return null;
-            save.location = doing == Doing.Walks || space.docked ? heavens.station.name : space.ground.Any && on != null ? on.world.name : heavens.system.name;
+            save.location = cave != null ? "Olympus Mons, Mars" : doing == Doing.Walks || space.docked ? heavens.station.name : space.ground.Any && on != null ? on.world.name : heavens.system.name;
             SaveSystem.Write(save);
             savedAt = Time.time;
             return save;
@@ -352,6 +358,7 @@ namespace Nostravector
             else if (doing == Doing.Walks) Walk(keys, dt);
             else if (doing == Doing.Ashore) Stroll(keys, dt);
             Towns();
+            Hermits();
             Homes(dt);
             Weathers(paused ? 0f : dt);
             heavens.Tick(here, key, inside != null, dt);
@@ -390,6 +397,9 @@ namespace Nostravector
             get
             {
                 if (bout.On) return null;
+                string errand = Errand;
+                // Close to him, and in his mountain, nothing else is in the way
+                if (errand != null && (cave != null || hermit != null || !space.parcel.Any)) return errand;
                 if (space.parcel.Any)
                 {
                     if (Galaxy.Get(space.parcel.to) is StarSystem to) return to.id == space.system ? $"Hand in the parcel at {SpaceStation.Of(to).name}" : $"Take the parcel to {to.name}";

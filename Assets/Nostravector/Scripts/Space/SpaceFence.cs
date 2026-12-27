@@ -55,7 +55,7 @@ namespace Nostravector
             {
                 fuel = Mathf.MoveTowards(fuel, 1f, dt * (swims ? 0.16f : 0.45f));
                 // In a fight the same key dodges
-                if (keys.jump && !bout.On) { airborne = true; swims = false; rising = Spring; soars = 0f; Sound(thud, 0.12f, 1.4f); }
+                if (keys.jump && !bout.On && !Battles) { airborne = true; swims = false; rising = Spring; soars = 0f; Sound(thud, 0.12f, 1.4f); }
             }
             else
             {
@@ -125,7 +125,7 @@ namespace Nostravector
             {
                 if (bout.Down) way = Vector2.zero;
                 if (walker.Attacking) way *= 0.25f;
-                dodged = keys.dodge || fights && keys.jump ? 0.22f : dodged - dt;
+                dodged = keys.dodge || keys.jump && (fights || Battles) ? 0.22f : dodged - dt;
                 if (dodged > 0f && able && walker.Nimble)
                 {
                     bool roll = to != Vector2.zero;

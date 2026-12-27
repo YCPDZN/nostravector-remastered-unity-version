@@ -7,12 +7,12 @@ Look3.cs stages the scenes with the game's own code and writes down what would b
 look.js draws them in a browser, with the bloom, exposure and tone curve of the game. No shadows, no bodies. Needs dotnet 8, glslang-tools,
 spirv-cross and node with playwright.
 Scenes: earth, orbit-<sort>[-n], low-<sort>[-n], foot-<sort>[-n], dusk-..., night-..., mars, port-great, port-small, port-den, hall-great, hall-den, fight, jump,
-town-<realm>[-turn[-metres]], cabins, chat, gang
+town-<realm>[-turn[-metres]], cabins, chat, gang, cave-<floor>[-<metres on>[-<turn>]], hermit[-<north>-<east>-<turn>]
 Sorts: lush, ocean, arid, lava, toxic, frozen, barren, and gas (orbit only)
 """
 import json, os, re, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); HOME = os.path.normpath(HERE + '/../..'); SH = HOME + '/Assets/Nostravector/Shaders/'
-WHICH = {'NVWorldGround': 'ground', 'NVWorldAir': 'air', 'NVWorldGrowth': 'growth', 'NVDeepSky': 'sky', 'NVStar': 'star', 'NVHullPlate': 'plate', 'NVSpark': 'fire', 'NVPicture': 'picture', 'NVEnergy': 'energy', 'NVCharacter': 'ship'}
+WHICH = {'NVWorldGround': 'ground', 'NVWorldAir': 'air', 'NVWorldGrowth': 'growth', 'NVDeepSky': 'sky', 'NVStar': 'star', 'NVHullPlate': 'plate', 'NVSpark': 'fire', 'NVPicture': 'picture', 'NVEnergy': 'energy', 'NVCharacter': 'ship', 'NVCave': 'cave'}
 GEAR = '''#include "urp.hlsl"
 struct A { float4 pos : POSITION; float3 n : NORMAL; float4 c : COLOR; }; struct V { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float3 n : TEXCOORD1; float4 c : COLOR; };
 V vert(A i) { V o; o.ws = TransformObjectToWorld(i.pos.xyz); o.cs = TransformWorldToHClip(o.ws); o.n = TransformObjectToWorldNormal(i.n); o.c = float4(pow(max(i.c.rgb, 0.0), 2.2) * 1.3, 1.0); return o; }
