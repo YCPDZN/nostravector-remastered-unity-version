@@ -1108,7 +1108,6 @@
     color: rgb(95, 242, 255);
     background-color: rgba(2, 7, 13, 0.55);
     border-radius: 18px;
-    text-shadow: 0 0 14px rgba(40, 220, 255, 0.55);
 }
 
 .imperarch__name {
@@ -1133,11 +1132,25 @@
 .imperarch--zark .imperarch__line {
     color: rgb(255, 78, 62);
     background-color: rgba(12, 1, 2, 0.58);
-    text-shadow: 0 0 14px rgba(255, 30, 16, 0.6);
+    top: 75%;
+    padding-bottom: 46px;
 }
 
+/* Inside the line's own box, so it is always right under the words. */
 .imperarch--zark .imperarch__name {
+    left: 0;
+    width: 100%;
+    bottom: 12px;
     color: rgb(255, 138, 126);
+}
+
+.touch .imperarch--zark .imperarch__line {
+    top: 72%;
+    padding-bottom: 30px;
+}
+
+.touch .imperarch--zark .imperarch__name {
+    bottom: 8px;
 }
 
 /* ---------- making a resident, in the pause menu */
