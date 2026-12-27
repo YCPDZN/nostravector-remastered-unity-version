@@ -17,10 +17,10 @@ namespace Nostravector
         bool IsNew(Resident r) => newcomers.TryGetValue(r.id, out float until) && Time.time < until;
         IEnumerable<Resident> Newcomers => newcomers.Count == 0 ? Enumerable.Empty<Resident>() : save.residents.Where(IsNew).Reverse();
 
+        /// <summary>Somebody new, or a wanderer of this save who is among the residents already.</summary>
         void SendsIn(Resident r)
         {
-            if (save.residents.Count >= Residents.Most) { ui.Gain("This world is full", false); return; }
-            save.residents.Add(r);
+            if (!save.residents.Contains(r)) save.residents.Add(r);
             ui.residents = save.residents.Count;
             newcomers[r.id] = Time.time + FirstVisit;
             heralds.Add(r.id);

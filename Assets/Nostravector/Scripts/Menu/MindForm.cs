@@ -71,6 +71,9 @@ namespace Nostravector
             Read();
         }
 
+        /// <summary>Another name for the line that ends it, to ask once more.</summary>
+        public void Confirm(string label, string detail) => (confirm.label, confirm.detail) = (label, detail);
+
         public (Alignment alignment, string words) Mind => (alignment, Words.value.Trim());
 
         void Read()

@@ -129,7 +129,7 @@ namespace Nostravector
             while (entries.Count > 0 && entries[0].until < clock) Drop();
             foreach (var (line, until) in entries) line.style.opacity = Mathf.Clamp01((until - clock) / 2f);
             count.text = purse != null ? purse : !home ? ""
-                : residents == 0 ? Mobile.On ? "Nobody lives here yet. Choose New Resident in the menu." : "Nobody lives here yet. Press J to make a resident."
+                : residents == 0 ? Mobile.On ? "Nobody lives here yet. Choose Residents in the menu." : "Nobody lives here yet. Press J to make a resident."
                 : ours == 0 ? "Everybody is elsewhere on Earth. They come and go every few minutes."
                 : ours == 1 ? "1 resident nearby" : $"{ours} residents nearby";
 

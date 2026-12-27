@@ -10,7 +10,7 @@ static void New(){
  then=Enumerable.Range(0,Residents.Most).Select(i=>R("r"+i)).ToList();Residents.Follow(new[]{P("r1")},new[]{R("z")},new[]{P("me")},then);Must(then.Count==Residents.Most,"never more than there is room for");
  var kb=Keyboard.current;var s=Life(Homely(3));s.space.docked=true;s.space.port="sol";s.space.ground=new Grounded();Begin(s);Secs(4);Calm_();
  var pm=Get<PauseMenu>("pause");Hit(kb.jKey);Must(pm.makes==1,"J opens the page");
- void Make(string name,Species sp,string where){int n=s.residents.Count;var r=Residents.Made(Person.NewId(),new WandererLook{callsign=name,species=sp},Alignment.Neutral,"Gardens.",DateTime.UtcNow);pm.made(r);Must(s.residents.Count==n+1,$"{where}: {name} lives in this world");
+ void Make(string name,Species sp,string where){int n=s.residents.Count;var r=Residents.Made(Person.NewId(),new WandererLook{callsign=name,species=sp},Alignment.Neutral,"Gardens.",DateTime.UtcNow);pm.made(r);Must(s.residents.Count==n+1&&pm.desk.where(r)=="Following you",$"{where}: {name} lives in this world: {pm.desk.where(r)}");
   Secs(6);var band=Get<ResidentCrowd>("band");Must(band.Around.Any(a=>a.who==r),$"{where}: beams over: "+string.Join(", ",band.Around.Select(a=>a.who.look.callsign)));
   Secs(20);Must(band.Around.Any(a=>a.who==r)&&!Cw.Around.Any(a=>a.who==r),"   and is there once");
   Secs(175);Must(!band.Around.Any(a=>a.who==r)&&s.residents.Contains(r),"   goes home after three minutes, and still lives here");}

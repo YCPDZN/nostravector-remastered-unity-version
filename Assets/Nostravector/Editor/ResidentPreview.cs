@@ -16,10 +16,10 @@ namespace Nostravector.EditorTools
         const string Entry = "Tools/Nostravector/Make a resident/", Space = "Assets/Nostravector/Scenes/" + SpaceDirector.Here + ".unity", Watching = "Nostravector.Resident.Watching";
         const BindingFlags All = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
 
-        [UnityEditor.MenuItem(Entry + "1 Open the page")]
+        [UnityEditor.MenuItem(Entry + "1 Residents")]
         static void Open()
         {
-            if (Pause != null) { Pause.Make(); return; }
+            if (Pause != null) { Pause.See(); return; }
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;
             SessionState.SetBool(SpaceDirector.Preview, true);
             SessionState.SetBool(Watching, true);
@@ -27,7 +27,8 @@ namespace Nostravector.EditorTools
             EditorApplication.EnterPlaymode();
         }
 
-        [UnityEditor.MenuItem(Entry + "2 Somebody of the next people")]
+        [UnityEditor.MenuItem(Entry + "2 Somebody new")] static void New() => Press("NEW RESIDENT");
+        [UnityEditor.MenuItem(Entry + "3 The next people")]
         static void Next()
         {
             if (!(Of(Maker, "creator") is CreatorView creator)) return;
@@ -36,8 +37,8 @@ namespace Nostravector.EditorTools
             creator.Callsign.value = "Newcomer";
         }
 
-        [UnityEditor.MenuItem(Entry + "3 Who they are")] static void Mind() => Press("NEXT");
-        [UnityEditor.MenuItem(Entry + "4 Into the world")] static void Send() => Press("SEND ");
+        [UnityEditor.MenuItem(Entry + "4 Who they are")] static void Mind() => Press("NEXT");
+        [UnityEditor.MenuItem(Entry + "5 Into the world")] static void Send() => Press("SEND ");
 
         static object Of(object from, string field) => from?.GetType().GetField(field, All)?.GetValue(from);
         static MonoBehaviour Director => !EditorApplication.isPlaying ? null : (MonoBehaviour)Object.FindAnyObjectByType<SpaceDirector>() ?? Object.FindAnyObjectByType<FrontierDirector>();

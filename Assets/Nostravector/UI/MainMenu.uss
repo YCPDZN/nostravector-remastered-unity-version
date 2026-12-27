@@ -1098,6 +1098,12 @@
 
 .maker__mind {
     top: 150px;
+    width: 640px;
+}
+
+.maker__people {
+    max-height: 432px;
+    margin-bottom: 12px;
 }
 
 .maker__figure {

@@ -6,7 +6,7 @@ using UnityEngine.UIElements;
 
 namespace Nostravector
 {
-    /// <summary>Esc while walking around: carry on, make a resident, save, load, or go to the main menu. Time stands still behind it.</summary>
+    /// <summary>Esc while walking around: carry on, see to the residents, save, load, or go to the main menu. Time stands still behind it.</summary>
     public class PauseMenu
     {
         readonly VisualElement cover = new VisualElement(), list = new VisualElement { pickingMode = PickingMode.Ignore }, slotsRoot = new VisualElement { pickingMode = PickingMode.Ignore };
@@ -15,9 +15,9 @@ namespace Nostravector
         readonly Action resumed;
         VisualElement remembered;
         bool inSlots;
-        /// <summary>Makes a resident. Null where nobody can be sent into the world.</summary>
+        /// <summary>Everything about residents. Null where nobody can be sent into the world.</summary>
         readonly ResidentMaker maker;
-        /// <summary>The page was opened by its own key, so going back leads into the game.</summary>
+        /// <summary>Its page was opened by its own key, so going back leads into the game.</summary>
         bool direct;
         bool Making => maker != null && maker.Open;
         int changedAt = -10;
@@ -34,10 +34,9 @@ namespace Nostravector
         /// <param name="home">Opens the page about tenants and rent, where there is one.</param>
         /// <param name="phone">The same for the Nostraphone.</param>
         /// <param name="orders">Opens the orders for the companions, where they have no button on the glass.</param>
-        /// <param name="catalog">For making residents, together with the next one.</param>
-        /// <param name="made">Somebody has been made and goes into the world.</param>
+        /// <param name="desk">For the page about residents, where there is one.</param>
         public PauseMenu(VisualElement root, Func<ExpeditionSave> current, Action resumed, Action leave, Action chart = null, Action phone = null, Action guild = null, Action home = null, Action orders = null,
-            SpeciesCatalog catalog = null, Action<Resident> made = null)
+            ResidentDesk desk = null)
         {
             this.resumed = resumed;
             // The style sheets may sit on the screen beside this rather than on the root above it.
@@ -55,7 +54,7 @@ namespace Nostravector
             if (phone != null) Add("NOSTRAPHONE", () => { Close(); phone(); });
             if (guild != null) Add("GUILD", () => { Close(); guild(); });
             if (home != null) Add("HOME AND RENT", () => { Close(); home(); });
-            if (made != null) Add("NEW RESIDENT", () => ShowMaker());
+            if (desk != null) Add("RESIDENTS", () => ShowMaker());
             Add("SAVE GAME", () => ShowSlots(SlotMode.Save));
             Add("LOAD GAME", () => ShowSlots(SlotMode.Load));
             Add("DELETE A SAVE", () => ShowSlots(SlotMode.Delete));
@@ -68,7 +67,7 @@ namespace Nostravector
             }, ShowList);
             cover.Add(list);
             cover.Add(slotsRoot);
-            if (made != null) maker = new ResidentMaker(cover, catalog, FocusSoon, who => { AudioDirector.Instance?.Play(Cue.Launch); Close(); made(who); }, () => { if (direct) Close(); else ShowList(); });
+            if (desk != null) maker = new ResidentMaker(cover, desk, FocusSoon, () => { AudioDirector.Instance?.Play(Cue.Launch); Close(); }, () => { if (direct) Close(); else ShowList(); });
             cover.style.display = DisplayStyle.None;
             root.Add(cover);
 
@@ -132,6 +131,14 @@ namespace Nostravector
             ShowMaker(true);
         }
 
+        /// <summary>To the page about residents.</summary>
+        public void See()
+        {
+            if (maker == null || Making) return;
+            Show();
+            ShowMaker();
+        }
+
         public void Close()
         {
             if (!Open) return;
@@ -164,8 +171,9 @@ namespace Nostravector
         void ShowMaker(bool byKey = false)
         {
             direct = byKey;
-            list.style.display = DisplayStyle.None;
-            maker.Begin();
+            inSlots = false;
+            list.style.display = slotsRoot.style.display = DisplayStyle.None;
+            if (direct) maker.BeginNew(); else maker.Begin();
         }
 
         void ShowSlots(SlotMode mode)
