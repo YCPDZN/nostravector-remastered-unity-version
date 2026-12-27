@@ -1,0 +1,81 @@
+{
+  "general": [
+    "Useless…",
+    "The old world is dead, Hawthorne is gone. Give up.",
+    "You cannot stop the Catharsis.",
+    "Sevirrus tried hundreds of years ago, facing ME. What chance do you have?",
+    "My legions are eternal…",
+    "You call yourself a wanderer. I call you lost.",
+    "Every world you save, I take back by morning.",
+    "Your Exploration Division is ash, scattered across a thousand graves.",
+    "Run back to your ice, little one. Even Antarctica will not hide you.",
+    "I have watched empires kneel. You will not even be remembered.",
+    "Your friends follow you only because they have nowhere left to go.",
+    "Carax is mine. Every star you see is mine. And soon… you.",
+    "Is this your best? I have crushed worms with more resolve.",
+    "Hawthorne begged at the end. Will you?",
+    "Close your eyes, wanderer. I am always there…"
+  ],
+  "races": [
+    {
+      "species": "Human",
+      "lines": [
+        "Humans. Thirty years after your last war, you still have not learned to stop losing.",
+        "Your little blue world could not even hold itself together. Why would the stars care for you?",
+        "Hawthorne was the best your kind could offer. Look how that ended.",
+        "Eight billion of you, and not one worth fearing.",
+        "Go home, human. Oh… that is right. You have no home left."
+      ]
+    },
+    {
+      "species": "Chompy",
+      "lines": [
+        "A Chompy, hiding behind a wanderer’s mask. Does your Emperor know you have run away?",
+        "Your empire hides its puppets behind its back, and never once looked behind its own.",
+        "Sevirrus was a Chompy too. He also thought he could stand against me.",
+        "Alphinos will burn, one tower at a time. You will watch from afar.",
+        "All those teeth, and still you cannot bite."
+      ]
+    },
+    {
+      "species": "Erisian",
+      "lines": [
+        "A billion years on that frozen rock, and this is what the Erisians became? A puppet’s puppet.",
+        "Eris is cold, Erisian. My grip on it is colder.",
+        "You outlived the dinosaurs of Earth. You will not outlive me.",
+        "Your Empire dances on Chompy strings. And the Chompy dance on mine.",
+        "So pale. So fragile. Like the ice you crawled out of."
+      ]
+    },
+    {
+      "species": "Grek",
+      "lines": [
+        "Am-Grek chained the Catharsis once. Ask him how well that went.",
+        "Every Grek world is mine now, all but Malana. And Malana is only a matter of time.",
+        "Your gardens will wither, Grek. Archiostal will be a tomb under glass.",
+        "The Order pulls your strings, and they cannot even see mine.",
+        "Braid your beards for the funeral, Grek. Your empire is already dead."
+      ]
+    },
+    {
+      "species": "Taredesiban",
+      "lines": [
+        "A republic with a king’s crown. How very brave of Timpur.",
+        "Your senate votes, and Aridaxx decides. And I decide for Aridaxx.",
+        "The edge of the galaxy is not far enough, Taredesiban.",
+        "Blue as a drowned thing. You will look the same at the end.",
+        "Timpur IV will kneel to me, crown and all."
+      ]
+    },
+    {
+      "species": "Oilkoumene",
+      "lines": [
+        "An Oilkoumene. My sons wore your people like armour once. They still do.",
+        "Your empire ruled a galaxy. Now it rules a footnote.",
+        "Cyrannus is five galaxies away, little dragon. No one is coming for you.",
+        "Ancient, they call you. Old is only another word for nearly finished.",
+        "Tyromairon lost an empire. You cannot even keep a ship."
+      ]
+    }
+  ]
+}

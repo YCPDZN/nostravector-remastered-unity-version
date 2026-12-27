@@ -26,6 +26,9 @@ namespace Nostravector
         public static int Quality { get => I("quality", RecommendedQuality); set => Set("quality", value, true); }
         public static bool ReducedMotion { get => I("reducedMotion", 0) == 1; set => Set("reducedMotion", value ? 1 : 0, false); }
 
+        /// <summary>From Chapter V on: the blood red of Chapter IV stays. In Chapter IV nobody is asked.</summary>
+        public static bool BloodRed { get => I("bloodRed", 0) == 1; set => Set("bloodRed", value ? 1 : 0, false); }
+
         // First launch: pick a tier from video memory. The player's own choice wins afterwards.
         // A phone counts all of its memory as video memory, so there it says nothing.
         static int RecommendedQuality => Mobile.On ? 0 :
@@ -71,7 +74,7 @@ namespace Nostravector
 
         public static void ResetToDefaults()
         {
-            foreach (var key in new[] { "master", "music", "effects", "brightness", "window", "resolution", "vsync", "limit", "quality", "reducedMotion" })
+            foreach (var key in new[] { "master", "music", "effects", "brightness", "window", "resolution", "vsync", "limit", "quality", "reducedMotion", "bloodRed" })
                 PlayerPrefs.DeleteKey(Prefix + key);
             ApplyDisplay();
             Changed?.Invoke();

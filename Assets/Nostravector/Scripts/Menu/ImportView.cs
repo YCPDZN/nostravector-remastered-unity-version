@@ -12,8 +12,6 @@ namespace Nostravector
     /// </summary>
     public class ImportView
     {
-        public const string Later = "The Project BC characters are coming in a later update.";
-
         class Guest : MenuItem
         {
             public readonly CompanionFile file;
@@ -64,13 +62,6 @@ namespace Nostravector
                     watch(item);
                 }
             }
-            Text(rows, "From Project BC", "group");
-            var later = new Guest(null, "PROJECT BC") { Note = "Later update", detail = Later };
-            later.AddToClassList("is-unavailable");
-            rows.Add(later);
-            Lines.Add(later);
-            watch(later);
-
             about = Text(rows, "", "mind__note");
             about.style.marginTop = 22f;
             nature = Text(rows, "", "mind__note");

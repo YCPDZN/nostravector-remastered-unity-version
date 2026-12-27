@@ -8,7 +8,7 @@ namespace Nostravector
     /// <summary>Text struck out with solid bars. The bars follow the real words, so a file keeps its shape when it opens.</summary>
     public class RedactedText : VisualElement
     {
-        static readonly Color Bar = new Color(Palette.Slate.r, Palette.Slate.g, Palette.Slate.b, 0.34f);
+        static Color Bar { get { var c = Palette.Slate; c.a = 0.34f; return c; } }
         readonly List<Rect> bars = new List<Rect>();
 
         public RedactedText(string text, float fontSize, float width = float.PositiveInfinity)
@@ -108,6 +108,10 @@ namespace Nostravector
         readonly VisualElement head = new VisualElement { pickingMode = PickingMode.Ignore };
         readonly ScrollView page = new ScrollView(ScrollViewMode.Vertical) { focusable = false };
         int section, chapter;
+        ExpeditionSave save;
+        Nostrapedia.Entry[] entries = Array.Empty<Nostrapedia.Entry>();
+        /// <summary>More than fit are scrolled through. On a phone the whole view does that already.</summary>
+        readonly ScrollView list;
 
         public NostrapediaView(VisualElement listRoot, VisualElement pageRoot, Nostrapedia files, WandererStage stage, Action changed, Action opened, Action back)
         {
@@ -120,14 +124,23 @@ namespace Nostravector
             listRoot.Add(sections);
             int most = 0;
             foreach (var s in files.sections) most = Mathf.Max(most, s.entries.Length);
-            var list = new VisualElement { pickingMode = PickingMode.Ignore };
-            list.AddToClassList("files");
-            listRoot.Add(list);
-            var rows = Mobile.Rows(list);
+            var shelf = new VisualElement { pickingMode = PickingMode.Ignore };
+            shelf.AddToClassList("files");
+            listRoot.Add(shelf);
+            var rows = Mobile.Rows(shelf);
+            if (!Mobile.On)
+            {
+                list = new ScrollView(ScrollViewMode.Vertical) { focusable = false };
+                list.AddToClassList("files__list");
+                list.verticalScrollerVisibility = list.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+                shelf.Add(list);
+                rows = list;
+            }
             for (int i = 0; i < most; i++)
             {
                 var item = new FileItem();
                 item.Chosen += () => { Preview(item); opened(); };
+                if (list != null) item.RegisterCallback<FocusInEvent>(_ => list.ScrollTo(item));
                 items.Add(item);
                 rows.Add(item);
             }
@@ -145,19 +158,20 @@ namespace Nostravector
         public static string Notice(Nostrapedia.Entry entry) => $"Classified. This file will be declassified in {Chapter(entry)}.";
 
         /// <summary>One line for the main menu.</summary>
-        public static string Summary(Nostrapedia files, int chapter)
+        public static string Summary(Nostrapedia files, ExpeditionSave save)
         {
-            int open = 0, total = 0;
+            int open = 0, total = 0, chapter = Era.Chapter(save);
             foreach (var s in files.sections)
-                foreach (var entry in s.entries) { total++; if (files.IsOpen(entry, chapter)) open++; }
+                foreach (var entry in files.Of(s, save)) { total++; if (files.IsOpen(entry, chapter)) open++; }
             if (open == total) return "Files on the galaxy and the people in it.";
             return open == 0 ? "Files on the galaxy and the people in it. All of them are still classified." : $"Files on the galaxy and the people in it. {open} of {total} declassified.";
         }
 
-        public void Begin(int chapterReached)
+        public void Begin(ExpeditionSave from)
         {
-            chapter = chapterReached;
-            for (int i = 0; i < files.sections.Length; i++) sections.Set(i, files.sections[i].title, !files.IsNamed(files.sections[i], chapter));
+            save = from;
+            chapter = Era.Chapter(save);
+            for (int i = 0; i < files.sections.Length; i++) sections.Set(i, Nostrapedia.Name(files.sections[i], save), !files.IsNamed(files.sections[i], save));
             OpenSection(section);
         }
 
@@ -172,7 +186,7 @@ namespace Nostravector
         void OpenSection(int index)
         {
             section = index;
-            var entries = files.sections[index].entries;
+            entries = files.Of(files.sections[index], save);
             Lines.Clear();
             Lines.Add(sections);
             for (int i = 0; i < items.Count; i++)
@@ -185,6 +199,7 @@ namespace Nostravector
             }
             Lines.Add(listBack);
             sections.Refresh();
+            if (list != null) list.scrollOffset = Vector2.zero;
             Preview(items[0]);
         }
 
@@ -202,7 +217,7 @@ namespace Nostravector
         /// <summary>The next or previous file of the section.</summary>
         public void Turn(int direction)
         {
-            int count = files.sections[section].entries.Length;
+            int count = entries.Length;
             if (count > 1) Preview(items[(items.IndexOf(Current) + direction + count) % count]);
         }
 
@@ -213,7 +228,7 @@ namespace Nostravector
             head.Clear();
             page.Clear();
             page.scrollOffset = Vector2.zero;
-            pageBack.detail = Mobile.On ? "" : "Up and down scroll." + (files.sections[section].entries.Length > 1 ? " Left and right turn to the next file." : "");
+            pageBack.detail = Mobile.On ? "" : "Up and down scroll." + (entries.Length > 1 ? " Left and right turn to the next file." : "");
 
             if (open) Text(head, entry.name.ToUpperInvariant(), "file__name");
             else Strike(head, entry.name, 34f, "file__name--redacted");

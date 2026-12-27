@@ -864,18 +864,339 @@
           "modelHeight": 2.15,
           "lookRange": 0.8,
           "wind": false
+        },
+        {
+          "id": "josiah2",
+          "name": "Josiah Williams II",
+          "title": "Heir of two families",
+          "chapter": 4,
+          "stance": "Decent, curious and haunted by a family history he does not fully understand.",
+          "facts": [
+            {
+              "label": "Species",
+              "value": "Human"
+            },
+            {
+              "label": "Grandfather",
+              "value": "Gareth Williams"
+            },
+            {
+              "label": "Great-grandfather",
+              "value": "Josiah Richards (died 2047 AD)"
+            },
+            {
+              "label": "Alignment",
+              "value": "Neutral Good"
+            }
+          ],
+          "text": [
+            "Josiah Williams II is the grandson of this timeline’s Gareth Williams and the great-grandson of this timeline’s Josiah Richards: a cheerful, clumsy civil servant and a quiet, careful one. Josiah Richards died in 2047 AD, long before his great-grandson was born.",
+            "He grew up hearing stories about both of them, and he has inherited a little of each: Gareth’s good humour and, thankfully, not his balance; Richards’s sharp mind and his habit of noticing everything. Nobody told him about Union Crown, or about a man named Tajiri Juko.",
+            "Lately he has been having dreams about a version of his great-grandfather he never knew, and a title he has never heard anyone say aloud.",
+            "Two years ago, during Terra Imperia’s occupation of Earth, soldiers of the Imperia killed his father. Josiah fell into a deep depression and has barely left it since."
+          ],
+          "figure": "JosiahWilliams",
+          "model": "JosiahWilliams",
+          "height": 1.9,
+          "modelHeight": 1.9,
+          "lookRange": 0.5,
+          "wind": true
         }
       ]
     },
     {
       "title": "Terra Imperia",
+      "later": "The Catharsis",
       "secret": false,
       "entries": [
+        {
+          "id": "zark",
+          "name": "Lord Zark",
+          "title": "The Prime Evil · master of the Catharsis",
+          "chapter": 4,
+          "when": "after",
+          "stance": "Corruption for its own sake. Zark keeps no promises, follows no law and is never satisfied by any amount of ruin.",
+          "facts": [
+            {
+              "label": "Nature",
+              "value": "Unknown"
+            },
+            {
+              "label": "Rules",
+              "value": "The Catharsis, from Carax"
+            },
+            {
+              "label": "Servants",
+              "value": "Thomas Hawthorne · Draven · Tajiri Juko · Taravesh"
+            },
+            {
+              "label": "Followers",
+              "value": "The Cult of Zark"
+            },
+            {
+              "label": "Father",
+              "value": "The Prime Secretary"
+            },
+            {
+              "label": "Opposed by",
+              "value": "Archamus, the Prime Good"
+            },
+            {
+              "label": "Alignment",
+              "value": "Chaotic Evil"
+            }
+          ],
+          "text": [
+            "Lord Zark is the Prime Evil. Where Archamus guides, Zark corrupts. He rarely acts with his own hands. He whispers, bargains and offers power to people who are already reaching for it, then watches what they become.",
+            "His most infamous disciple was Lord Sevirrus. Zark found the Crown Prince of the Chompy Empire young, proud and impatient, and turned him into a usurper who overthrew his own father and murdered his cousin. The Cult of Zark grew out of that corruption.",
+            "In 1826 AD the Cult was broken on Carax, the airless fortress world in the galactic core, by a Chompy prince who had once served it. Zark himself was never found. His followers insist he was never there at all, and that this is exactly how he prefers it.",
+            "Like Archamus, Zark is said to be the child of the one the old texts call the Prime Secretary. The brothers have opposed each other for longer than any species has kept records, and no one knows what their father wanted from either of them."
+          ],
+          "figure": "LordZark",
+          "model": "LordZark",
+          "height": 3.42,
+          "modelHeight": 3.42,
+          "lookRange": 0.35,
+          "wind": false
+        },
+        {
+          "id": "hawthorne-catharsis",
+          "name": "Thomas Hawthorne",
+          "title": "Grand Imperarch · the Catharsis",
+          "chapter": 4,
+          "when": "after",
+          "stance": "Something has changed. Terra Imperia’s own records no longer agree on what he is.",
+          "facts": [
+            {
+              "label": "Species",
+              "value": "Formerly human"
+            },
+            {
+              "label": "Rank",
+              "value": "Grand Imperarch"
+            },
+            {
+              "label": "Formerly",
+              "value": "Head of Government, Human Federation of Sol · leader of Terra Imperia"
+            },
+            {
+              "label": "Rival",
+              "value": "Darius Ancin"
+            },
+            {
+              "label": "Allegiance",
+              "value": "The Catharsis"
+            }
+          ],
+          "text": [
+            "Thomas Hawthorne is the Grand Imperarch of Terra Imperia, and the former Head of Government of the Human Federation of Sol.",
+            "In 2125, at the end of the War of Restoration, he died on Mercury. Two years later the Catharsis found what was left of him, and what came back wears his name and very little else.",
+            "Hawthorne is gone. Whatever stands in his place has not said what it wants."
+          ],
+          "figure": "CatharsisHawthorne",
+          "model": "CatharsisHawthorne",
+          "height": 2.35,
+          "modelHeight": 2.35,
+          "lookRange": 0.5,
+          "wind": false
+        },
+        {
+          "id": "orion-catharsis",
+          "name": "Orion Mascar",
+          "title": "What the Catharsis made of him",
+          "chapter": 4,
+          "when": "after",
+          "needs": "orion",
+          "stance": "There was a father in there once. The Catharsis kept the grief and threw the rest away.",
+          "facts": [
+            {
+              "label": "Species",
+              "value": "Formerly human"
+            },
+            {
+              "label": "Born",
+              "value": "2069 AD"
+            },
+            {
+              "label": "Son",
+              "value": "Croxian Mascar (deceased), killed by the wanderer"
+            },
+            {
+              "label": "Died",
+              "value": "By the same hand, after his son"
+            },
+            {
+              "label": "Allegiance",
+              "value": "The Catharsis"
+            },
+            {
+              "label": "Formerly",
+              "value": "Your companion"
+            }
+          ],
+          "text": [
+            "Orion Mascar took a stranger in without asking a single question. That stranger killed his son, and then killed him.",
+            "The Catharsis does not let that much anger go to waste. It took what was left, armour and eyepatch and all, and gave it claws.",
+            "He does not speak of Croxian. He does not speak much at all."
+          ],
+          "figure": "CatharsisOrion",
+          "model": "CatharsisOrion",
+          "height": 2.6,
+          "modelHeight": 2.6,
+          "lookRange": 0.5,
+          "wind": false
+        },
+        {
+          "id": "draven",
+          "name": "Draven",
+          "title": "Disciple of Sevirrus · the Catharsis",
+          "chapter": 4,
+          "when": "after",
+          "stance": "Ruin in his master’s image. Draven answers to no law and no throne, only to a prince who stopped existing three hundred years ago, and to that prince’s old master.",
+          "facts": [
+            {
+              "label": "Species",
+              "value": "Chompy"
+            },
+            {
+              "label": "Rank",
+              "value": "Master of the Disciples of Sevirrus"
+            },
+            {
+              "label": "Seat",
+              "value": "The Usurper’s Crypt, beneath Aridaxx"
+            },
+            {
+              "label": "Reveres",
+              "value": "Lord Sevirrus, as \"my prince\""
+            },
+            {
+              "label": "Serves",
+              "value": "Lord Zark and the Catharsis"
+            },
+            {
+              "label": "Despises",
+              "value": "Hak Chompjak V, the betrayer"
+            },
+            {
+              "label": "Alignment",
+              "value": "Chaotic Evil"
+            }
+          ],
+          "text": [
+            "Draven is the master of the Disciples of Sevirrus, the outlawed order that carried the Usurper’s black plate out of burning Alphinos in 1800 AD and buried it in a crypt beneath Aridaxx. He has spent his whole long life down there.",
+            "He follows the usurper Sevirrus was, not the emperor he became. Sevirrus once killed for the Cult of Zark; Hak Chompjak went back to Carax and broke it. So when the Catharsis rose and its master turned out to be Lord Zark, Draven did what he believes his prince should have done, and knelt to Zark.",
+            "He waits in the crypt with the Legion of the Usurper. Anyone who walks on his master’s grave, he has promised, will leave it without their head."
+          ],
+          "figure": "Draven",
+          "model": "Draven",
+          "height": 1.95,
+          "modelHeight": 1.95,
+          "lookRange": 0.6,
+          "wind": false
+        },
+        {
+          "id": "tajiri",
+          "name": "Tajiri Juko",
+          "title": "Heir of the Juko Zaibatsu · the Catharsis",
+          "chapter": 4,
+          "when": "after",
+          "stance": "He was almost a god once, and he remembers exactly how it felt. He also remembers who took it from him.",
+          "facts": [
+            {
+              "label": "Species",
+              "value": "Human"
+            },
+            {
+              "label": "Born",
+              "value": "1998 AD, Japan"
+            },
+            {
+              "label": "Father",
+              "value": "Takeshi Juko, leader of the Juko Zaibatsu (died 2010, of cancer)"
+            },
+            {
+              "label": "Aunt",
+              "value": "Boki Juko, killed by Josiah Richards"
+            },
+            {
+              "label": "Power",
+              "value": "MURDER BREAKOUT"
+            },
+            {
+              "label": "Defeated by",
+              "value": "Josiah Richards, with Union Crown, and Kevin Murderhorn, with Magnificent Malignant"
+            },
+            {
+              "label": "Lost",
+              "value": "2018 AD, beyond the event horizon of Sagittarius A*"
+            },
+            {
+              "label": "Returned",
+              "value": "A hundred years later, by the hand of Lord Zark"
+            }
+          ],
+          "text": [
+            "Tajiri Juko was born in Japan in 1998 AD, the son of Takeshi Juko, who led the Juko Zaibatsu. In 2010 cancer took his father. Then he lost his aunt, Boki Juko, to a British civil servant by the name of Josiah Richards.",
+            "In 2013 he obtained a power called MURDER BREAKOUT, and came close to being a god. Two men stood in his way. One was Josiah Richards, who had a power of his own, Union Crown. The other was Kevin Murderhorn, his father’s puppet and then his slave, who had broken away in America in 2008 and carried Magnificent Malignant.",
+            "In 2018 they were done with him. He was defeated, and thrown past the event horizon of Sagittarius A*, the black hole in the middle of the galaxy. Nobody comes back from there.",
+            "A hundred years later Lord Zark reached in and brought him back.",
+            "The Josiah Richards who beat him belongs to this timeline: a quiet man in the Cabinet Office, and the great-grandfather of Josiah Williams II. He is not the Prime Secretary of the same name."
+          ],
+          "figure": "TajiriJuko",
+          "model": "TajiriJuko",
+          "height": 2.02,
+          "modelHeight": 2.02,
+          "lookRange": 0.5,
+          "wind": true
+        },
+        {
+          "id": "taravesh",
+          "name": "Taravesh",
+          "title": "High Priest of Zark",
+          "chapter": 4,
+          "when": "after",
+          "stance": "He used to keep the light in the spire. He knows every prayer to Archamus by heart, and says them backwards now.",
+          "facts": [
+            {
+              "label": "Species",
+              "value": "Grek"
+            },
+            {
+              "label": "Rank",
+              "value": "High Priest of Zark"
+            },
+            {
+              "label": "Formerly",
+              "value": "Warden of the Spire of Archiostal"
+            },
+            {
+              "label": "Serves",
+              "value": "Lord Zark"
+            },
+            {
+              "label": "Betrayed",
+              "value": "The Order of Archamus"
+            }
+          ],
+          "text": [
+            "Taravesh was a Warden of the Spire of Archiostal, the garden station above Malana, sworn to the Order of Archamus like the wardens before him.",
+            "He turned. The Order has never said when, or what he was offered. It has struck his name from the rolls and asks visitors not to bring it up.",
+            "Now he is the High Priest of Zark. He still wears the robe and still carries the book. What is written in it has changed."
+          ],
+          "figure": "Taravesh",
+          "model": "Taravesh",
+          "height": 2.15,
+          "modelHeight": 2.15,
+          "lookRange": 0.5,
+          "wind": true
+        },
         {
           "id": "hawthorne",
           "name": "Thomas Hawthorne",
           "title": "Grand Imperarch of Terra Imperia",
           "chapter": 3,
+          "when": "before",
           "stance": "Order through strength. Hawthorne believes humanity needs a master, not a president, and he has always assumed the master would be him.",
           "facts": [
             {
@@ -1175,6 +1496,89 @@
           "height": 1.85,
           "modelHeight": 1.85,
           "lookRange": 0.9,
+          "wind": true
+        },
+        {
+          "id": "pontifex",
+          "name": "Pontifex Maximus",
+          "title": "The anointed of Terra Imperia",
+          "chapter": 3,
+          "stance": "The heart they are given does not tire. Neither does the hatred that comes with it.",
+          "facts": [
+            {
+              "label": "Species",
+              "value": "Human"
+            },
+            {
+              "label": "Rank",
+              "value": "Pontifex Maximus"
+            },
+            {
+              "label": "Made from",
+              "value": "Soldiers of Terra Imperia who were beaten and anointed"
+            },
+            {
+              "label": "Carries",
+              "value": "A great scythe"
+            },
+            {
+              "label": "First of them",
+              "value": "James Brown"
+            },
+            {
+              "label": "Alignment",
+              "value": "Lawful Evil, to begin with"
+            }
+          ],
+          "text": [
+            "The Pontifex Maximus was James Brown’s title, until Hawthorne pulled him out of the Southern Ocean and gave him a new heart. Whatever became of James at the Antarctic station, the title is no longer his alone.",
+            "A man of Terra Imperia who is beaten and anointed rises as a Pontifex Maximus, with a reactor burning in his chest, and hunts whoever made him. Every time he wins he comes back stronger.",
+            "Beat him a second time and he kneels. Each of them keeps his own name. Evil pleases them, and good can sway them, slowly."
+          ],
+          "figure": "PontifexMaximus",
+          "model": "PontifexMaximus",
+          "height": 2.24,
+          "modelHeight": 2.24,
+          "lookRange": 0.5,
+          "wind": true
+        },
+        {
+          "id": "sister",
+          "name": "Sister of Hawthorne",
+          "title": "The anointed of Terra Imperia",
+          "chapter": 3,
+          "stance": "She sings while she fights. The ones who have heard the end of the song are not available for comment.",
+          "facts": [
+            {
+              "label": "Species",
+              "value": "Human"
+            },
+            {
+              "label": "Rank",
+              "value": "Sister of Hawthorne"
+            },
+            {
+              "label": "Made from",
+              "value": "Soldiers of Terra Imperia who were beaten and anointed"
+            },
+            {
+              "label": "Carries",
+              "value": "Two short scythes"
+            },
+            {
+              "label": "Alignment",
+              "value": "Lawful Evil, to begin with"
+            }
+          ],
+          "text": [
+            "What a Pontifex Maximus is among the men of Terra Imperia, a Sister of Hawthorne is among the women: the same armour, cut slimmer and lit in cyan, and the same reactor where a heart should be.",
+            "She rises to hunt the one who anointed her. Beaten a second time, she kneels, and keeps her name, and stays."
+          ],
+          "figure": "SisterOfHawthorne",
+          "model": "SisterOfHawthorne",
+          "height": 1.98,
+          "modelHeight": 1.98,
+          "lookRange": 0.5,
           "wind": true
         }
       ]
@@ -1827,6 +2231,226 @@
           "height": 1.72,
           "modelHeight": 1.72,
           "lookRange": 0.6,
+          "wind": false
+        }
+      ]
+    },
+    {
+      "title": "Project BC",
+      "secret": false,
+      "entries": [
+        {
+          "id": "richards",
+          "name": "Josiah Richards",
+          "title": "The Prime Secretary",
+          "chapter": 0,
+          "stance": "Order above everything, including mercy. Josiah has never broken a rule he wrote himself, and he wrote all of them.",
+          "facts": [
+            {
+              "label": "Species",
+              "value": "Human"
+            },
+            {
+              "label": "From",
+              "value": "Norwich, East Anglia"
+            },
+            {
+              "label": "Timeline",
+              "value": "One that no longer exists"
+            },
+            {
+              "label": "Title",
+              "value": "The Prime Secretary"
+            },
+            {
+              "label": "Wife",
+              "value": "Emma Richards (deceased)"
+            },
+            {
+              "label": "Fights with",
+              "value": "Golden chains"
+            },
+            {
+              "label": "Alignment",
+              "value": "Lawful Evil"
+            }
+          ],
+          "text": [
+            "Josiah Richards spent decades as the quiet machinery of British government. As Cabinet Secretary he headed a civil service of more than half a million people: the man every minister relied on and almost no voter could name. In 2025 AD, in a timeline that no longer exists, he stopped serving power and took it. He fused the office of Cabinet Secretary with that of Prime Minister and made himself the first Prime Secretary of the United Kingdom. His rule was meticulous, bloodless on paper and absolute in practice.",
+            "Then his wife, Emma Richards, died because of the actions of his own deputy, Peter Chambers. Grief did not break Josiah; it gave him a purpose. He reset everything, from the Earth to the furthest reaches of the Laniakea Supercluster, and the universe you know is what came after.",
+            "In a fight he wields golden chains, polished and ceremonial, like a chain of office turned into a weapon."
+          ],
+          "figure": "JosiahRichards",
+          "model": "JosiahRichards",
+          "height": 1.87,
+          "modelHeight": 1.87,
+          "lookRange": 0.7,
+          "wind": false
+        },
+        {
+          "id": "chambers",
+          "name": "Peter Chambers",
+          "title": "The Deputy Prime Secretary",
+          "chapter": 0,
+          "stance": "He has read every memo you ever sent, and kept the ones you regret.",
+          "facts": [
+            {
+              "label": "Species",
+              "value": "Human"
+            },
+            {
+              "label": "From",
+              "value": "Kingston upon Thames, West London"
+            },
+            {
+              "label": "Timeline",
+              "value": "One that no longer exists"
+            },
+            {
+              "label": "Title",
+              "value": "The Deputy Prime Secretary"
+            },
+            {
+              "label": "Fights with",
+              "value": "A rifle"
+            },
+            {
+              "label": "Alignment",
+              "value": "Neutral Evil"
+            }
+          ],
+          "text": [
+            "Peter Chambers began as a Grade 7 civil servant: senior enough to see how power really worked, junior enough to resent every rung above him. He rose under his manager, Josiah Richards, and the higher Josiah climbed, the more closely Peter studied him: his habits, his allies, his blind spots.",
+            "When Josiah made himself Prime Secretary, Peter stood beside him as Deputy, smiling through the briefings while quietly drafting his own succession. His scheming to take the title from Josiah set off the chain of events that cost Emma Richards her life, and with it the old timeline itself. Whether he regrets any of it is anyone’s guess.",
+            "Peter fights with a rifle: patient, precise and from a distance, the way he has always preferred to do his damage."
+          ],
+          "figure": "PeterChambers",
+          "model": "PeterChambers",
+          "height": 1.85,
+          "modelHeight": 1.85,
+          "lookRange": 0.7,
+          "wind": false
+        },
+        {
+          "id": "gareth",
+          "name": "Gareth Williams",
+          "title": "Grade 7 Civil Servant",
+          "chapter": 0,
+          "stance": "Kind, loyal, and a danger to every staircase he meets.",
+          "facts": [
+            {
+              "label": "Species",
+              "value": "Human"
+            },
+            {
+              "label": "From",
+              "value": "Uxbridge, West London"
+            },
+            {
+              "label": "Timeline",
+              "value": "One that no longer exists"
+            },
+            {
+              "label": "Fights with",
+              "value": "Two pistols"
+            },
+            {
+              "label": "Alignment",
+              "value": "Neutral Good"
+            }
+          ],
+          "text": [
+            "Gareth Williams is a Grade 7 civil servant from Uxbridge, and living proof that rank and coordination have nothing to do with each other. He trips on stairs, walks into glass doors, traps his fingers in filing cabinets and has filed more workplace-injury forms than anyone else in his department, several of them about the same staircase.",
+            "He is cheerful, loyal and almost impossible to keep upright. Yet put a pistol in each of his hands and something changes. Gareth fights dual-wielding, both guns blazing, and somehow the shots land where they should even when Gareth himself does not. His colleagues are still arguing about whether it is skill or extraordinary luck."
+          ],
+          "figure": "GarethWilliams",
+          "model": "GarethWilliams",
+          "height": 1.85,
+          "modelHeight": 1.85,
+          "lookRange": 0.7,
+          "wind": false
+        },
+        {
+          "id": "gareth-suit",
+          "name": "Gareth Williams",
+          "title": "Grade 7 Civil Servant, in the suit",
+          "chapter": 0,
+          "stance": "The same man, on the day he stopped apologising.",
+          "facts": [
+            {
+              "label": "Species",
+              "value": "Human"
+            },
+            {
+              "label": "From",
+              "value": "Uxbridge, West London"
+            },
+            {
+              "label": "Timeline",
+              "value": "One that no longer exists"
+            },
+            {
+              "label": "Fights with",
+              "value": "Two pistols"
+            },
+            {
+              "label": "Alignment",
+              "value": "Neutral Evil"
+            }
+          ],
+          "text": [
+            "This is what is left of Gareth Williams when he turns villain. The vest goes into a drawer. The suit comes out, pressed, and he does not trip over anything any more.",
+            "He still fills in the forms. He fills them in before the injuries."
+          ],
+          "figure": "GarethWilliamsSuit",
+          "model": "GarethWilliamsSuit",
+          "height": 1.85,
+          "modelHeight": 1.85,
+          "lookRange": 0.7,
+          "wind": false
+        },
+        {
+          "id": "murderhorn",
+          "name": "Kevin Murderhorn",
+          "title": "The Black Mask",
+          "chapter": 0,
+          "stance": "Unnervingly calm. He has spent his whole life paying off one debt, and has never once raised his voice about it.",
+          "facts": [
+            {
+              "label": "Species",
+              "value": "Human"
+            },
+            {
+              "label": "From",
+              "value": "Camden, North London"
+            },
+            {
+              "label": "Timeline",
+              "value": "One that no longer exists"
+            },
+            {
+              "label": "Service",
+              "value": "The Juko Zaibatsu"
+            },
+            {
+              "label": "Fights with",
+              "value": "Black chains"
+            },
+            {
+              "label": "Alignment",
+              "value": "Chaotic Evil"
+            }
+          ],
+          "text": [
+            "Kevin Murderhorn grew up in Camden’s emo scene: black fringe, black nails, black everything. That might have been the whole story, until his path took him to Japan and into the service of the Juko Zaibatsu.",
+            "In 2004 AD a member of the Yakuza cornered him, and Kevin walked away owing a life debt, one that has owned him ever since. Four years later, in 2008 AD, he was behind a campaign of violent terrorism in Chicago.",
+            "Behind the black cloth mask he is soft-spoken, unreadable and unnervingly calm. He fights with black chains, heavy and silent, swung with the patience of someone who has spent his whole life paying off a debt."
+          ],
+          "figure": "KevinMurderhorn",
+          "model": "KevinMurderhorn",
+          "height": 1.86,
+          "modelHeight": 1.86,
+          "lookRange": 0.7,
           "wind": false
         }
       ]

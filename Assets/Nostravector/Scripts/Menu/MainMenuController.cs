@@ -38,6 +38,7 @@ namespace Nostravector
         CutscenesView cuts;
         VillainMenu nightmare;
         HawthorneMenu imperarch;
+        ZarkMenu zark;
 
         readonly List<VisualElement> mainLines = new List<VisualElement>();
         readonly List<VisualElement> creditLines = new List<VisualElement>();
@@ -88,6 +89,8 @@ namespace Nostravector
             // Back from a scene that was watched again: until here nothing could be saved
             string watched = Cutscenes.Over();
             save = SaveSystem.Load();
+            Dress();
+            GameSettings.Changed += Dress;
             continueItem = Line(root, "continue", FieldShape.Route, Launch);
             Line(root, "newGame", FieldShape.Gate, () => OpenCreator(Draft.NewGame));
             saveItem = Line(root, "saveGame", FieldShape.Lattice, () => OpenSlots(SlotMode.Save));
@@ -115,7 +118,9 @@ namespace Nostravector
             cuts = new CutscenesView(cutsPanel, Rewatch, Watch, Back);
 
             settings = new SettingsView(settingsPanel, Back);
+            settings.Reach(5);
             foreach (var line in settings.Lines) Watch(line);
+            settings.Reach(Era.Chapter(save));
 
             creator = new CreatorView(creatorPanel, stage, OnDraftChanged, ConfirmCreator, Back);
             foreach (var line in creator.Everything()) Watch(line);
@@ -162,6 +167,7 @@ namespace Nostravector
             dialog.AddToClassList("is-gone");
             nightmare = VillainMenu.Begin(stage, menuCamera, screen, mainLines);
             imperarch = HawthorneMenu.Begin(stage, menuCamera, screen);
+            zark = ZarkMenu.Begin(stage, menuCamera, screen);
             view = mainView;
             lines = mainLines;
             if (watched != null && save != null)
@@ -190,6 +196,7 @@ namespace Nostravector
         void OnDisable()
         {
             StopAllCoroutines();
+            GameSettings.Changed -= Dress;
             if (nightmare != null)
             {
                 // While the scene is being left, the light already belongs to the next one.
@@ -200,6 +207,11 @@ namespace Nostravector
             {
                 if (gameObject.scene.isLoaded) imperarch.Turn(false, save);
                 Destroy(imperarch.gameObject);
+            }
+            if (zark != null)
+            {
+                if (gameObject.scene.isLoaded) zark.Turn(false, save);
+                Destroy(zark.gameObject);
             }
             mainLines.Clear();
             creditLines.Clear();
@@ -232,7 +244,7 @@ namespace Nostravector
             if (saved) continueItem.detail = $"{save.look.callsign}, {save.look.species}. {save.difficulty} difficulty. Expedition {save.expedition:00}, {save.location}. Saved {save.SavedAt:d MMMM, HH:mm}.";
             if (saved) wandererItem.detail = WanderersView.Summary(save);
             filesItem.style.display = files != null ? DisplayStyle.Flex : DisplayStyle.None;
-            if (files != null) filesItem.detail = NostrapediaView.Summary(nostrapedia, save?.chapter ?? 0);
+            if (files != null) filesItem.detail = NostrapediaView.Summary(nostrapedia, save);
             mainLines.Clear();
             foreach (var child in mainView.Children())
                 if (child.style.display != DisplayStyle.None) mainLines.Add(child);
@@ -425,7 +437,7 @@ namespace Nostravector
             if (screen?.panel == null) return;
             float dt = Time.unscaledDeltaTime;
 
-            nightmare.Quiet = imperarch.Quiet = view != mainView || lines == dialogLines;
+            nightmare.Quiet = imperarch.Quiet = zark.Quiet = view != mainView || lines == dialogLines;
 
             var pad = UnityEngine.InputSystem.Gamepad.current;
             if (OnShow && !locked && pad != null) stage.Turn(-pad.rightStick.x.ReadValue() * 150f * dt);
@@ -452,14 +464,15 @@ namespace Nostravector
             // Looking at the wanderer, or at other people, is for the ridge.
             var behind = Behind;
             var wanted = !stage.FrontView || next == settingsPanel ? behind : Backdrop.Ridge;
-            bool cut = wanted != Backdrop.Ridge || nightmare.On || imperarch.On;
+            bool cut = wanted != Backdrop.Ridge || nightmare.On || imperarch.On || zark.On;
             Stand(wanted);
-            if (behind != Backdrop.Villain) nightmare.Forget();
+            // The evil and the Catharsis have the same music
+            if (behind is not (Backdrop.Villain or Backdrop.Zark)) nightmare.Forget();
             if (cut) menuCamera.Cut(shot); else menuCamera.Move(shot);
         }
 
-        /// <summary>What is behind the main menu: the ridge, Thomas Hawthorne in Chapter III until he is beaten, or, in any chapter, the dark of somebody who has turned to evil.</summary>
-        enum Backdrop { Ridge, Hawthorne, Villain }
+        /// <summary>What is behind the main menu: the ridge, Thomas Hawthorne in Chapter III until he is beaten, Lord Zark in Chapter IV after the ambush, or, in any chapter, the dark of somebody who has turned to evil.</summary>
+        enum Backdrop { Ridge, Hawthorne, Zark, Villain }
 
         Backdrop Behind
         {
@@ -468,8 +481,10 @@ namespace Nostravector
 #if UNITY_EDITOR
                 if (UnityEditor.SessionState.GetBool(VillainPreview, false)) return Backdrop.Villain;
                 if (UnityEditor.SessionState.GetBool(HawthornePreview, false)) return Backdrop.Hawthorne;
+                if (UnityEditor.SessionState.GetBool(Era.Preview, false) && ZarkMenu.Holds(save, stage.Catalog)) return Backdrop.Zark;
 #endif
                 if (save?.standing != null && save.standing.Side == Alignment.Villain) return Backdrop.Villain;
+                if (ZarkMenu.Holds(save, stage.Catalog)) return Backdrop.Zark;
                 return HawthorneMenu.Holds(save) ? Backdrop.Hawthorne : Backdrop.Ridge;
             }
         }
@@ -479,8 +494,17 @@ namespace Nostravector
         {
             if (wanted != Backdrop.Villain) nightmare.Turn(false, save);
             if (wanted != Backdrop.Hawthorne) imperarch.Turn(false, save);
+            if (wanted != Backdrop.Zark) zark.Turn(false, save);
             if (wanted == Backdrop.Villain) nightmare.Turn(true, save);
             if (wanted == Backdrop.Hawthorne) imperarch.Turn(true, save);
+            if (wanted == Backdrop.Zark) zark.Turn(true, save);
+        }
+
+        /// <summary>The colours of the age this game is in (Core/Era.cs).</summary>
+        void Dress()
+        {
+            Era.Dress(GetComponent<UIDocument>().rootVisualElement, save);
+            settings?.Reach(Era.Chapter(save));
         }
 
         /// <summary>Tools > Nostravector > Preview the villain's menu.</summary>
@@ -655,7 +679,7 @@ namespace Nostravector
 
         void OpenFiles()
         {
-            files.Begin(save?.chapter ?? 0);
+            files.Begin(save);
             stage.Face(-22f);
             Show(filesPanel, MenuShot.File, Cue.Confirm);
         }
@@ -717,6 +741,7 @@ namespace Nostravector
 
         void ShowSavedWanderer()
         {
+            Dress();
             stage.Show(save?.look ?? new WandererLook(), Morals.Dusk(save?.standing?.at ?? 0f));
             stage.FaceHorizon();
             menuCamera.SubjectHeight = stage.Height;
@@ -739,7 +764,7 @@ namespace Nostravector
             pulse = 1f;
             field.Form(FieldShape.Gate);
             foreach (var element in new[] { view, detail, hints, wordmark, division }) element.AddToClassList("is-leaving");
-            if (nightmare.On) nightmare.Fall(); else if (imperarch.On) imperarch.Enter(); else menuCamera.Move(MenuShot.Launch);
+            if (nightmare.On) nightmare.Fall(); else if (imperarch.On) imperarch.Enter(); else if (zark.On) zark.Enter(); else menuCamera.Move(MenuShot.Launch);
 
             const float seconds = 5.6f;
             bool fading = false;

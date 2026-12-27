@@ -578,6 +578,11 @@
     color: var(--slate);
 }
 
+/* Terra Imperia, and what comes after it, has more files than fit. */
+.files__list {
+    flex-grow: 1;
+}
+
 .files__back {
     margin-top: 12px;
     flex-shrink: 0;
@@ -1115,6 +1120,17 @@
 
 .touch .imperarch__name {
     font-size: 14px;
+}
+
+/* ---------- Lord Zark's menu, in Chapter IV. */
+.imperarch--zark .imperarch__line {
+    color: rgb(255, 78, 62);
+    background-color: rgba(12, 1, 2, 0.58);
+    text-shadow: 0 0 14px rgba(255, 30, 16, 0.6);
+}
+
+.imperarch--zark .imperarch__name {
+    color: rgb(255, 138, 126);
 }
 
 /* ---------- making a resident, in the pause menu */

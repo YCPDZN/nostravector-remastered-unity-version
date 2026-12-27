@@ -18,6 +18,8 @@ namespace Nostravector
             public string id, name, title;
             [Tooltip("The file stays redacted until the save reaches this chapter.")] public int chapter = 1;
             public WandererBody body;
+            [Tooltip("before: only until the two years of Chapter IV are over. after: only from then on. Empty for always.")] public string when;
+            [Tooltip("orion: only if Orion Mascar was killed after his son. Empty for always.")] public string needs;
             public string stance;
             public Fact[] facts = Array.Empty<Fact>();
             public string[] text = Array.Empty<string>();
@@ -27,6 +29,7 @@ namespace Nostravector
         public class Section
         {
             public string title;
+            [Tooltip("What it is called once the two years of Chapter IV are over. Empty if nothing changes.")] public string later;
             [Tooltip("Hides the section's own name too, until one of its files opens.")] public bool secret;
             public Entry[] entries = Array.Empty<Entry>();
         }
@@ -34,8 +37,17 @@ namespace Nostravector
         [Tooltip("Opens every file whatever the chapter, in the Editor and in builds. Untick it to redact them again.")] public bool declassifyAll;
         public Section[] sections = Array.Empty<Section>();
 
+        /// <summary>The files a section holds at this point of the story: Terra Imperia is the Catharsis later on, and some of its people are not who they were.</summary>
+        public Entry[] Of(Section section, ExpeditionSave save)
+        {
+            bool later = Era.Skipped(save), orion = Era.OrionTaken(save);
+            return Array.FindAll(section.entries, e => (string.IsNullOrEmpty(e.when) || e.when == "after" == later) && (e.needs != "orion" || orion));
+        }
+
+        public static string Name(Section section, ExpeditionSave save) => !string.IsNullOrEmpty(section.later) && Era.Skipped(save) ? section.later : section.title;
+
         public bool IsOpen(Entry entry, int chapter) => declassifyAll || chapter >= entry.chapter;
 
-        public bool IsNamed(Section section, int chapter) => !section.secret || Array.Exists(section.entries, e => IsOpen(e, chapter));
+        public bool IsNamed(Section section, ExpeditionSave save) => !section.secret || Array.Exists(Of(section, save), e => IsOpen(e, Era.Chapter(save)));
     }
 }
