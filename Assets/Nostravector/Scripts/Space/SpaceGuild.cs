@@ -59,8 +59,8 @@ namespace Nostravector
             lives.Visiting = IsNew;
         }
 
-        /// <summary>The player goes on foot.</summary>
-        bool Marching => doing is Doing.Walks or Doing.Ashore && walker != null && !Driving && !swims && aloft < Winged && !leaving && !dozes;
+        /// <summary>The player goes on foot, or stands in a scene below the ground, where nobody leaves in the middle of it.</summary>
+        bool Marching => (doing is Doing.Walks or Doing.Ashore || doing == Doing.Delves && staged && cave != null) && walker != null && !Driving && !swims && aloft < Winged && !leaving && !dozes;
 
         /// <summary>Whether somebody walks with the player now. Whoever was about already steps out of the other crowd.</summary>
         bool Comes(Resident r)

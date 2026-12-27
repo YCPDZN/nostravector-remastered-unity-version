@@ -190,6 +190,8 @@ namespace Nostravector
             Poses(0f, dt);
             Mirror();
             party?.Tick(dt, false, false);
+            Counts_();
+            foreach (var g in guests) g.guest.actor.Pose(dt);
             Waves(dt); Curtains(dt);
             Stands_(dt);
             impacts?.Tick(dt);
@@ -297,6 +299,7 @@ namespace Nostravector
                 a.who.who.actor.Wield(null);
                 a.who.pack.Jumped();
             }
+            Behind_(stand, Vector3.back);
             walker.Wield(null);
             yield return Lands_(stand + new Vector3(0f, 0f, 6.4f));
             if (khaz == null) yield break;
@@ -782,6 +785,7 @@ namespace Nostravector
             regards = khaz.at;
             khaz.yaw = Direction(Flat(feet) - Flat(khaz.at));
             foreach (var m in allies) { m.down = 0f; m.who.who.actor.hunch = 0f; }
+            Behind_(feet, (feet - khaz.at).normalized);
             var side = Vector3.Cross(Vector3.up, (khaz.at - feet).normalized);
             for (float t = 0f; t < 3.2f; t += Time.deltaTime)
             {
@@ -802,6 +806,7 @@ namespace Nostravector
                 m.who.who.actor.Wield(null);
                 m.who.pack.Jumped();
             }
+            Behind_(feet, gap);
             walker.Wield(null);
             folk.Skip(true);
             for (int i = 0; i < Olympus.Beaten.Length && !skipped_; i++)

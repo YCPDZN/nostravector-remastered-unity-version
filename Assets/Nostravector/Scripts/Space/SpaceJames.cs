@@ -333,6 +333,7 @@ namespace Nostravector
         /// <param name="away">From him to the player.</param>
         void Behind_(Vector3 stand, Vector3 away)
         {
+            Counts_();
             var side = Vector3.Cross(Vector3.up, away);
             for (int i = 0; i < guests.Count; i++)
             {
@@ -813,6 +814,7 @@ namespace Nostravector
             k.yaw = Direction(new Vector2(way.x, way.z));
             regards = k.at;
             foreach (var m in allies) { m.down = 0f; m.who.who.actor.hunch = 0f; }
+            Behind_(feet, way);
             var side = Vector3.Cross(Vector3.up, -way);
             for (float t = 0f; t < (named ? 3f : 1.4f); t += Time.deltaTime)
             {
