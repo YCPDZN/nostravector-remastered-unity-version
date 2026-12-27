@@ -20,6 +20,7 @@
             <nv:MenuItem name="deleteSave" class="menu-item" label="DELETE A SAVE" detail="Empty one of the three slots." />
             <nv:MenuItem name="wanderer" class="menu-item" label="WANDERERS" />
             <nv:MenuItem name="nostrapedia" class="menu-item" label="NOSTRAPEDIA" />
+            <nv:MenuItem name="cutscenes" class="menu-item" label="CUTSCENES" detail="Watch the scenes you have reached again." />
             <nv:MenuItem name="settings" class="menu-item" label="SETTINGS" detail="Audio, display and motion." />
             <nv:MenuItem name="credits" class="menu-item" label="CREDITS" detail="Who and what made this." />
             <nv:MenuItem name="quit" class="menu-item" label="QUIT" detail="Return to desktop." />
@@ -44,6 +45,8 @@
         <ui:VisualElement name="importView" class="view view--person" picking-mode="Ignore" />
 
         <ui:VisualElement name="slotsView" class="view view--slots" picking-mode="Ignore" />
+
+        <ui:VisualElement name="cutscenesView" class="view view--slots" picking-mode="Ignore" />
 
         <ui:VisualElement name="creditsView" class="view view--credits" picking-mode="Ignore">
             <ui:Label class="view__title" text="CREDITS" />

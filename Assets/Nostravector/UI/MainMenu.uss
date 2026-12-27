@@ -673,6 +673,40 @@
     margin-bottom: 12px;
 }
 
+.cuts {
+    height: 520px;
+}
+
+.cut {
+    width: 860px;
+    height: 72px;
+    flex-shrink: 0;
+    justify-content: center;
+    padding-left: 2px;
+    font-size: 23px;
+    letter-spacing: 14px;
+    word-spacing: 16px;
+    color: rgba(205, 210, 220, 0.56);
+    transition-duration: 0.18s;
+}
+
+.cut:hover {
+    color: rgba(241, 244, 250, 0.85);
+}
+
+.cut:focus {
+    color: var(--frost);
+    translate: 14px 0;
+}
+
+.cut__about {
+    margin-top: 2px;
+    font-size: 17px;
+    letter-spacing: 0;
+    word-spacing: 0;
+    color: var(--slate);
+}
+
 .people .group {
     margin-top: 18px;
 }

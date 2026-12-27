@@ -245,7 +245,8 @@ namespace Nostravector
             dream.SetActive(false);
             AudioDirector.Instance?.FadeMusic(0.22f, 3f);
             if (save != null && !progress.dreaming && save.location != "Research station") { save.location = "Research station"; Keep(); }
-            StartCoroutine(asleep ? Sleep() : progress.dreaming ? Warned() : progress.woke ? Resume() : ComeRound());
+            if (Cutscenes.On) ui.Skip(true);
+            StartCoroutine(asleep || Cutscenes.Is(Cutscenes.Dream) ? Sleep() : progress.dreaming ? Warned() : progress.woke ? Resume() : ComeRound());
         }
 
         AudioSource Source(bool loop)
@@ -413,6 +414,7 @@ namespace Nostravector
             var speakers = known != null && known.Length > 0 && known[0] != null ? known : new[] { Leader(species) };
             // Recordings of the first six belong to the scene. Later ones are found by their names, for example Resources/Dreams/Minotaurus_1.mp3.
             yield return Vision(speakers, species == (int)Species.Oilkoumene ? "????" : "???", lines, i => Clip(dreamVoices, species * 5 + i) ?? Resources.Load<AudioClip>($"Dreams/{(Species)species}_{i + 1}"), species == (int)Species.Conqrix);
+            if (Cutscenes.On) { yield return Leave(menuScene); yield break; }
 
             // Awake, and alone
             shot = null;
@@ -525,6 +527,7 @@ namespace Nostravector
             var voices = new AudioClip[lines.Count];
             for (int i = 0; i < voices.Length; i++) voices[i] = Resources.Load<AudioClip>($"Camp/Grek_{i + 1}{(human || i < Warning.Length ? "" : "_Other")}");
             yield return Vision(new[] { Leader((int)Species.Grek) }, "????", lines.ToArray(), i => voices[i]);
+            if (Cutscenes.On) { yield return Leave(menuScene); yield break; }
             progress.dreaming = false;
             progress.dreamt = JustDreamt = true;
             yield return Leave(worldScene);
@@ -623,7 +626,16 @@ namespace Nostravector
             touch?.Tick(!busy && !pause.Open && !pause.JustChanged);
             if (!leaving && !pause.Open && !pause.JustChanged && (Cancelled() || ui.SkipTapped || touch != null && touch.Menu.Pressed))
             {
-                if (!progress.woke) skip = true;
+                if (Cutscenes.On)
+                {
+                    StopAllCoroutines();
+                    voice.Stop();
+                    ui.Hush();
+                    ui.Drift(false);
+                    ui.Skip(false);
+                    StartCoroutine(Leave(menuScene));
+                }
+                else if (!progress.woke) skip = true;
                 else if (!busy) pause.Show();
             }
 

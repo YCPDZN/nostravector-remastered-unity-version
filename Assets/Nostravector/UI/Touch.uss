@@ -1453,3 +1453,20 @@
     width: 400px;
     height: 490px;
 }
+
+/* ---------- cutscenes */
+.touch .cut {
+    width: 100%;
+    height: 66px;
+    font-size: 19px;
+    letter-spacing: 10px;
+    word-spacing: 12px;
+}
+
+.touch .cut:focus {
+    translate: 6px 0;
+}
+
+.touch .cut__about {
+    font-size: 15px;
+}

@@ -96,7 +96,7 @@ namespace Nostravector
         Action<float, float> shot;      // what the camera and actors do: seconds since last frame, seconds into the shot
         Vector3 windOffset, look;
         float shotTime, roll, shake, heartRate, heartVolume, nextBeat, nextAlarm;
-        bool alarming, next, skip, trail, lanternOut, preview;
+        bool alarming, next, skip, trail, lanternOut, preview, stopped;
 
         // ------------------------------------------------------------ set-up
 
@@ -110,7 +110,7 @@ namespace Nostravector
             Mobile.Fit(GetComponent<UIDocument>(), true);
             ui = new PrologueView(GetComponent<UIDocument>().rootVisualElement);
             ui.Next += () => next = true;
-            ui.Skip += () => { skip = true; ui.FadeColour = Palette.Void; fade.Set(1f); };
+            ui.Skip += () => { skip = stopped = true; ui.FadeColour = Palette.Void; fade.Set(1f); };
 
             voice = Source(false);
             effects = Source(false);
@@ -164,9 +164,22 @@ namespace Nostravector
 
         IEnumerator Play()
         {
-            yield return MilkyWay();
-            yield return Before();
-            yield return Antarctica();
+            if (Cutscenes.Is(Cutscenes.Drop))
+            {
+                // Out of the black of the menu into the driven snow
+                ui.FadeColour = Color.black;
+                ui.Hint(true, "Skip");
+                AudioDirector.Instance?.FadeMusic(0f, 1.5f);
+                windLevel.Go(0.42f, 1.8f);
+                yield return Shade(Snow, 1.8f);
+            }
+            else
+            {
+                yield return MilkyWay();
+                // Whoever skips a scene they watch again has seen enough of it
+                if (!Cutscenes.On || !stopped) yield return Before();
+            }
+            if (!Cutscenes.Is(Cutscenes.Opening) && !(Cutscenes.On && stopped)) yield return Antarctica();
             yield return Leave();
         }
 
@@ -215,6 +228,7 @@ namespace Nostravector
             ui.Page(null, false);
             ui.Year(null);
             if (skip) { skip = false; yield return Wait(0.7f); }
+            if (Cutscenes.On) yield break;
             // The black turns into driven snow
             AudioDirector.Instance?.FadeMusic(0f, 2f);
             windLevel.Go(0.42f, 1.8f);
@@ -498,6 +512,7 @@ namespace Nostravector
             ui.FadeColour = Palette.Void;
             fade.Set(1f); lids.Set(0f); frost.Set(0f); windLevel.Go(0f, 0.6f);
             ui.Hint(false);
+            if (Cutscenes.On) yield break;
             ui.Chapter(true);
             yield return Wait(4.2f);
             ui.Chapter(false);
@@ -510,6 +525,15 @@ namespace Nostravector
 #if UNITY_EDITOR
             if (preview) { UnityEditor.EditorApplication.ExitPlaymode(); yield break; }
 #endif
+            if (Cutscenes.On)
+            {
+                ui.FadeColour = Palette.Void;
+                fade.Set(1f);
+                windLevel.Go(0f, 0.4f);
+                yield return new WaitForSeconds(0.5f);
+                yield return SceneManager.LoadSceneAsync(Cutscenes.Menu);
+                yield break;
+            }
             if (save != null && save.chapter < 1)
             {
                 save.chapter = 1;
