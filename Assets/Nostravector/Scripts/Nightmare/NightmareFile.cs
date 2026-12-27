@@ -29,6 +29,8 @@ namespace Nostravector
         public bool gentle;
         /// <summary>No nightmare at all, only a scene that is told in the same way: no heart, no blood, nobody who falls asleep or wakes up.</summary>
         public bool plain;
+        /// <summary>For such a scene after all: heartbeats a second, and how much of a dream the picture is, 0 to 1.</summary>
+        public float pulse, haze = 0.35f;
 
         [Serializable]
         public class Role
@@ -49,6 +51,10 @@ namespace Nostravector
             public string outfit = "", face = "", style = "", army = "";
             /// <summary>Whoever is dreaming, the way they look.</summary>
             public bool self;
+            /// <summary>The colour of a cape that is whole at the hem, for those who wear one.</summary>
+            public string cape = "";
+            /// <summary>For a soldier: the eyes are covered.</summary>
+            public bool goggles;
             /// <summary>Only their outline is seen, and never who they are.</summary>
             public bool shade;
             /// <summary>What they carry in both hands: "war" or "pact" for the rifles of that time, or an army for the one of today.</summary>
@@ -106,6 +112,8 @@ namespace Nostravector
             public float pause;
             /// <summary>Shouted: the picture shakes with it.</summary>
             public bool loud;
+            /// <summary>For a long speech: the words come page by page, with a | between two of them in the text, and this says after how many seconds of the recording each page after the first one begins.</summary>
+            public float[] turns = Array.Empty<float>();
         }
 
         /// <summary>
@@ -121,6 +129,7 @@ namespace Nostravector
         /// which somebody calls down around somebody else for some seconds.
         /// For the Hamadalians: "ebb", when the sea goes down a step in so many seconds.
         /// For the House of Commons: "doors", when they fly open.
+        /// For the plain on Mars: "thunder", lightning and a blow with it, in white if "whom" says so; "ranks", when everybody whose id begins with what is in "whom" is there at once out of a violet light; and "fists", when all of them lift an arm with whatever is in it.
         /// Anywhere: "hush", when the music stops and does not come back; "turn" to somebody; "bow", down on one knee; "ready", with their weapon up; and "omen", when the aurora turns red.
         /// </summary>
         [Serializable]

@@ -234,6 +234,7 @@ namespace Nostravector
         {
             bool fresh = cave == null;
             doing = Doing.Delves;
+            party?.Hush(true);
             ui.Prompt(null);
             ui.MarksBegin(); ui.MarksEnd();
             Sound(thud, 0.4f, 0.6f);
@@ -341,6 +342,7 @@ namespace Nostravector
         IEnumerator Leave(string small, string big)
         {
             doing = Doing.Delves;
+            party?.Hush(true);
             ui.Prompt(null);
             for (; black < 1f; black = Mathf.MoveTowards(black, 1f, Time.deltaTime / 0.5f)) { ui.Black = black; yield return null; }
             Crumble();
@@ -356,6 +358,52 @@ namespace Nostravector
             yield return WakeAshore(b);
             Snapshot();
             if (big != null) ui.Notice(small, big, 5f, "");
+        }
+
+        // ------------------------------------------------------------ and somebody else comes down on Mars
+
+        /// <summary>They have the hermit with them, and nobody has told Mars yet whose it is.</summary>
+        bool Claimed => real && save.station.khazglar && !save.station.imperarch && Application.CanStreamedLevelBeLoaded(NightmareDirector.Here) && NightmareFile.Named(NightmareDirector.Sol) != null;
+        /// <summary>They have just seen it.</summary>
+        static bool witnessed;
+
+        /// <summary>The first time that they stand on Mars with Khazglar the ground shakes, and it is told what comes down on the plain below. Afterwards they are where they were.</summary>
+        void Omens(Heavens.Body b)
+        {
+            if (b != Mars) return;
+            if (Claimed) StartCoroutine(Shakes());
+            else if (witnessed && save.station.imperarch) StartCoroutine(Wonders());
+        }
+
+        IEnumerator Shakes()
+        {
+            // They have to see where they are first
+            for (float t = 0f; t < 2.2f; t += Time.deltaTime) yield return null;
+            while (doing == Doing.Ashore && (pause.Open || Pocketed || ui.SheetOpen || ui.MapOpen || talkingTo != null || bout.On || dozes)) yield return null;
+            if (doing != Doing.Ashore || on != Mars || leaving || !Claimed) yield break;
+            Snapshot();
+            leaving = true;
+            party?.Hush(true);
+            ui.Prompt(null);
+            ui.Notice("THE GROUND SHAKES", "SOMETHING IS COMING DOWN", 3f, "On the plain below Olympus Mons");
+            Sound(Sounds.Thunder(), 0.9f, 0.7f);
+            jolted = Mathf.Max(jolted, 0.9f);
+            AudioDirector.Instance?.FadeMusic(0f, 1.6f);
+            for (float t = 0f; t < 2.2f; t += Time.deltaTime) { jolted = Mathf.Max(jolted, 0.35f); yield return null; }
+            witnessed = true;
+            NightmareDirector.Showing = NightmareDirector.Sol;
+            yield return To(NightmareDirector.Here);
+        }
+
+        IEnumerator Wonders()
+        {
+            witnessed = false;
+            for (float t = 0f; t < 2f; t += Time.deltaTime) yield return null;
+            if (doing != Doing.Ashore || leaving) yield break;
+            ui.Notice("THE CYGNUS TERRA IMPERIUS", "HAWTHORNE IS ON MARS", 6f, "Terra Imperia is coming for every xeno in Sol");
+            for (float t = 0f; t < 6.5f; t += Time.deltaTime) yield return null;
+            if (doing == Doing.Ashore && !leaving && !bout.On && talkingTo == null && party?.Mate("khazglar") != null && !party.Speaking)
+                ui.Speak("KHAZGLAR", "I felt that ship land. Whatever he wants on my world, he will not have it.");
         }
 
         // ------------------------------------------------------------ on foot in there
@@ -382,6 +430,8 @@ namespace Nostravector
             impacts.Tick(dt);
             Peeks(dt);
             Bars_(dt);
+            // What those with them have to say about it, unless the hermit is talking
+            if (!scripted && voice_?.isPlaying != true) party?.Battle(Fights || beasts.Nearest(feet, 16f) != null, vigour / MostVigour, dt, true, !cave.throne);
             if (scripted) { ui.Prompt(null); return; }
             if (!cave.throne && save.station.climbed < cave.floor && (prowls -= dt) <= 0f) { prowls = 55f; if (beasts.Left < 5) beasts.Prowl(feet, 1 + Mathf.Min(2, cave.floor / 3 + 1)); }
 
@@ -501,6 +551,9 @@ namespace Nostravector
         }
         AudioClip sear;
 
+        /// <summary>Which of the companions is striking just now. Nobody for the player and the residents.</summary>
+        Companion striker;
+
         /// <summary>One of them has fallen apart.</summary>
         void Felled(MarsBeasts.One one)
         {
@@ -508,6 +561,7 @@ namespace Nostravector
             haunt?.life.Burst(at, one.warden ? 0.8f : 0.35f, one.warden ? 14 : 6);
             Teach(one.sort.worth * (one.warden ? 4f : 1f) * (1f + 0.12f * (cave.floor - 1)));
             if (facingOff == one) facingOff = null;
+            if (voice_?.isPlaying != true) party?.Felled(striker);
             if (!one.warden) return;
             save.station.climbed = Mathf.Max(save.station.climbed, cave.floor);
             cavern.Opens(true);
@@ -541,6 +595,7 @@ namespace Nostravector
         IEnumerator Fallen_()
         {
             scripted = true;
+            party?.Hush(true);
             folk.EndDuel();
             walker.Calm();
             for (float t = 0f; t < 1.9f; t += Time.deltaTime)
@@ -618,6 +673,7 @@ namespace Nostravector
             var body = a.Body;
             if (hard) { a.down = 3f; body.Reel(1.6f); } else body.Flinch(0f, 0.3f);
             Sound(thud, 0.5f, 1.1f);
+            if (!scripted && voice_?.isPlaying != true) party?.Wounded(a.who);
             impacts.Hit(a.At + new Vector3(0f, 1.1f, 0f), (a.At - from).normalized, Impacts.Red, hard ? 0.8f : 0.2f);
         }
 
@@ -667,7 +723,9 @@ namespace Nostravector
             if (body.Struck)
             {
                 float hurt = (6f + 0.48f * Arms.Bite(grip, matter)) * (body.Combo == 2 ? 1.35f : 1f) * a.Might;
+                striker = a.who;
                 var hit = him ? StruckHim(at, a.Heading, reach, 60f, hurt * (a.guest != null ? 1f : 1.6f)) : beasts.Struck(at, a.Heading, reach, 45f, hurt, false);
+                striker = null;
                 if (hit.HasValue) Sound(smash, 0.35f, 1.3f);
             }
             var gap = Flat(foe) - Flat(at);

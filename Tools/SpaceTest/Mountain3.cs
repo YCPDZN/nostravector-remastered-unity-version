@@ -1,5 +1,5 @@
-using System;using System.Linq;using System.Collections;using System.Collections.Generic;using System.Reflection;using UnityEngine;using UnityEngine.InputSystem;using Unity.Mathematics;
-// sim3.dll mountain [floors|way|climb|throne|guild]; GUILD=6 takes that many residents along on climb and throne: Khazglar on Olympus Mons, from the nightmare to the crew.
+using System;using System.IO;using System.Linq;using System.Collections;using System.Collections.Generic;using System.Reflection;using UnityEngine;using UnityEngine.InputSystem;using Unity.Mathematics;
+// sim3.dll mountain [floors|way|climb|throne|guild|talk|sol]; GUILD=6 takes that many residents along on climb and throne: Khazglar on Olympus Mons, from the nightmare to the crew.
 namespace Nostravector{
 public static partial class Run3{
 static Cavern Cave=>Get<Cavern>("cave");static MarsBeasts Bs=>Get<MarsBeasts>("beasts");static float Vig{get=>Get<float>("vigour");set=>Set("vigour",value);}
@@ -93,6 +93,35 @@ static void Guild_Fights(){SpaceView.Loud=false;FrontierView.Loud=false;
   float Left(){var q=Get<object>("khaz");return(float)q.GetType().GetField("health").GetValue(q);}float h=Left();var hit=new HashSet<string>();int downs=0,was=0;Secs(30,()=>{Set("vigour",100f);foreach(var a in Band_.Around)if(a.actor.Struck)hit.Add(a.who.id);int now=((IList)Get<object>("guests")).Cast<object>().Count(g=>(float)g.GetType().GetField("down").GetValue(g)>0);if(now>was)downs+=now-was;was=now;});
   Must(Band_.Around.All(a=>a.actor.ground.z>28)&&Band_.Around.Count==3,"all three are inside the ring of fire with the player");Must(hit.Count==3&&Left()<h,$"   {hit.Count} of 3 struck at Khazglar and took {h-Left():0} of {h:0} in 30 s; he knocked them down {downs} times");}
 }
+/// <summary>What those who came along say while they fight for real: who, which moment, and when.</summary>
+sealed class Heard{public readonly List<(string who,Moment what,float when)> all=new();object was;public int stray;
+ public void Listen(){var p=Get<Party>("party");if(p==null){was=null;return;}var who=(Companion)typeof(Party).GetField("speaker",B).GetValue(p);if(who!=null&&was!=who){var said=(string)typeof(Party).GetField("words",B).GetValue(p);bool known=false;
+   foreach(Moment m in Enum.GetValues(typeof(Moment))){var(text,file)=who.file.Says(m,who.Nature);if(text!=said)continue;known=true;all.Add((who.file.id,m,Time.time));if(!File.Exists(G+file+".mp3")){stray++;Console.WriteLine("      no recording "+file);}}
+   if(!known)stray++;}was=who;}}
+static void Talk_(int seed){SpaceView.Loud=FrontierView.Loud=false;var r=new System.Random(seed);var s=Told();In_(1,s);var h=new Heard();
+ // Nobody near, nobody talks
+ var feet=Ft;Secs(12,()=>{h.Listen();Set("feet",feet);Bs.Calm();});Must(h.all.Count==0,"in peace nobody says anything");
+ float from=Time.time,fought=0;Secs(420,()=>{h.Listen();if(Bs?.Nearest(Ft,16)!=null)fought+=Dt;Set("vigour",Math.Max(Vig,60f));if(Doing=="Walks"&&Ui.prompt?.StartsWith("Climb on")==true)Press(Keyboard.current.eKey);if(Cave!=null)Bot(Cave.up+Cave.upWay*1.3f,.6f,r);},()=>Cave!=null&&Cave.floor>4);Free();
+ Console.WriteLine("      "+string.Join(", ",h.all.Select(q=>$"{q.when-from:0} s {q.who} {q.what}")));
+ Must(h.stray==0&&h.all.Count>4,$"{h.all.Count} lines in {Time.time-from:0} s of climbing, {fought:0} s of it fighting, all with a recording");
+ Must(h.all.Select(q=>q.who).Distinct().Count()==2,"both of them talk");foreach(var m in new[]{Moment.Begins,Moment.Fells,Moment.Won})Must(h.all.Any(q=>q.what==m),"   somebody says something when: "+m);
+ float gap=9e9f,same=9e9f;for(int i=1;i<h.all.Count;i++){if(h.all[i].what is Moment.Begins or Moment.Fells or Moment.Hurt)gap=Math.Min(gap,h.all[i].when-h.all[i-1].when);for(int k=0;k<i;k++)if(h.all[k].who==h.all[i].who&&h.all[k].what==h.all[i].what)same=Math.Min(same,h.all[i].when-h.all[k].when);}
+ Must(gap>=5.9f&&same>=39f,$"   never closer than {gap:0.0} s, and nobody repeats themselves within {same:0} s");
+ // Nearly dead
+ h=new Heard();s=Told();s.station.climbed=1;In_(2,s);var one=Bs.all.First(o=>!o.warden);Set("feet",Cave.Inside(one.body.at+new Vector3(3,0,3),.4f));Secs(20,()=>{h.Listen();Set("vigour",20f);});Must(h.all.Any(q=>q.what==Moment.Trouble),"with little health left somebody calls out: "+string.Join(", ",h.all.Select(q=>q.what)));
+ // They go down
+ h=new Heard();one=Bs.all.First(o=>!o.warden);Set("feet",Cave.Inside(one.body.at+new Vector3(3,0,3),.4f));Secs(7,()=>{Set("vigour",90f);h.Listen();},()=>Bs.all.Count==0);Set("clawed",0f);Call("Wounds",9999f,Ft+Vector3.right,"");bool down=false;Secs(30,()=>{h.Listen();if(Get<bool>("scripted")){if(!down)h.all.Clear();down=true;}},()=>down&&!Get<bool>("scripted"));Secs(3,()=>h.Listen());Must(down&&!h.all.Any(q=>q.what==Moment.Won),"nobody cheers when the player has gone down");}
+/// <summary>The first steps on Mars with Khazglar: Hawthorne comes down, once.</summary>
+static void Sol_(){SpaceView.Loud=FrontierView.Loud=false;string scene()=>UnityEngine.SceneManagement.SceneManager.loaded;
+ ExpeditionSave On_(bool khaz,bool seen){var s=Told();s.station.khazglar=khaz;s.station.imperarch=seen;if(khaz)s.station.company.Add("khazglar");var p=Olympus.At(25);s.space.ground=new Grounded{world="mars",x=p.x,y=p.y,z=p.z,yaw=180};UnityEngine.SceneManagement.SceneManager.loaded=null;NightmareDirector.Showing=null;Begin(s);Secs(14,null,()=>Doing=="Ashore");Secs(9);return s;}
+ Application.Streams=NightmareFile.Written=true;var s=On_(false,false);Must(scene()==null&&Doing=="Ashore","without Khazglar nothing happens");
+ s=On_(true,false);Must(scene()==NightmareDirector.Here&&NightmareDirector.Showing==NightmareDirector.Sol,$"with him the ground shakes and the film begins: {scene()}, {NightmareDirector.Showing}");Must(s.space.ground.Any&&s.space.ground.world=="mars","   they will be where they were");
+ s=On_(true,true);Must(scene()==null&&Doing=="Ashore","afterwards never again");
+ NightmareFile.Written=false;s=On_(true,false);Must(scene()==null&&Doing=="Ashore","without the film nothing happens");Application.Streams=false;
+ // The film itself: every shot and act has what it needs
+ var film=System.Text.Json.JsonDocument.Parse(File.ReadAllText(G+"Nightmare/Sol.json")).RootElement;var cast=film.GetProperty("cast").EnumerateArray().Select(c=>c.GetProperty("id").GetString()).ToHashSet();int lines=0;bool fits=true;
+ foreach(var shot in film.GetProperty("shots").EnumerateArray()){foreach(var p in shot.GetProperty("place").EnumerateArray())fits&=cast.Contains(p.GetProperty("id").GetString());if(!shot.TryGetProperty("lines",out var said))continue;foreach(var l in said.EnumerateArray()){fits&=cast.Contains(l.GetProperty("who").GetString());int pages=l.GetProperty("text").GetString().Split('|').Length;if(!l.TryGetProperty("clip",out var clip))continue;lines++;fits&=File.Exists(G+"Nightmare/"+clip.GetString()+".mp3")&&l.GetProperty("turns").GetArrayLength()==pages-1;float at=0;foreach(var t in l.GetProperty("turns").EnumerateArray()){fits&=t.GetSingle()>at;at=t.GetSingle();}}}
+ Must(fits&&lines==10,$"the film has {lines} recordings and everybody it names");}
 static void Mountain(string[] a){string w=a.Length>1?a[1]:"";float skill=a.Length>2?float.Parse(a[2]):.6f;int seed=a.Length>3?int.Parse(a[3]):5;
- if(w==""||w=="floors")Floors_();if(w==""||w=="way")Way_();if(w==""||w=="guild")Guild_Fights();if(w==""||w=="climb")Climb_(skill,seed);if(w==""||w=="throne")Throne_(skill,seed,w==""||a.Length<3);}
+ if(w==""||w=="floors")Floors_();if(w==""||w=="way")Way_();if(w==""||w=="guild")Guild_Fights();if(w==""||w=="talk")Talk_(seed);if(w==""||w=="sol")Sol_();if(w==""||w=="climb")Climb_(skill,seed);if(w==""||w=="throne")Throne_(skill,seed,w==""||a.Length<3);}
 }}

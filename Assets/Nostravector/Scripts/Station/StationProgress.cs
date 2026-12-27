@@ -41,6 +41,8 @@ namespace Nostravector
         public bool mountain, khazglar;
         /// <summary>How many of the eight floors inside it they have cleared.</summary>
         public int climbed;
+        /// <summary>Chapter III: Thomas Hawthorne has come down on Mars, and says that Sol is his. NightmareDirector.cs sets it.</summary>
+        public bool imperarch;
         /// <summary>Chapter III: Thomas Hawthorne is beaten, and the ridge is behind the main menu again. Nothing sets it yet; his last fight will.</summary>
         public bool hawthorneBeaten;
         /// <summary>They were out in the world before there was a ferry to take, so nothing is closed behind them again.</summary>

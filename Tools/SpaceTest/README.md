@@ -14,3 +14,4 @@ In this folder, with .NET 8:
 `new`: residents who are made in the middle of the game, and who comes along when an older save is loaded.
 
 `mountain`: Khazglar on Olympus Mons. `mountain guild` for the residents' part in the fights; `GUILD=6` takes that many of them along on `mountain climb` and `mountain throne`.
+`mountain talk` for what the companions say in those fights and how often, `mountain sol` for when Hawthorne comes down on Mars and whether his film has all its recordings.

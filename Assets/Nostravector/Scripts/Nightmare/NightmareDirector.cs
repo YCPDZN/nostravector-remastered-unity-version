@@ -35,6 +35,8 @@ namespace Nostravector
         public const string PreviewFilm = Preview + ".Film";
         /// <summary>The trial in the House of Commons, at the end of Chapter II.</summary>
         public const string Trial = "Trial";
+        /// <summary>Thomas Hawthorne on Mars, once they have come out of Olympus Mons with Khazglar.</summary>
+        public const string Sol = "Sol";
         string showing;
 
         /// <summary>This wanderer still has it before them. Whatever takes them out into space in Chapter III asks, and loads Here.</summary>
@@ -49,7 +51,7 @@ namespace Nostravector
 
         /// <summary>The cards, and the flash of a cut. A nightmare can have others.</summary>
         Color ink = new Color(0.86f, 0.13f, 0.09f), flare = new Color(1f, 0.16f, 0.07f);
-        static readonly Color Fire = new Color(0.42f, 1f, 0.10f), Falling = new Color(1f, 0.10f, 0.16f), Blast = new Color(1f, 0.48f, 0.16f), Alarm = new Color(1f, 0.08f, 0.05f), White = new Color(1f, 0.95f, 0.86f);
+        static readonly Color Fire = new Color(0.42f, 1f, 0.10f), Falling = new Color(1f, 0.10f, 0.16f), Blast = new Color(1f, 0.48f, 0.16f), Alarm = new Color(1f, 0.08f, 0.05f), White = new Color(1f, 0.95f, 0.86f), Violet_ = new Color(0.63f, 0.44f, 1f);
         static readonly int StarsId = Shader.PropertyToID("_Stars");
         const float Knees = 0.45f, Fallen = 0.75f;
 
@@ -82,6 +84,9 @@ namespace Nostravector
             public float locking, spark, rest;
             public Part bound;
             public bool still;
+            /// <summary>An arm goes up, and how far it has come.</summary>
+            public bool lifts;
+            public float lifted;
             /// <summary>Where they turn to, whether they go down on a knee, and whether what brings them down draws blood.</summary>
             public float? facing;
             public bool bowing, unhurt, rising;
@@ -102,7 +107,7 @@ namespace Nostravector
         NightmareSets.Mood mood;
         PrologueActor wanderer, orion, nico;
         Blood blood;
-        Motes green, crimson, gold, violet, ember;
+        Motes green, crimson, gold, violet, ember, arrival;
         Light lava;
         Rift rift;
         Aurora aurora;
@@ -206,6 +211,8 @@ namespace Nostravector
                 if (Array.Exists(file.shots, s => Array.Exists(s.acts, a => a.act == "stars"))) starfall = Starfall.Begin(transform, NightmareMagic.Light_, Landed);
             }
 
+            if (Array.Exists(file.shots, s => Array.Exists(s.acts, a => a.act == "ranks"))) arrival = Motes.Begin(transform, Violet_, 420, "Arrivals");
+
             Crowd.From(catalog);
             wanderer = PrologueActor.Cast("The wanderer", save.look, catalog, transform);
             orion = Friend("orion");
@@ -265,7 +272,7 @@ namespace Nostravector
             {
                 Enum.TryParse(role.species, out Species kind);
                 var look = new WandererLook { species = kind, gender = role.female ? Gender.Female : Gender.Male, beard = role.beard, hair = role.hair, skin = role.skin };
-                if (role.army.Length > 0) look = catalog.Soldier(role.who.Length > 0 ? role.who : role.id, role.army, false, look.gender);
+                if (role.army.Length > 0) look = catalog.Soldier(role.who.Length > 0 ? role.who : role.id, role.army, role.goggles, look.gender);
                 else if (role.outfit.Length > 0)
                 {
                     var wardrobe = catalog[kind].WardrobeFor(look);
@@ -275,7 +282,13 @@ namespace Nostravector
                 }
                 actor = PrologueActor.Cast(role.who.Length > 0 ? role.who : role.id, look, catalog, transform);
                 if (ColorUtility.TryParseHtmlString(role.armour, out var cloth) && ColorUtility.TryParseHtmlString(role.trim, out var hem)) actor.Body.Dye(cloth, hem);
-                actor.Body.WearCape(false);
+                bool caped = ColorUtility.TryParseHtmlString(role.cape, out var wool);
+                actor.Body.WearCape(caped);
+                if (caped)
+                {
+                    actor.Body.WearCape(Resources.Load<GameObject>("Menu/HawthorneCape").GetComponentInChildren<MeshFilter>(true).sharedMesh);
+                    actor.Body.DyeCape(wool);
+                }
             }
             if (role.arms.Length > 0) actor.Wield(role.arms);
             if (role.shade) actor.Body.Redact(true);
@@ -395,6 +408,7 @@ namespace Nostravector
             if (!rehearsal)
             {
                 if (showing == Trial) save.station.tried = true;
+                else if (showing == Sol) save.station.imperarch = true;
                 else save.station.nightmare = true;
                 SaveSystem.Write(save);
             }
@@ -580,6 +594,8 @@ namespace Nostravector
             bool card = shot.big.Length > 0;
             if (card) ui.Card(shot.small, shot.big, ink); else ui.Chapter(false);
             foreach (var place in shot.place) if (parts.TryGetValue(place.id, out var p)) Put(p, place);
+            // Whoever comes out of the light later is not there yet.
+            foreach (var act in shot.acts) if (act.act == "ranks") foreach (var p in parts.Values) if (Ranked(p, act)) { p.actor.gameObject.SetActive(false); if (p.gun != null) p.gun.gameObject.SetActive(false); }
             if (magic != null && parts.TryGetValue(shot.light, out var blessed)) magic.Shine(() => blessed.actor.ground, true);
             float length = shot.lines.Length == 0 ? shot.seconds : 0f;
             var clips = new AudioClip[shot.lines.Length];
@@ -593,8 +609,8 @@ namespace Nostravector
             if (file.plain) { jolt = red = 0f; }
             else if (same) { Sound(swing, 0.16f); jolt = 0.12f; red = 0f; }
             else Cut(0.35f);
-            heartRate = file.plain ? 0f : file.gentle ? 1.1f : 1.62f;
-            dreaming = file.plain ? 0.35f : 1f;
+            heartRate = file.plain ? file.pulse : file.gentle ? 1.1f : 1.62f;
+            dreaming = file.plain ? file.haze : 1f;
 
             if (shot.lines.Length == 0)
             {
@@ -625,7 +641,7 @@ namespace Nostravector
                 var due = Array.FindAll(shot.acts, a => a.line == n);
                 Array.Sort(due, (a, b) => When(a).CompareTo(When(b)));
                 if (speaker != null) speaker.speaking = true;
-                yield return Say(speaker?.role.who ?? (heard.TryGetValue(line.who, out var unseen) ? unseen : ""), line.text, clips[i], speaker?.actor.Body, line.pause, t =>
+                yield return Say(speaker?.role.who ?? (heard.TryGetValue(line.who, out var unseen) ? unseen : ""), line.text, clips[i], speaker?.actor.Body, line.pause, line.turns, t =>
                 {
                     while (done < due.Length && t >= When(due[done])) Do(due[done++]);
                     if (line.loud) jolt = Mathf.Max(jolt, 0.14f + 0.10f * Mathf.PerlinNoise(t * 9f, 3f));
@@ -655,7 +671,8 @@ namespace Nostravector
             p.locking = 0f;
             p.bound = null;
             p.facing = null;
-            p.bowing = p.unhurt = p.rising = false;
+            p.bowing = p.unhurt = p.rising = p.lifts = false;
+            p.lifted = 0f;
             a.raise = 0f;
             if (p.gun != null) p.gun.gameObject.SetActive(!place.bare && place.pose != "sky");
             p.rest = Random.Range(0.1f, 0.9f);
@@ -733,6 +750,12 @@ namespace Nostravector
                 a.headYaw += place.turn;
             }
             Gesture(p, dt);
+            if (p.lifts)
+            {
+                p.lifted = Mathf.MoveTowards(p.lifted, 1f, dt / 0.26f);
+                a.raise = 0f;
+                a.rightArm = (new Vector3(-162f, 0f, 9f), new Vector3(-14f, 0f, 0f), Mathf.SmoothStep(0f, 1f, p.lifted));
+            }
             bool up = p.raised || place.pose == "aloft";
             a.aloft = Mathf.MoveTowards(a.aloft, up ? 1f : 0f, dt / (up ? 0.32f : 0.14f));
             if (magic != null) Duel(p, dt);
@@ -887,11 +910,13 @@ namespace Nostravector
         {
             var a = p.actor;
             if (p.gun != null && p.gun.gameObject.activeSelf)
-                p.gun.SetPositionAndRotation(a.Palm, Quaternion.Euler(0f, a.yaw, 0f) * (p.place.pose == "aim" ? Quaternion.Euler(-3f, 0f, 0f) : Quaternion.Euler(34f, -58f, 0f)));
+                p.gun.SetPositionAndRotation(a.Palm, Quaternion.Euler(0f, a.yaw, 0f) * (p.place.pose == "aim" ? Quaternion.Euler(-3f, 0f, 0f) : Quaternion.Slerp(Quaternion.Euler(34f, -58f, 0f), Quaternion.Euler(-80f, 0f, 0f), p.lifted)));
             if (p.child == null || !p.child.gameObject.activeSelf) return;
             Vector3 l = a.PalmOf("L", new Vector3(0f, -0.6f, 0f)), r = a.PalmOf("R", new Vector3(0f, -0.6f, 0f));
             p.child.SetPositionAndRotation(Vector3.Lerp(l, r, 0.5f) + new Vector3(0f, 0.10f, 0f) - a.transform.forward * 0.03f, Quaternion.LookRotation(a.transform.forward, Vector3.up) * Quaternion.Euler(-14f, 0f, 12f));
         }
+
+        static bool Ranked(Part p, NightmareFile.Act act) => p.place != null && p.role.id.StartsWith(act.whom, StringComparison.Ordinal);
 
         void Do(NightmareFile.Act act)
         {
@@ -931,6 +956,35 @@ namespace Nostravector
                 if (sets.TryGetValue(before, out var house) && house.GetComponentInChildren<Portal>() is Portal doors) doors.Open();
                 Sound(smash, 0.8f); Sound(thud, 1f);
                 jolt = Mathf.Max(jolt, 0.8f);
+                return;
+            }
+            if (act.act == "thunder")
+            {
+                if (sets.TryGetValue(before, out var plain) && plain.GetComponentInChildren<Tempest>() is Tempest storm) storm.Strike();
+                bool blinds = act.whom == "white";
+                Sound(thud, 1f);
+                if (blinds) { Sound(smash, 0.9f); Sound(warp, 0.7f); glare = 1.1f * Calm; }
+                jolt = Mathf.Max(jolt, blinds ? 1f : 0.45f);
+                red = Mathf.Max(red, (blinds ? 1f : 0.38f) * Calm);
+                flash = blinds ? White : flare;
+                return;
+            }
+            if (act.act == "ranks" || act.act == "fists")
+            {
+                bool any = false;
+                foreach (var man in parts.Values)
+                {
+                    if (!Ranked(man, act) || act.act == "fists" && !man.actor.gameObject.activeSelf) continue;
+                    any = true;
+                    if (act.act == "fists") { man.lifts = true; continue; }
+                    man.actor.gameObject.SetActive(true);
+                    if (man.gun != null) man.gun.gameObject.SetActive(!man.place.bare);
+                    arrival?.Burst(man.actor.ground + new Vector3(0f, 1f, 0f), 12, 2.4f, 0.7f, 0.05f, 0.9f);
+                }
+                if (!any) return;
+                Sound(thud, 0.9f);
+                if (act.act == "ranks") { Sound(warp, 0.35f); red = Mathf.Max(red, 0.26f * Calm); flash = Violet_; }
+                jolt = Mathf.Max(jolt, 0.35f);
                 return;
             }
             if (act.act == "press")
@@ -1625,6 +1679,7 @@ namespace Nostravector
             crimson?.Quench();
             gold?.Quench();
             violet?.Quench();
+            arrival?.Quench();
             magic?.End();
             stage = null;
         }
@@ -1665,22 +1720,39 @@ namespace Nostravector
 
         static float Length(AudioClip clip, string text) => clip != null ? clip.length : text.Length * 0.058f + 1.1f;
 
-        IEnumerator Say(string who, string text, AudioClip clip, WandererBody face, float pause, Action<float> each = null)
+        IEnumerator Say(string who, string text, AudioClip clip, WandererBody face, float pause, Action<float> each = null) => Say(who, text, clip, face, pause, null, each);
+
+        /// <summary>A long speech has its words page by page, each from its own second of the recording on.</summary>
+        IEnumerator Say(string who, string text, AudioClip clip, WandererBody face, float pause, float[] turns, Action<float> each)
         {
-            float length = Length(clip, text), rate = Mathf.Clamp(length * 0.82f / text.Length, 0.012f, 0.055f);
+            var pages = text.Split('|');
+            text = text.Replace('|', ' ');
+            float length = Length(clip, text);
+            float Begins(int i) => i == 0 ? 0f : i >= pages.Length ? length : turns != null && i <= turns.Length ? turns[i - 1] : length * i / pages.Length;
             if (clip != null) { voice.clip = clip; voice.volume = GameSettings.Master; voice.Play(); }
             if (face != null) face.Speak(voice, text, length);
             ui.Speak(who);
             next = false;
+            int page = 0;
             for (float t = 0f; t < length + pause && !skip; t += Time.deltaTime)
             {
+                while (page + 1 < pages.Length && t >= Begins(page + 1)) page++;
+                string words = pages[page];
+                float begun = Begins(page), rate = Mathf.Clamp((Begins(page + 1) - begun) * 0.82f / words.Length, 0.012f, 0.055f);
                 if (next)
                 {
                     next = false;
-                    if (t >= text.Length * rate) break;
-                    t = text.Length * rate;
+                    if (t - begun < words.Length * rate) t = begun + words.Length * rate;
+                    else if (page + 1 >= pages.Length) break;
+                    else
+                    {
+                        // On to the next page, and the voice with it
+                        t = Begins(page + 1);
+                        if (voice.isPlaying) voice.time = Mathf.Min(t, length - 0.05f);
+                        continue;
+                    }
                 }
-                ui.Type(text, (int)(t / rate));
+                ui.Type(words, (int)((t - begun) / rate));
                 each?.Invoke(t);
                 yield return null;
             }

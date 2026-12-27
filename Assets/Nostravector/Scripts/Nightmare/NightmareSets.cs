@@ -7,7 +7,7 @@ namespace Nostravector
     /// Alphinos on Aridaxx, Obra-Spira before and after, a world of the Rim, a rock over Obra-Spira, a world of the Conqrix Empire, a city
     /// of the Grob that is being purged, and the cabin in which the wanderer wakes up. Thrones are at -z; the hole, the galaxy and the
     /// burning world are there too. The war that the Humans remember is in NightmareWar.cs, what the Grek see in
-    /// NightmareProphecy.cs, Steca and Mintropolis in NightmareScourge.cs, the sea of Mars in NightmareShore.cs, and the House of Commons in NightmareTrial.cs.
+    /// NightmareProphecy.cs, Steca and Mintropolis in NightmareScourge.cs, the sea of Mars in NightmareShore.cs, the House of Commons in NightmareTrial.cs, and the plain where Hawthorne lands in NightmareSol.cs.
     /// </summary>
     public static partial class NightmareSets
     {
@@ -85,7 +85,7 @@ namespace Nostravector
                 key = new Color(0.94f, 0.95f, 1f), rim = new Color(0.42f, 0.88f, 1f), other = new Color(0.72f, 0.44f, 1f), power = 1.25f, rims = 52f, stars = 1.7f
             };
 
-        public static Mood Of(string set) => MoodOfGrob(set) ?? MoodOfShore(set) ?? MoodOfTrial(set) ?? set switch { Eris => Ice, Citadel => Court, Conqrix => Young, Purge => Pyres, Carax => Fields, Alphinos => Hall, Spira => Throne_, Fallen => Lost, Rim => Evening, Rock_ => Dark_,
+        public static Mood Of(string set) => MoodOfGrob(set) ?? MoodOfShore(set) ?? MoodOfTrial(set) ?? MoodOfSol(set) ?? set switch { Eris => Ice, Citadel => Court, Conqrix => Young, Purge => Pyres, Carax => Fields, Alphinos => Hall, Spira => Throne_, Fallen => Lost, Rim => Evening, Rock_ => Dark_,
             Nowhere => Nothing, London => Blitz, Dover => Moonlit, Beach => Grey, Wreck => Grey, Normandy => Summer, Kaliningrad => Winter, Harbin => Neon, Stars => Void_, Black => Conquest, Shards => Glazed, Invasion => Plains, Tribes => Free, Landed => Free, Empire => Bound, Mintropolis => Forge, Breach => Forge, Vigil => Forge, Quenched => Extinct, _ => Ship };
 
         static readonly Color Soil = Items.Hex(0x4A2C17), Rock = Items.Hex(0x33200F), Shell = Items.Hex(0x6B5D4C), Stone = Items.Hex(0x3C3540), Pale = Items.Hex(0x6A6070), Gold = Items.Hex(0xB98532),
@@ -118,7 +118,7 @@ namespace Nostravector
             else if (set == Stars) DrawStars(pen);
             else if (set == Black) DrawBlack(pen);
             else if (set == Shards) DrawShards(pen);
-            else if (!DrawScourge(pen, set) && !DrawTribal(pen, set) && !DrawGrob(pen, set) && !DrawShore(pen, set) && !DrawTrial(pen, set)) DrawCabin(pen);
+            else if (!DrawScourge(pen, set) && !DrawTribal(pen, set) && !DrawGrob(pen, set) && !DrawShore(pen, set) && !DrawTrial(pen, set) && !DrawSol(pen, set)) DrawCabin(pen);
             // Indoors only people throw shadows: the key light comes from behind the camera, straight through the roof.
             Shown.Under(root, pen, set, set == Carax);
             Crowd.Begin(root, Posts);
@@ -130,6 +130,7 @@ namespace Nostravector
             Awaken(root, set);
             Lap(root, set);
             Convene(root, set);
+            Land_(root, set);
             if (set == Cabin) Earth(root);
             if (set == Spira || set == Fallen) Galaxy(root, new Vector3(-14f, 46f, -95f), set == Spira ? 82f : 60f, -23f);
             if (set == Fallen)

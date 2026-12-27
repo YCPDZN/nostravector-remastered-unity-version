@@ -215,6 +215,7 @@ namespace Nostravector
                 ui.Notice("YOU ARE STANDING ON", w.name.ToUpperInvariant(), 7f, string.Join("  \u00b7  ", new[] { w.type, w.weather, w.Temperature }.Where(t => !string.IsNullOrEmpty(t))) + (Hamlet.Lived(w, b.relief) ? "\n" + Populace.About(Populace.Realm(w)) : "") + (Mobile.On ? "" : "\nSpace jumps, and hold it to fly.  Shift runs.  E picks things up\nB builds.  G gives your companions orders"));
                 Snapshot();
             }
+            Omens(b);
         }
 
         /// <summary>Turns everything so that this direction of the world points up, and as little as possible otherwise.</summary>

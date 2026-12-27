@@ -511,7 +511,7 @@ namespace Nostravector
         {
             sinceLine += dt;
             if (speaker == null) return;
-            if (busy() || Held) { voice.Stop(); speaker = null; return; }        // the box is theirs now
+            if (busy() || Held || Absent) { voice.Stop(); speaker = null; return; }        // the box is theirs now
             spoken += Time.unscaledDeltaTime;
             ui.Type(words, (int)(spoken / rate));
             if (spoken < length + 0.8f) return;
@@ -522,8 +522,16 @@ namespace Nostravector
         // ------------------------------------------------------------ in a fight
 
         bool fighting, over, low, hurt;
-        float since, began = -99f, cheered = -99f;
-        readonly Dictionary<Companion, float> lastLine = new Dictionary<Companion, float>();
+        float since;
+
+        /// <summary>
+        /// When somebody last said something in a fight, by whose line it was and which. On the next floor, or the next world, there is another
+        /// Party with the same people in it, and they still know what they have just said.
+        /// </summary>
+        static readonly Dictionary<string, float> uttered = new Dictionary<string, float>();
+        const string Opened = "opened", Cheered = "cheered", Any = "anybody";
+        static float Ago(string what) => uttered.TryGetValue(what, out float when) && when <= Time.time ? Time.time - when : 9999f;
+        static void Now(string what) => uttered[what] = Time.time;
 
         /// <summary>
         /// Watches a bout and lets somebody say the line for each of its moments. Whoever fights the player speaks of themselves; whoever
@@ -536,12 +544,12 @@ namespace Nostravector
             var rival = All.FirstOrDefault(c => c.sparring);
             since += dt;
             // An opening line at most once a minute, whoever it comes from.
-            if (since - dt < 0.4f && since >= 0.4f && Time.time - began > Minute && Utter(Moment.Begins, rival ?? Watcher())) began = Time.time;
+            if (since - dt < 0.4f && since >= 0.4f && Ago(Opened) > Minute && Utter(Moment.Begins, rival ?? Watcher())) Now(Opened);
             if (bout.Over && !over)
             {
                 over = true;
                 if (rival != null) { if (!bout.Won) Utter(Moment.Fells, rival, true); }
-                else if (bout.Won && since > Real && Time.time - cheered > Minute && Utter(Moment.Won, Watcher(), true)) cheered = Time.time;
+                else if (bout.Won && since > Real && Ago(Cheered) > Minute && Utter(Moment.Won, Watcher(), true)) Now(Cheered);
                 return;
             }
             if (!bout.Fighting) return;
@@ -552,17 +560,84 @@ namespace Nostravector
         Companion Watcher()
         {
             var near = All.Where(c => c.Near && !c.sparring).ToList();
-            return near.Count == 0 ? null : near.OrderBy(c => lastLine.TryGetValue(c, out float when) ? when : Random.value - 9999f).First();
+            return near.Count == 0 ? null : near.OrderByDescending(c => Ago(c.file.id) + Random.value * 0.01f).First();
         }
 
         /// <param name="pressing">It cannot wait for the pause between two lines, only for the line itself.</param>
         bool Utter(Moment moment, Companion who, bool pressing = false)
         {
-            if (who == null || speaker != null || !pressing && (sinceLine < Between || lastLine.TryGetValue(who, out float when) && Time.time - when < Again)) return false;
-            lastLine[who] = Time.time;
+            if (who == null || speaker != null || !pressing && (Mathf.Min(sinceLine, Ago(Any)) < Between || Ago(who.file.id) < Again)) return false;
+            Now(who.file.id);
+            Now(Any);
             var (text, recording) = who.file.Says(moment, who.Nature);
             Say(who, text, recording);
             return true;
+        }
+
+        // ------------------------------------------------------------ in a fight that is not for practice
+
+        /// <summary>Seconds of peace before a fight counts as over, how long it has to have been one to be worth a word, and how long somebody waits before they say the same thing about another blow.</summary>
+        const float Calm = 1.6f, Worth = 5f, Rare = 40f;
+        bool battle, called, sinking;
+        int fell;
+        float battled, calmed;
+        bool Free => speaker == null && !busy() && !Held && !Absent;
+
+        /// <summary>
+        /// Those who came along fight for their lives here, and not in a bout: against the creatures of Olympus Mons, against the hermit, in New
+        /// London, among the lions. Told every frame whether there is anything left to fight, and how much the player has left, 0 to 1.
+        /// </summary>
+        /// <param name="opens">Somebody says a word when it begins.</param>
+        /// <param name="closes">And when it is over, if they have won.</param>
+        public void Battle(bool on, float mine, float dt, bool opens = true, bool closes = true)
+        {
+            if (!on && !battle) return;
+            if (on)
+            {
+                if (!battle) { battle = true; called = sinking = false; fell = 0; battled = 0f; }
+                calmed = 0f;
+                battled += dt;
+                if (mine > 0.7f) sinking = false;
+                if (!Free) return;
+                if (!sinking && mine < 0.3f) { sinking = Utter(Moment.Trouble, Watcher(), true); return; }
+                // Whoever has not found the moment by then keeps it to themselves.
+                if (opens && !called && battled >= 0.4f && battled < 3f && Ago(Opened) > Minute && Utter(Moment.Begins, Watcher())) { called = true; Now(Opened); }
+                return;
+            }
+            if ((calmed += dt) < Calm) return;
+            bool won = closes && fell > 0 && battled > Worth && Ago(Cheered) > Minute;
+            if (won && Free && Utter(Moment.Won, Watcher(), true)) { Now(Cheered); won = false; }
+            // The last word waits a little for whoever is still talking.
+            if (!won || calmed > 6f) battle = false;
+        }
+
+        /// <summary>Something in such a fight has gone down, by the hand of one of them or, without one, of anybody else.</summary>
+        public void Felled(Companion by)
+        {
+            fell++;
+            Cry(Moment.Fells, by);
+        }
+
+        /// <summary>One of them was hit in such a fight.</summary>
+        public void Wounded(Companion who) => Cry(Moment.Hurt, who);
+
+        void Cry(Moment moment, Companion who)
+        {
+            string what = who == null ? null : who.file.id + "." + moment;
+            if (who == null || !battle || !Free || Ago(what) < Rare) return;
+            if (Utter(moment, who)) Now(what);
+        }
+
+        /// <summary>Whoever is talking stops, because somebody else has something to say.</summary>
+        /// <param name="over">The fight is over as well, and nobody has won it.</param>
+        public void Hush(bool over = false)
+        {
+            if (over) battle = false;
+            if (speaker == null) return;
+            voice.Stop();
+            speaker.who.actor.Body.Hush();
+            speaker = null;
+            ui.Hush();
         }
     }
 }
