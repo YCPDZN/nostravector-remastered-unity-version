@@ -537,7 +537,14 @@
 }
 
 .view--files .row--wide > .row__control {
-    width: 720px;
+    width: 880px;
+}
+
+/* Seven sections in one line, none of them broken in two */
+.view--files .chip {
+    flex-shrink: 0;
+    margin-right: 22px;
+    white-space: nowrap;
 }
 
 .view--file {
@@ -556,7 +563,7 @@
 
 .files {
     margin-top: 14px;
-    height: 378px;
+    height: 452px;
 }
 
 .file-item {

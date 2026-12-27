@@ -643,7 +643,7 @@
       "voice": "PbcJosiah",
       "arms": "weapon.axe.office",
       "level": 40,
-      "about": "Josiah Richards spent decades as the quiet machinery of British government. As Cabinet Secretary he headed a civil service of more than half a million people: the man every minister relied on and almost no voter could name. In 2025 AD, in a timeline that no longer exists, he stopped serving power and took it. He fused the office of Cabinet Secretary with that of Prime Minister and made himself the first Prime Secretary of the United Kingdom. His rule was meticulous, bloodless on paper and absolute in practice.\n\nThen his wife, Emma Richards, died because of the actions of his own deputy, Peter Chambers. Grief did not break Josiah; it gave him a purpose. He reset everything, from the Earth to the furthest reaches of the Laniakea Supercluster, and the universe you know is what came after.\n\nIn a fight he wields golden chains, polished and ceremonial, like a chain of office turned into a weapon.",
+      "about": "Josiah Richards spent decades as the quiet machinery of British government. As Cabinet Secretary he headed a civil service of more than half a million people: the man every minister relied on and almost no voter could name. In 2025 AD, in a timeline that no longer exists, he stopped serving power and took it. He fused the office of Cabinet Secretary with that of Prime Minister and made himself the first Prime Secretary of the United Kingdom. His rule was meticulous, bloodless on paper and absolute in practice.",
       "orders": [
         "Mining. Not in my job description, but noted.",
         "I’ll survey the area. Thoroughly. I don’t do anything by halves.",
@@ -680,7 +680,7 @@
       "voice": "PbcPeter",
       "arms": "weapon.spear.deputy",
       "level": 30,
-      "about": "Peter Chambers began as a Grade 7 civil servant: senior enough to see how power really worked, junior enough to resent every rung above him. He rose under his manager, Josiah Richards, and the higher Josiah climbed, the more closely Peter studied him: his habits, his allies, his blind spots.\n\nWhen Josiah made himself Prime Secretary, Peter stood beside him as Deputy, smiling through the briefings while quietly drafting his own succession. His scheming to take the title from Josiah set off the chain of events that cost Emma Richards her life, and with it the old timeline itself. Whether he regrets any of it is anyone’s guess.\n\nPeter fights with a rifle: patient, precise and from a distance, the way he has always preferred to do his damage.",
+      "about": "Peter Chambers began as a Grade 7 civil servant: senior enough to see how power really worked, junior enough to resent every rung above him. He rose under his manager, Josiah Richards, and the higher Josiah climbed, the more closely Peter studied him: his habits, his allies, his blind spots.",
       "orders": [
         "Fine. I’ll get my hands dirty. For a change.",
         "I’ll slip off and have a look. Nobody ever notices me go.",
@@ -717,7 +717,7 @@
       "voice": "PbcGareth",
       "arms": "weapon.sword.triplicate",
       "level": 18,
-      "about": "Gareth Williams is a Grade 7 civil servant from Uxbridge, and living proof that rank and coordination have nothing to do with each other. He trips on stairs, walks into glass doors, traps his fingers in filing cabinets and has filed more workplace-injury forms than anyone else in his department, several of them about the same staircase.\n\nHe is cheerful, loyal and almost impossible to keep upright. Yet put a pistol in each of his hands and something changes. Gareth fights dual-wielding, both guns blazing, and somehow the shots land where they should even when Gareth himself does not. His colleagues are still arguing about whether it is skill or extraordinary luck.",
+      "about": "Gareth Williams is a Grade 7 civil servant from Uxbridge, and living proof that rank and coordination have nothing to do with each other. He trips on stairs, walks into glass doors, traps his fingers in filing cabinets and has filed more workplace-injury forms than anyone else in his department, several of them about the same staircase.",
       "orders": [
         "Mining! Right! Pickaxe… pickaxe… found it!",
         "Off exploring! I’ll fill in a report when I get back.",
@@ -754,7 +754,7 @@
       "voice": "PbcKevin",
       "arms": "weapon.axe.debt",
       "level": 32,
-      "about": "Kevin Murderhorn grew up in Camden’s emo scene: black fringe, black nails, black everything. That might have been the whole story, until his path took him to Japan and into the service of the Juko Zaibatsu.\n\nIn 2004 AD a member of the Yakuza cornered him, and Kevin walked away owing a life debt, one that has owned him ever since. Four years later, in 2008 AD, he was behind a campaign of violent terrorism in Chicago.\n\nBehind the black cloth mask he is soft-spoken, unreadable and unnervingly calm. He fights with black chains, heavy and silent, swung with the patience of someone who has spent his whole life paying off a debt.",
+      "about": "Kevin Murderhorn grew up in Camden’s emo scene: black fringe, black nails, black everything. That might have been the whole story, until his path took him to Japan and into the service of the Juko Zaibatsu.",
       "orders": [
         "Mining. Hit it till it breaks. That one I know how to do.",
         "I’ll go and look. The chains could use the walk.",

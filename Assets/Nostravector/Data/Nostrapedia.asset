@@ -15,6 +15,7 @@ MonoBehaviour:
   declassifyAll: 0
   sections:
   - title: Leaders
+    later: 
     secret: 0
     entries:
     - id: vishara
@@ -22,6 +23,8 @@ MonoBehaviour:
       title: Matriarch of Eris
       chapter: 3
       body: {fileID: 4950958743717925362, guid: e64d56c200143a32a9ef0bbe9fe13c27, type: 3}
+      when: 
+      needs: 
       stance: Bound by oaths older than most stars. Vishara keeps her word, protects the balance and rarely takes sides, but once she does, she never breaks faith.
       facts:
       - label: Species
@@ -51,6 +54,8 @@ MonoBehaviour:
       title: Emperor of the Chompy Empire
       chapter: 3
       body: {fileID: 1254619750895615680, guid: 522d122e06896e6642c0aa4ffed0d24b, type: 3}
+      when: 
+      needs: 
       stance: A tyrant who chose to become something better. Hak no longer trusts thrones or rules to make people good, so he does what is right himself, whatever the cost.
       facts:
       - label: Species
@@ -83,6 +88,8 @@ MonoBehaviour:
       title: President of the Human Federation of Sol
       chapter: 3
       body: {fileID: 3167532536285595654, guid: 7f7b91844ba0cb88fdec6f1a53cb215b, type: 3}
+      when: 
+      needs: 
       stance: A believer in rules made fairly and kept for everyone. Darius thinks the Federation is only worth defending if it lives up to its own laws.
       facts:
       - label: Species
@@ -109,6 +116,8 @@ MonoBehaviour:
       title: High Hierarch of the Grek
       chapter: 3
       body: {fileID: 6840945941156229285, guid: 75e5f2ae6969dd344a6d932e82283d1d, type: 3}
+      when: 
+      needs: 
       stance: "Devout, disciplined and certain. Am-Grek follows Archamus\u2019s law to the letter, and the subjugation of the Catharsis shows that his law is not always kind."
       facts:
       - label: Species
@@ -147,6 +156,8 @@ MonoBehaviour:
       title: First Consul of the Republic of Timpur
       chapter: 3
       body: {fileID: 6641592090510232419, guid: d8cec2dba40f5d548b8850468985ccd3, type: 3}
+      when: 
+      needs: 
       stance: "A constitutionalist to the bone. Timpur IV keeps the Republic\u2019s laws to the letter, even the ones that bind it to Aridaxx, because he believes a law broken once is never whole again."
       facts:
       - label: Also called
@@ -184,6 +195,8 @@ MonoBehaviour:
       title: Leader of the Hamadalians of Mars
       chapter: 3
       body: {fileID: 3934275501290431250, guid: 2fee22885d5f2cc419b41c9e4354ff6d, type: 3}
+      when: 
+      needs: 
       stance: 'Order, ranks and tribute. Flandra keeps every law on Mars, and he can afford to: he wrote them.'
       facts:
       - label: Species
@@ -216,6 +229,8 @@ MonoBehaviour:
       title: Leader of the Hamadalians of Mars
       chapter: 3
       body: {fileID: 4348057304585483610, guid: 774ca29d234af7c43aac4f8cede01d16, type: 3}
+      when: 
+      needs: 
       stance: Himself first, his brother second, and there is no third. Flacario smiles, counts every drop, and sells it back to you.
       facts:
       - label: Species
@@ -248,6 +263,8 @@ MonoBehaviour:
       title: Demon King of the Minotaurus Scourge
       chapter: 3
       body: {fileID: 9012212659331048737, guid: b1343bc527afaeb4690ba8a4cb3d6b18, type: 3}
+      when: 
+      needs: 
       stance: Conquest, fire and an excellent memory. Horpmala respects whoever is still standing after he has hit them, and nobody else.
       facts:
       - label: Species
@@ -278,6 +295,8 @@ MonoBehaviour:
       title: Last leader of the Grob Robotic Collective
       chapter: 3
       body: {fileID: 2478697219242959986, guid: 8332ef1e8c784294897c80d8d2f2fb5f, type: 3}
+      when: 
+      needs: 
       stance: A machine-king who lost everything and kept his patience. Javek will fight beside you, and nobody, perhaps not even Javek, knows how long that will last.
       facts:
       - label: Species
@@ -306,6 +325,7 @@ MonoBehaviour:
       - At Steca, Shakhak Chompjak broke him. Javek was not destroyed. He went into hiding, and Chompy legend insists that he never stopped planning his return. Javek finds this very flattering, and says that mostly he read.
       - He was never entirely a machine. One arm is steel and the other is flesh, as if to remind himself of something, and beside the red optical sensor there is a green eye that misses even less. Why he would walk with a wanderer is a question he answers politely, and never the same way twice.
   - title: Companions
+    later: 
     secret: 0
     entries:
     - id: orion
@@ -313,6 +333,8 @@ MonoBehaviour:
       title: Veteran and father
       chapter: 2
       body: {fileID: 2416604935300575175, guid: d0ea019409c9664940d972f95579ebd7, type: 3}
+      when: 
+      needs: 
       stance: Kind, stubborn and allergic to orders. Orion does the right thing, and he rarely asks permission first.
       facts:
       - label: Species
@@ -334,6 +356,8 @@ MonoBehaviour:
       title: Lady Luck
       chapter: 2
       body: {fileID: 6060319374459721324, guid: 57b973290ed34fd1ad075049ded63f79, type: 3}
+      when: 
+      needs: 
       stance: Warm, quick and stubbornly hopeful. Nico has already lost one century; she does not intend to waste this one.
       facts:
       - label: Species
@@ -357,6 +381,8 @@ MonoBehaviour:
       title: MC Irie
       chapter: 3
       body: {fileID: 4743135863184553717, guid: 31468c956b3ff364a90eb7c6b7688876, type: 3}
+      when: 
+      needs: 
       stance: Loud, loyal and never off duty. If there is a crowd he will work it, and if there is none he will make one.
       facts:
       - label: Species
@@ -380,6 +406,8 @@ MonoBehaviour:
       title: Princess of the Erisian Empire
       chapter: 3
       body: {fileID: 6492559543155953790, guid: e935777df9dc353be374b01dc21befe1, type: 3}
+      when: 
+      needs: 
       stance: "Royal blood, restless heart. Nyrexia keeps her oaths, but not always her family\u2019s rules."
       facts:
       - label: Species
@@ -401,6 +429,8 @@ MonoBehaviour:
       title: The Hermit of Olympus Mons
       chapter: 3
       body: {fileID: 8925287129694017613, guid: b9c00233718d6f54d806fa64827c2b12, type: 3}
+      when: 
+      needs: 
       stance: Gentle and solitary. Khazglar helps whoever climbs his mountain, but he has never once come down it to look for trouble.
       facts:
       - label: Species
@@ -430,6 +460,8 @@ MonoBehaviour:
       title: The Robot of Charon
       chapter: 3
       body: {fileID: 5993037671639164779, guid: ef5b1b2f0c89604498999cfa8a0f2302, type: 3}
+      when: 
+      needs: 
       stance: Built for work, chooses kindness. Charon has no orders telling him to be good; he simply decided to be.
       facts:
       - label: Type
@@ -453,6 +485,8 @@ MonoBehaviour:
       title: Loyal guardian
       chapter: 3
       body: {fileID: 6682763721777684636, guid: 8e2beb37e663e3f4581042f750aa006e, type: 3}
+      when: 
+      needs: 
       stance: Duty with a heart. Once Kizna gives her loyalty, she keeps it, and she keeps you alive.
       facts:
       - label: Type
@@ -471,14 +505,196 @@ MonoBehaviour:
       - "Kizna is Charon\u2019s sister, built alongside him on the moon of Pluto: lighter, quicker and more precise. Where Charon was made to lift, Kizna was made to watch over things."
       - "The moon\u2019s reactor needs them both until the next alignment, so the two of them cannot simply leave. Kizna has already decided that when they can, they will come and find you."
       - She will not explain why she chose you, only that she did, and that the choice is final. She warns you before you walk into danger, quietly corrects your maths, and apologises to the people she has to fight. Charon calls her the sensible one. Kizna has never argued with that.
+    - id: josiah2
+      name: Josiah Williams II
+      title: Heir of two families
+      chapter: 4
+      body: {fileID: 4919040612526990685, guid: be02c3e85beb196418017c3b8254dd29, type: 3}
+      when: 
+      needs: 
+      stance: Decent, curious and haunted by a family history he does not fully understand.
+      facts:
+      - label: Species
+        value: Human
+      - label: Grandfather
+        value: Gareth Williams
+      - label: Great-grandfather
+        value: Josiah Richards (died 2047 AD)
+      - label: Alignment
+        value: Neutral Good
+      text:
+      - "Josiah Williams II is the grandson of this timeline\u2019s Gareth Williams and the great-grandson of this timeline\u2019s Josiah Richards: a cheerful, clumsy civil servant and a quiet, careful one. Josiah Richards died in 2047 AD, long before his great-grandson was born."
+      - "He grew up hearing stories about both of them, and he has inherited a little of each: Gareth\u2019s good humour and, thankfully, not his balance; Richards\u2019s sharp mind and his habit of noticing everything. Nobody told him about Union Crown, or about a man named Tajiri Juko."
+      - Lately he has been having dreams about a version of his great-grandfather he never knew, and a title he has never heard anyone say aloud.
+      - "Two years ago, during Terra Imperia\u2019s occupation of Earth, soldiers of the Imperia killed his father. Josiah fell into a deep depression and has barely left it since."
   - title: Terra Imperia
+    later: The Catharsis
     secret: 0
     entries:
+    - id: zark
+      name: Lord Zark
+      title: "The Prime Evil \xB7 master of the Catharsis"
+      chapter: 4
+      body: {fileID: 6828533768394716196, guid: f55c2969245249642bd3bef2aaa10d3e, type: 3}
+      when: after
+      needs: 
+      stance: Corruption for its own sake. Zark keeps no promises, follows no law and is never satisfied by any amount of ruin.
+      facts:
+      - label: Nature
+        value: Unknown
+      - label: Rules
+        value: The Catharsis, from Carax
+      - label: Servants
+        value: "Thomas Hawthorne \xB7 Draven \xB7 Tajiri Juko \xB7 Taravesh"
+      - label: Followers
+        value: The Cult of Zark
+      - label: Father
+        value: The Prime Secretary
+      - label: Opposed by
+        value: Archamus, the Prime Good
+      - label: Alignment
+        value: Chaotic Evil
+      text:
+      - Lord Zark is the Prime Evil. Where Archamus guides, Zark corrupts. He rarely acts with his own hands. He whispers, bargains and offers power to people who are already reaching for it, then watches what they become.
+      - His most infamous disciple was Lord Sevirrus. Zark found the Crown Prince of the Chompy Empire young, proud and impatient, and turned him into a usurper who overthrew his own father and murdered his cousin. The Cult of Zark grew out of that corruption.
+      - In 1826 AD the Cult was broken on Carax, the airless fortress world in the galactic core, by a Chompy prince who had once served it. Zark himself was never found. His followers insist he was never there at all, and that this is exactly how he prefers it.
+      - Like Archamus, Zark is said to be the child of the one the old texts call the Prime Secretary. The brothers have opposed each other for longer than any species has kept records, and no one knows what their father wanted from either of them.
+    - id: hawthorne-catharsis
+      name: Thomas Hawthorne
+      title: "Grand Imperarch \xB7 the Catharsis"
+      chapter: 4
+      body: {fileID: 1961885122395862682, guid: 93f2e4c850c869b469499a7496200f7c, type: 3}
+      when: after
+      needs: 
+      stance: "Something has changed. Terra Imperia\u2019s own records no longer agree on what he is."
+      facts:
+      - label: Species
+        value: Formerly human
+      - label: Rank
+        value: Grand Imperarch
+      - label: Formerly
+        value: "Head of Government, Human Federation of Sol \xB7 leader of Terra Imperia"
+      - label: Rival
+        value: Darius Ancin
+      - label: Allegiance
+        value: The Catharsis
+      text:
+      - Thomas Hawthorne is the Grand Imperarch of Terra Imperia, and the former Head of Government of the Human Federation of Sol.
+      - In 2125, at the end of the War of Restoration, he died on Mercury. Two years later the Catharsis found what was left of him, and what came back wears his name and very little else.
+      - Hawthorne is gone. Whatever stands in his place has not said what it wants.
+    - id: orion-catharsis
+      name: Orion Mascar
+      title: What the Catharsis made of him
+      chapter: 4
+      body: {fileID: 5352285624205556761, guid: 6debb5c9bf5a4a045a757798cea1a6b5, type: 3}
+      when: after
+      needs: orion
+      stance: There was a father in there once. The Catharsis kept the grief and threw the rest away.
+      facts:
+      - label: Species
+        value: Formerly human
+      - label: Born
+        value: 2069 AD
+      - label: Son
+        value: Croxian Mascar (deceased), killed by the wanderer
+      - label: Died
+        value: By the same hand, after his son
+      - label: Allegiance
+        value: The Catharsis
+      - label: Formerly
+        value: Your companion
+      text:
+      - Orion Mascar took a stranger in without asking a single question. That stranger killed his son, and then killed him.
+      - The Catharsis does not let that much anger go to waste. It took what was left, armour and eyepatch and all, and gave it claws.
+      - He does not speak of Croxian. He does not speak much at all.
+    - id: draven
+      name: Draven
+      title: "Disciple of Sevirrus \xB7 the Catharsis"
+      chapter: 4
+      body: {fileID: 702401120923029608, guid: 249da19b6939aa44185dc3ea39383f60, type: 3}
+      when: after
+      needs: 
+      stance: "Ruin in his master\u2019s image. Draven answers to no law and no throne, only to a prince who stopped existing three hundred years ago, and to that prince\u2019s old master."
+      facts:
+      - label: Species
+        value: Chompy
+      - label: Rank
+        value: Master of the Disciples of Sevirrus
+      - label: Seat
+        value: "The Usurper\u2019s Crypt, beneath Aridaxx"
+      - label: Reveres
+        value: Lord Sevirrus, as "my prince"
+      - label: Serves
+        value: Lord Zark and the Catharsis
+      - label: Despises
+        value: Hak Chompjak V, the betrayer
+      - label: Alignment
+        value: Chaotic Evil
+      text:
+      - "Draven is the master of the Disciples of Sevirrus, the outlawed order that carried the Usurper\u2019s black plate out of burning Alphinos in 1800 AD and buried it in a crypt beneath Aridaxx. He has spent his whole long life down there."
+      - He follows the usurper Sevirrus was, not the emperor he became. Sevirrus once killed for the Cult of Zark; Hak Chompjak went back to Carax and broke it. So when the Catharsis rose and its master turned out to be Lord Zark, Draven did what he believes his prince should have done, and knelt to Zark.
+      - "He waits in the crypt with the Legion of the Usurper. Anyone who walks on his master\u2019s grave, he has promised, will leave it without their head."
+    - id: tajiri
+      name: Tajiri Juko
+      title: "Heir of the Juko Zaibatsu \xB7 the Catharsis"
+      chapter: 4
+      body: {fileID: 3878419545345378500, guid: 8568741797542f7419f0c48b79e07de8, type: 3}
+      when: after
+      needs: 
+      stance: He was almost a god once, and he remembers exactly how it felt. He also remembers who took it from him.
+      facts:
+      - label: Species
+        value: Human
+      - label: Born
+        value: 1998 AD, Japan
+      - label: Father
+        value: Takeshi Juko, leader of the Juko Zaibatsu (died 2010, of cancer)
+      - label: Aunt
+        value: Boki Juko, killed by Josiah Richards
+      - label: Power
+        value: MURDER BREAKOUT
+      - label: Defeated by
+        value: Josiah Richards, with Union Crown, and Kevin Murderhorn, with Magnificent Malignant
+      - label: Lost
+        value: 2018 AD, beyond the event horizon of Sagittarius A*
+      - label: Returned
+        value: A hundred years later, by the hand of Lord Zark
+      text:
+      - Tajiri Juko was born in Japan in 1998 AD, the son of Takeshi Juko, who led the Juko Zaibatsu. In 2010 cancer took his father. Then he lost his aunt, Boki Juko, to a British civil servant by the name of Josiah Richards.
+      - "In 2013 he obtained a power called MURDER BREAKOUT, and came close to being a god. Two men stood in his way. One was Josiah Richards, who had a power of his own, Union Crown. The other was Kevin Murderhorn, his father\u2019s puppet and then his slave, who had broken away in America in 2008 and carried Magnificent Malignant."
+      - In 2018 they were done with him. He was defeated, and thrown past the event horizon of Sagittarius A*, the black hole in the middle of the galaxy. Nobody comes back from there.
+      - A hundred years later Lord Zark reached in and brought him back.
+      - 'The Josiah Richards who beat him belongs to this timeline: a quiet man in the Cabinet Office, and the great-grandfather of Josiah Williams II. He is not the Prime Secretary of the same name.'
+    - id: taravesh
+      name: Taravesh
+      title: High Priest of Zark
+      chapter: 4
+      body: {fileID: 4890508959844332141, guid: 5d8b31d991666f7418e46f29de062eb5, type: 3}
+      when: after
+      needs: 
+      stance: He used to keep the light in the spire. He knows every prayer to Archamus by heart, and says them backwards now.
+      facts:
+      - label: Species
+        value: Grek
+      - label: Rank
+        value: High Priest of Zark
+      - label: Formerly
+        value: Warden of the Spire of Archiostal
+      - label: Serves
+        value: Lord Zark
+      - label: Betrayed
+        value: The Order of Archamus
+      text:
+      - Taravesh was a Warden of the Spire of Archiostal, the garden station above Malana, sworn to the Order of Archamus like the wardens before him.
+      - He turned. The Order has never said when, or what he was offered. It has struck his name from the rolls and asks visitors not to bring it up.
+      - Now he is the High Priest of Zark. He still wears the robe and still carries the book. What is written in it has changed.
     - id: hawthorne
       name: Thomas Hawthorne
       title: Grand Imperarch of Terra Imperia
       chapter: 3
       body: {fileID: 9067639760579783673, guid: d31abd7764a18fa4198fd743f5a2ede3, type: 3}
+      when: before
+      needs: 
       stance: Order through strength. Hawthorne believes humanity needs a master, not a president, and he has always assumed the master would be him.
       facts:
       - label: Species
@@ -502,6 +718,8 @@ MonoBehaviour:
       title: Right hand of Thomas Hawthorne
       chapter: 3
       body: {fileID: 3019097111443849337, guid: 213fbc34df90c0a42bea50bb6ad408a7, type: 3}
+      when: 
+      needs: 
       stance: Loyal to Hawthorne before anything else. Silas does not ask why an order was given, only how soon it has to be done.
       facts:
       - label: Species
@@ -525,6 +743,8 @@ MonoBehaviour:
       title: Pontifex Maximus of Terra Imperia
       chapter: 3
       body: {fileID: 8829743851770520527, guid: 2a82d31761ab138a220a35f7f0fcfc23, type: 3}
+      when: 
+      needs: 
       stance: Faithful to the order, never to people. James keeps his oaths to Terra Imperia and none of the promises he made to you.
       facts:
       - label: Species
@@ -545,6 +765,8 @@ MonoBehaviour:
       title: "Princess of Eris \xB7 ally of Terra Imperia"
       chapter: 3
       body: {fileID: 2063547278204863061, guid: 7b703d0143050f1779d8d6cfe4ad58e6, type: 3}
+      when: 
+      needs: 
       stance: "Patient, proud and done waiting. Alexia believes Eris has slept behind her sister\u2019s caution for long enough."
       facts:
       - label: Species
@@ -568,6 +790,8 @@ MonoBehaviour:
       title: Spymistress of Terra Imperia
       chapter: 3
       body: {fileID: 2513727439834212385, guid: 3ca89fd6e1686c24b9d0aef5da77c336, type: 3}
+      when: 
+      needs: 
       stance: "Says little and forgets nothing. Tigris trusts Hawthorne\u2019s cause, her own people, and nobody she has not had followed."
       facts:
       - label: Species
@@ -588,6 +812,8 @@ MonoBehaviour:
       title: General of Terra Imperia
       chapter: 3
       body: {fileID: 6060319374459721324, guid: a087e3ebd0eceaa3df258c2e82efa32b, type: 3}
+      when: 
+      needs: 
       stance: Professional to the bone. Malia follows orders well and questions them quietly.
       facts:
       - label: Species
@@ -610,6 +836,8 @@ MonoBehaviour:
       title: General of Terra Imperia
       chapter: 2
       body: {fileID: 1621534971002569845, guid: 9caa1c740bce1123575607ca44266b5d, type: 3}
+      when: 
+      needs: 
       stance: Duty first. Croxian believes in his soldiers more than in the cause they fight for.
       facts:
       - label: Species
@@ -631,7 +859,55 @@ MonoBehaviour:
       text:
       - "Croxian Mascar is a general from the United Kingdom, under Thomas Hawthorne. He joined young and rose quickly through Terra Imperia\u2019s ranks."
       - He commands alongside Malia de Toro. His soldiers would follow him anywhere.
+    - id: pontifex
+      name: Pontifex Maximus
+      title: The anointed of Terra Imperia
+      chapter: 3
+      body: {fileID: 1253160404785422993, guid: 3609a6d4c17a2e048918b7cbafd01f9b, type: 3}
+      when: 
+      needs: 
+      stance: The heart they are given does not tire. Neither does the hatred that comes with it.
+      facts:
+      - label: Species
+        value: Human
+      - label: Rank
+        value: Pontifex Maximus
+      - label: Made from
+        value: Soldiers of Terra Imperia who were beaten and anointed
+      - label: Carries
+        value: A great scythe
+      - label: First of them
+        value: James Brown
+      - label: Alignment
+        value: Lawful Evil, to begin with
+      text:
+      - "The Pontifex Maximus was James Brown\u2019s title, until Hawthorne pulled him out of the Southern Ocean and gave him a new heart. Whatever became of James at the Antarctic station, the title is no longer his alone."
+      - A man of Terra Imperia who is beaten and anointed rises as a Pontifex Maximus, with a reactor burning in his chest, and hunts whoever made him. Every time he wins he comes back stronger.
+      - Beat him a second time and he kneels. Each of them keeps his own name. Evil pleases them, and good can sway them, slowly.
+    - id: sister
+      name: Sister of Hawthorne
+      title: The anointed of Terra Imperia
+      chapter: 3
+      body: {fileID: 5682494166279587835, guid: e10372cf496c4a04986d6fb6913e8b54, type: 3}
+      when: 
+      needs: 
+      stance: She sings while she fights. The ones who have heard the end of the song are not available for comment.
+      facts:
+      - label: Species
+        value: Human
+      - label: Rank
+        value: Sister of Hawthorne
+      - label: Made from
+        value: Soldiers of Terra Imperia who were beaten and anointed
+      - label: Carries
+        value: Two short scythes
+      - label: Alignment
+        value: Lawful Evil, to begin with
+      text:
+      - 'What a Pontifex Maximus is among the men of Terra Imperia, a Sister of Hawthorne is among the women: the same armour, cut slimmer and lit in cyan, and the same reactor where a heart should be.'
+      - She rises to hunt the one who anointed her. Beaten a second time, she kneels, and keeps her name, and stays.
   - title: Primes
+    later: 
     secret: 1
     entries:
     - id: archamus
@@ -639,6 +915,8 @@ MonoBehaviour:
       title: The Prime Good
       chapter: 4
       body: {fileID: 5085478171063963767, guid: b830e9c8331982ac7cddc7e5f589fb24, type: 3}
+      when: 
+      needs: 
       stance: Order, mercy and guidance. Archamus asks his followers to do good by the rules he gives them, and he does not explain the rules.
       facts:
       - label: Nature
@@ -665,6 +943,7 @@ MonoBehaviour:
       - His priesthood, the Order of Archamus, controls Archiostal itself, and through the station it holds the Grek Empire as its puppet state. The High Hierarch rules the Grek, but the Order tells him what Archamus wants.
       - 'The oldest Grek texts add one more detail, and priests rarely read it aloud. Archamus is not alone. He shares a father with Lord Zark, the Prime Evil, and that father is named in the texts only by a title: the Prime Secretary.'
   - title: Vectors
+    later: 
     secret: 1
     entries:
     - id: tyrotaronus
@@ -672,6 +951,8 @@ MonoBehaviour:
       title: Vector of Neutrality
       chapter: 4
       body: {fileID: 7241305033150467525, guid: e32f895d5369e7398da4903fee791995, type: 3}
+      when: 
+      needs: 
       stance: Balance above everything. Tyrotaronus does not side with good, evil, his father, his uncle or his brothers, and no argument has ever moved him.
       facts:
       - label: Origin
@@ -700,6 +981,8 @@ MonoBehaviour:
       title: Vector of Destruction
       chapter: 4
       body: {fileID: 5646834268645996651, guid: 258280824da705544a94e0f9b263dde2, type: 3}
+      when: 
+      needs: 
       stance: Ruin for its own sake. Obsidnia builds only so that something can be broken later, and he has never kept a promise he could break instead.
       facts:
       - label: Origin
@@ -732,6 +1015,8 @@ MonoBehaviour:
       title: Vector of Order
       chapter: 4
       body: {fileID: 8073334517537201836, guid: 8f5161dbb206a4f47a7d317acf872553, type: 3}
+      when: 
+      needs: 
       stance: Order without conscience. Tyronihlus keeps rules perfectly; he has simply never asked whose rules they are, or what they are for.
       facts:
       - label: Origin
@@ -756,6 +1041,8 @@ MonoBehaviour:
       title: Vector of Darkness
       chapter: 4
       body: {fileID: 4546423177616216653, guid: 5b7a8ae9b11c4bc429d116e2423e3fcf, type: 3}
+      when: 
+      needs: 
       stance: Self-interest dressed as patience. Tyromairon keeps no laws and serves no cause except his own advantage, and he is very good at waiting for it.
       facts:
       - label: Origin
@@ -786,6 +1073,8 @@ MonoBehaviour:
       title: Vector of Chaos
       chapter: 4
       body: {fileID: 4202431118806632752, guid: fb2412402a1da7f438f00ac94fd5723d, type: 3}
+      when: 
+      needs: 
       stance: Change for its own sake. The Primercer keeps no law and wants no throne. He breaks whatever is standing still, and he has never cared what grows back.
       facts:
       - label: Origin
@@ -812,6 +1101,7 @@ MonoBehaviour:
       - He is the reason the Oilkoumene Empire fell. No one saw him do it. The worlds of the Rim simply stopped paying, half of Cyrannus took up arms, and the fleets reached Obra-Spira before morning. By the time Tyromairon understood whose work it was, he had no empire left to defend.
       - The Primercer did not take the throne. He has never wanted one. Chaos, he says, is not a ruler; it is what happens to rulers. Tyromairon has been trying to collect on that debt ever since, and the Primercer has never stayed anywhere long enough to be found.
   - title: History
+    later: 
     secret: 0
     entries:
     - id: sevirrus
@@ -819,6 +1109,8 @@ MonoBehaviour:
       title: The Usurper Prince
       chapter: 3
       body: {fileID: 8837297543617342561, guid: 7f0a77906ce8fc4e10a90d8646742f9d, type: 3}
+      when: 
+      needs: 
       stance: Ambition without limit. Sevirrus took what he wanted and made sure everyone watched him take it.
       facts:
       - label: Species
@@ -845,6 +1137,8 @@ MonoBehaviour:
       title: Emperor of the Chompy Empire
       chapter: 3
       body: {fileID: 5878871881086373494, guid: 76615319923b4a243b39f06b2d82fee4, type: 3}
+      when: 
+      needs: 
       stance: He held the throne for five centuries. He told his son he would not look away, and he kept his word.
       facts:
       - label: Species
@@ -874,6 +1168,8 @@ MonoBehaviour:
       title: Cousin of the heir
       chapter: 3
       body: {fileID: 3207397834237832109, guid: 0b2db39f23d3c6b68cfa5126b9f8a041, type: 3}
+      when: 
+      needs: 
       stance: He laughed at everything, and at his cousin Hak most of all.
       facts:
       - label: Species
@@ -894,6 +1190,8 @@ MonoBehaviour:
       title: Cousin of the Emperor
       chapter: 3
       body: {fileID: 6519261026456487126, guid: 37b57418131311aeb664b754312b7639, type: 3}
+      when: 
+      needs: 
       stance: He raised the south against Sevirrus, and rode away from Kesh whole.
       facts:
       - label: Species
@@ -916,6 +1214,8 @@ MonoBehaviour:
       title: The apprentice
       chapter: 3
       body: {fileID: 8180580160676627568, guid: c29a39731b127927558f4e733f1acefc, type: 3}
+      when: 
+      needs: 
       stance: "He believed in the rules: protect the people who can\u2019t protect themselves, and never shoot a man with his hands up."
       facts:
       - label: Species
@@ -937,6 +1237,8 @@ MonoBehaviour:
       title: Commander of the Dover Garrison
       chapter: 3
       body: {fileID: 5177447714625163783, guid: 4083cb74e067f740c87acdcad38e242d, type: 3}
+      when: 
+      needs: 
       stance: She swore the same oath Orion did. Then she watched London burn.
       facts:
       - label: Species
@@ -960,6 +1262,8 @@ MonoBehaviour:
       title: Officer of the Pact
       chapter: 3
       body: {fileID: 761765586932182024, guid: 64526a0e9e539d0de966810344449375, type: 3}
+      when: 
+      needs: 
       stance: "\u201CShe taught me everything. Every cut.\u201D"
       facts:
       - label: Species
@@ -973,3 +1277,128 @@ MonoBehaviour:
       text:
       - "In\xE9s Alvarez is Talina\u2019s sister, and served as an officer under her. Everything she knew of the sabre, Talina taught her."
       - 'She stood beside her sister in the church square at Normandy in June 2091, and lost there to Orion Mascar. She had known his face before they met: Talina wrote about him in her letters.'
+  - title: Project BC
+    later: 
+    secret: 0
+    entries:
+    - id: richards
+      name: Josiah Richards
+      title: The Prime Secretary
+      chapter: 0
+      body: {fileID: 7149817075425829170, guid: b31079a5cde6a2b448aac2739e488c44, type: 3}
+      when: 
+      needs: 
+      stance: Order above everything, including mercy. Josiah has never broken a rule he wrote himself, and he wrote all of them.
+      facts:
+      - label: Species
+        value: Human
+      - label: From
+        value: Norwich, East Anglia
+      - label: Timeline
+        value: One that no longer exists
+      - label: Title
+        value: The Prime Secretary
+      - label: Wife
+        value: Emma Richards (deceased)
+      - label: Fights with
+        value: Golden chains
+      - label: Alignment
+        value: Lawful Evil
+      text:
+      - 'Josiah Richards spent decades as the quiet machinery of British government. As Cabinet Secretary he headed a civil service of more than half a million people: the man every minister relied on and almost no voter could name. In 2025 AD, in a timeline that no longer exists, he stopped serving power and took it. He fused the office of Cabinet Secretary with that of Prime Minister and made himself the first Prime Secretary of the United Kingdom. His rule was meticulous, bloodless on paper and absolute in practice.'
+      - Then his wife, Emma Richards, died because of the actions of his own deputy, Peter Chambers. Grief did not break Josiah; it gave him a purpose. He reset everything, from the Earth to the furthest reaches of the Laniakea Supercluster, and the universe you know is what came after.
+      - In a fight he wields golden chains, polished and ceremonial, like a chain of office turned into a weapon.
+    - id: chambers
+      name: Peter Chambers
+      title: The Deputy Prime Secretary
+      chapter: 0
+      body: {fileID: 7160047991401248134, guid: 53f979b76648d8f45860b7ca88a2b287, type: 3}
+      when: 
+      needs: 
+      stance: He has read every memo you ever sent, and kept the ones you regret.
+      facts:
+      - label: Species
+        value: Human
+      - label: From
+        value: Kingston upon Thames, West London
+      - label: Timeline
+        value: One that no longer exists
+      - label: Title
+        value: The Deputy Prime Secretary
+      - label: Fights with
+        value: A rifle
+      - label: Alignment
+        value: Neutral Evil
+      text:
+      - 'Peter Chambers began as a Grade 7 civil servant: senior enough to see how power really worked, junior enough to resent every rung above him. He rose under his manager, Josiah Richards, and the higher Josiah climbed, the more closely Peter studied him: his habits, his allies, his blind spots.'
+      - "When Josiah made himself Prime Secretary, Peter stood beside him as Deputy, smiling through the briefings while quietly drafting his own succession. His scheming to take the title from Josiah set off the chain of events that cost Emma Richards her life, and with it the old timeline itself. Whether he regrets any of it is anyone\u2019s guess."
+      - 'Peter fights with a rifle: patient, precise and from a distance, the way he has always preferred to do his damage.'
+    - id: gareth
+      name: Gareth Williams
+      title: Grade 7 Civil Servant
+      chapter: 0
+      body: {fileID: 8308977294878291189, guid: 2077043414fb8a44ba305c068d253504, type: 3}
+      when: 
+      needs: 
+      stance: Kind, loyal, and a danger to every staircase he meets.
+      facts:
+      - label: Species
+        value: Human
+      - label: From
+        value: Uxbridge, West London
+      - label: Timeline
+        value: One that no longer exists
+      - label: Fights with
+        value: Two pistols
+      - label: Alignment
+        value: Neutral Good
+      text:
+      - Gareth Williams is a Grade 7 civil servant from Uxbridge, and living proof that rank and coordination have nothing to do with each other. He trips on stairs, walks into glass doors, traps his fingers in filing cabinets and has filed more workplace-injury forms than anyone else in his department, several of them about the same staircase.
+      - He is cheerful, loyal and almost impossible to keep upright. Yet put a pistol in each of his hands and something changes. Gareth fights dual-wielding, both guns blazing, and somehow the shots land where they should even when Gareth himself does not. His colleagues are still arguing about whether it is skill or extraordinary luck.
+    - id: gareth-suit
+      name: Gareth Williams
+      title: Grade 7 Civil Servant, in the suit
+      chapter: 0
+      body: {fileID: 6938912461954783251, guid: a851595e3bde9eb47a7ef1b7e4bec93b, type: 3}
+      when: 
+      needs: 
+      stance: The same man, on the day he stopped apologising.
+      facts:
+      - label: Species
+        value: Human
+      - label: From
+        value: Uxbridge, West London
+      - label: Timeline
+        value: One that no longer exists
+      - label: Fights with
+        value: Two pistols
+      - label: Alignment
+        value: Neutral Evil
+      text:
+      - This is what is left of Gareth Williams when he turns villain. The vest goes into a drawer. The suit comes out, pressed, and he does not trip over anything any more.
+      - He still fills in the forms. He fills them in before the injuries.
+    - id: murderhorn
+      name: Kevin Murderhorn
+      title: The Black Mask
+      chapter: 0
+      body: {fileID: 5597330932080416760, guid: fc14595e725271e4ea24d1a86d701cda, type: 3}
+      when: 
+      needs: 
+      stance: Unnervingly calm. He has spent his whole life paying off one debt, and has never once raised his voice about it.
+      facts:
+      - label: Species
+        value: Human
+      - label: From
+        value: Camden, North London
+      - label: Timeline
+        value: One that no longer exists
+      - label: Service
+        value: The Juko Zaibatsu
+      - label: Fights with
+        value: Black chains
+      - label: Alignment
+        value: Chaotic Evil
+      text:
+      - "Kevin Murderhorn grew up in Camden\u2019s emo scene: black fringe, black nails, black everything. That might have been the whole story, until his path took him to Japan and into the service of the Juko Zaibatsu."
+      - In 2004 AD a member of the Yakuza cornered him, and Kevin walked away owing a life debt, one that has owned him ever since. Four years later, in 2008 AD, he was behind a campaign of violent terrorism in Chicago.
+      - Behind the black cloth mask he is soft-spoken, unreadable and unnervingly calm. He fights with black chains, heavy and silent, swung with the patience of someone who has spent his whole life paying off a debt.
