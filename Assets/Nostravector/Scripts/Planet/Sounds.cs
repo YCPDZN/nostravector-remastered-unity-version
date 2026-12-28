@@ -167,6 +167,28 @@ namespace Nostravector
             });
         }
 
+        /// <summary>Four bars of what they dance to in the Perihelion: a kick on every beat, a bass between them, and a run of notes over it. 124 beats a minute.</summary>
+        public static AudioClip Club()
+        {
+            const float Beat = 60f / 124f;
+            float[] roots = { 55f, 55f, 43.65f, 49f };
+            int[] run = { 0, 7, 12, 15, 12, 7, 19, 15, 0, 12, 7, 15, 22, 19, 12, 7 };
+            float soft = 0f;
+            return Make("Club", Beat * 16f, (t, r) =>
+            {
+                float beats = t / Beat, on = beats - Mathf.Floor(beats), at = on * Beat, step = beats * 4f - Mathf.Floor(beats * 4f);
+                float root = roots[(int)(beats / 4f) % 4];
+                float kick = Mathf.Sin(Mathf.PI * 2f * (46f * at + 5.2f * (1f - Mathf.Exp(-at * 34f)))) * Mathf.Exp(-at * 8.5f) * 1.5f;
+                float duck = Mathf.Clamp01(on * 2.2f);
+                // The bass keeps out of the way of the kick
+                float saw = 2f * Mathf.Repeat(root * t, 1f) - 1f + 0.6f * (2f * Mathf.Repeat(root * 1.005f * t, 1f) - 1f);
+                soft += (saw * duck * (step < 0.8f ? 1f : 0f) - soft) * 0.10f;
+                float note = root * 4f * Mathf.Pow(2f, run[(int)(beats * 4f) % 16] / 12f), pluck = (Mathf.Sin(Mathf.PI * 2f * note * t) + 0.35f * Mathf.Sin(Mathf.PI * 4f * note * t)) * Mathf.Exp(-step * 5f) * 0.26f * duck;
+                float hat = White(r) * Mathf.Exp(-Mathf.Repeat(on + 0.5f, 1f) * 17f) * 0.22f, clap = (int)beats % 2 == 1 ? White(r) * Mathf.Exp(-at * 22f) * 0.34f : 0f;
+                return kick + soft * 0.8f + pluck + hat + clap;
+            }, true);
+        }
+
         /// <summary>The rover's engine at an even pace. Its pitch follows the speed.</summary>
         public static AudioClip Motor()
         {

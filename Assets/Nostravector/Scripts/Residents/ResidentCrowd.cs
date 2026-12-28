@@ -103,6 +103,8 @@ namespace Nostravector
         Speech speech;
         readonly List<(float at, ResidentAgent who, string text)> replies = new List<(float, ResidentAgent, string)>();
         int most;
+        /// <summary>How many of them there can be at once.</summary>
+        public int Most { set => most = value; }
         float nextLook, nextSocial = 5f, clock;
         bool started;
 

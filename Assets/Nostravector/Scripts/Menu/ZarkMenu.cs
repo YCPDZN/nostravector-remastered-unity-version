@@ -21,7 +21,7 @@ namespace Nostravector
         /// <summary>He holds the world for all of Chapter IV after the ambush. Unity puts him together when it opens; until then the ridge is there.</summary>
         public static bool Holds(ExpeditionSave save, SpeciesCatalog catalog) => Era.Skipped(save) && Era.Chapter(save) == 4 && catalog != null && catalog.Person(Zark) != null;
 
-        const float Size = 1.1f, Angle = 42f, Away = 5.2f, Eyes = 2.05f, Aim = 2.12f, Aside = 0.22f, Letter = 0.058f, Stop = 0.18f, Fade = 0.6f, Entering = 5.6f;
+        const float Size = 1.1f, Angle = 42f, Away = 5.2f, Eyes = 2.05f, Aim = 2.12f, Aside = 0.22f, Letter = 0.058f, Stop = 0.18f, Fade = 0.6f, Entering = MainMenuController.LaunchTime;
         const float Ahead = 60f;
         static readonly int Behind = Shader.PropertyToID("_Behind"), Crush = Shader.PropertyToID("_Crush"), Beat = Shader.PropertyToID("_Beat");
 

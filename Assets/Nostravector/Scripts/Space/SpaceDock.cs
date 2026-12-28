@@ -35,9 +35,10 @@ namespace Nostravector
             var q = Quaternion.Inverse(turn) * (Vector3)(float3)(start - heavens.stationAt);
             // Whoever comes from behind is taken round it first
             var via = q.z < SpaceStation.Mouth + 260f ? new Vector3(Mathf.Sign(q.x == 0f ? 1f : q.x) * 420f, 90f, SpaceStation.Mouth + 420f) : new Vector3(q.x * 0.35f, q.y * 0.35f, Mathf.Max(SpaceStation.Mouth + 520f, q.z * 0.55f));
-            Vector3 gate = new Vector3(0f, -4f, SpaceStation.Mouth + 210f), door = new Vector3(0f, -4f, SpaceStation.Mouth - 20f);
-            Vector3 On(float u) => Curve(q, via, gate, u);
-            float long_ = Mathf.Clamp((q - gate).magnitude / 260f, 3.4f, 7.5f);
+            Vector3 gate = heavens.station.Gate + new Vector3(0f, -4f, SpaceStation.Mouth + 210f), door = heavens.station.Gate + new Vector3(0f, -4f, SpaceStation.Mouth - 20f);
+            var petals = heavens.station.Flower ? Archiostal.Way(q) : null;
+            Vector3 On(float u) => petals != null ? Archiostal.Along(petals, u) : Curve(q, via, gate, u);
+            float long_ = Mathf.Clamp((q - gate).magnitude / 260f, 3.4f, petals != null ? 9.5f : 7.5f);
             for (float t = 0f; t < long_ + 2.6f; t += Time.deltaTime)
             {
                 float dt = Time.deltaTime;
@@ -81,7 +82,8 @@ namespace Nostravector
             // The hall lies as the station lies, so the worlds outside its mouth are where they were
             transform.rotation = Quaternion.Inverse(heavens.stationTurn);
             inside.localRotation = heavens.stationTurn;
-            key.intensity = 0.35f;
+            key.intensity = heavens.station.Flower ? 1.25f : 0.35f;
+            if (heavens.station.Flower) inside.gameObject.AddComponent<Sanctum.Morning>().key = key;
             heavens.Indoors();
             Fill();
             tenantsAt = -99f;
@@ -186,7 +188,7 @@ namespace Nostravector
             space.docked = false;
             Bring();
             var turn = heavens.stationTurn;
-            here = heavens.stationAt + (double3)(float3)(turn * new Vector3(0f, 0f, SpaceStation.Mouth + 260f));
+            here = heavens.stationAt + (double3)(float3)(turn * (heavens.station.Gate + new Vector3(0f, 0f, SpaceStation.Mouth + 260f)));
             heading = turn;
             speed = Ship.speed * 0.6f;
             push = 0.6f;
@@ -200,6 +202,7 @@ namespace Nostravector
 
         void Empty()
         {
+            if (race != null) Unrace(false);
             Unmeet();
             shown.Clear();
             walker = null;
@@ -208,6 +211,11 @@ namespace Nostravector
             ship = null;
             if (inside != null) Destroy(inside.gameObject);
             inside = null;
+            hosts.Clear(); hosting = null;
+            circuitRoot = null; shownBoards.Clear();
+            clubMusic = partyMusic = null; partying = Precincts.Lights.Partying = false;
+            if (decks == null) ui.Plan(null);
+            crowd.Most = busy_;
             cabins = null;
             transform.rotation = Quaternion.identity;
             key.intensity = Sunlight;
@@ -242,11 +250,12 @@ namespace Nostravector
 
         void Walk(Keys keys, float dt)
         {
+            if (race != null) { Races(keys, dt); return; }
             if (cave != null) { Delve(keys, dt); return; }
             if (decks != null) { Aboard_(keys, dt); return; }
             Works_(ref keys);
             Turns(keys, dt);
-            Leaps(keys, Ceiling, dt);
+            Leaps(keys, Underneath ? 3.4f : InGardens ? Sanctum.Ceiling : Ceiling, dt);
             var step = Moves(keys, null, 0f, dt);
             var was = feet;
             feet = Clear(feet + new Vector3(step.x, 0f, step.y), false);
@@ -256,7 +265,10 @@ namespace Nostravector
             if (walker.Stepped && !airborne) Sound(thud, 0.05f, 1.9f);
             Around_(dt);
             People(dt);
+            if (InPrecincts) Hosted(dt);
+            if (attends && hosting != null) { Films_host(); ui.Prompt(null); return; }
             Watch(dt);
+            if (InPrecincts) { crowd.Most = Mobile.On ? 14 : 30; Precincts_(dt); }
             if (bout.On || talkingTo != null) { ui.Prompt(null); return; }
 
             if (airborne) { ui.Prompt(null); return; }
@@ -275,6 +287,7 @@ namespace Nostravector
             var ramp = ship.transform.TransformPoint(SpaceStation.RampOf(ship.design));
             if (Ship.number != Decks.Pod) Can(ramp, 3.4f, $"Go aboard the {Ship.name}", () => StartCoroutine(Boards(99, "ramp")));
             foreach (var (model, pad) in shown) { int p = pad; var d = model.design; Can(SpaceStation.Pad(pad).at, 15f, $"Look at the {d.name}  \u00b7  {d.price:N0} credits", () => ShipSheet(d, null)); }
+            if (InPrecincts) { Offers_precincts(Can); Offers_hosts(Can); }
             for (int i = 0; i < 4; i++) { int n = i; Can(SpaceStation.Desks[i] + new Vector3(0f, 0f, 2.6f), 3.8f, new[] { "See the ships that are for sale", "Trade goods and warp cells", "Look for work", "Open your hangar" }[i], () => Desk(n)); }
             for (int i = 0; i < Mathf.Min(ResidentLives.Cabins, tenants.Count); i++) { var t = tenants[i]; Can(CabinAt(i) + new Vector3(1.4f, 0f, CabinDeep * 0.5f + 0.9f), 1.8f, $"Knock at {Speech.Name(t.who.look.callsign)}\u2019s base", () => Knock(t.who, t.there)); }
             if (Beside() is ResidentAgent near) Can(near.actor.ground, Reach, $"Talk to {Speech.Name(near.who.look.callsign)}", () => StartTalking(near));
@@ -284,8 +297,9 @@ namespace Nostravector
         }
 
         /// <summary>Onto a floor, inside the walls, and round the desks.</summary>
-        static Vector3 Within(Vector3 p, float wide)
+        Vector3 Within(Vector3 p, float wide)
         {
+            if (heavens.station.Flower && p.z < -46.2f + wide) return Sanctum.Within(p, wide);
             p.x = Mathf.Clamp(p.x, -SpaceStation.Half + 3.4f, SpaceStation.Half - 3.4f);
             p.z = Mathf.Clamp(p.z, -46.2f + wide, SpaceStation.Front - 3f);
             // The legs of the ship in the middle
@@ -299,11 +313,15 @@ namespace Nostravector
             return p;
         }
 
+        /// <summary>Behind the desks of Archiostal, where the Sanctum Ring begins.</summary>
+        bool InGardens => inside != null && cave == null && decks == null && heavens.station.Flower && feet.z < -46f;
+
         bool placed;
         Vector3 focusAt, eye;
         void Watch(float dt)
         {
             var (focus, wanted, blend, angle) = Shot(dt);
+            if (InGardens) { Films(focus, Sanctum.Seen(wanted), blend, angle, dt); return; }
             wanted.x = Mathf.Clamp(wanted.x, -SpaceStation.Half + 2.6f, SpaceStation.Half - 2.6f);
             wanted.z = Mathf.Clamp(wanted.z, SpaceStation.End + 1.5f, SpaceStation.Front - 1f);
             wanted.y = Mathf.Max(wanted.y, SpaceStation.Floor(wanted.x, wanted.z) + 0.35f);

@@ -157,6 +157,7 @@ namespace Nostravector
             if (!real || leaving) return;
             Household(dt);
             Diplomats(dt);
+            WardsMove(dt);
             if ((peace || mobile.Open) && (writeIn -= dt) <= 0f) { writeIn = Random.Range(260f, 520f); if (save.phone.begun) Unasked(); }
             if ((ringIn -= dt) > 0f) return;
             ringIn = 0.3f;

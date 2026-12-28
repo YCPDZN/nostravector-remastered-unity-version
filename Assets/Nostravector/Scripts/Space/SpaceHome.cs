@@ -144,7 +144,7 @@ namespace Nostravector
             if (b != null && b.relief.gas) b = null;
             if (haunt != null && haunt.on != b) Fall();
             if (b == null) return;
-            if (haunt == null) { if (towns.Count > 0 || Built_(b)?.Any == true || Ours.At(heavens.system.id, b.world.id)) Raise(b); else return; }
+            if (haunt == null) { if (towns.Count > 0 || GreatCity() is var great && great.b == b && great.far < great.m.reach + 900f || Built_(b)?.Any == true || Ours.At(heavens.system.id, b.world.id)) Raise(b); else return; }
             Pads();
             if (doing == Doing.Ashore) return;
             Lay();
@@ -188,6 +188,7 @@ namespace Nostravector
             if (b == Eris) Spot_(Erisconos.Way, 102f);
             if (b == Janira) Spot_(Karribassa.Way, 156f);
             else if (b.world != null && Bastion.On(b.world.id) is Bastion post_ && Stands(post_)) Spot_(post_.way, 100f);
+            if (b.world != null && Metropolis.On(b.world.id) is Metropolis great) { Spot_(great.way, great.reach + 27f); Spot_(great.At(great.reach + 32f), 26f); Spot_(great.At(great.Pad), 34f); }
             if (b == Moon && reactor != null) Spot_(reactorWay, 8.5f);
             if (spots.Count == 0) return null;
             var all = spots.ToArray();
@@ -394,6 +395,9 @@ namespace Nostravector
             Turns(keys, dt);
             camping.Drive(new Vector2(keys.move.x, keys.move.y), keys.sprint, torch.enabled, dt);
             var rover = camping.Rover;
+            // Not through the walls of a base, however fast it is
+            var clear = AroundFort(rover.at, 3f);
+            if ((clear - rover.at).sqrMagnitude > 1e-4f) { rover.at = clear; rover.speed *= 0.4f; }
             // The view swings round behind the rover while nobody turns it.
             if (keys.turn.sqrMagnitude > 0.0001f) lookedAround = 1.6f;
             else if ((lookedAround -= dt) <= 0f && Mathf.Abs(rover.speed) > 1.5f) orbit = Mathf.MoveTowardsAngle(orbit, rover.heading, Mathf.Abs(Mathf.DeltaAngle(orbit, rover.heading)) * 1.8f * dt);

@@ -13,6 +13,8 @@ namespace Nostravector.EditorTools
 
         static PlayModeGuard()
         {
+            // A shader that is not ready yet is shown as a plain colour for a moment. The game used to stand still until it was, for minutes.
+            if (!EditorSettings.asyncShaderCompilation) EditorSettings.asyncShaderCompilation = true;
             EditorApplication.playModeStateChanged += change =>
             {
                 if (change == PlayModeStateChange.EnteredPlayMode) Hold(true);

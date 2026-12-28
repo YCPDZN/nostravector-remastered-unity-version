@@ -236,6 +236,8 @@ namespace Nostravector
             RenderSettings.ambientSkyColor = Color.Lerp(foul ? new Color(0.24f, 0.18f, 0.15f) : new Color(0.46f, 0.48f, 0.52f), c, 0.14f); RenderSettings.ambientEquatorColor = Color.Lerp(foul ? new Color(0.20f, 0.14f, 0.12f) : new Color(0.36f, 0.38f, 0.42f), c, 0.20f); RenderSettings.ambientGroundColor = foul ? new Color(0.10f, 0.08f, 0.07f) : new Color(0.22f, 0.23f, 0.26f);
             SpaceSkins.Mirror(RenderSettings.ambientSkyColor.linear * 2.2f, RenderSettings.ambientEquatorColor.linear * 1.4f, RenderSettings.ambientGroundColor.linear, Vector3.up, Color.Lerp(c, Color.white, 0.6f).linear * 0.6f, true);
             mirrored = false;
+            // Under glass, with green all around
+            if (station.Flower) { RenderSettings.ambientSkyColor = new Color(0.60f, 0.67f, 0.74f); RenderSettings.ambientEquatorColor = new Color(0.47f, 0.52f, 0.50f); RenderSettings.ambientGroundColor = new Color(0.22f, 0.27f, 0.18f); }
         }
 
         /// <summary>The world in whose air somebody is, and how deep, 0 to 1. The star sinks behind a world: how much of it is left.</summary>
@@ -276,6 +278,7 @@ namespace Nostravector
                 var bands = w.bands.Length > 0 ? Array.ConvertAll(w.bands, c => Galaxy.Colour(c, mid)) : new[] { mid, low };
                 b.low = Put("_Low", bands[0]); Put("_Mid", bands[1 % bands.Length]); Put("_Sand", bands[2 % bands.Length]); Put("_Rock", bands[3 % bands.Length]); Put("_Forest", Pen.Shade(bands[0], 0.72f) + new Color(0.10f, 0f, 0f));
             }
+            if (r.gas) m.EnableKeyword("NV_GAS"); else if (b.pictured) m.EnableKeyword("NV_EARTH");
             m.SetVector("_Where", new Vector4(w.seed % 97 * 0.37f, w.seed % 53 * 0.61f, w.seed % 31 * 0.83f, 0f));
             m.SetVector("_Shape", new Vector4(r.high, b.radius, b.pictured ? -1f : r.gas ? 1f : 0f, r.wet ? 1f : 0f));
             float snow = w.kind == "ice" ? -0.4f : r.sort switch { "lush" => 0.58f, "ocean" => 0.66f, "frozen" => 0.30f, "arid" => 1.05f, _ => 3f }, poles = r.sort switch { "lush" => 0.85f, "ocean" => 0.85f, "frozen" => 0.8f, "arid" => 1.15f, _ => 0f };
@@ -316,7 +319,6 @@ namespace Nostravector
                 body.shell = SpaceSkins.Put(body.root, SpaceSkins.Ball, body.air, "Air").transform;
                 body.shell.localScale = Vector3.one * 1.14f;
             }
-            if (!body.relief.gas && !body.pictured) Picture(body, 256);
         }
 
         /// <summary>Has its picture painted beside the game. Until it is ready the world is a smooth ball in its colours.</summary>
@@ -324,7 +326,8 @@ namespace Nostravector
         {
             var r = b.relief;
             b.painted = wide;
-            b.painting = System.Threading.Tasks.Task.Run(() => r.Paint(wide));
+            var stop = over.Token;
+            b.painting = Quietly.Run(() => r.Paint(wide, stop), stop);
         }
 
         static void Rings(Body body, StarWorld w)
@@ -458,7 +461,8 @@ namespace Nostravector
 
                 if (b.painting != null && b.painting.IsCompleted)
                 {
-                    if (b.painting.IsFaulted) Debug.LogException(b.painting.Exception);
+                    if (b.painting.IsCanceled) { }
+                    else if (b.painting.IsFaulted) Debug.LogException(b.painting.Exception);
                     else
                     {
                         if (b.picture != null) Destroy(b.picture);
@@ -467,9 +471,15 @@ namespace Nostravector
                     }
                     b.painting = null;
                 }
-                if (b.relief.gas || aboard) continue;
+                if (b.relief.gas) continue;
                 int wide = PhoneGraphics.Sparing ? 512 : 2048;
-                if (!b.pictured && b.painting == null && b.painted < wide && far < b.radius * 16.0) Picture(b, wide);
+                if (!b.pictured && b.painting == null)
+                {
+                    // From far away it is a dot, and nobody has to know what is on it
+                    if (b.painted < wide && far < b.radius * 16.0) Picture(b, wide);
+                    else if (b.painted == 0 && far < b.radius * 260.0) Picture(b, 256);
+                }
+                if (aboard) continue;
                 bool close = b == nearest && far < b.radius * 4.0;
                 if (close && b.land == null)
                 {
@@ -516,8 +526,12 @@ namespace Nostravector
             }
         }
 
+        /// <summary>Whoever leaves a system does not need the pictures any more that are still being painted.</summary>
+        readonly System.Threading.CancellationTokenSource over = new System.Threading.CancellationTokenSource();
+
         void OnDestroy()
         {
+            over.Cancel();
             if (sky != null) Destroy(sky);
             if (face != null) Destroy(face);
             foreach (var b in bodies)

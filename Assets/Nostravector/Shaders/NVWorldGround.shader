@@ -18,6 +18,15 @@ Shader "Nostravector/World Ground"
         #pragma target 3.5
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "NVCommon.hlsl"
+        // The same noise, but as a loop that stays one. Written out for every octave and every place that asks for it, this shader took the
+        // compiler two minutes, and the game stood still for as long.
+        float NVTurns(float3 p, int octaves)
+        {
+            float a = 0.5, s = 0.0;
+            [loop] for (int i = 0; i < octaves; i++) { s += a * NVNoise(p); p = p.zxy * 2.03 + 17.1; a *= 0.5; }
+            return s;
+        }
+        #define NVFbm NVTurns
         #include "NVOrb.hlsl"
         struct A { float4 pos : POSITION; float3 n : NORMAL; float4 land : TEXCOORD0; float4 more : TEXCOORD1; };
         // A tile slides into the shape of the coarser one before that takes its place, so nothing jumps. more: metres between its points, how far each has to go, the size of the tile.
@@ -36,6 +45,8 @@ Shader "Nostravector/World Ground"
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
+            // Giants of gas and the Earth have a shader of their own each, so none has to carry the others (Heavens.cs)
+            #pragma multi_compile_local_fragment _ NV_GAS NV_EARTH
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             TEXTURE2D(_Relief); SAMPLER(sampler_Relief);
@@ -98,7 +109,16 @@ Shader "Nostravector/World Ground"
                 float2 a = i.land.xy;
                 float4 slope = float4(ddx(a), ddy(a));
                 float3 wx = ddx(i.ws), wy = ddy(i.ws);
-                if (_Shape.z > 0.5)
+                #if defined(NV_EVERY)
+                bool gas = _Shape.z > 0.5, earth = _Shape.z < -0.5;
+                #elif defined(NV_GAS)
+                const bool gas = true, earth = false;
+                #elif defined(NV_EARTH)
+                const bool gas = false, earth = true;
+                #else
+                const bool gas = false, earth = false;
+                #endif
+                if (gas)
                 {
                     float3 c = Gas(p) * NVDaylight(up, up, mu, 1.0, 0.18);
                     float rim = 1.0 - saturate(dot(up, view));
@@ -107,8 +127,10 @@ Shader "Nostravector/World Ground"
                 }
 
                 // The Earth has a picture of its own. Close to the ground its colours lie on real hills, and the sea is water.
-                bool earth = _Shape.z < -0.5;
                 float3 day = 0.0, pictured = 0.0;
+                // How the clouds shade this place. The same for the picture and for the ground.
+                float cloudy = 0.0;
+                UNITY_BRANCH if (_Clouds.w > 0.001) cloudy = NVCloudAt(TransformWorldToObjectDir(normalize(up + _Sun.xyz * (NV_CLOUDS / max(mu, 0.15))))).x * smoothstep(0.0, 0.25, mu);
                 float down = 0.0, white_ = 0.0;
                 if (earth)
                 {
@@ -124,15 +146,16 @@ Shader "Nostravector/World Ground"
                     float3 n = normalize(up - TransformObjectToWorldDir(E) * hx * 3.0 - TransformObjectToWorldDir(NN) * hy * 3.0);
                     white_ = white;
                     n = normalize(lerp(lerp(n, i.n, 0.7 * tiled), up, water));
-                    float2 k = NVCloudAt(TransformWorldToObjectDir(normalize(up + _Sun.xyz * (NV_CLOUDS / max(mu, 0.15)))));
-                    float dim = 1.0 - 0.7 * k.x * smoothstep(0.0, 0.25, mu);
+                    float dim = 1.0 - 0.7 * cloudy;
                     float3 grain = 0.86 + 0.28 * NVFbm(p * 60.0, 3);
                     float3 col = day * grain * 1.25 * NVDaylight(n, up, mu, dim, 0.05), H = normalize(_Sun.xyz + view);
                     col += _SunColour.rgb * (pow(saturate(dot(up, H)), 110.0) * water * 0.55 * dim * smoothstep(-0.02, 0.12, mu) * _Sun.w);
                     col += float3(1.0, 0.66, 0.32) * (more.g * more.g * smoothstep(0.05, -0.12, mu) * 2.6);
-                    pictured = max(NVThroughAir(col, i.ws), 0.0);
-                    if (down <= 0.001) return half4(pictured, 1);
+                    pictured = col;
                 }
+                float3 shown = pictured, fire = 0.0;
+                UNITY_BRANCH if (!earth || down > 0.001)
+                {
 
                 // Far away the picture knows more than the tile does, and close by it is the other way round.
                 float lod = max(0.0, log2(px * (2048.0 * 0.15915494)));
@@ -188,15 +211,11 @@ Shader "Nostravector/World Ground"
                 #if defined(_MAIN_LIGHT_SHADOWS) || defined(_MAIN_LIGHT_SHADOWS_CASCADE)
                 UNITY_BRANCH if (dist < 200.0) shade = lerp(GetMainLight(TransformWorldToShadowCoord(i.ws)).shadowAttenuation, 1.0, saturate((dist - 150.0) / 45.0));
                 #endif
-                UNITY_BRANCH if (_Clouds.w > 0.001)
-                {
-                    float2 k = NVCloudAt(TransformWorldToObjectDir(normalize(up + _Sun.xyz * (NV_CLOUDS / max(mu, 0.15)))));
-                    shade *= 1.0 - 0.72 * k.x * smoothstep(0.0, 0.25, mu);
-                }
+                shade *= 1.0 - 0.72 * cloudy;
 
                 float3 col, glow = 0.0;
                 float depth_ = -h;
-                if (_Shape.w > 0.5 && depth_ > 0.0)
+                UNITY_BRANCH if (_Shape.w > 0.5 && depth_ > 0.0)
                 {
                     // The sea, with the ground showing through where it is shallow
                     float time = _Time.y, calm = saturate(1.0 - metres / 900.0), wave = 0.0;
@@ -211,7 +230,7 @@ Shader "Nostravector/World Ground"
                         Nw = normalize(up + (tx * (g.x * 0.30 + g2.x * 0.16) + ty * (g.y * 0.30 + g2.y * 0.16)) * calm);
                     }
                     float deep = 1.0 - exp(-depth_ / (0.085 * _Shape.x));
-                    if (_Sea.w > 0.01)
+                    UNITY_BRANCH if (!earth && _Sea.w > 0.01)
                     {
                         // It is not water. A crust drifts on it, and breaks.
                         float crust = NVFbm(p * (_Shape.y / 30.0) + float3(time * 0.03, 0.0, time * 0.02), 4), crack = smoothstep(0.40, 0.56, crust);
@@ -236,7 +255,7 @@ Shader "Nostravector/World Ground"
                 }
                 else
                 {
-                    if (_Climate.w > 0.0)
+                    UNITY_BRANCH if (!earth && _Climate.w > 0.0)
                     {
                         // Fissures with fire in them, in the low ground
                         float n = NVFbm(p * (_Shape.y / 210.0) + _Where.xyz, 4), crack = smoothstep(0.030, 0.0, abs(n - 0.47)) * smoothstep(0.42, 0.10, t) * _Climate.w;
@@ -250,7 +269,7 @@ Shader "Nostravector/World Ground"
                         glow = _Sea.rgb * crack * open * 2.6;
                         c *= 1.0 - 0.6 * crack;
                     }
-                    if (_Climate.z > 0.0)
+                    UNITY_BRANCH if (_Climate.z > 0.0)
                     {
                         // Towns, which one only sees when the day has gone
                         float where_ = smoothstep(0.56, 0.72, NVFbm(p * 9.0 + _Where.yzx, 3) / 0.875) * smoothstep(0.30, 0.04, t) * (1.0 - white) * (1.0 - rock);
@@ -262,8 +281,10 @@ Shader "Nostravector/World Ground"
                     float3 H = normalize(_Sun.xyz + view);
                     col += _SunColour.rgb * (pow(saturate(dot(N, H)), 34.0) * gloss * shade * smoothstep(-0.02, 0.1, mu) * _Sun.w);
                 }
-                float3 shown = max(NVThroughAir(col, i.ws) + glow, 0.0);
-                return half4(earth ? lerp(pictured, shown, down) : shown, 1);
+                shown = earth ? lerp(pictured, col, down) : col;
+                fire = earth ? glow * down : glow;
+                }
+                return half4(max(NVThroughAir(shown, i.ws) + fire, 0.0), 1);
             }
             ENDHLSL
         }

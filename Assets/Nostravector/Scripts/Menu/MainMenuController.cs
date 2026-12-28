@@ -747,6 +747,9 @@ namespace Nostravector
             menuCamera.SubjectHeight = stage.Height;
         }
 
+        /// <summary>Seconds from CONTINUE to black. The next scene is loaded meanwhile.</summary>
+        public const float LaunchTime = 3.4f;
+
         void Launch()
         {
             if (locked) return;
@@ -766,7 +769,11 @@ namespace Nostravector
             foreach (var element in new[] { view, detail, hints, wordmark, division }) element.AddToClassList("is-leaving");
             if (nightmare.On) nightmare.Fall(); else if (imperarch.On) imperarch.Enter(); else if (zark.On) zark.Enter(); else menuCamera.Move(MenuShot.Launch);
 
-            const float seconds = 5.6f;
+            // It is fetched while the camera flies, so nobody waits afterwards for what could have been done before
+            string next = Next();
+            var fetched = SceneManager.LoadSceneAsync(next);
+            fetched.allowSceneActivation = false;
+            const float seconds = LaunchTime;
             bool fading = false;
             for (float t = 0f; t < seconds; t += Time.unscaledDeltaTime)
             {
@@ -779,13 +786,20 @@ namespace Nostravector
                 yield return null;
             }
             fader.style.opacity = 1f;
+            fetched.allowSceneActivation = true;
+            yield return fetched;
+        }
+
+        /// <summary>Where their story goes on.</summary>
+        string Next()
+        {
             // A new wanderer has not reached Chapter I yet, so their story starts with the prologue.
             bool begin = (save == null || save.chapter < 1) && Application.CanStreamedLevelBeLoaded(prologueScene);
             // Then the research station, until they have gone out through its hatch.
             bool inside = !begin && save != null && !save.station.left && Application.CanStreamedLevelBeLoaded(stationScene);
             // Or among the stars, if that is where they are.
-            if (!begin && !inside && SaveSystem.InSpace(save) && Application.CanStreamedLevelBeLoaded(SpaceDirector.Here)) { yield return SceneManager.LoadSceneAsync(SpaceDirector.Here); yield break; }
-            yield return SceneManager.LoadSceneAsync(begin ? prologueScene : inside ? stationScene : Application.CanStreamedLevelBeLoaded(worldScene) ? worldScene : expeditionScene);
+            if (!begin && !inside && SaveSystem.InSpace(save) && Application.CanStreamedLevelBeLoaded(SpaceDirector.Here)) return SpaceDirector.Here;
+            return begin ? prologueScene : inside ? stationScene : Application.CanStreamedLevelBeLoaded(worldScene) ? worldScene : expeditionScene;
         }
 
         /// <summary>A scene of the story, as it was. It comes back to the list.</summary>

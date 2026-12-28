@@ -375,9 +375,9 @@ namespace Nostravector
         {
             if (wings.Count > 0 && doing is Doing.Ashore or Doing.Delves) Parts_wings();
             var (near, far) = inside == null ? Nearest_() : (null, 1e9f);
-            if (near != post || fort != null && far > 3300f) { if (fort != null) Destroy(fort.gameObject); fort = null; flare_ = null; rover2 = null; post = near; }
+            if (near != post || fort != null && far > (post == Bastion.Janira ? 3300f : 9600f)) { if (fort != null) Destroy(fort.gameObject); fort = null; flare_ = null; rover2 = null; post = near; }
             var b = post != null ? World(post) : null;
-            if (fort == null && b != null && far < 2800f)
+            if (fort == null && b != null && far < (post == Bastion.Janira ? 2800f : 9000f))
             {
                 fort = Fort.Build(transform, post);
                 fort.localRotation = Facing(post.way, post.turn);
@@ -469,6 +469,7 @@ namespace Nostravector
                 return new Vector3(to.x, q.y, to.z);
             }
             p = Out(fort, Vector3.zero, Siege.Ring + 0.6f, p);
+            if (post != Bastion.Janira) p = Out(fort, Fort.SpireAt, 8.4f, p);
             if (rover2 != null) p = Out(fort, RoverBack, 1.7f, p);
             return rover_ != null ? Out(city, RoverAt, 1.7f, p) : p;
         }

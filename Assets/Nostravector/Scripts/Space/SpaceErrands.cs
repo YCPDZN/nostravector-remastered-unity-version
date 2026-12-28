@@ -244,6 +244,7 @@ namespace Nostravector
         void CourtMark(Vector3 from)
         {
             if (on == null) return;
+            CityMark(from);
             FortMark(from);
             PostMark(from);
             if (on == Eris && Warned)
@@ -268,6 +269,7 @@ namespace Nostravector
         /// <summary>In flight.</summary>
         void CourtMark(Action<double3, float, string, Color> mark)
         {
+            CityMark(mark);
             if (ToJames && InSol("earth") is Heavens.Body earth) mark(earth.at, earth.radius, "Earth  \u00b7  James Brown", Gold);
             if (Janira is Heavens.Body j && (ToAudience || ToBase || math.length(CityAt(j) - here) < 4000.0))
             {

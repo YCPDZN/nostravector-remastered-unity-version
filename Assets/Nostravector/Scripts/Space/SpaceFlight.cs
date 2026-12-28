@@ -171,7 +171,7 @@ namespace Nostravector
         (Heavens.Body body, float room, string name) Closest()
         {
             Heavens.Body best = null;
-            double room = math.length(heavens.stationAt - here) - 620.0;
+            double room = math.length(heavens.stationAt - here) - (heavens.station.Flower ? Archiostal.Reach * 0.9 : 620.0);
             string name = heavens.station.name;
             foreach (var b in heavens.bodies)
             {
@@ -240,14 +240,24 @@ namespace Nostravector
             var q = Quaternion.Inverse(heavens.stationTurn) * (Vector3)(float3)(here - heavens.stationAt);
             bool lair_ = heavens.port == heavens.den;
             // How much further than any other ship the Cygnus reaches
-            float more = Mathf.Max(0f, ship.Reach - 24f), wide = (lair_ ? 170f : 84f) + more * 0.4f, tall = (lair_ ? 145f : 58f) + more * 0.2f;
-            if (Mathf.Abs(q.x) < wide && Mathf.Abs(q.y) < tall && q.z > heavens.station.Stern - 15f && q.z < SpaceStation.Mouth + 24f)
+            float more = Mathf.Max(0f, ship.Reach - 24f);
+            if (heavens.station.Flower)
+            {
+                if (Archiostal.Pushes(ref q, 14f + more * 0.4f))
+                {
+                    here = heavens.stationAt + (double3)(float3)(heavens.stationTurn * q);
+                    if (speed > 60f) { Hurt(Mathf.Min(speed, Hardest) * 0.10f, true); speed = 20f; push = 0f; }
+                }
+            }
+            float wide = (lair_ ? 170f : 84f) + more * 0.4f, tall = (lair_ ? 145f : 58f) + more * 0.2f;
+            if (!heavens.station.Flower && Mathf.Abs(q.x) < wide && Mathf.Abs(q.y) < tall && q.z > heavens.station.Stern - 15f && q.z < SpaceStation.Mouth + 24f)
             {
                 float x = wide - Mathf.Abs(q.x), y = tall - Mathf.Abs(q.y), z = SpaceStation.Mouth + 24f - q.z;
                 if (z < x && z < y) q.z += z; else if (x < y) q.x += Mathf.Sign(q.x) * x; else q.y += Mathf.Sign(q.y) * y;
                 here = heavens.stationAt + (double3)(float3)(heavens.stationTurn * q);
                 if (speed > 60f) { Hurt(Mathf.Min(speed, Hardest) * 0.10f, true); speed = 20f; push = 0f; }
             }
+            MeetsTowers();
             foreach (var r in heavens.rocks)
             {
                 if (r.gone) continue;
@@ -368,12 +378,14 @@ namespace Nostravector
             bool pod = save.station.Adrift;
             if (offer != null) { }
             else if (!pod && OverCygnus && !pulsing && foes.Count == 0) { offer = "Board the Cygnus Terra Imperius"; does = Boarding; }
-            else if (!pod && far < 2600.0 && !pulsing && friends && !(foes.Count > 0 && far > 900.0)) { offer = $"Dock at {heavens.station.name}"; does = () => StartCoroutine(Dock()); }
+            else if (!pod && far < 2600.0 && !pulsing && friends && !(foes.Count > 0 && far > (heavens.station.Flower ? 1900.0 : 900.0)) && Barred) ui.Mode("THE WARDS ARE SHUT");
+            else if (!pod && far < 2600.0 && !pulsing && friends && !(foes.Count > 0 && far > (heavens.station.Flower ? 1900.0 : 900.0))) { offer = $"Dock at {heavens.station.name}"; does = () => StartCoroutine(Dock()); }
             else if (!pod && !pulsing && foes.Count == 0 && OverHome(near, room, ref offer, ref does)) { }
             else if (OverHermit(near) && !pulsing && foes.Count == 0) { offer = "Land at Khazglar\u2019s hermitage"; does = () => StartCoroutine(Touch(near, Olympus.At(Olympus.Pad))); }
             else if (OverPost(near) is Bastion below_ && !pulsing && foes.Count == 0) { offer = $"Land before {(below_ == Bastion.Venus ? "the base of Nox Imperia" : below_.name)}"; does = () => StartCoroutine(Touch(near, below_.At(Bastion.Pad))); }
             else if (OverCourt(near) && !pulsing && foes.Count == 0) { offer = "Land at the Citadel el Erisconos"; does = () => StartCoroutine(Touch(near, Erisconos.At(Erisconos.Pad))); }
             else if (OverCity(near) && !pulsing && foes.Count == 0) { offer = "Land in Karribassa"; does = () => StartCoroutine(Touch(near, Karribassa.At(Karribassa.Pad))); }
+            else if (OverMetro(near) is Metropolis great_ && !pulsing && foes.Count == 0) { offer = $"Land at the spaceport of {great_.name}"; does = () => StartCoroutine(Touch(near, great_.At(great_.Pad))); }
             else if (near != null && Landable(near) && room < 190f && !pulsing && foes.Count == 0)
             {
                 // Only looked for now and then: it is a good deal of ground

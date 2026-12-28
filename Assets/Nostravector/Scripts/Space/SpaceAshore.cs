@@ -225,6 +225,7 @@ namespace Nostravector
             }
             Omens(b);
             Settles(b);
+            Lends(b);
         }
 
         /// <summary>Turns everything so that this direction of the world points up, and as little as possible otherwise.</summary>
@@ -330,6 +331,7 @@ namespace Nostravector
             else Offers(ref offer, ref does, find == null);
             if (find == null && !AtRamp(up)) Hermit_(ref offer, ref does, toShip);
             Court_(ref offer, ref does, toShip);
+            City_(ref offer, ref does);
             if (Building) { offer = null; does = null; }
             ui.Prompt(offer);
             if (keys.use && does != null) { ui.Prompt(null); does(); }
@@ -339,6 +341,7 @@ namespace Nostravector
             HermitMark(feet);
             HomeMarks();
             Greets();
+            CityGreets();
             ShipMark(toShip);
             ui.MarksEnd();
         }

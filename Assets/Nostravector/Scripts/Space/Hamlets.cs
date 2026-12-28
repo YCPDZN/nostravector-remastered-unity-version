@@ -106,6 +106,7 @@ namespace Nostravector
                 if (world.id == "eris" && Erisconos.Covers(way)) continue;
                 if (world.id == Karribassa.World && (Karribassa.Covers(way) || Siege.Covers(way))) continue;
                 if (world.id != Karribassa.World && Bastion.On(world.id)?.Covers(way) == true) continue;
+                if (Metropolis.On(world.id)?.Covers(way) == true) continue;
                 float rough = Rough(ground, way);
                 if (rough < least) { least = rough; best = way; }
                 if (rough < 3f) break;
@@ -273,12 +274,13 @@ namespace Nostravector
                 Push(Vector2.zero, 1.5f);
                 if (moved) { var q = t.root.TransformPoint(local); p.x = q.x; p.z = q.z; }
             }
-            return AroundFort(AroundCourt(AroundHermit(p, wide), wide), wide);
+            return AroundTowers(AroundFort(AroundCourt(AroundHermit(p, wide), wide), wide), wide);
         }
 
         /// <summary>Somewhere out of the way of the houses, for the ship.</summary>
         bool Clear(Heavens.Body b, Vector3 way)
         {
+            if (Metropolis.On(b.world.id) is Metropolis m && (m.way - way).magnitude * b.radius < m.reach + 40f) return false;
             foreach (var h in Hamlet.Near(heavens.system.id, b.world, b.relief, way, Hamlet.Wide + 34f)) if (h != null) return false;
             // Nor on anything the player or the guild has built
             if (haunt != null && haunt.on == b && haunt.town != null)

@@ -74,7 +74,7 @@ namespace Nostravector
             float dt = Time.unscaledDeltaTime;
             if (progress < 1f)
             {
-                float seconds = still && target.id != MenuShot.Launch ? 0.6f : target.seconds;
+                float seconds = still && target.id != MenuShot.Launch ? 0.6f : target.id == MenuShot.Launch ? MainMenuController.LaunchTime : target.seconds;
                 progress = Mathf.Min(1f, progress + dt / Mathf.Max(seconds, 0.01f));
                 float e = target.id == MenuShot.Launch
                     ? progress * progress * progress

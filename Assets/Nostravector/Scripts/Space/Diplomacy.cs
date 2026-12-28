@@ -244,8 +244,12 @@ namespace Nostravector
         {
             if (s == null || w == null || w.kind == "gas" || Mine(s, w) != null) return null;
             var f = Faction.Of(w.Native(Chapter), Chapter);
+            if (Silas(s, w, f)) return null;
             return Fights(f) && War(f).aim != WarAim.Crush && !War(f).held.Contains(Key(s, w)) ? f : null;
         }
+
+        /// <summary>Venus is not Terra Imperia’s any more once Silas Brennan holds it: no governor of theirs comes, and its stations trade again.</summary>
+        bool Silas(StarSystem s, StarWorld w, Faction f) => s != null && s.id == "sol" && w != null && w.id == "venus" && f != null && f.id == Faction.Imperia && save.station != null && save.station.noxImperia;
 
         /// <summary>Whose ships look for the player in a system.</summary>
         public List<Faction> Hunting(StarSystem s)
@@ -261,7 +265,7 @@ namespace Nostravector
         }
 
         /// <summary>The realm behind the desks of a station, if the player is at war with it.</summary>
-        public Faction Refuses(StarSystem s, StarWorld w) => w != null && Mine(s, w) != null ? null
+        public Faction Refuses(StarSystem s, StarWorld w) => w != null && (Mine(s, w) != null || Silas(s, w, Faction.Of(w.Native(Chapter), Chapter))) ? null
             : Faction.Of((w != null ? w.Native(Chapter) : s.Native(Chapter)), Chapter) is Faction f && Fights(f) && War(f).aim != WarAim.Crush && !(w != null && War(f).held.Contains(Key(s, w))) ? f : null;
 
         /// <summary>Nobody's world, and nobody's flag on it.</summary>

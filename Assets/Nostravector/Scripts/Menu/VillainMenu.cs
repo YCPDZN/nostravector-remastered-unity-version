@@ -13,7 +13,7 @@ namespace Nostravector
     [DefaultExecutionOrder(1100)]       // after the face has been put on
     public class VillainMenu : MonoBehaviour
     {
-        const float Angle = 42f, Away = 1.12f, Eyes = 0.60f, Aim = 0.70f, Aside = 0.36f, Letter = 0.052f, Stay = 3.6f, Falling = 5.6f;
+        const float Angle = 42f, Away = 1.12f, Eyes = 0.60f, Aim = 0.70f, Aside = 0.36f, Letter = 0.052f, Stay = 3.6f, Falling = MainMenuController.LaunchTime;
 
         static readonly int Open = Shader.PropertyToID("_Open"), Fear = Shader.PropertyToID("_Fear"), Near = Shader.PropertyToID("_Near"),
             Beat = Shader.PropertyToID("_Beat"), Look = Shader.PropertyToID("_Look"), Crush = Shader.PropertyToID("_Crush"), Colour = Shader.PropertyToID("_Color");

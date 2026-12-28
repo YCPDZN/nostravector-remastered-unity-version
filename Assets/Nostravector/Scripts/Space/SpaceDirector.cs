@@ -90,6 +90,9 @@ namespace Nostravector
             OpensDiplomacy();
             if (Galaxy.Get(space.system) == null) space.system = "sol";
 
+#if UNITY_EDITOR
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+#endif
             Mobile.Fit(GetComponent<UIDocument>(), true);
             var root = GetComponent<UIDocument>().rootVisualElement;
             Era.Dress(root, save);
@@ -146,6 +149,9 @@ namespace Nostravector
             if (Seeks && !save.station.mountain) StartCoroutine(Tells());
             else if (real && !witnessed && !save.station.charon) StartCoroutine(Bids(5f));
             if (real) Resumes_();
+#if UNITY_EDITOR
+            Debug.Log($"Space: ready after {watch.ElapsedMilliseconds} ms");
+#endif
         }
 
         void Sound(AudioClip clip, float loud, float pitch = 1f)
@@ -334,7 +340,9 @@ namespace Nostravector
 #if UNITY_EDITOR || REHEARSAL
             if (films) keys = Acts();
 #endif
-            if (Pockets(keys, !paused && !leaving && !open && !talks && !bout.On)) keys = default;
+            // On a board there are only the ways to steer it
+            if (race != null) keys = new Keys { move = keys.move, push = keys.push, sprint = keys.sprint, hold = keys.hold, use = keys.use, back = keys.back, up = keys.up, down = keys.down, choose = keys.choose };
+            else if (Pockets(keys, !paused && !leaving && !open && !talks && !bout.On)) keys = default;
             if (paused || leaving) keys = default;
             else if (ui.SheetOpen)
             {
@@ -367,7 +375,7 @@ namespace Nostravector
             }
             else if (keys.back && Building) { camping.Cancel(); keys = default; }
             else if (keys.back) { pause.Show(); keys = default; }
-            else if (keys.map && doing is Doing.Flies or Doing.Walks or Doing.Ashore) { if (decks != null) ui.Unroll(true); else if (doing == Doing.Ashore) Unfolds(); else OpenMap(); keys = default; }
+            else if (keys.map && doing is Doing.Flies or Doing.Walks or Doing.Ashore) { if (decks != null || InPrecincts) ui.Unroll(true); else if (doing == Doing.Ashore) Unfolds(); else OpenMap(); keys = default; }
             Hold(!Mobile.On && !paused && !talks && !Pocketed && !ui.SheetOpen && !ui.MapOpen && !ui.PlanOpen && doing is Doing.Flies or Doing.Walks or Doing.Ashore && !leaving && !Mobile.On);
 
             if (!leaving && !dozes && doing is Doing.Flies or Doing.Walks or Doing.Ashore) black = Mathf.MoveTowards(black, 0f, dt / 1.2f);
@@ -379,6 +387,7 @@ namespace Nostravector
             Hermits();
             Flagship();
             Courts(dt);
+            Cities(dt);
             Homes(dt);
             Weathers(paused ? 0f : dt);
             heavens.Tick(here, key, inside != null, dt);
