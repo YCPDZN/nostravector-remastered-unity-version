@@ -76,4 +76,10 @@ public static partial class Run3{
   // And out again without anything left behind
   Set("feet",new Vector3(0,0,-6));Secs(.4f);d.StartCoroutine((System.Collections.IEnumerator)typeof(SpaceDirector).GetMethod("TakeOff",B).Invoke(d,null));Secs(9);Must(Doing=="Flies","out: "+Doing);
  }
+
+ /// <summary>Who of the story is in the gardens in each chapter, and what they say.</summary>
+ static void Hosts_(){
+  foreach(int ch in new[]{3,4,5}){In("malana",true);save.chapter=ch;if(ch>3)save.station.timeSkip=true;World.all.Clear();var s=save;Begin(s);save.chapter=ch;d.Call("Hosts");Secs(1.5f);SpaceView.Loud=true;FrontierView.Loud=false;Console.WriteLine("chapter "+ch+": "+string.Join(", ",Get<System.Collections.IList>("hosts").Cast<object>().Select(h=>Of__<string>(h,"id"))));
+   foreach(var h in Get<System.Collections.IList>("hosts").Cast<object>().ToList())for(int again=0;again<2;again++){Set("feet",Of__<Vector3>(h,"at")+new Vector3(2.5f,0,1));Set("placed",false);Secs(.5f);var said=Ui.prompt;Press(Keyboard.current.eKey);Frame();var lines=new List<string>();string last="";for(int i=0;i<60*120;i++){Frame();var f=Get<FrontierView>("folk");var t=f.said;if(t!=null&&t!=last&&t.Length>last.Length){last=t;}else if(t!=last&&t!=null){lines.Add(last);last=t;}if(!Get<bool>("attends")&&i>20)break;}lines.Add(last);Must(!Get<bool>("attends")&&said!=null,$"E: {said}");foreach(var l in lines)Console.WriteLine("      "+l);}}
+ }
 }}

@@ -53,6 +53,8 @@ namespace Nostravector
         public List<string> visited = new List<string>();
         /// <summary>Whoever has a key to the apartment on Archiostal.</summary>
         public List<string> guests = new List<string>();
+        /// <summary>What those in the gardens have said already.</summary>
+        public List<string> told = new List<string>();
         /// <summary>Which station of the system they are in: empty for the great one.</summary>
         public string port = "";
         /// <summary>The world they stand on, or stood on when they went to bed: where their ship is, and which way it looks.</summary>

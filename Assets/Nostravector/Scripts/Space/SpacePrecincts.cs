@@ -310,6 +310,7 @@ namespace Nostravector
             for (int i = 0; i < 4; i++) One($"velvet.guest.{i}", (Species)new[] { 0, 2, 8, 4 }[i], u + new Vector3(22f + i * 5f, y, -53.4f), 180f, 0.05f, "a guest", new[] { "Shh. The best number comes now.", "I come for the band. No, truly, the band." }, turn: i);
             One("bulkhead.keeper", Species.Conqrix, u + new Vector3(5.4f, y, -77.6f), -30f, 0.05f, "the keeper of Bulkhead 4", new[] { "Bulkhead 4. My mother kept it, and hers. It has never been opened.", "One, two and three are shafts. Five to ninety are pantries. Four is Four.", "Nine lamps. When all of them burn at once, it opens. I would like to be off duty that day.", "Put your hand on it. It is warm. It should not be warm." });
             Guests();
+            Hosts();
         }
     }
 }

@@ -210,6 +210,7 @@ namespace Nostravector
             ship = null;
             if (inside != null) Destroy(inside.gameObject);
             inside = null;
+            hosts.Clear(); hosting = null;
             clubMusic = partyMusic = null; partying = Precincts.Lights.Partying = false;
             if (decks == null) ui.Plan(null);
             crowd.Most = busy_;
@@ -261,6 +262,8 @@ namespace Nostravector
             if (walker.Stepped && !airborne) Sound(thud, 0.05f, 1.9f);
             Around_(dt);
             People(dt);
+            if (InPrecincts) Hosted(dt);
+            if (attends && hosting != null) { Films_host(); ui.Prompt(null); return; }
             Watch(dt);
             if (InPrecincts) { crowd.Most = Mobile.On ? 14 : 30; Precincts_(dt); }
             if (bout.On || talkingTo != null) { ui.Prompt(null); return; }
@@ -281,7 +284,7 @@ namespace Nostravector
             var ramp = ship.transform.TransformPoint(SpaceStation.RampOf(ship.design));
             if (Ship.number != Decks.Pod) Can(ramp, 3.4f, $"Go aboard the {Ship.name}", () => StartCoroutine(Boards(99, "ramp")));
             foreach (var (model, pad) in shown) { int p = pad; var d = model.design; Can(SpaceStation.Pad(pad).at, 15f, $"Look at the {d.name}  \u00b7  {d.price:N0} credits", () => ShipSheet(d, null)); }
-            if (InPrecincts) Offers_precincts(Can);
+            if (InPrecincts) { Offers_precincts(Can); Offers_hosts(Can); }
             for (int i = 0; i < 4; i++) { int n = i; Can(SpaceStation.Desks[i] + new Vector3(0f, 0f, 2.6f), 3.8f, new[] { "See the ships that are for sale", "Trade goods and warp cells", "Look for work", "Open your hangar" }[i], () => Desk(n)); }
             for (int i = 0; i < Mathf.Min(ResidentLives.Cabins, tenants.Count); i++) { var t = tenants[i]; Can(CabinAt(i) + new Vector3(1.4f, 0f, CabinDeep * 0.5f + 0.9f), 1.8f, $"Knock at {Speech.Name(t.who.look.callsign)}\u2019s base", () => Knock(t.who, t.there)); }
             if (Beside() is ResidentAgent near) Can(near.actor.ground, Reach, $"Talk to {Speech.Name(near.who.look.callsign)}", () => StartTalking(near));
