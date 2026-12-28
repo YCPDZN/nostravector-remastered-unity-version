@@ -119,7 +119,7 @@ namespace Nostravector
         void Offers_hosts(Action<Vector3, float, string, Action> can)
         {
             if (Precincts.Level(feet) != 1) return;
-            foreach (var h in hosts) if (h.says != null) { var one = h; can(h.at, 4.4f, $"Talk to {(h.id == "apolinothanatus" && !space.told.Contains("apol.met") ? "the light among the trees" : h.id == "amgrek" ? "Am-Grek" : h.name.Substring(0, 1) + h.name.Substring(1).ToLowerInvariant())}", () => StartCoroutine(one.id == "archamus" && save.chapter == 4 ? Audience_(one) : Hears(one))); }
+            foreach (var h in hosts) if (h.says != null) { var one = h; can(h.at, h.actor != null && h.actor.Body.Height > 2.6f ? 5.2f : 4.4f, $"Talk to {(h.id == "apolinothanatus" && !space.told.Contains("apol.met") ? "the light among the trees" : h.id == "amgrek" ? "Am-Grek" : h.name.Substring(0, 1) + h.name.Substring(1).ToLowerInvariant())}", () => StartCoroutine(one.id == "archamus" && save.chapter == 4 ? Audience_(one) : Hears(one))); }
         }
 
         /// <summary>What they say, line after line, with a recording where there is one.</summary>
@@ -129,7 +129,8 @@ namespace Nostravector
             hosting = h;
             var way = Flat(feet - h.at);
             way = way.sqrMagnitude > 0.01f ? way.normalized : Vector2.up;
-            feet = Within(h.at + new Vector3(way.x, 0f, way.y) * 2.7f, 0.4f);
+            // From further away where somebody is as tall as Archamus
+            feet = Within(h.at + new Vector3(way.x, 0f, way.y) * (h.actor != null && h.actor.Body.Height > 2.6f ? 3.7f : 2.7f), 0.4f);
             facing = Direction(-way);
             heardFrom = 0;
             foreach (var (text, recording) in new List<(string, string)>(h.says()))

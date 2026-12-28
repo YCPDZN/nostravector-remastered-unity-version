@@ -216,6 +216,9 @@ namespace Nostravector
             space.docked = true; space.port = ""; space.aboard = 0;
             space.ground = new Grounded();
             Through = null;
+            // Whoever was with them is scattered over the galaxy
+            foreach (var c in save.party) if (!save.station.parted.Exists(p => p.id == c.id)) save.station.parted.Add(c);
+            save.party.Clear();
         }
 
         /// <summary>To that much dark, in so many seconds.</summary>
@@ -430,7 +433,8 @@ namespace Nostravector
         void Films_galaxy(Host h, Vector3 face, Vector3 me_, Vector3 dir, Vector3 side)
         {
             float t = heardFor;
-            var hub = h.at + dir * 1.5f + new Vector3(0f, 1.62f, 0f);
+            bool tall = h.actor.Body.Height > 2.6f;
+            var hub = h.at + dir * (tall ? 2.0f : 1.5f) + new Vector3(0f, tall ? 1.78f : 1.62f, 0f);
             h.actor.raise = Mathf.MoveTowards(h.actor.raise, 1f, Time.deltaTime * 1.4f);
             holo.At(hub, Focus[Mathf.Clamp(heardFrom, 0, Focus.Length - 1)], Time.deltaTime);
             var (from, to, wide) = (heardFrom % 4) switch
