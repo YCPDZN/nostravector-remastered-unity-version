@@ -438,30 +438,6 @@
      "seconds": 2.4
     }
    ]
-  },
-  {
-   "set": "void",
-   "from": [
-    0,
-    1,
-    5
-   ],
-   "to": [
-    0,
-    1,
-    5
-   ],
-   "at": [
-    0,
-    1,
-    0
-   ],
-   "angle": 40,
-   "place": [],
-   "seconds": 6.4,
-   "small": "ARCHAMUS FOUND YOU  ·  CHAPTER IV",
-   "big": "TO BE CONTINUED",
-   "ink": "#FFDF9A"
   }
  ]
 }

@@ -12,7 +12,8 @@ namespace Nostravector
     /// </summary>
     public class PlanetSky : MonoBehaviour
     {
-        const double DaySeconds = 2400.0, Tilt = 23.4, Morning = 8.0;
+        public const double DaySeconds = 2400.0;
+        const double Tilt = 23.4, Morning = 8.0;
 
         static readonly int DayId = Shader.PropertyToID("_NVDay"), ZenithId = Shader.PropertyToID("_NVZenith"), HorizonId = Shader.PropertyToID("_NVHorizon"), SunwardId = Shader.PropertyToID("_NVSunward"),
             SeaId = Shader.PropertyToID("_NVSeaAt"), MoonId = Shader.PropertyToID("_NVMoon");

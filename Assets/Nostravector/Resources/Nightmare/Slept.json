@@ -1,0 +1,576 @@
+{
+ "plain": true,
+ "gentle": true,
+ "ink": "#E6E9F0",
+ "flare": "#FF2B2B",
+ "tint": "#FFFFFF",
+ "faded": 0,
+ "pulse": 0.0001,
+ "haze": 0,
+ "song": "",
+ "cast": [
+  {
+   "id": "narrator",
+   "who": "",
+   "voice": true
+  }
+ ],
+ "shots": [
+  {
+   "set": "void",
+   "from": [
+    0,
+    1,
+    5
+   ],
+   "to": [
+    0,
+    1,
+    5
+   ],
+   "at": [
+    0,
+    1,
+    0
+   ],
+   "angle": 40,
+   "place": [],
+   "seconds": 4.4,
+   "acts": [
+    {
+     "line": 0,
+     "at": 0.05,
+     "act": "song",
+     "whom": "Menu/Theme_Villain"
+    }
+   ],
+   "small": "WHILE YOU SLEPT",
+   "big": "2125 AD",
+   "ink": "#E6E9F0"
+  },
+  {
+   "set": "void",
+   "from": [
+    0,
+    1,
+    5
+   ],
+   "to": [
+    0,
+    1,
+    5
+   ],
+   "at": [
+    0,
+    1,
+    0
+   ],
+   "angle": 40,
+   "place": [],
+   "lines": [
+    {
+     "who": "narrator",
+     "text": "An alien species known as the Catharsis, once a small puppet of the Grek Empire, now threatens the entire galaxy.",
+     "clip": "Slept_1",
+     "pause": 1.25
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0,
+     "act": "map",
+     "x": 0.0
+    }
+   ]
+  },
+  {
+   "set": "void",
+   "from": [
+    0,
+    1,
+    5
+   ],
+   "to": [
+    0,
+    1,
+    5
+   ],
+   "at": [
+    0,
+    1,
+    0
+   ],
+   "angle": 40,
+   "place": [],
+   "lines": [
+    {
+     "who": "narrator",
+     "text": "In the chaos after your death, they turned on their masters, and sacked Carax.",
+     "clip": "Slept_2",
+     "pause": 1.25
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0,
+     "act": "map",
+     "x": 1.0
+    }
+   ]
+  },
+  {
+   "set": "void",
+   "from": [
+    0,
+    1,
+    5
+   ],
+   "to": [
+    0,
+    1,
+    5
+   ],
+   "at": [
+    0,
+    1,
+    0
+   ],
+   "angle": 40,
+   "place": [],
+   "lines": [
+    {
+     "who": "narrator",
+     "text": "Am-Grek’s capital burned, and the worlds around the core fell one after another.",
+     "clip": "Slept_3",
+     "pause": 1.25
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0,
+     "act": "map",
+     "x": 2.0
+    }
+   ]
+  },
+  {
+   "set": "void",
+   "from": [
+    0,
+    1,
+    5
+   ],
+   "to": [
+    0,
+    1,
+    5
+   ],
+   "at": [
+    0,
+    1,
+    0
+   ],
+   "angle": 40,
+   "place": [],
+   "lines": [
+    {
+     "who": "narrator",
+     "text": "Before you fell, you killed Croxian Mascar. His father did not forget.",
+     "clip": "SleptMascar_1",
+     "pause": 1.25
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0,
+     "act": "map",
+     "x": 10.0
+    }
+   ],
+   "unless": "mascar.quiet"
+  },
+  {
+   "set": "void",
+   "from": [
+    0,
+    1,
+    5
+   ],
+   "to": [
+    0,
+    1,
+    5
+   ],
+   "at": [
+    0,
+    1,
+    0
+   ],
+   "angle": 40,
+   "place": [],
+   "lines": [
+    {
+     "who": "narrator",
+     "text": "Orion Mascar took Terra Imperia from Hawthorne’s corpse. Then he took the worlds around Sol, one by one, and gave them to the Catharsis.",
+     "clip": "SleptMascar_2",
+     "pause": 1.25
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0,
+     "act": "map",
+     "x": 11.0
+    }
+   ],
+   "unless": "mascar.quiet"
+  },
+  {
+   "set": "void",
+   "from": [
+    0,
+    1,
+    5
+   ],
+   "to": [
+    0,
+    1,
+    5
+   ],
+   "at": [
+    0,
+    1,
+    0
+   ],
+   "angle": 40,
+   "place": [],
+   "lines": [
+    {
+     "who": "narrator",
+     "text": "For the next two years, they clashed with the other empires.",
+     "clip": "Slept_4",
+     "pause": 1.25
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0,
+     "act": "map",
+     "x": 3.0
+    }
+   ]
+  },
+  {
+   "set": "void",
+   "from": [
+    0,
+    1,
+    5
+   ],
+   "to": [
+    0,
+    1,
+    5
+   ],
+   "at": [
+    0,
+    1,
+    0
+   ],
+   "angle": 40,
+   "place": [],
+   "lines": [
+    {
+     "who": "narrator",
+     "text": "And clashed.",
+     "clip": "Slept_5",
+     "pause": 3.05
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0,
+     "act": "map",
+     "x": 4.0
+    }
+   ]
+  },
+  {
+   "set": "void",
+   "from": [
+    0,
+    1,
+    5
+   ],
+   "to": [
+    0,
+    1,
+    5
+   ],
+   "at": [
+    0,
+    1,
+    0
+   ],
+   "angle": 40,
+   "place": [],
+   "lines": [
+    {
+     "who": "narrator",
+     "text": "And clashed.",
+     "clip": "Slept_6",
+     "pause": 3.24
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0,
+     "act": "map",
+     "x": 5.0
+    }
+   ]
+  },
+  {
+   "set": "void",
+   "from": [
+    0,
+    1,
+    5
+   ],
+   "to": [
+    0,
+    1,
+    5
+   ],
+   "at": [
+    0,
+    1,
+    0
+   ],
+   "angle": 40,
+   "place": [],
+   "lines": [
+    {
+     "who": "narrator",
+     "text": "World by world, they chipped away at the Grek Empire, until only Malana was left.",
+     "clip": "Slept_7",
+     "pause": 1.25
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0,
+     "act": "map",
+     "x": 6.0
+    }
+   ]
+  },
+  {
+   "set": "void",
+   "from": [
+    0,
+    1,
+    5
+   ],
+   "to": [
+    0,
+    1,
+    5
+   ],
+   "at": [
+    0,
+    1,
+    0
+   ],
+   "angle": 40,
+   "place": [],
+   "lines": [
+    {
+     "who": "narrator",
+     "text": "The Chompy Empire threw them back from its borders, lost the ground, and took it back again.",
+     "clip": "Slept_8",
+     "pause": 1.25
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0,
+     "act": "map",
+     "x": 7.0
+    }
+   ]
+  },
+  {
+   "set": "void",
+   "from": [
+    0,
+    1,
+    5
+   ],
+   "to": [
+    0,
+    1,
+    5
+   ],
+   "at": [
+    0,
+    1,
+    0
+   ],
+   "angle": 40,
+   "place": [],
+   "lines": [
+    {
+     "who": "narrator",
+     "text": "The Republic of Timpur watched from the edge of the galaxy. The Human Federation of Sol held its home, and waited.",
+     "clip": "Slept_9",
+     "pause": 1.25
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0,
+     "act": "map",
+     "x": 8.0
+    }
+   ]
+  },
+  {
+   "set": "void",
+   "from": [
+    0,
+    1,
+    5
+   ],
+   "to": [
+    0,
+    1,
+    5
+   ],
+   "at": [
+    0,
+    1,
+    0
+   ],
+   "angle": 40,
+   "place": [],
+   "lines": [
+    {
+     "who": "narrator",
+     "text": "Orion Mascar waited too. On Earth, for you.",
+     "clip": "SleptMascar_3",
+     "pause": 1.25
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0,
+     "act": "map",
+     "x": 12.0
+    }
+   ],
+   "unless": "mascar.quiet"
+  },
+  {
+   "set": "void",
+   "from": [
+    0,
+    1,
+    5
+   ],
+   "to": [
+    0,
+    1,
+    5
+   ],
+   "at": [
+    0,
+    1,
+    0
+   ],
+   "angle": 40,
+   "place": [],
+   "lines": [
+    {
+     "who": "narrator",
+     "text": "And through all of it, wanderer, you slept.",
+     "clip": "Slept_10",
+     "pause": 1.25
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0,
+     "act": "map",
+     "x": 9.0
+    }
+   ]
+  },
+  {
+   "set": "void",
+   "from": [
+    0,
+    1,
+    5
+   ],
+   "to": [
+    0,
+    1,
+    5
+   ],
+   "at": [
+    0,
+    1,
+    0
+   ],
+   "angle": 40,
+   "place": [],
+   "seconds": 2.0,
+   "acts": [
+    {
+     "line": 0,
+     "at": 0.2,
+     "act": "map",
+     "x": -1.0
+    }
+   ]
+  },
+  {
+   "set": "void",
+   "from": [
+    0,
+    1,
+    5
+   ],
+   "to": [
+    0,
+    1,
+    5
+   ],
+   "at": [
+    0,
+    1,
+    0
+   ],
+   "angle": 40,
+   "place": [],
+   "seconds": 6.0,
+   "small": "CHAPTER IV",
+   "big": "TO BE CONTINUED",
+   "ink": "#FF3A30"
+  }
+ ]
+}

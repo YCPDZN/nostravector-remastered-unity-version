@@ -215,10 +215,13 @@ namespace Nostravector
             switch (relief.sort)
             {
                 case "lush":
-                    bool caps = luck.Next(3) == 0;
+                    bool caps = luck.Next(3) == 0 && relief.world.id != "earth";
                     big.Add(caps ? Mushroom(Next(8f, 14f), 9f, luck.Next(2) == 0) : Broad(Next(9f, 14f), 16f)); big.Add(luck.Next(2) == 0 ? Broad(Next(5f, 8f), 15f) : Fronds(Next(7f, 12f), 12f));
                     big[2].moist = 0.44f; big[3].moist = 0.30f;
-                    small.Add(Tuft(Turned(crown2, 0f, 1f, 0.95f), 0.42f, 2300f, 7, false)); small.Add(Tuft(Turned(crown, 0f, 1f, 0.9f), 0.95f, 260f, 9, true)); small.Add(Bulb(0.8f, luck.Next(3) == 0 ? 40f : 0f));
+                    bool earth = relief.world.id == "earth";
+                    small.Add(Tuft(Turned(crown2, 0f, 1f, 0.95f), 0.42f, 2300f, 7, false)); small.Add(Tuft(Turned(crown, 0f, 1f, 0.9f), 0.95f, 260f, 9, true)); small.Add(Bulb(0.8f, luck.Next(3) == 0 && !earth ? 40f : 0f));
+                    // There are deserts and ice on this one
+                    if (earth) { small[2].moist = 0.24f; small[3].moist = 0.30f; }
                     break;
                 case "ocean":
                     big.Add(Fronds(Next(8f, 13f), 26f)); big.Add(Broad(Next(5f, 8f), 8f)); big.Add(Arch(stone, 11f, 0.5f));

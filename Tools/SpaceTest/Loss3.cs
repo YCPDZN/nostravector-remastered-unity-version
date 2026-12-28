@@ -21,7 +21,8 @@ static void Loss_(string[] a){SpaceView.Loud=true;var k=Keyboard.current;Applica
  Heavens.Body b=null;foreach(var sys in near){s.space.system=sys.id;s.space.ground=new Grounded();Begin(s);Secs(1);b=Get<Heavens>("heavens").bodies.FirstOrDefault(x=>!x.relief.gas&&!x.pictured&&!x.relief.wet);if(b!=null)break;}
  Must(b!=null,"somewhere to land: "+b?.world.name);for(int i=0;i<40&&Ui.prompt?.StartsWith("Land on")!=true;i++){Over(b,new Vector3(MathF.Cos(i),MathF.Sin(i*1.7f),MathF.Sin(i*.6f)).normalized,120,Vector3.up);Secs(.6f,()=>Set("speed",2f));}Must(Ui.prompt?.StartsWith("Land on")==true,"   "+Ui.prompt);Press(k.eKey);Frame();
  UnityEngine.SceneManagement.SceneManager.loaded=null;Secs(40,null,()=>UnityEngine.SceneManagement.SceneManager.loaded!=null);Film_("Landfall",1);
- t.landfall=true;Begin(s);Secs(16,null,()=>Doing=="Ashore");Secs(4);Must(Doing=="Ashore"&&Goal_.Contains("To be continued"),$"{Doing}: {Goal_}");Must(!Get<bool>("sealed_")&&Ui.prompt?.Contains("aboard")!=true,"prompt: "+Ui.prompt);
+ t.landfall=true;UnityEngine.SceneManagement.SceneManager.loaded=null;Begin(s);Secs(40,null,()=>UnityEngine.SceneManagement.SceneManager.loaded!=null);Film_("Slept",1);Must(!t.timeSkip,"and not before it has been seen");
+ t.timeSkip=true;UnityEngine.SceneManagement.SceneManager.loaded=null;Begin(s);Secs(16,null,()=>Doing=="Ashore");Secs(4);Must(Doing=="Ashore"&&Goal_.Contains("To be continued"),$"{Doing}: {Goal_}");Must(!Get<bool>("sealed_")&&Ui.prompt?.Contains("aboard")!=true,"prompt: "+Ui.prompt);
  foreach(var at in new[]{"jump","aboard","pod","adrift"}){Begin(Rich());Secs(1);Call("Rehearses","loss"+at);Secs(at=="aboard"?16:at=="pod"?20:4);Must(at switch{"aboard"=>Get<PrologueActor>("intruder")!=null,_=>Doing=="Flies"},$"preview {at}: {Doing}, {Goal_}");}
 }
 }}

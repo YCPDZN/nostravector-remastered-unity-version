@@ -62,9 +62,10 @@ namespace Nostravector
             if (FromEarth && earth != null)
             {
                 // Out of the air of the Earth, with the station ahead
-                double3 to = math.normalize(heavens.stationAt - earth.at);
+                // Over the place where they took off, and for a ship that is only coming out of a story towards the station
+                double3 to = Rose is (double, double) from_ ? (double3)(float3)HomeWorld.Way(from_.Item1, from_.Item2) : math.normalize(heavens.stationAt - earth.at);
                 here = earth.at + to * (earth.radius * 1.22);
-                heading = Quaternion.LookRotation((Vector3)(float3)to);
+                heading = Rose != null ? Quaternion.LookRotation(Vector3.Slerp((Vector3)(float3)to, Vector3.ProjectOnPlane((Vector3)(float3)math.normalize(heavens.stationAt - here), (Vector3)(float3)to).normalized, 0.55f), (Vector3)(float3)to) : Quaternion.LookRotation((Vector3)(float3)to);
                 speed = Ship.speed;
                 push = 0.9f;
             }
@@ -75,6 +76,7 @@ namespace Nostravector
                 speed = Ship.speed * 0.4f;
             }
             FromEarth = false;
+            Rose = null;
             if (ship.design != Ship) Bring();
             doing = Doing.Flies;
             ui.Flying(true);
@@ -175,7 +177,7 @@ namespace Nostravector
             {
                 double far = math.length(b.at - here) - b.radius;
                 // Close to the ground it is the ground that counts, and not the sea
-                if (far < b.radius * 0.3 && Landable(b)) { float h = b.relief.Height((Vector3)(float3)math.normalize(here - b.at)); far -= b.relief.wet ? Mathf.Max(0f, h) : h; }
+                if (far < b.radius * 0.3 && (Landable(b) || b.pictured)) { float h = b.relief.Height((Vector3)(float3)math.normalize(here - b.at)); far -= b.relief.wet ? Mathf.Max(0f, h) : h; }
                 if (far < room) { room = far; best = b; name = b.world.name; }
             }
             double star = math.length(here) - heavens.starRadius * 1.6;
@@ -334,6 +336,7 @@ namespace Nostravector
             }
             bool below = heavens.Depth > 0.3f;
             HermitMark(On);
+            HomeMarks(On);
             foreach (var p in heavens.ports)
             {
                 double far = math.length(p.at - here);
@@ -366,7 +369,7 @@ namespace Nostravector
             if (offer != null) { }
             else if (!pod && OverCygnus && !pulsing && foes.Count == 0) { offer = "Board the Cygnus Terra Imperius"; does = Boarding; }
             else if (!pod && far < 2600.0 && !pulsing && friends && !(foes.Count > 0 && far > 900.0)) { offer = $"Dock at {heavens.station.name}"; does = () => StartCoroutine(Dock()); }
-            else if (!pod && near != null && near.pictured && room < near.radius * 0.30f && !pulsing && foes.Count == 0) { offer = save.station.jamesRisen ? "Set down on the Earth" : "Set down in New London"; does = () => { if (save.station.jamesRisen) Lands_where(); else StartCoroutine(Land(false)); }; }
+            else if (!pod && !pulsing && foes.Count == 0 && OverHome(near, room, ref offer, ref does)) { }
             else if (OverHermit(near) && !pulsing && foes.Count == 0) { offer = "Land at Khazglar\u2019s hermitage"; does = () => StartCoroutine(Touch(near, Olympus.At(Olympus.Pad))); }
             else if (OverPost(near) is Bastion below_ && !pulsing && foes.Count == 0) { offer = $"Land before {(below_ == Bastion.Venus ? "the base of Nox Imperia" : below_.name)}"; does = () => StartCoroutine(Touch(near, below_.At(Bastion.Pad))); }
             else if (OverCourt(near) && !pulsing && foes.Count == 0) { offer = "Land at the Citadel el Erisconos"; does = () => StartCoroutine(Touch(near, Erisconos.At(Erisconos.Pad))); }
@@ -503,6 +506,7 @@ namespace Nostravector
             }
             space.landed = true;
             space.docked = false;
+            space.berth = new Moorage();
             save.place = south ? new Place { scene = "Antarctica", x = 1.6f, z = -9f, heading = 180f, orbit = 180f } : new Place { scene = "Antarctica", roaming = true, latitude = Escape.LondonLatitude, longitude = Escape.LondonLongitude };
             yield return To("Antarctica");
         }

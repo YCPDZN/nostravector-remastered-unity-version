@@ -35,6 +35,7 @@ namespace Nostravector
             }
         }
 
+        /// <summary>Where they can get out as they are. The Earth has ground as well, but there it is another scene (HomeWorld.cs).</summary>
         static bool Landable(Heavens.Body b) => b != null && !b.relief.gas && !b.pictured;
 
         /// <summary>Somewhere under her that is dry and nearly level, or nothing.</summary>
@@ -72,7 +73,8 @@ namespace Nostravector
 
         // ------------------------------------------------------------ down
 
-        IEnumerator Touch(Heavens.Body b, Vector3 way)
+        /// <param name="home">On Earth: she is down, and what comes then is somebody else's.</param>
+        IEnumerator Touch(Heavens.Body b, Vector3 way, bool home = false)
         {
             doing = Doing.Lands;
             pulsing = false;
@@ -118,6 +120,7 @@ namespace Nostravector
                 yield return null;
             }
             shipAt = goal; shipTurn = turn;
+            if (home) yield break;
             space.ground = new Grounded { world = b.world.id, x = way.x, y = way.y, z = way.z, yaw = Yaw(way, turn) };
             for (; black < 1f; black = Mathf.MoveTowards(black, 1f, Time.deltaTime / 0.35f)) { ui.Black = black; yield return null; }
             Ashore(b, true);

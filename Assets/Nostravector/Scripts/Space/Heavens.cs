@@ -247,8 +247,8 @@ namespace Nostravector
         {
             double3 from = default;
             if (w.parent.Length > 0 && deep < 4 && Array.Find(system.worlds, o => o.id == w.parent) is StarWorld parent) from = Position(parent, deep + 1);
-            double far = w.orbit * (double)Grand, lean = (w.seed % 13 - 6) * 0.012 * far;
-            return from + new double3(math.cos((double)w.angle) * far, lean, math.sin((double)w.angle) * far);
+            double far = w.orbit * (double)Grand, lean = (w.seed % 13 - 6) * 0.012 * far, along = w.id == "earth" && system.id == "sol" && HomeWorld.Along is double a ? a : w.angle;
+            return from + new double3(math.cos(along) * far, lean, math.sin(along) * far);
         }
 
         // ------------------------------------------------------------ what a world looks like
@@ -279,6 +279,8 @@ namespace Nostravector
             m.SetVector("_Where", new Vector4(w.seed % 97 * 0.37f, w.seed % 53 * 0.61f, w.seed % 31 * 0.83f, 0f));
             m.SetVector("_Shape", new Vector4(r.high, b.radius, b.pictured ? -1f : r.gas ? 1f : 0f, r.wet ? 1f : 0f));
             float snow = w.kind == "ice" ? -0.4f : r.sort switch { "lush" => 0.58f, "ocean" => 0.66f, "frozen" => 0.30f, "arid" => 1.05f, _ => 3f }, poles = r.sort switch { "lush" => 0.85f, "ocean" => 0.85f, "frozen" => 0.8f, "arid" => 1.15f, _ => 0f };
+            // The real snow line, a good deal further from the equator
+            if (b.pictured) { snow = 1.15f; poles = 1.12f; }
             bool settled = w.kind == "earth" && w.Native(3).Length > 0 && !w.Native(3).StartsWith("Unclaimed");
             m.SetVector("_Climate", new Vector4(snow, poles, settled ? 1f : 0f, r.gas ? w.spot ? 1f : 0f : r.sort == "lava" ? 1f : 0f));
         }
@@ -295,13 +297,14 @@ namespace Nostravector
         {
             var w = body.world;
             body.pictured = w.id == "earth" && system.id == "sol";
+            if (body.pictured) HomeWorld.Wake();
             body.relief = new WorldRelief(w, body.radius);
             body.ground = new Material(Resources.Load<Material>("Space/WorldGround")) { name = w.name };
             if (body.pictured)
             {
                 // Our own, from its picture
                 var skin = Resources.Load<Material>("Menu/EarthInHand");
-                body.ground.SetTexture(Relief, skin.GetTexture("_Day")); body.ground.SetTexture(Detail, skin.GetTexture("_Detail"));
+                body.ground.SetTexture("_Day", skin.GetTexture("_Day")); body.ground.SetTexture("_Cities", skin.GetTexture("_Detail"));
             }
             Colour(body, body.ground);
             if (body.pictured) Pictured(body, body.ground);
@@ -465,14 +468,15 @@ namespace Nostravector
                     }
                     b.painting = null;
                 }
-                if (b.relief.gas || b.pictured || aboard) continue;
+                if (b.relief.gas || aboard) continue;
                 int wide = PhoneGraphics.Sparing ? 512 : 2048;
-                if (b.painting == null && b.painted < wide && far < b.radius * 16.0) Picture(b, wide);
+                if (!b.pictured && b.painting == null && b.painted < wide && far < b.radius * 16.0) Picture(b, wide);
                 bool close = b == nearest && far < b.radius * 4.0;
                 if (close && b.land == null)
                 {
                     b.plants = new Material(Resources.Load<Material>("Space/WorldGrowth")) { name = b.world.name };
                     Colour(b, b.plants);
+                    if (b.pictured) Pictured(b, b.plants);
                     b.land = WorldLand.Begin(transform, b.relief, b.ground, b.plants, d => Taken != null && Taken(b, d));
                     if (Cleared != null) b.land.cleared = Cleared(b);
                 }

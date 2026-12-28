@@ -25,6 +25,8 @@ namespace Nostravector
         readonly bool court;
         /// <summary>The level ground of Karribassa is on this one.</summary>
         readonly bool capital;
+        /// <summary>The Earth is not made up: HomeWorld.cs knows it.</summary>
+        readonly bool home;
         readonly uint seed;
         readonly float level, craters, dunes, steps, peaks, hills;
         readonly Vector3 dune;
@@ -33,6 +35,7 @@ namespace Nostravector
         {
             this.world = world;
             this.radius = radius;
+            home = world.id == "earth";
             mons = world.id == "mars";
             court = world.id == "eris";
             capital = world.id == Karribassa.World;
@@ -150,6 +153,7 @@ namespace Nostravector
                 for (float wave = radius / first; n < most && wave > finest * 2f; wave *= 0.49f) n++;
                 return n;
             }
+            if (home) return Real(p, finest);
             var warp = new Vector3(Noise(p.x * 1.3f, p.y * 1.3f, p.z * 1.3f, seed + 11u), Noise(p.x * 1.3f + 5f, p.y * 1.3f, p.z * 1.3f, seed + 12u), Noise(p.x * 1.3f, p.y * 1.3f + 5f, p.z * 1.3f, seed + 13u));
             var q = p + warp * 0.22f;
             float land = Rough(q * 1.75f, seed + 100u, All(1.75f, 6)) - level;
@@ -193,8 +197,15 @@ namespace Nostravector
             return mons ? Olympus.Raise(p, metres) : court ? Erisconos.Raise(p, metres) : capital ? Siege.Raise(p, Karribassa.Raise(p, metres)) : metres;
         }
 
+        float Real(Vector3 p, float finest)
+        {
+            float metres = HomeWorld.Height(p, finest * (float)(Terra.Radius / radius));
+            if (finest < 40f) metres += Rough(p * (radius / 46f), seed + 900u, 3) * 1.9f * Step(-2f, 8f, metres);
+            return Mathf.Min(metres, high * 1.4f);
+        }
+
         /// <summary>0 dry to 1 wet: where things grow.</summary>
-        public float Moist(Vector3 p) => Mathf.Clamp01(0.5f + Rough(p * 3.7f + new Vector3(3f, 1f, 2f), seed + 1000u, 4) * 1.25f);
+        public float Moist(Vector3 p) => home ? HomeWorld.Green(p) : Mathf.Clamp01(0.5f + Rough(p * 3.7f + new Vector3(3f, 1f, 2f), seed + 1000u, 4) * 1.25f);
 
         /// <summary>Which way the ground looks there.</summary>
         public Vector3 Normal(Vector3 p, float across = 3f)

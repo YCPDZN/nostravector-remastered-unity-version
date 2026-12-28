@@ -128,6 +128,7 @@ namespace Nostravector
             view.nearClipPlane = 0.25f;
 
             key.intensity = Sunlight;
+            HomeWorld.Turn(save.works?.clock ?? 0.0);
 #if UNITY_EDITOR
             if (footage) Cast();
             else if (stormy.Length > 0) Weather(stormy);

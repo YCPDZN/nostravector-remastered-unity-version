@@ -49,8 +49,8 @@ namespace Nostravector
             get
             {
                 if (Storms) return South ? "Go to the door of the research station" : "Fly to the research station in Antarctica. James Brown is waiting";
-                if (South) return "Board your ship, or explore the seven continents";
-                if (Off(london) > Abroad) return Told.fled ? "Your ship waits in New London. The world is open" : "Return to New London for your trial";
+                if (South || Afield) return "Board your ship, or explore the seven continents";
+                if (Off(london) > Abroad) return Told.fled ? $"Your ship waits in {(Berthed is Moorage m ? HomeWorld.Named(m.latitude, m.longitude) : "New London")}. The world is open" : "Return to New London for your trial";
                 if (!Told.tried) return "Enter the Houses of Parliament for your trial";
                 if (Told.fled) return "Board your ship in the square, or explore the seven continents";
                 return !came ? "Run to the ship in the square" : !beatenBoth ? "Beat Croxian and Malia" : "Get to the ship";
@@ -62,6 +62,7 @@ namespace Nostravector
             get
             {
                 if (playing == null && South) return Storms ? (Doorstep, "JAMES BROWN") : (Ramp, "YOUR SHIP");
+                if (playing == null && Afield) return (Ramp, "YOUR SHIP");
                 if (playing != null || Off(london) > Abroad) return null;
                 if (!Told.tried) return (Westminster(Cities.Parliament.x, Cities.Parliament.y), "PARLIAMENT");
                 return (Ramp, Told.fled ? "YOUR SHIP" : "THE NOSTRA");
@@ -73,7 +74,7 @@ namespace Nostravector
             get
             {
                 if (SouthOffer is string knock) return knock;
-                if (playing != null || !South && !Standing(london)) return null;
+                if (playing != null || !South && !Afield && !Standing(london)) return null;
                 if (!Told.tried) return Near(Steps(0f, 0.8f), 4.2f) ? "Go in to your trial" : null;
                 if (nostra == null || !Near(Ramp, 4.4f)) return null;
                 return $"Board the {nostra.design.name}";
@@ -93,13 +94,13 @@ namespace Nostravector
         // ------------------------------------------------------------ where the ship is
 
         /// <summary>The south half of the square, on its long legs, with her stern towards Parliament.</summary>
-        Vector3 Berth => South ? BerthSouth : Westminster(0.5f, -9.6f);
-        float Alongside { get { if (!South) return london.turn + 90f; _ = BerthSouth; return turnSouth; } }
+        Vector3 Berth => South ? BerthSouth : Afield ? BerthAfield : Westminster(0.5f, -9.6f);
+        float Alongside { get { if (Afield) return Berthed.yaw + planet.NorthIn(BerthAfield); if (!South) return london.turn + 90f; _ = BerthSouth; return turnSouth; } }
         Vector3 Ramp => On(Berth + Quaternion.Euler(0f, Alongside, 0f) * new Vector3(6.6f, 0f, -4.4f));
 
         void Moored()
         {
-            bool here = South ? planet.Ready : Standing(london) && Told.summoned && Off(london) < 900.0;
+            bool here = South ? planet.Ready : Afield ? planet.Ready && OffShip < 900.0 : Standing(london) && Told.summoned && Off(london) < 900.0;
             if (!here) { if (nostra != null) { Destroy(nostra.gameObject); nostra = null; } return; }
             if (nostra == null)
             {
@@ -131,7 +132,8 @@ namespace Nostravector
             Flashes();
             if (Told.fled)
             {
-                if (!South && save.space != null && save.space.landed && playing == null && Standing(london) && planet.Ready)
+                if (StepsOut()) return;
+                if (!South && !Afield && save.space != null && save.space.landed && playing == null && Standing(london) && planet.Ready)
                 {
                     save.space.landed = false;
                     player.Put(Ramp, Alongside + 90f);
@@ -662,6 +664,7 @@ namespace Nostravector
             yield return Darken(1f, 0.4f);
             player.actor.gameObject.SetActive(false);
             lifting = true;
+            bool afar = South || Afield;
             nostra.transform.Find("Ramp").gameObject.SetActive(false);
             sound(Sounds.Motor(), 0.7f);
             StartCoroutine(Darken(0f, 0.5f));
@@ -672,11 +675,12 @@ namespace Nostravector
                 var at = base_ + new Vector3(0f, 26f * Smooth(up) + 200f * away * away, 0f) + turn * new Vector3(0f, 0f, 380f * away * away);
                 nostra.thrust = 0.3f + 0.7f * up + 0.9f * away;
                 nostra.transform.SetPositionAndRotation(at, turn * Quaternion.Euler(-24f * Smooth(away), 0f, 0f));
-                Shot = (South ? On(base_ - turn * new Vector3(19f, 0f, 17f)) + new Vector3(0f, 2f, 0f) : Westminster(-19f, -26f, 2f), at + new Vector3(0f, 1f, 0f), Mathf.Lerp(58f, 36f, away));
+                Shot = (afar ? On(base_ - turn * new Vector3(19f, 0f, 17f)) + new Vector3(0f, 2f, 0f) : Westminster(-19f, -26f, 2f), at + new Vector3(0f, 1f, 0f), Mathf.Lerp(58f, 36f, away));
                 Dark(Part(t, 5.2f, 6.3f));
             });
             Dark(1f);
             Changed?.Invoke();
+            SpaceDirector.Rose = planet.PlaceOf(base_);
             yield return ToSpace();
         }
 
@@ -686,6 +690,7 @@ namespace Nostravector
             save.place = new Place { scene = SpaceDirector.Here };
             save.space.system = "sol";
             save.space.docked = save.space.landed = false;
+            save.space.berth = new Moorage();
             save.location = "Sol";
             if (real) SaveSystem.Write(save);
             SpaceDirector.FromEarth = true;

@@ -42,7 +42,8 @@ namespace Nostravector
             new Cut { id = "sister", chapter = "Chapter III", name = "NO SISTER OF MINE", about = "Eris  \u00b7  Vishara judges Alexia", scene = "Nightmare", film = "Sister", reached = s => s.station.erisFree },
             new Cut { id = "end", chapter = "Chapter III", name = "THE END OF THE GRAND IMPERARCH", about = "Mercury  \u00b7  Hak Chompjak, and Sevirrus, one last time", scene = "Nightmare", film = "End", reached = s => s.station.hawthorneBeaten },
             new Cut { id = "betrayal", chapter = "Chapter III", name = "JUST AS I PLANNED", about = "A black ship  \u00b7  Whose work it was", scene = "Nightmare", film = "Betrayal", reached = s => s.station.betrayed },
-            new Cut { id = "landfall", chapter = "Chapter IV", name = "ANOTHER LIGHT FALLS", about = "Where the pod came down  \u00b7  Archamus finds you", scene = "Nightmare", film = "Landfall", reached = s => s.station.landfall }
+            new Cut { id = "landfall", chapter = "Chapter IV", name = "ANOTHER LIGHT FALLS", about = "Where the pod came down  \u00b7  Archamus finds you", scene = "Nightmare", film = "Landfall", reached = s => s.station.landfall },
+            new Cut { id = "slept", chapter = "Chapter IV", name = "WHILE YOU SLEPT", about = "The galaxy  \u00b7  Two years, and the Catharsis", scene = "Nightmare", film = "Slept", reached = s => s.station.timeSkip }
         };
 
         /// <summary>The one that is on, from the moment its scene is loaded until the menu is back. Null while the game is only a game.</summary>

@@ -50,6 +50,7 @@ namespace Nostravector
         {
             if (trying == Rainy) { Downpour(); return; }
             if (trying == Doorway) { Occupied(); return; }
+            if (trying == Moored) { Beside_her(); return; }
             if (trying < 3) return;
             var own = SaveSystem.Load();
             if (own == null) return;
@@ -86,6 +87,22 @@ namespace Nostravector
         public const int Rainy = 5;
         /// <summary>And of the one in which James Brown waits behind the door of the research station.</summary>
         public const int Doorway = 6;
+        /// <summary>And of the one in which they have just come down from space (Space/HomeWorld.cs).</summary>
+        public const int Moored = 7;
+        public const string TrialAt = Trial + "At";
+
+        void Beside_her()
+        {
+            Downpour();
+            var story = save.station;
+            story.nostraLost = story.betrayed = story.landfall = false;
+            save.chapter = 3;
+            save.space ??= new SpaceSave();
+            save.space.landed = true;
+            var m = save.space.berth = JsonUtility.FromJson<Moorage>(UnityEditor.SessionState.GetString(TrialAt, "{}"));
+            save.works.clock = PlanetSky.DaySeconds * (1.0 + (180.0 - m.longitude - 25.0) / 360.0);
+            save.place = new Place { scene = Here, roaming = true, latitude = m.latitude, longitude = m.longitude, heading = m.yaw };
+        }
         bool brewed;
 
         /// <summary>A field in France on a summer morning, with everything in Antarctica long over.</summary>
@@ -106,7 +123,7 @@ namespace Nostravector
                 if (!brewed && rain != null && planet.Ready) { brewed = true; rain.left = rain.kind.warns + 2f; }
                 return;
             }
-            if (trying == Doorway) return;
+            if (trying is Doorway or Moored) return;
             if (trying > 2) { if (planet.Ready && fade <= 0.2f) Jumped(ref keys, dt); return; }
             if (trying == 0 || !planet.Ready || fade > 0.2f) return;
             if (!bout.On)

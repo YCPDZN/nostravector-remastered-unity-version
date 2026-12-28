@@ -75,12 +75,18 @@ namespace Nostravector
         }
 
         /// <summary>Other music for as long as it takes. Unhaunt brings back what the scene plays.</summary>
-        public void Haunt(AudioClip theme, float level)
+        public void Haunt(AudioClip theme, float level) { if (theme != null) Haunt(new[] { theme }, level); }
+
+        /// <summary>The same with several that take turns.</summary>
+        public void Haunt(AudioClip[] themes, float level)
         {
-            if (theme == null) return;
+            if (themes.Length == 0) return;
             if (before == null) (before, levelBefore) = next != null ? (next, nextLevel) : (tracks, musicLevel);
-            Change(new[] { theme }, level);
+            Change(themes, level);
         }
+
+        /// <summary>How loud the scene's own music is.</summary>
+        public float Level => before != null ? levelBefore : next != null ? nextLevel : musicLevel;
 
         public void Unhaunt()
         {
