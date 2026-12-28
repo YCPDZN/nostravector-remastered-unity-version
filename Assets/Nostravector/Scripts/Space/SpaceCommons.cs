@@ -361,10 +361,7 @@ namespace Nostravector
             Musters_house();
             StartCoroutine(Warns_());
             Roars(Commons.Begins);
-            chase_ ??= Resources.Load<AudioClip>("Ferry/Chase");
-            if (chase_ != null) { AudioDirector.Instance?.Haunt(chase_, 0.8f); AudioDirector.Instance?.FadeMusic(0.72f, 0.6f); }
         }
-        AudioClip chase_;
 
         void Offers_house(ref string offer, ref Action does)
         {

@@ -231,6 +231,18 @@ namespace Nostravector
         }
         bool retaking;
 
+        /// <summary>
+        /// "The Catharsis Are Here" is the song of their bosses, in the user's words: Tajiri, Taravesh, Draven, those of Xonexi, and the Darius Ancin of New
+        /// London; and of residents who are sworn to them and jump on the player. Not of their guards, nor of what was aboard the Nostra. The other bosses
+        /// are still to come: they belong in this list.
+        /// </summary>
+        bool Theirs_()
+        {
+            bool now = !leaving && (cave != null && cave.house && Fights || ambush.On && ambush.Side == Cause.Catharsis);
+            AudioDirector.Instance?.Catharsis(now);
+            return now;
+        }
+
         /// <summary>The camera on the player, somewhere on a deck where there is room for it.</summary>
         void Watched(float t) => Films_deck(feet + new Vector3(0f, 1.45f, 0f), Quaternion.Euler(0f, facing + 24f, 0f) * new Vector3(0f, 0.15f, 2.3f - 0.05f * t));
         void Speaker_(float t) => Films_deck(captiveAt + new Vector3(0f, 1.50f, 0f), Quaternion.Euler(0f, captiveYaw + 26f, 0f) * new Vector3(0f, 0.08f, 1.9f - 0.03f * t));

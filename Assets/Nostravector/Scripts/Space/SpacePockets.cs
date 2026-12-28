@@ -196,7 +196,8 @@ namespace Nostravector
             if (doing == Doing.Flies && dial != Dial.None && keys.tune) { radio.Next(); Announce(); Snapshot(); }
             else if (doing == Doing.Flies && dial != Dial.None && keys.skip) { radio.Skip(); Announce(); }
             radio.still = pause.Open;
-            radio.hush = leaving || doing == Doing.Gone ? 0f : mobile.Loud || party != null && party.Speaking ? 0.3f : 1f;
+            bool theirs = Theirs_();
+            radio.hush = leaving || doing == Doing.Gone || theirs ? 0f : mobile.Loud || party != null && party.Speaking ? 0.3f : 1f;
             // The score makes room for it. Whatever else asked for music in the meantime has to wait.
             if (radio.On && !leaving) { AudioDirector.Instance?.FadeMusic(0f, 1.6f); still = true; }
             else if (still) { still = false; if (!leaving) AudioDirector.Instance?.FadeMusic(0.72f, 1.6f); }
