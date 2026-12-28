@@ -65,7 +65,7 @@ namespace Nostravector
         WandererStage stage;
         MenuCamera menuCamera;
         Camera view;
-        VisualElement screen, words;
+        VisualElement screen, words, box;
         Label line, signed;
 
         Ridge ridge;
@@ -177,9 +177,12 @@ namespace Nostravector
             words.AddToClassList("imperarch");
             words.AddToClassList("imperarch--zark");
             screen.Insert(1, words);            // under the menu
+            // The words and the name under each other in a box: a label that holds another one is not given any room for its own words
+            box = new VisualElement { pickingMode = PickingMode.Ignore };
+            box.AddToClassList("imperarch__box");
+            words.Add(box);
             line = Text("imperarch__line");
             signed = Text("imperarch__name");
-            line.Add(signed);
 
             set = new GameObject(his.name + " and the Catharsis");
             set.transform.SetParent(transform, false);
@@ -261,7 +264,7 @@ namespace Nostravector
         {
             var label = new Label { pickingMode = PickingMode.Ignore };
             label.AddToClassList(of);
-            words.Add(label);
+            box.Add(label);
             return label;
         }
 
@@ -272,7 +275,7 @@ namespace Nostravector
             saying = "";
             pause = seconds;
             line.text = signed.text = "";
-            line.style.opacity = signed.style.opacity = 0f;
+            box.style.opacity = 0f;
             him.Body.Hush();
         }
 
@@ -287,7 +290,7 @@ namespace Nostravector
                 letterIn = 0f;
                 stays = 3.6f + 0.03f * saying.Length;
                 signed.text = "\u2014 " + his.name;
-                line.style.opacity = signed.style.opacity = 1f;
+                box.style.opacity = 1f;
                 float takes = 0f;
                 foreach (char c in saying) takes += After(c);
                 him.Body.Speak(null, saying, takes);
@@ -301,7 +304,7 @@ namespace Nostravector
                 return;
             }
             stays -= dt;
-            line.style.opacity = signed.style.opacity = Mathf.Clamp01(1f + stays / Fade);
+            box.style.opacity = Mathf.Clamp01(1f + stays / Fade);
             if (stays < -Fade) Silence(1.6f);
         }
 
