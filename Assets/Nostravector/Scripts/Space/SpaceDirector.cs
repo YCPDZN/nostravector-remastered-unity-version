@@ -340,7 +340,9 @@ namespace Nostravector
 #if UNITY_EDITOR || REHEARSAL
             if (films) keys = Acts();
 #endif
-            if (Pockets(keys, !paused && !leaving && !open && !talks && !bout.On)) keys = default;
+            // On a board there are only the ways to steer it
+            if (race != null) keys = new Keys { move = keys.move, push = keys.push, sprint = keys.sprint, hold = keys.hold, use = keys.use, back = keys.back, up = keys.up, down = keys.down, choose = keys.choose };
+            else if (Pockets(keys, !paused && !leaving && !open && !talks && !bout.On)) keys = default;
             if (paused || leaving) keys = default;
             else if (ui.SheetOpen)
             {

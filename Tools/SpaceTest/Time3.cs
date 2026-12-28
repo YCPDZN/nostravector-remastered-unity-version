@@ -77,6 +77,23 @@ public static partial class Run3{
   Set("feet",new Vector3(0,0,-6));Secs(.4f);d.StartCoroutine((System.Collections.IEnumerator)typeof(SpaceDirector).GetMethod("TakeOff",B).Invoke(d,null));Secs(9);Must(Doing=="Flies","out: "+Doing);
  }
 
+ /// <summary>The Raceathon: how fast each skill gets round, and a whole race from the marshal to the prizes, with nobody but the machine at the controls.</summary>
+ static void Races_(string kind){
+  Raceathon.Lay();Console.WriteLine($"the circuit is {Raceathon.Length:0} m");
+  var field=new[]{.74f,.8f,.85f,.9f,.97f,1f}.Select(k=>new Raceathon.Rider{id=k.ToString(),name=k.ToString(),skill=k}).ToList();Raceathon.Line(field);var luck=new System.Random(3);int walls=0;
+  for(float t=0;t<400&&field.Any(r=>!r.over);t+=.0125f){foreach(var r in field){if(Raceathon.Step(r,Raceathon.Thinks(r,.0125f,(float)luck.NextDouble()),.0125f,out int met)){if(r.lap>=2&&(r.bestLap==0||t-r.lapAt<r.bestLap))r.bestLap=t-r.lapAt;r.lapAt=t;if(r.lap>3&&!r.over){r.over=true;r.took=t;}}if(met==1)walls++;}}
+  foreach(var r in field)Console.WriteLine($"  skill {r.name}: race {Raceathon.Clock(r.took)}, lap {Raceathon.Clock(r.bestLap)}, average {3*Raceathon.Length/r.took*3.6f:0} km/h");Must(field.All(r=>r.over),"all of them come home, "+walls+" walls");
+  var s=new ExpeditionSave();In("malana",true);Set("feet",Raceathon.Marshal+new Vector3(-2.6f,0,0));Secs(1.2f);Must((Ui.prompt??"").Contains("marshal"),"the marshal: "+Ui.prompt);
+  int had=save.space.credits;var g=typeof(SpaceDirector).GetMethod("Grid",B);g.Invoke(d,new object[]{kind});var race=Get<object>("race");Must(race!=null,"on the grid");
+  var all=((System.Collections.IEnumerable)Of__<object>(race,"all")).Cast<object>().ToList();Console.WriteLine("  "+string.Join(", ",all.Select(o=>Of__<Raceathon.Rider>(o,"how").name)));
+  var me=Of__<Raceathon.Rider>(Of__<object>(race,"me"),"how");var k=Keyboard.current;float t0=Time.time;string big="",said="";
+  void Steers(){float look=12+me.v*.42f,b=0;for(int j=0;j<7;j++)b+=Raceathon.Bend(me.s+look*.5f+j*6)/7;float line=Mathf.Clamp(-b*420,-7,7),to=Mathf.Clamp(Mathf.Atan2(line-me.d,look),-.5f,.5f),need=(to-me.psi)/.28f-Raceathon.Bend(me.s)*me.v;k.dKey.isPressed=need>.25f;k.aKey.isPressed=need<-.25f;float sharp=0;for(int x=6;x<90;x+=6)sharp=Mathf.Max(sharp,Mathf.Abs(Raceathon.Bend(me.s+x)));k.wKey.isPressed=me.v<1.15f/Mathf.Max(sharp,.001f)+14;k.sKey.isPressed=false;k.leftShiftKey.isPressed=sharp<.006f;
+   var now=(Of__<UnityEngine.UIElements.Label>(race,"big").text+" "+Of__<UnityEngine.UIElements.Label>(race,"small").text).Trim();if(now!=big&&now!=""){Console.WriteLine($"  {Of__<float>(race,"clock"):0.0} s: {now}");}big=now;var sa=Of__<UnityEngine.UIElements.Label>(race,"says").text;if(sa!=said&&sa!="")Console.WriteLine("     "+sa);said=sa;}
+  Secs(240,Steers,()=>Ui.SheetOpen);foreach(var key in new[]{k.wKey,k.aKey,k.dKey,k.leftShiftKey})key.isPressed=false;
+  Must(Ui.SheetOpen,"the board: "+me.place);Console.WriteLine($"  place {me.place}, {Raceathon.Clock(me.took)}, best lap {Raceathon.Clock(me.bestLap)}, credits {save.space.credits-had}, races {save.space.race.races}, wins {save.space.race.wins}, beaten {string.Join(",",save.space.race.beaten)}");
+  Must(save.space.race.races==1,"it is kept");typeof(SpaceDirector).GetMethod("Unrace",B).Invoke(d,new object[]{true});d.Call("Lay");Secs(1);Must(Get<object>("race")==null&&Doing=="Walks","back in the gardens at "+Get<Vector3>("feet"));Console.WriteLine($"  slowest frame {worst} ms");
+ }
+
  /// <summary>Where the sun stands over each of the great cities, for longitudes all round.</summary>
  static void Suns_(){foreach(var m in Metropolis.All.Where(x=>x.own)){In(m.system);var b=W(m.world);var sun=-(Vector3)(float3)math.normalize(b.at);Console.WriteLine($"{m.name}: now {Mathf.Asin(Vector3.Dot(m.way,sun))*Mathf.Rad2Deg:0} degrees, radius {b.radius} for {m.radius}; "+string.Join(" ",Enumerable.Range(0,18).Select(i=>{var q=Terra.Direction(m.latitude,i*20-180);return $"{i*20-180}:{Mathf.Asin(Vector3.Dot(((Vector3)(float3)q).normalized,sun))*Mathf.Rad2Deg:0}";})));}}
 

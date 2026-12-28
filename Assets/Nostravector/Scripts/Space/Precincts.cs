@@ -49,6 +49,8 @@ namespace Nostravector
             new Spot { level = 1, number = 8, name = "The Temple of Archamus", use = "temple", does = "Stand before the light", at = new Vector3(0f, Y, -291f), tint = His, about = "The house of the Prime Good, under a spire of its own." },
             new Spot { level = 1, number = 9, name = "The Lift Down", use = "down", does = "Go down to the Underward", at = new Vector3(-25.4f, Y, -75f), tint = Rose, about = "It is not on the signs. Everybody knows where it goes." },
 
+            new Spot { level = 1, number = 10, name = "The Raceathon", use = "race", does = "Talk to the race marshal", at = Raceathon.Marshal + new Vector3(-1.6f, 0f, 0f), tint = C(0xFFD88A), about = "Hoverboards, three laps round the Sanctum Ring Circuit. Anyone may race anyone." },
+
             new Spot { level = 2, number = 1, name = "The Lift Up", use = "up", does = "Go up to the gardens", at = U(0f, 48f), tint = His, about = "Back into the daylight." },
             new Spot { level = 2, number = 2, name = "The Nine", use = "", does = "", at = U(0f, 9f), tint = C(0xFF7A2A), about = "Nine doors in nine colours. Each of them belongs to somebody." },
             new Spot { level = 2, number = 3, name = "Perihelion", use = "club", does = "Order at the bar", at = U(-37f, -41f), tint = Violet, about = "The nightclub. It has not closed since the station was built." },
@@ -305,6 +307,9 @@ namespace Nostravector
             var had = pen.Frame;
             Cafe(pen, new Vector3(32f, Y, -78f), 3, "THE ORCHID CUP", C(0xF1DCE6), C(0xFFB8DC));
             Cafe(pen, new Vector3(30f, Y, -222f), 7, "CAF\u00c9 MALANA", C(0xDDE6CC), C(0xB8F0A0));
+
+            Raceathon.House(pen, Solid);
+            pen.Frame = had;
 
             // The hospital: beds along both walls, and the ring that looks into people
             House(pen, new Vector3(44f, Y, -118f), 270f, 26f, 20f, 6f, C(0xE4EFF0), C(0x8CFFE0), 4, "HOSPITAL");

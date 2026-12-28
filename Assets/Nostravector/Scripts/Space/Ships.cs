@@ -55,6 +55,8 @@ namespace Nostravector
         public List<string> guests = new List<string>();
         /// <summary>What those in the gardens have said already.</summary>
         public List<string> told = new List<string>();
+        /// <summary>What they have done on the circuit of Archiostal.</summary>
+        public RaceRecord race = new RaceRecord();
         /// <summary>Which station of the system they are in: empty for the great one.</summary>
         public string port = "";
         /// <summary>The world they stand on, or stood on when they went to bed: where their ship is, and which way it looks.</summary>
@@ -73,6 +75,15 @@ namespace Nostravector
         public int aboard;
         /// <summary>Their wars, their worlds and whom they have lent to whom.</summary>
         public Statecraft state = new Statecraft();
+    }
+
+    /// <summary>Races run and won, the best times in seconds, and which leaders they have been faster than.</summary>
+    [Serializable]
+    public class RaceRecord
+    {
+        public int races, wins;
+        public float best, lap;
+        public List<string> beaten = new List<string>();
     }
 
     /// <summary>What the player has built on one world. Its places are said in that world's own latitude and longitude.</summary>

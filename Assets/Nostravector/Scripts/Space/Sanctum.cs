@@ -137,6 +137,7 @@ namespace Nostravector
             Shows(1);
         }
         static Transform garden, under;
+        public static Transform Garden => garden;
         /// <summary>Only the level somebody is on is drawn.</summary>
         public static void Shows(int level)
         {

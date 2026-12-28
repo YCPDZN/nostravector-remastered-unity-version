@@ -34,6 +34,7 @@ namespace Nostravector
                     ui.Mark(view, s.at + new Vector3(0f, level == 1 ? 5.4f : 3.4f, 0f), $"{s.number}  {s.name.ToUpperInvariant()}", Metres(far), s.tint);
                 }
             ui.MarksEnd();
+            RaceNears(dt);
 
             var p = chartOfRing;
             p.plan = Precincts.Chart(); p.deck = level; p.me = Precincts.Flat(level, feet); p.facing = facing;
@@ -96,6 +97,7 @@ namespace Nostravector
                 case "up": Rides(Precincts.Find("down").at + new Vector3(3f, 0f, 0f), 90f, "THE SANCTUM RING", "Daylight again"); break;
                 case "temple": Prays_(); break;
                 case "bulkhead": Four_(); break;
+                case "race": Marshals(); break;
             }
         }
 
@@ -287,6 +289,7 @@ namespace Nostravector
             One("archiostal.cafe.1", Species.Erisian, new Vector3(36f, y, -78f), -90f, 0.05f, "a barista", CafeSays, turn: 1);
             One("archiostal.cafe.2", Species.Grek, new Vector3(34f, y, -222f), -90f, 0.05f, "a tea master", CafeSays);
             One("archiostal.cafe.3", Species.Human, new Vector3(24f, y, -75f), 0f, 1.6f, "a regular", null, turn: 1); One("archiostal.cafe.4", Species.Oilkoumene, new Vector3(23f, y, -82f), 0f, 1.6f, "a poet, she says", null, turn: 1);
+            One("archiostal.marshal", Species.Grek, Raceathon.Marshal, -90f, 0.05f, "the race marshal", MarshalSays, plate: new Color(0.16f, 0.30f, 0.20f), edge: new Color(1f, 0.85f, 0.54f), turn: 2);
             One("archiostal.doctor.1", Species.Oilkoumene, new Vector3(42.6f, y, -118f), -90f, 0.05f, "a doctor of the sixth Ward", DoctorSays);
             One("archiostal.doctor.2", Species.Human, new Vector3(44f, y, -112f), 0f, 3f, "a nurse", DoctorSays, turn: 1);
             for (int i = 0; i < 6; i++) One($"archiostal.walk.{i}", (Species)new[] { 3, 0, 3, 1, 5, 4 }[i], new Vector3(3f - i % 2 * 6f, y, -84f - i * 36f), 0f, 10f, i % 2 == 0 ? "a pilgrim" : "a gardener", null, turn: i);

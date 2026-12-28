@@ -202,6 +202,7 @@ namespace Nostravector
 
         void Empty()
         {
+            if (race != null) Unrace(false);
             Unmeet();
             shown.Clear();
             walker = null;
@@ -211,6 +212,7 @@ namespace Nostravector
             if (inside != null) Destroy(inside.gameObject);
             inside = null;
             hosts.Clear(); hosting = null;
+            circuitRoot = null; shownBoards.Clear();
             clubMusic = partyMusic = null; partying = Precincts.Lights.Partying = false;
             if (decks == null) ui.Plan(null);
             crowd.Most = busy_;
@@ -248,6 +250,7 @@ namespace Nostravector
 
         void Walk(Keys keys, float dt)
         {
+            if (race != null) { Races(keys, dt); return; }
             if (cave != null) { Delve(keys, dt); return; }
             if (decks != null) { Aboard_(keys, dt); return; }
             Works_(ref keys);
