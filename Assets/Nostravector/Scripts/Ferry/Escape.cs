@@ -124,6 +124,7 @@ namespace Nostravector
             lions?.Shift(move);
             hawthorne?.Shift(move);
             malia?.Shift(move);
+            duel?.Shift(move);
             brawl?.Shift(move);
             if (sailing) course = move(course);
             blood.transform.position = move(blood.transform.position);
@@ -135,6 +136,7 @@ namespace Nostravector
         {
             get
             {
+                if (VengefulGoal is string revenge) return revenge;
                 if (!Told.dreamt) return null;
                 if (Told.landed) return FarmGoal;
                 if (Chased) return sail < 1f ? "Run to the second berth" : "Get aboard the ferry";
@@ -157,6 +159,7 @@ namespace Nostravector
         }
 
         public string Offer =>
+            Avenging ? null :
             pushing ? (Flat(james.James.at) - Flat(player.at)).magnitude < 2.4f ? "Push James into the water" : null
             : Told.landed ? FarmOffer
             : playing == null && Told.dreamt && !Told.rover && !Told.pushed && Reachable && james.Close ? "Speak to James Brown" : null;
@@ -180,6 +183,7 @@ namespace Nostravector
         {
             get
             {
+                if (VengefulMark is (Vector3 at, string name) revenge) return revenge;
                 if (Told.landed) return FarmMark;
                 if (!Told.dreamt || Told.escaped) return null;
                 if (Chased) return (sail < 1f ? Pier(Harbours.Jetty, Harbours.Deck, 34f) : ship.Scene(new Vector3(-8f, Ship.Deck, Ship.Gate)), "FERRY");
@@ -257,6 +261,7 @@ namespace Nostravector
             }
             if (Chased) Chase(dt);
             if (Told.landed) FarmTick(dt, free);
+            VengefulTick(dt, free);
             Act(dt);
             blood.Tick(dt);
             spray.Tick(dt);

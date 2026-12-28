@@ -53,6 +53,7 @@ namespace Nostravector
             if (trying == Moored) { Beside_her(); return; }
             if (trying == Lantern) { Before_the_lantern(); return; }
             if (trying == Reaper) { At_the_pier(); return; }
+            if (trying is Vengeful or Armoured) { Before_his_house(trying == Armoured); return; }
             if (trying < 3) return;
             var own = SaveSystem.Load();
             if (own == null) return;
@@ -95,6 +96,8 @@ namespace Nostravector
         public const int Lantern = 8;
         /// <summary>And of the one on the pier of the Ross Sea ferry, as Croxian Mascar steps off her (Ferry/Pier.cs).</summary>
         public const int Reaper = 9;
+        /// <summary>And of the two on the road outside Ad-Nostra: Orion Mascar on foot, and in the Mascar Frame (Ferry/Vengeful.cs).</summary>
+        public const int Vengeful = 10, Armoured = 11;
         public const string TrialAt = Trial + "At";
 
         void Beside_her()
@@ -126,6 +129,23 @@ namespace Nostravector
             save.chapter = 1;
             Stands_by(Sights.Get("ferry"), new Vector3(-20f, 0f, 0f));
             Escape.Unmet = true;
+        }
+
+        /// <summary>Chapter IV, a stone's throw from him. Whoever has not come that far in their own game is as strong here as somebody who has.</summary>
+        void Before_his_house(bool armoured)
+        {
+            Downpour();
+            var story = save.station;
+            story.orionGone = story.timeSkip = story.woken = story.jewelGiven = story.jamesRisen = story.jamesBeaten = true;
+            story.nameless = 99;
+            story.company.Clear();
+            if (!story.chosenBadly.Contains(Fate.Croxian)) story.chosenBadly.Add(Fate.Croxian);
+            story.mascar.phase = armoured ? 2 : 1;
+            save.chapter = 4;
+            while (save.growth.Level < 34) save.growth.experience += 500;
+            if (!Arms.IsWeapon(save.belongings.InHand)) { save.belongings.Add(Kit[0], 1); save.belongings.Hold(Kit[0]); }
+            Stands_by(Sights.Get(AdNostra.Id), AdNostra.Spot(-14f, 0f, -3f));
+            save.place.heading = save.place.orbit = 72f;
         }
 
         /// <summary>What has been done when the ferry comes for them.</summary>
@@ -163,7 +183,7 @@ namespace Nostravector
                 if (!brewed && rain != null && planet.Ready) { brewed = true; rain.left = rain.kind.warns + 2f; }
                 return;
             }
-            if (trying is Doorway or Moored or Lantern or Reaper) return;
+            if (trying is Doorway or Moored or Lantern or Reaper or Vengeful or Armoured) return;
             if (trying > 2) { if (planet.Ready && fade <= 0.2f) Jumped(ref keys, dt); return; }
             if (trying == 0 || !planet.Ready || fade > 0.2f) return;
             if (!bout.On)

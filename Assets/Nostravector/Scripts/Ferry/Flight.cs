@@ -49,6 +49,8 @@ namespace Nostravector
             get
             {
                 if (Storms) return South ? "Go to the door of the research station" : "Fly to the research station in Antarctica. James Brown is waiting";
+                if (Told.OrionRampages && Told.fled) return "Board your ship and shoot down Orion Mascar in space";
+                if (Told.OrionWaits && Told.fled) return "Board your ship, or find Orion Mascar at his house outside Ad-Nostra in South Africa";
                 if (South || Afield) return "Board your ship, or explore the seven continents";
                 if (Off(london) > Abroad) return Told.fled ? $"Your ship waits in {(Berthed is Moorage m ? HomeWorld.Named(m.latitude, m.longitude) : "New London")}. The world is open" : "Return to New London for your trial";
                 if (!Told.tried) return "Enter the Houses of Parliament for your trial";

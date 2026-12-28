@@ -26,6 +26,18 @@ namespace Nostravector
         /// <summary>Where the player is.</summary>
         public StarSystem Here;
 
+        readonly HashSet<string> fallen = new HashSet<string>();
+        string him = "";
+        static readonly Color32 Crimson = new Color32(255, 58, 70, 255);
+        /// <summary>The systems that Orion Mascar has taken get a red ring, and he himself a mark and a name.</summary>
+        public void Conquest(ICollection<string> taken, string where)
+        {
+            fallen.Clear();
+            if (taken != null) fallen.UnionWith(taken);
+            him = where ?? "";
+            Show();
+        }
+
         readonly VisualElement sky = new VisualElement { pickingMode = PickingMode.Ignore };
         readonly List<Label> names = new List<Label>();
         readonly List<Star> stars;
@@ -144,16 +156,18 @@ namespace Nostravector
             sky.MarkDirtyRepaint();
             var taken = new List<Rect>();
             int used = 0;
-            foreach (var s in stars.Where(s => s == chosen || s.system.charted || zoom >= Named).OrderBy(s => s == chosen ? 0 : s.system == Here ? 1 : s.system.charted ? 2 : 3))
+            foreach (var s in stars.Where(s => s == chosen || s.system.charted || zoom >= Named || s.system.id == him).OrderBy(s => s == chosen || s.system.id == him ? 0 : s.system == Here ? 1 : s.system.charted ? 2 : 3))
             {
                 if (used == Names) break;
                 var p = Place(s.at);
                 if (!InView(p, 0f)) continue;
-                var room = new Rect(p.x + 10f, p.y - 9f, s.system.name.Length * 8.5f + 6f, 18f);
+                string called = s.system.id == him ? $"{s.system.name}  \u00b7  Orion Mascar  \u00b7  LV {Taunts.Level[3]}" : s.system.name;
+                var room = new Rect(p.x + 10f, p.y - 9f, called.Length * 8.5f + 6f, 18f);
                 if (taken.Exists(o => o.Overlaps(room))) continue;
                 taken.Add(room);
                 var name = names[used++];
-                name.text = s.system.name.ToUpperInvariant();
+                name.text = called.ToUpperInvariant();
+                name.EnableInClassList("is-vengeful", s.system.id == him);
                 name.style.left = room.x;
                 name.style.top = room.y;
                 name.EnableInClassList("is-chosen", s == chosen);
@@ -212,7 +226,8 @@ namespace Nostravector
             // Whose space it is, as a soft wash behind the stars.
             foreach (var s in stars)
             {
-                if (!(s.banner is Color32 b)) continue;
+                bool lost = fallen.Count > 0 && fallen.Contains(s.system.id);
+                if (!((lost ? Crimson : s.banner) is Color32 b)) continue;
                 var p = Place(s.at);
                 float r = s.system.charted ? 26f + 14f * zoom : 16f + 8f * zoom;
                 if (InView(p, r)) Spot(p, r, Fade(b, 48), Fade(b, 0), 12);
@@ -227,6 +242,12 @@ namespace Nostravector
                 Spot(p, s.system.hole ? 4.5f : known ? 3.6f : zoom < 1.6f ? 1.5f : 2.4f, s.system.hole ? new Color32(0, 0, 0, 255) : s.colour, s.system.hole ? new Color32(0, 0, 0, 255) : s.colour, 9);
                 if (s.system.hole) Ring(p, 9f, 3.4f, -0.2f, 1.2f, Ember);
                 if (s.system == Here) Ring(p, 9f, 9f, 0f, 1.4f, Home);
+                if (fallen.Count > 0 && fallen.Contains(s.system.id)) Ring(p, 7f, 7f, 0f, 1.4f, Crimson);
+                if (s.system.id == him)
+                {
+                    Vector2 up = new Vector2(0f, -13f), out_ = new Vector2(13f, 0f);
+                    foreach (var (a, b) in new[] { (up, out_), (out_, -up), (-up, -out_), (-out_, up) }) Stroke(p + a, p + b, 2.4f, Crimson);
+                }
                 if (s != chosen) continue;
                 foreach (var way in new[] { new Vector2(-1f, -1f), new Vector2(1f, -1f), new Vector2(1f, 1f), new Vector2(-1f, 1f) })
                 {

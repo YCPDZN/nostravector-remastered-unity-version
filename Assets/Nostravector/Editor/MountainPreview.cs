@@ -30,6 +30,11 @@ namespace Nostravector.EditorTools
         /// <summary>Chapters I and II: Croxian Mascar steps off the ferry, and Daniel Brown in his corner. BoutPreview.cs tidies up after them.</summary>
         [UnityEditor.MenuItem("Tools/Nostravector/Croxian at the pier")] static void Reaper() => Tries(FrontierDirector.Reaper);
         [UnityEditor.MenuItem("Tools/Nostravector/The Salt Lantern")] static void Lantern() => Tries(FrontierDirector.Lantern);
+        // Orion Mascar, who wants revenge (Scripts/Ferry/Vengeful.cs, Scripts/Space/SpaceMascar.cs)
+        const string Mascar_ = "Tools/Nostravector/The vengeful Mascar/";
+        [UnityEditor.MenuItem(Mascar_ + "1 At his house", false, 0)] static void MascarHouse() => Tries(FrontierDirector.Vengeful);
+        [UnityEditor.MenuItem(Mascar_ + "2 The Mascar Frame", false, 1)] static void MascarFrame_() => Tries(FrontierDirector.Armoured);
+        [UnityEditor.MenuItem(Mascar_ + "3 The orbital rampage", false, 2)] static void MascarOrbit() => Watch("mascar");
         static void Tries(int trial)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;

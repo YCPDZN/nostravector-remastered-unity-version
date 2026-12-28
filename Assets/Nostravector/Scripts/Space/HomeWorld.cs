@@ -126,6 +126,12 @@ namespace Nostravector
                     does = () => StartCoroutine(Land(k.south));
                     return true;
                 }
+            if (save.station.OrionWaits && Off_(near, BeforeHisHouse) < 620.0)
+            {
+                offer = "Land by Orion Mascar\u2019s house";
+                does = () => StartCoroutine(Comes_down(near, BeforeHisHouse));
+                return true;
+            }
             if (room > 190f) return true;
             if (Time.time > searched) { searched = Time.time + 0.25f; spot = Spot(near); }
             if (spot is Vector3 on)
@@ -142,6 +148,7 @@ namespace Nostravector
         void HomeMarks(Action<double3, float, string, Color> mark)
         {
             if (heavens.Within == null || !heavens.Within.pictured) return;
+            if (save.station.OrionWaits && Vector3.Dot(BeforeHisHouse, (Vector3)(float3)math.normalize(here - heavens.Within.at)) > 0.55f) mark(Ground(heavens.Within, BeforeHisHouse), 0f, "Orion Mascar\u2019s house", Vengeful);
             foreach (var k in Known_)
             {
                 // Not through the middle of the Earth
