@@ -88,6 +88,7 @@ namespace Nostravector
             e.harbour = e.town.Sights.All.Find(v => v.sight.id == AdNostra.Id);
             e.farm = e.town.Sights.All.Find(v => v.sight.id == "farm");
             e.london = e.town.Sights.All.Find(v => v.sight.id == "london");
+            e.yard = e.town.Sights.All.Find(v => v.sight.id == Churchyard.Id);
             e.blood = Blood.Begin(p => Mathf.Max(e.planet.Height(p.x, p.z), Planet.SeaLevel(p.x, p.z), e.town.Top(p.x, p.z, p.y + 0.3f)));
             e.blood.transform.SetParent(e.transform, false);
             e.spray = Blood.Begin(p => Planet.SeaLevel(p.x, p.z) - 0.1f, true);
@@ -138,6 +139,7 @@ namespace Nostravector
             get
             {
                 if (VengefulGoal is string revenge) return revenge;
+                if (GraveGoal is string grave) return grave;
                 if (!Told.dreamt) return null;
                 if (Told.landed) return FarmGoal;
                 if (Chased) return sail < 1f ? "Run to the second berth" : "Get aboard the ferry";
@@ -160,7 +162,7 @@ namespace Nostravector
         }
 
         public string Offer =>
-            Avenging ? null :
+            Avenging ? null : GraveOffer is string speaks ? speaks :
             pushing ? (Flat(james.James.at) - Flat(player.at)).magnitude < 2.4f ? "Push James into the water" : null
             : Told.landed ? FarmOffer
             : playing == null && Told.dreamt && !Told.rover && !Told.pushed && Reachable && james.Close ? "Speak to James Brown" : null;
@@ -168,6 +170,7 @@ namespace Nostravector
         public void Use()
         {
             if (pushing) { if (Offer != null) pushed = true; return; }
+            if (GraveOffer != null) { playing = StartCoroutine(AtHisSide()); return; }
             if (Told.landed) { FarmUse(); return; }
             if (Offer == null) return;
             james.Tell(Rover, "Ferry/Rover_", () =>
@@ -185,6 +188,7 @@ namespace Nostravector
             get
             {
                 if (VengefulMark is (Vector3 at, string name) revenge) return revenge;
+                if (GraveMark.HasValue) return GraveMark;
                 if (Told.landed) return FarmMark;
                 if (!Told.dreamt || Told.escaped) return null;
                 if (Chased) return (sail < 1f ? Pier(Harbours.Jetty, Harbours.Deck, 34f) : ship.Scene(new Vector3(-8f, Ship.Deck, Ship.Gate)), "FERRY");
@@ -263,6 +267,7 @@ namespace Nostravector
             if (Chased) Chase(dt);
             if (Told.landed) FarmTick(dt, free);
             VengefulTick(dt, free);
+            GraveTick();
             Act(dt);
             blood.Tick(dt);
             spray.Tick(dt);

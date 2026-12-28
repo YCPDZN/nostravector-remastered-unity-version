@@ -99,7 +99,8 @@ namespace Nostravector
             ("khazglar", 1200, p => p.khazglar), ("charonMet", 200, p => p.charonMet), ("nyrexia", 300, p => p.nyrexia),
             ("james.beaten", 900, p => p.jamesBeaten), ("charonBack", 250, p => p.charonBack), ("hakMet", 300, p => p.hakMet),
             ("cygnus.fake", 300, p => p.cygnusFake), ("cygnus", 1200, p => p.cygnusTaken), ("hakBack", 300, p => p.hakPrayed), ("siege", 1500, p => p.siegeWon), ("nox", 700, p => p.noxAllied), ("robots", 400, p => p.robotsAlong), ("eris.free", 1300, p => p.erisFree), ("war", 2000, p => p.solFree),
-            ("mascar.foot", 900, p => p.mascar.phase > 1), ("mascar.frame", 1200, p => p.mascar.phase > 2), ("mascar", 5000, p => p.mascar.dead)
+            ("mascar.foot", 900, p => p.mascar.phase > 1), ("mascar.frame", 1200, p => p.mascar.phase > 2), ("mascar", 5000, p => p.mascar.dead),
+            ("josiah.met", 150, p => p.josiahMet), ("josiah", 300, p => p.josiahLight)
         };
 
         /// <summary>

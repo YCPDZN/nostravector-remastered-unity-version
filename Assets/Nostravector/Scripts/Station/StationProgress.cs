@@ -144,6 +144,12 @@ namespace Nostravector
         /// </summary>
         public bool woken, archMet, archShown, jewelGiven;
         public int nameless;
+        /// <summary>Chapter IV: Josiah Williams II has told them who lies in that grave; and he has left it with them (Ferry/Graveside.cs).</summary>
+        public bool josiahMet, josiahLight;
+        /// <summary>Archamus has sent them, and Josiah Williams II still stands at his father's grave on Earth.</summary>
+        public bool JosiahWaits => timeSkip && jewelGiven && !josiahLight;
+        /// <summary>They know of the churchyard outside New London.</summary>
+        public bool KnowsChurchyard => timeSkip && jewelGiven || seen.Contains(FrontierDirector.Been + Churchyard.Id);
         /// <summary>The siege of Sol: Silas Brennan has broken with Hawthorne, and Venus is Nox Imperia's. NightmareDirector.cs sets it.</summary>
         public bool noxImperia;
         /// <summary>
