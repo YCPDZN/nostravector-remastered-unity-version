@@ -37,6 +37,11 @@ namespace Nostravector
         /// <summary>What it gives for goods, and asks for warp cells, as a part of what is usual.</summary>
         public readonly float gives, asks;
         public readonly int seed;
+        /// <summary>Archiostal, which looks like no other.</summary>
+        public bool Flower => kind == Kind.Great && system.id == Archiostal.Under;
+        /// <summary>How far its mouth is from where it is in every other station, and how far it reaches from its middle.</summary>
+        public Vector3 Gate => Flower ? Archiostal.Gate : Vector3.zero;
+        public float Reach => Flower ? Archiostal.Reach : 420f;
 
         static readonly Dictionary<string, SpaceStation> known = new Dictionary<string, SpaceStation>();
         public static SpaceStation Of(StarSystem system) => known.TryGetValue(system.id, out var s) ? s : known[system.id] = new SpaceStation(system, null, Kind.Great);
@@ -159,6 +164,7 @@ namespace Nostravector
         {
             var root = new GameObject(name).transform;
             root.SetParent(parent, false);
+            if (Flower) { Archiostal.Draw(root); return root; }
             var pen = new Pen().Seed(seed);
             bool lair = kind == Kind.Den, small = kind == Kind.Outpost;
             Color plate = lair ? Items.Hex(0x57443A) : Color.Lerp(Items.Hex(0x9AA2AC), light, 0.10f), dark = lair ? Items.Hex(0x2A2220) : Items.Hex(0x3C434E), deep = Items.Hex(0x14171E);

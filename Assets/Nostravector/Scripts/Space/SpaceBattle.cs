@@ -296,7 +296,7 @@ namespace Nostravector
             if (heavens.port != null)
             {
                 var off = (Vector3)(float3)(f.at - heavens.stationAt);
-                if (off.magnitude < 420f && !f.home) goal += off.normalized * 900f;
+                if (off.magnitude < heavens.station.Reach && !f.home) goal += off.normalized * 900f;
             }
             f.home = f.home && math.length(f.at - heavens.den.at) < 700.0;
             var look = Quaternion.LookRotation(goal.normalized, Vector3.Slerp(f.turn * Vector3.up, goal.normalized - f.Way * Vector3.Dot(goal.normalized, f.Way) + f.turn * Vector3.up * 0.6f, 0.5f));
@@ -448,6 +448,7 @@ namespace Nostravector
                 Knock(g, b.bite);
                 return true;
             }
+            if (MeetsStation(b, way, step.magnitude)) return true;
             var rock = heavens.Hit(b.at, way, step.magnitude, out float far);
             if (rock == null) return false;
             var where = b.at + (double3)(float3)(way * far);

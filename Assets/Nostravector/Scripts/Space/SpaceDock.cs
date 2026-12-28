@@ -35,9 +35,10 @@ namespace Nostravector
             var q = Quaternion.Inverse(turn) * (Vector3)(float3)(start - heavens.stationAt);
             // Whoever comes from behind is taken round it first
             var via = q.z < SpaceStation.Mouth + 260f ? new Vector3(Mathf.Sign(q.x == 0f ? 1f : q.x) * 420f, 90f, SpaceStation.Mouth + 420f) : new Vector3(q.x * 0.35f, q.y * 0.35f, Mathf.Max(SpaceStation.Mouth + 520f, q.z * 0.55f));
-            Vector3 gate = new Vector3(0f, -4f, SpaceStation.Mouth + 210f), door = new Vector3(0f, -4f, SpaceStation.Mouth - 20f);
-            Vector3 On(float u) => Curve(q, via, gate, u);
-            float long_ = Mathf.Clamp((q - gate).magnitude / 260f, 3.4f, 7.5f);
+            Vector3 gate = heavens.station.Gate + new Vector3(0f, -4f, SpaceStation.Mouth + 210f), door = heavens.station.Gate + new Vector3(0f, -4f, SpaceStation.Mouth - 20f);
+            var petals = heavens.station.Flower ? Archiostal.Way(q) : null;
+            Vector3 On(float u) => petals != null ? Archiostal.Along(petals, u) : Curve(q, via, gate, u);
+            float long_ = Mathf.Clamp((q - gate).magnitude / 260f, 3.4f, petals != null ? 9.5f : 7.5f);
             for (float t = 0f; t < long_ + 2.6f; t += Time.deltaTime)
             {
                 float dt = Time.deltaTime;
@@ -186,7 +187,7 @@ namespace Nostravector
             space.docked = false;
             Bring();
             var turn = heavens.stationTurn;
-            here = heavens.stationAt + (double3)(float3)(turn * new Vector3(0f, 0f, SpaceStation.Mouth + 260f));
+            here = heavens.stationAt + (double3)(float3)(turn * (heavens.station.Gate + new Vector3(0f, 0f, SpaceStation.Mouth + 260f)));
             heading = turn;
             speed = Ship.speed * 0.6f;
             push = 0.6f;
