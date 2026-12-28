@@ -3,12 +3,13 @@ using UnityEditor;
 namespace Nostravector.EditorTools
 {
     /// <summary>
-    /// Chapter IV after the ambush, whoever is being played and however far they are: Lord Zark on the main menu, everything blood red, in the
+    /// Chapter IV after the ambush, whoever is being played and however far they are: Darius Ancin on the main menu, everything blood red, in the
     /// game too, and Terra Imperia filed under the Catharsis. Nothing is saved, and it is off again when Unity is closed.
     /// </summary>
     static class ZarkPreview
     {
-        const string Entry = "Tools/Nostravector/Preview Zark's menu", Taken = "Tools/Nostravector/Preview Zark's menu, with Orion", Alive = "Tools/Nostravector/Preview Zark's menu, with Orion left alive",
+        const string Entry = "Tools/Nostravector/Preview Chapter IV's menu", Taken = "Tools/Nostravector/Preview Chapter IV's menu, with what is left of Orion",
+            Alive = "Tools/Nostravector/Preview Chapter IV's menu, with Orion left alive",
             Left = "Tools/Nostravector/Preview everybody who leaves Terra Imperia";
 
         [UnityEditor.MenuItem(Entry)]

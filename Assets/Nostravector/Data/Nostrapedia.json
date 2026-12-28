@@ -1151,6 +1151,7 @@
           "title": "The Prime Evil · master of the Catharsis",
           "chapter": 4,
           "when": "after",
+          "needs": "zark-back",
           "stance": "Corruption for its own sake. Zark keeps no promises, follows no law and is never satisfied by any amount of ruin.",
           "facts": [
             {

@@ -666,7 +666,7 @@ MonoBehaviour:
       chapter: 4
       body: {fileID: 6828533768394716196, guid: f55c2969245249642bd3bef2aaa10d3e, type: 3}
       when: after
-      needs: 
+      needs: zark-back
       stance: Corruption for its own sake. Zark keeps no promises, follows no law and is never satisfied by any amount of ruin.
       facts:
       - label: Nature

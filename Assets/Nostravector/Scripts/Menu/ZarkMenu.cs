@@ -7,35 +7,63 @@ using UnityEngine.UIElements;
 namespace Nostravector
 {
     /// <summary>
-    /// The main menu of Chapter IV, once the two years are over. Lord Zark stands in the dark with the burning world between his hands, as the
-    /// villain's menu has it (VillainMenu.cs), but nothing jumps, laughs or whispers here: he only talks. With him stand
-    /// Darius Ancin, Draven, Taravesh, his high priest, and Tajiri Juko; and Orion Mascar, the Grand Imperarch, if his son was killed: as himself if they left him alive, and otherwise what the Catharsis made of him. What is left of Thomas
-    /// Hawthorne only joins them much later (Era.HawthorneBack).
-    /// The music is CATHARSIS. Built when it is first needed.
+    /// The main menu of Chapter IV, once the two years are over. Darius Ancin, who planned all of it, stands in the dark with the burning world between his hands,
+    /// as the villain's menu has it (VillainMenu.cs), but nothing jumps, laughs or whispers here: he only talks. With him stand Draven, Taravesh and Tajiri Juko;
+    /// and Orion Mascar, if his son was killed: as himself, the Grand Imperarch, if they left him alive, and otherwise what the Catharsis made of him.
+    /// Lord Zark himself does not appear until much later (Era.ZarkBack). Then he holds the world, and Ancin stands beside him. What is left of Thomas Hawthorne
+    /// joins them later still (Era.HawthorneBack). The music is CATHARSIS. Built when it is first needed.
     /// </summary>
     [DefaultExecutionOrder(600)]        // before FaceMotion, which follows the head
     public class ZarkMenu : MonoBehaviour
     {
-        const string Zark = "LordZark", Orion = "CatharsisOrion";
-        /// <summary>Orion Mascar as he is, the Grand Imperarch, if they killed his son and left him alive (Era.OrionReigns).</summary>
-        static readonly (string person, string name, float x, float z) Living = ("orion", "Orion Mascar", -1.88f, 0.42f);
+        const string Orion = "CatharsisOrion", Alive = "orion";
 
-        /// <summary>He holds the world for all of Chapter IV after the ambush. Unity puts him together when it opens; until then the ridge is there.</summary>
-        public static bool Holds(ExpeditionSave save, SpeciesCatalog catalog) => Era.Skipped(save) && Era.Chapter(save) == 4 && catalog != null && catalog.Person(Zark) != null;
+        /// <summary>Whoever holds the world: how he is framed, how he holds it, and who stands where around him. The first are the last to be left out on a phone.</summary>
+        class Throne
+        {
+            public string person, name, book;
+            /// <summary>His scale, and what the lamps were set for, as a part of what they are for Lord Zark, who is twice as tall as a man.</summary>
+            public float size = 1f, lamps = 1f, bright = 1f;
+            /// <summary>The camera: how far away, how high, what it looks at, and how much of the picture is left to the menu.</summary>
+            public float away, eyes, aim, aside;
+            /// <summary>The world, in lengths of his arm: its radius, how far below his shoulders and how far ahead of them.</summary>
+            public float ball, under, ahead;
+            /// <summary>His hands: how far off its surface, and how far behind its middle.</summary>
+            public float gap, back;
+            public (string person, string name, float x, float z)[] court;
+        }
 
-        const float Size = 1.1f, Angle = 42f, Away = 5.2f, Eyes = 2.05f, Aim = 2.12f, Aside = 0.22f, Letter = 0.058f, Stop = 0.18f, Fade = 0.6f, Entering = MainMenuController.LaunchTime;
+        static readonly Throne Zark = new Throne
+        {
+            person = "LordZark", name = "Lord Zark", book = "Zark", size = 1.1f, away = 5.2f, eyes = 2.05f, aim = 2.12f, aside = 0.22f, ball = 0.44f, under = 0.60f, ahead = 0.70f, gap = 0.04f, back = 0.07f,
+            court = new[]
+            {
+                ("DariusAncin", "Darius Ancin", -1.20f, 0f), ("Draven", "Draven", 1.08f, -0.35f), ("Taravesh", "Taravesh", 1.72f, 0.40f), ("TajiriJuko", "Tajiri Juko", 2.32f, -0.10f),
+                (Orion, "What is left of Orion Mascar", -1.95f, 0.85f), (Alive, "Orion Mascar", -1.88f, 0.42f)
+            }
+        };
+        static readonly Throne Ancin = new Throne
+        {
+            person = "DariusAncin", name = "Darius Ancin", book = "Ancin", lamps = 0.52f, bright = 1.25f, away = 2.95f, eyes = 1.32f, aim = 1.39f, aside = 0.31f, ball = 0.40f, under = 0.50f, ahead = 0.68f, gap = 0.05f, back = 0.06f,
+            court = new[]
+            {
+                ("Taravesh", "Taravesh", 1.00f, 1.05f), ("Draven", "Draven", -1.04f, 0.85f), ("TajiriJuko", "Tajiri Juko", 1.50f, 0.72f),
+                // He is so large that he looks over all of them
+                (Orion, "What is left of Orion Mascar", -0.44f, 1.75f), (Alive, "Orion Mascar", -0.52f, 0.66f)
+            }
+        };
+        static Throne Now => Era.ZarkBack ? Zark : Ancin;
+
+        /// <summary>For all of Chapter IV after the ambush. Unity puts him together when it opens; until then the ridge is there.</summary>
+        public static bool Holds(ExpeditionSave save, SpeciesCatalog catalog) => Era.Skipped(save) && Era.Chapter(save) == 4 && catalog != null && catalog.Person(Now.person) != null;
+
+        const float Angle = 42f, Letter = 0.058f, Stop = 0.18f, Fade = 0.6f, Entering = MainMenuController.LaunchTime;
         const float Ahead = 60f;
         static readonly int Behind = Shader.PropertyToID("_Behind"), Crush = Shader.PropertyToID("_Crush"), Beat = Shader.PropertyToID("_Beat");
 
         class Servant { public PrologueActor who; public Vector2 spot; public float seed; public readonly List<(Transform bone, Quaternion rest, float side)> spare = new List<(Transform, Quaternion, float)>(); }
 
-        /// <summary>Who they are, and where they stand: to the side of him, and behind him. The first are the last to be left out on a phone.</summary>
-        static readonly (string person, string name, float x, float z)[] Court =
-        {
-            ("DariusAncin", "Darius Ancin", -1.20f, 0f), ("Draven", "Draven", 1.08f, -0.35f), (Orion, "What is left of Orion Mascar", -1.95f, 0.85f),
-            ("Taravesh", "Taravesh", 1.72f, 0.40f), ("TajiriJuko", "Tajiri Juko", 2.32f, -0.10f)
-        };
-
+        Throne his;
         WandererStage stage;
         MenuCamera menuCamera;
         Camera view;
@@ -84,10 +112,10 @@ namespace Nostravector
                 if (set == null) Build();
                 lines = book.For(save);
                 taken = Era.OrionTaken(save);
-                if (taken && father == null && !coming.Contains(Court[2])) coming.Enqueue(Court[2]);
+                if (taken && father == null) Calls(Orion);
                 if (father != null) father.who.gameObject.SetActive(taken);
                 reigns = Era.OrionReigns(save);
-                if (reigns && living == null && !coming.Contains(Living)) coming.Enqueue(Living);
+                if (reigns && living == null) Calls(Alive);
                 if (living != null) living.who.gameObject.SetActive(reigns);
                 next = 0;
                 Silence(2.2f);
@@ -132,10 +160,14 @@ namespace Nostravector
 
         // ------------------------------------------------------------ putting it together
 
+        /// <summary>One of the two Orions, who is only wanted now.</summary>
+        void Calls(string person) { var one = System.Array.Find(his.court, c => c.person == person); if (!coming.Contains(one)) coming.Enqueue(one); }
+
         void Build()
         {
+            his = Now;
             ridge = new Ridge(stage);
-            book = ZarkLines.Load();
+            book = ZarkLines.Load(his.book);
             sky = new Material(Resources.Load<Material>("Menu/QuietSky"));
             sky.SetColor("_Dark", new Color(0.0065f, 0.0009f, 0.0012f, 1f));
             sky.SetColor("_Light", new Color(0.150f, 0.0095f, 0.0060f, 1f));
@@ -151,18 +183,18 @@ namespace Nostravector
             signed = Text("imperarch__name");
             line.Add(signed);
 
-            set = new GameObject("Lord Zark and the Catharsis");
+            set = new GameObject(his.name + " and the Catharsis");
             set.transform.SetParent(transform, false);
 
-            him = PrologueActor.Cast("Lord Zark", stage.Catalog.Person(Zark), set.transform);
-            him.transform.localScale = Vector3.one * Size;
+            him = PrologueActor.Cast(his.name, stage.Catalog.Person(his.person), set.transform);
+            him.transform.localScale = Vector3.one * his.size;
             // His arms move; everybody else's hang as they were modelled, with what they hold in them.
             him.Body.LetLimbsPart();
             him.pace = 0f;
             him.ground = ground;
             Vector3 upper = him.Bone("Arm_L").position, fore = him.Bone("Forearm_L").position, hand = him.Bone("Hand_L").position;
             length = (fore - upper).magnitude + (hand - fore).magnitude;
-            size = 0.44f * length;
+            size = his.ball * length;
 
             var ball = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             Destroy(ball.GetComponent<Collider>());
@@ -179,12 +211,13 @@ namespace Nostravector
             glow = VillainMenu.Lamp("Firelight", LightType.Point, new Color(1f, 0.30f, 0.09f), false, set.transform);
             left = VillainMenu.Lamp("Left Rim", LightType.Spot, new Color(1f, 0.08f, 0.05f), false, set.transform);
             right = VillainMenu.Lamp("Right Rim", LightType.Spot, new Color(1f, 0.08f, 0.05f), false, set.transform);
-            var middle = ground + new Vector3(0.1f, 1.7f, 0.2f);
-            VillainMenu.Rim(key, ground + new Vector3(-3.4f, 5.0f, -4.8f), middle, 62f);
-            VillainMenu.Rim(left, ground + new Vector3(-3.6f, 3.9f, 3.8f), middle, 58f);
-            VillainMenu.Rim(right, ground + new Vector3(4.0f, 3.7f, 3.6f), middle, 58f);
+            float k = his.lamps, power = k * k * his.bright;
+            var middle = ground + new Vector3(0.1f, 1.7f, 0.2f) * k;
+            VillainMenu.Rim(key, ground + new Vector3(-3.4f, 5.0f, -4.8f) * k, middle, 62f * power);
+            VillainMenu.Rim(left, ground + new Vector3(-3.6f, 3.9f, 3.8f) * k, middle, 58f * power);
+            VillainMenu.Rim(right, ground + new Vector3(4.0f, 3.7f, 3.6f) * k, middle, 58f * power);
             foreach (var l in new[] { key, left, right }) { l.spotAngle = 84f; l.innerSpotAngle = 46f; }
-            glow.range = 9f;
+            glow.range = 9f * k;
 
             grade = gameObject.AddComponent<Volume>();
             grade.isGlobal = true;
@@ -199,8 +232,8 @@ namespace Nostravector
             grain.intensity.Override(0.22f);
             grain.response.Override(0.6f);
 
-            int most = PhoneGraphics.Sparing || Mobile.On ? 4 : Court.Length;
-            for (int i = 0; i < most; i++) if (Court[i].person != Orion) coming.Enqueue(Court[i]);
+            int most = PhoneGraphics.Sparing || Mobile.On ? 3 : his.court.Length;
+            foreach (var one in his.court) if (one.person != Orion && one.person != Alive && coming.Count < most) coming.Enqueue(one);
         }
 
         /// <summary>One of them takes their place. A body is a lot of work, so there is only one in a frame.</summary>
@@ -208,10 +241,10 @@ namespace Nostravector
         {
             if (coming.Count == 0) return;
             var (person, name, x, z) = coming.Dequeue();
-            bool alive = person == Living.person;
+            bool alive = person == Alive;
             var body = alive ? null : stage.Catalog.Person(person);
             if (body == null && !alive) return;
-            var file = CompanionFile.Get("orion");
+            var file = CompanionFile.Get(Alive);
             var who = alive ? PrologueActor.Cast(name, file.Look(stage.Catalog), stage.Catalog, set.transform) : PrologueActor.Cast(name, body, set.transform);
             if (alive) { who.Body.WearCape(false); who.Wield(file.arms); }
             who.pace = 0f;
@@ -255,7 +288,7 @@ namespace Nostravector
                 shown = 0;
                 letterIn = 0f;
                 stays = 3.6f + 0.03f * saying.Length;
-                signed.text = "\u2014 Lord Zark";
+                signed.text = "\u2014 " + his.name;
                 line.style.opacity = signed.style.opacity = 1f;
                 float takes = 0f;
                 foreach (char c in saying) takes += After(c);
@@ -291,14 +324,14 @@ namespace Nostravector
         void LateUpdate() { if (On) Stand(Mathf.Min(Time.unscaledDeltaTime, 0.05f)); }
 
         /// <summary>How far the camera stands to the left of him, so the menu has the left side of the picture to itself.</summary>
-        float Shift => Aside * Mathf.Tan(Angle * 0.5f * Mathf.Deg2Rad) * view.aspect * Away;
+        float Shift => his.aside * Mathf.Tan(Angle * 0.5f * Mathf.Deg2Rad) * view.aspect * his.away;
 
         void Frame(float dt)
         {
             float shift = Shift, drift = GameSettings.ReducedMotion ? 0f : 1f, t = Time.unscaledTime;
             // It is never quite still: a slow breath, and no more.
-            var eye = ground + new Vector3(-shift + 0.035f * drift * Mathf.Sin(t * 0.21f), Eyes + 0.025f * drift * Mathf.Sin(t * 0.17f + 1f), -Away);
-            var look = Quaternion.LookRotation(ground + new Vector3(-shift, Aim, 0f) - eye);
+            var eye = ground + new Vector3(-shift + 0.035f * drift * his.lamps * Mathf.Sin(t * 0.21f), his.eyes + 0.025f * drift * his.lamps * Mathf.Sin(t * 0.17f + 1f), -his.away);
+            var look = Quaternion.LookRotation(ground + new Vector3(-shift, his.aim, 0f) - eye);
             if (entering >= 0f)
             {
                 entering += dt;
@@ -307,13 +340,13 @@ namespace Nostravector
                 look = Quaternion.Slerp(look, Quaternion.LookRotation(world - eye), e);
             }
             menuCamera.Held = (eye, look, Angle);
-            sky.SetVector(Behind, new Vector4(shift / Away + 0.02f, 0.04f));
+            sky.SetVector(Behind, new Vector4(shift / his.away + 0.02f, 0.04f));
         }
 
         void Stand(float dt)
         {
             float shift = Shift, t = Time.unscaledTime, calm = GameSettings.ReducedMotion ? 0.4f : 1f;
-            float Towards(float x, float z) => Mathf.Atan2(-shift - x, -Away - z) * Mathf.Rad2Deg;
+            float Towards(float x, float z) => Mathf.Atan2(-shift - x, -his.away - z) * Mathf.Rad2Deg;
             float Drift(float seed, float speed) => (Mathf.PerlinNoise(t * speed, seed) - 0.5f) * 2f;
 
             // He looks at whoever is there while he talks, and at the world in between.
@@ -348,7 +381,7 @@ namespace Nostravector
             squeeze = Mathf.MoveTowards(squeeze, saying.Length > 0 && shown < saying.Length ? 0.34f : 0.10f, dt * 0.25f);
             earth.SetFloat(Beat, pulse);
             earth.SetFloat(Crush, squeeze);
-            glow.intensity = 2.2f + 0.9f * pulse + 1.4f * squeeze;
+            glow.intensity = (2.2f + 0.9f * pulse + 1.4f * squeeze) * his.lamps * his.lamps;
         }
 
         /// <summary>The world in front of his chest, and a claw under each side of it.</summary>
@@ -357,14 +390,14 @@ namespace Nostravector
             Vector3 right_ = him.transform.right, up = him.transform.up, fwd = him.transform.forward;
             var middle = (him.Bone("Arm_L").position + him.Bone("Arm_R").position) * 0.5f;
             middle += right_ * Vector3.Dot(him.Bone("Chest").position - middle, right_);
-            world = middle - up * (0.60f * length) + fwd * (0.70f * length);
+            world = middle - up * (his.under * length) + fwd * (his.ahead * length);
             Grasp("L", -right_);
             Grasp("R", right_);
 
             void Grasp(string of, Vector3 outward)
             {
                 var touch = (outward * 0.90f - up * 0.42f - fwd * 0.02f).normalized;
-                var hand = world + touch * (size + 0.04f * length) - fwd * (0.07f * length) - up * (0.02f * length);
+                var hand = world + touch * (size + his.gap * length) - fwd * (his.back * length) - up * (0.02f * length);
                 WorldGrip.Bend(him.Bone("Arm_" + of), him.Bone("Forearm_" + of), him.Bone("Hand_" + of), outward, world, hand, outward * 0.8f - up * 0.75f - fwd * 0.25f, 1f);
             }
         }

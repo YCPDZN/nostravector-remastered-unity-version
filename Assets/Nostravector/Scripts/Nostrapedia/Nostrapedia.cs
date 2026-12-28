@@ -52,6 +52,7 @@ namespace Nostravector
                 "ancin-loyal" => !Era.AncinTurned(save),
                 "ancin-turned" => Era.AncinTurned(save),
                 "hawthorne-back" => Era.HawthorneBack,
+                "zark-back" => Era.ZarkBack,
                 "gareth" => !turned,
                 "gareth-turned" => turned,
                 _ when needs.StartsWith("left-") => Era.Left(save, needs.Substring(5)),
