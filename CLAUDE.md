@@ -12,6 +12,11 @@ When the user writes **IRIENEVERLIED**, they want to start on the longer Chapter
 branch `irieneverlied` if it is not merged yet. It says where the story stands, what they have decided and what is still open.
 The outline of the chapter comes from them.
 
+## Keyword: ORIONTAUGHTME
+
+When the user writes **ORIONTAUGHTME**, they want to give the carapace rifle Orion Mascar's way of fighting. Read `ORIONTAUGHTME.md`: on `main`, or on
+the branch `archiostal` if it is not merged yet. Nothing of it is built. Ask what is listed there before building.
+
 ## How this user works
 
 - Short, casual messages. Answer briefly and in plain words.

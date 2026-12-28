@@ -2,6 +2,8 @@
 
 Written on 27 December 2026, and kept up to date part by part.
 
+What comes next is the rest of part 8: Zark's nightmare, after the ship has been taken back. A second keyword, ORIONTAUGHTME, is for the rifle (`ORIONTAUGHTME.md`).
+
 ## What the user has said
 
 - Chapter IV is going to be a **significantly longer chapter**. The outline below is theirs, in their order.
