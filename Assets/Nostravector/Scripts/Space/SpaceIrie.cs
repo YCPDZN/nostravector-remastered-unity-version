@@ -22,7 +22,7 @@ namespace Nostravector
             get
             {
                 if (save.station.IrieRings) return "Somebody is trying to reach you";
-                if (save.station.irieBack) return "MC Irie\u2019s plan against Darius Ancin  \u00b7  To be continued";
+                if (save.station.Plans) return Three_;
                 string what = ToDaniel ? "Settle things with Daniel Brown" : save.station.danielDone ? "Go back to MC Irie" : "Meet MC Irie";
                 if (InSol("earth") == null) return $"Jump to Sol: {(ToDaniel ? "Daniel Brown" : "MC Irie")} is on Earth, in South Africa";
                 return ToDaniel ? $"{what}  \u00b7  land on Earth, by the farmhouse east of Ad-Nostra" : $"{what} in The Salt Lantern  \u00b7  land on Earth, by Ad-Nostra";

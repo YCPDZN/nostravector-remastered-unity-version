@@ -46,8 +46,17 @@ namespace Nostravector
         {
             "Yuh reach back. Good. Siddung.",
             "Mi see it pon yuh face. Dat house heavy. But yuh go in, and yuh stay till it done.",
-            "Now yuh head clear. Time fi talk \u2019bout Darius Ancin."
+            "Now yuh head clear. Time fi talk \u2019bout Darius Ancin.",
+            "Nobody can touch him from outside. Him have soldier pon every roof a New London, and him know every face weh ever stand next to yuh. So we go in quiet. Mi need three thing.",
+            "One. Tigris. She deh a Archiostal, down inna di Underward, pon di second floor. If anybody know when him deh by himself, a she.",
+            "Two. Silas Brennan. Look fi him a Mercury, inna di old Terra Imperia bunker inna di Caloris Basin. Yuh know di place. A deh so Hak kill Thomas Hawthorne.",
+            "Three. Find mi five people weh Ancin never see inna him life. New face, new name. Mek dem yuhself, and send dem inna di world.",
+            "Tek dem inna any order yuh like. When all three done, mi ready. And den we go pay Darius Ancin a visit."
         };
+        /// <summary>If Tigris was killed on the Cygnus Terra Imperius.</summary>
+        public const string WithoutTigris = "One. Tigris dead, mi know. But di people weh used to listen fi har, dem still a listen. One a dem deh a Archiostal, down inna di Underward, pon di second floor. Ask fi Echo.";
+        /// <summary>Where that is among those lines.</summary>
+        const int OfTigris = 4;
 
         // ------------------------------------------------------------ what is said in the farmhouse
 
@@ -222,11 +231,15 @@ namespace Nostravector
                 if (playing != null || harbour == null || farm == null) return null;
                 bool far = Off(harbour) > Abroad;
                 if (Told.DanielWaits) return far ? "Settle things with Daniel Brown  \u00b7  the farmhouse east of Ad-Nostra, South Africa" : Off(farm) < 60.0 ? "Go in to Daniel Brown" : "Settle things with Daniel Brown in the farmhouse east of town";
+                if (Told.Plans && !Told.IrieWaits) return Told.PlanLeft($"{Informant} is in the Underward of Archiostal, above Malana", "Silas Brennan is in the old bunker in the Caloris Basin, on Mercury", Mobile.On ? "Make new residents, in the menu" : "Make new residents with J");
                 if (!Told.IrieWaits) return null;
                 string where = far ? "The Salt Lantern, in Ad-Nostra, South Africa" : "The Salt Lantern";
                 return Told.danielDone ? $"Go back to MC Irie  \u00b7  {where}" : $"Meet MC Irie  \u00b7  {where}";
             }
         }
+
+        /// <summary>Tigris, or whoever has her ears now that she is dead.</summary>
+        string Informant => Told.chosenBadly.Contains(Fate.Tigris) ? "Echo" : "Tigris";
 
         (Vector3 at, string name)? AffairMark
         {
@@ -416,12 +429,12 @@ namespace Nostravector
             for (float t = 0f; t < 0.3f; t += Time.deltaTime) { Both(0f); Seen(0, 0f); yield return null; }
             var open = StartCoroutine(Darken(0f, 0.7f));
             var lines = again ? IrieAgain : early ? IriePlans[^1..] : IriePlans;
-            int[] shots = early ? new[] { 1 } : again ? new[] { 0, 3, 1 } : new[] { 0, 1, 5, 3, 4, 1, 2, 3 };
+            int[] shots = early ? new[] { 1 } : again ? new[] { 0, 3, 1, 5, 3, 4, 2, 1 } : new[] { 0, 1, 5, 3, 4, 1, 2, 3 };
             for (int k = 0; k < lines.Length && !skipped; k++)
             {
                 int n = k;
-                bool both = !again && !early && n == 6 && Told.CroxianSpared;
-                yield return Line(Irie, both ? MascarsToo : lines[n], (again ? "/Irie/Back_" : "/Irie/Plan_") + (early ? IriePlans.Length : n + 1) + (both ? "B" : ""), t => { Both(n == 3 ? 6f : 0f); Seen(shots[n], t); });
+                bool both = !again && !early && n == 6 && Told.CroxianSpared, gone = again && n == OfTigris && Told.chosenBadly.Contains(Fate.Tigris);
+                yield return Line(Irie, both ? MascarsToo : gone ? WithoutTigris : lines[n], (again ? "/Irie/Back_" : "/Irie/Plan_") + (early ? IriePlans.Length : n + 1) + (both || gone ? "B" : ""), t => { Both(n == 3 ? 6f : 0f); Seen(shots[n], t); });
             }
             StopCoroutine(open);
             yield return Darken(1f, 0.4f);
@@ -432,7 +445,7 @@ namespace Nostravector
             var stands = Town(-93.4f, 12.7f);
             Ends(stands, Look(stands, Town(AdNostra.RoomDoor, AdNostra.RoomFront)));
             if (again) { Scatter(); plotting = false; }
-            if (again) Tell?.Invoke("MC IRIE\u2019S PLAN AGAINST DARIUS ANCIN", "TO BE CONTINUED");
+            if (again) Tell?.Invoke("MC IRIE\u2019S PLAN AGAINST DARIUS ANCIN", "THREE THINGS TO DO, IN ANY ORDER");
             else if (!early) Tell?.Invoke("THE FARMHOUSE EAST OF AD-NOSTRA", "SETTLE THINGS WITH DANIEL BROWN");
             Changed?.Invoke();
             Dark(1f);

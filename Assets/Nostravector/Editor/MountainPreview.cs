@@ -43,6 +43,13 @@ namespace Nostravector.EditorTools
         [UnityEditor.MenuItem(Affairs_ + "MC Irie rings", false, 1)] static void Rings() => Tries(FrontierDirector.Ringing_);
         [UnityEditor.MenuItem(Affairs_ + "The farmhouse, with Croxian and Orion", false, 2)] static void House() => Tries(FrontierDirector.Browns);
         [UnityEditor.MenuItem(Affairs_ + "The farmhouse, with Nico alone", false, 3)] static void House_() => Tries(FrontierDirector.Brown);
+        // Malia finds out (Scripts/Space/SpaceMalia.cs), and MC Irie's plan (Scripts/Space/SpacePlan.cs)
+        const string Plan_ = "Tools/Nostravector/MC Irie\u2019s plan/";
+        [UnityEditor.MenuItem(Plan_ + "Malia finds out, with Croxian", false, 0)] static void PlanMalia() => Watch("planmalia");
+        [UnityEditor.MenuItem(Plan_ + "Malia finds out, the photo", false, 1)] static void PlanPhoto() => Watch("planphoto");
+        [UnityEditor.MenuItem(Plan_ + "Tigris in the Underward", false, 20)] static void PlanTigris() => Watch("plantigris");
+        [UnityEditor.MenuItem(Plan_ + "Echo, if Tigris is dead", false, 21)] static void PlanEcho() => Watch("planecho");
+        [UnityEditor.MenuItem(Plan_ + "Silas in the old bunker", false, 22)] static void PlanSilas() => Watch("plansilas");
         static void Tries(int trial)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;

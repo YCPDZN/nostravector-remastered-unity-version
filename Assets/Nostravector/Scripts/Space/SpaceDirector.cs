@@ -410,6 +410,7 @@ namespace Nostravector
             else if (doing == Doing.Ashore) Stroll(keys, dt);
             Towns();
             Hermits();
+            Bunkers();
             Flagship();
             Courts(dt);
             Cities(dt);
@@ -417,6 +418,7 @@ namespace Nostravector
             Weathers(paused ? 0f : dt);
             heavens.Tick(here, key, inside != null, dt);
             Daylight();
+            Lamplight();
             Rampages(paused ? 0f : dt);
             Shots(dt);
             Seen(even);

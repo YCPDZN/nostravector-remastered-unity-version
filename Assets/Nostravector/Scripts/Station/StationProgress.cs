@@ -155,6 +155,22 @@ namespace Nostravector
         public bool irieCalled, irieMet, danielDone, irieBack;
         /// <summary>Malia de Toro knows whose son Orion Brown is, and has had it out with Nico aboard the ship (Space/SpaceMalia.cs).</summary>
         public bool maliaKnows;
+        /// <summary>
+        /// MC Irie's plan against Darius Ancin, from the moment he has told them about it: Tigris (or whoever has taken over from her) and Silas
+        /// Brennan have to be spoken to, and he wants people whom Ancin has never seen. In any order (Space/SpacePlan.cs).
+        /// </summary>
+        public bool tigrisTold, silasTold;
+        /// <summary>Residents who were made since then.</summary>
+        public int faces;
+        public const int NewFaces = 5;
+        public bool Plans => timeSkip && irieBack;
+        public bool PlanReady => Plans && tigrisTold && silasTold && faces >= NewFaces;
+        public int PlanDone => (tigrisTold ? 1 : 0) + (silasTold ? 1 : 0) + (faces >= NewFaces ? 1 : 0);
+        /// <summary>A resident was made. True if it is one of those for the plan.</summary>
+        public bool FaceMade() { if (!Plans || faces >= NewFaces) return false; faces++; return true; }
+        /// <summary>What is left of it, a line for each.</summary>
+        public string PlanLeft(string tigris, string silas, string made) => PlanReady ? "MC Irie\u2019s plan is ready  \u00b7  To be continued"
+            : "MC Irie\u2019s plan, in any order:" + (tigrisTold ? "" : "\n\u00b7  " + tigris) + (silasTold ? "" : "\n\u00b7  " + silas) + (faces >= NewFaces ? "" : $"\n\u00b7  {made}  \u00b7  {faces} of {NewFaces}");
         public bool IrieRings => timeSkip && josiahLight && !irieCalled;
         /// <summary>He sits in The Salt Lantern, and there is a second chair at his table.</summary>
         public bool IrieWaits => irieCalled && !irieMet || danielDone && !irieBack;

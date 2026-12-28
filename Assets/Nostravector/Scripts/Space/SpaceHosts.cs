@@ -64,6 +64,7 @@ namespace Nostravector
             }
             if (chapter == 4 && save.station.woken)
                 Hierarchs();
+            Informs();
             if (chapter == 3 || woken || chapter == 5)
             {
                 var root = new GameObject("Apolinothanatus").transform;
@@ -98,7 +99,7 @@ namespace Nostravector
                 {
                     h.actor.yaw = h.yaw; h.actor.ground = h.at;
                     h.actor.headYaw = Mathf.MoveTowards(h.actor.headYaw, sees ? Mathf.Clamp(Mathf.DeltaAngle(h.yaw, at), -52f, 52f) : 0f, 110f * dt);
-                    bool near = far < 120f && Precincts.Level(feet) == 1;
+                    bool near = far < 120f && Precincts.Level(feet) == Precincts.Level(h.at);
                     if (h.actor.gameObject.activeSelf != near) h.actor.gameObject.SetActive(near);
                     if (near) h.actor.Pose(dt);
                     continue;
@@ -118,8 +119,7 @@ namespace Nostravector
 
         void Offers_hosts(Action<Vector3, float, string, Action> can)
         {
-            if (Precincts.Level(feet) != 1) return;
-            foreach (var h in hosts) if (h.says != null) { var one = h; can(h.at, h.actor != null && h.actor.Body.Height > 2.6f ? 5.2f : 4.4f, $"Talk to {(h.id == "apolinothanatus" && !space.told.Contains("apol.met") ? "the light among the trees" : h.id == "amgrek" ? "Am-Grek" : h.name.Substring(0, 1) + h.name.Substring(1).ToLowerInvariant())}", () => StartCoroutine(one.id == "archamus" && save.chapter == 4 ? Audience_(one) : Hears(one))); }
+            foreach (var h in hosts) if (h.says != null && Precincts.Level(h.at) == Precincts.Level(feet)) { var one = h; can(h.at, h.actor != null && h.actor.Body.Height > 2.6f ? 5.2f : 4.4f, $"Talk to {(h.id == "apolinothanatus" && !space.told.Contains("apol.met") ? "the light among the trees" : h.id == "amgrek" ? "Am-Grek" : h.name.Substring(0, 1) + h.name.Substring(1).ToLowerInvariant())}", () => StartCoroutine(one.id == "archamus" && save.chapter == 4 ? Audience_(one) : Hears(one))); }
         }
 
         /// <summary>What they say, line after line, with a recording where there is one.</summary>
@@ -141,6 +141,7 @@ namespace Nostravector
             }
             hosting = null;
             if (attends) Attends(false);
+            if (h.id == Informant_) Informed();
             Snapshot();
         }
 
@@ -159,7 +160,7 @@ namespace Nostravector
                 1 => (face + dir * (2.0f - 0.03f * t) - side * 0.7f, face, 34f),
                 _ => (feet + dir * (2.0f - 0.05f * t) - side * 2.6f + new Vector3(0f, 1.3f, 0f), h.at + new Vector3(0f, 1.5f, 0f), 50f)
             };
-            from.y = Mathf.Max(from.y, Sanctum.Floor(from.x, from.z) + 0.5f);
+            if (Precincts.Level(h.at) == 2) from = Precincts.Seen(from); else from.y = Mathf.Max(from.y, Sanctum.Floor(from.x, from.z) + 0.5f);
             view.transform.SetPositionAndRotation(from, Quaternion.LookRotation(to - from));
             view.fieldOfView = wide;
             walker.Body.gameObject.SetActive(true);

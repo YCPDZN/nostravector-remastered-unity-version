@@ -155,6 +155,7 @@ namespace Nostravector
         /// <summary>Why nothing can be built on a spot of this world, or null.</summary>
         string Kept(Vector3 at)
         {
+            if (within_) return "Not in here";
             var ship_ = Quaternion.Inverse(shipTurn) * (Quaternion.Inverse(transform.rotation) * at - (Vector3)(float3)(shipAt - here));
             if (Mathf.Abs(ship_.x) < 12.5f && Mathf.Abs(ship_.z) < 18f && Mathf.Abs(ship_.y) < 30f) return "Too close to your ship";
             return (AroundHouses(at, 1.8f) - at).sqrMagnitude > 1e-4f ? "Too close to somebody\u2019s house" : null;
@@ -185,6 +186,7 @@ namespace Nostravector
                         }
             if (felledOn.TryGetValue($"{heavens.system.id}/{b.world.id}", out var felled)) foreach (var way in felled) Spot_(way, -1f);
             if (b == Mars) Spot_(Olympus.Shelf, 47f);
+            if (b == Hollow) Spot_(Caloris.Way, 62f);
             if (b == Eris) Spot_(Erisconos.Way, 102f);
             if (b == Janira) Spot_(Karribassa.Way, 156f);
             else if (b.world != null && Bastion.On(b.world.id) is Bastion post_ && Stands(post_)) Spot_(post_.way, 100f);
@@ -310,6 +312,7 @@ namespace Nostravector
         {
             if (haunt == null) return AroundHouses(p, 0.45f);
             float y = p.y;
+            p = AroundBunker(p, 0.45f);
             if (power < 0.5f) { p = haunt.life.Around(p, 0.26f); p = haunt.ore.Around(p, 0.24f); }
             p = haunt.town.Around(p);
             p.y = y;
@@ -319,6 +322,7 @@ namespace Nostravector
         /// <summary>Not through a roof.</summary>
         void Under(float before)
         {
+            if (within_ && height > Caloris.H - 2.2f) { height = Caloris.H - 2.2f; rising = Mathf.Min(rising, 0f); }
             if (!airborne || rising <= 0f || haunt == null) return;
             float over = haunt.town.Ceiling(new Vector3(feet.x, feet.y + before, feet.z)) - 1.9f - feet.y;
             if (height > over && over > before - 0.4f) { height = Mathf.Max(over, 0f); rising = 0f; }

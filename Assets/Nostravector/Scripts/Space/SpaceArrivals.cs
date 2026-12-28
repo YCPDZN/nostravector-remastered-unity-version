@@ -17,12 +17,13 @@ namespace Nostravector
         /// <summary>Somebody new, or a wanderer of this save who is among the residents already.</summary>
         void SendsIn(Resident r)
         {
-            if (!save.residents.Contains(r)) save.residents.Add(r);
+            bool made = !save.residents.Contains(r), counts = made && save.station.FaceMade();
+            if (made) save.residents.Add(r);
             newcomers[r.id] = Time.time + FirstVisit;
             heralds.Add(r.id);
             contacts = null;
             band.Look();
-            ui.Notice("SOMEBODY NEW LIVES IN THIS WORLD", Speech.Name(r.look.callsign).ToUpperInvariant(), 5f);
+            if (counts) Faced(r); else ui.Notice("SOMEBODY NEW LIVES IN THIS WORLD", Speech.Name(r.look.callsign).ToUpperInvariant(), 5f);
             if (!Marching) folk.Gain($"{Speech.Name(r.look.callsign)} beams over as soon as you are on foot");
             Snapshot();
         }
