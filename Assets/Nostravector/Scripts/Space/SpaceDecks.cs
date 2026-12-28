@@ -161,6 +161,7 @@ namespace Nostravector
             ui.Notice("ABOARD", Ship.name.ToUpperInvariant(), 4.5f, $"Deck {to}  \u00b7  {decks[to].name}");
             yield return null;
             doing = Doing.Walks;
+            if (ToQuarrel) StartCoroutine(Quarrels(3.5f));
         }
         Color outdoors;
 
@@ -313,7 +314,7 @@ namespace Nostravector
             // Those who fled with them are always near the ship, and in it when there is somebody to talk to
             if (save.station.fled || !real)
                 foreach (string id in new[] { "orion", "nico" })
-                    if (!hands_.Exists(h => h.id == id) && !save.station.Ahead(id) && Fled(id) is Dweller d) hands_.Add(new Hand { id = id, name = CompanionFile.Get(id).First, who = d.who });
+                    if (!hands_.Exists(h => h.id == id) && !save.station.Ahead(id) && !(id == "orion" && save.station.orionGone) && Fled(id) is Dweller d) hands_.Add(new Hand { id = id, name = CompanionFile.Get(id).First, who = d.who });
             foreach (var r in save.residents) if (Quarters.Stays(save, r) && !lives.Follows(r)) hands_.Add(new Hand { id = r.id, name = Speech.Name(r.look.callsign), who = r });
             foreach (var h in hands_)
             {
@@ -575,6 +576,7 @@ namespace Nostravector
 
         void Aboard_(Keys keys, float dt)
         {
+            if (quarrel != null) { Quarrelled(keys, dt); return; }
             if (dozes) keys = default;
             Works_(ref keys);
             Turns(keys, dt);

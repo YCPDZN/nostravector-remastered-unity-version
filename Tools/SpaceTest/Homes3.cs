@@ -2,7 +2,7 @@ using System;using System.Linq;using System.Collections;using System.Collections
 // sim3.dll homes: companions, building, chests and rovers on other worlds, and the teleporters. It is the code of the Earth, on the ground of space.
 namespace Nostravector{
 public static partial class Run3{
-static object Call(string n,params object[] a)=>typeof(SpaceDirector).GetMethod(n,B).Invoke(d,a);
+static object Call(string n,params object[] a)=>typeof(SpaceDirector).GetMethods(B).First(m=>m.Name==n&&m.GetParameters() is var p&&p.Length==a.Length&&!p.Where((q,i)=>a[i]!=null&&!q.ParameterType.IsInstanceOfType(a[i])).Any()).Invoke(d,a);
 static void Calm_()=>Set("metAt",Time.time+1e6f);
 static Party Pt=>Get<Party>("party");static Camp Cp=>Get<Camp>("camping");static object Ht=>Get<object>("haunt");static T Of<T>(string n)=>(T)Ht.GetType().GetField(n).GetValue(Ht);static Settlement Tn=>Of<Settlement>("town");static FarWorld Fw=>Of<FarWorld>("world");
 static Vector3 Ft=>Get<Vector3>("feet");static string Pr=>Ui.prompt??"";

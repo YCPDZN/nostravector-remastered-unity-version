@@ -197,6 +197,7 @@ namespace Nostravector
         public void Begin(Foe other, string small = null, string big = null, bool attack = false)
         {
             rivals.Clear();
+            Ends = null;
             me.body = player.actor;
             me.armour = Mathf.Clamp01(bag.Guard / 100f);
             me.health = me.most = Levels.Health(growth.Level);
@@ -242,6 +243,9 @@ namespace Nostravector
             ui.Word($"1 AGAINST {Standing}", 1.3f, Impacts.Red);
             return true;
         }
+
+        /// <summary>For a fight in the middle of a scene: what stands there when it is over. True if the player won. It counts for one bout.</summary>
+        public Func<bool, (string small, string big)> Ends;
 
         /// <summary>Calls it off, for whatever reason.</summary>
         public void Stop(string why)
@@ -407,7 +411,7 @@ namespace Nostravector
         {
             var (grip, matter) = Arms.Of(by == me ? hand() : by.weapon);
             float weight = by == me ? 1f + 1.15f * by.body.Charged : by.heavy ? 1.7f : 1f;
-            return Arms.Bite(grip, matter) * weight * (by.body.Combo == 2 ? 1.35f : 1f) * (by == me ? Levels.Might(growth.Level - 1) : ((Rival)by).foe.might);
+            return Arms.Bite(grip, matter) * (matter == null && them != null ? them.foe.fists : 1f) * weight * (by.body.Combo == 2 ? 1.35f : 1f) * (by == me ? Levels.Might(growth.Level - 1) : ((Rival)by).foe.might);
         }
 
         /// <summary>The way a blade goes through somebody, as seen by whoever holds it.</summary>
@@ -547,6 +551,7 @@ namespace Nostravector
             me.body.guarding = me.body.holding = false;
             me.open = 0f;
             foreach (var r in rivals) r.body.guarding = r.body.holding = false;
+            if (Ends != null) { var (above, main) = Ends(won); ui.Notice(above, main, OverFor - 0.8f); return; }
             string small = won ? wild ? "YOU BEAT THEM OFF" : "THE BOUT IS YOURS" : wild ? "YOU WERE BEATEN" : them.foe.name.ToUpperInvariant() + " WINS";
             ui.Notice(small, won ? rivals.Count > 1 ? $"1 AGAINST {rivals.Count}, AND STILL STANDING" : "WELL FOUGHT" : wild ? rivals.Count > 1 ? $"{rivals.Count} AGAINST ONE" : "THEY WALK AWAY LAUGHING" : "BETTER LUCK NEXT TIME", OverFor - 0.4f);
         }

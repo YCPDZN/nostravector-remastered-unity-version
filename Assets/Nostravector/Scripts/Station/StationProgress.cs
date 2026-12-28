@@ -153,6 +153,8 @@ namespace Nostravector
         /// come back to his table (Ferry/Affairs.cs).
         /// </summary>
         public bool irieCalled, irieMet, danielDone, irieBack;
+        /// <summary>Malia de Toro knows whose son Orion Brown is, and has had it out with Nico aboard the ship (Space/SpaceMalia.cs).</summary>
+        public bool maliaKnows;
         public bool IrieRings => timeSkip && josiahLight && !irieCalled;
         /// <summary>He sits in The Salt Lantern, and there is a second chair at his table.</summary>
         public bool IrieWaits => irieCalled && !irieMet || danielDone && !irieBack;

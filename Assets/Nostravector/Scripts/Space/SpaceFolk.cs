@@ -66,7 +66,7 @@ namespace Nostravector
             // Over the picture and under the black
             if (guest.parent != null) guest.PlaceBehind(guest.parent.Q("fader"));
 
-            bout = new Bout((_, to) => Bars(to), me, folk, save.belongings, save.growth, () => save.belongings.InHand, (clip, loud) => Sound(clip, loud));
+            bout = new Bout((_, to) => Bars(to), me, folk, save.belongings, save.growth, () => quarrel != null ? null : save.belongings.InHand, (clip, loud) => Sound(clip, loud));
             crowd = new GameObject("People").AddComponent<ResidentCrowd>();
             crowd.scattered = true;
             crowd.digs = false;
