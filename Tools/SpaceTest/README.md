@@ -36,3 +36,5 @@ In this folder, with .NET 8:
 
 `commons door`, `room`, `fight3`, `alone`, `flight` or `preview`: Darius Ancin in the House of Commons, from the door in New London and back to it. For `look.py`: `house2-empty`, `house2-back`, `house2-talk-<seconds>`, `house2-fight-<seconds>`, `house2-knee`.
 `lines`: one press shows all the words of a line and leaves the voice alone, the second goes on, and a scene is skipped by pressing Esc twice.
+
+`./decls.sh`: looks through every script of the game, also those the simulator leaves out, for names that are used twice. Run it before anything goes to Unity.

@@ -108,7 +108,7 @@ namespace Nostravector
                 pen.Paint(brass).Tube(new Vector3(0f, 8.4f, z), new Vector3(0f, High, z), 0.035f, 0.035f, 5, false).Ring(new Vector3(0f, 8.4f, z), 1.05f, 1.20f, 0.10f, 26);
                 for (int k = 0; k < 10; k++) { float a = k / 10f * Mathf.PI * 2f; pen.Shine(new Color(1f, 0.84f, 0.56f)).Tube(new Vector3(Mathf.Cos(a) * 1.12f, 8.46f, z + Mathf.Sin(a) * 1.12f), new Vector3(Mathf.Cos(a) * 1.12f, 8.68f, z + Mathf.Sin(a) * 1.12f), 0.05f, 0.02f, 6, false); }
             }
-            if (table) Table(pen);
+            if (table) DrawTable(pen);
             // The Speaker's chair under its canopy, on its steps
             pen.Paint(dark).Box(0f, 0.15f, -13.9f, 5.0f, 0.3f, 4.6f).Box(0f, 0.45f, -14.4f, 4.0f, 0.3f, 3.4f);
             Worn(pen, oak, 0.05f).Box(0f, 2.6f, -16.0f, 1.9f, 4.0f, 0.5f);
@@ -127,7 +127,7 @@ namespace Nostravector
         }
 
         /// <summary>The Table of the House, the two despatch boxes and the mace.</summary>
-        static void Table(Pen pen)
+        static void DrawTable(Pen pen)
         {
             Color oak = Items.Hex(0x4C3A2B), leather = Items.Hex(0x24513C), brass = Items.Hex(0xA98548);
             Worn(pen, oak, 0.04f).Box(0f, 0.46f, -1f, 2.1f, 0.92f, 6f, 0.97f);
