@@ -94,6 +94,8 @@ namespace Nostravector
             Vector3 way;
             if (grip == Grip.Sword) way = Vector3.Slerp(Vector3.Slerp(new Vector3(0.10f, -0.40f, 0.91f), new Vector3(0.24f, 0.62f, 0.74f), run), new Vector3(0.42f, -0.50f, -0.75f), air);
             else if (Upright) way = Vector3.Slerp(Vector3.Slerp(new Vector3(0.05f, 0.99f, 0.10f), new Vector3(0.10f, 0.50f, 0.86f), run), new Vector3(0.12f, 0.30f, 0.94f), air);
+            // Across the chest, with the muzzle low
+            else if (grip == Grip.Rifle) way = Vector3.Slerp(Vector3.Slerp(new Vector3(-0.62f, -0.18f, 0.76f), new Vector3(-0.74f, 0.44f, 0.50f), run), new Vector3(-0.30f, -0.50f, 0.81f), air);
             else way = new Vector3(0.12f, 0.74f, -0.66f);
             // Rolling, it lies across the body, where it stays clear of the ground.
             if (stunt == Stunt.Roll) way = new Vector3(0.96f, 0.16f, 0.22f);
@@ -114,6 +116,7 @@ namespace Nostravector
             float w;
             if (grip == Grip.Sword) { upper = new Vector3(5f, 0f, 10f); fore = new Vector3(-24f, 0f, 0f); w = Mathf.Lerp(0.9f, 0.35f, moving); }
             else if (Upright) { upper = new Vector3(-8f, 0f, 14f); fore = new Vector3(-62f, 0f, 0f); w = Mathf.Lerp(0.95f, 0.72f, moving); }
+            else if (grip == Grip.Rifle) { upper = new Vector3(6f, 0f, 16f); fore = new Vector3(-74f, -24f, 0f); w = Mathf.Lerp(0.95f, 0.80f, moving); }
             else { upper = new Vector3(-16f, 0f, 12f); fore = new Vector3(-124f, 0f, 0f); w = Mathf.Lerp(0.95f, 0.86f, moving); }
             w *= free;
             if (aloft > 0f) { upper = Vector3.Lerp(upper, new Vector3(-166f, 0f, 10f), aloft); fore = Vector3.Lerp(fore, new Vector3(-10f, 0f, 0f), aloft); w = Mathf.Lerp(w, 1f, aloft); }
@@ -132,6 +135,7 @@ namespace Nostravector
             Grip.Naginata => blow == 2 ? 0.72f : 0.52f,
             Grip.Scythe => blow == 2 ? 0.86f : 0.66f,
             Grip.Pick => 0.62f,
+            Grip.Rifle => 0.50f,
             _ => Lengths[blow]
         };
 
@@ -149,6 +153,20 @@ namespace Nostravector
             float C(float a, float b) => Mathf.LerpUnclamped(a, b, chest);
             Vector3 from, over, to;
             float lift = 0f;
+            if (grip == Grip.Rifle)
+            {
+                // To the shoulder, and it kicks. There is nothing to swing
+                float up = Mathf.Clamp01(swing + 1f) , kick = u > hit ? Mathf.Exp(-(u - hit) * 9f) * (1f + 0.8f * Charged) : 0f;
+                both = 1f; second = 0.36f;
+                Lay(Hips, 4f - 3f * kick, 20f); Lay(Chest, 7f - 7f * kick, 14f); Lay(Head_, -6f + 3f * kick, -32f);
+                Lay(ArmR, -62f - 8f * kick, 0f, 8f); Lay(ForearmR, -58f - 16f * kick, -10f);
+                Lay(ArmL, -82f - 4f * kick, 0f, -20f); Lay(ForearmL, -22f);
+                Lay(ThighL, -22f, 0f, -3f); Lay(ShinL, 26f); Lay(FootL, -4f);
+                Lay(ThighR, 12f, 0f, 4f); Lay(ShinR, 20f); Lay(FootR, -20f);
+                struck = Pointing(new Vector3(-0.02f * up, 0.02f + 0.14f * kick, 1f).normalized);
+                striking = 1f - done;
+                return 0f;
+            }
             both = attack == 2 || grip == Grip.Pick || Arms.Long(grip) ? 1f : 0f;
             second = grip == Grip.Sword ? -0.10f : !Arms.Long(grip) ? -0.22f : attack == 2 || attack == 1 && grip != Grip.Spear ? -0.34f : 0.34f;
             if (attack == 2 || grip == Grip.Pick)
@@ -241,7 +259,7 @@ namespace Nostravector
         /// <summary>What a blade leaves in the air behind it.</summary>
         void Trace()
         {
-            if (traceless || grip == Grip.None || beam == null && grip == Grip.Pick) { trace?.End(); return; }
+            if (traceless || grip is Grip.None or Grip.Rifle || beam == null && grip == Grip.Pick) { trace?.End(); return; }
             bool cuts = attack >= 0 && attackTime > Drawn && attackTime < 0.60f;
             if (trace == null)
             {

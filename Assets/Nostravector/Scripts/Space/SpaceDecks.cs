@@ -158,7 +158,7 @@ namespace Nostravector
             Musters();
             Onto_(to, by);
             Snapshot();
-            ui.Notice("ABOARD", Ship.name.ToUpperInvariant(), 4.5f, $"Deck {to}  \u00b7  {decks[to].name}");
+            if (Overrun) Notices_brood(true); else ui.Notice("ABOARD", Ship.name.ToUpperInvariant(), 4.5f, $"Deck {to}  \u00b7  {decks[to].name}");
             yield return null;
             doing = Doing.Walks;
             if (ToQuarrel) StartCoroutine(Quarrels(3.5f));
@@ -182,6 +182,7 @@ namespace Nostravector
             placed = false;
             height = 0f;
             Meet();
+            if (Overrun || brood != null) Overruns();
             foreach (var h in hands_) Embodies(h);
             crowd.Look();
             lineAt = Time.time + Random.Range(8f, 16f);
@@ -212,6 +213,15 @@ namespace Nostravector
             walker = null; pack = null;
             rooms = null;
             decks = null;
+            if (brood != null || Overrun)
+            {
+                brood?.Remove(); brood = null;
+                alarm_ = null;
+                if (barred) { barred = false; folk.EndDuel(); }
+                if (party != null) party.Absent = false;
+                if (impacts != null) Destroy(impacts.gameObject);
+                impacts = null;
+            }
             if (inside != null) Destroy(inside.gameObject);
             inside = null;
             space.aboard = 0;
@@ -274,6 +284,7 @@ namespace Nostravector
             foreach (var d in decks.decks)
             {
                 int to = d.number;
+                if (!LiftGoes(to)) continue;
                 var here_ = hands_.Where(h => h.deck == to && !h.along).ToList();
                 p.rows.Add(new SheetRow
                 {
@@ -299,7 +310,7 @@ namespace Nostravector
             foreach (var h in hands_) if (h.along) { h.deck = to; h.at = decks.landing; }
             Onto_(to, "lift");
             Sound(ping, 0.3f, 1.2f);
-            ui.Notice($"DECK {to}", decks[to].name.ToUpperInvariant(), 3f);
+            if (brood != null) Notices_brood(false); else ui.Notice($"DECK {to}", decks[to].name.ToUpperInvariant(), 3f);
             yield return null;
             doing = Doing.Walks;
         }
@@ -310,6 +321,7 @@ namespace Nostravector
         void Musters()
         {
             hands_.Clear();
+            if (Overrun) return;
             foreach (var f in Mates) if (f.Look(catalog) != null) hands_.Add(new Hand { id = f.id, name = f.First, file = f });
             // Those who fled with them are always near the ship, and in it when there is somebody to talk to
             if (save.station.fled || !real)
@@ -597,6 +609,7 @@ namespace Nostravector
             if (rooms.Tick(stand, dt)) Sound(swing, 0.07f, 0.55f);
             Peers(dt);
             if (sealed_) { Stalks(dt); ui.Prompt(null); return; }
+            if (Overrun) { keys_used = keys.use; Clears_deck(dt); return; }
             Mutters();
             if (bout.On || talkingTo != null || dozes || airborne || Pocketed || ui.SheetOpen || ui.MapOpen || ui.PlanOpen) { ui.Prompt(null); return; }
 

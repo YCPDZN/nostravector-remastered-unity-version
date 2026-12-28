@@ -41,6 +41,7 @@ namespace Nostravector
             bool free = !Busy && !pause.Open && !Pocketed && !ui.SheetOpen && !ui.MapOpen && cave == null;
             if (Warned && !diplomacy.State.declared && free && foes.Count == 0 && (declareIn -= dt) <= 0f) { Sound(thud, 0.8f, 0.5f); diplomacy.Invaded(); Snapshot(); }
             if (free && diplomacy.Pay(dt)) Snapshot();
+            if (free && diplomacy.March(dt)) Snapshot();
             Garrisons(dt, free);
         }
 

@@ -247,6 +247,7 @@ namespace Nostravector
             if (on == null) return;
             CityMark(from);
             BunkerMark(from);
+            HoldMark(from);
             FortMark(from);
             PostMark(from);
             if (on == Eris && Warned)

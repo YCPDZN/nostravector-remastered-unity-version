@@ -76,7 +76,7 @@ namespace Nostravector
             Stunt.Hop => 5.4f * (1.6f - 1.2f * stuntTime),
             Stunt.Flinch => stuntTime < 0.5f ? 1.7f + 2.2f * shaken * (1f - 2f * stuntTime) : 0f,
             Stunt.Reel => stuntTime < 0.22f ? 1.8f : 0f,
-            _ => attack < 0 || attackTime < Drawn || attackTime > Hit || grip == Grip.Pick ? 0f : 6f * (1f + 0.8f * Charged)
+            _ => attack < 0 || attackTime < Drawn || attackTime > Hit || grip is Grip.Pick or Grip.Rifle ? 0f : 6f * (1f + 0.8f * Charged)
         };
 
         /// <summary>Seconds that the leap of a flash counter takes.</summary>
@@ -193,6 +193,7 @@ namespace Nostravector
             Grip.Sword => new Vector3(-0.16f, 0.52f, 0.84f),
             Grip.Spear => new Vector3(-0.16f, 0.10f, 0.98f),
             Grip.Naginata => new Vector3(-0.24f, 0.30f, 0.92f),
+            Grip.Rifle => new Vector3(-0.08f, 0.02f, 0.99f),
             Grip.Scythe => new Vector3(-0.62f, 0.62f, 0.48f),
             _ => new Vector3(-0.42f, 0.78f, 0.46f)
         };

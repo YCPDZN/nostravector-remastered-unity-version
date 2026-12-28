@@ -48,6 +48,7 @@ namespace Nostravector
             if (metro != null && (m != metro || far > CitySeen * 1.1f))
             {
                 if (metroRoot != null) Destroy(metroRoot.gameObject);
+                mouth = null;
                 metro = null; metroRoot = null; metroDrawn = null; metroOn = null; metroBeam = null;
                 metroCars.Clear();
             }
@@ -68,6 +69,7 @@ namespace Nostravector
                 metroBeam = Streak.Begin(metroRoot, metroFallen ? new Color(1f, 0.2f, 0.14f) : m.edge, Streak.Kind.Stripe, "Beacon");
                 for (int i = 0; i < 3; i++) metroCars.Add(m.Traffic(metroRoot, i, metroFallen));
             }
+            Opens_mouth();
             // From far away its streets would flicker through the ground: they are held a little higher there
             metroRoot.localPosition = (Vector3)(float3)(MiddleOf(m, b) - here) + m.way * (doing == Doing.Ashore ? 0f : Mathf.Max(0f, far - m.reach - 120f) * 0.0016f);
             metroBeam.Between(metroRoot.TransformPoint(new Vector3(0f, m.spire, 0f)), metroRoot.TransformPoint(new Vector3(0f, m.spire + 2200f, 0f)), Mathf.Max(2.4f, far * 0.004f), 0.22f);
@@ -232,6 +234,7 @@ namespace Nostravector
 
         void City_(ref string offer, ref Action does)
         {
+            if (Strolls_in != null && Mouth_(ref offer, ref does)) return;
             if (offer != null || !(Strolls_in is Metropolis m) || !m.own || metroRoot == null || airborne) return;
             int n = 0;
             foreach (var p in m.Stalls())

@@ -193,6 +193,17 @@ namespace Nostravector
         public Port Find(string id) => ports.Find(p => p.station.id == id) ?? ports[0];
 
         (float one, float two) hues;
+        /// <summary>They go below. The ground that they stood on would stay around them there; it comes back when they do.</summary>
+        public void Strips()
+        {
+            foreach (var b in bodies)
+            {
+                if (b.land == null) continue;
+                Destroy(b.land.gameObject); Destroy(b.plants);
+                b.land = null; b.plants = null; b.ball.enabled = true;
+            }
+        }
+
         /// <summary>The sky, and the light that comes from all sides out here.</summary>
         public void Lit()
         {

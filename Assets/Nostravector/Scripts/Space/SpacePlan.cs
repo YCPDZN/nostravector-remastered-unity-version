@@ -273,6 +273,7 @@ namespace Nostravector
         void PlanMark(Action<double3, float, string, Color> mark)
         {
             HouseMark(mark);
+            HoldMark(mark);
             if (ToInformant && heavens.station.Flower) mark(heavens.stationAt, 330f, $"Archiostal  \u00b7  {InformantName}", Gold);
             if (!ToSilas || !(Hollow is Heavens.Body b)) return;
             bool seen = Vector3.Dot((Vector3)(float3)math.normalize(here - b.at), Caloris.Way) > b.radius / (float)math.length(here - b.at) * 0.96f;

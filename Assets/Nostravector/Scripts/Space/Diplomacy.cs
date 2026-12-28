@@ -282,9 +282,52 @@ namespace Nostravector
             {
                 var called = Beside(f).ToList();
                 foreach (var o in called) State.wars.Add(new Conflict { with = o.id, aim = aim, beside = f.id });
-                if (called.Count > 0) Tell($"{NameOf(f)} calls its allies", $"{string.Join(" and ", called.Select(NameOf)).ToUpperInvariant()} {(called.Count == 1 ? "JOINS" : "JOIN")} THE WAR", "Each of them has a war score of its own");
+                var ours = Banners.Where(o => o != f).ToList();
+                if (ours.Count > 0) Tell($"{Realm} calls its puppets", $"{string.Join(" AND ", ours.Select(NameOf)).ToUpperInvariant()} {(ours.Count == 1 ? "GOES" : "GO")} TO WAR WITH YOU", called.Count == 0 ? $"Against {NameOf(f)}" : $"Against {NameOf(f)}, with {string.Join(" and ", called.Select(NameOf))} beside it");
+                else if (called.Count > 0) Tell($"{NameOf(f)} calls its allies", $"{string.Join(" and ", called.Select(NameOf)).ToUpperInvariant()} {(called.Count == 1 ? "JOINS" : "JOIN")} THE WAR", "Each of them has a war score of its own");
             }
             Fly(save);
+        }
+
+        /// <summary>Darius Ancin and Silas Brennan have given their word: the Federation and Nox Imperia are the player's puppets, whatever was before.</summary>
+        /// <returns>What they are called.</returns>
+        public List<string> Pledge()
+        {
+            var those = new List<string>();
+            foreach (string id in new[] { "sol", Faction.Nox })
+            {
+                var f = Faction.Get(id);
+                if (!Lives(f)) continue;
+                State.wars.RemoveAll(w => w.with == id);
+                // What was taken from them is theirs again
+                if (Gone(f)) State.worlds.RemoveAll(w => w.from == id);
+                Bind(f, Terms.Vassal);
+                those.Add(f.name);
+            }
+            Fly(save);
+            return those;
+        }
+
+        /// <summary>The realms that go to war whenever the player does: their puppets, as long as nobody is at war with them.</summary>
+        public IEnumerable<Faction> Banners => Realms.Where(f => Of(f) == Terms.Vassal && War(f) == null);
+        /// <summary>Seconds between two reports from them, and what each is worth.</summary>
+        const float Reports = 75f;
+        const int Worth = 3;
+        float reported;
+        int turn_;
+        /// <summary>The puppets fight on their own as well, against whoever the player has declared war on. True when something has come of it.</summary>
+        public bool March(float dt)
+        {
+            if (!State.wars.Exists(w => !w.won && !w.theirs)) { reported = 0f; return false; }
+            if ((reported += dt) < Reports) return false;
+            reported = 0f;
+            var those = Banners.ToList();
+            var foes = State.wars.Where(w => !w.won && !w.theirs && Faction.Get(w.with) != null).ToList();
+            if (those.Count == 0 || foes.Count == 0) return false;
+            var by = those[turn_ % those.Count];
+            var on = Faction.Get(foes[turn_++ % foes.Count].with);
+            Score(on, Worth, $"the {by.fleet} has struck {NameOf(on)}");
+            return true;
         }
 
         /// <summary>Terra Imperia's war: on the player, on Eris and on the Federation.</summary>

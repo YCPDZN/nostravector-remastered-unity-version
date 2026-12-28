@@ -188,7 +188,7 @@ namespace Nostravector
         ExpeditionSave Snapshot()
         {
             if (!real || pause?.Loading == true || doing == Doing.Gone) return null;
-            save.location = cave != null ? cave.camp ? heavens.bodies.Find(q => q.world.id == cave.bastion.world)?.world.name ?? cave.bastion.name : cave.aboard ? Cygnus.Name : cave.deep ? "Research station" : cave.house ? "New London" : "Olympus Mons, Mars" : decks != null ? $"Aboard the {Ship.name}" : doing == Doing.Walks || space.docked ? heavens.station.name : space.ground.Any && on != null ? on.world.name : heavens.system.name;
+            save.location = cave != null ? cave.camp ? heavens.bodies.Find(q => q.world.id == cave.bastion.world)?.world.name ?? cave.bastion.name : cave.aboard ? Cygnus.Name : cave.deep ? "Research station" : cave.house ? "New London" : cave.hold ? "Ulmira I" : "Olympus Mons, Mars" : decks != null ? $"Aboard the {Ship.name}" : doing == Doing.Walks || space.docked ? heavens.station.name : space.ground.Any && on != null ? on.world.name : heavens.system.name;
             Notes_();
             SaveSystem.Write(save);
             savedAt = Time.time;
@@ -481,7 +481,7 @@ namespace Nostravector
         {
             ui.Map(true, heavens.system);
             ui.Conquest(Mascar_.InSpace ? Mascar_.fallen : null, Mascar_.InSpace ? Mascar_.system : "", Taunts.LevelFor(save, 3));
-            Points(space.parcel.Any && Galaxy.Get(space.parcel.to) is StarSystem to ? to : heavens.system);
+            Points(ToHold && heavens.system.id != Gaol.System_ && Galaxy.Get(Gaol.System_) is StarSystem core ? core : space.parcel.Any && Galaxy.Get(space.parcel.to) is StarSystem to ? to : heavens.system);
             if (pointed != heavens.system) ui.Choose(pointed);
             Sound(beep, 0.25f);
         }

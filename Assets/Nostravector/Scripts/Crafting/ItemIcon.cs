@@ -141,6 +141,14 @@ namespace Nostravector
                     Fill(light, .05f, .46f, .20f, .32f, .36f, .24f, .54f, .22f, .71f, .27f, .73f, .20f, .54f, .15f, .33f, .18f, .17f, .29f);
                     Edge(.76f, .10f, .54f, .05f, .30f, .11f, .13f, .26f, .05f, .46f, .20f, .32f, .36f, .24f, .54f, .22f, .71f, .27f);
                     break;
+                case Shape.Rifle:
+                    Fill(dark, .10f, .82f, .24f, .66f, .34f, .74f, .20f, .94f);
+                    Fill(new Color(.19f, .17f, .21f), .24f, .66f, .56f, .34f, .66f, .44f, .34f, .74f);
+                    Fill(new Color(.30f, .29f, .33f), .56f, .36f, .90f, .04f, .95f, .09f, .62f, .42f);
+                    Fill(Arms.Carapace.edge, .50f, .36f, .56f, .20f, .66f, .28f, .60f, .38f); Fill(Arms.Carapace.edge, .62f, .25f, .68f, .11f, .77f, .18f, .71f, .28f);
+                    Fill(new Color(.19f, .17f, .21f), .40f, .62f, .50f, .72f, .44f, .84f, .36f, .76f);
+                    Fill(Arms.Carapace.glow, .36f, .60f, .54f, .42f, .565f, .445f, .385f, .625f);
+                    break;
                 case Shape.Goods:
                     Goods(Fill, body, light, dark);
                     break;

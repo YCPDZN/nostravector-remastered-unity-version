@@ -151,7 +151,7 @@ namespace Nostravector
         /// <summary>One wakes in every room but the first, more of them further in, and the warden before the stairs.</summary>
         public void Fill(bool warden)
         {
-            if (cave.camp || cave.house) return;
+            if (cave.camp || cave.house || cave.hold) return;
             if (cave.aboard) { Musters(); return; }
             foreach (var r in cave.rooms)
             {

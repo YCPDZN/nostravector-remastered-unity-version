@@ -6,7 +6,7 @@ using UnityEngine;
 namespace Nostravector
 {
     /// <summary>How something is drawn in the bag.</summary>
-    public enum Shape { Lump, Gem, Plate, Plank, Cloth, Pick, Helmet, Chest, Legs, Boots, Goods, Sword, Axe, Spear, Naginata, Scythe }
+    public enum Shape { Lump, Gem, Plate, Plank, Cloth, Pick, Helmet, Chest, Legs, Boots, Goods, Sword, Axe, Spear, Naginata, Scythe, Rifle }
 
     /// <summary>Something that can be carried.</summary>
     public class Item
@@ -168,7 +168,7 @@ namespace Nostravector
             foreach (var (grip, m, name, about) in Arms.Named)
             {
                 string id = Arms.Id(grip, m);
-                all[id] = new Item { id = id, name = name, called = Arms.Titled.Contains(m.id) ? name : char.ToLowerInvariant(name[0]) + name.Substring(1), colour = m.glow.maxColorComponent > 0f ? m.glow : m.body, shape = Weapons.First(w => w.grip == grip).shape, about = $"{about} Strikes for {Arms.Bite(grip, m)}. There is only one." };
+                all[id] = new Item { id = id, name = name, called = Arms.Titled.Contains(m.id) ? name : char.ToLowerInvariant(name[0]) + name.Substring(1), colour = m.glow.maxColorComponent > 0f ? m.glow : m.body, shape = grip == Grip.Rifle ? Shape.Rifle : Weapons.First(w => w.grip == grip).shape, about = $"{about} Strikes for {Arms.Bite(grip, m)}. There is only one." };
             }
             foreach (var m in Armours)
                 for (int s = 0; s < Slots; s++)

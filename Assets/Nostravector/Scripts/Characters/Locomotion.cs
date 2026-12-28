@@ -334,6 +334,7 @@ namespace Nostravector
                 charge += dt;
             }
             Struck = before < Hit && attackTime >= Hit;
+            if (Struck && grip == Grip.Rifle) Fires();
             if (attackTime >= 1f) { attack = -1; sinceAttack = 0f; flash = false; return; }
             float u = attackTime;
             float ready = chained ? 1f : Mathf.SmoothStep(0f, 1f, Mathf.Min(u / 0.17f, 1f)), done = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.68f, 1f, u));

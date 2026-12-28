@@ -88,8 +88,8 @@ namespace Nostravector
                 h.land = new Outland { system = heavens.system.id };
                 if (cave != null)
                 {
-                    h.world.name = cave.camp ? cave.bastion.name : cave.aboard ? Cygnus.Name : cave.house ? Commons.Name : "Mountain";
-                    h.world.closed = cave.camp ? "Nobody builds in the middle of a siege" : cave.aboard ? "Nobody builds on a warship" : cave.house ? "Nobody builds in the House of Commons" : "Nobody builds inside the mountain";
+                    h.world.name = cave.camp ? cave.bastion.name : cave.aboard ? Cygnus.Name : cave.house ? Commons.Name : cave.hold ? Gaol.Name : "Mountain";
+                    h.world.closed = cave.camp ? "Nobody builds in the middle of a siege" : cave.aboard ? "Nobody builds on a warship" : cave.house ? "Nobody builds in the House of Commons" : cave.hold ? "Nobody builds down here" : "Nobody builds inside the mountain";
                     h.world.floor = (_, _) => 0f;
                     h.world.berth = x => cave.down + cave.downWay * 2.4f;
                     h.life.walls = (p, room) => { float y = p.y; p = cave.Inside(p, Mathf.Max(room, 0.34f)); p.y = y; return p; };
@@ -358,7 +358,7 @@ namespace Nostravector
             party.Tick(dt, camping.Driving, Braving);
             party.Listen(bout, dt);
             folk.Plan(camping.Building && !Pocketed && !ui.MapOpen ? camping.builder : null);
-            if (decks != null) { if (intruder != null && walker.Struck && !bout.On) Glances_off(); }
+            if (decks != null) { if (intruder != null && walker.Struck && !bout.On) Glances_off(); else if (brood != null && walker.Struck && !bout.On) Strikes_brood(); }
             else if (cave != null) { if (walker.Struck && !bout.On) Strikes(); }
             else if (walker.Struck && !bout.On && !camping.Driving && camping.Struck()) { Sound(smash, 0.6f, 1.1f); jolted = Mathf.Max(jolted, 0.5f); }
             if (!airborne && !swims && !camping.Driving && (strode += going.magnitude * dt) >= Levels.Walk) { strode = 0f; Teach(1f); }

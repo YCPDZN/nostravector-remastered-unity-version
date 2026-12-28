@@ -30,6 +30,7 @@ namespace Nostravector
             {
                 if (cave != null && cave.camp) return Raiding;
                 if (cave != null && cave.house) return Sitting;
+                if (cave != null && cave.hold) return Holding;
                 if (cave != null && cave.aboard) return Storming;
                 if (cave != null && cave.deep) return pont == null ? "Climb back up to the station" : Fights ? "Beat James Brown" : "James Brown is waiting";
                 if (cave != null)
@@ -344,8 +345,9 @@ namespace Nostravector
             transform.rotation = Quaternion.identity;
             // Far from any world, so that nothing of them is left around
             here = heavens.stationAt;
+            heavens.Strips();
             engine.volume = 0f;
-            inside = new GameObject(Bastion.Of(floor) is Bastion post_ ? post_.name : floor == Commons.Floor ? Commons.Name : floor > Crypt.Floor ? Cygnus.Name : "Olympus Mons").transform;
+            inside = new GameObject(Bastion.Of(floor) is Bastion post_ ? post_.name : floor == Commons.Floor ? Commons.Name : floor == Gaol.Floor ? Gaol.Name : floor > Crypt.Floor ? Cygnus.Name : "Olympus Mons").transform;
             inside.SetParent(transform, false);
             cave = new Cavern(floor);
             cavern = new CavernView(cave, inside);
@@ -358,7 +360,7 @@ namespace Nostravector
             if (rumble == null) { rumble = gameObject.AddComponent<AudioSource>(); rumble.loop = true; }
             rumble.clip = cave.aboard ? Sounds.Engine() : Sounds.Gale();
             rumble.pitch = 0.42f;
-            rumble.volume = (cave.house ? 0.02f : 0.10f) * GameSettings.Master * GameSettings.Effects;
+            rumble.volume = (cave.house ? 0.02f : cave.hold ? 0.05f : 0.10f) * GameSettings.Master * GameSettings.Effects;
             rumble.Play();
 
             walker = PrologueActor.Cast("Wanderer", save.look, catalog, inside);
@@ -376,7 +378,7 @@ namespace Nostravector
             facingOff = null;
             Meet();
             Allies();
-            if (cave.camp) Encamps(); else if (cave.house) Sits_(); else if (cave.deep) Forge(); else if (cave.aboard) Mans(); else if (cave.throne) Throne();
+            if (cave.camp) Encamps(); else if (cave.house) Sits_(); else if (cave.hold) Keeps(); else if (cave.deep) Forge(); else if (cave.aboard) Mans(); else if (cave.throne) Throne();
             cavern.Tick(feet, key, 0.01f);
         }
 
@@ -425,6 +427,7 @@ namespace Nostravector
         void Crumble()
         {
             if (cave != null && cave.camp) Decamps();
+            if (cave != null && cave.hold) Leaves_hold();
             if (cave != null && cave.aboard) Quietens();
             Unthrone();
             folk.EndDuel();
@@ -555,6 +558,7 @@ namespace Nostravector
                 else { Offers_post(ref offer, ref does); if (offer == null && !awake) Offers(ref offer, ref does, true); }
             }
             else if (cave.house) { Offers_house(ref offer, ref does); if (offer == null && !awake) Offers(ref offer, ref does, true); }
+            else if (cave.hold) Offers_hold(ref offer, ref does);
             else if (cave.aboard) Aboards_(ref offer, ref does, Off, awake);
             else if (cave.deep) { if (Off(cave.up + cave.upWay) < 2.4f && !Fights) { offer = "Climb back up to the station"; does = () => StartCoroutine(Climbs()); } else if (!Fights) Offers(ref offer, ref does, true); }
             else if (Off(cave.up + cave.upWay) < 2.4f && !(cave.throne && khaz != null))
@@ -596,7 +600,7 @@ namespace Nostravector
             for (float t = 0.1f; t <= 1.001f; t += 0.075f)
             {
                 var p = Vector3.Lerp(focus, wanted, t);
-                bool rock = !cave.Free(new Vector3(p.x, 0f, p.z), cave.throne ? 0.1f : -0.15f) && !Low(p) || p.y > cave.Roof(p.x, p.z) - 0.5f;
+                bool rock = cave.hold ? Gaol.Full(p) : !cave.Free(new Vector3(p.x, 0f, p.z), cave.throne ? 0.1f : -0.15f) && !Low(p) || p.y > cave.Roof(p.x, p.z) - 0.5f;
                 if (rock) { free = Mathf.Max(0.14f, t - 0.09f); break; }
             }
             wanted = Vector3.Lerp(focus, wanted, free);
@@ -655,7 +659,9 @@ namespace Nostravector
         /// <summary>The player has struck. Called when the blow would land.</summary>
         void Strikes()
         {
+            if (cave.hold) { Strikes_brood(); return; }
             var (grip, matter) = Arms.Of(camping.InHand);
+            if (grip == Grip.Rifle && aims.HasValue) facing = aims.Value;
             float hurt = Difficulties.DamageDealt((8f + Arms.Bite(grip, matter) * (1f + 1.15f * walker.Charged)) * (walker.Combo == 2 ? 1.35f : 1f) * Levels.Might(save.growth.Level - 1));
             var from = feet + new Vector3(0f, height, 0f);
             Vector3? at = StruckHim(from, facing, Arms.Reach(grip), Arms.Sweep(grip), hurt);
@@ -729,7 +735,8 @@ namespace Nostravector
             walker.collapse = 0f;
             bool orion = allies.Exists(a => a.who.file.id == "orion"), at = cave.throne && (khaz != null || pont != null || cave.camp && faced);
             Overcome();
-            if (at && cave.camp) Regroups();
+            if (cave.hold) Drops_back();
+            else if (at && cave.camp) Regroups();
             else if (at && cave.house) Sits_again();
             else if (at && pont != null) RetriesJames();
             else if (at) Retries();
@@ -742,12 +749,12 @@ namespace Nostravector
             Lands();
             going = Vector2.zero;
             placed = false;
-            vigour = MostVigour * (at ? 1f : 0.6f);
+            vigour = MostVigour * (at || cave.hold ? 1f : 0.6f);
             foreach (var a in allies) { a.down = 0f; a.who.who.Put(cave.Inside(feet + new Vector3(a.who.side, 0f, -0.6f), 0.4f), facing); a.who.pack.Jumped(); }
             foreach (var g in guests) g.down = 0f;
             for (float t = 0f; t < 0.7f; t += Time.deltaTime) { black = 1f; ui.Black = 1f; yield return null; }
             scripted = false;
-            ui.Notice(orion ? "ORION DRAGGED YOU" : cave.camp && With("hak") ? "HAK CARRIED YOU" : cave.camp && With("silas") ? "SILAS CARRIED YOU" : "YOU CAME ROUND", cave.camp ? "BACK TO THE ROAD" : cave.aboard ? "BACK TO THE LIFT" : cave.house ? "BACK TO THE DOORS" : at ? "BACK TO THE GATE" : "BACK TO THE STAIRS", 4f, at ? pont != null || cave.camp ? pont?.who.waits ?? Reaper.waits : "Khazglar is waiting for you to get up" : "");
+            ui.Notice(orion ? "ORION DRAGGED YOU" : cave.camp && With("hak") ? "HAK CARRIED YOU" : cave.camp && With("silas") ? "SILAS CARRIED YOU" : "YOU CAME ROUND", cave.camp ? "BACK TO THE ROAD" : cave.aboard ? "BACK TO THE LIFT" : cave.hold ? "BACK TO THE GATE" : cave.house ? "BACK TO THE DOORS" : at ? "BACK TO THE GATE" : "BACK TO THE STAIRS", 4f, at ? pont != null || cave.camp ? pont?.who.waits ?? Reaper.waits : "Khazglar is waiting for you to get up" : "");
         }
 
         // ------------------------------------------------------------ those who came along
