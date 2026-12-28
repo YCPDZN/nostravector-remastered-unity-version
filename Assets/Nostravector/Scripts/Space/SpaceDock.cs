@@ -211,7 +211,7 @@ namespace Nostravector
             ship = null;
             if (inside != null) Destroy(inside.gameObject);
             inside = null;
-            hosts.Clear(); hosting = null;
+            hosts.Clear(); hosting = null; holo = null;
             circuitRoot = null; shownBoards.Clear();
             clubMusic = partyMusic = null; partying = Precincts.Lights.Partying = false;
             if (decks == null) ui.Plan(null);
@@ -266,6 +266,7 @@ namespace Nostravector
             Around_(dt);
             People(dt);
             if (InPrecincts) Hosted(dt);
+            if (films_ != null) { films_(dt); ui.Prompt(null); return; }
             if (attends && hosting != null) { Films_host(); ui.Prompt(null); return; }
             Watch(dt);
             if (InPrecincts) { crowd.Most = Mobile.On ? 14 : 30; Precincts_(dt); }

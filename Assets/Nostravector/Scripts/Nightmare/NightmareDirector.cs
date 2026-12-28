@@ -479,7 +479,7 @@ namespace Nostravector
                 return;
             }
             AudioDirector.Instance?.FadeMusic(1f, 2f);
-            SceneManager.LoadScene(rehearsal || save == null || Cutscenes.On || showing == Slept ? menuScene : SaveSystem.SceneFor(save));
+            SceneManager.LoadScene(rehearsal || save == null || Cutscenes.On ? menuScene : SaveSystem.SceneFor(save));
         }
 
         static readonly Vector3 Window = new Vector3(0.25f, 0f, 1.35f);

@@ -129,7 +129,14 @@ namespace Nostravector
         }
 
         /// <summary>Null when the project has not been set up with them yet.</summary>
-        public WandererBody Person(string name) => Array.Find(story, b => b != null && b.name == name);
+        public WandererBody Person(string name)
+        {
+            var known = Array.Find(story, b => b != null && b.name == name);
+            if (known != null) return known;
+            // The leaders are kept with their people
+            foreach (var e in entries) if (e.leaders != null) foreach (var b in e.leaders) if (b != null && b.name == name) return b;
+            return null;
+        }
 
         /// <summary>The model of anybody, whether they were made in the character creator or come from the story.</summary>
         public WandererBody BodyFor(WandererLook look) => string.IsNullOrEmpty(look.person) || Person(look.person) is not WandererBody known ? this[look.species].BodyFor(look) : known;

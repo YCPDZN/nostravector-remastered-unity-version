@@ -109,6 +109,8 @@ namespace Nostravector.EditorTools
         [UnityEditor.MenuItem(City_ + "Ulmira", false, 3)] static void City3() => Watch("cityulmira");
         [UnityEditor.MenuItem(City_ + "Karribassa", false, 4)] static void City4() => Watch("citykarribassa");
         [UnityEditor.MenuItem(City_ + "Citadel el Erisconos", false, 5)] static void City5() => Watch("citycitadel");
+        [UnityEditor.MenuItem(Loss_ + "8 Waking on Archiostal", false, 7)] static void LossWakes() => Watch("losswakes");
+        [UnityEditor.MenuItem(Loss_ + "9 Archamus and his ship", false, 8)] static void LossArchamus() => Watch("lossarchamus");
         // Down to the real Earth, anywhere (Scripts/Space/HomeWorld.cs)
         const string Earth_ = "Tools/Nostravector/Land on the Earth/";
         [UnityEditor.MenuItem(Earth_ + "The Serengeti", false, 0)] static void EarthAfrica() => Watch("earth");

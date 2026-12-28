@@ -72,7 +72,9 @@ namespace Nostravector
         /// <summary>The scene has begun: whatever is still to be told is told now.</summary>
         void Resumes_()
         {
-            if (ToFilm) StartCoroutine(Meanwhile(6f));
+            // The two years are over, and with them everything that was still open before
+            if (Awake4) StartCoroutine(ToWake ? Wakes() : Nameless(5f));
+            else if (ToFilm) StartCoroutine(Meanwhile(6f));
             else if (ToCoup) StartCoroutine(Meanwhile(8f, NightmareDirector.Coup));
             else if (save.station.erisFallen && !save.station.erisTold) StartCoroutine(Mourns());
             else if (ToCall) StartCoroutine(Transmits(7f));

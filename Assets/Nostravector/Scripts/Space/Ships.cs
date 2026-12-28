@@ -152,7 +152,7 @@ namespace Nostravector
         /// <summary>The one that goes down to the ground and into a station for her. For all but the Cygnus that is she herself.</summary>
         public ShipDesign Small => number == Decks.Cygnus ? Of(Decks.Lander) : this;
         /// <summary>She came with the story, and nobody can buy her.</summary>
-        public bool Stays => number == Nostra || number == Decks.Cygnus || number == Decks.Pod;
+        public bool Stays => number == Nostra || number == Decks.Cygnus || number == Decks.Pod || number == Decks.Jewel;
         public char Grade => "CBAS"[grade];
 
         static readonly Dictionary<int, ShipDesign> known = new Dictionary<int, ShipDesign>();

@@ -125,11 +125,11 @@ namespace Nostravector
         /// <summary>The Jewel has no number among the ships that can be bought.</summary>
         public const int Jewel = -200000;
 
-        /// <summary>The Jewel as a design, for her decks alone. She is not in anybody's hangar yet.</summary>
+        /// <summary>The Jewel as a design. Nothing the Grek have made flies faster, and Archamus gives her away in Chapter IV (SpaceWakes.cs).</summary>
         public static ShipDesign OfArchamus()
         {
             var d = ShipDesign.Of(ShipDesign.Nostra);
-            return new ShipDesign { number = Jewel, name = "Jewel of Archamus", kind = "THE SHIP OF ARCHAMUS", make = ShipDesign.Make.Flagship, grade = 3, shape = new Vector3(1.6f, 1.6f, 1.6f), hull = Items.Hex(0xEDE6D8), trim = Items.Hex(0xD9A94A), engine = Items.Hex(0xFFE2A0), speed = d.speed, turn = d.turn, pulse = d.pulse, range = d.range, armour = d.armour };
+            return new ShipDesign { number = Jewel, name = "Jewel of Archamus", kind = "THE SHIP OF ARCHAMUS", make = ShipDesign.Make.Flagship, grade = 3, shape = new Vector3(1.6f, 1.6f, 1.6f), hull = Items.Hex(0xEDE6D8), trim = Items.Hex(0xD9A94A), engine = Items.Hex(0xFFE2A0), speed = 330f, turn = 70f, pulse = d.pulse * 1.5f, range = 6500, armour = 230f };
         }
 
         /// <summary>Thomas Hawthorne's flagship, once she is taken, and the small ship that goes down for her: she is too long for any station.</summary>

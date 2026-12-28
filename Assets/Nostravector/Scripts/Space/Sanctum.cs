@@ -52,7 +52,7 @@ namespace Nostravector
                 if (Mathf.Abs(x - Path(z)) < 6.5f || Mathf.Abs(x - Lake(z)) < Broad(z) + 2f || Mathf.Abs(x) > 66f && x > 0f && z > -330f) continue;
                 bool Near(Vector3 p, float r) => (x - p.x) * (x - p.x) + (z - p.z) * (z - p.z) < r * r;
                 if (!Precincts.Free(x, z, 3.4f)) continue;
-                if (Near(Temple, 36f) || Near(Steps, 12f) || Near(Glade, 6f) || Near(Bench, 7f) || Near(Track, 30f) || Near(Platform, 14f)) continue;
+                if (Near(Temple, 36f) || Near(Steps, 12f) || Near(Glade, 6f) || Near(Bier, 9f) || Near(Bench, 7f) || Near(Track, 30f) || Near(Platform, 14f)) continue;
                 if (System.Array.Exists(Houses, h => Near(new Vector3(h.x, 0f, h.z), h.r + 4f)) || all.Exists(t => Near(t.at, 4.6f))) continue;
                 float tall = Next(6f, 13f);
                 all.Add(new Tree { at = new Vector3(x, Level, z), tall = tall, wide = tall * Next(0.26f, 0.38f), kind = luck.Next(5) });
@@ -86,6 +86,11 @@ namespace Nostravector
                 p.x = Mathf.Clamp(p.x, -most, most);
                 p.z = Mathf.Max(p.z, End + 4f);
                 Precincts.Around(ref p, wide);
+                if (bier != null)
+                {
+                    float bx = p.x - Bier.x, bz = p.z - Bier.z, rx = 0.8f + wide, rz = 1.4f + wide;
+                    if (Mathf.Abs(bx) < rx && Mathf.Abs(bz) < rz) { if (rx - Mathf.Abs(bx) < rz - Mathf.Abs(bz)) p.x = Bier.x + (bx < 0f ? -rx : rx); else p.z = Bier.z + (bz < 0f ? -rz : rz); }
+                }
                 foreach (var s in solid)
                 {
                     float dx = p.x - s.x, dz = p.z - s.z, r = s.y + wide, d2 = dx * dx + dz * dz;
@@ -137,6 +142,36 @@ namespace Nostravector
             Shows(1);
         }
         static Transform garden, under;
+        /// <summary>Where they lay for two years: on the lawn between the walk and the houses, with the temple behind it.</summary>
+        public static readonly Vector3 Bier = new Vector3(17f, Level, -250f);
+        static Transform bier;
+        /// <summary>A bier of pale stone, with candles, and flowers that somebody has brought every day.</summary>
+        public static void Lay(Transform hall)
+        {
+            if (bier != null) return;
+            bier = new GameObject("The bier").transform;
+            bier.SetParent(garden != null ? garden : hall, false);
+            var pen = new Pen().Seed(2127);
+            pen.At(Bier);
+            pen.Paint(Stone).Tube(new Vector3(0f, -0.3f, 0f), new Vector3(0f, 0.10f, 0f), 5.4f, 5.2f, 40).Paint(Pen.Shade(Stone, 0.9f)).Tube(new Vector3(0f, 0.10f, 0f), new Vector3(0f, 0.16f, 0f), 2.6f, 2.5f, 32).Paint(Gold).Ring(new Vector3(0f, 0.12f, 0f), 4.7f, 4.9f, 0.05f, 48);
+            pen.Paint(Pale).Box(0f, 0.30f, 0f, 1.5f, 0.32f, 2.7f, 0.94f).Paint(Pen.Shade(Stone, 0.94f)).Box(0f, 0.58f, 0f, 1.1f, 0.34f, 2.2f).Paint(Pale).Box(0f, 0.82f, 0f, 1.3f, 0.16f, 2.5f).Paint(Gold).Box(0f, 0.745f, 0f, 1.34f, 0.035f, 2.54f);
+            pen.Paint(Items.Hex(0x3E6A4A)).Box(0f, 0.905f, 0.1f, 1.0f, 0.02f, 2.3f).Box(0f, 0.84f, 1.26f, 1.0f, 0.15f, 0.02f);
+            foreach (float s in new[] { -1f, 1f })
+                foreach (float z in new[] { -1.9f, 1.9f })
+                {
+                    float x = s * 1.7f;
+                    pen.Paint(Gold).Tube(new Vector3(x, 0.1f, z), new Vector3(x, 1.25f, z), 0.05f, 0.04f, 8).Tube(new Vector3(x, 1.25f, z), new Vector3(x, 1.32f, z), 0.13f, 0.16f, 12).Paint(Pale).Tube(new Vector3(x, 1.32f, z), new Vector3(x, 1.56f, z), 0.05f, 0.05f, 8).Shine(Warm).Dome(new Vector3(x, 1.63f, z), new Vector3(0.035f, 0.08f, 0.035f), -1f, 1f, 8, 5);
+                }
+            var petals = new[] { Items.Hex(0xF4C9DC), Items.Hex(0xF6E7A8), Items.Hex(0xD9C8F0), Items.Hex(0xFFFFFF) };
+            for (int i = 0; i < 90; i++)
+            {
+                float a = pen.Next() * 6.2832f, r = pen.Next(1.0f, 2.3f), h = pen.Next(0.05f, 0.16f);
+                var p = new Vector3(Mathf.Cos(a) * r, 0.14f, Mathf.Sin(a) * r * 1.2f);
+                if (Mathf.Abs(p.x) < 0.8f && Mathf.Abs(p.z) < 1.4f) continue;
+                pen.Paint(Items.Hex(0x5A8A4A)).Tube(p, p + new Vector3(0f, h, 0f), 0.012f, 0.008f, 4, false).Paint(petals[i % 4]).Dome(p + new Vector3(0f, h + 0.02f, 0f), Vector3.one * pen.Next(0.03f, 0.055f), -0.4f, 1f, 6, 3);
+            }
+            Shown.Under(bier, pen, "Bier");
+        }
         public static Transform Garden => garden;
         /// <summary>Only the level somebody is on is drawn.</summary>
         public static void Shows(int level)

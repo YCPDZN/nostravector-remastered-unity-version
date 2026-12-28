@@ -95,6 +95,7 @@ namespace Nostravector
 #endif
             Mobile.Fit(GetComponent<UIDocument>(), true);
             var root = GetComponent<UIDocument>().rootVisualElement;
+            Era.Held = save.chapter == 4 && save.station.timeSkip && save.station.nameless == 0;
             Era.Dress(root, save);
             ui = new SpaceView(root);
             OpenFolk(root);
@@ -141,6 +142,7 @@ namespace Nostravector
             if (toured.Length > 0) { ShowsDecks(toured); return; }
 #endif
             if (Below) { Below = false; if (real) { ComesDown(); return; } }
+            if (ToWake) Lies();
             int slept = space.aboard;
             Arrive(space.docked);
             if (slept > 0) StartCoroutine(WakesAboard(slept));
@@ -379,6 +381,7 @@ namespace Nostravector
             Hold(!Mobile.On && !paused && !talks && !Pocketed && !ui.SheetOpen && !ui.MapOpen && !ui.PlanOpen && doing is Doing.Flies or Doing.Walks or Doing.Ashore && !leaving && !Mobile.On);
 
             if (!leaving && !dozes && doing is Doing.Flies or Doing.Walks or Doing.Ashore) black = Mathf.MoveTowards(black, 0f, dt / 1.2f);
+            if (shade_.HasValue) black = shade_.Value;
             ui.Black = black;
             if (doing == Doing.Flies) Fly(keys, dt);
             else if (doing == Doing.Walks) Walk(keys, dt);
@@ -427,6 +430,7 @@ namespace Nostravector
             get
             {
                 if (bout.On) return null;
+                if (Awake4) return Awake_;
                 if (sealed_) return Lost_;
                 if (decks != null) return moored == Mooring.Space ? "Look around the ship, or take the helm" : "Look around the ship, take the helm, or leave by the ramp";
                 string errand = Errand;

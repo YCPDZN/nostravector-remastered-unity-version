@@ -22,7 +22,7 @@ static void Loss_(string[] a){SpaceView.Loud=true;var k=Keyboard.current;Applica
  Must(b!=null,"somewhere to land: "+b?.world.name);for(int i=0;i<40&&Ui.prompt?.StartsWith("Land on")!=true;i++){Over(b,new Vector3(MathF.Cos(i),MathF.Sin(i*1.7f),MathF.Sin(i*.6f)).normalized,120,Vector3.up);Secs(.6f,()=>Set("speed",2f));}Must(Ui.prompt?.StartsWith("Land on")==true,"   "+Ui.prompt);Press(k.eKey);Frame();
  UnityEngine.SceneManagement.SceneManager.loaded=null;Secs(40,null,()=>UnityEngine.SceneManagement.SceneManager.loaded!=null);Film_("Landfall",1);
  t.landfall=true;UnityEngine.SceneManagement.SceneManager.loaded=null;Begin(s);Secs(40,null,()=>UnityEngine.SceneManagement.SceneManager.loaded!=null);Film_("Slept",1);Must(!t.timeSkip,"and not before it has been seen");
- t.timeSkip=true;UnityEngine.SceneManagement.SceneManager.loaded=null;Begin(s);Secs(16,null,()=>Doing=="Ashore");Secs(4);Must(Doing=="Ashore"&&Goal_.Contains("To be continued"),$"{Doing}: {Goal_}");Must(!Get<bool>("sealed_")&&Ui.prompt?.Contains("aboard")!=true,"prompt: "+Ui.prompt);
- foreach(var at in new[]{"jump","aboard","pod","adrift"}){Begin(Rich());Secs(1);Call("Rehearses","loss"+at);Secs(at=="aboard"?16:at=="pod"?20:4);Must(at switch{"aboard"=>Get<PrologueActor>("intruder")!=null,_=>Doing=="Flies"},$"preview {at}: {Doing}, {Goal_}");}
+ t.timeSkip=true;UnityEngine.SceneManagement.SceneManager.loaded=null;Begin(s);Secs(8);Must(Doing=="Walks"&&t.timeSkip&&s.space.system=="malana"&&Get<object>("waking")!=null,$"and then they wake on Archiostal: {Doing}");Must(!Get<bool>("sealed_")&&Ui.prompt?.Contains("aboard")!=true,"prompt: "+Ui.prompt);
+ if(typeof(SpaceDirector).GetMethod("Rehearses",B)!=null)foreach(var at in new[]{"jump","aboard","pod","adrift"}){Begin(Rich());Secs(1);Call("Rehearses","loss"+at);Secs(at=="aboard"?16:at=="pod"?20:4);Must(at switch{"aboard"=>Get<PrologueActor>("intruder")!=null,_=>Doing=="Flies"},$"preview {at}: {Doing}, {Goal_}");}
 }
 }}

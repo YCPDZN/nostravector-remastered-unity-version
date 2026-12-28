@@ -44,7 +44,10 @@ namespace Nostravector
         public static bool Left(ExpeditionSave save, string who) => Set(PreviewLeft) || (save?.station?.Left(who) ?? false);
 
         /// <summary>Blood red: always in Chapter IV once the two years are over, and from Chapter V on if the player wants it.</summary>
-        public static bool Red(ExpeditionSave save) => Skipped(save) && (Chapter(save) == 4 || GameSettings.BloodRed);
+        public static bool Red(ExpeditionSave save) => !Held && Skipped(save) && (Chapter(save) == 4 || GameSettings.BloodRed);
+
+        /// <summary>They have only just woken, and nothing is red yet (Space/SpaceWakes.cs).</summary>
+        public static bool Held;
 
         static StyleSheet blood;
 
@@ -64,6 +67,6 @@ namespace Nostravector
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { Palette.Red = false; blood = null; }
+        static void ResetStatics() { Palette.Red = Held = false; blood = null; }
     }
 }
