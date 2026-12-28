@@ -50,6 +50,7 @@ namespace Nostravector.EditorTools
         [UnityEditor.MenuItem(Plan_ + "Tigris in the Underward", false, 20)] static void PlanTigris() => Watch("plantigris");
         [UnityEditor.MenuItem(Plan_ + "Echo, if Tigris is dead", false, 21)] static void PlanEcho() => Watch("planecho");
         [UnityEditor.MenuItem(Plan_ + "Silas in the old bunker", false, 22)] static void PlanSilas() => Watch("plansilas");
+        [UnityEditor.MenuItem(Plan_ + "Darius Ancin in the House of Commons", false, 40)] static void PlanAncin() => Watch("planancin");
         static void Tries(int trial)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;

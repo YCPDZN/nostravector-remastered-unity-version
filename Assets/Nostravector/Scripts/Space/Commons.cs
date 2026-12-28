@@ -1,0 +1,72 @@
+using UnityEngine;
+
+namespace Nostravector
+{
+    /// <summary>
+    /// The House of Commons in New London, once Darius Ancin has it to himself: what it looks like, how large it is, and all that is said in there.
+    /// It is the room of the trial (NightmareTrial.cs) without the Table and the front benches, and for the game a floor like those of Cavern.cs.
+    /// He sits in the Speaker's chair at +z, and the doors are at -z. The fight is in SpaceCommons.cs.
+    /// </summary>
+    public static class Commons
+    {
+        public const int Floor = Siege.Floor + 20;
+        public const string Name = "The House of Commons", Place = "New London, Earth";
+
+        /// <summary>He is that strong, whoever comes; and so are his soldiers, as many times as those on the first floor of the mountain.</summary>
+        public const int Level = 35;
+        public const float Tough = 1.95f, Fierce = 1.45f;
+
+        /// <summary>Rows of benches that are left on either side, and how far they have been moved out.</summary>
+        public const int Rows = 3;
+        public const float Wider = 4.6f;
+        /// <summary>The floor: half its width, and from the doors to the steps of the chair. Behind the doors is a lobby, as wide as they are.</summary>
+        public const float Half = 7.4f, Near = 41f, Far = 69.4f, Lobby = 36.6f, Way = 1.55f, High = 12.2f;
+        /// <summary>In the chair, before its steps, and where the light of the lobby begins.</summary>
+        public static readonly Vector3 Chair = new Vector3(0f, 0.62f, 73.15f), Steps = new Vector3(0f, 0f, 68.4f), Doors = new Vector3(0f, 0f, 41.6f);
+
+        static Color C(int rgb) => new Color((rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f);
+        public static readonly Olympus.Storey Look = new Olympus.Storey
+        {
+            name = Name, warden = "Darius Ancin", rock = C(0x4C3A2B), floor = C(0x33453B), vein = C(0x5CDCFF), lamp = C(0xFFD9A0), dark = C(0x17110C), growth = C(0x24513C),
+            gloss = 0.05f, light = 0.9f, lives = System.Array.Empty<string>()
+        };
+        /// <summary>What light is left where no lamp reaches, and the light that falls through the windows, with where it comes from.</summary>
+        public static readonly Vector3 Rest = new Vector3(0.62f, 0.55f, 0.47f), From = new Vector3(48f, 28f, 0f);
+        public static readonly Color Light = new Color(1f, 0.92f, 0.80f);
+
+        /// <summary>The nearest place in there where somebody that wide has room. The lobby is a part of it as long as the doors stand open.</summary>
+        public static Vector3 Inside(Vector3 p, float wide, bool open)
+        {
+            if (open && p.z < Near + wide && Mathf.Abs(p.x) < (p.z < Near - 0.35f ? Way + 0.6f : Way - wide + 0.3f)) return new Vector3(Mathf.Clamp(p.x, wide - Way, Way - wide), 0f, Mathf.Max(p.z, Lobby + wide));
+            return new Vector3(Mathf.Clamp(p.x, wide - Half, Half - wide), 0f, Mathf.Clamp(p.z, Near + wide, Far - wide));
+        }
+
+        // ------------------------------------------------------------ what is said
+
+        /// <summary>Text until there is a recording: Resources/Commons/Ancin_1 and so on.</summary>
+        static Crypt.Line A(int n, string text) => new Crypt.Line { text = text, at = "Commons/Ancin_" + n };
+
+        public static readonly Crypt.Line[] Comes =
+        {
+            A(1, "You are late, wanderer. Two years late. Do close the door. There is a draught."),
+            A(2, "I come here once a week to listen. Six hundred and fifty seats, and not one of them answers back. It took me a lifetime to get it this quiet."),
+            A(3, "I had the Table taken out, and the front benches. Nobody was using them. There is no other side of the House any more."),
+            A(4, "You stood right there, behind the Bar, and I found you guilty. Then I gave your eulogy from this chair. People wept. You will not do better than that by being alive.")
+        };
+        /// <summary>To the two who opened the way in for them, if they have come along, and what they say to that.</summary>
+        public static readonly Crypt.Line
+            ToTigris = A(5, "Tigris. I did wonder who had been taking pages out of my file."),
+            Tigris = new Crypt.Line { text = "I didn\u2019t take them. I read them out loud.", at = "Commons/Tigris_1" },
+            ToSilas = A(6, "Silas Brennan. You swore an oath once, to a flag like the one behind me."),
+            Silas = new Crypt.Line { text = "I did. Then I saw who was holding it.", at = "Commons/Silas_1" },
+            Asks = A(7, "I do not raise my voice, and I do not raise my hand. I have never had to. For you, wanderer, I will make an exception."),
+            Waits = A(8, "By all means. There is nothing else on the order paper."),
+            Again = A(9, "Back so soon? The motion was defeated."),
+            // The words that he opened the trial with
+            Begins = new Crypt.Line { text = "Order. Order! This House is in session.", at = "Nightmare/Trial_1" },
+            Calls = A(10, "I have no intention of doing this alone. Guards! Clear the House."),
+            Second = A(11, "You would strike a President, in his own chair? Guards! Again!"),
+            Third = A(12, "I said that I do not raise my voice. GUARDS! ALL OF YOU!"),
+            Beaten = A(13, "So. The ayes have it. \u2026Go on, then. Take the chair. See how long it is before you come here just to hear how quiet it is.");
+    }
+}

@@ -231,6 +231,7 @@ namespace Nostravector
                 if (playing != null || harbour == null || farm == null) return null;
                 bool far = Off(harbour) > Abroad;
                 if (Told.DanielWaits) return far ? "Settle things with Daniel Brown  \u00b7  the farmhouse east of Ad-Nostra, South Africa" : Off(farm) < 60.0 ? "Go in to Daniel Brown" : "Settle things with Daniel Brown in the farmhouse east of town";
+                if (Told.ToAncin && london != null && Off(london) <= Abroad) return "Enter the House of Commons through the door that was left open";
                 if (Told.Plans && !Told.IrieWaits) return Told.PlanLeft($"{Informant} is in the Underward of Archiostal, above Malana", "Silas Brennan is in the old bunker in the Caloris Basin, on Mercury", Mobile.On ? "Make new residents, in the menu" : "Make new residents with J");
                 if (!Told.IrieWaits) return null;
                 string where = far ? "The Salt Lantern, in Ad-Nostra, South Africa" : "The Salt Lantern";
@@ -245,6 +246,7 @@ namespace Nostravector
         {
             get
             {
+                if (playing == null && Told.ToAncin && london != null && Off(london) <= Abroad) return (Westminster(Cities.Parliament.x, Cities.Parliament.y), "HOUSE OF COMMONS");
                 if (playing != null || harbour == null || farm == null || Off(harbour) > Abroad) return null;
                 if (Told.DanielWaits) return (Farm(Farmhouse.West, 0f, 0f), Daniel);
                 if (Told.IrieWaits) return (Town(HisChair.x, HisChair.y), Irie);
@@ -257,6 +259,7 @@ namespace Nostravector
             get
             {
                 if (playing != null || Avenging) return null;
+                if (AtHouse) return "Go in to Darius Ancin";
                 if (AtTable) return Told.IrieWaits ? "Sit down with MC Irie" : "Speak to MC Irie";
                 if (!DanielHome || Extra(Daniel) == null || !Standing(farm)) return null;
                 var q = farm.Local(player.at);
@@ -265,7 +268,40 @@ namespace Nostravector
             }
         }
 
-        void AffairUse() => playing = StartCoroutine(AtTable ? AtHisTable() : Inside_());
+        /// <summary>Before the door of Parliament, once all of the plan is done.</summary>
+        bool AtHouse => Told.ToAncin && london != null && Standing(london) && Near(Steps(0f, 0.8f), 4.2f) && !camp.Driving && !player.airborne;
+
+        /// <summary>In by the door that Tigris's people have left open. What is behind it is in Space/SpaceCommons.cs, and it brings them back here.</summary>
+        IEnumerator IntoTheHouse()
+        {
+            party.Absent = Quiet = Mine = true;
+            if (camp.Building) camp.ToggleBuilding();
+            Sheathe();
+            Film(true);
+            Fresh(player.actor);
+            Vector3 mine = On(Steps(0.4f, 1.8f));
+            sound(thud, 0.5f);
+            for (float t = 0f; t < 1.7f; t += Time.deltaTime)
+            {
+                Pose(mine, Outwards + 180f);
+                Shot = (Steps(2.6f, 9.4f, 1.9f), Steps(0f, 0f, 2.6f), 42f);
+                Mind();
+                Dark(Part(t, 0.6f, 1.6f));
+                yield return null;
+            }
+            Dark(1f);
+            // The save says that they stand before the door
+            Release();
+            player.Put(On(Steps(0.9f, 2.6f)), Outwards);
+            Changed?.Invoke();
+            SpaceDirector.InHouse = true;
+#if UNITY_EDITOR
+            if (!real) SpaceDirector.Visiting = save;
+#endif
+            yield return UnityEngine.SceneManagement.SceneManager.LoadSceneAsync(SpaceDirector.Here);
+        }
+
+        void AffairUse() => playing = StartCoroutine(AtHouse ? IntoTheHouse() : AtTable ? AtHisTable() : Inside_());
         bool AtTable => IrieInside && gathered && plotting && Standing(harbour) && Near(Town(TheirChair.x, TheirChair.y), 2.6f);
 
         // ------------------------------------------------------------ every frame

@@ -32,7 +32,7 @@ namespace Nostravector
             if (made && save.station.FaceMade())
             {
                 tidings.Enqueue(("MC IRIE\u2019S PLAN", $"{save.station.faces} OF {StationProgress.NewFaces} NEW FACES"));
-                if (save.station.PlanReady) tidings.Enqueue(("MC IRIE\u2019S PLAN IS READY", "TO BE CONTINUED"));
+                if (save.station.PlanReady) tidings.Enqueue(("MC IRIE\u2019S PLAN IS READY", "FACE DARIUS ANCIN IN THE HOUSE OF COMMONS"));
             }
             if (!Marching) ui.Gain($"{Speech.Name(r.look.callsign)} beams over as soon as you are on foot");
             Snapshot();

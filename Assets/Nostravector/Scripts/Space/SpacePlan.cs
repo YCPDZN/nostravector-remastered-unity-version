@@ -41,7 +41,7 @@ namespace Nostravector
             if (leaving) yield break;
             var s = save.station;
             Sound(ping, 0.4f, 0.8f);
-            if (s.PlanReady) { ui.Notice("MC IRIE\u2019S PLAN IS READY", "TO BE CONTINUED", 7f, below); yield break; }
+            if (s.PlanReady) { ui.Notice("MC IRIE\u2019S PLAN IS READY", "FACE DARIUS ANCIN", 7f, below + ".\nThe House of Commons, New London"); yield break; }
             ui.Notice($"MC IRIE\u2019S PLAN  \u00b7  {s.PlanDone} OF 3", what, 5.5f, below);
         }
 
@@ -272,6 +272,7 @@ namespace Nostravector
         /// <summary>In flight: the bunker once it is on this side of Mercury, and Mercury until then; and Archiostal.</summary>
         void PlanMark(Action<double3, float, string, Color> mark)
         {
+            HouseMark(mark);
             if (ToInformant && heavens.station.Flower) mark(heavens.stationAt, 330f, $"Archiostal  \u00b7  {InformantName}", Gold);
             if (!ToSilas || !(Hollow is Heavens.Body b)) return;
             bool seen = Vector3.Dot((Vector3)(float3)math.normalize(here - b.at), Caloris.Way) > b.radius / (float)math.length(here - b.at) * 0.96f;
@@ -379,6 +380,7 @@ namespace Nostravector
             save.chapter = 4;
             while (save.growth.Level < 34) save.growth.experience += 500;
             bool aboard = part is "malia" or "photo";
+            if (part == "ancin") { Rehearses_house(); return; }
             story.irieBack = !aboard; story.maliaKnows = !aboard; story.orionGone = part == "photo";
             story.chosenBadly.Remove(Fate.Croxian); story.chosenBadly.Remove(Fate.Tigris); story.chosenBadly.Remove(Fate.Malia);
             if (part == "photo") story.chosenBadly.Add(Fate.Croxian);
@@ -400,6 +402,21 @@ namespace Nostravector
             else if (!aboard) { space.system = "malana"; space.docked = true; space.port = ""; }
             Arrive(space.docked);
             if (aboard) StartCoroutine(Boards(1, "helm"));
+        }
+
+        /// <summary>The same menu: all three things are done, and Tigris, Silas Brennan and MC Irie come along.</summary>
+        void Rehearses_house()
+        {
+            var story = save.station;
+            story.irieBack = story.maliaKnows = story.tigrisTold = story.silasTold = true;
+            story.faces = StationProgress.NewFaces; story.ancinBeaten = false;
+            story.chosenBadly.Remove(Fate.Tigris);
+            foreach (string id in new[] { "tigris", "silas", CompanionFile.Irie }) if (!story.company.Contains(id)) story.company.Add(id);
+            save.party.Clear();
+            foreach (string id in new[] { "tigris", "silas", CompanionFile.Irie }) save.party.Add(new Comrade { id = id });
+            if (save.belongings.InHand == null) { save.belongings.Add("weapon.sword.obsidian", 1); save.belongings.HoldNext(1); }
+            hangar.Grants(Decks.Jewel); hangar.Fly(hangar.Count - 1);
+            ComesIn();
         }
 #endif
     }

@@ -33,4 +33,6 @@ In this folder, with .NET 8:
 `affairs`: MC Irie rings, his table in The Salt Lantern, Daniel Brown's farmhouse with and without Croxian Mascar, who is away meanwhile, and all of it from space, in the real rooms. `look.py` draws it as `ring-0` to `ring-4`, `plan-room`, `plan-0` to `plan-7`, `house-<out|room|boy>` and `house-0` to `house-40`.
 
 `malia ships`, `scene`, `dead` or `skip`: Malia de Toro and Nico aboard, and the fight in the middle of it. `plan ground`, `faces`, `her`, `echo`, `him` or `looks`: MC Irie's three errands, the bunker on Mercury and the previews. Each part can run at the same time as the others. For `look.py`: `malia-1-jewel-30` (Croxian alive, which ship, tenths of a second; `f40` into the fight, `a15` after it), `bunker-far`, `door`, `in`, `back`, `talk-20`, `informant-room`, `informant-30`.
+
+`commons door`, `room`, `fight3`, `alone`, `flight` or `preview`: Darius Ancin in the House of Commons, from the door in New London and back to it. For `look.py`: `house2-empty`, `house2-back`, `house2-talk-<seconds>`, `house2-fight-<seconds>`, `house2-knee`.
 `lines`: one press shows all the words of a line and leaves the voice alone, the second goes on, and a scene is skipped by pressing Esc twice.

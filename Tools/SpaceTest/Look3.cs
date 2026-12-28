@@ -98,6 +98,12 @@ public static partial class Run3{
    d.StartCoroutine((System.Collections.IEnumerator)Call("Boards",int.Parse(q[2]),"lift"));Secs(4,null,()=>Doing=="Walks"&&Dk!=null);
    if(q.Length>3){var pl=Dk[On_].places[Math.Min(Dk[On_].places.Count,int.Parse(q[3]))-1];Set("feet",Dk.Inside(On_,new Vector3(pl.at.x,0,pl.at.y),.4f));Set("facing",pl.face);Set("orbit",pl.face);}if(q.Length>4)Set("orbit",Get<float>("orbit")+N_(q[4]));Set("placed",false);Secs(1.2f);Quiet(4);
    Console.WriteLine($"{Dk.ship.name} deck {On_}: {string.Join(", ",Dk[On_].places.Select(z=>z.number+" "+z.name))}");}
+  // The House of Commons: empty, chair, talk-<seconds>, fight-<seconds>, knee
+  else if(q[0]=="house2"){Dolls.Seen=true;FrontierView.Loud=SpaceView.Loud=false;Into_(Sworn_("tigris","silas","irie"));cam.nearClipPlane=.1f;var k=Keyboard.current;
+   if(q[1]=="empty"){Set("orbit",0f);Set("tilt",8f);Secs(1);}
+   else if(q[1]=="back"){Set("feet",new Vector3(0,0,47));Set("orbit",180f);Set("tilt",6f);Secs(1);}
+   else if(q[1]=="talk"){Walk_(()=>new Vector3(0,0,50),14);Secs(float.Parse(q[2]));}
+   else{Before__(true);var r=new System.Random(4);if(q[1]=="fight")Secs(float.Parse(q[2]),()=>{Vig=100;Bot_house(.6f,r);});else{Pont_.GetType().GetField("health").SetValue(Pont_,20f);Secs(60,()=>{Vig=100;Bot_house(.6f,r);},()=>!Fighting_);Secs(q.Length>2?float.Parse(q[2]):4);}Console.WriteLine($"KNEE {Of__<object>(Pont_,"does")} fights {Fighting_} health {Of__<float>(Pont_,"health")} kneel {Of__<PrologueActor>(Pont_,"actor").kneel} {Doing}");}}
   else if(q[0]=="bunker"){Dolls.Seen=true;FrontierView.Loud=SpaceView.Loud=false;var s=Planned_("sol");var w=Caloris.At(q[1]=="far"?120:Caloris.Pad);s.space.ground=new Grounded{world="mercury",x=w.x,y=w.y,z=w.z,yaw=180};Begin(s);cam.farClipPlane=90000;Secs(20,null,()=>Doing=="Ashore");Secs(q[1]=="far"?4:1.5f);
    if(q[1]=="door"){Set("feet",Bk.TransformPoint(new Vector3(1.5f,0,16)));Set("orbit",Get<float>("facing"));Secs(3);}
    if(q[1] is "in" or "talk" or "back"){Set("feet",Bk.TransformPoint(Caloris.Outside));Secs(.5f);d.StartCoroutine((System.Collections.IEnumerator)Call("Steps_",true));Secs(4);if(q[1]=="back"){Set("feet",Bk.TransformPoint(Caloris.HisPlace+new Vector3(2,0,1)));Set("orbit",0f);Set("facing",0f);Secs(2);}}

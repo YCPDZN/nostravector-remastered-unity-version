@@ -165,11 +165,14 @@ namespace Nostravector
         public const int NewFaces = 5;
         public bool Plans => timeSkip && irieBack;
         public bool PlanReady => Plans && tigrisTold && silasTold && faces >= NewFaces;
+        /// <summary>He has been fought in the House of Commons and has gone down on one knee (Space/SpaceCommons.cs). What becomes of him is still to be told.</summary>
+        public bool ancinBeaten;
+        public bool ToAncin => PlanReady && !ancinBeaten;
         public int PlanDone => (tigrisTold ? 1 : 0) + (silasTold ? 1 : 0) + (faces >= NewFaces ? 1 : 0);
         /// <summary>A resident was made. True if it is one of those for the plan.</summary>
         public bool FaceMade() { if (!Plans || faces >= NewFaces) return false; faces++; return true; }
         /// <summary>What is left of it, a line for each.</summary>
-        public string PlanLeft(string tigris, string silas, string made) => PlanReady ? "MC Irie\u2019s plan is ready  \u00b7  To be continued"
+        public string PlanLeft(string tigris, string silas, string made) => ancinBeaten ? "Darius Ancin is beaten  \u00b7  To be continued" : PlanReady ? "Face Darius Ancin  \u00b7  the House of Commons in New London, on Earth"
             : "MC Irie\u2019s plan, in any order:" + (tigrisTold ? "" : "\n\u00b7  " + tigris) + (silasTold ? "" : "\n\u00b7  " + silas) + (faces >= NewFaces ? "" : $"\n\u00b7  {made}  \u00b7  {faces} of {NewFaces}");
         public bool IrieRings => timeSkip && josiahLight && !irieCalled;
         /// <summary>He sits in The Salt Lantern, and there is a second chair at his table.</summary>
