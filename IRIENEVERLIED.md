@@ -16,7 +16,7 @@ The names are the user's. "Browser" is `index.html` in `YCPDZN/nostravector-rema
 |---|------|------------------------|
 | 1 | The While You Slept. **Done**: `Slept.json`, `SleptMap.cs` | Browser, 26209: the narrator over the map, CH4NARRATOR1-10. Sets `timeSkip` |
 | 2 | Archiostal space station, and obtaining the Jewel of Archamus. **Done**: `SpaceWakes.cs`, `SpaceHosts.cs` | Browser, 26588 (waking, Am-Grek and the voice), 30698 (inside Archiostal), 25969 (the Jewel). The user says the dialogue is there |
-| 3 | The Vengeful Mascar: Orion's boss fight of Chapter III. It can be done in Chapter IV **and** V, depending on the ending. **Done** for Chapter IV: `MascarFight.cs`, `Vengeful.cs`, `SpaceMascar.cs` | Browser, 19130: three phases. What leaving him alive does to the ending is still to come, with part 15 |
+| 3 | The Vengeful Mascar: Orion's boss fight of Chapter III. It can be done in Chapter IV **and** V, depending on the ending. **Done**, and on the user's word for Chapters III, IV and V: `MascarFight.cs`, `Vengeful.cs`, `SpaceMascar.cs` | Browser, 19130: three phases. What leaving him alive does to the ending is still to come, with part 15 |
 | 4 | Finding Josiah Williams II | Browser, 29370 and 29426: at his father's grave |
 | 5 | Meeting MC Irie in Ad Nostra | Browser, 13714 has a cantina fight with Irie; the Ad Nostra repos |
 | 6 | Fighting Darius Ancin in the House of Commons, New London | New. The place: browser, 21838 and 14395, and our own New London |
@@ -44,7 +44,7 @@ Ask the user before building the part in question, not all at once:
 3. Adrift in the pod, the first landing, the wanderer dies, Archamus comes, "TO BE CONTINUED" (`Landfall.json`). `station.landfall` is set. Then the main menu.
 4. The two years while they slept (`Slept.json`), which set `station.timeSkip`: from then on Zark holds the main menu, and the Catharsis section is there. The game goes straight on from there.
 5. Waking on the bier in the gardens of Archiostal, and Am-Grek (`station.woken`). A little later the interface turns blood red and the voice without a name speaks (`station.nameless`, 11 when it is through). Archamus by the lake: the meeting, the galaxy over his hand, the Jewel (`archMet`, `archShown`, `jewelGiven`).
-6. The Vengeful Mascar, a side quest, for whoever killed Croxian (`station.mascar`, in `Core/Vengeance.cs`). He waits at his house on the road outside Ad-Nostra, in the open world, as the user asked: on foot, then in the Mascar Frame, then in space, where he takes a system every 75 seconds, though never the one the player is in. Moves, words, voices and both songs are the browser game's. Killing him is one of the choices that count.
+6. The Vengeful Mascar, a side quest, for whoever killed Croxian (`station.mascar`, in `Core/Vengeance.cs`; when, in `StationProgress.Avenged`). It opens in Chapter III once the War of Restoration is called, as in the browser, is silent from the loss of the Nostra until they wake, and stays open in Chapters IV and V until he is dead. In Chapter III his level follows theirs (`Taunts.LevelFor`). He waits at his house on the road outside Ad-Nostra, in the open world, as the user asked: on foot, then in the Mascar Frame, then in space, where he takes a system every 75 seconds, though never the one the player is in. Moves, words, voices and both songs are the browser game's. Killing him is one of the choices that count.
 7. **Nothing yet after that.** The goal says to find Josiah Williams II on Earth. Next is part 4, Josiah.
 
 ## Still open

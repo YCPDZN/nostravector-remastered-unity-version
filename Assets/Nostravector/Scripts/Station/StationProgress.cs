@@ -89,10 +89,13 @@ namespace Nostravector
         /// is on his knees; and Sol is free. NightmareDirector.cs sets those that end with a film.
         /// </summary>
         public bool warCalled, fractured, noxAllied, robotsAlong, alexiaBeaten, erisFree, hawthorneDown, solFree;
-        /// <summary>Chapter IV: what has come of it that they killed his son (Core/Vengeance.cs).</summary>
+        /// <summary>What has come of it that they killed his son (Core/Vengeance.cs).</summary>
         public Vengeance mascar = new Vengeance();
-        /// <summary>Orion Mascar wants them dead, and it is time.</summary>
-        public bool Avenged => orionGone && timeSkip && woken && !mascar.dead;
+        /// <summary>
+        /// Orion Mascar wants them dead, and it is time: from the War of Restoration in Chapter III, as in the browser game, through Chapter IV and
+        /// into Chapter V, until he is beaten. Only while the Nostra is lost and they lie as dead does nobody hear of him.
+        /// </summary>
+        public bool Avenged => orionGone && !mascar.dead && (nostraLost ? woken : fractured || woken);
         /// <summary>He is waiting at his house outside Ad-Nostra; he is out there among the stars.</summary>
         public bool OrionWaits => Avenged && mascar.phase < 3;
         public bool OrionRampages => Avenged && mascar.InSpace;

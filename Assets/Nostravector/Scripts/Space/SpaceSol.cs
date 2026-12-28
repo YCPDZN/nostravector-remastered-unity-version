@@ -347,7 +347,7 @@ namespace Nostravector
                         if (!skipped_) yield return Growls(War.SilasSays, (t2, _) => Shoots(at + new Vector3(0.8f, 1.35f, 2.1f - 0.05f * t2), at + new Vector3(0f, 1.5f, 0f), 36f), "SILAS BRENNAN", silas.who.actor);
                         if (cave == null) yield break;
                     }
-                    if (!skipped_) yield return Growls(save.station.orionGone ? War.Orion : War.Ashes, Rounds(pont.at, 2), pont.who.Caps, pont.actor);
+                    if (!skipped_) yield return Growls(save.station.orionGone && !save.station.mascar.dead ? War.Orion : War.Ashes, Rounds(pont.at, 2), pont.who.Caps, pont.actor);
                     if (cave == null) yield break;
                     if (!skipped_) yield return Growls(War.Finish, Rounds(pont.at, 0), pont.who.Caps, pont.actor);
                     if (cave == null) yield break;

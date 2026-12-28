@@ -72,7 +72,10 @@ namespace Nostravector
         public bool Fights => On_ && does != Does.Summons && does != Does.Lifts;
         public bool Open => does == Does.Rests;
         public float Left => most > 0f ? Mathf.Clamp01(health / most) : 1f;
-        public int Level => Taunts.Level[phase];
+        public int Level => Ranks(phase);
+        /// <summary>His level in a phase. Below the one he has in Chapter IV he hits less hard and lasts less long, by the browser game's measure.</summary>
+        public Func<int, int> Ranks = p => Taunts.Level[p];
+        float Lasts => phase == 1 ? Afoot_ * (5000f + 150f * Level) / (5000f + 150f * Taunts.Level[1]) : Hull_ * (6500f + 190f * Level) / (6500f + 190f * Taunts.Level[2]);
         /// <summary>Metres between the Frame and the ground.</summary>
         public float Above => at.y - On(at).y;
         public Vector3 Heart => at + new Vector3(0f, phase == 1 ? 1.25f : MascarFrame.Chest, 0f);
@@ -103,8 +106,8 @@ namespace Nostravector
         readonly List<(Vector3 at, Spot tell)> falls = new List<(Vector3, Spot)>();
         int fell;
 
-        float Blow => phase == 1 ? 26f : 30f;
-        float Shot => phase == 1 ? 10f : 13f;
+        float Blow => phase == 1 ? 26f * (28f + 0.8f * Level) / (28f + 0.8f * Taunts.Level[1]) : 30f * (34f + 0.8f * Level) / (34f + 0.8f * Taunts.Level[2]);
+        float Shot => (phase == 1 ? 10f : 13f) * (12f + 0.5f * Level) / (12f + 0.5f * Taunts.Level[phase]);
         float Swift => Left < 0.35f ? 1.2f : 1f;
 
         public MascarFight(Transform under, PrologueActor man, Transform rifle)
@@ -127,7 +130,7 @@ namespace Nostravector
             post = at = On(where);
             does = Does.Waits;
             time = up = pace = Held = folded = 0f;
-            most = health = phase == 1 ? Afoot_ : Hull_;
+            most = health = Lasts;
             hurts = 0;
             bag.Clear();
             man.Calm();
@@ -863,7 +866,7 @@ namespace Nostravector
             }
             if (time <= 3.9f) return;
             phase = 2;
-            most = health = Hull_;
+            most = health = Lasts;
             hurts = 0;
             bag.Clear();
             Begins();

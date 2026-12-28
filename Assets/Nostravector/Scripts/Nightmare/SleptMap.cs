@@ -447,6 +447,8 @@ namespace Nostravector
             if (showing != Slept) return;
             var s = save.station;
             if (s == null || !s.chosenBadly.Contains(Fate.Croxian) || s.chosenWell.Contains(Fate.Orion)) file.Spares(Unavenged);
+            // Driven off the Earth before the two years, he does not wait for them there
+            else if (s.mascar.InSpace) file.shots = Array.FindAll(file.shots, q => !Array.Exists(q.lines, l => l.clip == "SleptMascar_3"));
         }
 
         void Maps()

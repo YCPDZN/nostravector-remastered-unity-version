@@ -35,6 +35,7 @@ namespace Nostravector.EditorTools
         [UnityEditor.MenuItem(Mascar_ + "1 At his house", false, 0)] static void MascarHouse() => Tries(FrontierDirector.Vengeful);
         [UnityEditor.MenuItem(Mascar_ + "2 The Mascar Frame", false, 1)] static void MascarFrame_() => Tries(FrontierDirector.Armoured);
         [UnityEditor.MenuItem(Mascar_ + "3 The orbital rampage", false, 2)] static void MascarOrbit() => Watch("mascar");
+        [UnityEditor.MenuItem(Mascar_ + "At his house, in Chapter III", false, 20)] static void MascarEarly() => Tries(FrontierDirector.Early);
         static void Tries(int trial)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;

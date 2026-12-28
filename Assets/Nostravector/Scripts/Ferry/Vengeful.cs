@@ -5,7 +5,7 @@ using Random = UnityEngine.Random;
 namespace Nostravector
 {
     /// <summary>
-    /// Whoever killed Croxian Mascar has made an enemy of his father. In Chapter IV Orion Mascar waits for them by his house on the road outside
+    /// Whoever killed Croxian Mascar has made an enemy of his father. From the War of Restoration on, in Chapter III, IV and V, Orion Mascar waits for them by his house on the road outside
     /// Ad-Nostra, his arms folded, beneath a red beacon that can be seen from the town. There is no door to go through and no scene to watch: they walk up to him, and he
     /// begins. The fight itself is Combat/MascarFight.cs, what he says is Core/Vengeance.cs, and the end of it is up in space (Space/SpaceMascar.cs).
     /// </summary>
@@ -111,6 +111,7 @@ namespace Nostravector
             man.terrain = (x, z) => On(new Vector3(x, player.at.y, z)).y;
             duel = new MascarFight(transform, man, Rifle())
             {
+                Ranks = phase => Taunts.LevelFor(save, phase),
                 On = On,
                 Over = p => On(new Vector3(p.x, p.y + 60f, p.z)),
                 Room = (p, room) => life.Around(town.Around(p, room), room),

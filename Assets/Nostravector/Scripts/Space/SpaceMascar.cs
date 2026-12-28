@@ -20,7 +20,7 @@ namespace Nostravector
         MascarFrame orion;
         double3 orionAt;
         Quaternion orionTurn = Quaternion.identity;
-        float orionSpeed, orionRound, orionCue, orionTaunt;
+        float orionSpeed, orionRound, orionCue, orionTaunt, orionNews;
         bool orionFlees;
         Taunts taunts;
         AudioSource orionVoice, orionSong;
@@ -33,7 +33,17 @@ namespace Nostravector
         /// <summary>What the guns are laid on: whoever is after them, and if nobody is, him.</summary>
         (double3 at, Vector3 moves)? Quarry => target != null ? (target.at, target.Moves) : orion != null ? (orionAt, OrionMoves) : ((double3, Vector3)?)null;
 
-        /// <summary>The side quest, in a line. It stands before what comes after Archamus, because that is still to be told.</summary>
+        /// <summary>
+        /// What there is to do, with him beneath it in a line of his own. Where he is right in front of them he is all there is to do; and in a mountain,
+        /// a base or a ship, or with a fight on their hands, nobody wants to read about him.
+        /// </summary>
+        string WithHim(string goal)
+        {
+            if (bout.On || sealed_ || decks != null || cave != null || court != null || reactor != null || Awake4 || !(Revenge is string him)) return goal;
+            return goal == null || OrionHere && doing == Doing.Flies ? him : $"{goal}\n{him}";
+        }
+
+        /// <summary>The side quest, in a line. In Chapter IV it stands before what comes after Archamus, because that is still to be told.</summary>
         string Revenge => ToWake || ToArchamus ? null
             : save.station.OrionWaits ? "Side quest  \u00b7  Defeat Orion Mascar. He waits at his house outside Ad-Nostra, on Earth"
             : !save.station.OrionRampages ? null
@@ -61,7 +71,11 @@ namespace Nostravector
         void Rampages(float dt)
         {
             var m = Mascar_;
-            if (save.station.OrionWaits && !m.told && !ToWake && !ToArchamus && doing == Doing.Flies && !leaving && dt > 0f)
+            // What is aboard the Nostra by now is nearer than he is
+            if (sealed_) dt = 0f;
+            if (save.station.OrionWaits && !m.told && !ToWake && !ToArchamus && doing == Doing.Flies && !leaving && dt > 0f
+                // In Chapter III the news of the war comes first
+                && (save.chapter != 3 || save.growth.told.Contains("nox.rises") && (orionNews += dt) > 16f))
             {
                 m.told = true;
                 ui.Notice("SIDE QUEST  \u00b7  HE WAITS AT HIS HOUSE OUTSIDE AD-NOSTRA, ON EARTH", "ORION MASCAR WANTS REVENGE", 8f, "You killed his son. Land by his house when you are ready for him");
@@ -74,7 +88,7 @@ namespace Nostravector
             if (m.system.Length == 0) ui.Notice("ORION MASCAR HAS TAKEN THEM ALL", "THE GALAXY HAS FALLEN TO HIM", 7f, "There is nothing left to stop him from taking");
             else ui.Gain($"Orion Mascar has taken {taken.name}  \u00b7  {m.Tally}");
             if (Time.time > orionTaunt) { orionTaunt = Time.time + 20f; Taunting.Broadcast(); }
-            if (ui.MapOpen) ui.Conquest(m.fallen, m.system);
+            if (ui.MapOpen) ui.Conquest(m.fallen, m.system, Taunts.LevelFor(save, 3));
             Snapshot();
         }
 
@@ -92,7 +106,7 @@ namespace Nostravector
         /// <summary>"Have I heard this before", for as long as they share a system with him and are out there with him.</summary>
         void Songs(float dt)
         {
-            bool wants = orion != null && doing == Doing.Flies && !leaving && !radio.On;
+            bool wants = orion != null && doing == Doing.Flies && !leaving && !sealed_ && !radio.On;
             if (wants && !sings)
             {
                 sings = true;
