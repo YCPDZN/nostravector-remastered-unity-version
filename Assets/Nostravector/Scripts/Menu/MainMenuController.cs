@@ -39,6 +39,7 @@ namespace Nostravector
         VillainMenu nightmare;
         HawthorneMenu imperarch;
         ZarkMenu zark;
+        HawthorneAlone alone;
 
         readonly List<VisualElement> mainLines = new List<VisualElement>();
         readonly List<VisualElement> creditLines = new List<VisualElement>();
@@ -168,6 +169,7 @@ namespace Nostravector
             nightmare = VillainMenu.Begin(stage, menuCamera, screen, mainLines);
             imperarch = HawthorneMenu.Begin(stage, menuCamera, screen);
             zark = ZarkMenu.Begin(stage, menuCamera, screen);
+            alone = HawthorneAlone.Begin(stage, menuCamera, screen, mainLines);
             view = mainView;
             lines = mainLines;
             if (watched != null && save != null)
@@ -212,6 +214,11 @@ namespace Nostravector
             {
                 if (gameObject.scene.isLoaded) zark.Turn(false, save);
                 Destroy(zark.gameObject);
+            }
+            if (alone != null)
+            {
+                if (gameObject.scene.isLoaded) alone.Turn(false, save);
+                Destroy(alone.gameObject);
             }
             mainLines.Clear();
             creditLines.Clear();
@@ -437,7 +444,7 @@ namespace Nostravector
             if (screen?.panel == null) return;
             float dt = Time.unscaledDeltaTime;
 
-            nightmare.Quiet = imperarch.Quiet = zark.Quiet = view != mainView || lines == dialogLines;
+            nightmare.Quiet = imperarch.Quiet = zark.Quiet = alone.Quiet = view != mainView || lines == dialogLines;
 
             var pad = UnityEngine.InputSystem.Gamepad.current;
             if (OnShow && !locked && pad != null) stage.Turn(-pad.rightStick.x.ReadValue() * 150f * dt);
@@ -464,15 +471,15 @@ namespace Nostravector
             // Looking at the wanderer, or at other people, is for the ridge.
             var behind = Behind;
             var wanted = !stage.FrontView || next == settingsPanel ? behind : Backdrop.Ridge;
-            bool cut = wanted != Backdrop.Ridge || nightmare.On || imperarch.On || zark.On;
+            bool cut = wanted != Backdrop.Ridge || nightmare.On || imperarch.On || zark.On || alone.On;
             Stand(wanted);
-            // The evil and the Catharsis have the same music
-            if (behind is not (Backdrop.Villain or Backdrop.Zark)) nightmare.Forget();
+            // The evil and the Catharsis have the same music, and so has whoever has lost everybody
+            if (behind is not (Backdrop.Villain or Backdrop.Zark or Backdrop.Alone)) nightmare.Forget();
             if (cut) menuCamera.Cut(shot); else menuCamera.Move(shot);
         }
 
-        /// <summary>What is behind the main menu: the ridge, Thomas Hawthorne in Chapter III until he is beaten, Lord Zark in Chapter IV after the ambush, or, in any chapter, the dark of somebody who has turned to evil.</summary>
-        enum Backdrop { Ridge, Hawthorne, Zark, Villain }
+        /// <summary>What is behind the main menu: the ridge, Thomas Hawthorne in Chapter III, at his height and then at his lowest, Orion Mascar after him, Lord Zark in Chapter IV after the ambush, or, in any chapter, the dark of somebody who has turned to evil.</summary>
+        enum Backdrop { Ridge, Hawthorne, Alone, Zark, Villain }
 
         Backdrop Behind
         {
@@ -481,10 +488,12 @@ namespace Nostravector
 #if UNITY_EDITOR
                 if (UnityEditor.SessionState.GetBool(VillainPreview, false)) return Backdrop.Villain;
                 if (UnityEditor.SessionState.GetBool(HawthornePreview, false)) return Backdrop.Hawthorne;
+                if (UnityEditor.SessionState.GetBool(AlonePreview, false)) return Backdrop.Alone;
                 if (UnityEditor.SessionState.GetBool(Era.Preview, false) && ZarkMenu.Holds(save, stage.Catalog)) return Backdrop.Zark;
 #endif
                 if (save?.standing != null && save.standing.Side == Alignment.Villain) return Backdrop.Villain;
                 if (ZarkMenu.Holds(save, stage.Catalog)) return Backdrop.Zark;
+                if (HawthorneAlone.Holds(save)) return Backdrop.Alone;
                 return HawthorneMenu.Holds(save) ? Backdrop.Hawthorne : Backdrop.Ridge;
             }
         }
@@ -495,9 +504,11 @@ namespace Nostravector
             if (wanted != Backdrop.Villain) nightmare.Turn(false, save);
             if (wanted != Backdrop.Hawthorne) imperarch.Turn(false, save);
             if (wanted != Backdrop.Zark) zark.Turn(false, save);
+            if (wanted != Backdrop.Alone) alone.Turn(false, save);
             if (wanted == Backdrop.Villain) nightmare.Turn(true, save);
             if (wanted == Backdrop.Hawthorne) imperarch.Turn(true, save);
             if (wanted == Backdrop.Zark) zark.Turn(true, save);
+            if (wanted == Backdrop.Alone) alone.Turn(true, save);
         }
 
         /// <summary>The colours of the age this game is in (Core/Era.cs).</summary>
@@ -510,7 +521,7 @@ namespace Nostravector
         /// <summary>Tools > Nostravector > Preview the villain's menu.</summary>
         public const string VillainPreview = "Nostravector.VillainPreview";
         /// <summary>Tools > Nostravector > Preview Hawthorne's menu.</summary>
-        public const string HawthornePreview = "Nostravector.HawthornePreview";
+        public const string HawthornePreview = "Nostravector.HawthornePreview", AlonePreview = "Nostravector.HawthorneAlonePreview";
 
         IEnumerator Swap(VisualElement next)
         {
@@ -767,7 +778,7 @@ namespace Nostravector
             pulse = 1f;
             field.Form(FieldShape.Gate);
             foreach (var element in new[] { view, detail, hints, wordmark, division }) element.AddToClassList("is-leaving");
-            if (nightmare.On) nightmare.Fall(); else if (imperarch.On) imperarch.Enter(); else if (zark.On) zark.Enter(); else menuCamera.Move(MenuShot.Launch);
+            if (nightmare.On) nightmare.Fall(); else if (imperarch.On) imperarch.Enter(); else if (zark.On) zark.Enter(); else if (alone.On) alone.Enter(); else menuCamera.Move(MenuShot.Launch);
 
             // It is fetched while the camera flies, so nobody waits afterwards for what could have been done before
             string next = Next();

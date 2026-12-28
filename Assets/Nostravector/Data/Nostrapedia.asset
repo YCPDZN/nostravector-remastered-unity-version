@@ -334,7 +334,7 @@ MonoBehaviour:
       chapter: 2
       body: {fileID: 2416604935300575175, guid: d0ea019409c9664940d972f95579ebd7, type: 3}
       when: 
-      needs: 
+      needs: orion-loyal
       stance: Kind, stubborn and allergic to orders. Orion does the right thing, and he rarely asks permission first.
       facts:
       - label: Species
@@ -688,6 +688,33 @@ MonoBehaviour:
       - His most infamous disciple was Lord Sevirrus. Zark found the Crown Prince of the Chompy Empire young, proud and impatient, and turned him into a usurper who overthrew his own father and murdered his cousin. The Cult of Zark grew out of that corruption.
       - In 1826 AD the Cult was broken on Carax, the airless fortress world in the galactic core, by a Chompy prince who had once served it. Zark himself was never found. His followers insist he was never there at all, and that this is exactly how he prefers it.
       - Like Archamus, Zark is said to be the child of the one the old texts call the Prime Secretary. The brothers have opposed each other for longer than any species has kept records, and no one knows what their father wanted from either of them.
+    - id: orion-imperarch-catharsis
+      name: Orion Mascar
+      title: "Grand Imperarch \u00b7 the Catharsis"
+      chapter: 4
+      body: {fileID: 2416604935300575175, guid: d0ea019409c9664940d972f95579ebd7, type: 3}
+      when: after
+      needs: orion-reigns
+      stance: He was left alive. Lord Zark knows what a gift that is.
+      facts:
+      - label: Species
+        value: Human
+      - label: Born
+        value: 2069 AD
+      - label: Rank
+        value: Grand Imperarch
+      - label: Son
+        value: Croxian Mascar (deceased), killed by the wanderer
+      - label: Allegiance
+        value: The Catharsis
+      - label: Formerly
+        value: Your companion
+      - label: Alignment
+        value: Chaotic Evil
+      text:
+      - For two years the galaxy believed that the wanderer was dead. Orion Mascar never did. He held what was left of Terra Imperia together with his bare hands, for the day you came back.
+      - "The Catharsis did not have to conquer it. Lord Zark offered him the one thing nobody else would: all the time and all the ships he needed. The Grand Imperarch stands at his side now, still human, and that may be the worst of it."
+      - He has gone home to the road outside Ad-Nostra, and lit his light again.
     - id: darius-catharsis
       name: Darius Ancin
       title: "President of the Human Federation of Sol \u00b7 the Catharsis"
@@ -847,13 +874,40 @@ MonoBehaviour:
       - Taravesh was a Warden of the Spire of Archiostal, the garden station above Malana, sworn to the Order of Archamus like the wardens before him.
       - He turned. The Order has never said when, or what he was offered. It has struck his name from the rolls and asks visitors not to bring it up.
       - Now he is the High Priest of Zark. He still wears the robe and still carries the book. What is written in it has changed.
+    - id: orion-imperarch
+      name: Orion Mascar
+      title: Grand Imperarch of Terra Imperia
+      chapter: 3
+      body: {fileID: 2416604935300575175, guid: d0ea019409c9664940d972f95579ebd7, type: 3}
+      when: before
+      needs: orion-reigns
+      stance: Hawthorne wanted order. Orion wants his son back, and will take everything else until somebody gives him that.
+      facts:
+      - label: Species
+        value: Human
+      - label: Born
+        value: 2069 AD
+      - label: Rank
+        value: Grand Imperarch, after Thomas Hawthorne
+      - label: Son
+        value: Croxian Mascar (deceased), killed by the wanderer
+      - label: Formerly
+        value: Your companion
+      - label: Allegiance
+        value: Terra Imperia
+      - label: Alignment
+        value: Chaotic Evil
+      text:
+      - When Thomas Hawthorne fell, nobody in Terra Imperia knew who came next. Orion Mascar did not ask. He sat down in the chair, and nobody was brave enough to tell him to get up.
+      - He is the second Grand Imperarch, and the first who never wanted to be. The title came with ships, and he had a use for ships.
+      - He could rule from any world he likes. He stays at his house on the road outside Ad-Nostra, where you used to sleep, and waits for you. The town that once waved at him has its rifles on his door.
     - id: hawthorne
       name: Thomas Hawthorne
       title: Grand Imperarch of Terra Imperia
       chapter: 3
       body: {fileID: 9067639760579783673, guid: d31abd7764a18fa4198fd743f5a2ede3, type: 3}
       when: before
-      needs: 
+      needs: hawthorne-reigns
       stance: Order through strength. Hawthorne believes humanity needs a master, not a president, and he has always assumed the master would be him.
       facts:
       - label: Species
@@ -872,6 +926,56 @@ MonoBehaviour:
       - Thomas Hawthorne is the Grand Imperarch of Terra Imperia. For years he was also the Head of Government of the Human Federation of Sol, running its day-to-day affairs from the seat beside President Darius Ancin.
       - 'He despises Darius. To Hawthorne the President is a speech-maker who mistakes kindness for leadership, and the Federation a soft republic that will not survive the galaxy it has just met. Terra Imperia was his answer: an army and an order loyal to him rather than to any vote.'
       - When Darius finally took the government back, Hawthorne did not go quietly. He took Terra Imperia with him.
+    - id: orion-vengeful
+      name: Orion Mascar
+      title: "The Vengeful Mascar \u00b7 commander of Terra Imperia"
+      chapter: 3
+      body: {fileID: 2416604935300575175, guid: d0ea019409c9664940d972f95579ebd7, type: 3}
+      when: before
+      needs: orion-vengeful
+      stance: He does not believe in Terra Imperia. He believes in what it lets him do to you.
+      facts:
+      - label: Species
+        value: Human
+      - label: Born
+        value: 2069 AD
+      - label: Son
+        value: Croxian Mascar (deceased), killed by the wanderer
+      - label: Answers to
+        value: Thomas Hawthorne, for now
+      - label: Formerly
+        value: Your companion
+      - label: Alignment
+        value: Chaotic Evil
+      text:
+      - Orion Mascar took a stranger in, nursed them for two weeks and followed them to the end of the galaxy. That stranger killed his son.
+      - He went to the one man who would give him an army for it. Hawthorne asked for loyalty. Orion asked for a rifle and a machine to climb into, and both of them got what they wanted.
+      - He waits at his own house outside Ad-Nostra, under a red light, in plain sight. The town keeps its rifles on him.
+    - id: hawthorne-fallen
+      name: Thomas Hawthorne
+      title: The first Grand Imperarch of Terra Imperia
+      chapter: 3
+      body: {fileID: 9067639760579783673, guid: d31abd7764a18fa4198fd743f5a2ede3, type: 3}
+      when: before
+      needs: orion-reigns
+      stance: Order through strength. He was certain to the end, and the end came all the same.
+      facts:
+      - label: Species
+        value: Human
+      - label: Rank
+        value: Grand Imperarch, until his death on Mercury
+      - label: Formerly
+        value: Head of Government, Human Federation of Sol
+      - label: Rival
+        value: Darius Ancin
+      - label: Succeeded by
+        value: Orion Mascar
+      - label: Alignment
+        value: Lawful Evil
+      text:
+      - Thomas Hawthorne is the Grand Imperarch of Terra Imperia. For years he was also the Head of Government of the Human Federation of Sol, running its day-to-day affairs from the seat beside President Darius Ancin.
+      - "He despises Darius. To Hawthorne the President is a speech-maker who mistakes kindness for leadership, and the Federation a soft republic that will not survive the galaxy it has just met. Terra Imperia was his answer: an army and an order loyal to him rather than to any vote."
+      - When Darius finally took the government back, Hawthorne did not go quietly. He took Terra Imperia with him, held Sol for as long as he could, and died for it on Mercury. Orion Mascar sits in his chair now.
     - id: silas
       name: Silas Brennan
       title: Right hand of Thomas Hawthorne

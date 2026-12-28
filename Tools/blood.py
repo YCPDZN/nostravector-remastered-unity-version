@@ -12,7 +12,7 @@ OUT = os.path.join(UI, "..", "Resources", "Menu", "Blood.uss")
 SHEETS = ["MainMenu", "Prologue", "Station", "Frontier", "Craft", "Phone", "Space", "Touch"]
 COLOUR = re.compile(r"rgba?\([^)]*\)|#[0-9a-fA-F]{6}\b|var\(--(\w+)\)")
 # In a photograph, a flag or a shadow a colour is not the interface's own.
-SKIP = ("imperarch", "is-nightmare", "vile", "nightmare")
+SKIP = ("imperarch", "is-nightmare", "is-alone", "vile", "nightmare")
 
 
 def parse(c, names):

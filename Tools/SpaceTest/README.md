@@ -19,7 +19,8 @@ In this folder, with .NET 8:
 `diplomacy [rules|sheet|space|ground]`: the realms, wars and what comes of them, colonies and governors, lent companions, patrols in space and the garrison of a world.
 
 `cygnus [decks|storm|bridge|kill|ship]`: the Cygnus Terra Imperius, from the hangar to her helm, and flying her. `cygnus fight .6 4` for Tigris alone (skill and seed), as `james fight .6 4` for James Brown.
-`mascar [taunts|conquest|ground|space|chapters|fights]`: Orion Mascar at his house, in the Mascar Frame and in space. `mascar fight .65 1` for one fight on the Earth, with a bot of that skill and seed.
+`mascar [taunts|conquest|ground|space|chapters|town|fights]`: Orion Mascar at his house, in the Mascar Frame and in space. `mascar fight .65 1` for one fight on the Earth, with a bot of that skill and seed.
+`menus`: who stands on the main menu of Chapter III at each step of the story, and Hawthorne at his lowest. `look.py` draws them as `menu-<height|risen|orion|reigns|alone>[-<seconds>]`.
 `far [charon|eris|fate]`: Charon and Kizna, Nyrexia on Eris, and the choices that are remembered.
 `mountain talk` for what the companions say in those fights and how often, `mountain sol` for when Hawthorne comes down on Mars and whether his film has all its recordings.
 `decks 1`, `decks 2` and `decks 3`: the inside of the ships. The plans of 242 ships, going aboard, the lift, who stays aboard, saving, and the ramp in a station and on the ground. `decks plan` and `decks planjewel` print a plan as JSON.

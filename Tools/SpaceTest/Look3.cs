@@ -47,7 +47,7 @@ public static partial class Run3{
   var t=cam.transform;var k=key.color.linear;var mirror=RenderSettings.customReflectionTexture as Cubemap;
   string cube="null";if(mirror!=null){while(file.Position%4!=0)bin.Write((byte)0);cube=$"{{\"size\":{mirror.width},\"at\":{file.Position}}}";foreach(var side in mirror.f)foreach(var c in side){bin.Write(c.r);bin.Write(c.g);bin.Write(c.b);bin.Write(1f);}}
   File.WriteAllText(to+".json",$"{{\"time\":{F(Time.time)},\"fov\":{F(cam.fieldOfView)},\"near\":{F(cam.nearClipPlane)},\"far\":{F(cam.farClipPlane)},\"eye\":{V(t.position)},\"right\":{V(t.rotation*Vector3.right)},\"up\":{V(t.rotation*Vector3.up)},\"ahead\":{V(t.rotation*Vector3.forward)},\"key\":{{\"to\":{V(-(key.transform.rotation*Vector3.forward))},\"c\":{V(k.r*key.intensity,k.g*key.intensity,k.b*key.intensity)}}},\"ambient\":[{L(RenderSettings.ambientSkyColor)},{L(RenderSettings.ambientEquatorColor)},{L(RenderSettings.ambientGroundColor)}],\"lights\":[{string.Join(",",lamps)}],\"globals\":{{{string.Join(",",Shader.g.Select(q=>$"\"{q.Key}\":{V(q.Value.x,q.Value.y,q.Value.z,q.Value.w)}"))}}},\"cube\":{cube},\"sky\":{{{string.Join(",",Props(RenderSettings.skybox).Select(q=>$"\"{q.Key}\":{q.Value}"))}}},\"meshes\":[{string.Join(",",rows)}],\"textures\":{{{string.Join(",",texRows)}}},\"draws\":[{string.Join(",",draws)}]}}");
-  bin.Flush();Console.WriteLine($"{to}: {draws.Count} things, {file.Length/1048576} MB, {Doing}, {Ui.place}");}
+  bin.Flush();Console.WriteLine($"{to}: {draws.Count} things, {file.Length/1048576} MB{(d==null?"":", "+Doing+", "+Ui.place)}");}
 
  /// <summary>Waits until the ground and the pictures of the worlds are ready, as they are after a few seconds in the game.</summary>
  static void Quiet(float most=14){var watch=System.Diagnostics.Stopwatch.StartNew();int still=0;while(watch.Elapsed.TotalSeconds<most&&still<25){Frame();System.Threading.Thread.Sleep(4);bool busy=H.bodies.Any(b=>b.painting!=null);foreach(var b in H.bodies)if(b.land!=null&&(int)typeof(WorldLand).GetField("working",B).GetValue(b.land)>0)busy=true;still=busy?0:still+1;}}
@@ -67,6 +67,7 @@ public static partial class Run3{
 
  static float N_(string s)=>s[0]==(char)109?-float.Parse(s.Substring(1)):float.Parse(s);
  public static void Look(string[] a){string dir=a[1]+"/";foreach(var what in a.Skip(2)){var q=what.Split('-');World.all.Clear();
+  if(q[0]=="menu"){Menu_(q[1],q.Length>2?float.Parse(q[2]):4f);Dump(dir+what);continue;}
   if(q[0]=="earth"){SpaceDirector.FromEarth=true;In("sol");Quiet();Still();Quiet(3);}
   else if(q[0]=="orbit"){var y=Has(q[1],out var w,q.Length>2?int.Parse(q[2]):0);In(y.id);Before(W(w),2.5f,.9f);Quiet();}
   else if(q[0]=="low"){var y=Has(q[1],out var w,q.Length>2?int.Parse(q[2]):0);In(y.id);var b=W(w);var way=Day(b,.75f);Over(b,way,140,Vector3.Cross(way,Vector3.up));Heading=Heading*Quaternion.Euler(6,0,0);Still();Quiet();Here=Here;Still();Frame();}

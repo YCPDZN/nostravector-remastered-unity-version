@@ -96,6 +96,24 @@ namespace Nostravector
         /// into Chapter V, until he is beaten. Only while the Nostra is lost and they lie as dead does nobody hear of him.
         /// </summary>
         public bool Avenged => orionGone && !mascar.dead && (nostraLost ? woken : fractured || woken);
+        /// <summary>They killed his son and he lives; and Thomas Hawthorne is dead, which makes him the Grand Imperarch (Core/Era.cs).</summary>
+        public bool OrionEmbittered => orionGone && chosenBadly.Contains(Fate.Croxian) && !mascar.dead && !chosenWell.Contains(Fate.Orion);
+        public bool OrionReigns => OrionEmbittered && hawthorneBeaten;
+        /// <summary>Silas Brennan was the last to leave him: Thomas Hawthorne is on his own, until he dies.</summary>
+        public bool HawthorneAlone => (fractured || noxImperia) && !hawthorneBeaten;
+        /// <summary>
+        /// Who stands beside Thomas Hawthorne at his height, by their names in Core/Fate.cs. Whoever is beaten, leaves or dies is gone: Croxian Mascar and Malia de
+        /// Toro at the siege of Janira Prime, James Brown between his resurrection and his defeat, Tigris until the Cygnus is taken, Silas Brennan until he rebels;
+        /// and Orion Mascar from the day his son is dead.
+        /// </summary>
+        public bool Guards(string who) => !HawthorneAlone && !hawthorneBeaten && who switch
+        {
+            Fate.Croxian or Fate.Malia => !siegeDecided && !Left(who) && !chosenBadly.Contains(who),
+            Fate.James => jamesRisen && !jamesBeaten,
+            Fate.Tigris => !cygnusTaken && !Left(who) && !chosenBadly.Contains(who),
+            Fate.Orion => OrionEmbittered,
+            _ => true
+        };
         /// <summary>He is waiting at his house outside Ad-Nostra; he is out there among the stars.</summary>
         public bool OrionWaits => Avenged && mascar.phase < 3;
         public bool OrionRampages => Avenged && mascar.InSpace;

@@ -9,7 +9,7 @@ namespace Nostravector
     /// <summary>
     /// The main menu of Chapter IV, once the two years are over. Lord Zark stands in the dark with the burning world between his hands, as the
     /// villain's menu has it (VillainMenu.cs), but nothing jumps, laughs or whispers here: he only talks. With him stand
-    /// Darius Ancin, Draven, Taravesh, his high priest, and Tajiri Juko; and Orion Mascar, if he was killed after his son. What is left of Thomas
+    /// Darius Ancin, Draven, Taravesh, his high priest, and Tajiri Juko; and Orion Mascar, the Grand Imperarch, if his son was killed: as himself if they left him alive, and otherwise what the Catharsis made of him. What is left of Thomas
     /// Hawthorne only joins them much later (Era.HawthorneBack).
     /// The music is CATHARSIS. Built when it is first needed.
     /// </summary>
@@ -17,6 +17,8 @@ namespace Nostravector
     public class ZarkMenu : MonoBehaviour
     {
         const string Zark = "LordZark", Orion = "CatharsisOrion";
+        /// <summary>Orion Mascar as he is, the Grand Imperarch, if they killed his son and left him alive (Era.OrionReigns).</summary>
+        static readonly (string person, string name, float x, float z) Living = ("orion", "Orion Mascar", -1.88f, 0.42f);
 
         /// <summary>He holds the world for all of Chapter IV after the ambush. Unity puts him together when it opens; until then the ridge is there.</summary>
         public static bool Holds(ExpeditionSave save, SpeciesCatalog catalog) => Era.Skipped(save) && Era.Chapter(save) == 4 && catalog != null && catalog.Person(Zark) != null;
@@ -48,13 +50,13 @@ namespace Nostravector
         PrologueActor him;
         readonly List<Servant> servants = new List<Servant>();
         readonly Queue<(string person, string name, float x, float z)> coming = new Queue<(string, string, float, float)>();
-        Servant father;
+        Servant father, living;
         Transform globe;
         Light key, glow, left, right;
 
         Vector3 ground, world;
         float length, size, spin, glance, entering = -1f, heart, squeeze;
-        bool taken;
+        bool taken, reigns;
 
         List<string> lines = new List<string>();
         string saying = "";
@@ -84,6 +86,9 @@ namespace Nostravector
                 taken = Era.OrionTaken(save);
                 if (taken && father == null && !coming.Contains(Court[2])) coming.Enqueue(Court[2]);
                 if (father != null) father.who.gameObject.SetActive(taken);
+                reigns = Era.OrionReigns(save);
+                if (reigns && living == null && !coming.Contains(Living)) coming.Enqueue(Living);
+                if (living != null) living.who.gameObject.SetActive(reigns);
                 next = 0;
                 Silence(2.2f);
             }
@@ -203,9 +208,12 @@ namespace Nostravector
         {
             if (coming.Count == 0) return;
             var (person, name, x, z) = coming.Dequeue();
-            var body = stage.Catalog.Person(person);
-            if (body == null) return;
-            var who = PrologueActor.Cast(name, body, set.transform);
+            bool alive = person == Living.person;
+            var body = alive ? null : stage.Catalog.Person(person);
+            if (body == null && !alive) return;
+            var file = CompanionFile.Get("orion");
+            var who = alive ? PrologueActor.Cast(name, file.Look(stage.Catalog), stage.Catalog, set.transform) : PrologueActor.Cast(name, body, set.transform);
+            if (alive) { who.Body.WearCape(false); who.Wield(file.arms); }
             who.pace = 0f;
             who.ground = ground + new Vector3(x, 0f, z);
             var s = new Servant { who = who, spot = new Vector2(x, z), seed = 17.3f * (servants.Count + 1) };
@@ -215,6 +223,7 @@ namespace Nostravector
                     if (who.Bone(bone + side) is Transform t) s.spare.Add((t, t.localRotation, side == "L" ? -1f : 1f));
             servants.Add(s);
             if (person == Orion) { father = s; who.gameObject.SetActive(taken); }
+            if (alive) { living = s; who.gameObject.SetActive(reigns); }
         }
 
         Label Text(string of)

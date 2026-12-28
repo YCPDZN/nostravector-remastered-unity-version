@@ -27,6 +27,12 @@ namespace Nostravector
         public bool Face { get; set; }
         /// <summary>For people who asked for less movement: they breathe and hold the world, and that is all.</summary>
         public bool Calm { get; set; }
+        /// <summary>Thomas Hawthorne: both hands stay on the world, and whoever has them decides when they crush it and when they laugh (HawthorneAlone.cs).</summary>
+        public bool Led { get; set; }
+        /// <summary>How far each hand is from where it would be, because the world between them is in two pieces.</summary>
+        public float Apart { get; set; }
+        public void Crush() { if (crush > 0f) return; act = Act.None; laugh = 0f; crush = Hold; Crushed?.Invoke(); }
+        public void Laugh() { if (Calm || laugh > 0f) return; act = Act.None; laugh = Longest; Laughed?.Invoke(); }
 
         public Vector3 World { get; private set; }
         public float Size { get; private set; } = 0.25f;
@@ -107,8 +113,8 @@ namespace Nostravector
                 return;
             }
             if (laugh > 0f || crush > 0f) return;
-            if ((crushIn -= dt) <= 0f) { crush = Hold; crushIn = Random.Range(10f, 18f); Crushed?.Invoke(); return; }
-            if ((laughIn -= dt) <= 0f) { laugh = Longest; laughIn = Random.Range(8f, 14f); Laughed?.Invoke(); return; }
+            if (!Led && (crushIn -= dt) <= 0f) { crush = Hold; crushIn = Random.Range(10f, 18f); Crushed?.Invoke(); return; }
+            if (!Led && (laughIn -= dt) <= 0f) { laugh = Longest; laughIn = Random.Range(8f, 14f); Laughed?.Invoke(); return; }
             twitch = Mathf.Max(0f, twitch - dt);
             if ((twitchIn -= dt) <= 0f)
             {
@@ -121,7 +127,7 @@ namespace Nostravector
             if ((wait -= dt) > 0f) return;
             wait = Random.Range(2.2f, 5.5f);
             Act next;
-            do next = Wrong[Random.Range(0, Wrong.Length)]; while (next == last);
+            do next = Wrong[Random.Range(0, Wrong.Length)]; while (next == last || Led && next == Act.Reach);
             Begin(next);
         }
 
@@ -223,7 +229,7 @@ namespace Nostravector
             var outward = transform.right * way;
             var from = Arm(of, 0);
             var touch = (outward * 0.93f - transform.up * 0.34f - transform.forward * 0.12f).normalized;
-            var hand = World + touch * (Size * (1f - 0.3f * Squeeze) + 0.05f * length) - transform.forward * (0.16f * length) - transform.up * (0.04f * length);
+            var hand = World + outward * Apart + touch * (Size * (1f - 0.3f * Squeeze) + 0.05f * length) - transform.forward * (0.16f * length) - transform.up * (0.04f * length);
             float gone = way == side ? reaching : 0f;
             if (gone > 0f) hand = Vector3.Lerp(hand, from + (Watcher + (outward * 0.10f - transform.up * 0.16f) * body.Height - from).normalized * (length * 0.96f), gone);
             WorldGrip.Bend(bones["Arm_" + of], bones["Forearm_" + of], bones["Hand_" + of], outward, World, hand, Vector3.Lerp(outward * 0.8f - transform.up * 0.75f - transform.forward * 0.25f, outward * 0.3f - transform.up, gone), 1f - gone);

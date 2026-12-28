@@ -125,6 +125,7 @@ namespace Nostravector
             hawthorne?.Shift(move);
             malia?.Shift(move);
             duel?.Shift(move);
+            neighbours?.Shift(move);
             brawl?.Shift(move);
             if (sailing) course = move(course);
             blood.transform.position = move(blood.transform.position);

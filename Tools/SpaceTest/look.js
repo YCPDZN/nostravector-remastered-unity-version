@@ -77,7 +77,7 @@ async function draw({ scene, W, H }) {
     if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) said.push('no picture to draw into');
     gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.frontFace(gl.CW); gl.depthFunc(gl.LEQUAL);
 
-    const kinds = { 'Space/Cave': 'cave', 'Space/WorldGround': 'ground', 'Space/WorldAir': 'air', 'Space/WorldGrowth': 'growth', 'Space/Star': 'star', 'Space/HullPlate': 'plate', 'Space/SpaceFire': 'fire', 'Nightmare/CyrannusSky': 'picture', 'Planet/GearLight': 'energy', 'Planet/Flame': 'energy', 'Space/Nostra': 'ship', 'Space/Plain': 'ship', 'Planet/Gear': 'gear' };
+    const kinds = { 'Space/Cave': 'cave', 'Space/WorldGround': 'ground', 'Space/WorldAir': 'air', 'Space/WorldGrowth': 'growth', 'Space/Star': 'star', 'Space/HullPlate': 'plate', 'Space/SpaceFire': 'fire', 'Nightmare/CyrannusSky': 'picture', 'Planet/GearLight': 'energy', 'Planet/Flame': 'energy', 'Space/Nostra': 'ship', 'Space/Plain': 'ship', 'Planet/Gear': 'gear', 'Menu/SplitWorld': 'split', 'Menu/EarthInHand': 'held', 'Menu/Nightmare': 'dread', 'Menu/QuietSky': 'hush' };
     const vertex = {}, sizes = { pos: 3, nrm: 3, c: 4, t: 4, uv: 4, u0: 4, u1: 4 };
     const data = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, data); gl.bufferData(gl.ARRAY_BUFFER, B, gl.STATIC_DRAW);
     const index = S.meshes.map(m => { const b = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(B, m.i, m.count), gl.STATIC_DRAW); return b; });
@@ -100,9 +100,9 @@ async function draw({ scene, W, H }) {
     if (ball && S.sky) { gl.disable(gl.DEPTH_TEST); state(0, false); await put('sky', ball.mesh, [1000, 0, 0, 0, 0, 1000, 0, 0, 0, 0, 1000, 0, ...e, 1], S.sky); }
     gl.enable(gl.DEPTH_TEST);
     const away = q => { const g = S.meshes[q.mesh], v = new Float32Array(B, g.pos, 3), m = q.m, p = q.mat === 'Nightmare/CyrannusSky' ? [0, 1, 2].map(i => m[i] * v[0] + m[4 + i] * v[1] + m[8 + i] * v[2] + m[12 + i]) : [m[12], m[13], m[14]]; return Math.hypot(p[0] - e[0], p[1] - e[1], p[2] - e[2]); };
-    const order = { ground: 1, star: 2, picture: 5, air: 6, fire: 8, energy: 8 };
+    const order = { dread: -5, hush: -5, ground: 1, star: 2, picture: 5, air: 6, fire: 8, energy: 8 };
     const list = S.draws.map(q => ({ q, kind: kinds[q.mat] || (said.push('unknown material ' + q.mat), 'gear'), far: away(q) })).sort((p, q) => (order[p.kind] || 0) - (order[q.kind] || 0) || ((order[p.kind] || 0) >= 5 ? q.far - p.far : p.far - q.far));
-    const states = kind => { if (kind === 'air') state(gl.FRONT, false, [gl.ONE, gl.SRC_ALPHA]); else if (kind === 'fire') state(0, false, [gl.ONE, gl.ONE_MINUS_SRC_ALPHA]); else if (kind === 'energy' || kind === 'picture') state(0, false, [gl.ONE, gl.ONE]); else state(['growth', 'ship', 'gear'].includes(kind) ? 0 : gl.BACK, true); };
+    const states = kind => { if (kind === 'dread' || kind === 'hush') state(0, false); else if (kind === 'air') state(gl.FRONT, false, [gl.ONE, gl.SRC_ALPHA]); else if (kind === 'fire') state(0, false, [gl.ONE, gl.ONE_MINUS_SRC_ALPHA]); else if (kind === 'energy' || kind === 'picture') state(0, false, [gl.ONE, gl.ONE]); else state(['growth', 'ship', 'gear', 'split'].includes(kind) ? 0 : gl.BACK, true); };
     for (const { q, kind } of list) {
         states(kind);
         await put(kind, q.mesh, q.m, q.props);

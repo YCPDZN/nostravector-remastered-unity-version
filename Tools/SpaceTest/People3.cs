@@ -2,7 +2,7 @@ using System;using System.Collections.Generic;using System.Linq;using UnityEngin
 // Stand-ins for what the people of the game lean on: a body with bones and nothing on them, the catalogue, the view that shows conversations and bouts.
 namespace Nostravector{
 public class WandererIdle:MonoBehaviour{}
-public class WandererBody:MonoBehaviour{public void Dye(Color a,Color b){}public void Bareheaded(){}
+public class WandererBody:MonoBehaviour{public int EyeCount=>0;public Vector3 Eye(int i)=>Vector3.zero;public void Possess(float g,bool s){}public void DyeCape(Color c){}public void Dye(Color a,Color b){}public void Bareheaded(){}
  public float Height=1.85f;public bool Painted,cape,Packed,TakesHead=true,HasBeard,IsWhole=true;public float dusk;public string said;
  public WandererBody(){}
  public void WearCape(bool b){cape=b;}public void Speak(AudioSource a,string s,float f){said=s;}public void Hush(){}public void Apply(WandererLook l,SpeciesEntry e){}public void EmptyHands(){}public void LetLimbsPart(){}public void Darken(float f){dusk=f;}public void Drift(float f){}public void Drift(Vector3 f){}

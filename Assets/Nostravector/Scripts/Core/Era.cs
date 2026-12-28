@@ -11,7 +11,7 @@ namespace Nostravector
     public static class Era
     {
         /// <summary>Tools > Nostravector > Preview Zark's menu, and the same with Orion Mascar among them.</summary>
-        public const string Preview = "Nostravector.ZarkPreview", PreviewOrion = "Nostravector.ZarkOrionPreview";
+        public const string Preview = "Nostravector.ZarkPreview", PreviewOrion = "Nostravector.ZarkOrionPreview", PreviewReigns = "Nostravector.OrionReignsPreview";
 
         /// <summary>Tools > Nostravector > Preview everybody who leaves Terra Imperia.</summary>
         public const string PreviewLeft = "Nostravector.LeftPreview";
@@ -30,9 +30,19 @@ namespace Nostravector
         public static int Chapter(ExpeditionSave save) => Set(Preview) ? Mathf.Max(4, save?.chapter ?? 0) : save?.chapter ?? 0;
 
         /// <summary>Orion Mascar was killed after his son was, and the Catharsis took what was left of him.</summary>
-        public static bool OrionTaken(ExpeditionSave save) => Set(Preview) && Set(PreviewOrion)
+        public static bool OrionTaken(ExpeditionSave save) => !Set(PreviewReigns) && (Set(Preview) && Set(PreviewOrion)
             // The one choice where "well" means dead (Core/Fate.cs)
-            || save?.station != null && save.station.chosenBadly.Contains(Fate.Croxian) && save.station.chosenWell.Contains(Fate.Orion);
+            || save?.station != null && save.station.chosenBadly.Contains(Fate.Croxian) && save.station.chosenWell.Contains(Fate.Orion));
+
+        /// <summary>They killed his son, and Orion Mascar is alive: he has gone to Terra Imperia.</summary>
+        public static bool OrionVengeful(ExpeditionSave save) => Set(PreviewReigns)
+            || (save?.station?.OrionEmbittered ?? false);
+
+        /// <summary>
+        /// He is the Grand Imperarch: from the day Thomas Hawthorne falls, for as long as he is left alive. In Chapter III he holds the main menu then, and from
+        /// Chapter IV on he stands beside Lord Zark, because what is left of Terra Imperia belongs to the Catharsis.
+        /// </summary>
+        public static bool OrionReigns(ExpeditionSave save) => OrionVengeful(save) && (Set(PreviewReigns) || save.station.OrionReigns || Skipped(save));
 
         /// <summary>Darius Ancin stands with the Catharsis, for as long as Chapter IV lasts. Before and after that his file is with the leaders.</summary>
         public static bool AncinTurned(ExpeditionSave save) => Skipped(save) && Chapter(save) == 4;

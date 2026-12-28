@@ -8,9 +8,11 @@ namespace Nostravector
 {
     /// <summary>
     /// The main menu of Chapter III. Thomas Hawthorne stands in the quiet of space with the Earth between his hands, in its own colours,
-    /// and says what he thinks of it. Silas Brennan, Croxian Mascar and Malia de Toro guard him, and Tigris, his spymistress, stands at his shoulder. Behind them
+    /// and says what he thinks of it. This is him at his height. Silas Brennan, Croxian Mascar and Malia de Toro guard him, and Tigris, his spymistress, stands at
+    /// his shoulder; James Brown too, once he has risen. Whoever is beaten, defects or dies is not there any more (StationProgress.Guards). Behind them
     /// stand the player's own residents who have joined Terra Imperia. It is calm: nobody jumps at anybody, and
-    /// the music is the one that always plays. The villain's menu (VillainMenu.cs) goes before it. Built when it is first needed.
+    /// the music is the one that always plays. If Croxian was killed his father stands in his place. When the last of them has gone
+    /// it is HawthorneAlone.cs; and after his death Orion Mascar holds the Earth, the Grand Imperarch after him, until the two years of Chapter IV. The villain's menu (VillainMenu.cs) goes before it. Built when it is first needed.
     /// </summary>
     [DefaultExecutionOrder(600)]        // before FaceMotion, which follows the head
     public class HawthorneMenu : MonoBehaviour
@@ -18,8 +20,12 @@ namespace Nostravector
         /// <summary>The chapter this menu belongs to.</summary>
         const int Chapter = 3;
 
-        /// <summary>He holds the Earth until this wanderer has beaten him.</summary>
-        public static bool Holds(ExpeditionSave save) => save != null && save.chapter == Chapter && !(save.station?.hawthorneBeaten ?? false);
+        /// <summary>
+        /// He holds the Earth until everybody has left him. After his death the Grand Imperarch is Orion Mascar, if they killed his son and he is still alive: from
+        /// that moment until the two years are over, so the ridge does not come back in between.
+        /// </summary>
+        public static bool Holds(ExpeditionSave save) => save?.station != null
+            && (save.chapter == Chapter && !save.station.hawthorneBeaten && !save.station.HawthorneAlone || save.chapter is Chapter or Chapter + 1 && !Era.Skipped(save) && Era.OrionReigns(save));
 
         const float Tall = 1.9f, Angle = 42f, Away = 1.53f, Eyes = 0.70f, Aim = 0.735f, Aside = 0.30f, Letter = 0.055f, Stop = 0.16f, Fade = 0.6f, Entering = MainMenuController.LaunchTime;
         /// <summary>How far ahead of the ridge they stand, so that the wanderer is behind the camera.</summary>
@@ -36,6 +42,8 @@ namespace Nostravector
         };
         static int Most => PhoneGraphics.Sparing || Mobile.On ? 3 : Ranks.Length;
 
+        int Many => Most - (risen ? 1 : 0);
+
         WandererStage stage;
         MenuCamera menuCamera;
         Camera view;
@@ -51,6 +59,9 @@ namespace Nostravector
         /// <summary>Those who are still on their way in, and who stands there, as they were then.</summary>
         readonly Queue<Resident> coming = new Queue<Resident>();
         string mustered = "";
+        /// <summary>Who holds the Earth in the set that stands there, and who is with him.</summary>
+        string built;
+        bool orions, risen;
         Transform globe;
         Light key, glow, left, right;
 
@@ -80,7 +91,14 @@ namespace Nostravector
         {
             if (on)
             {
-                if (set == null) Build();
+                string wanted = Present(save);
+                if (wanted != built)
+                {
+                    if (set != null) Strike();
+                    built = wanted;
+                    orions = Era.OrionReigns(save);
+                    Build(save);
+                }
                 lines = book.For(save);
                 Muster(save);
                 next = 0;
@@ -121,10 +139,28 @@ namespace Nostravector
 
         // ------------------------------------------------------------ putting it together
 
-        void Build()
+        const string Silas = "silas";
+        /// <summary>That one stands there today. In the preview everybody does, as they do when James Brown has just risen.</summary>
+        static bool Serves(ExpeditionSave save, string who) => !Era.OrionReigns(save) && (Peak || save?.station == null ? who != Fate.Orion : save.station.Guards(who));
+        static string Present(ExpeditionSave save) => string.Join(" ", new[] { Silas, Fate.Croxian, Fate.Malia, Fate.James, Fate.Tigris, Fate.Orion }.Where(who => Serves(save, who)).Append(Era.OrionReigns(save) ? "reigns" : ""));
+
+        /// <summary>Another game has been chosen, in which others stand there.</summary>
+        void Strike()
         {
-            ridge = new Ridge(stage);
-            book = HawthorneLines.Load();
+            if (On) { ridge.Show(); menuCamera.Held = null; On = false; }
+            Destroy(set);
+            words.RemoveFromHierarchy();
+            Destroy(sky);
+            guards.Clear();
+            sworn.Clear();
+            coming.Clear();
+            mustered = "";
+        }
+
+        void Build(ExpeditionSave save)
+        {
+            ridge ??= new Ridge(stage);
+            book = HawthorneLines.Load(orions ? "Orion" : "Hawthorne");
             sky = new Material(Resources.Load<Material>("Menu/QuietSky"));
             ground = stage.transform.position + new Vector3(0f, 0f, Ahead);
 
@@ -138,11 +174,13 @@ namespace Nostravector
             set.transform.SetParent(transform, false);
             var catalog = stage.Catalog;
 
-            him = PrologueActor.Cast("Thomas Hawthorne", Hawthorne(catalog), catalog, set.transform);
-            him.Body.WearCape(true);
-            // The one everybody wears is torn at the hem. His is whole.
-            him.Body.WearCape(Resources.Load<GameObject>("Menu/HawthorneCape").GetComponentInChildren<MeshFilter>(true).sharedMesh);
-            him.Body.DyeCape(Cape);
+            if (orions)
+            {
+                // The man who walked beside them, and nothing about him has been painted over
+                him = PrologueActor.Cast(CompanionFile.Get("orion").name, CompanionFile.Get("orion").Look(catalog), catalog, set.transform);
+                him.Body.WearCape(false);
+            }
+            else him = Himself(catalog, set.transform);
             him.pace = 0f;
             him.ground = ground;
             Vector3 upper = him.Bone("Arm_L").position, fore = him.Bone("Forearm_L").position, hand = him.Bone("Hand_L").position;
@@ -150,13 +188,20 @@ namespace Nostravector
             size = 0.38f * length;
 
             // Silas at his right hand, where he always is. The scythe stands on the far side, clear of the title.
-            var silas = JamesMeeting.SilasBrennan(catalog, set.transform);
-            silas.Wield(Arms.Id(Grip.Sword, System.Array.Find(Items.Blades, b => b.id == "lunar")));
-            Post(silas, -1.02f, 0.74f);
-            Post(Mate("croxian", 1.06f), 0.95f, 0.88f);
-            Post(Mate("malia", 1f), 1.48f, 0.70f);
+            if (Serves(save, Silas))
+            {
+                var silas = JamesMeeting.SilasBrennan(catalog, set.transform);
+                silas.Wield(Arms.Id(Grip.Sword, System.Array.Find(Items.Blades, b => b.id == "lunar")));
+                Post(silas, -1.02f, 0.74f);
+            }
+            if (Serves(save, Fate.Croxian)) Post(Mate("croxian", 1.06f), 0.95f, 0.88f);
+            else if (Serves(save, Fate.Orion)) Post(Mate("orion", 1.03f), 0.95f, 0.88f);
+            if (Serves(save, Fate.Malia)) Post(Mate("malia", 1f), 1.48f, 0.70f);
+            // Over his shoulder, where otherwise the first of the residents stands
+            risen = Serves(save, Fate.James);
+            if (risen) Post(Mate("james-ti", 1f), 0.72f, 1.35f, 0.32f);
             // Tigris stands between Silas and him, near enough to whisper. Unity puts her together when it opens; until then her place is empty.
-            if (catalog.Person("Tigris") != null)
+            if (catalog.Person("Tigris") != null && Serves(save, Fate.Tigris))
             {
                 var tigris = PrologueActor.Cast("Tigris", new WandererLook { callsign = "TIGRIS", species = Species.Human, gender = Gender.Female, person = "Tigris" }, catalog, set.transform);
                 tigris.Body.WearCape(false);
@@ -195,6 +240,17 @@ namespace Nostravector
             }
         }
 
+        /// <summary>Thomas Hawthorne in his black cape.</summary>
+        public static PrologueActor Himself(SpeciesCatalog catalog, Transform set)
+        {
+            var who = PrologueActor.Cast("Thomas Hawthorne", Hawthorne(catalog), catalog, set);
+            who.Body.WearCape(true);
+            // The one everybody wears is torn at the hem. His is whole.
+            who.Body.WearCape(Resources.Load<GameObject>("Menu/HawthorneCape").GetComponentInChildren<MeshFilter>(true).sharedMesh);
+            who.Body.DyeCape(Cape);
+            return who;
+        }
+
         static WandererLook Hawthorne(SpeciesCatalog catalog)
         {
             var wardrobe = catalog[Species.Human].maleWardrobe;
@@ -211,10 +267,10 @@ namespace Nostravector
         void Muster(ExpeditionSave save)
         {
             var now = System.DateTime.UtcNow;
-            var those = (save?.residents ?? new List<Resident>()).Where(r => Loyalists.Drawn(r.look.species, r.personality) == Cause.Imperia).OrderByDescending(r => Residents.Level(r, now)).ThenBy(r => r.id).Take(Most).ToList();
+            var those = (save?.residents ?? new List<Resident>()).Where(r => Loyalists.Drawn(r.look.species, r.personality) == Cause.Imperia).OrderByDescending(r => Residents.Level(r, now)).ThenBy(r => r.id).Take(Many).ToList();
 #if UNITY_EDITOR
             // Tools > Nostravector > Preview Hawthorne's menu: all of them at their peak, and made-up ones in the places that are left
-            if (Peak) for (int n = 0; those.Count < Most; n++) those.Add(Loyalists.Follower(n, Levels.Top, stage.Catalog));
+            if (Peak) for (int n = 0; those.Count < Many; n++) those.Add(Loyalists.Follower(n, Levels.Top, stage.Catalog));
 #endif
             string who = string.Join("\n", those.Select(r => $"{r.id} {JsonUtility.ToJson(r.look)} {r.held} {string.Join(",", r.worn ?? new List<string>())}"));
             if (who == mustered) return;
@@ -241,7 +297,7 @@ namespace Nostravector
             var actor = PrologueActor.Cast(Speech.Name(r.look.callsign), r.look, catalog, set.transform);
             actor.Body.WearCape(false);
             if (r.worn != null && r.worn.Exists(w => !string.IsNullOrEmpty(w))) Armoury.Dress(actor, r.look, catalog, r.worn);
-            var at = Ranks[sworn.Count];
+            var at = Ranks[sworn.Count + (risen ? 1 : 0)];
             string arms = Arms.For(r, new Personality(r), Peak ? Levels.Top : Residents.Level(r, System.DateTime.UtcNow));
             // On the left a long pole would stand in the title
             if (at.x < -0.5f && Arms.Of(arms).grip is Grip.Scythe or Grip.Spear or Grip.Naginata) arms = null;
@@ -287,7 +343,7 @@ namespace Nostravector
                 shown = 0;
                 letterIn = 0f;
                 stays = 3.6f + 0.03f * saying.Length;
-                signed.text = "\u2014 Thomas Hawthorne";
+                signed.text = orions ? "\u2014 Orion Mascar, Grand Imperarch" : "\u2014 Thomas Hawthorne";
                 line.style.opacity = signed.style.opacity = 1f;
                 float takes = 0f;
                 foreach (char c in saying) takes += After(c);
