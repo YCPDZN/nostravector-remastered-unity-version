@@ -195,6 +195,19 @@ namespace Nostravector
                 if (!skipped_) yield return Growls(theirs, (t, _) => Shoots(at + new Vector3(0.7f, 1.4f, 2.0f - 0.05f * t), at + new Vector3(0f, 1.48f, 0f), 36f), c.file.name.ToUpperInvariant(), c.who.actor);
             }
             if (pont == null) yield break;
+            // And the last word is for the one who believed in him
+            if (!skipped_ && save.station.CroxianSpared && party?.Mate("orion") is Companion old)
+            {
+                Vector3 o = old.who.at;
+                float side = o.x > feet.x ? 1f : -1f;
+                // Closer once he gets to what he should have done
+                yield return Growls(Commons.Orion, (t, _) =>
+                {
+                    if (t < 7.7f) Shoots(o + new Vector3(side * 0.9f, 1.45f, 2.3f - 0.05f * t), o + new Vector3(0f, 1.45f, 0f), 36f);
+                    else Shoots(o + new Vector3(side * 0.25f, 1.52f, 1.45f - 0.03f * (t - 7.7f)), o + new Vector3(0f, 1.55f, 0f), 32f);
+                }, old.file.name.ToUpperInvariant(), old.who.actor);
+            }
+            if (pont == null) yield break;
             yield return Divides(true);
         }
 

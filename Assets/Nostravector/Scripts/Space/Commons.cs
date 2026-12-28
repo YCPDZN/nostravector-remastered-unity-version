@@ -53,6 +53,8 @@ namespace Nostravector
             A(3, "Dictator. That is what they call me out there, when they think I cannot hear it. And do you know what? They are right. I am a dictator. And I enjoyed it. Every last minute of it."),
             A(4, "I left you to die in that pod. I gave your eulogy from this chair, with real tears down my face, and then I went home and laughed until I was sick. I enjoyed that most of all.")
         };
+        /// <summary>What Orion Mascar has to say to him after those two, for whoever spared his son and still has him along. The words are the user's.</summary>
+        public static readonly Crypt.Line Orion = new Crypt.Line { text = "I used to drag strangers out of burning wrecks. I used to believe everyone deserved another chance. I should have left them there. Perhaps then I would have learned what you are sooner.", at = "Commons/Orion_1" };
         /// <summary>To the two who opened the way in for them, if they have come along, and what they say to that.</summary>
         public static readonly Crypt.Line
             ToTigris = A(5, "Tigris. So you are the rat that has been tearing pages out of my file. I will have that tongue in a jar by morning."),
