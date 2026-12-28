@@ -461,13 +461,13 @@ namespace Nostravector
             pen.Shine(m.glow).Box(0f, 0f, 0.106f, 0.047f, 0.060f, 0.009f);
         }
 
-        /// <summary>The blade of light from where it leaves the hilt: white inside, its own colour around that.</summary>
+        /// <summary>The blade of light from where it leaves the hilt: nearly white inside, its own colour around that.</summary>
         public static void Light(Pen pen, Matter m)
         {
             pen.At(Vector3.zero).Shine(m.glow);
             Shaft(pen, 0.0105f, 0.024f, 0f, Beam);
             bool dark = m.id == "darkness";
-            pen.Shine(dark ? new Color(0.05f, 0f, 0.01f) : new Color(0.88f, 0.96f, 1f));
+            pen.Shine(dark ? new Color(0.05f, 0f, 0.01f) : Color.Lerp(m.glow, Color.white, 0.45f));
             Shaft(pen, 0.0125f, dark ? 0.0165f : 0.0105f, 0.01f, Beam - 0.05f);
         }
 

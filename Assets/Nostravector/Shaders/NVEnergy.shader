@@ -29,16 +29,16 @@ Shader "Nostravector/Energy"
             V vert(A i) { V o; o.ws = TransformObjectToWorld(i.pos.xyz); o.cs = TransformWorldToHClip(o.ws); o.n = TransformObjectToWorldNormal(i.n); o.c = i.c; o.uv = i.uv; return o; }
             half4 frag(V i) : SV_Target
             {
-                if (_Kind > 1.5) return half4(_Hot.rgb * _Power, 0);
+                if (_Kind > 1.5) return half4(NVCalm(_Hot.rgb * _Power), 0);
                 if (_Kind > 0.5)
                 {
                     float edge = saturate(1.0 - abs(i.uv.y * 2.0 - 1.0));
-                    return half4(lerp(_Cool.rgb, _Hot.rgb, edge * edge) * edge * i.c.a * _Power, 0);
+                    return half4(NVCalm(lerp(_Cool.rgb, _Hot.rgb, edge * edge) * edge * i.c.a * _Power), 0);
                 }
                 float t = i.c.r, face = abs(dot(normalize(i.n), normalize(_WorldSpaceCameraPos - i.ws)));
                 float flick = 0.65 + 0.7 * NVNoise(float3(i.ws.xz * 22.0, i.ws.y * 9.0 + _Time.y * 34.0));
                 float body = pow(face, 1.6) * pow(1.0 - t, 1.5) * flick, core = pow(face, 5.0) * pow(1.0 - t, 3.5) * 2.2;
-                return half4((lerp(_Hot.rgb, _Cool.rgb, saturate(t * 1.6)) * body + _Hot.rgb * core) * _Power, 0);
+                return half4(NVCalm((lerp(_Hot.rgb, _Cool.rgb, saturate(t * 1.6)) * body + _Hot.rgb * core) * _Power), 0);
             }
             ENDHLSL
         }

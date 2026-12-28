@@ -668,8 +668,8 @@ namespace Nostravector.EditorTools
 
             Add<Tonemapping>(profile).mode.Override(TonemappingMode.ACES);
             var bloom = Add<Bloom>(profile);
-            bloom.threshold.Override(1.05f);
-            bloom.intensity.Override(0.55f);
+            bloom.threshold.Override(1.1f);
+            bloom.intensity.Override(0.30f);
             bloom.scatter.Override(0.72f);
             bloom.tint.Override(new Color(0.90f, 0.94f, 1f));
             bloom.highQualityFiltering.Override(true);

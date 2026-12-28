@@ -81,4 +81,11 @@ void NVFacingBasis(float3 center, out float3 r, out float3 u, out float3 f)
     r = normalize(cross(float3(0, 1, 0), -f));
     u = cross(-f, r);
 }
+// Whatever shines keeps its colour. Without a limit the brightest of it turns white, and the bloom smears that over everything around it.
+half3 NVCalm(half3 c)
+{
+    half most = max(c.r, max(c.g, c.b));
+    return most > 0.8 ? c * ((0.8 + (most - 0.8) * 0.12) / most) : c;
+}
+
 #endif
