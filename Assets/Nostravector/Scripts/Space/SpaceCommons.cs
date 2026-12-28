@@ -112,11 +112,46 @@ namespace Nostravector
         {
             session += dt;
             int by = pont.phase >= 3 ? 3 : pont.phase == 2 ? 2 : pont.health < pont.most * 0.88f || session > 13f ? 1 : 0;
+            Gloats_(dt);
+            // He opens the House before he calls anybody into it
+            if (session < 5f && (by == 1 || by == resumed)) return;
             if (by <= called_ || pont.does is not (Pont.Does.Stalks or Pont.Does.Rests or Pont.Does.Howls)) return;
             called_ = by;
-            // The other two times he has said so already, and stands there shouting
-            if (by == 1) { Stills(); Roars(Commons.Calls); pont.sudden = false; pont.Set(Pont.Does.Howls); }
+            holds_ = Mathf.Max(holds_, 6f);
+            // The other two times he has said so already, and stands there shouting. Not when they have come back for more
+            if (by == 1 || by == resumed) { Stills(); Roars(by == 1 ? Commons.Calls : by == 2 ? Commons.Second : Commons.Third); pont.sudden = false; pont.Set(Pont.Does.Howls); }
+            resumed = 0;
             StartCoroutine(Answers(Guard_[by - 1], by));
+        }
+
+        /// <summary>What is left of what he has to shout, how long the last one still takes, and how long until the next.</summary>
+        readonly List<int> unsaid = new List<int>();
+        float gloating, holds_;
+        bool gloated;
+        /// <summary>The part of the fight that they came back to, until he has called for the guard in it. 0 for none.</summary>
+        int resumed;
+
+        /// <summary>Between the calls for the guard he does not keep his mouth shut either.</summary>
+        void Gloats_(float dt)
+        {
+            gloating = Mathf.Max(0f, gloating - dt);
+            // Not before the first call, and not over himself
+            if (called_ < 1 || resumed > 0 || gloating > 0f || voice_.isPlaying) return;
+            holds_ -= dt;
+            if (holds_ > 0f || pont.does is not (Pont.Does.Stalks or Pont.Does.Rests)) return;
+            if (unsaid.Count == 0)
+            {
+                for (int i = gloated ? 0 : 1; i < Commons.Gloats.Length; i++) unsaid.Add(i);
+                for (int i = unsaid.Count - 1; i > 0; i--) { int j = Random.Range(0, i + 1); (unsaid[i], unsaid[j]) = (unsaid[j], unsaid[i]); }
+                // The next one is the last of these
+                if (!gloated) unsaid.Add(0);
+                gloated = true;
+            }
+            var line = Commons.Gloats[unsaid[unsaid.Count - 1]];
+            unsaid.RemoveAt(unsaid.Count - 1);
+            Roars(line);
+            gloating = voice_.isPlaying && voice_.clip != null ? voice_.clip.length : 1f + line.text.Length * 0.055f;
+            holds_ = unsaid.Count == 0 ? 22f : Random.Range(8f, 12f);
         }
 
         /// <summary>The doors fly open, and in they come, one behind the other.</summary>
@@ -254,9 +289,13 @@ namespace Nostravector
                 Stirs();
                 yield break;
             }
-            called_ = 0; session = 0f;
             pont.actor.Wield(President.arms);
             Squares();
+            // Somebody who has fallen goes on where they were, and does not get the first two calls on top of the third
+            pont.phase = pont.health < pont.most * 0.32f ? 3 : pont.health < pont.most * 0.64f ? 2 : 1;
+            called_ = pont.phase - 1; session = 0f;
+            resumed = pont.phase > 1 ? pont.phase : 0;
+            gloating = 0f; holds_ = 5f;
             Roars(Commons.Begins);
             chase_ ??= Resources.Load<AudioClip>("Ferry/Chase");
             if (chase_ != null) { AudioDirector.Instance?.Haunt(chase_, 0.8f); AudioDirector.Instance?.FadeMusic(0.72f, 0.6f); }

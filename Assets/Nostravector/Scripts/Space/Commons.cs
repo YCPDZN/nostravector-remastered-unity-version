@@ -53,6 +53,18 @@ namespace Nostravector
             A(3, "Dictator. That is what they call me out there, when they think I cannot hear it. And do you know what? They are right. I am a dictator. And I enjoyed it. Every last minute of it."),
             A(4, "I left you to die in that pod. I gave your eulogy from this chair, with real tears down my face, and then I went home and laughed until I was sick. I enjoyed that most of all.")
         };
+        /// <summary>
+        /// What he shouts while he fights: the first one first, and the others in any order. That one, the Catharsis, Hak and Silas are the user's.
+        /// </summary>
+        public static readonly Crypt.Line[] Gloats =
+        {
+            A(14, "Carax will be mine! Not the Catharsis! Not the Grek! MINE!"),
+            A(15, "You came back from the dead, and you brought the Catharsis with you, just to kill me! I am FLATTERED!"),
+            A(16, "Did Hak send you to overthrow me? Did Silas? HA! Neither of them could overthrow a chair!"),
+            A(17, "The children out there sing my name before they are allowed to eat! And I picked the tune!"),
+            A(18, "Go on, bleed on my carpet! I will make your friends lick it clean!"),
+            A(19, "I buried you once, and they thanked me for it! I will bury you again, and sell them the tickets!")
+        };
         /// <summary>What Orion Mascar has to say to him after those two, for whoever spared his son and still has him along. The words are the user's.</summary>
         public static readonly Crypt.Line Orion = new Crypt.Line { text = "I used to drag strangers out of burning wrecks. I used to believe everyone deserved another chance. I should have left them there. Perhaps then I would have learned what you are sooner.", at = "Commons/Orion_1" };
         /// <summary>To the two who opened the way in for them, if they have come along, and what they say to that.</summary>

@@ -63,7 +63,7 @@ Ask the user before building the part in question, not all at once:
 
 ## Still open
 
-- Everything said in the House of Commons is recorded (`Resources/Commons`). The user wants Ancin vile in there, calling himself a dictator to their face and saying that he enjoyed it. Orion Mascar answers him (`Commons.Orion`, the user's words), only if he is alive and Croxian was spared.
+- Everything said in the House of Commons is recorded (`Resources/Commons`), apart from what he shouts during the fight: `Ancin_14` to `Ancin_19` (`Commons.Gloats`), asked for as DARIUS14 to 19. The user wants Ancin vile in there, calling himself a dictator to their face and saying that he enjoyed it. Orion Mascar answers him (`Commons.Orion`, the user's words), only if he is alive and Croxian was spared.
 
 - Malia's scene, the plan and the House of Commons have been tested and drawn with stand-ins, never watched in Unity: Tools > Nostravector > MC Irie's plan.
 - The fights with Orion Mascar have only been played by a bot, never watched in Unity: Tools > Nostravector > The vengeful Mascar. How hard he hits and how long he lasts are at the top of `MascarFight.cs` (`Afoot_`, `Hull_`, `Blow`, `Shot`).
