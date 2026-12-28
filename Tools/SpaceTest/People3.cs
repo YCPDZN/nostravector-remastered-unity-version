@@ -37,7 +37,7 @@ public class FrontierView{public bool SkipTapped=>false;public void Skip(bool on
  public void Gain(string t,bool good=true){gains.Add(t);L((good?"+ ":"- ")+t);}public void Notice(string a,string b,float s){notes.Add(a+" / "+b);L($"## {a} / {b}");}
  public void Word(string t,float s,Color? c=null){words.Add(t);}public void Hurt(Vector3 a,int n,Blow b){blows++;}public void Pain(float f){}public void Hold(string w,int h,int m){health=h;most=m;}
  public void Duel(string n,float a,float b,float c,float d,Vector3 at,bool l,bool now,bool open,Camera v,int x=0,int y=0){dueling=true;foe=n;theirs=a;mine=c;locked=l;}
- public string said="",speaker;public Builder plan;public string why;public void Plan(Builder b)=>plan=b;public void PlanSays(string w){why=w;L("plan: "+w);}public void Speak(string n)=>speaker=n;public void Type(string t,int n)=>said=t;public void Hush()=>speaker=null;public void Seated(bool b){}
+ public string said="",speaker;public Builder plan;public string why;public void Plan(Builder b)=>plan=b;public void PlanSays(string w){why=w;L("plan: "+w);}public void Speak(string n,bool o=false)=>speaker=n;public void Type(string t,int n)=>said=t;public void Hush()=>speaker=null;public void Seated(bool b){}
  public void Rest(int n){rest=n;most=Math.Max(most,n+1);}public void EndDuel()=>dueling=false;public void Flare(){}public void Streak(int a,int b){}
  public void Tick(float dt,float fade,List<ResidentAgent> around,int ours,ResidentAgent t,Camera v,bool home){ticks++;}
 }

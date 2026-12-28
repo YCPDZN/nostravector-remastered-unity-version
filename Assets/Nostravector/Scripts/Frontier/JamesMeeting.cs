@@ -254,7 +254,7 @@ namespace Nostravector
                 var (his, text) = Lines[i];
                 jamesSpeaks = his;
                 Over(his ? James.actor : officer, his ? officer : James.actor, i % 4 < 2 ? 1f : -1f);
-                yield return Say(his ? "JAMES BROWN" : "ARMOURED OFFICER", text, $"Meeting/Meeting_{i + 1}", !his);
+                yield return Say(his ? "JAMES BROWN" : "ARMOURED OFFICER", text, $"Meeting/Meeting_{i + 1}");
             }
 
             // They part: the officer into the dark, James a little way on, alone.

@@ -97,7 +97,7 @@ namespace Nostravector
         /// <summary>One line, with something to see in every frame of it.</summary>
         IEnumerator Line(string who, string text, string file, Action<float> each)
         {
-            var line = StartCoroutine(Say(who, text, file, who == Caller || who == Behind || who == Unknown));
+            var line = StartCoroutine(Say(who, text, file));
             for (float t = 0f; t == 0f || speaking; t += Time.deltaTime) { each(t); yield return null; }
             yield return line;
         }

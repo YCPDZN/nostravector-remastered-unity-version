@@ -220,7 +220,7 @@ namespace Nostravector
             {
                 if (i == 1) come = true;
                 var (who, text) = Night[i];
-                var line = StartCoroutine(Say(who, text, "Ship_" + (i + 1), who == Suit));
+                var line = StartCoroutine(Say(who, text, "Ship_" + (i + 1)));
                 for (float t = 0f; t == 0f || speaking; t += Time.deltaTime)
                 {
                     All();
@@ -269,7 +269,7 @@ namespace Nostravector
             for (int i = 0; i < Noon.Length && !skipped; i++)
             {
                 var (who, text) = Noon[i];
-                var line = StartCoroutine(Say(who, text, "Coast_" + (i + 1), who == Suit));
+                var line = StartCoroutine(Say(who, text, "Coast_" + (i + 1)));
                 for (float t = 0f; t == 0f || speaking; t += Time.deltaTime)
                 {
                     Heat();
