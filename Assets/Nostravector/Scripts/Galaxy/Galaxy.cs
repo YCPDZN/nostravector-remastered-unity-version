@@ -124,10 +124,12 @@ namespace Nostravector
         static Dictionary<string, Color32> dyed = new Dictionary<string, Color32>();
         /// <summary>Flags that have changed hands because of the player, by world and by system, and the colours of realms that the story does not know (Diplomacy.cs).</summary>
         public static void Fly(Dictionary<object, string> flags, Dictionary<string, Color32> colours) { flown = flags; dyed = colours; }
+        /// <summary>By which chapter the flags go for whoever is played: 3 until the two years are over, whatever chapter it says (Diplomacy.cs).</summary>
+        public static int Now = 3;
         internal static string Flown(object at) => flown.TryGetValue(at, out string flag) ? flag : null;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { flown = new Dictionary<object, string>(); dyed = new Dictionary<string, Color32>(); }
+        static void ResetStatics() { flown = new Dictionary<object, string>(); dyed = new Dictionary<string, Color32>(); Now = 3; }
 
         /// <summary>The name of the realm alone, without what is said about it.</summary>
         public static string Realm(string flag) { int end = flag.IndexOf(" \u00b7 ", StringComparison.Ordinal); return end < 0 ? flag : flag.Substring(0, end); }

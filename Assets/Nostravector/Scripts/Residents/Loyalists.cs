@@ -38,7 +38,7 @@ namespace Nostravector
             if (!Rising) return;
             foreach (var (side, id) in Realms)
             {
-                if (!(Faction.Get(id) is Faction f) || !f.Lives(Mathf.Clamp(chapter, 3, 5), story)) continue;
+                if (!(Faction.Get(id) is Faction f) || !f.Lives(chapter == 4 && story != null && !story.timeSkip ? 3 : Mathf.Clamp(chapter, 3, 5), story)) continue;
                 var terms = state?.treaties?.Find(t => t.with == id)?.terms ?? Terms.None;
                 if (terms is Terms.Destroyed or Terms.Crushed or Terms.Subjugated && !Warring(state, id)) continue;
                 there.Add(side);

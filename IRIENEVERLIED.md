@@ -19,6 +19,8 @@ Written on 27 December 2026, and kept up to date part by part.
 - Part 7, in their words: "the weapon you are supposed to get are anti carapace weapons, remember when you couldn't hit the catharsis alien on the ship, that's why. you need to get a rifle, one of the best in the game". Sneak in, fight out. Nobody in particular fights them there: the Catharsis say that they ambushed the ship. The real Ancin leads the HFOS again as their puppet, and Nox Imperia is their puppet as well; both are called into the wars that they declare.
 - The Jewel of Archamus jumps further and gets more out of a warp cell than any other ship: 30,000 light years, 10,000 to a cell (`Decks.OfArchamus`, `ShipDesign.perCell`).
 
+- Who rules from where, in their words (`Diplomacy.Capital`, `Diplomacy.Seat`; `sim3.dll capitals` checks it): Grek: Carax, and Archiostal in IV and V, led by Archamus and Am-Grek together. Order: Archiostal, gone after the two years. Catharsis: Ulmira I, and after the two years the whole core is theirs, red on the map. Timpur: Timpur Prime. Erisian: Eris, except while Terra Imperia has it. Federation: Earth, then Mars, then landless, then Earth again once Hawthorne is dead, as a puppet of the Catharsis from Chapter IV on until the real Ancin is home. Terra Imperia: Mercury, or wherever Orion is. Nox Imperia: Venus, then Mercury. The realms count the two years as the beginning of Chapter IV (`Diplomacy.ChapterOf`, `Galaxy.Now`).
+
 ## The outline of Chapter IV
 
 The names are the user's. "Browser" is `index.html` in `YCPDZN/nostravector-remastered`, with the line where to begin reading.

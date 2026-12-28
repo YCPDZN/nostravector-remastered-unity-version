@@ -39,7 +39,7 @@ namespace Nostravector
         /// <summary>On foot in one of them.</summary>
         Metropolis Strolls_in { get { var (m, b, far) = GreatCity(); return m != null && b == on && doing == Doing.Ashore && far < m.reach + 130f ? m : null; } }
         /// <summary>Whether somebody else has taken it since: Carax, once the Catharsis is there.</summary>
-        bool Fallen(Metropolis m, Heavens.Body b) => m.style == Metropolis.Style.Grek && (b.world.Flag(save.chapter) ?? "").Contains("Catharsis");
+        bool Fallen(Metropolis m, Heavens.Body b) => m.style == Metropolis.Style.Grek && (b.world.Flag(Galaxy.Now) ?? "").Contains("Catharsis");
 
         /// <summary>Every frame, once it is known where the middle of the scene is.</summary>
         void Cities(float dt)

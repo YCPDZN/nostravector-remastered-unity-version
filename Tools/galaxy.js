@@ -66,6 +66,14 @@ const systems = SYSTEMS.filter(S => !S.galaxy).map(S => {
   };
 });
 
+// Where this game differs, in the user's words: the Catharsis rule from Ulmira I, and the Grek from Archiostal once Carax is lost
+const at = (s, w) => systems.find(S => S.id === s).worlds.find(W => W.id === w);
+const sgra = systems.find(S => S.id === 'sgra');
+Object.assign(at('sgra', 'carax'), { faction4: 'The Catharsis · taken from the Grek', faction5: 'Former Catharsis space · taken at the siege of Carax' });
+sgra.about4 = 'The black hole at the heart of the galaxy. Carax circles it, and Carax is the Catharsis’s now: they broke free of the Grek Empire and took it, with every Grek world but Malana. They rule from Ulmira I.';
+Object.assign(at('g28', 'g28-1'), { faction: 'The Catharsis · puppet of the Grek Empire · their capital', faction4: 'The Catharsis · the capital' });
+at('malana', 'archiostal').faction4 = 'The Grek Empire · the capital, led by Archamus and Am-Grek';
+
 fs.mkdirSync(path.dirname(to), { recursive: true });
 fs.writeFileSync(to, '{"systems":[\n' + systems.map(S => JSON.stringify(S)).join(',\n') + '\n]}\n');
 console.log(`${systems.length} systems, ${systems.reduce((n, S) => n + S.worlds.length, 0)} worlds and moons -> ${path.relative(process.cwd(), to)}`);
