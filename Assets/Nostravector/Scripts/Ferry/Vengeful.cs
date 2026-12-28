@@ -101,12 +101,8 @@ namespace Nostravector
 
         void Appears()
         {
-            var look = CompanionFile.Get("orion").Look(catalog);
-            look.callsign = "ORION";
-            // The crimson of Terra Imperia, trimmed in black
-            look.plate = Items.Hex(0xA3161E);
-            look.edge = Items.Hex(0x0F0F12);
-            var man = PrologueActor.Cast("Orion Mascar", look, catalog, transform);
+            // The man who walked beside them, in the armour he wore then: nothing about him has been painted over
+            var man = PrologueActor.Cast("Orion Mascar", CompanionFile.Get("orion").Look(catalog), catalog, transform);
             man.pace = 0f;
             man.terrain = (x, z) => On(new Vector3(x, player.at.y, z)).y;
             duel = new MascarFight(transform, man, Rifle())

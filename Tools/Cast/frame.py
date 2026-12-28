@@ -23,7 +23,11 @@ def read(i):
     a = j['accessors'][i]; v = j['bufferViews'][a['bufferView']]
     t = {5126: '<f4', 5123: '<u2', 5125: '<u4', 5121: 'u1'}[a['componentType']]; w = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4}[a['type']]
     return np.frombuffer(blob, t, a['count'] * w, v.get('byteOffset', 0) + a.get('byteOffset', 0)).reshape(-1, w)
+# The man inside is the Orion who came along with them (Art/Human/Head_Orion, Hair_Orion): his skin, and grey instead of nearly black
+SKIN, GREY = [200, 152, 128], [124, 119, 112]
 def paint(m, lit):
+    if m['name'].endswith('pilot head'): return SKIN
+    if m['name'].endswith('pilot beard'): return GREY
     # What shines keeps the colour it is painted with: its glow is only as strong as it was meant to be in a browser
     return [int(round(min(1, x) ** (1 / 2.2) * 255)) for x in m['pbrMetallicRoughness'].get('baseColorFactor', [1, 1, 1, 1])[:3]]
 
@@ -37,6 +41,11 @@ def outward(v, n, f):
     turned = (np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]) * n[f].sum(1)).sum(1) < 0
     f = f.copy(); f[turned] = f[turned][:, [0, 2, 1]]
     return f
+def hair(v, n, f):
+    """A pilot's head has none. The top and the back of it once more, a little further out."""
+    low, high = v.min(0), v.max(0); up = (v[f].mean(1)[:, 1] - low[1]) / (high[1] - low[1]); fore = (v[f].mean(1)[:, 2] - low[2]) / (high[2] - low[2])
+    f = f[(up > 0.73) | (up > 0.35) & (fore < 0.45)]; mid = (low + high) / 2
+    return mid + (v - mid) * [1.07, 1.06, 1.07], n, f
 parts = {}
 for i, q in enumerate(nodes):
     if 'mesh' not in q: continue
@@ -45,6 +54,9 @@ for i, q in enumerate(nodes):
         a, b = j['materials'][p['material']], k['materials'][p['material']]
         lit = max(a.get('emissiveFactor', [0])) > 0.25
         parts.setdefault((number[parent[i]], lit), []).append((read(p['attributes']['POSITION']) * mirror, read(p['attributes']['NORMAL']) * mirror, paint(a, lit), paint(b, lit), outward(read(p['attributes']['POSITION']), read(p['attributes']['NORMAL']), read(p['indices']).reshape(-1, 3))[:, [0, 2, 1]]))
+        if a['name'].endswith('pilot head'):
+            v, n, f = hair(read(p['attributes']['POSITION']), read(p['attributes']['NORMAL']), read(p['indices']).reshape(-1, 3))
+            parts[number[parent[i]], lit].append((v * mirror, n * mirror, GREY, GREY, outward(v, n, f)[:, [0, 2, 1]]))
 with open(sys.argv[3], 'wb') as o:
     o.write(struct.pack('<i', len(joints)))
     for n in joints: o.write(struct.pack('<i3f', number.get(parent.get(n), -1), *(np.array(nodes[n].get('translation', [0, 0, 0])) * mirror)))
