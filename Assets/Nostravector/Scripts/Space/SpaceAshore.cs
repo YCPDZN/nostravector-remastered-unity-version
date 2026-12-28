@@ -331,6 +331,7 @@ namespace Nostravector
             else Offers(ref offer, ref does, find == null);
             if (find == null && !AtRamp(up)) Hermit_(ref offer, ref does, toShip);
             Court_(ref offer, ref does, toShip);
+            City_(ref offer, ref does);
             if (Building) { offer = null; does = null; }
             ui.Prompt(offer);
             if (keys.use && does != null) { ui.Prompt(null); does(); }
@@ -340,6 +341,7 @@ namespace Nostravector
             HermitMark(feet);
             HomeMarks();
             Greets();
+            CityGreets();
             ShipMark(toShip);
             ui.MarksEnd();
         }

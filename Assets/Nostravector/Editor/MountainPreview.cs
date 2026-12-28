@@ -101,6 +101,14 @@ namespace Nostravector.EditorTools
         [UnityEditor.MenuItem(Loss_ + "5 Adrift", false, 4)] static void LossAdrift() => Watch("lossadrift");
         [UnityEditor.MenuItem(Loss_ + "6 Another light falls", false, 5)] static void LossLandfall() => SpacePreview.Roll(NightmareDirector.Landfall);
         [UnityEditor.MenuItem(Loss_ + "7 While you slept", false, 6)] static void LossSlept() => SpacePreview.Roll(NightmareDirector.Slept);
+        // The great cities (Scripts/Space/Metropolis.cs). In a preview the teleporters lead around one world only
+        const string City_ = "Tools/Nostravector/The great cities/";
+        [UnityEditor.MenuItem(City_ + "Alphinos", false, 0)] static void City0() => Watch("cityalphinos");
+        [UnityEditor.MenuItem(City_ + "Carax", false, 1)] static void City1() => Watch("citycarax");
+        [UnityEditor.MenuItem(City_ + "Timpur", false, 2)] static void City2() => Watch("citytimpur");
+        [UnityEditor.MenuItem(City_ + "Ulmira", false, 3)] static void City3() => Watch("cityulmira");
+        [UnityEditor.MenuItem(City_ + "Karribassa", false, 4)] static void City4() => Watch("citykarribassa");
+        [UnityEditor.MenuItem(City_ + "Citadel el Erisconos", false, 5)] static void City5() => Watch("citycitadel");
         // Down to the real Earth, anywhere (Scripts/Space/HomeWorld.cs)
         const string Earth_ = "Tools/Nostravector/Land on the Earth/";
         [UnityEditor.MenuItem(Earth_ + "The Serengeti", false, 0)] static void EarthAfrica() => Watch("earth");

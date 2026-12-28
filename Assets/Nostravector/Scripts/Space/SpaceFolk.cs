@@ -44,7 +44,7 @@ namespace Nostravector
         }
 
         /// <summary>Somebody of this place: where they stay, and what they have to say if that is their own.</summary>
-        class Dweller { public Resident who; public Vector2 at; public float roam; public float? post; public string[] lines; public int said; public Town town; public bool cape; /* dances all the time, and stays in the apartment */ public bool dances, guest; }
+        class Dweller { public Resident who; public Vector2 at; public float roam; public float? post; public string[] lines; public int said; public Town town; public bool cape; /* dances all the time, and stays in the apartment */ public Metropolis metro; public bool dances, guest; }
         readonly List<Dweller> locals = new List<Dweller>();
         /// <summary>How many the crowd holds elsewhere. In Archiostal there are more of them.</summary>
         int busy_;
@@ -226,7 +226,7 @@ namespace Nostravector
         /// <summary>On a square: whoever lives in the towns nearby. Called every other second.</summary>
         void Townsfolk()
         {
-            for (int i = locals.Count - 1; i >= 0; i--) if (!towns.Contains(locals[i].town) || Away(locals[i].town) > 170f) locals.RemoveAt(i);
+            for (int i = locals.Count - 1; i >= 0; i--) if (locals[i].metro == null && (!towns.Contains(locals[i].town) || Away(locals[i].town) > 170f)) locals.RemoveAt(i);
             foreach (var t in towns)
             {
                 if (Away(t) > 130f || locals.Exists(l => l.town == t)) continue;
@@ -246,8 +246,8 @@ namespace Nostravector
         {
             if (cave != null) return new List<(Resident, Vector2, float)>();
             if (decks != null) return Crowding();
-            if (inside == null) Townsfolk();
-            var here_ = locals.Where(l => !ambush.Has(l.who) && Town_(l.who.id) == null && (!Ours.Has(l.who.id) || talkingTo?.who.id == l.who.id && !Ours.Follows(l.who.id))).Where(l => !InPrecincts || (l.at - Flat(feet)).sqrMagnitude < 46f * 46f).Select(l => (l.who, l.at, l.roam)).ToList();
+            if (inside == null) { Townsfolk(); Citizenry(); }
+            var here_ = locals.Where(l => !ambush.Has(l.who) && Town_(l.who.id) == null && (!Ours.Has(l.who.id) || talkingTo?.who.id == l.who.id && !Ours.Follows(l.who.id))).Where(l => !InPrecincts && l.metro == null || (l.at - new Vector2(feet.x, feet.z)).sqrMagnitude < 46f * 46f).Select(l => (l.who, l.at, l.roam)).ToList();
             if (inside != null)
                 foreach (var (who, spot, there) in Tenants)
                     if (there && !ambush.Has(who) && !lives.Follows(who) && !Helps(who)) here_.Add((who, spot, 7f));

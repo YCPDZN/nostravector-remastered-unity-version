@@ -20,6 +20,7 @@ namespace Nostravector
         readonly bool mons;
         /// <summary>A base that is fought in under the open sky.</summary>
         readonly Bastion base_;
+        readonly Metropolis metro;
         /// <summary>And on Eris the Citadel stands on level ground.</summary>
         readonly bool court;
         /// <summary>The level ground of Karribassa is on this one.</summary>
@@ -41,6 +42,7 @@ namespace Nostravector
             court = world.id == "eris";
             capital = world.id == Karribassa.World;
             base_ = capital ? null : Bastion.On(world.id);
+            metro = Metropolis.On(world.id);
             seed = unchecked((uint)world.seed * 2654435761u) | 1u;
             gas = world.kind == "gas";
             air = world.atmosphere.Length > 0 || gas;
@@ -195,6 +197,7 @@ namespace Nostravector
                 metres += near * (1.7f + 2.6f * range) * (wet ? Step(-2f, 6f, metres) : 1f);
             }
             if (base_ != null) metres = base_.Raise(p, metres);
+            if (metro != null) metres = metro.Raise(p, metres);
             return mons ? Olympus.Raise(p, metres) : court ? Erisconos.Raise(p, metres) : capital ? Siege.Raise(p, Karribassa.Raise(p, metres)) : metres;
         }
 

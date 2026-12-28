@@ -77,6 +77,34 @@ public static partial class Run3{
   Set("feet",new Vector3(0,0,-6));Secs(.4f);d.StartCoroutine((System.Collections.IEnumerator)typeof(SpaceDirector).GetMethod("TakeOff",B).Invoke(d,null));Secs(9);Must(Doing=="Flies","out: "+Doing);
  }
 
+ /// <summary>Where the sun stands over each of the great cities, for longitudes all round.</summary>
+ static void Suns_(){foreach(var m in Metropolis.All.Where(x=>x.own)){In(m.system);var b=W(m.world);var sun=-(Vector3)(float3)math.normalize(b.at);Console.WriteLine($"{m.name}: now {Mathf.Asin(Vector3.Dot(m.way,sun))*Mathf.Rad2Deg:0} degrees, radius {b.radius} for {m.radius}; "+string.Join(" ",Enumerable.Range(0,18).Select(i=>{var q=Terra.Direction(m.latitude,i*20-180);return $"{i*20-180}:{Mathf.Asin(Vector3.Dot(((Vector3)(float3)q).normalized,sun))*Mathf.Rad2Deg:0}";})));}}
+
+ /// <summary>All six: arriving by teleporter, who is there, what stands in the way, the stalls, the gate that is kept, and the way there by ship.</summary>
+ static void Cities_(string only){
+  foreach(var m in Metropolis.All.Where(x=>only==""||x.id==only)){
+   Console.WriteLine("== "+m.name);var watch=System.Diagnostics.Stopwatch.StartNew();ComesTo(m,m.gate.x,m.gate.y,0);var b=W(m.world);
+   Must(Doing=="Ashore","on foot: "+Doing);Must(RootOf_(m)!=null,"it stands there");Must(Mathf.Abs(b.radius-m.radius)<1,"radius "+b.radius);
+   var town=Get<object>("haunt");
+   var pads=(IEnumerable<object>)((System.Collections.IEnumerable)Of__<object>(Of__<object>(town,"town"),"Sites")).Cast<object>();var pad=pads.FirstOrDefault(v=>Of__<Site>(v,"site").id=="city:"+m.id);Must(pad!=null,"its teleporter");
+   if(pad!=null){float far=Vector3.Distance(Of__<Vector3>(pad,"at"),Get<Vector3>("feet"));Must(far<4,$"they stand {far:0.0} m from it");}
+   Must(save.space.gates.Any(g=>g.name==m.name),"it is kept: "+string.Join(", ",save.space.gates.Select(g=>g.name)));
+   Secs(4);var here=Get<ResidentCrowd>("crowd").Around;Must(here.Count>=5,$"{here.Count} people about: "+string.Join(", ",here.Select(a=>a.who.look.species+(a.who is Stranger s&&s.trade!=null?" "+s.trade:"")).Take(12)));
+   if(!m.own)continue;
+   var root=RootOf_(m);int inside=0,tried=0;var luck=new System.Random(4);
+   for(int i=0;i<400;i++){float a=(float)luck.NextDouble()*6.283f,r=m.plaza+(m.reach-m.plaza)*(float)luck.NextDouble();var q=new Vector3(Mathf.Cos(a)*r,0,Mathf.Sin(a)*r);var w=q;tried++;if(m.Around(ref w,.3f)){inside++;var z=w;for(int k=0;k<5&&m.Around(ref z,.3f);k++);if(m.Around(ref z,.3f))Console.WriteLine($"  caught at {q}");}}
+   Console.WriteLine($"  {inside} of {tried} spots are in a house");
+   int free=0,all=0;for(float z=m.plaza-6;z<m.Pad;z+=1){var q=new Vector3(6.2f,0,z);all++;if(!m.Around(ref q,.3f))free++;}Must(free>all*.8f,$"the avenue is free on {free} of {all} metres");
+   int stall=0;foreach(var p in m.Stalls()){Set("feet",Ground0(root.TransformPoint(new Vector3(p.x-Mathf.Sign(p.x)*2.6f,0,p.y))));Secs(.3f);if((Ui.prompt??"").Contains("stall"))stall++;else Console.WriteLine($"  at {p}: {Ui.prompt}");}Must(stall==6,$"{stall} of 6 stalls sell");
+   // And by ship
+   In(m.system);var near=W(m.world);var up=m.At(m.reach+400);Here=near.at+(double3)(float3)up*(double)(near.radius+300);Heading=Quaternion.LookRotation((Vector3)(float3)math.normalize(near.at+(double3)(float3)m.way*(double)(near.radius+60)-Here),up);Still();Secs(1);System.Threading.Thread.Sleep(900);Secs(.5f);Must((Ui.prompt??"").Contains(m.name),"from the air: "+Ui.prompt);
+   Here=near.at+(double3)(float3)m.way*(double)(near.radius+m.level+50);Still();Secs(.3f);var off=(Vector3)(float3)(Here-(near.at+(double3)(float3)m.way*(double)(near.radius+m.level)));Must(Vector3.ProjectOnPlane(off,m.way).magnitude>8,"nobody flies through what stands in the middle: "+Vector3.ProjectOnPlane(off,m.way).magnitude);
+   Here=near.at+(double3)(float3)up*(double)(near.radius+260);Still();Secs(.5f);Press(Keyboard.current.eKey);Secs(14,null,()=>Doing=="Ashore");Must(Doing=="Ashore","landed: "+Doing);if(Doing=="Ashore"){Secs(3);Must(((Vector3)(float3)math.normalize(Get<double3>("shipAt")-near.at)-m.At(m.Pad)).magnitude*near.radius<2,"at the spaceport");Must(Get<ResidentCrowd>("crowd").Around.Count>2,"and somebody is there");}
+   Console.WriteLine($"  {watch.Elapsed.TotalSeconds:0} s, slowest frame {worst} ms");
+  }
+ }
+ static Vector3 Ground0(Vector3 p){p.y=0;return p;} static Transform RootOf_(Metropolis m)=>(Transform)typeof(SpaceDirector).GetMethod("RootOf",B).Invoke(d,new object[]{m});
+
  /// <summary>Who of the story is in the gardens in each chapter, and what they say.</summary>
  static void Hosts_(){
   foreach(int ch in new[]{3,4,5}){In("malana",true);save.chapter=ch;if(ch>3)save.station.timeSkip=true;World.all.Clear();var s=save;Begin(s);save.chapter=ch;d.Call("Hosts");Secs(1.5f);SpaceView.Loud=true;FrontierView.Loud=false;Console.WriteLine("chapter "+ch+": "+string.Join(", ",Get<System.Collections.IList>("hosts").Cast<object>().Select(h=>Of__<string>(h,"id"))));

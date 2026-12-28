@@ -58,6 +58,16 @@ namespace Nostravector
             save.station.khazglar = false;
             save.station.company.Remove("khazglar");
             space.system = "sol";
+            if (at.StartsWith("city"))
+            {
+                var m = Array.Find(Metropolis.All, q => q.id == at.Substring(4));
+                var stands = m.own ? m.At(m.Pad) : m.id == "karribassa" ? Karribassa.At(Karribassa.Pad) : Erisconos.At(Erisconos.Pad);
+                foreach (var q in Metropolis.All) if (Galaxy.Get(q.system)?.worlds.FirstOrDefault(w => w.id == q.world) is StarWorld w_) { var way_ = q.At(q.gate.y, q.gate.x); var (la, lo) = Terra.Place((double3)(float3)way_); space.gates.Add(new Gate { system = q.system, world = q.world, name = q.name, latitude = la, longitude = lo, height = new WorldRelief(w_, Across(w_)).Height(way_) + 0.07f }); }
+                space.system = m.system; space.docked = false;
+                space.ground = new Grounded { world = m.world, x = stands.x, y = stands.y, z = stands.z, yaw = 180f };
+                Arrive(false);
+                return;
+            }
             if (at.StartsWith("earth")) { save.station.khazglar = save.station.imperarch = save.station.charon = save.station.charonMet = true; Rehearses_home(at.Substring(5)); return; }
             if (at.StartsWith("war")) { Rehearses_war(at.Substring(3)); return; }
             if (at.StartsWith("loss")) { Rehearses_loss(at.Substring(4)); return; }

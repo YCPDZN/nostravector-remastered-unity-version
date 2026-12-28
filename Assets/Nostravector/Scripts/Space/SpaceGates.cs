@@ -40,6 +40,7 @@ namespace Nostravector
                 string id = sites[i].site.id;
                 if (id.StartsWith(OfTown) && !towns.Exists(t => OfTown + t.plan.id == id)) haunt.town.Abandon(sites[i]);
             }
+            CityPad();
             foreach (var t in towns)
             {
                 string id = OfTown + t.plan.id;
@@ -141,7 +142,8 @@ namespace Nostravector
             }
             Group("YOUR OWN", Own_);
             Group("STATIONS YOU HAVE BEEN TO", space.gates.Where(g => g.hall));
-            Group("TOWNS YOU HAVE BEEN TO", space.gates.Where(g => !g.hall));
+            Group("GREAT CITIES", space.gates.Where(OfACity));
+            Group("TOWNS YOU HAVE BEEN TO", space.gates.Where(g => !g.hall && !OfACity(g)));
             if (at.site.owner.Length == 0) p.rows.Add(new CraftRow { label = "Rename this one", note = pad.text, about = "What the others call this place.", chosen = () => camping.Rename(at, pad) });
             page = Page.None;
             folk.Sheet.Show(p);
@@ -191,6 +193,7 @@ namespace Nostravector
         /// <summary>Somewhere near that teleporter where the ship can stand: level, dry, and not on anybody's roof.</summary>
         Vector3 Berth(Heavens.Body b, Gate g)
         {
+            if (PortOf(g) is Vector3 port) return port;
             var middle = (Vector3)(float3)Terra.Direction(g.latitude, g.longitude);
             var side = Vector3.Cross(middle, Mathf.Abs(middle.y) < 0.9f ? Vector3.up : Vector3.right).normalized;
             var other = Vector3.Cross(side, middle);

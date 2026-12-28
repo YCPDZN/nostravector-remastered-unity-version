@@ -257,6 +257,7 @@ namespace Nostravector
                 here = heavens.stationAt + (double3)(float3)(heavens.stationTurn * q);
                 if (speed > 60f) { Hurt(Mathf.Min(speed, Hardest) * 0.10f, true); speed = 20f; push = 0f; }
             }
+            MeetsTowers();
             foreach (var r in heavens.rocks)
             {
                 if (r.gone) continue;
@@ -384,6 +385,7 @@ namespace Nostravector
             else if (OverPost(near) is Bastion below_ && !pulsing && foes.Count == 0) { offer = $"Land before {(below_ == Bastion.Venus ? "the base of Nox Imperia" : below_.name)}"; does = () => StartCoroutine(Touch(near, below_.At(Bastion.Pad))); }
             else if (OverCourt(near) && !pulsing && foes.Count == 0) { offer = "Land at the Citadel el Erisconos"; does = () => StartCoroutine(Touch(near, Erisconos.At(Erisconos.Pad))); }
             else if (OverCity(near) && !pulsing && foes.Count == 0) { offer = "Land in Karribassa"; does = () => StartCoroutine(Touch(near, Karribassa.At(Karribassa.Pad))); }
+            else if (OverMetro(near) is Metropolis great_ && !pulsing && foes.Count == 0) { offer = $"Land at the spaceport of {great_.name}"; does = () => StartCoroutine(Touch(near, great_.At(great_.Pad))); }
             else if (near != null && Landable(near) && room < 190f && !pulsing && foes.Count == 0)
             {
                 // Only looked for now and then: it is a good deal of ground

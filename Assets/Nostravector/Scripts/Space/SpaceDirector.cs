@@ -385,6 +385,7 @@ namespace Nostravector
             Hermits();
             Flagship();
             Courts(dt);
+            Cities(dt);
             Homes(dt);
             Weathers(paused ? 0f : dt);
             heavens.Tick(here, key, inside != null, dt);
