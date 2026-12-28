@@ -544,7 +544,7 @@ namespace Nostravector.EditorTools
         [System.Serializable]
         class CastEntry
         {
-            public string id, name, title, stance, figure, model, when, needs;
+            public string id, name, title, stance, figure, model, when, needs, until;
             /// <summary>The colour of their cape. Only for models that Cape.fbx has one for; empty for none.</summary>
             public string cape;
             public int chapter;
@@ -563,7 +563,7 @@ namespace Nostravector.EditorTools
                 title = s.title, later = s.later, secret = s.secret,
                 entries = s.entries.Select(e => new Nostrapedia.Entry
                 {
-                    id = e.id, name = e.name, title = e.title, chapter = e.chapter, when = e.when, needs = e.needs, stance = e.stance, facts = e.facts, text = e.text, body = BuildCastBody(e)
+                    id = e.id, name = e.name, title = e.title, chapter = e.chapter, when = e.when, needs = e.needs, until = e.until, stance = e.stance, facts = e.facts, text = e.text, body = BuildCastBody(e)
                 }).ToArray()
             }).ToArray();
 

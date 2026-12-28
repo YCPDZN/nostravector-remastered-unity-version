@@ -107,7 +107,7 @@ namespace Nostravector
         readonly MenuItem listBack, pageBack;
         readonly VisualElement head = new VisualElement { pickingMode = PickingMode.Ignore };
         readonly ScrollView page = new ScrollView(ScrollViewMode.Vertical) { focusable = false };
-        int section, chapter;
+        int section;
         ExpeditionSave save;
         Nostrapedia.Entry[] entries = Array.Empty<Nostrapedia.Entry>();
         /// <summary>More than fit are scrolled through. On a phone the whole view does that already.</summary>
@@ -154,15 +154,15 @@ namespace Nostravector
             PageLines.Add(pageBack);
         }
 
-        public static string Chapter(Nostrapedia.Entry entry) => "Chapter " + Roman(entry.chapter);
-        public static string Notice(Nostrapedia.Entry entry) => $"Classified. This file will be declassified in {Chapter(entry)}.";
+        public static string Chapter(Nostrapedia.Entry entry) => string.IsNullOrEmpty(entry.until) ? "Chapter " + Roman(entry.chapter) : "Not met yet";
+        public static string Notice(Nostrapedia.Entry entry) => string.IsNullOrEmpty(entry.until) ? $"Classified. This file will be declassified in {Chapter(entry)}." : "Classified. This file will be declassified once you have met them.";
 
         /// <summary>One line for the main menu.</summary>
         public static string Summary(Nostrapedia files, ExpeditionSave save)
         {
-            int open = 0, total = 0, chapter = Era.Chapter(save);
+            int open = 0, total = 0;
             foreach (var s in files.sections)
-                foreach (var entry in files.Of(s, save)) { total++; if (files.IsOpen(entry, chapter)) open++; }
+                foreach (var entry in files.Of(s, save)) { total++; if (files.IsOpen(entry, save)) open++; }
             if (open == total) return "Files on the galaxy and the people in it.";
             return open == 0 ? "Files on the galaxy and the people in it. All of them are still classified." : $"Files on the galaxy and the people in it. {open} of {total} declassified.";
         }
@@ -170,7 +170,6 @@ namespace Nostravector
         public void Begin(ExpeditionSave from)
         {
             save = from;
-            chapter = Era.Chapter(save);
             for (int i = 0; i < files.sections.Length; i++) sections.Set(i, Nostrapedia.Name(files.sections[i], save), !files.IsNamed(files.sections[i], save));
             OpenSection(section);
         }
@@ -194,7 +193,7 @@ namespace Nostravector
                 bool used = i < entries.Length;
                 items[i].style.display = used ? DisplayStyle.Flex : DisplayStyle.None;
                 if (!used) continue;
-                items[i].Show(entries[i], files.IsOpen(entries[i], chapter));
+                items[i].Show(entries[i], files.IsOpen(entries[i], save));
                 Lines.Add(items[i]);
             }
             Lines.Add(listBack);
@@ -208,7 +207,7 @@ namespace Nostravector
         {
             Current = item;
             var entry = item.Entry;
-            bool open = files.IsOpen(entry, chapter);
+            bool open = files.IsOpen(entry, save);
             if (entry.body != null) stage.ShowFigure(entry.body, !open);
             Write(entry, open);
             changed();

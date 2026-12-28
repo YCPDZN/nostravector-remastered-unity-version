@@ -25,6 +25,7 @@ MonoBehaviour:
       body: {fileID: 4950958743717925362, guid: e64d56c200143a32a9ef0bbe9fe13c27, type: 3}
       when: 
       needs: 
+      until: 
       stance: Bound by oaths older than most stars. Vishara keeps her word, protects the balance and rarely takes sides, but once she does, she never breaks faith.
       facts:
       - label: Species
@@ -56,6 +57,7 @@ MonoBehaviour:
       body: {fileID: 1254619750895615680, guid: 522d122e06896e6642c0aa4ffed0d24b, type: 3}
       when: 
       needs: 
+      until: 
       stance: A tyrant who chose to become something better. Hak no longer trusts thrones or rules to make people good, so he does what is right himself, whatever the cost.
       facts:
       - label: Species
@@ -90,6 +92,7 @@ MonoBehaviour:
       body: {fileID: 3167532536285595654, guid: 7f7b91844ba0cb88fdec6f1a53cb215b, type: 3}
       when: 
       needs: ancin-loyal
+      until: 
       stance: A believer in rules made fairly and kept for everyone. Darius thinks the Federation is only worth defending if it lives up to its own laws.
       facts:
       - label: Species
@@ -118,6 +121,7 @@ MonoBehaviour:
       body: {fileID: 6840945941156229285, guid: 75e5f2ae6969dd344a6d932e82283d1d, type: 3}
       when: 
       needs: 
+      until: 
       stance: "Devout, disciplined and certain. Am-Grek follows Archamus\u2019s law to the letter, and the subjugation of the Catharsis shows that his law is not always kind."
       facts:
       - label: Species
@@ -158,6 +162,7 @@ MonoBehaviour:
       body: {fileID: 6641592090510232419, guid: d8cec2dba40f5d548b8850468985ccd3, type: 3}
       when: 
       needs: 
+      until: 
       stance: "A constitutionalist to the bone. Timpur IV keeps the Republic\u2019s laws to the letter, even the ones that bind it to Aridaxx, because he believes a law broken once is never whole again."
       facts:
       - label: Also called
@@ -197,6 +202,7 @@ MonoBehaviour:
       body: {fileID: 3934275501290431250, guid: 2fee22885d5f2cc419b41c9e4354ff6d, type: 3}
       when: 
       needs: 
+      until: 
       stance: 'Order, ranks and tribute. Flandra keeps every law on Mars, and he can afford to: he wrote them.'
       facts:
       - label: Species
@@ -231,6 +237,7 @@ MonoBehaviour:
       body: {fileID: 4348057304585483610, guid: 774ca29d234af7c43aac4f8cede01d16, type: 3}
       when: 
       needs: 
+      until: 
       stance: Himself first, his brother second, and there is no third. Flacario smiles, counts every drop, and sells it back to you.
       facts:
       - label: Species
@@ -265,6 +272,7 @@ MonoBehaviour:
       body: {fileID: 9012212659331048737, guid: b1343bc527afaeb4690ba8a4cb3d6b18, type: 3}
       when: 
       needs: 
+      until: 
       stance: Conquest, fire and an excellent memory. Horpmala respects whoever is still standing after he has hit them, and nobody else.
       facts:
       - label: Species
@@ -297,6 +305,7 @@ MonoBehaviour:
       body: {fileID: 2478697219242959986, guid: 8332ef1e8c784294897c80d8d2f2fb5f, type: 3}
       when: 
       needs: 
+      until: 
       stance: A machine-king who lost everything and kept his patience. Javek will fight beside you, and nobody, perhaps not even Javek, knows how long that will last.
       facts:
       - label: Species
@@ -335,6 +344,7 @@ MonoBehaviour:
       body: {fileID: 2416604935300575175, guid: d0ea019409c9664940d972f95579ebd7, type: 3}
       when: 
       needs: orion-loyal
+      until: 
       stance: Kind, stubborn and allergic to orders. Orion does the right thing, and he rarely asks permission first.
       facts:
       - label: Species
@@ -358,6 +368,7 @@ MonoBehaviour:
       body: {fileID: 6060319374459721324, guid: 57b973290ed34fd1ad075049ded63f79, type: 3}
       when: 
       needs: 
+      until: 
       stance: Warm, quick and stubbornly hopeful. Nico has already lost one century; she does not intend to waste this one.
       facts:
       - label: Species
@@ -383,6 +394,7 @@ MonoBehaviour:
       body: {fileID: 4743135863184553717, guid: 31468c956b3ff364a90eb7c6b7688876, type: 3}
       when: 
       needs: 
+      until: 
       stance: Loud, loyal and never off duty. If there is a crowd he will work it, and if there is none he will make one.
       facts:
       - label: Species
@@ -408,6 +420,7 @@ MonoBehaviour:
       body: {fileID: 6492559543155953790, guid: e935777df9dc353be374b01dc21befe1, type: 3}
       when: 
       needs: 
+      until: 
       stance: "Royal blood, restless heart. Nyrexia keeps her oaths, but not always her family\u2019s rules."
       facts:
       - label: Species
@@ -431,6 +444,7 @@ MonoBehaviour:
       body: {fileID: 8925287129694017613, guid: b9c00233718d6f54d806fa64827c2b12, type: 3}
       when: 
       needs: 
+      until: 
       stance: Gentle and solitary. Khazglar helps whoever climbs his mountain, but he has never once come down it to look for trouble.
       facts:
       - label: Species
@@ -462,6 +476,7 @@ MonoBehaviour:
       body: {fileID: 5993037671639164779, guid: ef5b1b2f0c89604498999cfa8a0f2302, type: 3}
       when: 
       needs: 
+      until: 
       stance: Built for work, chooses kindness. Charon has no orders telling him to be good; he simply decided to be.
       facts:
       - label: Type
@@ -487,6 +502,7 @@ MonoBehaviour:
       body: {fileID: 6682763721777684636, guid: 8e2beb37e663e3f4581042f750aa006e, type: 3}
       when: 
       needs: 
+      until: 
       stance: Duty with a heart. Once Kizna gives her loyalty, she keeps it, and she keeps you alive.
       facts:
       - label: Type
@@ -512,6 +528,7 @@ MonoBehaviour:
       body: {fileID: 8829743851770520527, guid: 2a82d31761ab138a220a35f7f0fcfc23, type: 3}
       when: 
       needs: left-james
+      until: 
       stance: "Owes you his life and resents every hour of it. James follows your orders, and nobody else\u2019s."
       facts:
       - label: Species
@@ -535,6 +552,7 @@ MonoBehaviour:
       body: {fileID: 2513727439834212385, guid: 3ca89fd6e1686c24b9d0aef5da77c336, type: 3}
       when: 
       needs: left-tigris
+      until: 
       stance: Still says little and still forgets nothing. The difference is whom she tells.
       facts:
       - label: Species
@@ -558,6 +576,7 @@ MonoBehaviour:
       body: {fileID: 6060319374459721324, guid: a087e3ebd0eceaa3df258c2e82efa32b, type: 3}
       when: 
       needs: left-malia
+      until: 
       stance: Professional to the bone. Malia used to question her orders quietly. She has stopped being quiet.
       facts:
       - label: Species
@@ -585,6 +604,7 @@ MonoBehaviour:
       body: {fileID: 1621534971002569845, guid: 9caa1c740bce1123575607ca44266b5d, type: 3}
       when: 
       needs: left-croxian
+      until: 
       stance: He believed in his soldiers more than in the cause. He has a better cause now.
       facts:
       - label: Species
@@ -616,6 +636,7 @@ MonoBehaviour:
       body: {fileID: 3019097111443849337, guid: 213fbc34df90c0a42bea50bb6ad408a7, type: 3}
       when: 
       needs: left-silas
+      until: 
       stance: He never asked why an order was given. Now he gives them, and nobody asks him either.
       facts:
       - label: Species
@@ -641,6 +662,7 @@ MonoBehaviour:
       body: {fileID: 4919040612526990685, guid: be02c3e85beb196418017c3b8254dd29, type: 3}
       when: 
       needs: 
+      until: 
       stance: Decent, curious and haunted by a family history he does not fully understand.
       facts:
       - label: Species
@@ -666,7 +688,8 @@ MonoBehaviour:
       chapter: 4
       body: {fileID: 6828533768394716196, guid: f55c2969245249642bd3bef2aaa10d3e, type: 3}
       when: after
-      needs: zark-back
+      needs: 
+      until: zark
       stance: Corruption for its own sake. Zark keeps no promises, follows no law and is never satisfied by any amount of ruin.
       facts:
       - label: Nature
@@ -695,6 +718,7 @@ MonoBehaviour:
       body: {fileID: 2416604935300575175, guid: d0ea019409c9664940d972f95579ebd7, type: 3}
       when: after
       needs: orion-reigns
+      until: 
       stance: He was left alive. Lord Zark knows what a gift that is.
       facts:
       - label: Species
@@ -722,6 +746,7 @@ MonoBehaviour:
       body: {fileID: 3167532536285595654, guid: 7f7b91844ba0cb88fdec6f1a53cb215b, type: 3}
       when: after
       needs: ancin-turned
+      until: 
       stance: "Every rule he ever wrote was for somebody else. Darius does not raise his voice, does not break his word in public, and has never once been asked who held the leash."
       facts:
       - label: Species
@@ -751,7 +776,8 @@ MonoBehaviour:
       chapter: 4
       body: {fileID: 1961885122395862682, guid: 93f2e4c850c869b469499a7496200f7c, type: 3}
       when: after
-      needs: hawthorne-back
+      needs: 
+      until: hawthorne
       stance: "Something has changed. Terra Imperia\u2019s own records no longer agree on what he is."
       facts:
       - label: Species
@@ -775,6 +801,7 @@ MonoBehaviour:
       body: {fileID: 5352285624205556761, guid: 6debb5c9bf5a4a045a757798cea1a6b5, type: 3}
       when: after
       needs: orion
+      until: 
       stance: There was a father in there once. The Catharsis kept the grief and threw the rest away.
       facts:
       - label: Species
@@ -800,6 +827,7 @@ MonoBehaviour:
       body: {fileID: 702401120923029608, guid: 249da19b6939aa44185dc3ea39383f60, type: 3}
       when: after
       needs: 
+      until: draven
       stance: "Ruin in his master\u2019s image. Draven answers to no law and no throne, only to a prince who stopped existing three hundred years ago, and to that prince\u2019s old master."
       facts:
       - label: Species
@@ -827,6 +855,7 @@ MonoBehaviour:
       body: {fileID: 3878419545345378500, guid: 8568741797542f7419f0c48b79e07de8, type: 3}
       when: after
       needs: 
+      until: tajiri
       stance: He was almost a god once, and he remembers exactly how it felt. He also remembers who took it from him.
       facts:
       - label: Species
@@ -858,6 +887,7 @@ MonoBehaviour:
       body: {fileID: 4890508959844332141, guid: 5d8b31d991666f7418e46f29de062eb5, type: 3}
       when: after
       needs: 
+      until: taravesh
       stance: He used to keep the light in the spire. He knows every prayer to Archamus by heart, and says them backwards now.
       facts:
       - label: Species
@@ -881,6 +911,7 @@ MonoBehaviour:
       body: {fileID: 2416604935300575175, guid: d0ea019409c9664940d972f95579ebd7, type: 3}
       when: before
       needs: orion-reigns
+      until: 
       stance: Hawthorne wanted order. Orion wants his son back, and will take everything else until somebody gives him that.
       facts:
       - label: Species
@@ -908,6 +939,7 @@ MonoBehaviour:
       body: {fileID: 9067639760579783673, guid: d31abd7764a18fa4198fd743f5a2ede3, type: 3}
       when: before
       needs: hawthorne-reigns
+      until: 
       stance: Order through strength. Hawthorne believes humanity needs a master, not a president, and he has always assumed the master would be him.
       facts:
       - label: Species
@@ -933,6 +965,7 @@ MonoBehaviour:
       body: {fileID: 2416604935300575175, guid: d0ea019409c9664940d972f95579ebd7, type: 3}
       when: before
       needs: orion-vengeful
+      until: 
       stance: He does not believe in Terra Imperia. He believes in what it lets him do to you.
       facts:
       - label: Species
@@ -958,6 +991,7 @@ MonoBehaviour:
       body: {fileID: 9067639760579783673, guid: d31abd7764a18fa4198fd743f5a2ede3, type: 3}
       when: before
       needs: orion-reigns
+      until: 
       stance: Order through strength. He was certain to the end, and the end came all the same.
       facts:
       - label: Species
@@ -983,6 +1017,7 @@ MonoBehaviour:
       body: {fileID: 3019097111443849337, guid: 213fbc34df90c0a42bea50bb6ad408a7, type: 3}
       when: before
       needs: stays-silas
+      until: 
       stance: Loyal to Hawthorne before anything else. Silas does not ask why an order was given, only how soon it has to be done.
       facts:
       - label: Species
@@ -1008,6 +1043,7 @@ MonoBehaviour:
       body: {fileID: 8829743851770520527, guid: 2a82d31761ab138a220a35f7f0fcfc23, type: 3}
       when: before
       needs: stays-james
+      until: 
       stance: Faithful to the order, never to people. James keeps his oaths to Terra Imperia and none of the promises he made to you.
       facts:
       - label: Species
@@ -1030,6 +1066,7 @@ MonoBehaviour:
       body: {fileID: 2063547278204863061, guid: 7b703d0143050f1779d8d6cfe4ad58e6, type: 3}
       when: before
       needs: 
+      until: 
       stance: "Patient, proud and done waiting. Alexia believes Eris has slept behind her sister\u2019s caution for long enough."
       facts:
       - label: Species
@@ -1055,6 +1092,7 @@ MonoBehaviour:
       body: {fileID: 2513727439834212385, guid: 3ca89fd6e1686c24b9d0aef5da77c336, type: 3}
       when: before
       needs: stays-tigris
+      until: 
       stance: "Says little and forgets nothing. Tigris trusts Hawthorne\u2019s cause, her own people, and nobody she has not had followed."
       facts:
       - label: Species
@@ -1077,6 +1115,7 @@ MonoBehaviour:
       body: {fileID: 6060319374459721324, guid: a087e3ebd0eceaa3df258c2e82efa32b, type: 3}
       when: before
       needs: stays-malia
+      until: 
       stance: Professional to the bone. Malia follows orders well and questions them quietly.
       facts:
       - label: Species
@@ -1101,6 +1140,7 @@ MonoBehaviour:
       body: {fileID: 1621534971002569845, guid: 9caa1c740bce1123575607ca44266b5d, type: 3}
       when: before
       needs: stays-croxian
+      until: 
       stance: Duty first. Croxian believes in his soldiers more than in the cause they fight for.
       facts:
       - label: Species
@@ -1129,6 +1169,7 @@ MonoBehaviour:
       body: {fileID: 1253160404785422993, guid: 3609a6d4c17a2e048918b7cbafd01f9b, type: 3}
       when: before
       needs: 
+      until: 
       stance: The heart they are given does not tire. Neither does the hatred that comes with it.
       facts:
       - label: Species
@@ -1154,6 +1195,7 @@ MonoBehaviour:
       body: {fileID: 5682494166279587835, guid: e10372cf496c4a04986d6fb6913e8b54, type: 3}
       when: before
       needs: 
+      until: 
       stance: She sings while she fights. The ones who have heard the end of the song are not available for comment.
       facts:
       - label: Species
@@ -1180,6 +1222,7 @@ MonoBehaviour:
       body: {fileID: 5085478171063963767, guid: b830e9c8331982ac7cddc7e5f589fb24, type: 3}
       when: 
       needs: 
+      until: 
       stance: Order, mercy and guidance. Archamus asks his followers to do good by the rules he gives them, and he does not explain the rules.
       facts:
       - label: Nature
@@ -1216,6 +1259,7 @@ MonoBehaviour:
       body: {fileID: 7241305033150467525, guid: e32f895d5369e7398da4903fee791995, type: 3}
       when: 
       needs: 
+      until: 
       stance: Balance above everything. Tyrotaronus does not side with good, evil, his father, his uncle or his brothers, and no argument has ever moved him.
       facts:
       - label: Origin
@@ -1246,6 +1290,7 @@ MonoBehaviour:
       body: {fileID: 5646834268645996651, guid: 258280824da705544a94e0f9b263dde2, type: 3}
       when: 
       needs: 
+      until: 
       stance: Ruin for its own sake. Obsidnia builds only so that something can be broken later, and he has never kept a promise he could break instead.
       facts:
       - label: Origin
@@ -1280,6 +1325,7 @@ MonoBehaviour:
       body: {fileID: 8073334517537201836, guid: 8f5161dbb206a4f47a7d317acf872553, type: 3}
       when: 
       needs: 
+      until: 
       stance: Order without conscience. Tyronihlus keeps rules perfectly; he has simply never asked whose rules they are, or what they are for.
       facts:
       - label: Origin
@@ -1306,6 +1352,7 @@ MonoBehaviour:
       body: {fileID: 4546423177616216653, guid: 5b7a8ae9b11c4bc429d116e2423e3fcf, type: 3}
       when: 
       needs: 
+      until: 
       stance: Self-interest dressed as patience. Tyromairon keeps no laws and serves no cause except his own advantage, and he is very good at waiting for it.
       facts:
       - label: Origin
@@ -1338,6 +1385,7 @@ MonoBehaviour:
       body: {fileID: 4202431118806632752, guid: fb2412402a1da7f438f00ac94fd5723d, type: 3}
       when: 
       needs: 
+      until: 
       stance: Change for its own sake. The Primercer keeps no law and wants no throne. He breaks whatever is standing still, and he has never cared what grows back.
       facts:
       - label: Origin
@@ -1374,6 +1422,7 @@ MonoBehaviour:
       body: {fileID: 8837297543617342561, guid: 7f0a77906ce8fc4e10a90d8646742f9d, type: 3}
       when: 
       needs: 
+      until: 
       stance: Ambition without limit. Sevirrus took what he wanted and made sure everyone watched him take it.
       facts:
       - label: Species
@@ -1402,6 +1451,7 @@ MonoBehaviour:
       body: {fileID: 5878871881086373494, guid: 76615319923b4a243b39f06b2d82fee4, type: 3}
       when: 
       needs: 
+      until: 
       stance: He held the throne for five centuries. He told his son he would not look away, and he kept his word.
       facts:
       - label: Species
@@ -1433,6 +1483,7 @@ MonoBehaviour:
       body: {fileID: 3207397834237832109, guid: 0b2db39f23d3c6b68cfa5126b9f8a041, type: 3}
       when: 
       needs: 
+      until: 
       stance: He laughed at everything, and at his cousin Hak most of all.
       facts:
       - label: Species
@@ -1455,6 +1506,7 @@ MonoBehaviour:
       body: {fileID: 6519261026456487126, guid: 37b57418131311aeb664b754312b7639, type: 3}
       when: 
       needs: 
+      until: 
       stance: He raised the south against Sevirrus, and rode away from Kesh whole.
       facts:
       - label: Species
@@ -1479,6 +1531,7 @@ MonoBehaviour:
       body: {fileID: 8180580160676627568, guid: c29a39731b127927558f4e733f1acefc, type: 3}
       when: 
       needs: 
+      until: 
       stance: "He believed in the rules: protect the people who can\u2019t protect themselves, and never shoot a man with his hands up."
       facts:
       - label: Species
@@ -1502,6 +1555,7 @@ MonoBehaviour:
       body: {fileID: 5177447714625163783, guid: 4083cb74e067f740c87acdcad38e242d, type: 3}
       when: 
       needs: 
+      until: 
       stance: She swore the same oath Orion did. Then she watched London burn.
       facts:
       - label: Species
@@ -1527,6 +1581,7 @@ MonoBehaviour:
       body: {fileID: 761765586932182024, guid: 64526a0e9e539d0de966810344449375, type: 3}
       when: 
       needs: 
+      until: 
       stance: "\u201CShe taught me everything. Every cut.\u201D"
       facts:
       - label: Species
@@ -1551,6 +1606,7 @@ MonoBehaviour:
       body: {fileID: 7149817075425829170, guid: b31079a5cde6a2b448aac2739e488c44, type: 3}
       when: 
       needs: 
+      until: 
       stance: Order above everything, including mercy. Josiah has never broken a rule he wrote himself, and he wrote all of them.
       facts:
       - label: Species
@@ -1578,6 +1634,7 @@ MonoBehaviour:
       body: {fileID: 7160047991401248134, guid: 53f979b76648d8f45860b7ca88a2b287, type: 3}
       when: 
       needs: 
+      until: 
       stance: He has read every memo you ever sent, and kept the ones you regret.
       facts:
       - label: Species
@@ -1603,6 +1660,7 @@ MonoBehaviour:
       body: {fileID: 8308977294878291189, guid: 2077043414fb8a44ba305c068d253504, type: 3}
       when: 
       needs: gareth
+      until: 
       stance: Kind, loyal, and a danger to every staircase he meets.
       facts:
       - label: Species
@@ -1625,6 +1683,7 @@ MonoBehaviour:
       body: {fileID: 6938912461954783251, guid: a851595e3bde9eb47a7ef1b7e4bec93b, type: 3}
       when: 
       needs: gareth-turned
+      until: 
       stance: The same man, on the day he stopped apologising.
       facts:
       - label: Species
@@ -1647,6 +1706,7 @@ MonoBehaviour:
       body: {fileID: 5597330932080416760, guid: fc14595e725271e4ea24d1a86d701cda, type: 3}
       when: 
       needs: 
+      until: 
       stance: Unnervingly calm. He has spent his whole life paying off one debt, and has never once raised his voice about it.
       facts:
       - label: Species

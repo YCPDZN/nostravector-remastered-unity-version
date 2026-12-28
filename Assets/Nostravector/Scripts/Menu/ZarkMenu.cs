@@ -8,10 +8,10 @@ namespace Nostravector
 {
     /// <summary>
     /// The main menu of Chapter IV, once the two years are over. Darius Ancin, who planned all of it, stands in the dark with the burning world between his hands,
-    /// as the villain's menu has it (VillainMenu.cs), but nothing jumps, laughs or whispers here: he only talks. With him stand Draven, Taravesh and Tajiri Juko;
-    /// and Orion Mascar, if his son was killed: as himself, the Grand Imperarch, if they left him alive, and otherwise what the Catharsis made of him.
-    /// Lord Zark himself does not appear until much later (Era.ZarkBack). Then he holds the world, and Ancin stands beside him. What is left of Thomas Hawthorne
-    /// joins them later still (Era.HawthorneBack). The music is CATHARSIS. Built when it is first needed.
+    /// as the villain's menu has it (VillainMenu.cs), but nothing jumps, laughs or whispers here: he only talks. He is on his
+    /// own, or with Orion Mascar, if his son was killed: as himself, the Grand Imperarch, if they left him alive, and otherwise what the Catharsis made of him.
+    /// Lord Zark himself does not appear until much later (Era.ZarkBack). Then he holds the world, and with him stand what is left of Thomas Hawthorne, Draven,
+    /// Taravesh, his high priest, and Tajiri Juko. The music is CATHARSIS. Built when it is first needed.
     /// </summary>
     [DefaultExecutionOrder(600)]        // before FaceMotion, which follows the head
     public class ZarkMenu : MonoBehaviour
@@ -38,8 +38,7 @@ namespace Nostravector
             person = "LordZark", name = "Lord Zark", book = "Zark", size = 1.1f, away = 5.2f, eyes = 2.05f, aim = 2.12f, aside = 0.22f, ball = 0.44f, under = 0.60f, ahead = 0.70f, gap = 0.04f, back = 0.07f,
             court = new[]
             {
-                ("DariusAncin", "Darius Ancin", -1.20f, 0f), ("Draven", "Draven", 1.08f, -0.35f), ("Taravesh", "Taravesh", 1.72f, 0.40f), ("TajiriJuko", "Tajiri Juko", 2.32f, -0.10f),
-                (Orion, "What is left of Orion Mascar", -1.95f, 0.85f), (Alive, "Orion Mascar", -1.88f, 0.42f)
+                ("CatharsisHawthorne", "What is left of Thomas Hawthorne", -1.20f, 0f), ("Draven", "Draven", 1.08f, -0.35f), ("Taravesh", "Taravesh", 1.72f, 0.40f), ("TajiriJuko", "Tajiri Juko", 2.32f, -0.10f)
             }
         };
         static readonly Throne Ancin = new Throne
@@ -47,9 +46,8 @@ namespace Nostravector
             person = "DariusAncin", name = "Darius Ancin", book = "Ancin", lamps = 0.52f, bright = 1.25f, away = 2.95f, eyes = 1.32f, aim = 1.39f, aside = 0.31f, ball = 0.40f, under = 0.50f, ahead = 0.68f, gap = 0.05f, back = 0.06f,
             court = new[]
             {
-                ("Taravesh", "Taravesh", 1.00f, 1.05f), ("Draven", "Draven", -1.04f, 0.85f), ("TajiriJuko", "Tajiri Juko", 1.50f, 0.72f),
-                // He is so large that he looks over all of them
-                (Orion, "What is left of Orion Mascar", -0.44f, 1.75f), (Alive, "Orion Mascar", -0.52f, 0.66f)
+                // He is so large that he looks over his shoulder
+                (Orion, "What is left of Orion Mascar", 0.62f, 1.35f), (Alive, "Orion Mascar", 0.88f, 0.78f)
             }
         };
         static Throne Now => Era.ZarkBack ? Zark : Ancin;
@@ -160,8 +158,8 @@ namespace Nostravector
 
         // ------------------------------------------------------------ putting it together
 
-        /// <summary>One of the two Orions, who is only wanted now.</summary>
-        void Calls(string person) { var one = System.Array.Find(his.court, c => c.person == person); if (!coming.Contains(one)) coming.Enqueue(one); }
+        /// <summary>One of the two Orions, who is only wanted now. Lord Zark has neither.</summary>
+        void Calls(string person) { var one = System.Array.Find(his.court, c => c.person == person); if (one.person != null && !coming.Contains(one)) coming.Enqueue(one); }
 
         void Build()
         {

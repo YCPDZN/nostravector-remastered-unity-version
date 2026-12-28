@@ -48,13 +48,14 @@ namespace Nostravector
         public static bool AncinTurned(ExpeditionSave save) => Skipped(save) && Chapter(save) == 4;
 
         /// <summary>
-        /// Lord Zark does not show himself until much later in the story: Darius Ancin holds the world on the main menu of Chapter IV, and there is no file on Zark
-        /// in the Nostrapedia. People do speak of him. With this he is on the menu again, with Ancin beside him, and so is his file.
+        /// Lord Zark does not show himself until much later in the story: Darius Ancin holds the world on the main menu of Chapter IV. People do speak of him.
+        /// With this he is on the menu again, and Taravesh, Tajiri Juko, Draven and what is left of Thomas Hawthorne with him. Their files, and his, are
+        /// redacted until they have been met, one by one (StationProgress.met).
         /// </summary>
         public static readonly bool ZarkBack = false;
 
-        /// <summary>What is left of Thomas Hawthorne does not show himself yet either: not on the main menu, and not in the Nostrapedia. It comes back much later in the story.</summary>
-        public static readonly bool HawthorneBack = false;
+        /// <summary>What is left of Thomas Hawthorne comes back with him.</summary>
+        public static readonly bool HawthorneBack = ZarkBack;
 
         /// <summary>They have betrayed Terra Imperia, and their file is with the companions.</summary>
         public static bool Left(ExpeditionSave save, string who) => Set(PreviewLeft) || (save?.station?.Left(who) ?? false);
