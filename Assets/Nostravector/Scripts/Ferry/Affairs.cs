@@ -14,7 +14,7 @@ namespace Nostravector
     /// </summary>
     public partial class Escape
     {
-        const string General = "CROXIAN MASCAR";
+        const string Reaper_ = "CROXIAN MASCAR";
 
         // ------------------------------------------------------------ what Irie says. The recordings would be Irie/Call_1.mp3 and so on
 
@@ -65,7 +65,7 @@ namespace Nostravector
             var all = new List<Word_>();
             void D(string file, string text, string to = Mother) => all.Add(new Word_ { who = Daniel, to = to, file = file, text = text });
             void N(string file, string text, string to = Daniel) => all.Add(new Word_ { who = Mother, to = to, file = file, text = text });
-            void C(string file, string text, string to = Mother) => all.Add(new Word_ { who = General, to = to, file = file, text = text });
+            void C(string file, string text, string to = Mother) => all.Add(new Word_ { who = Reaper_, to = to, file = file, text = text });
             void O(string file, string text, string to = Daniel) => all.Add(new Word_ { who = Mascar, to = to, file = file, text = text });
             string far = late ? "two years" : "a long while";
 
@@ -97,14 +97,14 @@ namespace Nostravector
                     D("61", "It\u2019s never today with you. He\u2019s asleep. Look at him if you want. Then go back to your war.");
                     return all;
                 }
-                D("13", "And who\u2019s this? Another one of your strays? He\u2019s got Terra Imperia written all over him.", General);
+                D("13", "And who\u2019s this? Another one of your strays? He\u2019s got Terra Imperia written all over him.", Reaper_);
                 C("14", "Croxian Mascar. I was Terra Imperia. I\u2019m not anymore.", Daniel);
                 if (dad)
                 {
-                    D("15B", "Mascar. Of course it is. The whole family, then. Father beats me bloody, son turns up to finish the job?", General);
+                    D("15B", "Mascar. Of course it is. The whole family, then. Father beats me bloody, son turns up to finish the job?", Reaper_);
                     O("16", "My son spent years doing what Hawthorne told him. He walked away from it. That\u2019s more than most men manage. Leave him be.");
                 }
-                else D("15", "Mascar. Of course it is. The whole family, then. Did your father send you to finish the job on my face?", General);
+                else D("15", "Mascar. Of course it is. The whole family, then. Did your father send you to finish the job on my face?", Reaper_);
                 N("17", "Daniel, stop. There\u2019s something you need to hear. Both of you.");
                 N("18", "How do you think I knew Croxian\u2019s name in the House of Commons? I\u2019d met him before. The summer Terra Imperia\u2019s garrison camped outside Ad-Nostra.");
                 if (dad)
@@ -113,30 +113,30 @@ namespace Nostravector
                     N("20", "I couldn\u2019t, Orion. Not then. Not with Hawthorne in the room.", Mascar);
                 }
                 C("21", "Nico. Don\u2019t.");
-                if (dad) N("22B", "They all have to hear it, Croxian. Your father too.", General);
-                else N("22", "He has to hear it, Croxian. So do you.", General);
+                if (dad) N("22B", "They all have to hear it, Croxian. Your father too.", Reaper_);
+                else N("22", "He has to hear it, Croxian. So do you.", Reaper_);
                 if (late) N("23B", "The boy in the next room isn\u2019t yours, Daniel. He\u2019s Croxian\u2019s."); else N("23", "The boy in that cradle isn\u2019t yours, Daniel. He\u2019s Croxian\u2019s.");
                 D("24", "\u2026What?");
                 if (dad) O("25", "\u2026Say that again.", Mother);
                 C("26", "You told me it was nothing. You said you were married, that it was one summer, and it was over.");
-                N("27", "It was over. And then it wasn\u2019t, nine months later. You were with Hawthorne by then. What was I supposed to do, write to Terra Imperia? Congratulations, General, you\u2019re a father?", General);
+                N("27", "It was over. And then it wasn\u2019t, nine months later. You were with Hawthorne by then. What was I supposed to do, write to Terra Imperia? Congratulations, General, you\u2019re a father?", Reaper_);
                 if (late) D("28B", "Two years. Two years I\u2019ve walked that floor with him. I taught him to stand up in this room. And you\u2019re telling me he\u2019s\u2026 his?");
                 else D("28", "Every night since you left, I\u2019ve walked that floor with him. Every night. And you\u2019re telling me he\u2019s\u2026 his?");
                 C("29", "You named him Orion.");
-                N("30", "For the stars. My grandmother\u2019s promise, from the porch out there. I swear to you, I didn\u2019t know whose name it was.", General);
+                N("30", "For the stars. My grandmother\u2019s promise, from the porch out there. I swear to you, I didn\u2019t know whose name it was.", Reaper_);
                 C("31", "It\u2019s my father\u2019s name.");
                 if (dad)
                 {
                     O("32", "He\u2019s got a good name. I said that, didn\u2019t I? That first night. I stood in this room with the door hanging off its hinges, and I told her he was braver than the rest of us.", Mother);
                     O("33", "I didn\u2019t know I was looking at my own grandson.", Mother);
-                    O("34", "Croxian. Son. Look at him.", General);
+                    O("34", "Croxian. Son. Look at him.", Reaper_);
                     C("35", "I\u2019m looking, Dad. I don\u2019t know what I\u2019m supposed to feel.", Mascar);
-                    O("36", "Neither did I, the day you were born. Your mother put you in my arms and I was more scared than I ever was in the war. You work it out as you go. Mostly you get it wrong.", General);
-                    O("37", "I got it wrong with you. Hawthorne got to you because I wasn\u2019t there. Don\u2019t you dare make my mistakes, you hear me?", General);
+                    O("36", "Neither did I, the day you were born. Your mother put you in my arms and I was more scared than I ever was in the war. You work it out as you go. Mostly you get it wrong.", Reaper_);
+                    O("37", "I got it wrong with you. Hawthorne got to you because I wasn\u2019t there. Don\u2019t you dare make my mistakes, you hear me?", Reaper_);
                     C("38", "I hear you.", Mascar);
                 }
                 D("39", "No. Listen to me. All of you.");
-                D("40", "I don\u2019t care whose blood he\u2019s got. I changed him, I fed him, I sat up with him through every fever. His name is Orion Brown, and he is my son.", General);
+                D("40", "I don\u2019t care whose blood he\u2019s got. I changed him, I fed him, I sat up with him through every fever. His name is Orion Brown, and he is my son.", Reaper_);
                 if (dad)
                 {
                     O("41", "\u2026He is, Daniel. Anyone can be a father for a night. You\u2019ve done it every night since. I was wrong about you, at least about that.");
@@ -147,10 +147,10 @@ namespace Nostravector
                 C("45", "But I\u2019d like to know him. If you\u2019ll let me. When this war\u2019s done, if any of us are still standing.", Daniel);
                 if (dad)
                 {
-                    D("46B", "\u2026Then come back in one piece. All three of you. Grandfather included, God help me. That boy has watched enough people walk out of that door.", General);
+                    D("46B", "\u2026Then come back in one piece. All three of you. Grandfather included, God help me. That boy has watched enough people walk out of that door.", Reaper_);
                     O("47", "We\u2019ll be back, Daniel. I\u2019ll bring a better table.");
                 }
-                else D("46", "\u2026Then come back in one piece. Both of you. That boy has watched enough people walk out of that door.", General);
+                else D("46", "\u2026Then come back in one piece. Both of you. That boy has watched enough people walk out of that door.", Reaper_);
                 N("48", "We\u2019ll come back, Daniel. I promise.");
                 return all;
             }
@@ -158,8 +158,8 @@ namespace Nostravector
             {
                 if (son)
                 {
-                    if (late) D("49B", "He\u2019s asleep. Keep your voice down.", General); else D("49", "He\u2019s asleep. Don\u2019t wake him.", General);
-                    D("50", "He pointed at the door when you left last time, you know. Kept pointing at it for a week. I think that means come back.", General);
+                    if (late) D("49B", "He\u2019s asleep. Keep your voice down.", Reaper_); else D("49", "He\u2019s asleep. Don\u2019t wake him.", Reaper_);
+                    D("50", "He pointed at the door when you left last time, you know. Kept pointing at it for a week. I think that means come back.", Reaper_);
                     C("51", "I will. I said I would.", Daniel);
                 }
                 else
@@ -441,7 +441,7 @@ namespace Nostravector
 
         // ------------------------------------------------------------ the farmhouse
 
-        static readonly (string who, string id)[] Family = { (Mother, "nico"), (General, "croxian"), (Mascar, "orion") };
+        static readonly (string who, string id)[] Family = { (Mother, "nico"), (Reaper_, "croxian"), (Mascar, "orion") };
 
         /// <summary>He is at home whenever somebody comes by, and those who went ahead wait in front of the house.</summary>
         void Browns(float dt)
@@ -462,7 +462,7 @@ namespace Nostravector
                 bool waits = Told.DanielWaits && Told.Ahead(id);
                 if (!waits) { if (Extra(who) != null) Leaves(who); continue; }
                 Dress(who);
-                var at = On(who == Mother ? Farm(-1.3f, 0.3f, 1.9f) : who == General ? Farm(-2.6f, 0.3f, 3.0f) : Farm(-2.0f, 0.3f, -2.1f));
+                var at = On(who == Mother ? Farm(-1.3f, 0.3f, 1.9f) : who == Reaper_ ? Farm(-2.6f, 0.3f, 3.0f) : Farm(-2.0f, 0.3f, -2.1f));
                 Stands(who, at, (player.at - at).magnitude < 14f ? Look(at, player.at) : Look(at, Farm(Farmhouse.West, 0f, 0f)));
             }
         }
@@ -547,7 +547,7 @@ namespace Nostravector
             // Who is in the room, where, and which way they face
             var spots = new Dictionary<string, Vector2> { [Daniel] = DanielAt };
             if (her && kind != "after") spots[Mother] = NicoAt;
-            if (son && kind is "reveal" or "after") spots[General] = CroxianAt;
+            if (son && kind is "reveal" or "after") spots[Reaper_] = CroxianAt;
             if (dad) spots[Mascar] = OrionAt;
             foreach (var (who, _) in Family) if (!spots.ContainsKey(who) && Extra(who) != null) Leaves(who);
             var all = new List<PrologueActor> { w };
@@ -566,7 +566,7 @@ namespace Nostravector
                     if (!(Extra(s.Key) is PrologueActor a)) continue;
                     bool speaks = said != null && said.who == s.Key;
                     var listens = said == null ? Indoor(s.Key == Daniel ? NicoAt : DanielAt) : speaks ? said.to != null && spots.ContainsKey(said.to) ? Indoor(spots[said.to]) : mine : Indoor(spots.TryGetValue(said.who, out var p) ? p : DanielAt);
-                    if (s.Key == General && looks) listens = door;
+                    if (s.Key == Reaper_ && looks) listens = door;
                     a.pace = 0f;
                     a.ground = Indoor(s.Value);
                     if (s.Key == Daniel) a.ground = Vector3.Lerp(a.ground, Farm(5.85f, Farmhouse.Floor, 1.35f), Smooth(backs));
@@ -658,7 +658,7 @@ namespace Nostravector
                 if (speaks && n is "11" or "27" or "18") { raise = 30f + 6f * Mathf.Sin(t * 2.1f); side = 16f; bend = 58f; much = 1f; }
                 if (n is "24" or "28" or "28B") { a.headPitch += 10f; a.hunch += 3f; }
             }
-            else if (who == General)
+            else if (who == Reaper_)
             {
                 if (n is "23" or "23B" or "24" or "29" or "31" or "36") { a.headPitch += 11f; a.hunch += 4f; }
             }

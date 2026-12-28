@@ -108,10 +108,14 @@ namespace Nostravector
 
         void Beside_her()
         {
-            Downpour();
-            var story = save.station;
-            story.nostraLost = story.betrayed = story.landfall = false;
-            save.chapter = 3;
+            // Whoever has come down in the middle of a preview goes on with that one
+            if (!visiting)
+            {
+                Downpour();
+                var story = save.station;
+                story.nostraLost = story.betrayed = story.landfall = false;
+                save.chapter = 3;
+            }
             save.space ??= new SpaceSave();
             save.space.landed = true;
             var m = save.space.berth = JsonUtility.FromJson<Moorage>(UnityEditor.SessionState.GetString(TrialAt, "{}"));

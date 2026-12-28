@@ -215,6 +215,7 @@ namespace Nostravector
             // Somebody who only looks at it steps out in a game that is not theirs either
             if (!real)
             {
+                FrontierDirector.Visiting = visiting ? save : null;
                 UnityEditor.SessionState.SetInt("Nostravector.Trial", 7);
                 UnityEditor.SessionState.SetString("Nostravector.TrialAt", JsonUtility.ToJson(space.berth));
             }

@@ -126,7 +126,7 @@ namespace Nostravector
                 Beaten = Defeated,
                 Boards = () => { ui.Notice("PHASE TWO", "THE MASCAR FRAME", 4f); taunts.Cue(2, 0, true); foreach (var f in new[] { 1, 6, 11 }) Resources.LoadAsync<AudioClip>("Mascar/Second_" + (f + 1)); },
                 Strips = () => { ui.Notice("PHASE THREE", "THE ORBITAL RAMPAGE", 5f); taunts.Cue(3, 0, true); },
-                Leaves = Leaves
+                Leaves = Lifts_off
             };
             taunts = new Taunts { Says = Sneers };
             duel.Awaits(Town(Vigil.x, Vigil.z, 0f), Told.mascar.phase);
@@ -246,15 +246,16 @@ namespace Nostravector
             Changed?.Invoke();
         }
 
-        void Leaves()
+        void Lifts_off()
         {
             Calls_off();
             neighbours?.Cheers();
             taunts.Cue(3, 1, true);
             Tell?.Invoke("FIND HIM IN SPACE AND SHOOT HIM DOWN", "ORION MASCAR HAS GONE TO ORBIT");
-            StartCoroutine(Leaves_());
+            Fetches(Town(70f, 0f, 0f), Town(112f, 0f, 0f));
+            StartCoroutine(Fades_out());
         }
-        IEnumerator Leaves_()
+        IEnumerator Fades_out()
         {
             // What is still in the air may come down first, and he may finish his sentence
             while (duel != null && sneered > 0f) yield return null;

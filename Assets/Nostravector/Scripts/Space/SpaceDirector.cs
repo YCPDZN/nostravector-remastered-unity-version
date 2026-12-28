@@ -54,9 +54,20 @@ namespace Nostravector
         /// <summary>Where the middle of the scene is.</summary>
         double3 here;
 
+        /// <summary>
+        /// The game of somebody who only looks at it, on its way up from the Earth: a preview goes on in space with its own story, and never with the one that is
+        /// saved. FrontierDirector.Visiting is the way back down.
+        /// </summary>
+        public static ExpeditionSave Visiting;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void NobodyVisits() => Visiting = null;
+        bool visiting;
+
         void Start()
         {
-            save = SaveSystem.Load();
+            save = Visiting ?? SaveSystem.Load();
+            visiting = Visiting != null;
+            Visiting = null;
 #if UNITY_EDITOR
             bool rehearsal = UnityEditor.SessionState.GetBool(Preview, false);
             UnityEditor.SessionState.EraseBool(Preview);
@@ -72,7 +83,7 @@ namespace Nostravector
 #else
             bool rehearsal = false;
 #endif
-            real = save != null && !rehearsal;
+            real = save != null && !rehearsal && !visiting;
             save ??= new ExpeditionSave();
             save.belongings ??= new Belongings();
             save.station ??= new StationProgress();
@@ -159,7 +170,7 @@ namespace Nostravector
             AudioDirector.Instance?.FadeMusic(0.72f, 3f);
             if (Seeks && !save.station.mountain) StartCoroutine(Tells());
             else if (real && !witnessed && !save.station.charon) StartCoroutine(Bids(5f));
-            if (real) Resumes_();
+            if (real || visiting) Resumes_();
 #if UNITY_EDITOR
             Debug.Log($"Space: ready after {watch.ElapsedMilliseconds} ms");
 #endif

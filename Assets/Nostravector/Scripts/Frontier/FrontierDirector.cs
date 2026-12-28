@@ -67,12 +67,20 @@ namespace Nostravector
         float score = Open;
         string continent;
 
+        /// <summary>The game of somebody who only looks at it, on its way back down from space. SpaceDirector.Visiting is the way up.</summary>
+        public static ExpeditionSave Visiting;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void NobodyVisits() => Visiting = null;
+        bool visiting;
+
         void Start()
         {
             bool trial = false;
             Trying(ref trial);
-            save = trial ? null : SaveSystem.Load();
-            real = save != null;
+            save = trial ? Visiting : SaveSystem.Load();
+            visiting = trial && save != null;
+            Visiting = null;
+            real = save != null && !trial;
             save ??= new ExpeditionSave();
             save.station ??= new StationProgress();
             save.belongings ??= new Belongings();
