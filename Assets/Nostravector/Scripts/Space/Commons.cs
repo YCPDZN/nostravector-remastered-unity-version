@@ -54,11 +54,12 @@ namespace Nostravector
             A(4, "I left you to die in that pod. I gave your eulogy from this chair, with real tears down my face, and then I went home and laughed until I was sick. I enjoyed that most of all.")
         };
         /// <summary>
-        /// What he shouts while he fights: the first one first, and the others in any order. That one, the Catharsis, Hak and Silas are the user's.
+        /// What he shouts while he fights: the first two first, and the others in any order. Those two, the Catharsis, Hak and Silas are the user's.
         /// </summary>
         public static readonly Crypt.Line[] Gloats =
         {
             A(14, "Carax will be mine! Not the Catharsis! Not the Grek! MINE!"),
+            A(20, "I plan to make a Terran Empire! An empire of Earth! From Earth to Malana, to Aridaxx, to Karribassa, to Archiostal!"),
             A(15, "You came back from the dead, and you brought the Catharsis with you, just to kill me! I am FLATTERED!"),
             A(16, "Did Hak send you to overthrow me? Did Silas? HA! Neither of them could overthrow a chair!"),
             A(17, "The children out there sing my name before they are allowed to eat! And I picked the tune!"),

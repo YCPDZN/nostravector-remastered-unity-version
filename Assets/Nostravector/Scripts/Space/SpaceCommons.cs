@@ -141,10 +141,10 @@ namespace Nostravector
             if (holds_ > 0f || pont.does is not (Pont.Does.Stalks or Pont.Does.Rests)) return;
             if (unsaid.Count == 0)
             {
-                for (int i = gloated ? 0 : 1; i < Commons.Gloats.Length; i++) unsaid.Add(i);
+                for (int i = gloated ? 0 : 2; i < Commons.Gloats.Length; i++) unsaid.Add(i);
                 for (int i = unsaid.Count - 1; i > 0; i--) { int j = Random.Range(0, i + 1); (unsaid[i], unsaid[j]) = (unsaid[j], unsaid[i]); }
-                // The next one is the last of these
-                if (!gloated) unsaid.Add(0);
+                // They come from the end of the list: Carax, and then his empire
+                if (!gloated) { unsaid.Add(1); unsaid.Add(0); }
                 gloated = true;
             }
             var line = Commons.Gloats[unsaid[unsaid.Count - 1]];
