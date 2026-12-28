@@ -12,3 +12,7 @@
 .vs/
 .vscode/
 /Claude outputs/
+
+# What the tests without Unity build
+/Tools/SpaceTest/obj/
+/Tools/SpaceTest/bin/
