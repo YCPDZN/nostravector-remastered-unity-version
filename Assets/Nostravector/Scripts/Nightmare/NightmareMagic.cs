@@ -150,6 +150,9 @@ namespace Nostravector
         {
             mesh.SetVertices(points);
             var c0 = colour.linear * bright;
+            // As in NVCommon.hlsl: it keeps its colour, and does not burn out to white
+            float most = c0.maxColorComponent;
+            if (most > 0.8f) c0 *= (0.8f + (most - 0.8f) * 0.12f) / most;
             c0.a = 1f;
             skin.SetColor(Tint, c0);
         }

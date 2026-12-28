@@ -8,7 +8,7 @@ using Random = UnityEngine.Random;
 namespace Nostravector
 {
     /// <summary>
-    /// The Salt Lantern. Daniel Brown stands in its far corner with a woman who is not Nico. Orion goes for him, and the player fights it out as Orion,
+    /// The Salt Lantern. Daniel Brown stands in its far corner with a woman who is not Nico: Tigris, who is only called the spy here. Orion goes for him, and the player fights it out as Orion,
     /// with the regulars along the walls and MC Irie shouting from the bar. The woman works for somebody in New London: before anybody asks her
     /// name she has made her report, and the Federation is at the door. Words, recordings and music are from the browser game, all but her report, which was written and recorded for this one.
     /// </summary>
@@ -131,7 +131,9 @@ namespace Nostravector
             int Face(string face) => Mathf.Max(0, Array.FindIndex(men.faces, f => f.name == face));
             Enter(Daniel, new WandererLook { species = Species.Human, gender = Gender.Male, outfit = Man("Young Orion"), face = Face("Thomas"), hairStyle = 2, hair = 2, skin = 4 }, Mason.Hex(0x6A7A4B), Mason.Hex(0x4A3A2A));
             yield return null;
-            Enter(Spy, new WandererLook { species = Species.Human, gender = Gender.Female, outfit = 1, face = 0, hairStyle = 1, hair = 1, skin = 2 }, Mason.Hex(0x8F2F5A), Mason.Hex(0x2B2F36));
+            // Tigris, as she is on the bridge of the Cygnus. Nobody here knows her name
+            if (EnterKnown(Spy, "Tigris") is PrologueActor spy) spy.Body.WearCape(false);
+            else Enter(Spy, new WandererLook { species = Species.Human, gender = Gender.Female, outfit = 1, face = 0, hairStyle = 1, hair = 1, skin = 2 }, Mason.Hex(0x8F2F5A), Mason.Hex(0x2B2F36));
             yield return null;
             for (int i = 0; i < (PhoneGraphics.Sparing ? 4 : Regulars.Length); i++)
             {

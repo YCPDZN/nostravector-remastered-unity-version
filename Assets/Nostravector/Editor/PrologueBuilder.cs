@@ -120,7 +120,7 @@ namespace Nostravector.EditorTools
             iron.SetFloat("_Metallic", 0.7f);
             iron.SetFloat("_Smoothness", 0.45f);
             var flame = NewMaterial("Universal Render Pipeline/Unlit");
-            flame.SetColor("_BaseColor", new Color(3.2f, 1.9f, 0.85f));
+            flame.SetColor("_BaseColor", new Color(1.15f, 0.683f, 0.305f));
 
             foreach (var (material, name) in new[]
             {

@@ -219,7 +219,7 @@ Shader "Nostravector/Character"
                 d.normalTS = nTS;
                 d.occlusion = 1;
                 d.alpha = 1;
-                d.emission = lamp * s.b * _Glow * (1.0 - blood) * (1.0 - max(lids, gap));
+                d.emission = NVCalm(lamp * s.b * _Glow) * (1.0 - blood) * (1.0 - max(lids, gap));
 
                 InputData x = (InputData)0;
                 x.positionWS = i.ws;

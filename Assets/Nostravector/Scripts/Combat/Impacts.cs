@@ -142,7 +142,7 @@ namespace Nostravector
                 float reach = s.wide * 1.35f, run = Mathf.Lerp(-0.2f, 0.45f, fast);
                 Vector3 a = s.at + s.along * (reach * (run - 1f)), b = s.at + s.along * (reach * (run + 0.75f));
                 s.cut.Between(a, b, 0.22f * s.wide * dies + 0.01f, s.bright * 2.2f * dies);
-                s.core.Between(a, b, 0.055f * s.wide * dies + 0.004f, s.bright * 6f * dies);
+                s.core.Between(a, b, 0.055f * s.wide * dies + 0.004f, s.bright * 2f * dies);
             }
             lit = Mathf.MoveTowards(lit, 0f, dt * 5.5f);
             glow.enabled = lit > 0f;

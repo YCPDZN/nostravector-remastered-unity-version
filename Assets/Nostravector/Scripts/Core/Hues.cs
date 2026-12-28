@@ -24,8 +24,8 @@ namespace Nostravector
             bool Left(string who) => story != null && story.Left(who);
             return key switch
             {
-                // The woman in the cantina of Ad-Nostra reports to Hawthorne
-                "TERRA IMPERIA" or "ARMOURED OFFICER" or "WOMAN" => true,
+                // The spy in the cantina of Ad-Nostra is Tigris, long before anybody hears that name
+                "TERRA IMPERIA" or "ARMOURED OFFICER" or "SPY" => true,
                 // He never leaves: he is Terra Imperia, until the Catharsis brings him back
                 "THOMAS HAWTHORNE" => !(Era.HawthorneBack && Era.Skipped(CompanionFile.Kept)),
                 "CROXIAN MASCAR" => !Left(Fate.Croxian),

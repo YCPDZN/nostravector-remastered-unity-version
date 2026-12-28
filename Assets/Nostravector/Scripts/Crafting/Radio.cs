@@ -10,6 +10,8 @@ namespace Nostravector
         public string file, title;
         /// <summary>For a recording that is louder than the others of its station.</summary>
         public float level = 1f;
+        /// <summary>The first chapter in which it is on the air, for one that would give something away.</summary>
+        public int since;
     }
 
     public class RadioStation
@@ -45,11 +47,16 @@ namespace Nostravector
                     new Programme { file = "AdNostra_2", title = "Episode 2: Hawthorne's Mistress Issues", level = 0.61f },
                     new Programme { file = "LifeAfterDeath", title = "MC Irie: Life After Death", level = 0.67f },
                     new Programme { file = "AdNostra_3", title = "Episode 3: Galactic Meeting Gone Wrong" },
-                    new Programme { file = "DariusDiss", title = "MC Irie: Fuck the HFOS", level = 0.72f }
+                    new Programme { file = "DariusDiss", title = "MC Irie: Fuck the HFOS", level = 0.72f },
+                    new Programme { file = "AdNostra_4", title = "Episode 4: MC Irie\u2019s Mixtape", level = 0.7f, since = 4 }
                 }
             },
             new RadioStation { id = "archamus", name = "Archamus Teachings", programmes = new[] { new Programme { file = "Archamus_1", title = "Episode 1: Intro" } } },
-            new RadioStation { id = "mildra", name = "Mildra Drama", level = 0.95f, programmes = new[] { new Programme { file = "MildraDrama_1", title = "Episode 1: The Chompy and the Grek" } } }
+            new RadioStation
+            {
+                id = "mildra", name = "Mildra Drama", level = 0.95f,
+                programmes = new[] { new Programme { file = "Apotheosis", title = "Episode 1: The Apotheosis" }, new Programme { file = "MildraDrama_1", title = "Episode 2: The Chompy and the Grek" } }
+            }
         };
 
         const float Fade = 0.5f;
@@ -60,6 +67,8 @@ namespace Nostravector
         /// <summary>When each station began its first programme.</summary>
         readonly Dictionary<string, double> began = new Dictionary<string, double>();
         RadioStation playing;
+        /// <summary>What it sends in the chapter they have reached.</summary>
+        Programme[] sends;
         AudioClip[] clips;
         int at;
         bool inside, held, hers;
@@ -75,7 +84,7 @@ namespace Nostravector
         /// <summary>Somebody sits in the rover and hears it.</summary>
         public bool On => inside && playing != null;
         /// <summary>What is on the air. Null for nothing.</summary>
-        public Programme Now => On ? playing.programmes[at] : null;
+        public Programme Now => On ? sends[at] : null;
 
         public static Radio Begin(Works works)
         {
@@ -122,7 +131,9 @@ namespace Nostravector
             level = 0f;
             var station = Station;
             if (station == null) return;
-            clips = Array.ConvertAll(station.programmes, p => Resources.Load<AudioClip>("Radio/" + p.file));
+            int chapter = Era.Chapter(CompanionFile.Kept);
+            sends = Array.FindAll(station.programmes, p => p.since <= chapter);
+            clips = Array.ConvertAll(sends, p => Resources.Load<AudioClip>("Radio/" + p.file));
             float all = 0f;
             foreach (var clip in clips) if (clip != null) all += clip.length;
             if (all <= 0f) { Debug.LogWarning($"Nothing to hear on {station.name}: its recordings are not in Resources/Radio."); return; }
@@ -165,7 +176,7 @@ namespace Nostravector
             if (!inside && level <= 0f) { voice.Stop(); playing = null; return; }
             // A second of patience, for a computer that has nothing to play sound with.
             if (!voice.isPlaying && Time.unscaledTime - started > 1f) Follow();
-            voice.volume = level * playing.level * playing.programmes[at].level * GameSettings.Master * GameSettings.Music;
+            voice.volume = level * playing.level * sends[at].level * GameSettings.Master * GameSettings.Music;
         }
     }
 }

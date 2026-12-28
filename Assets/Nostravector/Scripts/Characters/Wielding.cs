@@ -39,7 +39,7 @@ namespace Nostravector
             if (matter == null || !Rigged) return;
             grip = kind;
             // Light keeps its colour. Steel and stone only cut the air.
-            wake = matter.glow.maxColorComponent > 0f ? matter.glow : Color.Lerp(matter.body, new Color(0.72f, 0.84f, 1f), 0.7f);
+            wake = matter.glow.maxColorComponent > 0f ? matter.glow : Color.Lerp(matter.body, new Color(0.42f, 0.52f, 0.66f), 0.7f);
             trace?.Drop();
             trace = null;
             armSize = Mathf.Clamp(body.Height / 1.85f, 0.85f, Arms.Vast(matter) ? 1.6f : 1.25f);
@@ -225,7 +225,7 @@ namespace Nostravector
                 // It grows out of the hilt, and never burns quite evenly.
                 float grown = Mathf.SmoothStep(0.01f, 1f, (Time.time - lit) / 0.24f);
                 beam.localScale = new Vector3(1f, 1f, grown);
-                shine.intensity = grown * (2.4f + 0.25f * Mathf.Sin(Time.time * 37f));
+                shine.intensity = grown * (1.5f + 0.15f * Mathf.Sin(Time.time * 37f));
             }
             float ward = guard * (1f - striking);
             // A blow on the guard knocks the weapon back towards whoever holds it.
@@ -248,7 +248,7 @@ namespace Nostravector
                 if (!cuts || transform.parent == null) return;
                 trace = new Sweep(transform.parent, Wake);
             }
-            if (cuts || trace.Shown) trace.Follow(arm.position, End + arm.forward * (0.16f * armSize), cuts, step_, beam != null ? 4.6f : 2.2f + 2f * Charged);
+            if (cuts || trace.Shown) trace.Follow(arm.position, End + arm.forward * (0.16f * armSize), cuts, step_, beam != null ? 1.4f : 0.6f + 0.5f * Charged);
         }
 
         /// <summary>Lets go of it when the world moves under them.</summary>

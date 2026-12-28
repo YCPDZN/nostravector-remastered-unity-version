@@ -12,7 +12,7 @@ namespace Nostravector
     /// </summary>
     public partial class Escape
     {
-        const string Daniel = "DANIEL BROWN", Spy = "WOMAN", Irie = "MC IRIE", Officer = "HFOS OFFICER", Hawthorne = "THOMAS HAWTHORNE";
+        const string Daniel = "DANIEL BROWN", Spy = "SPY", Irie = "MC IRIE", Officer = "HFOS OFFICER", Hawthorne = "THOMAS HAWTHORNE";
 
         /// <summary>The three who have seen Daniel Brown. Once all of them have been asked, the harbour clerk remembers his cart.</summary>
         public static readonly string[] Witnesses = { "GATE WARDEN", "SHOPKEEPER", "OLD MAN" };

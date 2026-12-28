@@ -64,9 +64,9 @@ namespace Nostravector.EditorTools
             }
             foreach (var (name, map, colour) in new[]
             {
-                ("Heater", "Heater", new Color(4.2f, 4.2f, 4.2f)), ("Window", "Window", new Color(0.62f, 0.70f, 0.80f)), ("Screen", "Screen", new Color(1.15f, 1.15f, 1.15f)),
-                ("Lamp", null, new Color(3.1f, 3.4f, 3.7f)), ("Doorway", null, new Color(0.55f, 1.05f, 1.55f)), ("Radio", null, new Color(5f, 0.55f, 0.35f)), ("Outside", "Window", new Color(1.9f, 2.1f, 2.4f)),
-                ("Ring", null, new Color(1.25f, 1.02f, 2.3f)), ("OuterRing", null, new Color(0.22f, 0.42f, 0.62f))
+                ("Heater", "Heater", new Color(1.15f, 1.15f, 1.15f)), ("Window", "Window", new Color(0.62f, 0.70f, 0.80f)), ("Screen", "Screen", new Color(1.15f, 1.15f, 1.15f)),
+                ("Lamp", null, new Color(0.964f, 1.057f, 1.15f)), ("Doorway", null, new Color(0.408f, 0.779f, 1.15f)), ("Radio", null, new Color(1.15f, 0.127f, 0.08f)), ("Outside", "Window", new Color(0.91f, 1.006f, 1.15f)),
+                ("Ring", null, new Color(0.625f, 0.51f, 1.15f)), ("OuterRing", null, new Color(0.22f, 0.42f, 0.62f))
             })
             {
                 var glow = NewMaterial("Universal Render Pipeline/Unlit");

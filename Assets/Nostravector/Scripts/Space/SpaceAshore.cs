@@ -522,7 +522,7 @@ namespace Nostravector
         {
             look = ScriptableObject.CreateInstance<VolumeProfile>();
             bloom = look.Add<Bloom>();
-            bloom.threshold.Override(0.95f); bloom.intensity.Override(0.85f); bloom.scatter.Override(0.74f);
+            bloom.threshold.Override(1.05f); bloom.intensity.Override(0.45f); bloom.scatter.Override(0.74f);
             fringe = look.Add<ChromaticAberration>();
             fringe.intensity.Override(0f);
             bend = look.Add<LensDistortion>();

@@ -55,6 +55,8 @@ namespace Nostravector
             public bool self;
             /// <summary>The colour of a cape that is whole at the hem, for those who wear one.</summary>
             public string cape = "";
+            /// <summary>For somebody from the Nostrapedia who leaves theirs at home.</summary>
+            public bool capeless;
             /// <summary>For a soldier: the eyes are covered.</summary>
             public bool goggles;
             /// <summary>Only their outline is seen, and never who they are.</summary>
