@@ -543,7 +543,7 @@ namespace Nostravector
             IEnumerator Speaks()
             {
                 spoke = false;
-                for (int i = 0; i < Found.Length && !skipped; i++) yield return Say("???", Found[i], "Orion_" + (i + 1), false, 0.45f);
+                for (int i = 0; i < Found.Length && !skipped; i++) yield return Say("???", Found[i], "Orion_" + (i + 1), 0.45f);
                 ui.Hush();
                 spoke = true;
             }
@@ -572,7 +572,7 @@ namespace Nostravector
             float began = Time.time;
             for (int i = 0; i < Narrator.Length && !skipped; i++)
             {
-                var line = StartCoroutine(Say("NARRATOR", Narrator[i], "Narrator_" + (i + 1), true, 0.9f));
+                var line = StartCoroutine(Say("NARRATOR", Narrator[i], "Narrator_" + (i + 1), 0.9f));
                 while (true)
                 {
                     float t = Time.time - began;

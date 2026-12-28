@@ -78,7 +78,7 @@ namespace Nostravector
             bool opening = choices.childCount == 0;
             int kept = opening ? 0 : Mathf.Max(0, choices.IndexOf(screen.focusController.focusedElement as VisualElement));
             talkWho.text = name;
-            talkWho.style.color = colour;
+            talkWho.style.color = Hues.Of(name, colour);
             talkAbout.text = about;
             talkLine.text = line;
             choices.Clear();

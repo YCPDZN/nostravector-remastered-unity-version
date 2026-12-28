@@ -15,7 +15,7 @@ namespace Nostravector
     {
         const string Voice = "Voice", Heading = "Beacon";
         const float Size = 36f;
-        static readonly Color Text = new Color32(0xF1, 0xF4, 0xFB, 255), Gold = new Color32(0xF2, 0xCB, 0x84, 255);
+        static readonly Color Text = new Color32(0xF1, 0xF4, 0xFB, 255), Gold = Hues.Gold;
         static readonly TextShadow Under = new TextShadow { offset = new Vector2(0f, 2f), blurRadius = 14f, color = new Color(0f, 0f, 0f, 0.95f) };
         static bool Calm => GameSettings.ReducedMotion;
         /// <summary>On a phone everything flat is larger already.</summary>
@@ -35,6 +35,8 @@ namespace Nostravector
         {
             public VisualElement box, row;
             public Label small, note;
+            /// <summary>The colour of whoever speaks (Hues.cs). A title is gold.</summary>
+            public Color ink = Hues.Gold;
             public string text;
             public readonly List<Word> words = new List<Word>();
             public bool title, loud;
@@ -66,11 +68,11 @@ namespace Nostravector
             Cover(this);
             // The words need something dark behind them, but not a box
             dusk = new Texture2D(1, 64, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
-            for (int i = 0; i < 64; i++) { float u = 1f - i / 63f; dusk.SetPixel(0, i, new Color(0f, 0f, 0.01f, 0.86f * u * u * (3f - 2f * u))); }
+            for (int i = 0; i < 64; i++) { float u = 1f - i / 63f; dusk.SetPixel(0, i, new Color(0f, 0f, 0.01f, 0.90f * Mathf.SmoothStep(0f, 1f, Mathf.Min(1f, u * 1.5f)))); }
             dusk.Apply(false, true);
             shade.style.position = Position.Absolute;
             shade.style.left = shade.style.right = shade.style.bottom = 0f;
-            shade.style.height = 470f;
+            shade.style.height = 430f;
             shade.style.backgroundImage = new StyleBackground(dusk);
             shade.style.opacity = 0f;
             Add(shade);
@@ -148,7 +150,7 @@ namespace Nostravector
         {
             // What is still on its way out makes room
             foreach (var before in all) if (!before.title && before.gone >= 0f) before.hurry = 0.18f;
-            var s = new Shown { text = text, loud = shouted, born = now, box = new VisualElement { pickingMode = PickingMode.Ignore }, row = new VisualElement { pickingMode = PickingMode.Ignore } };
+            var s = new Shown { text = text, loud = shouted, born = now, ink = Hues.Of(who), box = new VisualElement { pickingMode = PickingMode.Ignore }, row = new VisualElement { pickingMode = PickingMode.Ignore } };
             var b = s.box.style;
             b.position = Position.Absolute;
             b.left = b.right = Part(5f);
@@ -156,7 +158,9 @@ namespace Nostravector
             b.alignItems = Align.Center;
             if (who.Length > 0)
             {
-                s.small = Words(who.Replace(" ", "  "), Heading, 16f * Fit, Gold);
+                s.small = Words(who.Replace(" ", "  "), Heading, 17f * Fit, s.ink);
+                // It is a thin typeface, and this is small
+                s.small.style.unityTextOutlineColor = s.ink; s.small.style.unityTextOutlineWidth = 0.35f;
                 s.small.style.letterSpacing = 7f * Fit;
                 s.small.style.marginBottom = 10f;
                 s.box.Add(s.small);
@@ -200,6 +204,7 @@ namespace Nostravector
             Cover(title.box);
             title.box.style.alignItems = Align.Center; title.box.style.justifyContent = Justify.Center;
             title.small = Words(small.Replace(" ", "  "), Heading, 20f * Fit, Gold);
+            title.small.style.unityTextOutlineColor = Gold; title.small.style.unityTextOutlineWidth = 0.35f;
             title.small.style.letterSpacing = (small.Length > 34 ? 7f : 13f) * Fit; title.small.style.opacity = 0f; title.small.style.marginBottom = 20f;
             title.box.Add(title.small);
             var row = title.row.style;
@@ -254,14 +259,14 @@ namespace Nostravector
                 float x = 0f, y = Calm ? 0f : -12f * off * off;
                 if (s.loud && !Calm) { x = 8f * struck * Mathf.Sin(now * 71f); y += 5f * struck * Mathf.Sin(now * 57f); }
                 s.box.style.translate = new Translate(x, y);
-                if (s.small != null) s.small.style.opacity = Mathf.Clamp01((now - s.born) / (s.title ? 0.6f : 0.25f));
+                if (s.small != null) s.small.style.opacity = Mathf.Clamp01((now - s.born - 0.16f) / (s.title ? 0.6f : 0.2f));
                 if (s.note != null) s.note.style.opacity = Mathf.Clamp01((now - s.born - 1.2f) / 0.8f);
                 int lit = 0;
                 foreach (var w in s.words)
                 {
                     if (w.born < 0f || now < w.born) continue;
                     lit++;
-                    if (!w.settled) Light(w, s.loud);
+                    if (!w.settled) Light(w, s);
                 }
                 float far = s.words.Count == 0 ? 1f : (float)lit / s.words.Count;
                 s.drawn = Calm ? 1f : Mathf.MoveTowards(s.drawn, far, dt * (0.35f + 3f * Mathf.Abs(far - s.drawn)));
@@ -270,8 +275,9 @@ namespace Nostravector
         }
 
         /// <summary>A word comes up: brighter than it stays, and then it is there.</summary>
-        void Light(Word w, bool loud)
+        void Light(Word w, Shown of)
         {
+            bool loud = of.loud;
             float age = now - w.born;
             var l = w.label.style;
             if (Calm) { l.opacity = Mathf.Clamp01(age / 0.25f); w.settled = age > 0.3f; return; }
@@ -280,7 +286,7 @@ namespace Nostravector
             float scale = 1f + (loud ? 0.45f * (1f - k) * (1f - k) : 0.07f * bright);
             l.scale = new Scale(new Vector2(scale, scale));
             l.translate = new Translate(0f, loud ? 0f : 9f * (1f - k) * (1f - k));
-            l.color = Color.Lerp(Color.Lerp(Gold, Text, Mathf.Clamp01(age / 0.7f)), Color.white, bright);
+            l.color = Color.Lerp(Color.Lerp(of.ink, Text, Mathf.Clamp01(age / 0.7f)), Color.white, bright);
             w.settled = age > 1f;
         }
 
@@ -316,12 +322,12 @@ namespace Nostravector
                 float reached = Mathf.Clamp01(far - i + 1f);
                 if (i > 0 && reached > 0f)
                 {
-                    p.strokeColor = new Color(Gold.r, Gold.g, Gold.b, 0.45f * there);
+                    p.strokeColor = new Color(s.ink.r, s.ink.g, s.ink.b, 0.55f * there);
                     p.BeginPath(); p.MoveTo(before); p.LineTo(Vector2.Lerp(before, at, reached)); p.Stroke();
                 }
                 // All of them are there from the beginning, faint, and those that it has come to are lit
                 float lit = i == 0 ? 1f : reached >= 1f ? 1f : 0.22f, blink = Calm ? 1f : 0.85f + 0.15f * Mathf.Sin(now * 2.6f + i * 2.1f);
-                Spark(p, at, (large ? 9f : 5.5f) * (0.6f + 0.4f * lit), Color.Lerp(Gold, Color.white, 0.4f * lit), lit * blink * there);
+                Spark(p, at, (large ? 9f : 5.5f) * (0.6f + 0.4f * lit), Color.Lerp(s.ink, Color.white, 0.35f * lit), lit * blink * there);
                 before = at;
             }
         }

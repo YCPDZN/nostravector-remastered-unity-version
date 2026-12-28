@@ -389,7 +389,7 @@ namespace Nostravector
             speaks = f; angleOf = angle; saidFor = 0f;
             if (clip != null) { voice_.clip = clip; voice_.volume = GameSettings.Master; voice_.Play(); }
             f.actor.Body.Speak(voice_, line.text, length);
-            folk.Speak(line.who == "hak" ? "HAK CHOMPJAK V" : line.who == "orion-thomas" ? "YOUNG THOMAS HAWTHORNE" : CompanionFile.Get(line.who).name.ToUpperInvariant(), false);
+            folk.Speak(line.who == "hak" ? "HAK CHOMPJAK V" : line.who == "orion-thomas" ? "YOUNG THOMAS HAWTHORNE" : CompanionFile.Get(line.who).name.ToUpperInvariant());
             yield return null;
             for (float t = 0f; t < length + 0.4f; t += Time.deltaTime)
             {

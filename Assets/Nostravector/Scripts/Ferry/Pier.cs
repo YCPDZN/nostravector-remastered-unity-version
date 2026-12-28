@@ -336,7 +336,7 @@ namespace Nostravector
                 for (int i = 0; i < Named.Length && !skipped; i++)
                 {
                     // Nobody knows who he is until he says so himself, in the fourth line.
-                    var line = StartCoroutine(Say(i < 3 ? "???" : "CROXIAN MASCAR", Named[i], "Croxian_" + (i + 1), true));
+                    var line = StartCoroutine(Say(i < 3 ? "???" : "CROXIAN MASCAR", Named[i], "Croxian_" + (i + 1)));
                     for (float t = 0f; t == 0f || speaking; t += Time.deltaTime)
                     {
                         if (i == 0) Shot = (Pier(-2.5f, 0.85f + t * 0.05f, 25.2f), c.actor.ground + new Vector3(0f, 1.45f, 0f), 40f);
@@ -664,7 +664,7 @@ namespace Nostravector
             Changed?.Invoke();
             for (float t = 0f; t < 0.6f; t += Time.deltaTime) { Sail(); c.Tick(new Wish { face = Look(c.at, w.ground) }, Time.deltaTime); yield return null; }
 
-            var words = StartCoroutine(Say("CROXIAN MASCAR", Farewell, "Escape", true, 1.0f));
+            var words = StartCoroutine(Say("CROXIAN MASCAR", Farewell, "Escape", 1.0f));
             for (float t = 0f; t == 0f || speaking; t += Time.deltaTime)
             {
                 Sail();

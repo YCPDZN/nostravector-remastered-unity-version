@@ -153,7 +153,7 @@ namespace Nostravector
             wokeTo = way;
             ring.volume = 0.10f * GameSettings.Master * GameSettings.Effects;
             yield return For(0.8f);
-            if (!skipped) yield return Say(Mascar, Shaken, "Vision_0", false, 0.4f);
+            if (!skipped) yield return Say(Mascar, Shaken, "Vision_0", 0.4f);
             ui.Hush();
 
             // ---- on their knees, and he is right in front of them

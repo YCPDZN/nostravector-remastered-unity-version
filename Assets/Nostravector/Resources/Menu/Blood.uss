@@ -482,10 +482,6 @@
     background-color: rgb(255, 59, 47);
 }
 
-.blood .speech--cold .speech__who {
-    color: rgb(255, 59, 47);
-}
-
 .blood .atlas {
     background-color: rgba(7, 1, 2, 0.86);
 }

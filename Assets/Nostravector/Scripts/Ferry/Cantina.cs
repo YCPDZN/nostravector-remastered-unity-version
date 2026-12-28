@@ -344,7 +344,7 @@ namespace Nostravector
             float length = clip != null ? clip.length : text.Length * 0.058f + 1.1f;
             if (clip != null) { voice.clip = clip; voice.volume = GameSettings.Master; voice.Play(); }
             if (FaceOf(who) is WandererBody face && face != null) face.Speak(voice, text, length);
-            ui.Speak(who, false);
+            ui.Speak(who);
             ui.Type(text, text.Length);
             barkUntil = Time.time + length + 0.5f;
         }

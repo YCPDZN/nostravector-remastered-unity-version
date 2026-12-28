@@ -111,14 +111,14 @@ namespace Nostravector
             Show(notice, true);
         }
 
-        public void Speak(string name, bool cold)
+        public void Speak(string name)
         {
             inFilm = filming || told;
             if (inFilm) { Show(speech, false); Film.Speak(name); return; }
             film?.Hush();
             who.text = name;
+            who.style.color = Hues.Of(name);
             line.text = "";
-            speech.EnableInClassList("speech--cold", cold);
             Show(speech, true);
         }
 

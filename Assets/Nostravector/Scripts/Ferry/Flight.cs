@@ -561,7 +561,7 @@ namespace Nostravector
             if (clip != null) { voice.clip = clip; voice.volume = GameSettings.Master; voice.Play(); }
             var body = who == Mascar ? Friend?.who.actor : who == Lucky ? party.Mate("nico")?.who.actor : who == Son ? crox?.Body : who == General ? malia?.Body : hawthorne?.Body;
             if (body != null) body.Body.Speak(voice, text, length);
-            ui.Speak(who, who == Hawthorne || who == Son || who == General);
+            ui.Speak(who);
             ui.Type(text, text.Length);
             shoutUntil = Time.time + length + 0.35f;
         }
@@ -633,7 +633,7 @@ namespace Nostravector
                 if (t < 3.6f) Shot = (Westminster(-19f + t * 0.4f, -26f, 1.6f), at + new Vector3(0f, 1f, 0f), 58f);
                 else if (t < 8.8f)
                 {
-                    if (line < 0f) { line = t; StartCoroutine(Say(Hawthorne, Fled[8], "Flight_9", true, 0.3f)); }
+                    if (line < 0f) { line = t; StartCoroutine(Say(Hawthorne, Fled[8], "Flight_9", 0.3f)); }
                     Shot = (stands + Quaternion.Euler(0f, h.yaw + 24f, 0f) * new Vector3(0f, 1.35f, 2.5f - (t - 3.6f) * 0.10f), h.Head.position + new Vector3(0f, 0.04f, 0f), 38f);
                 }
                 else Shot = (Westminster(-24f, -27f, 2f), at, 34f);

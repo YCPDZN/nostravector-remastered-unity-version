@@ -73,6 +73,7 @@ namespace Nostravector
             if (dreaming) { Show(speech, false); film.Speak(name); return; }
             film.Hush();
             who.text = name;
+            who.style.color = Hues.Of(name);
             line.text = "";
             Show(more, false);
             Show(speech, true);
