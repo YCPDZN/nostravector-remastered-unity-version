@@ -38,7 +38,7 @@ namespace Nostravector
                 if (sealed_) return intruder == null ? "Something is aboard" : "Survive";
                 if (ToWander) return s.warps >= Warps ? "Something is wrong" : Ship.number == ShipDesign.Nostra ? $"Explore the galaxy: jump to other stars  \u00b7  {s.warps} of {Warps}" : $"Explore the galaxy in the Nostra  \u00b7  {s.warps} of {Warps} jumps";
                 if (s.Adrift) return s.betrayed ? "Survive: find somewhere to land" : "You are adrift";
-                return s.timeSkip && save.chapter == 4 ? "Chapter IV  \u00b7  To be continued" : null;
+                return Awake_;
             }
         }
 
@@ -52,7 +52,7 @@ namespace Nostravector
             else if (s.Adrift) StartCoroutine(Drifts(3f));
             // Saved before the two years were told
             else if (s.landfall && !s.timeSkip) StartCoroutine(Rolls(NightmareDirector.Slept, 1.2f, () => !s.timeSkip));
-            else return s.timeSkip && save.chapter == 4;
+            else return false;
             return true;
         }
 
@@ -428,6 +428,18 @@ namespace Nostravector
             if (part == "pod") { StartCoroutine(Breaks_apart()); return; }
             Begins_four();
             save.station.betrayed = true;
+            if (part is "wakes" or "archamus")
+            {
+                var s = save.station;
+                s.landfall = s.timeSkip = true; s.woken = part == "archamus"; s.nameless = s.woken ? 11 : 0;
+                Era.Held = ToWake;
+                Era.Dress(GetComponent<UnityEngine.UIElements.UIDocument>().rootVisualElement, save);
+                StopAllCoroutines();
+                Lies();
+                Arrive(true);
+                if (ToWake) StartCoroutine(Wakes()); else feet = Within(Sanctum.Bench + new Vector3(-4f, 0f, -14f), 0.4f);
+                return;
+            }
             StartCoroutine(Drifts(1f));
         }
     }

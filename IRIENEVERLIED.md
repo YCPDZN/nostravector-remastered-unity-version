@@ -15,7 +15,7 @@ The names are the user's. "Browser" is `index.html` in `YCPDZN/nostravector-rema
 | # | Part | What there is to go by |
 |---|------|------------------------|
 | 1 | The While You Slept. **Done**: `Slept.json`, `SleptMap.cs` | Browser, 26209: the narrator over the map, CH4NARRATOR1-10. Sets `timeSkip` |
-| 2 | Archiostal space station, and obtaining the Jewel of Archamus | Browser, 26588 (waking, Am-Grek and the voice), 30698 (inside Archiostal), 25969 (the Jewel). The user says the dialogue is there |
+| 2 | Archiostal space station, and obtaining the Jewel of Archamus. **Done**: `SpaceWakes.cs`, `SpaceHosts.cs` | Browser, 26588 (waking, Am-Grek and the voice), 30698 (inside Archiostal), 25969 (the Jewel). The user says the dialogue is there |
 | 3 | The Vengeful Mascar: Orion's boss fight of Chapter III. It can be done in Chapter IV **and** V, depending on the ending | Browser, 19130: three phases, and what leaving him alive does to the ending |
 | 4 | Finding Josiah Williams II | Browser, 29370 and 29426: at his father's grave |
 | 5 | Meeting MC Irie in Ad Nostra | Browser, 13714 has a cantina fight with Irie; the Ad Nostra repos |
@@ -42,8 +42,9 @@ Ask the user before building the part in question, not all at once:
 1. Sol is free, five jumps in the Nostra, something is aboard, the escape pod, the Nostra is lost (`SpaceNostra.cs`).
 2. Darius Ancin's betrayal, "CHAPTER IV" (`Betrayal.json`). `save.chapter` is 4 from here, and the party waits in `station.parted`.
 3. Adrift in the pod, the first landing, the wanderer dies, Archamus comes, "TO BE CONTINUED" (`Landfall.json`). `station.landfall` is set. Then the main menu.
-4. The two years while they slept (`Slept.json`), which set `station.timeSkip`: from then on the interface is blood red, Zark holds the main menu, and the Catharsis section is there.
-5. **Nothing yet after that.** Next is waking on Archiostal.
+4. The two years while they slept (`Slept.json`), which set `station.timeSkip`: from then on Zark holds the main menu, and the Catharsis section is there. The game goes straight on from there.
+5. Waking on the bier in the gardens of Archiostal, and Am-Grek (`station.woken`). A little later the interface turns blood red and the voice without a name speaks (`station.nameless`, 11 when it is through). Archamus by the lake: the meeting, the galaxy over his hand, the Jewel (`archMet`, `archShown`, `jewelGiven`).
+6. **Nothing yet after that.** The goal says to find Josiah Williams II on Earth. Next is part 3, Orion's boss fight, or part 4, Josiah.
 
 ## Still open
 

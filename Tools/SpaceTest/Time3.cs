@@ -77,6 +77,23 @@ public static partial class Run3{
   Set("feet",new Vector3(0,0,-6));Secs(.4f);d.StartCoroutine((System.Collections.IEnumerator)typeof(SpaceDirector).GetMethod("TakeOff",B).Invoke(d,null));Secs(9);Must(Doing=="Flies","out: "+Doing);
  }
 
+ static ExpeditionSave Slept_(){var s=new ExpeditionSave();s.chapter=4;var q=s.station;q.joined=q.fled=q.nightmare=q.khazglar=q.imperarch=q.charon=q.charonMet=q.jamesRisen=q.solFree=q.nostraLost=q.betrayed=q.landfall=q.timeSkip=true;s.space=new SpaceSave{credits=60000,cells=2,taught=true,system="eris9",docked=false};s.space.ships.Add(new OwnedShip{number=Decks.Pod});return s;}
+ /// <summary>Chapter IV after the two years: waking, the red and the voice, Archamus three times, and his ship. With "skip" everything is skipped with Esc.</summary>
+ static void Wakes_(bool skip){
+  FrontierView.Loud=false;SpaceView.Loud=true;var s=Slept_();Begin(s);d.GetType();typeof(SpaceDirector).GetField("real",B).SetValue(d,true);Secs(.3f);
+  Must(save.space.system=="malana"&&save.space.docked,"they are on Archiostal: "+save.space.system);
+  float t0=Time.time;int line=-9;bool said=false;Secs(140,()=>{var w=Get<object>("waking");int n=w==null?-1:Of__<int>(w,"line");if(n!=line){line=n;Console.WriteLine($"  {Time.time-t0:0.0} s: line {n}, dark {Get<float>("black"):0.0}, eye {cam.transform.position-Sanctum.Bier}");}if(skip&&!said&&Time.time-t0>3){said=true;}Keyboard.current.escapeKey.wasPressedThisFrame=skip&&Time.time-t0>3&&Time.time-t0<3.3f;},()=>save.station.woken);
+  Must(save.station.woken,$"awake after {Time.time-t0:0.0} s");Secs(3);Must(Get<float>("black")<.05f&&Doing=="Walks"&&!Get<bool>("attends"),$"on their feet at {Get<Vector3>("feet")-Sanctum.Bier}, dark {Get<float>("black"):0.00}");
+  Console.WriteLine("  to do: "+typeof(SpaceDirector).GetProperty("Awake_",B).GetValue(d));t0=Time.time;Secs(150,null,()=>save.station.nameless>10);Must(save.station.nameless==11,$"the voice is through after {Time.time-t0:0} s: {save.station.nameless}");
+  Set("feet",Sanctum.Bench+new Vector3(-3,0,-2));Secs(.6f);Must((Ui.prompt??"").Contains("Archamus"),"at the lake: "+Ui.prompt);Press(Keyboard.current.eKey);t0=Time.time;var st=save.station;string now="";
+  Secs(500,()=>{Keyboard.current.escapeKey.wasPressedThisFrame=skip&&((int)(Time.time*2))%6==0;string q=$"met {st.archMet} shown {st.archShown} ship {st.jewelGiven}";if(q!=now){now=q;Console.WriteLine($"  {Time.time-t0:0.0} s: {q}");}},()=>st.jewelGiven);
+  Must(st.jewelGiven&&save.space.ships.Any(x=>x.number==Decks.Jewel)&&!save.space.ships.Any(x=>x.number==Decks.Pod),"the Jewel is theirs: "+string.Join(",",save.space.ships.Select(x=>ShipDesign.Of(x.number).name))+$", cells {save.space.cells}, flies {Get<ShipModel>("ship").design.name}");
+  Secs(8);Must(!Get<bool>("attends"),"free to go");Console.WriteLine("  to do: "+typeof(SpaceDirector).GetProperty("Awake_",B).GetValue(d));
+  // And once more from the save
+  var kept=save;Begin(kept);Secs(3);Must(Doing=="Walks"&&Get<System.Collections.IList>("hosts").Count>=7,"a day later: "+string.Join(",",Get<System.Collections.IList>("hosts").Cast<object>().Select(h=>Of__<string>(h,"id"))));
+  d.StartCoroutine((System.Collections.IEnumerator)typeof(SpaceDirector).GetMethod("TakeOff",B).Invoke(d,null));Secs(9);Must(Doing=="Flies","off in the "+Get<ShipModel>("ship").design.name);Console.WriteLine($"  slowest frame {worst} ms");
+ }
+
  /// <summary>The Raceathon: how fast each skill gets round, and a whole race from the marshal to the prizes, with nobody but the machine at the controls.</summary>
  static void Races_(string kind){
   Raceathon.Lay();Console.WriteLine($"the circuit is {Raceathon.Length:0} m");

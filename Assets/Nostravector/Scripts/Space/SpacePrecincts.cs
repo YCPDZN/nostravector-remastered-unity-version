@@ -33,6 +33,7 @@ namespace Nostravector
                     if (far < 7f || far > (level == 1 ? 120f : 62f)) continue;
                     ui.Mark(view, s.at + new Vector3(0f, level == 1 ? 5.4f : 3.4f, 0f), $"{s.number}  {s.name.ToUpperInvariant()}", Metres(far), s.tint);
                 }
+            if (level == 1 && !bout.On && talkingTo == null && !attends) AwakeMarks();
             ui.MarksEnd();
             RaceNears(dt);
 

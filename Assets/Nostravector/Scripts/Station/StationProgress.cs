@@ -104,6 +104,12 @@ namespace Nostravector
         public List<Comrade> parted = new List<Comrade>();
         /// <summary>Chapter IV: after they were found they lay as dead for two years, and those are over. NightmareDirector.cs sets it at the end of Slept.json.</summary>
         public bool timeSkip;
+        /// <summary>
+        /// They have woken on Archiostal and heard Am-Grek; they have met Archamus there, he has shown them the galaxy, and he has given them his ship.
+        /// Nameless is how far the voice without a name has come: 0 before the red, and one more with each line.
+        /// </summary>
+        public bool woken, archMet, archShown, jewelGiven;
+        public int nameless;
         /// <summary>The siege of Sol: Silas Brennan has broken with Hawthorne, and Venus is Nox Imperia's. NightmareDirector.cs sets it.</summary>
         public bool noxImperia;
         /// <summary>

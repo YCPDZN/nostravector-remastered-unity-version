@@ -200,7 +200,7 @@ namespace Nostravector
             // Those who fled with them never go far from the Nostra
             foreach (var (id, x, z, turn) in new[] { ("orion", -9.4f, -8f, 60f), ("nico", -11.0f, -6f, 100f) })
             {
-                if (!save.station.fled && real) break;
+                if (!save.station.fled && real || save.station.nostraLost) break;
                 // Whoever travels with the player walks beside them
                 if (Mates.Any(m => m.id == id) || id == "orion" && save.station.OrionAway) continue;
                 var file = CompanionFile.Get(id);

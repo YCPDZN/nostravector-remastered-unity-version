@@ -62,6 +62,8 @@ namespace Nostravector
                 if (white != null) foreach (var r in priest.actor.GetComponentsInChildren<Renderer>(true)) if (r.sharedMaterial != null && r.sharedMaterial.HasProperty("_BaseMap")) { var m = new Material(r.sharedMaterial) { name = "Taravesh in white" }; m.SetTexture("_BaseMap", white); r.sharedMaterial = m; }
                 priest.says = Warden;
             }
+            if (chapter == 4 && save.station.woken)
+                Hierarchs();
             if (chapter == 3 || woken || chapter == 5)
             {
                 var root = new GameObject("Apolinothanatus").transform;
@@ -117,7 +119,7 @@ namespace Nostravector
         void Offers_hosts(Action<Vector3, float, string, Action> can)
         {
             if (Precincts.Level(feet) != 1) return;
-            foreach (var h in hosts) { var one = h; can(h.at, 4.4f, $"Talk to {(h.id == "apolinothanatus" && !space.told.Contains("apol.met") ? "the light among the trees" : h.name.Substring(0, 1) + h.name.Substring(1).ToLowerInvariant())}", () => StartCoroutine(Hears(one))); }
+            foreach (var h in hosts) if (h.says != null) { var one = h; can(h.at, 4.4f, $"Talk to {(h.id == "apolinothanatus" && !space.told.Contains("apol.met") ? "the light among the trees" : h.id == "amgrek" ? "Am-Grek" : h.name.Substring(0, 1) + h.name.Substring(1).ToLowerInvariant())}", () => StartCoroutine(one.id == "archamus" && save.chapter == 4 ? Audience_(one) : Hears(one))); }
         }
 
         /// <summary>What they say, line after line, with a recording where there is one.</summary>
@@ -133,24 +135,7 @@ namespace Nostravector
             foreach (var (text, recording) in new List<(string, string)>(h.says()))
             {
                 if (skipped_ || !attends) break;
-                var clip = recording != null ? Resources.Load<AudioClip>(recording) : null;
-                float length = clip != null ? clip.length : text.Length * 0.058f + 1.3f, rate = Mathf.Clamp(length * 0.82f / text.Length, 0.012f, 0.075f);
-                if (clip != null) { voice_.clip = clip; voice_.volume = GameSettings.Master; voice_.Play(); }
-                if (h.actor != null) h.actor.Body.Speak(voice_, text, length);
-                folk.Speak(h.name);
-                heardFor = 0f;
-                yield return null;
-                for (float t = 0f; t < length + 0.4f; t += Time.deltaTime)
-                {
-                    if (!attends) break;
-                    if (Skips_()) { skipped_ = true; break; }
-                    if (Onward_()) { if (t >= text.Length * rate) break; t = text.Length * rate; }
-                    folk.Type(text, (int)(t / rate));
-                    heardFor = t;
-                    yield return null;
-                }
-                voice_.Stop();
-                if (h.actor != null) h.actor.Body.Hush();
+                yield return Speaks_(h.name, h.actor, text, recording);
                 heardFrom++;
             }
             hosting = null;
@@ -165,6 +150,7 @@ namespace Nostravector
             Vector3 face = h.Face, me_ = feet + new Vector3(0f, 1.62f, 0f), dir = me_ - face;
             dir.y = 0f; dir.Normalize();
             var side = Vector3.Cross(Vector3.up, dir);
+            if (holo != null) { Films_galaxy(h, face, me_, dir, side); return; }
             float t = heardFor;
             var (from, to, wide) = (heardFrom % 3) switch
             {
