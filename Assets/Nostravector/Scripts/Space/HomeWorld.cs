@@ -113,12 +113,28 @@ namespace Nostravector
         };
         (string, string, Vector3, bool)[] known_;
 
+        /// <summary>The road past the churchyard outside New London, some way short of its gate.</summary>
+        static Vector3 BeforeTheYard
+        {
+            get
+            {
+                var (latitude, longitude) = Sights.Get(Churchyard.Id).Place(Churchyard.Gate.x, -64f);
+                return HomeWorld.Way(latitude, longitude);
+            }
+        }
+
         double Off_(Heavens.Body earth, Vector3 way) => math.length(Ground(earth, way) - here);
 
         /// <summary>Over the Earth: what one can do with E, or false if this is not the Earth.</summary>
         bool OverHome(Heavens.Body near, float room, ref string offer, ref Action does)
         {
             if (near == null || !near.pictured) return false;
+            if (WithJosiah && Off_(near, BeforeTheYard) < 620.0)
+            {
+                offer = "Land outside New London  \u00b7  Josiah Williams II";
+                does = () => StartCoroutine(Comes_down(near, BeforeTheYard));
+                return true;
+            }
             foreach (var k in Known_)
                 if (Off_(near, k.way) < 620.0)
                 {
@@ -153,7 +169,7 @@ namespace Nostravector
             {
                 // Not through the middle of the Earth
                 if (Vector3.Dot(k.way, (Vector3)(float3)math.normalize(here - heavens.Within.at)) < 0.55f) continue;
-                mark(Ground(heavens.Within, k.way), 0f, k.south && ToJames ? "James Brown" : k.name, k.south && ToJames ? Gold : new Color(0.80f, 0.86f, 0.95f));
+                mark(Ground(heavens.Within, k.way), 0f, k.south && ToJames ? "James Brown" : !k.south && WithJosiah ? "Josiah Williams II" : k.name, k.south && ToJames || !k.south && WithJosiah ? Gold : new Color(0.80f, 0.86f, 0.95f));
             }
         }
 

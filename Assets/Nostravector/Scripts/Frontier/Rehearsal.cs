@@ -54,6 +54,7 @@ namespace Nostravector
             if (trying == Lantern) { Before_the_lantern(); return; }
             if (trying == Reaper) { At_the_pier(); return; }
             if (trying is Vengeful or Armoured or Early) { Before_his_house(trying == Armoured, trying == Early); return; }
+            if (trying == Graveside) { Before_the_churchyard(); return; }
             if (trying < 3) return;
             var own = SaveSystem.Load();
             if (own == null) return;
@@ -98,6 +99,8 @@ namespace Nostravector
         public const int Reaper = 9;
         /// <summary>And of the three on the road outside Ad-Nostra: Orion Mascar on foot, in the Mascar Frame, and on foot in the middle of Chapter III (Ferry/Vengeful.cs).</summary>
         public const int Vengeful = 10, Armoured = 11, Early = 12;
+        /// <summary>And of the one outside the churchyard where Josiah Williams II stands (Ferry/Graveside.cs).</summary>
+        public const int Graveside = 13;
         public const string TrialAt = Trial + "At";
 
         void Beside_her()
@@ -149,6 +152,21 @@ namespace Nostravector
             save.place.heading = save.place.orbit = 72f;
         }
 
+        /// <summary>Chapter IV, with the Jewel of Archamus behind them and nobody after them.</summary>
+        void Before_the_churchyard()
+        {
+            Downpour();
+            var story = save.station;
+            story.orionGone = story.josiahMet = story.josiahLight = false;
+            story.solFree = story.nostraLost = story.betrayed = story.archMet = story.archShown = story.landfall = story.timeSkip = story.woken = story.jewelGiven = true;
+            story.nameless = 99;
+            story.company.Clear();
+            save.chapter = 4;
+            while (save.growth.Level < 34) save.growth.experience += 500;
+            Stands_by(Sights.Get(Churchyard.Id), new Vector3(Churchyard.Gate.x, 0f, -30f));
+            save.place.heading = save.place.orbit = 0f;
+        }
+
         /// <summary>What has been done when the ferry comes for them.</summary>
         const string UpToTheFerry = " woke talked slept left sawMeeting found table linked warned sheltered weathered bedded dreaming dreamt rover terminal pushed ";
         /// <summary>This much of the story has happened, and nothing else.</summary>
@@ -184,7 +202,7 @@ namespace Nostravector
                 if (!brewed && rain != null && planet.Ready) { brewed = true; rain.left = rain.kind.warns + 2f; }
                 return;
             }
-            if (trying is Doorway or Moored or Lantern or Reaper or Vengeful or Armoured or Early) return;
+            if (trying is Doorway or Moored or Lantern or Reaper or Vengeful or Armoured or Early or Graveside) return;
             if (trying > 2) { if (planet.Ready && fade <= 0.2f) Jumped(ref keys, dt); return; }
             if (trying == 0 || !planet.Ready || fade > 0.2f) return;
             if (!bout.On)

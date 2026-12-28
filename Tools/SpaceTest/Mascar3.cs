@@ -60,7 +60,7 @@ static void Orbit_(){SpaceView.Loud=true;var s=Hunted_(1);SpaceDirector.FromEart
  // the preview
  s=new ExpeditionSave();Begin(s);Secs(1);typeof(SpaceDirector).GetMethod("Rehearses",B)?.Invoke(d,new object[]{"mascar"});typeof(SpaceDirector).GetMethod("Rehearses_revenge",B).Invoke(d,null);Secs(2);Must(Get<MascarFrame>("orion")!=null&&Goal_.StartsWith("Shoot down"),"the preview of it: "+Goal_);
  // elsewhere: he takes them, and comes to where they are if it is next
- s=Hunted_(3);s.space.system=Galaxy.Near(Galaxy.Sol,3).Last().id;Begin(s);Secs(1);Must(Goal_.StartsWith("Stop Orion Mascar"),"goal: "+Goal_);SpaceView.Loud=false;Set("raidIn",9999f);s.station.mascar.next=2;Secs(4);SpaceView.Loud=true;Must(s.station.mascar.fallen.SequenceEqual(new[]{"sol"}),"Sol falls: "+Goal_);
+ s=Hunted_(3);s.space.system=Galaxy.Near(Galaxy.Sol,3).Last().id;Begin(s);Secs(1);Must(Goal_.Contains("\nStop Orion Mascar"),"goal: "+Goal_);SpaceView.Loud=false;Set("raidIn",9999f);s.station.mascar.next=2;Secs(4);SpaceView.Loud=true;Must(s.station.mascar.fallen.SequenceEqual(new[]{"sol"}),"Sol falls: "+Goal_);
  d.GetType().GetMethod("OpenMap",B).Invoke(d,null);Secs(.5f);Must(Ui.conquered==1&&Ui.him==s.station.mascar.system,"the map shows it");d.GetType().GetMethod("CloseMap",B).Invoke(d,null);s.station.mascar.system=s.space.system;s.station.mascar.next=75;Secs(2);Must(Get<MascarFrame>("orion")!=null,"he comes to where they are");Secs(80);Must(s.station.mascar.next>=75,"and cannot take it");
 }
 /// <summary>How the ground lies round his beacon, from the real relief with the town's own two levels laid over it.</summary>

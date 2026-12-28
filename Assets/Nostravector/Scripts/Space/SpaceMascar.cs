@@ -39,11 +39,11 @@ namespace Nostravector
         /// </summary>
         string WithHim(string goal)
         {
-            if (bout.On || sealed_ || decks != null || cave != null || court != null || reactor != null || Awake4 || !(Revenge is string him)) return goal;
+            if (bout.On || sealed_ || decks != null || cave != null || court != null || reactor != null || !(Revenge is string him)) return goal;
             return goal == null || OrionHere && doing == Doing.Flies ? him : $"{goal}\n{him}";
         }
 
-        /// <summary>The side quest, in a line. In Chapter IV it stands before what comes after Archamus, because that is still to be told.</summary>
+        /// <summary>The side quest, in a line.</summary>
         string Revenge => ToWake || ToArchamus ? null
             : save.station.OrionWaits ? "Side quest  \u00b7  Defeat Orion Mascar. He waits at his house outside Ad-Nostra, on Earth"
             : !save.station.OrionRampages ? null
