@@ -620,9 +620,10 @@ namespace Nostravector
                 {
                     next = false;
                     if (whole) break;
-                    t = Mathf.Max(t, text.Length * rate);
+                    // All the words, while the voice goes on
+                    whole = true;
                 }
-                int shown = (int)(t / rate);
+                int shown = whole ? text.Length : (int)(t / rate);
                 whole = shown >= text.Length;
                 ui.Type(text, shown);
                 yield return null;

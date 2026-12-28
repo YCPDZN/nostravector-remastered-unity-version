@@ -29,3 +29,4 @@ In this folder, with .NET 8:
 `saves back`: a game that is saved and loaded goes on exactly where it was, in flight, in stations, aboard, on worlds and in the mountain.
 
 `grave`: Josiah Williams II at his father's grave: the churchyard, the whole scene with both answers, and the way there from space. `look.py` draws it as `yard-<road|above|walk|stone>`, and `yard-0` to `yard-21` for the view of each line.
+`lines`: one press shows all the words of a line and leaves the voice alone, the second goes on, and a scene is skipped by pressing Esc twice.

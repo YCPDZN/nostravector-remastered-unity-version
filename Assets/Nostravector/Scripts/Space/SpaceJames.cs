@@ -218,12 +218,14 @@ namespace Nostravector
             who?.Body.Speak(voice_, line.text, length);
             folk.Speak(name);
             yield return null;
+            // The first press shows all the words while the voice goes on, and the second goes on to the next line
+            bool whole_ = false;
             for (float t = 0f; t < length + 0.5f; t += Time.deltaTime)
             {
                 if (cave == null || pont == null && corpse == null && !parley) yield break;
                 if (Skips_()) { skipped_ = true; break; }
-                if (Onward_()) { if (t >= line.text.Length * rate) break; t = line.text.Length * rate; }
-                folk.Type(line.text, (int)(t / rate));
+                if (Onward_()) { if (whole_ || t >= line.text.Length * rate) break; whole_ = true; }
+                folk.Type(line.text, whole_ ? line.text.Length : (int)(t / rate));
                 Holds(Mathf.Min(Time.deltaTime, 0.05f));
                 film(t, length);
                 yield return null;

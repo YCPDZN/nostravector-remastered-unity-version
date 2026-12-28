@@ -1831,7 +1831,7 @@ namespace Nostravector
             if (face != null) face.Speak(voice, text, length);
             ui.Speak(who);
             next = false;
-            int page = 0;
+            int page = 0, whole = -1;       // the page they have asked to see all of
             for (float t = 0f; t < length + pause && !skip; t += Time.deltaTime)
             {
                 while (page + 1 < pages.Length && t >= Begins(page + 1)) page++;
@@ -1840,7 +1840,7 @@ namespace Nostravector
                 if (next)
                 {
                     next = false;
-                    if (t - begun < words.Length * rate) t = begun + words.Length * rate;
+                    if (whole < page && t - begun < words.Length * rate) whole = page;       // the voice goes on
                     else if (page + 1 >= pages.Length) break;
                     else
                     {
@@ -1850,7 +1850,7 @@ namespace Nostravector
                         continue;
                     }
                 }
-                ui.Type(words, (int)((t - begun) / rate));
+                ui.Type(words, whole == page ? words.Length : (int)((t - begun) / rate));
                 each?.Invoke(t);
                 yield return null;
             }

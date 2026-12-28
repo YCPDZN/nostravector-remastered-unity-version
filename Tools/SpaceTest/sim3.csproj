@@ -14,7 +14,7 @@
     <Compile Include="$(R)Station/StationProgress.cs;$(R)Companions/Morals.cs;$(R)Companions/CompanionFile.cs;$(R)Phone/Handset.cs;$(R)Phone/Texting.cs;$(R)Phone/Tube.cs;$(R)Planet/WorldPlaces.cs"/>
     <Compile Include="$(R)Prologue/PrologueActor.cs;$(R)Characters/Calling.cs;$(R)Characters/Wielding.cs;$(R)Characters/Locomotion.cs;$(R)Characters/Fighting.cs;$(R)Characters/Limbs.cs;$(R)Characters/WandererLook.cs;$(R)Characters/SpeciesCatalog.cs"/>
     <!-- The main menus of Chapters III and IV: Menus3.cs -->
-    <Compile Include="$(R)World/Mason.cs;$(R)World/Solids.cs;$(R)World/Churchyard.cs;$(R)Ferry/Graveside.cs;Grave3.cs;Returns3.cs"/>
+    <Compile Include="$(R)World/Mason.cs;$(R)World/Solids.cs;$(R)World/Churchyard.cs;$(R)Ferry/Graveside.cs;Grave3.cs;Returns3.cs;$(R)Core/SkipKey.cs"/>
     <Compile Include="Menus3.cs;$(R)Menu/HawthorneMenu.cs;$(R)Menu/HawthorneAlone.cs;$(R)Menu/HawthorneLines.cs;$(R)Menu/VillainBody.cs;$(R)Menu/VillainLines.cs;$(R)Menu/ZarkMenu.cs;$(R)Menu/ZarkLines.cs;$(R)Menu/WorldGrip.cs;$(R)Nostrapedia/Nostrapedia.cs"/>
   </ItemGroup>
 </Project>

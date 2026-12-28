@@ -28,7 +28,9 @@ namespace Nostravector
 
             screen.RegisterCallback<KeyDownEvent>(e =>
             {
-                if (e.keyCode == KeyCode.Escape) Skip?.Invoke();
+                // A key that is held down says so again and again, and would go through one scene after the other
+                if (!held.Add(e.keyCode)) return;
+                if (e.keyCode == KeyCode.Escape) { if (SkipKey.Pressed()) Skip?.Invoke(); }
                 else if (e.keyCode == KeyCode.Space || e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter) Next?.Invoke();
             });
             screen.RegisterCallback<PointerDownEvent>(_ => Next?.Invoke());
@@ -39,8 +41,27 @@ namespace Nostravector
             }
             // A gamepad has no key events: submit and cancel arrive as navigation. Keyboards send both, so theirs are ignored here.
             screen.RegisterCallback<NavigationSubmitEvent>(_ => { if (!Keyboard) Next?.Invoke(); });
-            screen.RegisterCallback<NavigationCancelEvent>(_ => { if (!Keyboard) Skip?.Invoke(); });
+            screen.RegisterCallback<NavigationCancelEvent>(_ => { if (!Keyboard && SkipKey.Pressed()) Skip?.Invoke(); });
             screen.schedule.Execute(() => screen.Focus());
+            // Whatever is still held down from before this scene does not count either
+            foreach (var key in new[] { KeyCode.Escape, KeyCode.Space, KeyCode.Return, KeyCode.KeypadEnter }) if (Down(key)) held.Add(key);
+            screen.schedule.Execute(() =>
+            {
+                held.RemoveWhere(key => !Down(key));
+                if (skips) hintText.text = SkipKey.Text;
+            }).Every(50);
+        }
+
+        readonly System.Collections.Generic.HashSet<KeyCode> held = new System.Collections.Generic.HashSet<KeyCode>();
+        bool skips;
+
+        static bool Down(KeyCode key)
+        {
+            var keys = UnityEngine.InputSystem.Keyboard.current;
+            return keys != null && key switch
+            {
+                KeyCode.Escape => keys.escapeKey.isPressed, KeyCode.Space => keys.spaceKey.isPressed, KeyCode.Return => keys.enterKey.isPressed, KeyCode.KeypadEnter => keys.numpadEnterKey.isPressed, _ => false
+            };
         }
 
         static bool Keyboard => UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.anyKey.isPressed;
@@ -101,7 +122,7 @@ namespace Nostravector
             }
             Chapter(true);
         }
-        public void Hint(bool on, string text = null) { Show(hint, on); if (text != null) hintText.text = text; }
+        public void Hint(bool on, string text = null) { Show(hint, on); if (text != null) { hintText.text = text; skips = text == "Skip"; } }
 
         public float Temperature
         {

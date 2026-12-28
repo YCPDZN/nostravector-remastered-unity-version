@@ -180,7 +180,7 @@ namespace Nostravector
             var k = Keyboard.current; var m = Mouse.current; var p = Gamepad.current;
             return k != null && (k.spaceKey.wasPressedThisFrame || k.enterKey.wasPressedThisFrame || k.eKey.wasPressedThisFrame) || m != null && m.leftButton.wasPressedThisFrame || p != null && p.buttonSouth.wasPressedThisFrame || Mobile.On && Mobile.Tapped;
         }
-        bool Skips_() => Keyboard.current?.escapeKey.wasPressedThisFrame == true || Gamepad.current?.buttonEast.wasPressedThisFrame == true || folk.SkipTapped;
+        bool Skips_() => (Keyboard.current?.escapeKey.wasPressedThisFrame == true || Gamepad.current?.buttonEast.wasPressedThisFrame == true) && SkipKey.Pressed() || folk.SkipTapped;
 
         /// <summary>Everybody holds still and breathes. The camera is where a scene wants it.</summary>
         void Holds(float dt)
@@ -237,13 +237,15 @@ namespace Nostravector
             khaz.actor.Body.Speak(voice_, line.text, length);
             folk.Speak("KHAZGLAR");
             yield return null;
+            // The first press shows all the words while the voice goes on, and the second goes on to the next line
+            bool whole_ = false;
             for (float t = 0f; t < length + 0.55f; t += Time.deltaTime)
             {
                 float dt = Mathf.Min(Time.deltaTime, 0.05f);
                 if (cave == null || khaz == null) yield break;
                 if (Skips_()) { skipped_ = true; break; }
-                if (Onward_()) { if (t >= line.text.Length * rate) break; t = line.text.Length * rate; }
-                folk.Type(line.text, (int)(t / rate));
+                if (Onward_()) { if (whole_ || t >= line.text.Length * rate) break; whole_ = true; }
+                folk.Type(line.text, whole_ ? line.text.Length : (int)(t / rate));
                 Holds(dt);
                 film(t, length);
                 yield return null;

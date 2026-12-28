@@ -16,6 +16,7 @@ namespace Nostravector
             prompt = root.Q("prompt"); promptText = root.Q<Label>("promptText");
             speech = root.Q("speech"); who = root.Q<Label>("who"); line = root.Q<Label>("line"); more = root.Q("more");
             notice = root.Q("notice"); noticeSmall = root.Q<Label>("noticeSmall"); noticeBig = root.Q<Label>("noticeBig");
+            root.schedule.Execute(() => { if (skip.ClassListContains("is-on")) skip.Q<Label>(className: "skip__text").text = SkipKey.Text; }).Every(50);
             skip = root.Q("skip"); keys = root.Q("keys"); drift = root.Q("drift");
         }
 

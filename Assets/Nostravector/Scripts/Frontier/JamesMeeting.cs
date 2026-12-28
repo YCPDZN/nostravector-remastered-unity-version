@@ -383,12 +383,14 @@ namespace Nostravector
             if (face != null) face.Speak(voice, text, length);
             ui.Speak(who);
             yield return null;
+            // The first press shows all the words while the voice goes on, and the second goes on to the next line
+            bool whole_ = false;
             for (float t = 0f; t < length + 0.7f; t += Time.deltaTime)
             {
                 Idle(Time.deltaTime);
                 if (Skipping()) break;
-                if (Onward()) { if (t >= text.Length * rate) break; t = text.Length * rate; }
-                ui.Type(text, (int)(t / rate));
+                if (Onward()) { if (whole_ || t >= text.Length * rate) break; whole_ = true; }
+                ui.Type(text, whole_ ? text.Length : (int)(t / rate));
                 yield return null;
             }
             voice.Stop();
@@ -407,7 +409,7 @@ namespace Nostravector
         bool Skipping()
         {
             var keys = Keyboard.current; var pad = Gamepad.current;
-            if (keys != null && keys.escapeKey.wasPressedThisFrame || pad != null && pad.buttonEast.wasPressedThisFrame || ui.SkipTapped) skipped = true;
+            if ((keys != null && keys.escapeKey.wasPressedThisFrame || pad != null && pad.buttonEast.wasPressedThisFrame) && SkipKey.Pressed() || ui.SkipTapped) skipped = true;
             return skipped;
         }
     }
