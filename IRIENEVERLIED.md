@@ -63,7 +63,7 @@ Ask the user before building the part in question, not all at once:
 
 ## Still open
 
-- Lines in the House that have no recording, text until these are there: `Resources/Commons/Ancin_1` to `Ancin_13`, .mp3. The words are in `Space/Commons.cs`. "Order. Order! This House is in session." is his recording from the trial.
+- Lines in the House that have no recording, text until these are there: `Resources/Commons/Ancin_1` to `Ancin_13`, .mp3. The words are in `Space/Commons.cs`; the user wants him vile in there, and calling himself a dictator to their face. "Order. Order! This House is in session." is his recording from the trial.
 
 - Malia's scene, the plan and the House of Commons have been tested and drawn with stand-ins, never watched in Unity: Tools > Nostravector > MC Irie's plan.
 - The fights with Orion Mascar have only been played by a bot, never watched in Unity: Tools > Nostravector > The vengeful Mascar. How hard he hits and how long he lasts are at the top of `MascarFight.cs` (`Afoot_`, `Hull_`, `Blow`, `Shot`).
