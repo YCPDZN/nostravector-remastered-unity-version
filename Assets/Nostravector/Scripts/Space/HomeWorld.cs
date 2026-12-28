@@ -16,7 +16,13 @@ namespace Nostravector
         static Task reading;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Forget() { reading = null; terra = default; Along = null; }
+        static void Forget()
+        {
+#if UNITY_EDITOR
+            Close();
+#endif
+            reading = null; terra = default; Along = null;
+        }
 
         /// <summary>On the main thread, before anybody asks.</summary>
         public static void Wake()
@@ -25,16 +31,18 @@ namespace Nostravector
             var map = Resources.Load<TextAsset>("Planet/Planet_Map").bytes;
             reading = Task.Run(() => terra = Terra.Of(map));
 #if UNITY_EDITOR
-            // A built game gives everything back by itself when it ends
-            Application.quitting += Close;
+            // A built game gives everything back by itself when it ends. Here it goes when nobody can be reading in it any more: before the
+            // next game, or before the scripts are loaded anew, and not while pictures are still being painted from it.
+            UnityEditor.AssemblyReloadEvents.beforeAssemblyReload += Close;
 #endif
         }
 
 #if UNITY_EDITOR
         static void Close()
         {
-            Application.quitting -= Close;
-            try { reading?.Wait(); terra.Dispose(); } catch (Exception e) { Debug.LogException(e); }
+            UnityEditor.AssemblyReloadEvents.beforeAssemblyReload -= Close;
+            if (reading == null) return;
+            try { reading.Wait(); terra.Dispose(); } catch (Exception e) { Debug.LogException(e); }
             reading = null; terra = default;
         }
 #endif

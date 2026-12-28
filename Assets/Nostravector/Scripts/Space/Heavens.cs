@@ -316,7 +316,6 @@ namespace Nostravector
                 body.shell = SpaceSkins.Put(body.root, SpaceSkins.Ball, body.air, "Air").transform;
                 body.shell.localScale = Vector3.one * 1.14f;
             }
-            if (!body.relief.gas && !body.pictured) Picture(body, 256);
         }
 
         /// <summary>Has its picture painted beside the game. Until it is ready the world is a smooth ball in its colours.</summary>
@@ -324,7 +323,8 @@ namespace Nostravector
         {
             var r = b.relief;
             b.painted = wide;
-            b.painting = System.Threading.Tasks.Task.Run(() => r.Paint(wide));
+            var stop = over.Token;
+            b.painting = Quietly.Run(() => r.Paint(wide, stop), stop);
         }
 
         static void Rings(Body body, StarWorld w)
@@ -458,7 +458,8 @@ namespace Nostravector
 
                 if (b.painting != null && b.painting.IsCompleted)
                 {
-                    if (b.painting.IsFaulted) Debug.LogException(b.painting.Exception);
+                    if (b.painting.IsCanceled) { }
+                    else if (b.painting.IsFaulted) Debug.LogException(b.painting.Exception);
                     else
                     {
                         if (b.picture != null) Destroy(b.picture);
@@ -469,7 +470,12 @@ namespace Nostravector
                 }
                 if (b.relief.gas || aboard) continue;
                 int wide = PhoneGraphics.Sparing ? 512 : 2048;
-                if (!b.pictured && b.painting == null && b.painted < wide && far < b.radius * 16.0) Picture(b, wide);
+                if (!b.pictured && b.painting == null)
+                {
+                    // From far away it is a dot, and nobody has to know what is on it
+                    if (b.painted < wide && far < b.radius * 16.0) Picture(b, wide);
+                    else if (b.painted == 0 && far < b.radius * 260.0) Picture(b, 256);
+                }
                 bool close = b == nearest && far < b.radius * 4.0;
                 if (close && b.land == null)
                 {
@@ -516,8 +522,12 @@ namespace Nostravector
             }
         }
 
+        /// <summary>Whoever leaves a system does not need the pictures any more that are still being painted.</summary>
+        readonly System.Threading.CancellationTokenSource over = new System.Threading.CancellationTokenSource();
+
         void OnDestroy()
         {
+            over.Cancel();
             if (sky != null) Destroy(sky);
             if (face != null) Destroy(face);
             foreach (var b in bodies)

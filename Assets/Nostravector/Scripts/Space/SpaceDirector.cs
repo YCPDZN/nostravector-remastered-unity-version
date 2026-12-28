@@ -90,6 +90,9 @@ namespace Nostravector
             OpensDiplomacy();
             if (Galaxy.Get(space.system) == null) space.system = "sol";
 
+#if UNITY_EDITOR
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+#endif
             Mobile.Fit(GetComponent<UIDocument>(), true);
             var root = GetComponent<UIDocument>().rootVisualElement;
             Era.Dress(root, save);
@@ -146,6 +149,9 @@ namespace Nostravector
             if (Seeks && !save.station.mountain) StartCoroutine(Tells());
             else if (real && !witnessed && !save.station.charon) StartCoroutine(Bids(5f));
             if (real) Resumes_();
+#if UNITY_EDITOR
+            Debug.Log($"Space: ready after {watch.ElapsedMilliseconds} ms");
+#endif
         }
 
         void Sound(AudioClip clip, float loud, float pitch = 1f)

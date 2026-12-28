@@ -1,4 +1,3 @@
-using System.Threading.Tasks;
 using Unity.Mathematics;
 using UnityEngine;
 
@@ -225,7 +224,7 @@ namespace Nostravector
         public class Picture { public int wide, tall; public ushort[] halves; }
 
         /// <summary>Height as a part of the highest, moisture, and the slope to the east and to the north, for every place. Takes a while.</summary>
-        public Picture Paint(int wide)
+        public Picture Paint(int wide, System.Threading.CancellationToken stop = default)
         {
             int tall = wide / 2;
             var heights = new float[wide * tall];
@@ -236,8 +235,8 @@ namespace Nostravector
                 float up = ((y + 0.5f) / tall - 0.5f) * Mathf.PI, round = ((x + 0.5f) / wide - 0.5f) * Mathf.PI * 2f, c = Mathf.Cos(up);
                 return new Vector3(c * Mathf.Cos(round), Mathf.Sin(up), c * Mathf.Sin(round));
             }
-            Parallel.For(0, tall, y => { for (int x = 0; x < wide; x++) heights[y * wide + x] = Height(At(x, y), texel * 0.8f); });
-            Parallel.For(0, tall, y =>
+            Quietly.Rows(tall, stop, y => { for (int x = 0; x < wide; x++) heights[y * wide + x] = Height(At(x, y), texel * 0.8f); });
+            Quietly.Rows(tall, stop, y =>
             {
                 float c = Mathf.Max(0.02f, Mathf.Cos(((y + 0.5f) / tall - 0.5f) * Mathf.PI));
                 for (int x = 0; x < wide; x++)
