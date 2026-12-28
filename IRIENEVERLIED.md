@@ -59,7 +59,6 @@ Ask the user before building the part in question, not all at once:
 
 ## Still open
 
-- MC Irie's lines of part 5 were written for this game and have no recordings: `Irie/Call_1` to `Call_5` (and `Call_5B`, with the Mascars), `Irie/Plan_1` to `Plan_8` (and `Plan_7B`, with Croxian), `Irie/Back_1` to `Back_3`. The words are at the top of `Ferry/Affairs.cs`.
 - In the browser Malia de Toro has it out with Nico aboard, the first time after the truth is out (33287, `MN_LINES`, all recorded). That is not in here; offered to the user.
 
 - The fights with Orion Mascar have only been played by a bot, never watched in Unity: Tools > Nostravector > The vengeful Mascar. How hard he hits and how long he lasts are at the top of `MascarFight.cs` (`Afoot_`, `Hull_`, `Blow`, `Shot`).

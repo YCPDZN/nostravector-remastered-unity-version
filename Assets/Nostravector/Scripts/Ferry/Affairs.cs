@@ -9,14 +9,14 @@ namespace Nostravector
     /// Chapter IV, after Josiah Williams II. MC Irie rings the wanderer, as Nico once rang Orion Mascar: he has a plan to bring down Darius Ancin, and
     /// will only talk about it at a table in The Salt Lantern. Nico goes ahead to the farmhouse, and Croxian Mascar and his father with her if he was
     /// spared; they are not with the wanderer until it is over. Daniel Brown comes first, Irie says. In the farmhouse Nico tells Daniel whose
-    /// son the boy is, and then they go back to Irie. What Irie says was written for this game, and has no recordings yet; everything in the
+    /// son the boy is, and then they go back to Irie. What Irie says was written and recorded for this game; everything in the
     /// farmhouse, words and recordings, is from the browser game.
     /// </summary>
     public partial class Escape
     {
         const string Reaper_ = "CROXIAN MASCAR";
 
-        // ------------------------------------------------------------ what Irie says. The recordings would be Irie/Call_1.mp3 and so on
+        // ------------------------------------------------------------ what Irie says: Resources/Irie/Call_1.mp3 and so on
 
         /// <summary>The last line is for whoever goes ahead: Nico alone, or the Mascars with her.</summary>
         public static readonly string[] IrieCalls =
