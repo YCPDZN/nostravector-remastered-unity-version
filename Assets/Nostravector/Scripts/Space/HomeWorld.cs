@@ -146,6 +146,7 @@ namespace Nostravector
         /// <summary>Tools > Nostravector > Land on the Earth: high over a place, by day.</summary>
         void Rehearses_home(string where)
         {
+            if (where == "up") { space.docked = false; space.ground = new Grounded(); Arrive(false); return; }
             var (latitude, longitude) = where switch { "alps" => (46.4, 8.6), "london" => (51.9, -0.4), "ice" => (-76.5, 163.0), "rockies" => (44.0, -110.0), _ => (-2.6, 35.6) };
             save.works.clock = PlanetSky.DaySeconds * (1.0 + (180.0 - longitude - 25.0) / 360.0);
             HomeWorld.Turn(save.works.clock);

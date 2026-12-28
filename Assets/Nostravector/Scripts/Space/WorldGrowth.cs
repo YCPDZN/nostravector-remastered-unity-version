@@ -91,7 +91,9 @@ namespace Nostravector
             Color Turned(Color c, float hue, float full, float light) { Color.RGBToHSV(c, out float h, out float s, out float v); return Color.HSVToRGB(Mathf.Repeat(h + hue, 1f), Mathf.Clamp01(s * full), Mathf.Clamp01(v * light)); }
             // On one world in two the leaves are not green at all
             float odd = luck.Next(2) == 0 ? Next(-0.06f, 0.06f) : Next(0.12f, 0.88f);
-            Color crown = Turned(leaf, odd, 1.15f, 1.55f), crown2 = Turned(low, odd + Next(-0.07f, 0.07f), 1.05f, 1.35f), bark = Color.Lerp(new Color(0.30f, 0.22f, 0.16f), rock, 0.45f), flower = Turned(crown, Next(0.3f, 0.7f), 1.2f, 1.5f), lamp = Turned(air, Next(-0.15f, 0.15f), 1.5f, 1.6f);
+            if (w.id == "earth") odd = 0f;
+            bool ours = w.id == "earth";
+            Color crown = Turned(leaf, odd, ours ? 0.95f : 1.15f, ours ? 1.10f : 1.55f), crown2 = Turned(low, odd + Next(-0.07f, 0.07f), ours ? 0.90f : 1.05f, ours ? 1.0f : 1.35f), bark = Color.Lerp(new Color(0.30f, 0.22f, 0.16f), rock, 0.45f), flower = Turned(crown, Next(0.3f, 0.7f), 1.2f, 1.5f), lamp = Turned(air, Next(-0.15f, 0.15f), 1.5f, 1.6f);
             // Only what stands higher than a knee is in anybody's way
             Prop Felled(Prop p, string gives, float girth) { if (girth > 0.18f) { p.gives = gives; p.girth = girth; } return p; }
             Prop Stone(float wide, float often, int seed, Color c)

@@ -152,7 +152,7 @@ Shader "Nostravector/World Ground"
                 float3 c = lerp(_Low.rgb, _Forest.rgb, smoothstep(0.40, 0.62, moist + (broad - 0.5) * 0.55 + (d.b - 0.5) * 0.25));
                 c = lerp(c, _Mid.rgb, smoothstep(0.24, 0.52, t + (vast - 0.5) * 0.45));
                 // Some of the green of the place, and most of what the picture has: deserts, forests, savannas
-                if (earth) c = lerp(day * 1.35, c, 0.22 * saturate(moist * 1.6) * (1.0 - white_));
+                if (earth) c = lerp(day * lerp(float3(2.0, 1.85, 1.35), 1.35, white_), c, 0.50 * saturate(moist * 1.8) * (1.0 - white_));
                 c *= 0.72 + 0.56 * broad;
                 float gloss = 0.03;
                 float beach = earth ? smoothstep(0.014, 0.006, t + (broad - 0.5) * 0.010) : _Shape.w * smoothstep(0.050, 0.020, t + (broad - 0.5) * 0.030);

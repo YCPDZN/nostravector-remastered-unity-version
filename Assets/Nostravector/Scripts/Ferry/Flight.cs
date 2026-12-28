@@ -694,6 +694,10 @@ namespace Nostravector
             save.location = "Sol";
             if (real) SaveSystem.Write(save);
             SpaceDirector.FromEarth = true;
+#if UNITY_EDITOR
+            // A game that is only looked at never goes on in somebody's own save
+            if (!real) UnityEditor.SessionState.SetString(SpaceDirector.MountainAt, "earthup");
+#endif
             yield return SceneManager.LoadSceneAsync(SpaceDirector.Here);
         }
     }

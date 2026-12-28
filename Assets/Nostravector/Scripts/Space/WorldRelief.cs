@@ -36,6 +36,8 @@ namespace Nostravector
             this.world = world;
             this.radius = radius;
             home = world.id == "earth";
+            // This much of it is done on the main thread
+            if (home) HomeWorld.Wake();
             mons = world.id == "mars";
             court = world.id == "eris";
             capital = world.id == Karribassa.World;

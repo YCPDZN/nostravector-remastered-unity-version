@@ -297,7 +297,6 @@ namespace Nostravector
         {
             var w = body.world;
             body.pictured = w.id == "earth" && system.id == "sol";
-            if (body.pictured) HomeWorld.Wake();
             body.relief = new WorldRelief(w, body.radius);
             body.ground = new Material(Resources.Load<Material>("Space/WorldGround")) { name = w.name };
             if (body.pictured)
