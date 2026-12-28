@@ -59,7 +59,8 @@ namespace Nostravector
             if (space.ground.Any && heavens.bodies.Find(b => b.world.id == space.ground.world) is Heavens.Body on && Landable(on)) { StartCoroutine(WakeAshore(on)); return; }
             space.ground = new Grounded();
             var mouth = heavens.stationTurn * Vector3.forward;
-            if (FromEarth && earth != null)
+            if (Flies_on()) { }
+            else if (FromEarth && earth != null)
             {
                 // Out of the air of the Earth, with the station ahead
                 // Over the place where they took off, and for a ship that is only coming out of a story towards the station

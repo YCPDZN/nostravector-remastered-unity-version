@@ -73,6 +73,8 @@ namespace Nostravector
         public List<Gate> gates = new List<Gate>();
         /// <summary>The deck of their ship they walk on, 1 for the highest. 0 while they are not inside her.</summary>
         public int aboard;
+        /// <summary>Where exactly they were when the game was saved, on foot and in flight (SpaceReturns.cs).</summary>
+        public Stood stood = new Stood(), course = new Stood();
         /// <summary>Their wars, their worlds and whom they have lent to whom.</summary>
         public Statecraft state = new Statecraft();
     }

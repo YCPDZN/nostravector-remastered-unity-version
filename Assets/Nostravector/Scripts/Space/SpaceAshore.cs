@@ -164,9 +164,10 @@ namespace Nostravector
             var way = space.ground.Way;
             shipAt = Ground(b, way) + (double3)(float3)way * (double)SpaceStation.Stand;
             shipTurn = Facing(way, space.ground.yaw);
-            here = shipAt;
+            // They may have walked a long way from her
+            here = gate == null && back != null && back.at == Shore_ ? Ground(b, back.Spot.normalized) : shipAt;
             ship.thrust = 0f;
-            ship.transform.SetPositionAndRotation(Vector3.zero, shipTurn);
+            ship.transform.SetPositionAndRotation((Vector3)(float3)(shipAt - here), shipTurn);
             if (ship.transform.Find("Legs") == null) SpaceStation.Legs(ship.transform, ship.design);
             black = 1f;
             // Until there is ground to stand on
@@ -189,6 +190,8 @@ namespace Nostravector
             bool out_ = doorstep.HasValue;
             if (out_) way = doorstep.Value;
             doorstep = null;
+            var was = gate == null && !out_ ? Back(Shore_) : null;
+            if (was != null) way = was.Spot.normalized;
             here = Ground(b, way);
             transform.rotation = Quaternion.identity;
             Upright(way);
@@ -211,11 +214,14 @@ namespace Nostravector
             if (gate == null && !out_ && Bastion.On(b.world.id) is Bastion camp_ && camp_ != Bastion.Janira && Stands(camp_) && math.length(PostAt(camp_, b) - here) < 160.0) { var hall = transform.rotation * (Vector3)(float3)(PostAt(camp_, b) - here); facing = orbit = Mathf.Atan2(hall.x, hall.z) * Mathf.Rad2Deg; }
             if (out_) { var north = transform.rotation * (Facing(way, 0f) * Vector3.forward); facing = orbit = Mathf.Atan2(north.x, north.z) * Mathf.Rad2Deg; }
             tilt = 5f;
+            if (was != null) Faces(was, way);
             placed = false;
             engine.volume = 0f;
             black = 1f;
             Stands();
             Meet();
+            // On the floor of whatever has been built there
+            if (was != null && was.up > 0.05f) { feet = Footed(feet, feet.y + was.up + 0.3f).at; Mirror(); }
             if (gate != null) Beam.Flash(feet);
             var w = b.world;
             if (fresh)

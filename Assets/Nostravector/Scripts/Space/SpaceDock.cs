@@ -151,6 +151,7 @@ namespace Nostravector
             Through = null;
             if (beamed) { feet = HallPad + new Vector3(0f, 0f, -1.8f); }
             tilt = 7f;
+            if (Back(Station_) is Stood was) { feet = Within(was.Spot, 0.45f); Faces(was); }
             walker.gameObject.SetActive(true);
             doing = Doing.Walks;
             placed = false;
