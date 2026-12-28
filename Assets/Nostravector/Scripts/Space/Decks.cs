@@ -129,7 +129,7 @@ namespace Nostravector
         public static ShipDesign OfArchamus()
         {
             var d = ShipDesign.Of(ShipDesign.Nostra);
-            return new ShipDesign { number = Jewel, name = "Jewel of Archamus", kind = "THE SHIP OF ARCHAMUS", make = ShipDesign.Make.Flagship, grade = 3, shape = new Vector3(1.6f, 1.6f, 1.6f), hull = Items.Hex(0xEDE6D8), trim = Items.Hex(0xD9A94A), engine = Items.Hex(0xFFE2A0), speed = 330f, turn = 70f, pulse = d.pulse * 1.5f, range = 6500, armour = 230f };
+            return new ShipDesign { number = Jewel, name = "Jewel of Archamus", kind = "THE SHIP OF ARCHAMUS", make = ShipDesign.Make.Flagship, grade = 3, shape = new Vector3(1.6f, 1.6f, 1.6f), hull = Items.Hex(0xEDE6D8), trim = Items.Hex(0xD9A94A), engine = Items.Hex(0xFFE2A0), speed = 330f, turn = 70f, pulse = d.pulse * 1.5f, range = 30000, perCell = 10000, armour = 230f };
         }
 
         /// <summary>Thomas Hawthorne's flagship, once she is taken, and the small ship that goes down for her: she is too long for any station.</summary>

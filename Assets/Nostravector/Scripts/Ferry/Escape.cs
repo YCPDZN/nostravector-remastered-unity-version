@@ -140,6 +140,7 @@ namespace Nostravector
             {
                 if (VengefulGoal is string revenge) return revenge;
                 if (GraveGoal is string grave) return grave;
+                if (AffairGoal is string affair) return affair;
                 if (!Told.dreamt) return null;
                 if (Told.landed) return FarmGoal;
                 if (Chased) return sail < 1f ? "Run to the second berth" : "Get aboard the ferry";
@@ -162,7 +163,7 @@ namespace Nostravector
         }
 
         public string Offer =>
-            Avenging ? null : GraveOffer is string speaks ? speaks :
+            Avenging ? null : GraveOffer is string speaks ? speaks : AffairOffer is string affair ? affair :
             pushing ? (Flat(james.James.at) - Flat(player.at)).magnitude < 2.4f ? "Push James into the water" : null
             : Told.landed ? FarmOffer
             : playing == null && Told.dreamt && !Told.rover && !Told.pushed && Reachable && james.Close ? "Speak to James Brown" : null;
@@ -171,6 +172,7 @@ namespace Nostravector
         {
             if (pushing) { if (Offer != null) pushed = true; return; }
             if (GraveOffer != null) { playing = StartCoroutine(AtHisSide()); return; }
+            if (AffairOffer != null) { AffairUse(); return; }
             if (Told.landed) { FarmUse(); return; }
             if (Offer == null) return;
             james.Tell(Rover, "Ferry/Rover_", () =>
@@ -189,6 +191,7 @@ namespace Nostravector
             {
                 if (VengefulMark is (Vector3 at, string name) revenge) return revenge;
                 if (GraveMark.HasValue) return GraveMark;
+                if (AffairMark.HasValue) return AffairMark;
                 if (Told.landed) return FarmMark;
                 if (!Told.dreamt || Told.escaped) return null;
                 if (Chased) return (sail < 1f ? Pier(Harbours.Jetty, Harbours.Deck, 34f) : ship.Scene(new Vector3(-8f, Ship.Deck, Ship.Gate)), "FERRY");
@@ -268,6 +271,7 @@ namespace Nostravector
             if (Told.landed) FarmTick(dt, free);
             VengefulTick(dt, free);
             GraveTick();
+            AffairTick(dt, free);
             Act(dt);
             blood.Tick(dt);
             spray.Tick(dt);

@@ -108,7 +108,7 @@ namespace Nostravector
             if (save.chapter == 3) yield return "amgrek";
             if (save.chapter >= 5) yield return "archamus";
         }
-        List<CompanionFile> RaceCrew() => Mates.Concat(CompanionFile.All.Where(f => save.station.company.Contains(f.id))).GroupBy(f => f.id).Select(g => g.First()).Where(f => f.Look(catalog) is WandererLook).Take(7).ToList();
+        List<CompanionFile> RaceCrew() => Mates.Concat(CompanionFile.All.Where(f => save.station.company.Contains(f.id) && !save.station.Ahead(f.id))).GroupBy(f => f.id).Select(g => g.First()).Where(f => f.Look(catalog) is WandererLook).Take(7).ToList();
 
         void Marshals()
         {

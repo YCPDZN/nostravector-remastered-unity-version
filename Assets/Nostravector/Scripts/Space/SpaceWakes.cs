@@ -24,7 +24,7 @@ namespace Nostravector
 
         /// <summary>He stands at his father's grave on Earth, and Ferry/Graveside.cs has the rest of it.</summary>
         bool WithJosiah => Awake4 && save.station.JosiahWaits;
-        string ToJosiah => !save.station.JosiahWaits ? "The first world of the Catharsis  \u00b7  To be continued"
+        string ToJosiah => !save.station.JosiahWaits ? ToPlan
             : InSol("earth") == null ? "Jump to Sol: Josiah Williams II is somewhere on Earth"
             : $"{(save.station.josiahMet ? "Bring Josiah Williams II back into the light" : "Find Josiah Williams II")}  \u00b7  land on Earth, outside New London";
 

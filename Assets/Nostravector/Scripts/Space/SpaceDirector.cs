@@ -492,7 +492,7 @@ namespace Nostravector
             int far = Galaxy.Distance(heavens.system, to);
             bool lost = Mascar_.InSpace && Mascar_.fallen.Contains(to.id);
             string text = $"{(lost ? "The Imperium of Orion Mascar  \u00b7  conquered" : s.Flies)}\n{to.starType}  \u00b7  {to.worlds.Length} worlds\n\n{s.name}\n{s.trade}  \u00b7  {s.Wealth}  \u00b7  {s.mood}\nPays {Percent(s.gives)} for goods, asks {Percent(s.asks)} for warp cells";
-            if (to != heavens.system) text += $"\n\n{far:N0} light years  \u00b7  {Hangar.Cells(far)} of your {space.cells} warp cells";
+            if (to != heavens.system) text += $"\n\n{far:N0} light years  \u00b7  {hangar.Cells(far)} of your {space.cells} warp cells";
             if (Mascar_.InSpace && Mascar_.system == to.id) text += $"\n\nORION MASCAR IS HERE  \u00b7  LV {Taunts.LevelFor(save, 3)}\n{(to == heavens.system ? "He is held here while you stay" : $"He takes it in {Mathf.CeilToInt(Mascar_.next)} s, unless you go there")}";
             text += $"\n{to.worlds.Count(w => w.kind != "station" && !w.minor)} stations" + (SpaceStation.Den(to) == null ? "" : space.cleared.Contains(to.id) ? "  \u00b7  its pirates have given up" : "  \u00b7  pirates have one of them");
             if (space.visited.Contains(to.id)) text += "\nYou have been there";

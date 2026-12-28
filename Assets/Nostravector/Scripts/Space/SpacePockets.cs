@@ -336,7 +336,7 @@ namespace Nostravector
                 if (save.party != null) ids.AddRange(save.party.Select(c => c.id));
                 if (save.station.joined && !save.station.orionGone) ids.Add("orion");
                 ids.AddRange(save.station.company);
-                return ids.Distinct().Where(id => space?.state?.Away(id) != true).Select(CompanionFile.Get).Where(f => f != null);
+                return ids.Distinct().Where(id => space?.state?.Away(id) != true && !save.station.Ahead(id)).Select(CompanionFile.Get).Where(f => f != null);
             }
         }
 

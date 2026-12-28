@@ -290,7 +290,7 @@ namespace Nostravector
                 // They have their own words, and may know something.
                 foreach (string more in local.lines.Skip(1)) choices.Add(("Go on.", () => Offer(more)));
                 if (escape.Seeking) choices.Add((local.name == Local.Clerk && escape.Clued ? "Is Daniel Brown in your book?" : "Have you seen Daniel Brown?", () => Offer(escape.Ask(local))));
-                if (local.name == Local.Irie) choices.Add(save.chapter >= CompanionFile.IrieFrom ? ("Come with me, Irie.", BringIrie) : ("Want to travel with me?", NotYet));
+                if (local.name == Local.Irie) choices.Add(save.station.timeSkip && !save.station.irieBack ? ("Want to travel with me?", Busy) : save.chapter >= CompanionFile.IrieFrom ? ("Come with me, Irie.", BringIrie) : ("Want to travel with me?", NotYet));
                 choices.Add(("What is this place like?", () => Offer(folk.speech.Here(r, mind))));
                 choices.Add(("Any advice?", () => Offer(folk.speech.About("folk.tip.base", r, mind))));
             }
@@ -337,6 +337,9 @@ namespace Nostravector
             Offer("Mi waan to, trust mi. But di Lantern have mi booked till yuh trial done. Link mi back after dat.");
             ui.Gain("MC Irie can join you in Chapter III", false);
         }
+
+        /// <summary>In Chapter IV he has something else in hand first (Ferry/Affairs.cs).</summary>
+        void Busy() => Offer("Soon, wanderer. Mi a work pon someting big, and mi need fi be yah so. Mi will ring yuh.");
 
         /// <summary>He leaves his post and comes along, from where he stands.</summary>
         void BringIrie()

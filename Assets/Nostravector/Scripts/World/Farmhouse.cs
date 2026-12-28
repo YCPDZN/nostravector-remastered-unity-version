@@ -11,6 +11,9 @@ namespace Nostravector
     {
         /// <summary>The house from west to east and from south to north, its floor, and the wall between its two rooms with the door in it.</summary>
         public const float West = 2f, East = 14f, Side = 3.8f, Floor = 0.12f, Between = 6.4f, DoorFrom = 1.0f, DoorTo = 2.1f;
+        /// <summary>Daniel Brown has come home and put it in order: a door on its hinges, the table on its legs, and a lamp in the room.</summary>
+        public static bool Mended;
+        public static readonly Vector3 Hung = new Vector3(4.65f, 2.45f, 0.75f);
         const float Wall = 0.24f, High = 3f, Lintel = 2.15f, Gap = 0.7f;
 
         /// <summary>The middle of the riverbed, from the hills in the north-east round to the sea south of the town.</summary>
@@ -137,12 +140,19 @@ namespace Nostravector
             foreach (float s in new[] { -1f, 1f }) { m.Trim(West, Floor, s * (Gap + 0.02f), Wall + 0.08f, Lintel - Floor, 0.12f); m.Trim(Between, Floor, s < 0f ? DoorFrom : DoorTo, Wall + 0.06f, 2.1f - Floor, 0.08f); }
             m.Trim(West, Lintel - 0.06f, 0f, Wall + 0.08f, 0.12f, Gap * 2f + 0.2f); m.Trim(Between, 2.06f, (DoorFrom + DoorTo) * 0.5f, Wall + 0.06f, 0.09f, DoorTo - DoorFrom + 0.1f);
             var keep = m.pen.Frame;
+            if (Mended)
+            {
+                m.pen.Within(new Vector3(West + 0.14f, Floor + 0.03f, Gap - 0.03f), Quaternion.Euler(0f, 74f, 0f) * Vector3.right, Vector3.up, Quaternion.Euler(0f, 74f, 0f) * Vector3.forward);
+                for (int i = 0; i < 5; i++) m.pen.Paint(Pen.Shade(Timber, 1.0f + 0.07f * (i * 3 % 4))).Box(0f, 1.0f, -0.13f - i * 0.25f, 0.05f, 1.98f, 0.245f);
+                m.pen.Paint(Dark).Box(0.03f, 0.40f, -0.63f, 0.04f, 0.11f, 1.2f).Box(0.03f, 1.60f, -0.63f, 0.04f, 0.11f, 1.2f);
+                m.pen.Frame = keep;
+            }
             Quaternion hung = Quaternion.Euler(0f, 62f, 0f) * Quaternion.Euler(0f, 0f, 13f);
             m.pen.Within(new Vector3(West + 0.14f, Floor + 0.03f, Gap - 0.06f), hung * Vector3.right, hung * Vector3.up, hung * Vector3.forward);
-            for (int i = 0; i < 5; i++) if (i != 2) m.pen.Paint(Pen.Shade(Timber, 0.9f + 0.08f * i)).Box(0f, i == 3 ? 0.62f : i == 1 ? 0.80f : 0.98f, -0.13f - i * 0.25f, 0.05f, i == 3 ? 1.2f : i == 1 ? 1.55f : 1.92f, 0.235f);
-            m.pen.Paint(Dark).Box(0.03f, 0.45f, -0.6f, 0.04f, 0.10f, 1.15f).Box(0.03f, 1.05f, -0.35f, 0.04f, 0.10f, 0.6f);
+            for (int i = 0; i < 5 && !Mended; i++) if (i != 2) m.pen.Paint(Pen.Shade(Timber, 0.9f + 0.08f * i)).Box(0f, i == 3 ? 0.62f : i == 1 ? 0.80f : 0.98f, -0.13f - i * 0.25f, 0.05f, i == 3 ? 1.2f : i == 1 ? 1.55f : 1.92f, 0.235f);
+            if (!Mended) m.pen.Paint(Dark).Box(0.03f, 0.45f, -0.6f, 0.04f, 0.10f, 1.15f).Box(0.03f, 1.05f, -0.35f, 0.04f, 0.10f, 0.6f);
             m.pen.Frame = keep;
-            for (int i = 0; i < 16; i++)
+            for (int i = 0; i < 16 && !Mended; i++)
             {
                 float a = m.Luck(0f, 6.28f), x = West + m.Luck(-2.2f, 1.6f), z = m.Luck(-1.3f, 1.3f), up = x > West - 1.4f && x < West ? 0.09f : x >= West ? Floor + 0.02f : 0.06f, l = m.Luck(0.10f, 0.42f);
                 m.Paint(Pen.Shade(Timber, m.Luck(0.8f, 1.5f))).Bar(new Vector3(x, up, z), new Vector3(x + Mathf.Cos(a) * l, up + m.Luck(0f, 0.05f), z + Mathf.Sin(a) * l), m.Luck(0.012f, 0.03f), 4);
@@ -170,20 +180,47 @@ namespace Nostravector
 
         static void FrontRoom(Mason m)
         {
-            // The table on its side, a chair without a leg, the crockery, and a stove nobody touched.
+            // Two years on Daniel Brown has mended the table, and there are three chairs that match
             var keep = m.pen.Frame;
-            Quaternion over = Quaternion.Euler(0f, 24f, 0f) * Quaternion.Euler(0f, 0f, 84f);
-            m.pen.Within(new Vector3(4.5f, Floor + 0.52f, -1.9f), over * Vector3.right, over * Vector3.up, over * Vector3.forward);
-            m.pen.Paint(Plank).Box(0f, 0f, 0f, 1.0f, 0.06f, 1.7f);
-            m.pen.Paint(Timber); foreach (float x in new[] { -0.42f, 0.42f }) foreach (float z in new[] { -0.75f, 0.75f }) m.pen.Box(x, -0.38f, z, 0.08f, 0.72f, 0.08f);
-            m.pen.Frame = keep;
-            m.Block(4.5f, Floor, -1.9f, 0.9f, 1.0f, 1.8f);
-            Quaternion fell = Quaternion.Euler(0f, -40f, 0f) * Quaternion.Euler(82f, 0f, 0f);
-            m.pen.Within(new Vector3(3.3f, Floor + 0.24f, 2.2f), fell * Vector3.right, fell * Vector3.up, fell * Vector3.forward);
-            m.pen.Paint(Timber).Box(0f, 0f, 0f, 0.44f, 0.05f, 0.44f).Box(0f, 0.34f, -0.2f, 0.44f, 0.5f, 0.05f);
-            foreach (var (x, z) in new[] { (-0.18f, -0.18f), (0.18f, -0.18f), (0.18f, 0.18f) }) m.pen.Box(x, -0.23f, z, 0.05f, 0.42f, 0.05f);
-            m.pen.Frame = keep;
-            for (int i = 0; i < 18; i++) { float x = m.Luck(3f, 6f), z = m.Luck(-3.2f, 0.4f); m.Paint(m.Pick(Mason.Hex(0xE8E2D4), Mason.Hex(0x5E86A0), Mason.Hex(0xC9B79A))).Trim(x, Floor, z, m.Luck(0.04f, 0.13f), 0.02f, m.Luck(0.04f, 0.12f)); }
+            if (Mended)
+            {
+                m.Paint(Plank).Trim(4.0f, Floor + 0.70f, -2.55f, 1.0f, 0.06f, 1.7f); m.Block(4.0f, Floor, -2.55f, 1.0f, 0.78f, 1.7f);
+                m.Paint(Timber); foreach (float x in new[] { -0.42f, 0.42f }) foreach (float z in new[] { -0.75f, 0.75f }) m.Trim(4.0f + x, Floor, -2.55f + z, 0.08f, 0.70f, 0.08f);
+                // One leg is newer than the others, and there is a plank across the top where it broke
+                m.Paint(Pen.Shade(Plank, 1.35f)).Trim(4.42f, Floor, -1.80f, 0.10f, 0.70f, 0.10f).Trim(4.0f, Floor + 0.76f, -2.35f, 1.02f, 0.015f, 0.18f);
+                foreach (var (x, z, turn) in new[] { (3.05f, -2.75f, -90f), (4.95f, -2.35f, 90f), (4.1f, -3.42f, 180f) })
+                {
+                    m.pen.Within(new Vector3(x, Floor, z), Quaternion.Euler(0f, turn, 0f) * Vector3.right, Vector3.up, Quaternion.Euler(0f, turn, 0f) * Vector3.forward);
+                    m.pen.Paint(Timber).Box(0f, 0.46f, 0f, 0.42f, 0.05f, 0.42f).Box(0f, 0.74f, 0.19f, 0.42f, 0.44f, 0.05f);
+                    foreach (float i in new[] { -0.17f, 0.17f }) foreach (float j in new[] { -0.17f, 0.17f }) m.pen.Box(i, 0.23f, j, 0.05f, 0.46f, 0.05f);
+                    m.pen.Frame = keep;
+                    m.Block(x, Floor, z, 0.42f, 0.9f, 0.42f);
+                }
+                // A bottle, a tin of formula and a wooden horse
+                m.Paint(Mason.Hex(0xD8D8D8)).Column(4.2f, Floor + 0.76f, -2.9f, 0.075f, 0.15f, 0.075f, 12); m.Paint(Mason.Hex(0x8FB6D8)).Column(4.2f, Floor + 0.79f, -2.9f, 0.078f, 0.08f, 0.078f, 12);
+                m.Paint(Mason.Hex(0xE8E2D4)).Column(4.0f, Floor + 0.76f, -3.0f, 0.035f, 0.13f, 0.03f, 10);
+                m.Paint(Mason.Hex(0xB5763A)).Trim(3.72f, Floor + 0.83f, -2.0f, 0.18f, 0.06f, 0.05f).Trim(3.81f, Floor + 0.86f, -2.0f, 0.04f, 0.10f, 0.04f);
+                foreach (float x in new[] { 3.65f, 3.79f }) m.Trim(x, Floor + 0.76f, -2.0f, 0.03f, 0.08f, 0.04f);
+                // The lamp over the room
+                m.Paint(Dark).Bar(new Vector3(Hung.x, High, Hung.z), new Vector3(Hung.x, Hung.y + 0.1f, Hung.z), 0.012f); m.Trim(Hung.x, Hung.y, Hung.z, 0.34f, 0.10f, 0.34f, 0.3f);
+                m.Shine(Mason.Hex(0xFFC98A)).Trim(Hung.x, Hung.y - 0.09f, Hung.z, 0.13f, 0.11f, 0.13f, 0.7f);
+            }
+            else
+            {
+                // The table on its side, a chair without a leg, the crockery, and a stove nobody touched.
+                Quaternion over = Quaternion.Euler(0f, 24f, 0f) * Quaternion.Euler(0f, 0f, 84f);
+                m.pen.Within(new Vector3(4.5f, Floor + 0.52f, -1.9f), over * Vector3.right, over * Vector3.up, over * Vector3.forward);
+                m.pen.Paint(Plank).Box(0f, 0f, 0f, 1.0f, 0.06f, 1.7f);
+                m.pen.Paint(Timber); foreach (float x in new[] { -0.42f, 0.42f }) foreach (float z in new[] { -0.75f, 0.75f }) m.pen.Box(x, -0.38f, z, 0.08f, 0.72f, 0.08f);
+                m.pen.Frame = keep;
+                m.Block(4.5f, Floor, -1.9f, 0.9f, 1.0f, 1.8f);
+                Quaternion fell = Quaternion.Euler(0f, -40f, 0f) * Quaternion.Euler(82f, 0f, 0f);
+                m.pen.Within(new Vector3(3.3f, Floor + 0.24f, 2.2f), fell * Vector3.right, fell * Vector3.up, fell * Vector3.forward);
+                m.pen.Paint(Timber).Box(0f, 0f, 0f, 0.44f, 0.05f, 0.44f).Box(0f, 0.34f, -0.2f, 0.44f, 0.5f, 0.05f);
+                foreach (var (x, z) in new[] { (-0.18f, -0.18f), (0.18f, -0.18f), (0.18f, 0.18f) }) m.pen.Box(x, -0.23f, z, 0.05f, 0.42f, 0.05f);
+                m.pen.Frame = keep;
+                for (int i = 0; i < 18; i++) { float x = m.Luck(3f, 6f), z = m.Luck(-3.2f, 0.4f); m.Paint(m.Pick(Mason.Hex(0xE8E2D4), Mason.Hex(0x5E86A0), Mason.Hex(0xC9B79A))).Trim(x, Floor, z, m.Luck(0.04f, 0.13f), 0.02f, m.Luck(0.04f, 0.12f)); }
+            }
             m.Paint(Mason.Hex(0x26282B)).Box(5.8f, Floor, -3.1f, 0.8f, 0.85f, 0.7f); m.Column(5.95f, Floor + 0.85f, -3.2f, 0.07f, High - Floor - 0.85f, 0.07f, 8, false);
             m.Paint(Pen.Shade(Plank, 0.9f)); foreach (float y in new[] { 1.2f, 1.65f }) m.Trim(4.6f, y, 3.52f, 1.7f, 0.04f, 0.3f);
             foreach (var (x, y, c) in new[] { (4.0f, 1.24f, 0xB5563A), (4.4f, 1.24f, 0xE8E2D4), (5.0f, 1.24f, 0x5E86A0), (4.2f, 1.69f, 0xC9B79A), (5.1f, 1.69f, 0xB5563A) }) m.Paint(Mason.Hex(c)).Column(x, y, 3.52f, 0.07f, 0.16f, 0.08f, 8, false);

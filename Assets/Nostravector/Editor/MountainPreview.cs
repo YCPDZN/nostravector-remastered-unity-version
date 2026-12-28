@@ -38,6 +38,11 @@ namespace Nostravector.EditorTools
         [UnityEditor.MenuItem(Mascar_ + "At his house, in Chapter III", false, 20)] static void MascarEarly() => Tries(FrontierDirector.Early);
         // Josiah Williams II at his father's grave (Scripts/Ferry/Graveside.cs)
         [UnityEditor.MenuItem("Tools/Nostravector/Josiah at the grave")] static void Mourner() => Tries(FrontierDirector.Graveside);
+        // MC Irie and Daniel Brown (Scripts/Ferry/Affairs.cs)
+        const string Affairs_ = "Tools/Nostravector/MC Irie and Daniel Brown/";
+        [UnityEditor.MenuItem(Affairs_ + "MC Irie rings", false, 1)] static void Rings() => Tries(FrontierDirector.Ringing_);
+        [UnityEditor.MenuItem(Affairs_ + "The farmhouse, with Croxian and Orion", false, 2)] static void House() => Tries(FrontierDirector.Browns);
+        [UnityEditor.MenuItem(Affairs_ + "The farmhouse, with Nico alone", false, 3)] static void House_() => Tries(FrontierDirector.Brown);
         static void Tries(int trial)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;

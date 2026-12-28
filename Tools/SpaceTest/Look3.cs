@@ -67,7 +67,7 @@ public static partial class Run3{
 
  static float N_(string s)=>s[0]==(char)109?-float.Parse(s.Substring(1)):float.Parse(s);
  public static void Look(string[] a){string dir=a[1]+"/";foreach(var what in a.Skip(2)){var q=what.Split('-');World.all.Clear();
-  if(q[0]=="yard"){Yard_(q[1]);Dump(dir+what);continue;}
+  if(q[0]=="yard"){Yard_(q[1]);Dump(dir+what);continue;}if(q[0] is "plan" or "house" or "ring"){Pictures_(q[0],q[1]);Dump(dir+what);continue;}
   if(q[0]=="menu"){Menu_(q[1],q.Length>2?float.Parse(q[2]):4f);Dump(dir+what);continue;}
   if(q[0]=="earth"){SpaceDirector.FromEarth=true;In("sol");Quiet();Still();Quiet(3);}
   else if(q[0]=="orbit"){var y=Has(q[1],out var w,q.Length>2?int.Parse(q[2]):0);In(y.id);Before(W(w),2.5f,.9f);Quiet();}

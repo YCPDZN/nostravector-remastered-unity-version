@@ -313,7 +313,7 @@ namespace Nostravector
             // Those who fled with them are always near the ship, and in it when there is somebody to talk to
             if (save.station.fled || !real)
                 foreach (string id in new[] { "orion", "nico" })
-                    if (!hands_.Exists(h => h.id == id) && Fled(id) is Dweller d) hands_.Add(new Hand { id = id, name = CompanionFile.Get(id).First, who = d.who });
+                    if (!hands_.Exists(h => h.id == id) && !save.station.Ahead(id) && Fled(id) is Dweller d) hands_.Add(new Hand { id = id, name = CompanionFile.Get(id).First, who = d.who });
             foreach (var r in save.residents) if (Quarters.Stays(save, r) && !lives.Follows(r)) hands_.Add(new Hand { id = r.id, name = Speech.Name(r.look.callsign), who = r });
             foreach (var h in hands_)
             {
@@ -705,7 +705,7 @@ namespace Nostravector
         {
             var d = Ship;
             var p = new SheetPage { title = "SHIP\u2019S LOG", sub = d.name, foot = "Esc to close" };
-            p.rows.Add(new SheetRow { label = d.name, side = $"Class {d.Grade}", title = d.name.ToUpperInvariant(), about = $"{d.kind}\n\n{decks.Count} decks  \u00b7  jumps up to {d.range:N0} light years\n{hands_.Count} aboard besides you" });
+            p.rows.Add(new SheetRow { label = d.name, side = $"Class {d.Grade}", title = d.name.ToUpperInvariant(), about = $"{d.kind}\n\n{decks.Count} decks  \u00b7  jumps up to {d.range:N0} light years, {d.perCell:N0} to a warp cell\n{hands_.Count} aboard besides you" });
             p.rows.Add(new SheetRow { label = "Systems you have been to", side = $"{space.visited.Count}", title = "THE ROAD SO FAR", about = space.visited.Count == 0 ? "None yet." : string.Join(", ", space.visited.Select(Galaxy.Get).Where(s => s != null).Select(s => s.name).Reverse().Take(24)) });
             p.rows.Add(new SheetRow { label = "Pirates shot down", side = $"{space.kills}", title = "TROUBLE", about = $"{space.cleared.Count} dens have given up." });
             p.rows.Add(new SheetRow { heading = true, label = "WHO IS ABOARD" });
