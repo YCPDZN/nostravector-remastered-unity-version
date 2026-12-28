@@ -135,14 +135,14 @@ namespace Nostravector
                 if (s.gone > s.lasts) { s.ball.Hide(); s.ring.Hide(); s.cut.Hide(); s.core.Hide(); continue; }
                 s.gone += dt;
                 float u = Mathf.Clamp01(s.gone / s.lasts), fast = 1f - Mathf.Pow(1f - u, 3f), dies = (1f - u) * (1f - u);
-                s.ball.Around(s.at, s.wide * Mathf.Lerp(0.55f, 0.95f, fast), s.bright * 0.5f * Mathf.Pow(1f - u, 4f));
-                s.ring.Around(s.at, s.wide * Mathf.Lerp(0.25f, 1.7f, fast), s.bright * 0.3f * dies);
+                s.ball.Around(s.at, s.wide * Mathf.Lerp(0.55f, 0.95f, fast), s.bright * 1.1f * Mathf.Pow(1f - u, 4f));
+                s.ring.Around(s.at, s.wide * Mathf.Lerp(0.25f, 1.7f, fast), s.bright * 0.7f * dies);
                 if (s.along.sqrMagnitude < 0.01f) { s.cut.Hide(); s.core.Hide(); continue; }
                 // The line that the blade drew runs on past them and gets thinner.
                 float reach = s.wide * 1.35f, run = Mathf.Lerp(-0.2f, 0.45f, fast);
                 Vector3 a = s.at + s.along * (reach * (run - 1f)), b = s.at + s.along * (reach * (run + 0.75f));
-                s.cut.Between(a, b, 0.22f * s.wide * dies + 0.01f, s.bright * 0.8f * dies);
-                s.core.Between(a, b, 0.055f * s.wide * dies + 0.004f, s.bright * 1.2f * dies);
+                s.cut.Between(a, b, 0.22f * s.wide * dies + 0.01f, s.bright * 2.2f * dies);
+                s.core.Between(a, b, 0.055f * s.wide * dies + 0.004f, s.bright * 2f * dies);
             }
             lit = Mathf.MoveTowards(lit, 0f, dt * 5.5f);
             glow.enabled = lit > 0f;
