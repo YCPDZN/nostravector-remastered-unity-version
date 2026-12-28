@@ -477,7 +477,7 @@ namespace Nostravector
             h.disc = new GameObject("Disc").transform;
             h.disc.SetParent(h.root, false);
             Transform Part(string name, Transform under, Pen pen) { var o = new GameObject(name).transform; o.SetParent(under, false); Shown.Under(o, pen, name, false); return o; }
-            Color blue = new Color(0.30f, 0.66f, 0.92f), faint = new Color(0.08f, 0.24f, 0.38f), gold = new Color(1f, 0.82f, 0.45f), blood = new Color(1f, 0.12f, 0.10f);
+            Color blue = new Color(0.30f, 0.66f, 0.92f), faint = new Color(0.08f, 0.24f, 0.38f), gold = new Color(1f, 0.82f, 0.45f), blood = new Color(0.72f, 0f, 0.03f);
             Pen stars = new Pen().Seed(5), lost = new Pen().Seed(6);
             // Dust along the arms
             for (int i = 0; i < 1500; i++)
