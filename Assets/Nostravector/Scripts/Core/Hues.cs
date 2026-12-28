@@ -10,8 +10,8 @@ namespace Nostravector
     /// </summary>
     public static class Hues
     {
-        /// <summary>Titles, and a voice that nobody can put a name to yet: it must not give away whose it is.</summary>
-        public static readonly Color Gold = Hex(0xF2CB84), Hidden = Hex(0xC3CAD8);
+        /// <summary>For a voice that nobody can put a name to yet: it must not give away whose it is.</summary>
+        public static readonly Color Hidden = Hex(0xC3CAD8);
 
         static readonly Dictionary<string, Color> Own = new Dictionary<string, Color>
         {
@@ -33,7 +33,7 @@ namespace Nostravector
             // Project BC
             ["JOSIAH RICHARDS"] = Hex(0x8CB8E8), ["JOSIAH WILLIAMS II"] = Hex(0x9ED86B), ["PETER CHAMBERS"] = Hex(0xE8C07A), ["GARETH WILLIAMS"] = Hex(0xA0E0C8), ["KEVIN MURDERHORN"] = Hex(0xF09090),
             // Whoever is not to be known yet
-            [""] = Gold, ["???"] = Hidden, ["WOMAN"] = Hidden, ["WOMAN ON THE PHONE"] = Hidden, ["WOMAN BEHIND THE DOOR"] = Hidden, ["A VOICE IN THE DARK"] = Hidden, ["NARRATOR"] = Hidden, ["EXOSUIT"] = Hidden
+            [""] = Hidden, ["???"] = Hidden, ["WOMAN"] = Hidden, ["WOMAN ON THE PHONE"] = Hidden, ["WOMAN BEHIND THE DOOR"] = Hidden, ["A VOICE IN THE DARK"] = Hidden, ["NARRATOR"] = Hidden, ["EXOSUIT"] = Hidden
         };
 
         /// <summary>The same person by another name.</summary>

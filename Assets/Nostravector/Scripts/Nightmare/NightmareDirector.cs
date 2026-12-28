@@ -68,7 +68,7 @@ namespace Nostravector
         [SerializeField] string menuScene = "MainMenu";
 
         /// <summary>The cards, and the flash of a cut. A nightmare can have others.</summary>
-        Color flare = new Color(1f, 0.16f, 0.07f);
+        Color ink = new Color(0.86f, 0.13f, 0.09f), flare = new Color(1f, 0.16f, 0.07f);
         static readonly Color Fire = new Color(0.42f, 1f, 0.10f), Falling = new Color(1f, 0.10f, 0.16f), Blast = new Color(1f, 0.48f, 0.16f), Alarm = new Color(1f, 0.08f, 0.05f), White = new Color(1f, 0.95f, 0.86f), Violet_ = new Color(0.63f, 0.44f, 1f);
         static readonly int StarsId = Shader.PropertyToID("_Stars");
         const float Knees = 0.45f, Fallen = 0.75f;
@@ -124,7 +124,6 @@ namespace Nostravector
         ExpeditionSave save;
         bool rehearsal, next, skip;
         PrologueView ui;
-        bool shouted;
         NightmareFile file;
         readonly Dictionary<string, Part> parts = new Dictionary<string, Part>();
         /// <summary>Those who are only heard, and what stands over their lines.</summary>
@@ -228,7 +227,8 @@ namespace Nostravector
             song = file.plain ? null : theme;
             NightmareMagic.Light_ = ColorUtility.TryParseHtmlString(file.lit, out var lit) ? lit : NightmareMagic.Gold;
             NightmareMagic.Dark = ColorUtility.TryParseHtmlString(file.dim, out var dim) ? dim : NightmareMagic.Violet;
-            if (ColorUtility.TryParseHtmlString(file.flare, out var c)) flare = c;
+            if (ColorUtility.TryParseHtmlString(file.ink, out var c)) ink = c;
+            if (ColorUtility.TryParseHtmlString(file.flare, out c)) flare = c;
 
             sky = new Material(RenderSettings.skybox);
             RenderSettings.skybox = sky;
@@ -541,7 +541,7 @@ namespace Nostravector
             score.time = 0f;
             score.Play();
             louder = 1f;
-            ui.Card(file.small, file.big);
+            ui.Card(file.small, file.big, ink);
             yield return Wait(2.9f);
             ui.Chapter(false);
             yield return Wait(0.7f);
@@ -649,9 +649,10 @@ namespace Nostravector
             before = shot.set;
             Enter(shot.set);
             Clear();
-            if (ColorUtility.TryParseHtmlString(shot.flare, out var c)) flare = c;
+            if (ColorUtility.TryParseHtmlString(shot.ink, out var c)) ink = c;
+            if (ColorUtility.TryParseHtmlString(shot.flare, out c)) flare = c;
             bool card = shot.big.Length > 0;
-            if (card) ui.Card(shot.small, shot.big); else ui.Chapter(false);
+            if (card) ui.Card(shot.small, shot.big, ink); else ui.Chapter(false);
             foreach (var place in shot.place) if (parts.TryGetValue(place.id, out var p)) Put(p, place);
             // Whoever comes out of the light later is not there yet.
             foreach (var act in shot.acts) if (act.act == "ranks") foreach (var p in parts.Values) if (Ranked(p, act)) { p.actor.gameObject.SetActive(false); if (p.gun != null) p.gun.gameObject.SetActive(false); }
@@ -704,7 +705,6 @@ namespace Nostravector
                 var due = Array.FindAll(shot.acts, a => a.line == n);
                 Array.Sort(due, (a, b) => When(a).CompareTo(When(b)));
                 if (speaker != null) speaker.speaking = true;
-                shouted = line.loud;
                 yield return Say((borrowed ? null : speaker?.role.who) ?? (heard.TryGetValue(line.who, out var unseen) ? unseen : ""), line.text, clips[i], speaker?.actor.Body, line.pause, line.turns, t =>
                 {
                     while (done < due.Length && t >= When(due[done])) Do(due[done++]);
@@ -1828,8 +1828,7 @@ namespace Nostravector
             float Begins(int i) => i == 0 ? 0f : i >= pages.Length ? length : turns != null && i <= turns.Length ? turns[i - 1] : length * i / pages.Length;
             if (clip != null) { voice.clip = clip; voice.volume = GameSettings.Master; voice.Play(); }
             if (face != null) face.Speak(voice, text, length);
-            ui.Speak(who, shouted);
-            shouted = false;
+            ui.Speak(who);
             next = false;
             int page = 0;
             for (float t = 0f; t < length + pause && !skip; t += Time.deltaTime)

@@ -348,7 +348,29 @@
     color: rgb(170, 72, 66);
 }
 
+.blood .chapter__number {
+    color: rgb(170, 72, 66);
+}
+
+.blood .chapter__name {
+    color: rgb(255, 191, 182);
+}
+
 .blood .skip__text {
+    color: rgb(252, 91, 79);
+}
+
+.blood .ending__small {
+    color: rgb(255, 191, 182);
+    text-shadow: 0 0 14px rgba(7, 1, 2, 0.95);
+}
+
+.blood .ending__big {
+    color: rgb(255, 191, 182);
+    text-shadow: 0 0 24px rgba(7, 1, 2, 0.9);
+}
+
+.blood .ending__note {
     color: rgb(252, 91, 79);
 }
 

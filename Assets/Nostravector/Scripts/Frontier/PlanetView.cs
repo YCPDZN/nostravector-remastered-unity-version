@@ -13,10 +13,7 @@ namespace Nostravector
         Label place, hour, drift, where, goalText, noticeSmall, noticeBig, who, line, atlasNote, goalMark;
         readonly Label[] winds = new Label[8];
         float noticeUntil, tankUntil;
-        /// <summary>A scene of the story has the screen, so what is said is in the words of its films (FilmWords.cs), as long as the line lasts.</summary>
-        bool filming, told, inFilm;
-        FilmWords film;
-        FilmWords Film => film ??= FilmWords.Begin(screen, "skip");
+        bool filming;
 
         public bool MapOpen { get; private set; }
 
@@ -25,7 +22,6 @@ namespace Nostravector
             marks = root.Q("marks"); goal = root.Q("goal"); tank = root.Q("tank"); fuel = root.Q("fuel"); notice = root.Q("notice"); speech = root.Q("speech");
             skip = root.Q("skip"); barTop = root.Q("barTop"); barBottom = root.Q("barBottom"); atlas = root.Q("atlas"); sheet = root.Q("sheet"); corner = root.Q("corner"); compass = root.Q("compass");
             drift = root.Q<Label>("drift");
-            FilmWords.Capitals(drift);
             place = root.Q<Label>("place"); hour = root.Q<Label>("hour"); where = root.Q<Label>("where"); goalText = root.Q<Label>("goalText"); noticeSmall = root.Q<Label>("noticeSmall"); noticeBig = root.Q<Label>("noticeBig");
             who = root.Q<Label>("who"); line = root.Q<Label>("line"); atlasNote = root.Q<Label>("atlasNote");
             for (int i = 0; i < 8; i++)
@@ -113,9 +109,6 @@ namespace Nostravector
 
         public void Speak(string name)
         {
-            inFilm = filming || told;
-            if (inFilm) { Show(speech, false); Film.Speak(name); return; }
-            film?.Hush();
             who.text = name;
             who.style.color = Hues.Of(name);
             line.text = "";
@@ -126,11 +119,10 @@ namespace Nostravector
         public void Type(string text, int letters)
         {
             letters = Mathf.Clamp(letters, 0, text.Length);
-            if (inFilm) { Film.Type(text, letters); return; }
             line.text = letters >= text.Length ? text : $"{text.Substring(0, letters)}<alpha=#00>{text.Substring(letters)}";
         }
 
-        public void Hush() { film?.Hush(); Show(speech, false); }
+        public void Hush() => Show(speech, false);
         public void Skip(bool on) => Show(skip, on);
         public bool SkipTapped => skip.ClassListContains("is-on") && Mobile.TappedOn(skip);
 
