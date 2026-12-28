@@ -114,7 +114,8 @@ namespace Nostravector
             if (on)
             {
                 ridge.Hide(sky, new Color(0.006f, 0.016f, 0.022f), new Color(0.006f, 0.020f, 0.028f), new Color(0.010f, 0.018f, 0.024f), 0.35f);
-                AudioDirector.Instance?.Haunt(Resources.Load<AudioClip>("Menu/Theme_Villain"), 0.72f);
+                // His own march, slowed down and from the far end of an empty hall. CATHARSIS is Lord Zark's, and not to be heard before Chapter IV
+                AudioDirector.Instance?.Haunt(Resources.Load<AudioClip>("Menu/Theme_Alone"), 0.72f);
                 // Whole again, whoever comes back to it
                 Goes(Does.Holds, 5.5f);
                 apart = push = heat = scattered = 0f;

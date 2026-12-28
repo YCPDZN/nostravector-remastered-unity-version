@@ -473,7 +473,7 @@ namespace Nostravector
             var wanted = !stage.FrontView || next == settingsPanel ? behind : Backdrop.Ridge;
             bool cut = wanted != Backdrop.Ridge || nightmare.On || imperarch.On || zark.On || alone.On;
             Stand(wanted);
-            // The evil and the Catharsis have the same music, and so has whoever has lost everybody
+            // The evil and the Catharsis have the same music. Whoever has lost everybody has his own
             if (behind is not (Backdrop.Villain or Backdrop.Zark or Backdrop.Alone)) nightmare.Forget();
             if (cut) menuCamera.Cut(shot); else menuCamera.Move(shot);
         }
