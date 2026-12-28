@@ -228,16 +228,5 @@ namespace Nostravector
             Snapshot();
             StartCoroutine(Reminds(8f));
         }
-
-        // ------------------------------------------------------------ down to the Earth
-
-        /// <summary>Since Hawthorne has the station there are two places to set down.</summary>
-        void Lands_where()
-        {
-            var p = new SheetPage { title = "THE EARTH", sub = "Where to?", foot = "Esc to stay in space" };
-            p.rows.Add(new SheetRow { label = "The research station, Antarctica", side = ToJames ? "James Brown" : "", title = "ANTARCTICA", about = ToJames ? "James\u2019s old station flies the banners of Terra Imperia, and he is waiting in it." : "Where it all began. There is room for a ship beside the station.", chosen = () => { ui.CloseSheet(); StartCoroutine(Land(true)); } });
-            p.rows.Add(new SheetRow { label = "New London", title = "NEW LONDON", about = "The square in front of Parliament.", chosen = () => { ui.CloseSheet(); StartCoroutine(Land(false)); } });
-            ui.Open(p);
-        }
     }
 }

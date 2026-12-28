@@ -41,8 +41,9 @@ namespace Nostravector
         public string system = "sol";
         /// <summary>They stand in the station of that system, and their ship on its pad.</summary>
         public bool docked;
-        /// <summary>They have just set down on Earth, or wait there: the ship stands on the square in New London.</summary>
+        /// <summary>They have just set down on Earth, or wait there: the ship stands on the square in New London, by the station, or wherever they came down.</summary>
         public bool landed;
+        public Moorage berth = new Moorage();
         /// <summary>They have been told how to fly.</summary>
         public bool taught;
         /// <summary>Seconds they have flown, which is how long the nightmare lets them.</summary>

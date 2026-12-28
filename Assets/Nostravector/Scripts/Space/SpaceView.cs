@@ -200,7 +200,7 @@ namespace Nostravector
         /// <param name="lasts">Seconds of the recording, if there is one: the words stay at least as long.</param>
         public void Speak(string who, string text, float lasts = 0f)
         {
-            Earth.Speak(who, false);
+            Earth.Speak(who);
             Earth.Type(text, text.Length);
             speechUntil = Time.time + Mathf.Max(2.2f + text.Length * 0.05f, lasts);
         }

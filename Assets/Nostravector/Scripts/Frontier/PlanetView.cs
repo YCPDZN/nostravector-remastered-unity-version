@@ -107,11 +107,11 @@ namespace Nostravector
             Show(notice, true);
         }
 
-        public void Speak(string name, bool cold)
+        public void Speak(string name, bool ours = false)
         {
             who.text = name;
+            who.style.color = Hues.Of(name, ours);
             line.text = "";
-            speech.EnableInClassList("speech--cold", cold);
             Show(speech, true);
         }
 

@@ -205,6 +205,7 @@ namespace Nostravector
             // What Orion Mascar says about Malia de Toro depends on whether she lives
             file.Needs(id => save.party?.Exists(c => c.id == id) == true || rehearsal || Cutscenes.On && save.station?.company.Contains(id) == true);
             if (showing == Grief) file.Spares(save.station?.chosenBadly.Contains(Fate.Malia) == true ? "malia.dead" : "malia.lives");
+            Tells_two_years();
 
             Mobile.Fit(GetComponent<UIDocument>(), true);
             Era.Dress(GetComponent<UIDocument>().rootVisualElement, save);
@@ -213,6 +214,7 @@ namespace Nostravector
             ui.Skip += () => skip = true;
             ui.FadeColour = Color.black;
             ui.Fade = 1f;
+            Maps();
 
             AudioDirector.Instance?.FadeMusic(0f, 0.8f);
             voice = Source(false); effects = Source(false); score = Source(true); ring = Source(true);
@@ -406,7 +408,7 @@ namespace Nostravector
 
         IEnumerator Play()
         {
-            ui.Letterbox(true);
+            ui.Letterbox(map == null);
             ui.Hint(true, "Skip");
             int first = from.Length > 0 ? Mathf.Max(0, Array.FindIndex(file.shots, s => s.set == from)) : 0;
             if (first > 0) { score.Play(); louder = 1f; }
@@ -456,6 +458,7 @@ namespace Nostravector
                 else if (showing == End) save.station.hawthorneBeaten = true;
                 else if (showing == Betrayal) save.station.betrayed = true;
                 else if (showing == Landfall) save.station.landfall = true;
+                else if (showing == Slept) save.station.timeSkip = true;
                 else save.station.nightmare = true;
                 SaveSystem.Write(save);
             }
@@ -464,8 +467,18 @@ namespace Nostravector
 
         void Leave()
         {
+            if (showing == Landfall && !Cutscenes.On && save != null)
+            {
+                // One goes over into the other
+#if UNITY_EDITOR
+                if (rehearsal) { UnityEditor.SessionState.SetInt(Preview, (int)save.look.species); UnityEditor.SessionState.SetString(PreviewFilm, Slept); }
+#endif
+                Showing = Slept;
+                SceneManager.LoadScene(Here);
+                return;
+            }
             AudioDirector.Instance?.FadeMusic(1f, 2f);
-            SceneManager.LoadScene(rehearsal || save == null || Cutscenes.On || showing == Landfall ? menuScene : SaveSystem.SceneFor(save));
+            SceneManager.LoadScene(rehearsal || save == null || Cutscenes.On || showing == Slept ? menuScene : SaveSystem.SceneFor(save));
         }
 
         static readonly Vector3 Window = new Vector3(0.25f, 0f, 1.35f);

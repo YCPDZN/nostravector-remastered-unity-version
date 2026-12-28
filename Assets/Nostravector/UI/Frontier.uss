@@ -309,10 +309,6 @@
     letter-spacing: 12px;
 }
 
-.speech--cold .speech__who {
-    color: rgb(96, 214, 255);
-}
-
 .bar {
     position: absolute;
     left: 0;

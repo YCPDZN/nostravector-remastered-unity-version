@@ -235,7 +235,7 @@ namespace Nostravector
             Rings(line.does);
             if (clip != null) { voice_.clip = clip; voice_.volume = GameSettings.Master; voice_.Play(); }
             khaz.actor.Body.Speak(voice_, line.text, length);
-            folk.Speak("KHAZGLAR", false);
+            folk.Speak("KHAZGLAR");
             yield return null;
             for (float t = 0f; t < length + 0.55f; t += Time.deltaTime)
             {

@@ -276,7 +276,7 @@ namespace Nostravector
                 if (clip != null) { voice.clip = clip; voice.volume = GameSettings.Master; voice.Play(); }
                 speaking = text;
                 spoken = 0f;
-                ui.Speak(who, true);
+                ui.Speak(who);
             }
             spoken += dt;
             ui.Type(speaking, (int)(spoken / rate));

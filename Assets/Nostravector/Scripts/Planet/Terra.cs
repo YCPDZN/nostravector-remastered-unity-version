@@ -46,9 +46,12 @@ namespace Nostravector
         public static (double latitude, double longitude) Place(double3 d) =>
             (math.degrees(math.asin(math.clamp(d.y, -1.0, 1.0))), math.degrees(math.atan2(d.x, -d.z)));
 
-        public static Terra Load()
+        public static Terra Load() => Of(Resources.Load<TextAsset>("Planet/Planet_Map").bytes);
+
+        /// <summary>The same for whoever has read the file already. It may be done beside the game.</summary>
+        public static Terra Of(byte[] map)
         {
-            using var packed = new MemoryStream(Resources.Load<TextAsset>("Planet/Planet_Map").bytes);
+            using var packed = new MemoryStream(map);
             using var open = new DeflateStream(packed, CompressionMode.Decompress);
             using var all = new MemoryStream();
             open.CopyTo(all);
@@ -191,6 +194,9 @@ namespace Nostravector
             float3 At(ref Terra t, int k) => new float3(t.green[k], t.dry[k], t.snow[k]);
             return math.lerp(math.lerp(At(ref this, a + l), At(ref this, a + r), u), math.lerp(At(ref this, b + l), At(ref this, b + r), u), v) / 255f;
         }
+
+        /// <summary>How green, how dry and how white the map says it is there, each 0 to 1.</summary>
+        public float3 Weather(double3 d) => Climate(d);
 
         // ------------------------------------------------------------ the ground
 

@@ -221,6 +221,7 @@ namespace Nostravector
 
         void Pales(float dt)
         {
+            map?.Tick(dt);
             if (gilds > 0f)
             {
                 gilds += dt;
@@ -235,7 +236,7 @@ namespace Nostravector
 
         /// <summary>
         /// "drain", so many seconds for a hundred parts of the colour, down to -x; "dark" and "dawn", when the picture goes and comes back in so many
-        /// seconds; "stops", when a heart does; and "gold", when everything is light.
+        /// seconds; "stops", when a heart does; and "gold", when everything is light. "map" is for the two years: the step of SleptMap.cs that is in x.
         /// </summary>
         bool Fades_(NightmareFile.Act act)
         {
@@ -248,6 +249,7 @@ namespace Nostravector
                 case "dark": Fade(1f, act.seconds); return true;
                 case "dawn": Fade(0f, act.seconds); return true;
                 case "stops": heartRate = 0.0001f; nextBeat = 1e6f; return true;
+                case "map": map?.Step((int)act.x); return true;
                 case "gold": gilds = 0.001f; gilded = act.seconds; return true;
                 default: return false;
             }

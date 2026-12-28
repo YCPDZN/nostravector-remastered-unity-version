@@ -77,6 +77,7 @@ namespace Nostravector
             shown = -1;
             line.text = "";
             name.text = text.Length > 0 ? who : "";
+            name.style.color = Hues.Of(who);
             Line = text.Length > 0 ? 1f : 0f;
         }
 

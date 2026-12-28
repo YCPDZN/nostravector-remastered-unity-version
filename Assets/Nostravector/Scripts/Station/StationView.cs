@@ -65,6 +65,7 @@ namespace Nostravector
         public void Speak(string name, bool dreaming = false)
         {
             who.text = name;
+            who.style.color = Hues.Of(name);
             line.text = "";
             speech.EnableInClassList("speech--dream", dreaming);
             Show(more, false);

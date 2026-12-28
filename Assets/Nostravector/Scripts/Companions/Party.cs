@@ -522,7 +522,7 @@ namespace Nostravector
             who.who.actor.Body.Speak(voice, text, length);
             words = text;
             spoken = 0f;
-            ui.Speak(who.file.name.ToUpperInvariant(), who.Nature == Alignment.Villain);
+            ui.Speak(who.file.name.ToUpperInvariant(), true);
         }
 
         void Talk(float dt)

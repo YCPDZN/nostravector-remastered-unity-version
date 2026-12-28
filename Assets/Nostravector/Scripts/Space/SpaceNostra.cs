@@ -38,7 +38,7 @@ namespace Nostravector
                 if (sealed_) return intruder == null ? "Something is aboard" : "Survive";
                 if (ToWander) return s.warps >= Warps ? "Something is wrong" : Ship.number == ShipDesign.Nostra ? $"Explore the galaxy: jump to other stars  \u00b7  {s.warps} of {Warps}" : $"Explore the galaxy in the Nostra  \u00b7  {s.warps} of {Warps} jumps";
                 if (s.Adrift) return s.betrayed ? "Survive: find somewhere to land" : "You are adrift";
-                return s.landfall && !s.timeSkip ? "Chapter IV  \u00b7  To be continued" : null;
+                return s.timeSkip && save.chapter == 4 ? "Chapter IV  \u00b7  To be continued" : null;
             }
         }
 
@@ -50,7 +50,9 @@ namespace Nostravector
             else if (s.nostraLost && !s.betrayed) StartCoroutine(Rolls(NightmareDirector.Betrayal, 1.2f, () => !s.betrayed));
             else if (s.Adrift && space.ground.Any) Fell();
             else if (s.Adrift) StartCoroutine(Drifts(3f));
-            else return s.landfall && !s.timeSkip;
+            // Saved before the two years were told
+            else if (s.landfall && !s.timeSkip) StartCoroutine(Rolls(NightmareDirector.Slept, 1.2f, () => !s.timeSkip));
+            else return s.timeSkip && save.chapter == 4;
             return true;
         }
 

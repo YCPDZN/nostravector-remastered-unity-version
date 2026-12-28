@@ -216,7 +216,7 @@ namespace Nostravector
             float length = clip != null ? clip.length : line.text.Length * 0.062f + 1.2f, rate = Mathf.Clamp(length * 0.82f / line.text.Length, 0.012f, 0.075f);
             if (clip != null) { voice_.clip = clip; voice_.volume = GameSettings.Master; voice_.Play(); }
             who?.Body.Speak(voice_, line.text, length);
-            folk.Speak(name, false);
+            folk.Speak(name);
             yield return null;
             for (float t = 0f; t < length + 0.5f; t += Time.deltaTime)
             {

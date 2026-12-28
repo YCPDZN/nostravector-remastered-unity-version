@@ -97,6 +97,7 @@ namespace Nostravector
                 else if (film == NightmareDirector.Sister) save.station.erisFree = true;
                 else if (film == NightmareDirector.Betrayal) save.station.betrayed = true;
                 else if (film == NightmareDirector.Landfall) save.station.landfall = true;
+                else if (film == NightmareDirector.Slept) save.station.timeSkip = true;
                 else save.station.hawthorneBeaten = true;
                 Resumes_();
                 yield break;

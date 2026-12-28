@@ -49,6 +49,5 @@ la=[
  S(W,[4.9,1.2,4.3],[4.3,1.1,4.6],[-.35,1.45,4.5],50,[you,K()],[a(5,V[4],.9)]),
  S(W,[-3.6,.5,1.6],[-3.1,.5,2.0],[-.3,1.45,5.2],50,[you,K()],[a(6,V[5],1.0)]),
  S(W,[.70,.30,2.35],[.50,.34,2.65],[-.25,1.95,5.7],46,[K()],[a(7,V[6],2.2)],acts=[A(0,2.9,'gold',seconds=2.4)]),
- S('void',[0,1,5],[0,1,5],[0,1,0],40,[],seconds=6.4,small='ARCHAMUS FOUND YOU  ·  CHAPTER IV',big='TO BE CONTINUED',ink='#FFDF9A'),
 ]
 save('Landfall',dict(plain=True,gentle=True,ink='#FFDF9A',flare='#FFB45A',tint='#FFEFE0',faded=2,pulse=1.2,haze=.36,song='',cast=[dict(id='you',self=True),dict(id='arch',who='ARCHAMUS',file='archamus',shade=True)],shots=la))

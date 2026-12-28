@@ -254,7 +254,7 @@ namespace Nostravector
                 var (his, text) = Lines[i];
                 jamesSpeaks = his;
                 Over(his ? James.actor : officer, his ? officer : James.actor, i % 4 < 2 ? 1f : -1f);
-                yield return Say(his ? "JAMES BROWN" : "ARMOURED OFFICER", text, $"Meeting/Meeting_{i + 1}", !his);
+                yield return Say(his ? "JAMES BROWN" : "ARMOURED OFFICER", text, $"Meeting/Meeting_{i + 1}");
             }
 
             // They part: the officer into the dark, James a little way on, alone.
@@ -308,7 +308,7 @@ namespace Nostravector
             for (int i = 0; i < Found.Length && !skipped; i++)
             {
                 Over(James.actor, player.actor, i == 1 ? -1f : 1f);
-                yield return Say("JAMES BROWN", Found[i], $"Meeting/Found_{i + 1}", false);
+                yield return Say("JAMES BROWN", Found[i], $"Meeting/Found_{i + 1}");
             }
             Shot = null;
             ui.Hush();
@@ -342,7 +342,7 @@ namespace Nostravector
             for (int i = 0; i < lines.Length && !skipped; i++)
             {
                 Over(James.actor, player.actor, i == 1 ? -1f : 1f);
-                yield return Say("JAMES BROWN", lines[i], voices + (i + 1), false);
+                yield return Say("JAMES BROWN", lines[i], voices + (i + 1));
             }
             Shot = null;
             ui.Hush();
@@ -373,7 +373,7 @@ namespace Nostravector
             Shot = (eye, s - right * 0.12f, 33f);
         }
 
-        IEnumerator Say(string who, string text, string file, bool cold)
+        IEnumerator Say(string who, string text, string file)
         {
             var clip = Resources.Load<AudioClip>(file);
             float length = clip != null ? clip.length : text.Length * 0.055f + 1f, rate = Mathf.Clamp(length * 0.82f / text.Length, 0.012f, 0.055f);
@@ -381,7 +381,7 @@ namespace Nostravector
             speaking = true;
             var face = who == "JAMES BROWN" ? James.actor.Body : null;
             if (face != null) face.Speak(voice, text, length);
-            ui.Speak(who, cold);
+            ui.Speak(who);
             yield return null;
             for (float t = 0f; t < length + 0.7f; t += Time.deltaTime)
             {

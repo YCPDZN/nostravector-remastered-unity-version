@@ -407,10 +407,6 @@
     text-shadow: 0 0 22px rgba(7, 1, 2, 0.9);
 }
 
-.blood .speech--dream .speech__who {
-    color: rgb(255, 214, 206);
-}
-
 /* ---------- Frontier.uss */
 .blood .tag__bubble {
     background-color: rgba(7, 1, 2, 0.72);
@@ -506,10 +502,6 @@
 
 .blood .tank__fuel {
     background-color: rgb(255, 59, 47);
-}
-
-.blood .speech--cold .speech__who {
-    color: rgb(255, 59, 47);
 }
 
 .blood .atlas {

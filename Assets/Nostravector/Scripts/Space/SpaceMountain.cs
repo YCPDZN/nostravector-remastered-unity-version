@@ -58,6 +58,7 @@ namespace Nostravector
             save.station.khazglar = false;
             save.station.company.Remove("khazglar");
             space.system = "sol";
+            if (at.StartsWith("earth")) { save.station.khazglar = save.station.imperarch = save.station.charon = save.station.charonMet = true; Rehearses_home(at.Substring(5)); return; }
             if (at.StartsWith("war")) { Rehearses_war(at.Substring(3)); return; }
             if (at.StartsWith("loss")) { Rehearses_loss(at.Substring(4)); return; }
             if (at is "charon" or "citadel" or "james" or "return" or "hak" || at.StartsWith("cygnus") || at.StartsWith("siege"))

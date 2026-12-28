@@ -90,6 +90,14 @@ namespace Nostravector.EditorTools
         [UnityEditor.MenuItem(Loss_ + "4 Darius Ancin", false, 3)] static void LossBetrayal() => SpacePreview.Roll(NightmareDirector.Betrayal);
         [UnityEditor.MenuItem(Loss_ + "5 Adrift", false, 4)] static void LossAdrift() => Watch("lossadrift");
         [UnityEditor.MenuItem(Loss_ + "6 Another light falls", false, 5)] static void LossLandfall() => SpacePreview.Roll(NightmareDirector.Landfall);
+        [UnityEditor.MenuItem(Loss_ + "7 While you slept", false, 6)] static void LossSlept() => SpacePreview.Roll(NightmareDirector.Slept);
+        // Down to the real Earth, anywhere (Scripts/Space/HomeWorld.cs)
+        const string Earth_ = "Tools/Nostravector/Land on the Earth/";
+        [UnityEditor.MenuItem(Earth_ + "The Serengeti", false, 0)] static void EarthAfrica() => Watch("earth");
+        [UnityEditor.MenuItem(Earth_ + "The Alps", false, 1)] static void EarthAlps() => Watch("earthalps");
+        [UnityEditor.MenuItem(Earth_ + "The Rocky Mountains", false, 2)] static void EarthRockies() => Watch("earthrockies");
+        [UnityEditor.MenuItem(Earth_ + "England", false, 3)] static void EarthLondon() => Watch("earthlondon");
+        [UnityEditor.MenuItem(Earth_ + "Antarctica", false, 4)] static void EarthIce() => Watch("earthice");
         /// <summary>While it plays: through the curtain, and later on one blow from the end.</summary>
         [UnityEditor.MenuItem(Entry + "Go to him", false, 40)] static void Meets() => Do("feet", new Vector3(0f, 0f, 41f));
         [UnityEditor.MenuItem(Entry + "He has nearly had enough", false, 41)]
@@ -123,6 +131,7 @@ namespace Nostravector.EditorTools
         {
             if (change != PlayModeStateChange.EnteredEditMode || !SessionState.GetBool(Watching, false)) return;
             SessionState.EraseBool(Watching);
+            if (SessionState.GetInt(FrontierDirector.Trial, 0) == FrontierDirector.Moored) SessionState.EraseInt(FrontierDirector.Trial);
             EditorSceneManager.playModeStartScene = null;
         };
     }

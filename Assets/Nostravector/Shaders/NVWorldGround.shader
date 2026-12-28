@@ -6,6 +6,9 @@ Shader "Nostravector/World Ground"
     {
         [NoScaleOffset] _Relief ("Height, moisture, slope east and north", 2D) = "black" {}
         [NoScaleOffset] _Detail ("Heights: snow, sand, soil, rock", 2D) = "gray" {}
+        // Only the Earth has these: its day side, and its clouds, cities and heights
+        [NoScaleOffset] _Day ("The Earth by day", 2D) = "black" {}
+        [NoScaleOffset] _Cities ("Its cities (G) and heights (B)", 2D) = "black" {}
         _Bend ("(growth only)", Float) = 0
     }
     SubShader
@@ -37,6 +40,8 @@ Shader "Nostravector/World Ground"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             TEXTURE2D(_Relief); SAMPLER(sampler_Relief);
             TEXTURE2D(_Detail); SAMPLER(sampler_Detail);
+            TEXTURE2D(_Day); SAMPLER(sampler_Day);
+            TEXTURE2D(_Cities); SAMPLER(sampler_Cities);
             struct V { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float3 n : TEXCOORD1; float4 land : TEXCOORD2; float2 more : TEXCOORD3; };
             V vert(A i)
             {
@@ -101,30 +106,38 @@ Shader "Nostravector/World Ground"
                     return half4(c, 1);
                 }
 
-                if (_Shape.z < -0.5)
+                // The Earth has a picture of its own. Close to the ground its colours lie on real hills, and the sea is water.
+                bool earth = _Shape.z < -0.5;
+                float3 day = 0.0, pictured = 0.0;
+                float down = 0.0, white_ = 0.0;
+                if (earth)
                 {
-                    // The Earth has a picture of its own: _Relief is its day side, _Detail its lit cities (G) and heights (B)
+                    float tiled = saturate(1.6 - i.more.x * 0.05);
+                    down = tiled * saturate(1.6 - metres / (_Shape.y * 0.19));
                     float mip = max(0.0, log2(px * (2048.0 * 0.15915494)));
                     float2 uv = float2(atan2(p.x, -p.z) * 0.15915494 + 0.5, asin(clamp(p.y, -1.0, 1.0)) * 0.31830989 + 0.5);
-                    float3 day = SAMPLE_TEXTURE2D_LOD(_Relief, sampler_Relief, uv, mip).rgb, more = SAMPLE_TEXTURE2D_LOD(_Detail, sampler_Detail, uv, mip).rgb;
+                    day = SAMPLE_TEXTURE2D_LOD(_Day, sampler_Day, uv, mip).rgb;
+                    float3 more = SAMPLE_TEXTURE2D_LOD(_Cities, sampler_Cities, uv, mip).rgb;
                     float white = smoothstep(0.55, 0.85, min(day.r, day.b)), water = saturate((day.b - day.r * 1.25) * 9.0) * (1.0 - white);
                     float3 E = normalize(float3(-p.z, 0.0, p.x) + 1e-5), NN = cross(E, p);
-                    float hx = SAMPLE_TEXTURE2D_LOD(_Detail, sampler_Detail, uv - float2(0.0008, 0.0), mip).b - more.b, hy = SAMPLE_TEXTURE2D_LOD(_Detail, sampler_Detail, uv + float2(0.0, 0.0016), mip).b - more.b;
+                    float hx = SAMPLE_TEXTURE2D_LOD(_Cities, sampler_Cities, uv - float2(0.0008, 0.0), mip).b - more.b, hy = SAMPLE_TEXTURE2D_LOD(_Cities, sampler_Cities, uv + float2(0.0, 0.0016), mip).b - more.b;
                     float3 n = normalize(up - TransformObjectToWorldDir(E) * hx * 3.0 - TransformObjectToWorldDir(NN) * hy * 3.0);
-                    n = normalize(lerp(n, up, water));
+                    white_ = white;
+                    n = normalize(lerp(lerp(n, i.n, 0.7 * tiled), up, water));
                     float2 k = NVCloudAt(TransformWorldToObjectDir(normalize(up + _Sun.xyz * (NV_CLOUDS / max(mu, 0.15)))));
                     float dim = 1.0 - 0.7 * k.x * smoothstep(0.0, 0.25, mu);
                     float3 grain = 0.86 + 0.28 * NVFbm(p * 60.0, 3);
                     float3 col = day * grain * 1.25 * NVDaylight(n, up, mu, dim, 0.05), H = normalize(_Sun.xyz + view);
                     col += _SunColour.rgb * (pow(saturate(dot(up, H)), 110.0) * water * 0.55 * dim * smoothstep(-0.02, 0.12, mu) * _Sun.w);
                     col += float3(1.0, 0.66, 0.32) * (more.g * more.g * smoothstep(0.05, -0.12, mu) * 2.6);
-                    return half4(max(NVThroughAir(col, i.ws), 0.0), 1);
+                    pictured = max(NVThroughAir(col, i.ws), 0.0);
+                    if (down <= 0.001) return half4(pictured, 1);
                 }
 
                 // Far away the picture knows more than the tile does, and close by it is the other way round.
                 float lod = max(0.0, log2(px * (2048.0 * 0.15915494)));
                 float4 map = SAMPLE_TEXTURE2D_LOD(_Relief, sampler_Relief, Place(p), lod);
-                float tile = saturate(1.6 - i.more.x * 0.07);
+                float tile = earth ? 1.0 : saturate(1.6 - i.more.x * 0.07);
                 float h = lerp(map.r * _Shape.x, i.land.z, tile), moist = lerp(map.g, i.land.w, tile);
                 float3 east = normalize(float3(-p.z, 0.0, p.x) + 1e-5), north = cross(east, p);
                 float3 N0 = normalize(lerp(TransformObjectToWorldDir(p - (east * map.b + north * map.a) * 1.25), i.n, tile));
@@ -138,9 +151,11 @@ Shader "Nostravector/World Ground"
 
                 float3 c = lerp(_Low.rgb, _Forest.rgb, smoothstep(0.40, 0.62, moist + (broad - 0.5) * 0.55 + (d.b - 0.5) * 0.25));
                 c = lerp(c, _Mid.rgb, smoothstep(0.24, 0.52, t + (vast - 0.5) * 0.45));
+                // Some of the green of the place, and most of what the picture has: deserts, forests, savannas
+                if (earth) c = lerp(day * lerp(float3(2.0, 1.85, 1.35), 1.35, white_), c, 0.50 * saturate(moist * 1.8) * (1.0 - white_));
                 c *= 0.72 + 0.56 * broad;
                 float gloss = 0.03;
-                float beach = _Shape.w * smoothstep(0.050, 0.020, t + (broad - 0.5) * 0.030);
+                float beach = earth ? smoothstep(0.014, 0.006, t + (broad - 0.5) * 0.010) : _Shape.w * smoothstep(0.050, 0.020, t + (broad - 0.5) * 0.030);
                 c = lerp(c, _Sand.rgb * (0.85 + 0.3 * broad), beach);
                 float rock = smoothstep(0.13, 0.30, steep + (broad - 0.5) * 0.16 + (d.a - 0.5) * 0.10) * (1.0 - 0.6 * beach);
                 float strata = 0.70 + 0.60 * NVNoise(float3(h * 0.16 + broad * 1.4, vast * 5.0, 3.0));
@@ -148,6 +163,7 @@ Shader "Nostravector/World Ground"
                 // Forests and basalt are painted so dark that a footstep on them would be a step into a hole
                 c *= 1.0 + 0.9 * smoothstep(0.11, 0.015, dot(c, float3(0.3, 0.6, 0.1)));
                 float line_ = _Climate.x - _Climate.y * lat * lat, white = smoothstep(0.0, 0.11, t - line_ + (broad - 0.5) * 0.20 + (d.r - 0.5) * 0.06) * (1.0 - 0.75 * rock);
+                white = max(white, white_ * (1.0 - 0.6 * rock));
                 c = lerp(c, _Snow.rgb * (0.92 + 0.12 * vast), white);
                 gloss = lerp(gloss, 0.16, white);
                 // The grain of whatever lies there
@@ -246,7 +262,8 @@ Shader "Nostravector/World Ground"
                     float3 H = normalize(_Sun.xyz + view);
                     col += _SunColour.rgb * (pow(saturate(dot(N, H)), 34.0) * gloss * shade * smoothstep(-0.02, 0.1, mu) * _Sun.w);
                 }
-                return half4(max(NVThroughAir(col, i.ws) + glow, 0.0), 1);
+                float3 shown = max(NVThroughAir(col, i.ws) + glow, 0.0);
+                return half4(earth ? lerp(pictured, shown, down) : shown, 1);
             }
             ENDHLSL
         }

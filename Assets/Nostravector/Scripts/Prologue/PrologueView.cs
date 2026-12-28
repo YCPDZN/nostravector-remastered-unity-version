@@ -108,7 +108,7 @@ namespace Nostravector
             set { temperature.text = "CORE TEMP " + value.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " \u00b0C"; }
         }
 
-        public void Speak(string name) { who.text = name; line.text = ""; Show(speech, true); }
+        public void Speak(string name) { who.text = name; who.style.color = Hues.Of(name); line.text = ""; Show(speech, true); }
         public void Hush() => Show(speech, false);
 
         /// <summary>The rest of the line stays in place, invisible, so words never jump to the next row while it types.</summary>

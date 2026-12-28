@@ -937,6 +937,7 @@ namespace Nostravector
                 Yawn(PlanetSky.Hour(longitude));
                 ui.Sign(sight != null ? sight.name : region ?? name, $"{WorldPlaces.Degrees(latitude, longitude)}     {Mathf.Max(soil.height, 0f) + player.Above:0} m     {sky.Warmth:0} \u00b0C");
                 continent = name;
+                if (!wet) Tunes(land);
                 if (!wet && !player.airborne && !save.station.continents.Contains(land))
                 {
                     save.station.continents.Add(land);
@@ -959,6 +960,20 @@ namespace Nostravector
             if (ui.MapOpen) { ui.Map(false, ""); return; }
             Chart();
         }
+
+        /// <summary>From Chapter II on Africa has songs of its own. At sea the ones of the last shore play on.</summary>
+        void Tunes(string land)
+        {
+            bool african = land == "Africa" && save.chapter >= 2;
+            var audio = AudioDirector.Instance;
+            if (audio == null || african == savanna) return;
+            savanna = african;
+            if (!african) { audio.Unhaunt(); return; }
+            var songs = new AudioClip[4];
+            for (int i = 0; i < songs.Length; i++) songs[i] = Resources.Load<AudioClip>("Music/Africa_" + (i + 1));
+            audio.Haunt(Array.FindAll(songs, s => s != null), audio.Level);
+        }
+        bool savanna;
 
         IEnumerator Leave()
         {

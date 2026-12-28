@@ -102,7 +102,7 @@ namespace Nostravector
         public bool Adrift => nostraLost && !landfall;
         /// <summary>Who was with them on the Nostra. They got away without the wanderer, and wait for the day the story brings them back.</summary>
         public List<Comrade> parted = new List<Comrade>();
-        /// <summary>Chapter IV: after they were found they lay as dead for two years, and those are over. Nothing sets it yet; the waking on Archiostal will.</summary>
+        /// <summary>Chapter IV: after they were found they lay as dead for two years, and those are over. NightmareDirector.cs sets it at the end of Slept.json.</summary>
         public bool timeSkip;
         /// <summary>The siege of Sol: Silas Brennan has broken with Hawthorne, and Venus is Nox Imperia's. NightmareDirector.cs sets it.</summary>
         public bool noxImperia;
