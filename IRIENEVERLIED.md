@@ -66,7 +66,7 @@ Ask the user before building the part in question, not all at once:
 
 ## Still open
 
-- Recordings that are missing: ten lines of the real Ancin (`Resources/Catharsis/Ancin_1` to `Ancin_10`) and one of Silas (`Catharsis/Silas_1`). The words are in `Gaol.cs`. Without a recording they are shown as text.
+- The real Ancin and Silas are recorded (`Resources/Catharsis/Ancin_1` to `Ancin_10`, `Silas_1`). The user has decided that the swap happened the night after Hawthorne fell: the Ancin of Chapters I to III is the real one, and in the betrayal (`Betrayal.json`) the fake lies about having held Hawthorne's leash and about Antarctica. No lines are to be added about that.
 - From anywhere over a world that the story leads to, E flies the ship round to the place and lands her there (`Space/SpaceGuides.cs`); its mark goes round the world ahead of the ship.
 - The mission on Ulmira and the overrun ship have been played by a bot and drawn with stand-ins, never watched in Unity.
 - Everything said in the House of Commons is recorded (`Resources/Commons`), the voice too (`Zark_1` to `Zark_8`), with what he shouts during the fight (`Commons.Gloats`). The user wants Ancin vile in there, calling himself a dictator to their face and saying that he enjoyed it. His plan, in the user's words: a Terran empire, from Earth to Malana to Aridaxx to Karribassa to Archiostal, and Carax for himself. Orion Mascar answers him (`Commons.Orion`, the user's words), only if he is alive and Croxian was spared.
