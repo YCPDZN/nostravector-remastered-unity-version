@@ -276,6 +276,7 @@ namespace Nostravector
                 var bands = w.bands.Length > 0 ? Array.ConvertAll(w.bands, c => Galaxy.Colour(c, mid)) : new[] { mid, low };
                 b.low = Put("_Low", bands[0]); Put("_Mid", bands[1 % bands.Length]); Put("_Sand", bands[2 % bands.Length]); Put("_Rock", bands[3 % bands.Length]); Put("_Forest", Pen.Shade(bands[0], 0.72f) + new Color(0.10f, 0f, 0f));
             }
+            if (r.gas) m.EnableKeyword("NV_GAS"); else if (b.pictured) m.EnableKeyword("NV_EARTH");
             m.SetVector("_Where", new Vector4(w.seed % 97 * 0.37f, w.seed % 53 * 0.61f, w.seed % 31 * 0.83f, 0f));
             m.SetVector("_Shape", new Vector4(r.high, b.radius, b.pictured ? -1f : r.gas ? 1f : 0f, r.wet ? 1f : 0f));
             float snow = w.kind == "ice" ? -0.4f : r.sort switch { "lush" => 0.58f, "ocean" => 0.66f, "frozen" => 0.30f, "arid" => 1.05f, _ => 3f }, poles = r.sort switch { "lush" => 0.85f, "ocean" => 0.85f, "frozen" => 0.8f, "arid" => 1.15f, _ => 0f };

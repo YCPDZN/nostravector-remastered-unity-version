@@ -31,6 +31,7 @@ def forward(text):
     if m: shared = m.group(1); text = text[:m.start()] + text[m.end():]
     s = shared + re.search(r'HLSLPROGRAM(.*?)ENDHLSL', text, re.S).group(1)
     s = re.sub(r'#include "Packages/[^"]+"', '#include "urp.hlsl"', s)
+    s = '#define NV_EVERY\n' + s
     return re.sub(r'(?m)^\s*#pragma .*$', '', s).replace('(SurfaceData)0', 'NoSurface()').replace('(InputData)0', 'NoInput()')
 
 def translate(work):
