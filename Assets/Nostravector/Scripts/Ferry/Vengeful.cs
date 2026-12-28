@@ -7,13 +7,18 @@ namespace Nostravector
     /// <summary>
     /// Whoever killed Croxian Mascar has made an enemy of his father. From the War of Restoration on, in Chapter III, IV and V, Orion Mascar waits for them by his house on the road outside
     /// Ad-Nostra, his arms folded, beneath a red beacon that can be seen from the town. There is no door to go through and no scene to watch: they walk up to him, and he
-    /// begins. The fight itself is Combat/MascarFight.cs, what he says is Core/Vengeance.cs, and the end of it is up in space (Space/SpaceMascar.cs).
+    /// begins. The town does not look on: its guards have their rifles on him, and if the wanderer is stuck everybody comes out (Combat/Defenders.cs).
+    /// The fight itself is Combat/MascarFight.cs, what he says is Core/Vengeance.cs, and the end of it is up in space (Space/SpaceMascar.cs).
     /// </summary>
     public partial class Escape
     {
         /// <summary>Where he waits, in the numbers of the town: across the road from his own front door.</summary>
         static readonly Vector3 Vigil = new Vector3(24f, 0f, -15f);
         MascarFight duel;
+        /// <summary>Those of Ad-Nostra who will not have him at their gate.</summary>
+        Defenders neighbours;
+        float lasted;
+        bool hailed;
         Taunts taunts;
         float sneered, stung, graze;
         bool themed;
@@ -23,7 +28,7 @@ namespace Nostravector
         /// <summary>He and the wanderer are at it, and it is them who hold the reins.</summary>
         bool Avenging => duel != null && duel.On_ && playing == null && !Mine;
         /// <summary>He has them in his stasis: they can do nothing but raise their guard.</summary>
-        public bool Held => Avenging && duel.Held > 0f;
+        public bool Held => Avenging && duel.Held > 0f && neighbours?.Marked == null;
 
         string VengefulGoal => !Told.OrionWaits || playing != null ? null
             : Avenging ? duel.phase == 1 ? "Side quest  \u00b7  Defeat Orion Mascar" : "Side quest  \u00b7  Bring down the Mascar Frame"
@@ -40,6 +45,7 @@ namespace Nostravector
             bool here = Told.OrionWaits && Standing(harbour) && Off(harbour) < 700.0;
             if (duel == null)
             {
+                Disband(dt);
                 if (Told.OrionWaits && !Told.mascar.told && free && playing == null)
                 {
                     Told.mascar.told = true;
@@ -65,10 +71,11 @@ namespace Nostravector
                 on = false;
             }
 
-            duel.Tick(dt, player.at, player.actor.Untouchable, on && free);
+            duel.Tick(dt, neighbours.Aim(player.at), neighbours.Marked == null && player.actor.Untouchable, on && free);
             jolt = Mathf.Max(jolt, duel.TakeJolt());
             if (Time.time > sneered && sneered > 0f) { sneered = 0f; ui.Hush(); }
             stung -= dt; graze -= dt;
+            if (duel != null) Neighbours(dt, Avenging && free);
             if (duel == null || !(on = Avenging)) return;
             if (duel.Fights) taunts.Tick(duel.phase);
 
@@ -113,7 +120,7 @@ namespace Nostravector
                 Room = (p, room) => life.Around(town.Around(p, room), room),
                 Sees = (a, b) => (town.Clear(a, b) - b).sqrMagnitude < 0.04f,
                 Hits = Stung,
-                Pulls = by => { if (!player.actor.Untouchable) player.at = On(life.Around(town.Around(player.at + by, 0.4f), 0.3f)); },
+                Pulls = by => { if (neighbours.Marked != null) neighbours.Pulled(by); else if (!player.actor.Untouchable) player.at = On(life.Around(town.Around(player.at + by, 0.4f), 0.3f)); },
                 Sound = sound,
                 Says = (line, must) => taunts.Cue(duel.phase, line, must),
                 Beaten = Defeated,
@@ -123,6 +130,9 @@ namespace Nostravector
             };
             taunts = new Taunts { Says = Sneers };
             duel.Awaits(Town(Vigil.x, Vigil.z, 0f), Told.mascar.phase);
+            neighbours?.Ends();
+            neighbours = new Defenders(duel, Neighbour) { On = On, Room = duel.Room, Sees = duel.Sees, Sound = sound, gate = Town(AdNostra.Gate - 1f, 0f, 0f) };
+            hailed = false;
             duel.yaw = Look(duel.at, player.at);
             Resources.LoadAsync<AudioClip>("Nightmare/VengefulMascar");
             for (int i = 0; i < Taunts.Lines[duel.phase].Length; i++) Resources.LoadAsync<AudioClip>("Mascar/" + (duel.phase == 1 ? "First_" : "Second_") + (i + 1));
@@ -133,6 +143,49 @@ namespace Nostravector
             Calls_off();
             duel.Ends();
             duel = null;
+            // Whoever has something to celebrate goes home on foot
+            if (neighbours == null || neighbours.Home) return;
+            neighbours.Ends();
+            neighbours = null;
+        }
+
+        /// <summary>The number in the row: the watch are Federation guards, and the rest are whoever has a rifle at home.</summary>
+        (PrologueActor, Transform) Neighbour(int n)
+        {
+            string name = n < Defenders.Watch ? "HFOS GUARD " + (n + 1) : "NEIGHBOUR " + (n + 1);
+            var who = PrologueActor.Cast(name, n < Defenders.Watch ? catalog.Soldier(name, SpeciesCatalog.Federation, n > 0, n == 1 ? Gender.Female : Gender.Male) : Defenders.Neighbour(name, catalog, n), catalog, transform);
+            who.Body.WearCape(false);
+            who.pace = 0f;
+            who.terrain = (x, z) => On(new Vector3(x, player.at.y, z)).y;
+            return (who, Rifle());
+        }
+
+        /// <summary>What the town does about him: it keeps its rifles on him, and comes out when the wanderer is stuck.</summary>
+        void Neighbours(float dt, bool live)
+        {
+            if (neighbours == null) return;
+            var m = Told.mascar;
+            if (live && duel.Fights) lasted += dt;
+            bool stuck = m.falls >= Defenders.Stuck, reigns = Era.OrionReigns(save);
+            if (live && duel.Fights && (stuck || lasted > Defenders.Long) && neighbours.Rises())
+                ui.Notice(reigns ? "NOBODY LEAVES THE GRAND IMPERARCH AT THEIR GATE" : "NOBODY LEAVES TERRA IMPERIA AT THEIR GATE", "AD-NOSTRA COMES OUT", 5f);
+            neighbours.Tick(dt, live, Mathf.Clamp(1f + 0.5f * (m.falls - Defenders.Stuck), 1f, 2.5f));
+            // A word at the gate, before it begins
+            if (hailed || duel.On_ || playing != null || sneered > 0f || !(neighbours.Speaker is Defenders.One one) || (Flat(one.at) - Flat(player.at)).magnitude > 16f) return;
+            hailed = true;
+            string text = stuck ? "You are not doing this on your own again. The whole town is behind the gate."
+                : m.falls > 0 ? "Back on your feet? Good. We have not taken our rifles off him."
+                : (reigns ? "That is the Grand Imperarch" : "That is Terra Imperia\u2019s commander") + ", and he does not get past us. When you go for him, we shoot.";
+            ui.Speak("HFOS GUARD");
+            ui.Type(text, text.Length);
+            sneered = Time.time + 5.5f;
+        }
+
+        /// <summary>He is gone, and they are still in the road.</summary>
+        void Disband(float dt)
+        {
+            if (neighbours == null || neighbours.Tick(dt, false, 1f)) return;
+            neighbours = null;
         }
 
         /// <summary>The first shot falls, and with it the music.</summary>
@@ -140,8 +193,9 @@ namespace Nostravector
         {
             health = Full;
             hurt = stung = 0f;
+            lasted = 0f;
             duel.Begins();
-            ui.Notice(duel.phase == 1 ? "SIDE QUEST  \u00b7  PHASE ONE" : "SIDE QUEST  \u00b7  PHASE TWO", duel.phase == 1 ? $"ORION MASCAR  \u00b7  LV {duel.Level}" : "THE MASCAR FRAME", 4f);
+            ui.Notice(duel.phase == 1 ? "SIDE QUEST  \u00b7  PHASE ONE" : "SIDE QUEST  \u00b7  PHASE TWO", duel.phase == 1 ? $"{(Era.OrionReigns(save) ? "GRAND IMPERARCH " : "")}ORION MASCAR  \u00b7  LV {duel.Level}" : "THE MASCAR FRAME", 4f);
             party.Hush(true);
             taunts.Cue(duel.phase, 0, true);
             themed = Quiet = true;
@@ -195,6 +249,7 @@ namespace Nostravector
         void Leaves()
         {
             Calls_off();
+            neighbours?.Cheers();
             taunts.Cue(3, 1, true);
             Tell?.Invoke("FIND HIM IN SPACE AND SHOOT HIM DOWN", "ORION MASCAR HAS GONE TO ORBIT");
             StartCoroutine(Leaves_());
@@ -208,7 +263,14 @@ namespace Nostravector
 
         void Stung(float raw, Vector3 from, bool quick)
         {
-            if (!Avenging || (quick ? graze : stung) > 0f) return;
+            if (!Avenging) return;
+            // Somebody else's turn, unless they are standing right beside them
+            if (neighbours?.Marked is Defenders.One other)
+            {
+                neighbours.Struck(quick);
+                if ((Flat(other.at) - Flat(player.at)).magnitude > 2.5f) return;
+            }
+            if ((quick ? graze : stung) > 0f) return;
             if (player.actor.Untouchable) { ui.Word("DODGED", 0.7f); return; }
             if (quick) graze = 0.12f; else stung = 0.8f;
             if (Wound(raw, from)) playing = StartCoroutine(Shot_down());
@@ -226,7 +288,7 @@ namespace Nostravector
             return true;
         }
 
-        /// <summary>It begins again a little way down the road, with all his strength back in this phase.</summary>
+        /// <summary>It begins again a little way down the road, with all his strength back in this phase, unless the town is there to hold him.</summary>
         IEnumerator Shot_down()
         {
             Mine = true;
@@ -244,13 +306,17 @@ namespace Nostravector
                 Dark(Part(t, 1.1f, 2.3f));
                 yield return null;
             }
-            ui.Notice(duel.phase == 1 ? "ORION MASCAR BROUGHT YOU DOWN" : "THE MASCAR FRAME BROUGHT YOU DOWN", "AGAIN", 3f);
+            Told.mascar.falls++;
+            Changed?.Invoke();
+            // With the town in the road he has his hands full, and what he has lost stays lost
+            bool held = neighbours != null && neighbours.Out;
+            ui.Notice(duel.phase == 1 ? "ORION MASCAR BROUGHT YOU DOWN" : "THE MASCAR FRAME BROUGHT YOU DOWN", held ? "AD-NOSTRA IS HOLDING HIM" : "AGAIN", 3f);
             blood.Clean();
             yield return new WaitForSeconds(1.2f);
             Release();
             Shot = null;
             ui.Letterbox(false);
-            Waits_again();
+            if (held) { health = Full; hurt = stung = 0f; duel.Goes_on(); neighbours.Covers(8f); } else { Waits_again(); hailed = false; }
             // Forty metres off, on the road towards the town
             var back = On(Town(-14f, -3f, 0f));
             player.Put(back, Look(back, duel.post));

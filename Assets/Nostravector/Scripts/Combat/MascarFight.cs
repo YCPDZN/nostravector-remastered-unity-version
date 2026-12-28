@@ -815,6 +815,26 @@ namespace Nostravector
             hurts++;
         }
 
+        /// <summary>Somebody else's bolt, from a rifle. It does not stagger him, and nobody shoots him down in the middle of a leap.</summary>
+        public void Shot_at(Vector3 from_, Vector3 goal, Color colour, float much)
+        {
+            Throws(Line, colour, from_, goal, 0.12f, 0.08f);
+            impacts.Hit(from_, (goal - from_).normalized, colour, 0.3f);
+            if (much <= 0f || !Fights || health <= 0f) return;
+            impacts.Hit(goal, (from_ - goal).normalized, colour, 0.5f);
+            health = Mathf.Max(up > 1.4f ? 1f : 0f, health - much * (Open ? 1.25f : 1f));
+            if (health <= 0f) Falls_();
+        }
+
+        /// <summary>He has brought the player down, but there are others: he goes on with what he has left.</summary>
+        public void Goes_on()
+        {
+            if (!Fights) return;
+            Clean();
+            Held = 0f;
+            Back(1.2f);
+        }
+
         void Falls_()
         {
             health = 0f;

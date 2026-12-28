@@ -78,8 +78,34 @@ static void Chapters_(){SpaceView.Loud=true;var s=Third_();var t=s.station;t.war
  s.space.system=s.station.mascar.system;Begin(s);Secs(2);Set("raidIn",9999f);Call("WoundOrion",9999f,typeof(SpaceDirector).GetField("orionAt",B).GetValue(d),Vector3.up);Secs(14);Must(s.station.mascar.dead&&s.station.chosenWell.Contains("orion"),"dead in Chapter III");Must(Goal_=="Go back to Sol: Silas Brennan holds Venus","and the war goes on: "+Goal_);Must(Era.OrionTaken(s),"Lord Zark has him later");
  // the fifth chapter
  s=Hunted_(1);s.chapter=5;s.station.solFree=s.station.hawthorneBeaten=s.station.hawthorneDown=s.station.warCalled=s.station.fractured=s.station.noxAllied=s.station.robotsAlong=s.station.alexiaBeaten=s.station.erisFree=true;SpaceDirector.FromEarth=true;Begin(s);Secs(2);Must(s.station.mascar.told&&Goal_.EndsWith("He waits at his house outside Ad-Nostra, on Earth"),"Chapter V: "+Goal_.Replace("\n"," / "));s.station.mascar.Lifts();Begin(s);Secs(2);Must(Get<MascarFrame>("orion")!=null&&Goal_.StartsWith("Shoot down"),"and in space: "+Goal_);}
+/// <summary>The town of Ad-Nostra against him, with nobody else there: the wanderer only looks on. And the watch on its own, which must not be enough.</summary>
+static float Town_(int seed,bool out_,float strength,float limit,bool stands=false){
+ World.all.Clear();UnityEngine.Random.InitState(seed);Camera.main=cam=new GameObject("Cam").AddComponent<Camera>();Time.time+=5;
+ float Ground(float x,float z)=>2f+.25f*MathF.Sin(x*.11f);bool House(Vector3 p,float room)=>MathF.Abs(p.x+2)<4+room&&MathF.Abs(p.z-26)<4+room;
+ Vector3 On(Vector3 p){p.y=Ground(p.x,p.z);return p;}
+ var under=new GameObject("Under").transform;var man=PrologueActor.Cast("Orion",CompanionFile.Get("orion").Look(Cat_),Cat_,under);var rifle=new GameObject("Rifle").transform;rifle.SetParent(under,false);
+ var events=new List<string>();var f=new MascarFight(under,man,rifle){On=On,Over=On,Room=(p,room)=>{if(House(p,room)){float dx=p.x+2,dz=p.z-26;if(MathF.Abs(dx)>MathF.Abs(dz))p.x=-2+MathF.Sign(dx)*(4+room);else p.z=26+MathF.Sign(dz)*(4+room);}return p;},Sees=(a,b)=>!House((a+b)*.5f,0),Sound=(c,l)=>{},Says=(l,m)=>{}};
+ var me=On(new Vector3(-30,0,0));int mine=0,theirs=0,most=0;Defenders d=null;
+ f.Hits=(raw,from,quick)=>{if(d.Marked!=null){d.Struck(quick);theirs++;}else mine++;};f.Pulls=by=>{if(d.Marked!=null)d.Pulled(by);};f.Beaten=w=>events.Add("beaten "+w);f.Leaves=()=>{events.Add("leaves");d.Cheers();};
+ f.Awaits(new Vector3(0,0,0),1);d=new Defenders(f,n=>{var who=PrologueActor.Cast("N"+n,n<3?Cat_.Soldier("HFOS GUARD "+n,SpeciesCatalog.Federation,true):Defenders.Neighbour("NEIGHBOUR "+n,Cat_,n),Cat_,under);var g=new GameObject("Gun").transform;g.SetParent(under,false);return(who,g);}){On=On,Room=f.Room,Sees=f.Sees,Sound=(c,l)=>{},gate=new Vector3(-55,0,14)};
+ float each=1/60f,t=0;Dt=each;bool bad=false;string why="";float least=9e9f;int downs=0;bool left=false;float home=-1;
+ for(;t<limit;t+=each){Time.deltaTime=each;Time.time+=each;Time.unscaledTime+=each;Time.frameCount++;
+  if(t>2&&f.does==MascarFight.Does.Waits){if(d.all.Count!=3||d.all.Any(o=>!o.there||(o.at-f.at).magnitude>22))throw new Exception("the watch");f.Begins();}
+  if(out_&&t>4)d.Rises();if(stands)me=On(f.at+new Vector3(0,0,8));
+  if(f.does!=MascarFight.Does.Gone)f.Tick(each,d.Aim(me),false,true);if(!d.Tick(each,true,strength)){home=t;break;}
+  most=Math.Max(most,d.all.Count);downs=Math.Max(downs,d.all.Count(o=>!o.Stands));
+  foreach(var o in d.all){if(!float.IsFinite(o.at.x+o.at.z+o.yaw)){bad=true;why="lost";}if(House(o.at,.2f)){bad=true;why="in the house";}if(f.Fights&&(o.at-f.at).magnitude>75){bad=true;why=$"{(o.at-f.at).magnitude:0} m off";}}
+  for(int i=0;i<d.all.Count;i++)for(int j=0;j<i;j++)if(d.all[i].there&&d.all[j].there&&f.Fights)least=MathF.Min(least,(d.all[i].at-d.all[j].at).magnitude);
+  if(events.Contains("leaves")&&!left){left=true;events.Add($"at {t:0} s");}}
+ Console.WriteLine($"  seed {seed} out {out_} x{strength}: {string.Join(", ",events)}; phase {f.phase} {f.Left*100:0}% left, {most} people, {downs} down at most, {theirs} blows at them, {mine} at the wanderer, closest {least:0.0} m, home {home:0}");
+ Must(!bad,"nobody lost or in a wall "+why);if(out_){Must(left,"they drive him off without anybody's help");Must(most==Defenders.Town,"all of them came");Must(home>0,"and went home again");Must(theirs>0&&mine>0,"he deals with both");}else{Must(f.phase==1&&f.Left is > .3f and < .97f,"the watch helps, but it is not enough");}
+ float at=events.Contains("leaves")?t:limit;d.Ends();f.Ends();return at;}
+static void Neighbours_(){Town_(1,false,1,150);for(int i=0;i<3;i++)Town_(i,true,1,900);Town_(4,true,2.5f,900);Town_(5,true,1,900,true);
+ var s=Hunted_(1);s.station.hawthorneBeaten=true;Must(s.station.OrionReigns,"Chapter IV: alive, so he is the Grand Imperarch");s.station.mascar.dead=true;Must(!s.station.OrionReigns,"not once he is dead");
+ s=Third_();s.station.hawthorneBeaten=false;Must(s.station.OrionEmbittered&&!s.station.OrionReigns,"Chapter III: Hawthorne's, while Hawthorne lives");s.station.hawthorneBeaten=true;Must(s.station.OrionReigns,"and after him the Grand Imperarch");
+ s.station.chosenBadly.Remove("croxian");Must(!s.station.OrionEmbittered,"never if Croxian lives");}
 static void Mascar_(string[] a){string what=a.Length>1?a[1]:"all";
  if(what is "taunts" or "all")Taunts_();if(what is "conquest" or "all")Conquest_();if(what is "ground" or "all")Slopes_();if(what is "space" or "all")Orbit_();
- if(what is "chapters" or "all")Chapters_();if(what=="fight")Duel_Mascar(float.Parse(a[2]),int.Parse(a[3]),true);
+ if(what is "chapters" or "all")Chapters_();if(what is "town" or "all")Neighbours_();if(what=="fight")Duel_Mascar(float.Parse(a[2]),int.Parse(a[3]),true);
  if(what is "fights" or "all"){foreach(float skill in a.Length>2?new[]{float.Parse(a[2])}:new[]{.35f,.65f,.95f}){float mins=0;int falls=0;for(int i=0;i<4;i++){var(x,y)=Duel_Mascar(skill,i,false,a.Length>3?int.Parse(a[3]):36);mins+=x;falls+=y;}Console.WriteLine($"  skill {skill}: {mins/4:0.0} min, {falls/4f:0.0} falls");}}}
 }}

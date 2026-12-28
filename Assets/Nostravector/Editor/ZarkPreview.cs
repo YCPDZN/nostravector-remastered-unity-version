@@ -8,18 +8,25 @@ namespace Nostravector.EditorTools
     /// </summary>
     static class ZarkPreview
     {
-        const string Entry = "Tools/Nostravector/Preview Zark's menu", Taken = "Tools/Nostravector/Preview Zark's menu, with Orion",
+        const string Entry = "Tools/Nostravector/Preview Zark's menu", Taken = "Tools/Nostravector/Preview Zark's menu, with Orion", Alive = "Tools/Nostravector/Preview Zark's menu, with Orion left alive",
             Left = "Tools/Nostravector/Preview everybody who leaves Terra Imperia";
 
         [UnityEditor.MenuItem(Entry)]
-        static void Toggle() => Show(false);
+        static void Toggle() => Show(false, false);
 
         [UnityEditor.MenuItem(Taken)]
-        static void ToggleTaken() => Show(true);
+        static void ToggleTaken() => Show(true, false);
 
-        static void Show(bool orion)
+        /// <summary>The Grand Imperarch Orion Mascar.</summary>
+        [UnityEditor.MenuItem(Alive)]
+        static void ToggleAlive() => Show(false, true);
+
+        static bool Now(bool orion, bool alive) => SessionState.GetBool(Era.Preview, false) && SessionState.GetBool(Era.PreviewOrion, false) == orion && SessionState.GetBool(Era.PreviewReigns, false) == alive;
+
+        static void Show(bool orion, bool alive)
         {
-            bool on = !(SessionState.GetBool(Era.Preview, false) && SessionState.GetBool(Era.PreviewOrion, false) == orion);
+            bool on = !Now(orion, alive);
+            SessionState.SetBool(Era.PreviewReigns, on && alive);
             SessionState.SetBool(Era.Preview, on);
             SessionState.SetBool(Era.PreviewOrion, on && orion);
             if (!on) return;
@@ -41,14 +48,21 @@ namespace Nostravector.EditorTools
         [UnityEditor.MenuItem(Entry, true)]
         static bool Check()
         {
-            Menu.SetChecked(Entry, SessionState.GetBool(Era.Preview, false) && !SessionState.GetBool(Era.PreviewOrion, false));
+            Menu.SetChecked(Entry, Now(false, false));
             return true;
         }
 
         [UnityEditor.MenuItem(Taken, true)]
         static bool CheckTaken()
         {
-            Menu.SetChecked(Taken, SessionState.GetBool(Era.Preview, false) && SessionState.GetBool(Era.PreviewOrion, false));
+            Menu.SetChecked(Taken, Now(true, false));
+            return true;
+        }
+
+        [UnityEditor.MenuItem(Alive, true)]
+        static bool CheckAlive()
+        {
+            Menu.SetChecked(Alive, Now(false, true));
             return true;
         }
     }

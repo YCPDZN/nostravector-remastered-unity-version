@@ -17,6 +17,8 @@ namespace Nostravector
         public int phase = 1;
         /// <summary>They have been told that he is waiting; he is dead.</summary>
         public bool told, dead;
+        /// <summary>How often he has brought them down outside Ad-Nostra. The town counts along (Combat/Defenders.cs).</summary>
+        public int falls;
         /// <summary>In space: the system he is in, and nothing once there is none left to take.</summary>
         public string system = "";
         public List<string> fallen = new List<string>();

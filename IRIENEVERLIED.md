@@ -6,6 +6,7 @@ Written on 27 December 2026, and kept up to date part by part.
 
 - Chapter IV is going to be a **significantly longer chapter**. The outline below is theirs, in their order.
 - Thomas Hawthorne's Catharsis form does not appear yet, neither beside Lord Zark nor in the Nostrapedia, and comes back much later. They will say when. The switch is `Era.HawthorneBack`.
+- If Croxian was killed and Orion Mascar is left alive, Orion is the **Grand Imperarch**: on the main menu of Chapter III and under Terra Imperia there, on the main menu of Chapter IV and under the Catharsis there (`Era.OrionReigns`). Ad-Nostra does not leave him standing outside: the town helps to drive him off (`Combat/Defenders.cs`).
 - In Chapter IV Darius Ancin is with the Catharsis (Lawful Evil), on the main menu and in the Nostrapedia. In every other chapter he is with the leaders.
 
 ## The outline of Chapter IV

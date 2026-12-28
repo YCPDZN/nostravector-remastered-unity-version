@@ -6,7 +6,7 @@ namespace Nostravector
 {
     /// <summary>
     /// What Thomas Hawthorne says on the main menu of Chapter III, word for word from the browser game: sixty lines for anybody, a few for
-    /// each species he has an opinion of, and some for whoever travels with the boy he was.
+    /// each species he has an opinion of, and some for whoever travels with the boy he was. And what Orion Mascar says there after him.
     /// </summary>
     [Serializable]
     public class HawthorneLines
@@ -19,7 +19,8 @@ namespace Nostravector
         public string[] general, boy;
         public Race[] races;
 
-        public static HawthorneLines Load() => JsonUtility.FromJson<HawthorneLines>(Resources.Load<TextAsset>("Menu/Hawthorne").text);
+        /// <param name="who">Hawthorne, or Orion once he has taken his place.</param>
+        public static HawthorneLines Load(string who = "Hawthorne") => JsonUtility.FromJson<HawthorneLines>(Resources.Load<TextAsset>("Menu/" + who).text);
 
         /// <summary>In the order of the browser game: the boy first, then everything else shuffled, with one for their species after every two.</summary>
         public List<string> For(ExpeditionSave save)
