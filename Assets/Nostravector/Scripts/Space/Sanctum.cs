@@ -446,7 +446,7 @@ namespace Nostravector
             var warm = new Color(1f, 0.90f, 0.72f);
             Lamp(new Vector3(0f, Level + 13f, -66f), warm, 40f, 260f);
             Lamp(new Vector3(0f, Level + 12f, Steps.z + 6f), warm, 46f, 420f);
-            Lamp(new Vector3(Glade.x, Level + 5f, Glade.z), new Color(0.80f, 0.90f, 1f), 22f, 60f);
+            Lamp(new Vector3(Glade.x, Level + 5f, Glade.z), new Color(0.80f, 0.90f, 1f), 16f, 9f);
             Lamp(new Vector3(Platform.x, Level + 4.6f, Platform.z), warm, 20f, 70f);
         }
 
