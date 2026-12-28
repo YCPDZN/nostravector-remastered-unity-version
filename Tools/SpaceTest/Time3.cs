@@ -94,6 +94,13 @@ public static partial class Run3{
   d.StartCoroutine((System.Collections.IEnumerator)typeof(SpaceDirector).GetMethod("TakeOff",B).Invoke(d,null));Secs(9);Must(Doing=="Flies","off in the "+Get<ShipModel>("ship").design.name);Console.WriteLine($"  slowest frame {worst} ms");
  }
 
+ /// <summary>Whether the game hands itself over to be saved, in every chapter of space and wherever they are.</summary>
+ static void Saves_(){FrontierView.Loud=SpaceView.Loud=false;var shot=typeof(SpaceDirector).GetMethod("Snapshot",B);
+  foreach(int ch in new[]{3,4,5})foreach(string where in new[]{"docked","flying","ashore"}){var s=Slept_();s.chapter=ch;var q=s.station;q.woken=q.archMet=q.archShown=q.jewelGiven=ch>3;q.nameless=11;if(ch==3)q.nostraLost=q.betrayed=q.landfall=q.timeSkip=false;s.space.ships.Clear();s.space.ships.Add(new OwnedShip{number=ch>3?Decks.Jewel:0});s.space.system="malana";s.space.docked=where=="docked";
+   if(where=="ashore"){s.space.system="steca";var m=Metropolis.On("aridaxx");var w=m.At(m.Pad);s.space.ground=new Grounded{world="aridaxx",x=w.x,y=w.y,z=w.z};}
+   SaveSystem.save=s;Begin(s);typeof(SpaceDirector).GetField("real",B).SetValue(d,true);Secs(where=="ashore"?14:3);int had=SaveSystem.writes;var kept=(ExpeditionSave)shot.Invoke(d,null);Must(kept!=null&&SaveSystem.writes==had+1&&kept.chapter==ch,$"chapter {ch}, {where}: {Doing}, saved as {kept?.location}, {kept?.place.scene}");}
+ }
+
  /// <summary>The Raceathon: how fast each skill gets round, and a whole race from the marshal to the prizes, with nobody but the machine at the controls.</summary>
  static void Races_(string kind){
   Raceathon.Lay();Console.WriteLine($"the circuit is {Raceathon.Length:0} m");
