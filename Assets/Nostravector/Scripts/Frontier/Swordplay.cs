@@ -94,7 +94,8 @@ namespace Nostravector
                 int scrap = 2 + 2 * many;
                 save.belongings.Add("scrap", scrap);
                 ui.Gain($"+{scrap} {Items.Called("scrap")}");
-                Deed(1, "Stood up to " + Loyalists.Called(ambush.Side));
+                // Whoever answers for a war of the player’s own is no villain
+                if (!Loyalists.Realm(ambush.Side)) Deed(1, "Stood up to " + Loyalists.Called(ambush.Side));
             }
             else
             {

@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
@@ -34,7 +35,12 @@ namespace Nostravector
         int called_;
         float session;
 
-        string Sitting => save.station.ancinBeaten ? "Darius Ancin is beaten" : Fights ? beasts != null && beasts.Left > 0 ? $"Beat Darius Ancin  \u00b7  {beasts.Left} of his soldiers" : "Beat Darius Ancin" : addressed ? "Face Darius Ancin" : "Go in to Darius Ancin";
+        /// <summary>Residents who are friends of the Federation, by what was written about them, and are still to come in by the doors.</summary>
+        readonly List<Resident> sworn_ = new List<Resident>();
+        float sworeAt;
+        int came_;
+
+        string Sitting => save.station.ancinBeaten ? "Darius Ancin is beaten" : Fights ? beasts != null && beasts.Left > 0 ? $"Beat Darius Ancin  \u00b7  {beasts.Left} on his side" : "Beat Darius Ancin" : addressed ? "Face Darius Ancin" : "Go in to Darius Ancin";
 
         // ------------------------------------------------------------ in
 
@@ -73,6 +79,7 @@ namespace Nostravector
         void Sits_down()
         {
             called_ = 0; session = 0f;
+            sworn_.Clear();
             pont.Set(Pont.Does.Waits);
             pont.at = Commons.Chair; pont.yaw = 180f; pont.up = pont.pace = 0f;
             pont.actor.Wield(null);
@@ -98,7 +105,7 @@ namespace Nostravector
         void Presides(float dt)
         {
             if (pont == null) return;
-            if (pont.fights) { Wars(dt); if (pont != null && pont.fights) Calls_(dt); }
+            if (pont.fights) { Wars(dt); if (pont != null && pont.fights) { Calls_(dt); Rallies_(dt); } }
             else if (pont.does == Pont.Does.Waits && !scripted)
             {
                 pont.actor.headYaw = Mathf.Clamp(Mathf.DeltaAngle(pont.yaw, Direction(Flat(feet) - Flat(pont.at))), -50f, 50f);
@@ -121,7 +128,56 @@ namespace Nostravector
             // The other two times he has said so already, and stands there shouting. Not when they have come back for more
             if (by == 1 || by == resumed) { Stills(); Roars(by == 1 ? Commons.Calls : by == 2 ? Commons.Second : Commons.Third); pont.sudden = false; pont.Set(Pont.Does.Howls); }
             resumed = 0;
+            sworeAt = 3.4f;
             StartCoroutine(Answers(Guard_[by - 1], by));
+        }
+
+        /// <summary>
+        /// Friends of the Federation among the residents defend him, whoever else they have sworn themselves to: once the doors are open, one at a
+        /// time as long as there is room. The strongest come first. They fall to their knees, and nobody kills them.
+        /// </summary>
+        void Rallies_(float dt)
+        {
+            if (sworn_.Count == 0 || called_ < 1 || !cave.ajar || (sworeAt -= dt) > 0f || beasts.Left >= Crowded) return;
+            sworeAt = 3.2f;
+            var r = sworn_[0];
+            sworn_.RemoveAt(0);
+            string name = Speech.Name(r.look.callsign);
+            var body = PrologueActor.Cast(name, r.look, catalog, inside);
+            if (r.worn != null && r.worn.Exists(w => !string.IsNullOrEmpty(w))) Armoury.Dress(body, r.look, catalog, r.worn);
+            int level = Residents.Level(r, DateTime.UtcNow);
+            string arms = Arms.For(r, new Personality(r), level);
+            body.Wield(string.IsNullOrEmpty(arms) ? "weapon.sword.service" : arms);
+            beasts.Defends(new Vector3((came_ % 2 == 0 ? -1f : 1f) * 0.75f, 0f, Commons.Lobby + 0.8f), body, name, r.look.gender == Gender.Female, level);
+            Sound(thud, 0.4f, 0.8f);
+            if (came_ == 0) ui.Notice("SWORN TO THE HFOS", $"{name.ToUpperInvariant()} DEFENDS ANCIN", 3.4f, sworn_.Count == 0 ? "" : sworn_.Count == 1 ? "And one more of your residents is on the way" : $"And {sworn_.Count} more of your residents are on the way");
+            else folk.Gain($"{name} defends Darius Ancin", false);
+            // Not over him
+            if (!voice_.isPlaying && gloating <= 0f) { party?.Hush(); ui.Speak(name.ToUpperInvariant(), Loyalists.Defends(came_)); }
+            came_++;
+        }
+
+        /// <summary>Who of them comes this time.</summary>
+        void Musters_house()
+        {
+            came_ = 0;
+            sworeAt = 3.4f;
+            sworn_.Clear();
+            if (save.residents == null) return;
+            var now = DateTime.UtcNow;
+            sworn_.AddRange(save.residents.Where(r => Loyalists.Friend(r.personality, Cause.Sol)).OrderByDescending(r => Residents.Level(r, now)).ThenBy(r => r.id, StringComparer.Ordinal).Take(Ambush.Limit));
+        }
+
+        /// <summary>The player's realm goes to war with the Federation, and says so. Once, and not when the two have settled it between them already.</summary>
+        IEnumerator Warns_()
+        {
+            var sol = Faction.Get("sol");
+            if (save.station.houseWar || diplomacy == null || diplomacy.War(sol) != null || !(diplomacy.Of(sol) is Terms.None or Terms.Restored)) yield break;
+            save.station.houseWar = true;
+            ui.Notice(diplomacy.Realm.ToUpperInvariant(), "CALLED A WAR OF VASSALISATION ON THE HFOS", 5.2f, sworn_.Count == 0 ? "" : sworn_.Count == 1 ? "One of your residents stands with Darius Ancin" : $"{sworn_.Count} of your residents stand with Darius Ancin");
+            for (float t = 0f; t < 5.4f; t += Time.deltaTime) yield return null;
+            // And then how he fights, if nothing has come in between
+            if (pont != null && pont.fights && called_ < 1) ui.Notice(President.title.ToUpperInvariant(), President.Caps, 3.5f, President.hint);
         }
 
         /// <summary>What is left of what he has to shout, how long the last one still takes, and how long until the next.</summary>
@@ -296,6 +352,8 @@ namespace Nostravector
             called_ = pont.phase - 1; session = 0f;
             resumed = pont.phase > 1 ? pont.phase : 0;
             gloating = 0f; holds_ = 5f;
+            Musters_house();
+            StartCoroutine(Warns_());
             Roars(Commons.Begins);
             chase_ ??= Resources.Load<AudioClip>("Ferry/Chase");
             if (chase_ != null) { AudioDirector.Instance?.Haunt(chase_, 0.8f); AudioDirector.Instance?.FadeMusic(0.72f, 0.6f); }
@@ -386,6 +444,23 @@ namespace Nostravector
         public static readonly Sort
             Federal = new Sort { person = true, arms = "weapon.sword.service", name = "Federation soldier", health = 74f, harm = 9f, run = 5.0f, reach = 2.5f, gathers = 0.55f, rests = 1.25f, leap = 1.6f, thick = 0.42f, chest = 1.2f, worth = 30, ember = new Color(0.5f, 0.78f, 1f), kind = Man("federal", 1.3f, 5.0f) },
             Sergeant = new Sort { person = true, arms = "weapon.spear.metal", name = "Sergeant-at-arms", health = 140f, harm = 13f, run = 4.8f, reach = 3.2f, gathers = 0.62f, rests = 1.15f, leap = 2.2f, thick = 0.45f, chest = 1.25f, worth = 60, ember = new Color(1f, 0.82f, 0.4f), kind = Man("sergeant", 1.2f, 4.8f) };
+
+        /// <summary>A resident, in what they wear and with what they carry.</summary>
+        public static readonly Sort Partisan = new Sort { person = true, name = "Friend of the Federation", health = 96f, harm = 10f, run = 5.0f, reach = 2.7f, gathers = 0.58f, rests = 1.25f, leap = 1.8f, thick = 0.42f, chest = 1.2f, worth = 40, ember = new Color(0.5f, 0.78f, 1f), kind = Man("partisan", 1.3f, 5.0f) };
+
+        /// <summary>One of those comes in. They kneel when they have had enough, and are let be.</summary>
+        public One Defends(Vector3 at, PrologueActor body, string name, bool woman, int level)
+        {
+            var one = Add(Partisan, at, false, body);
+            one.name = name; one.woman = woman; one.level = level;
+            one.elite = one.left = true;
+            float more = Mathf.Lerp(0.7f, 1.35f, level / 50f);
+            one.health = one.most = one.most * more;
+            one.harm *= more;
+            one.body.heading = 0f;
+            Set(one, Does.Hunts);
+            return one;
+        }
 
         /// <summary>One of them comes in, and knows where to go.</summary>
         public One Answers(Vector3 at, bool sergeant, int number)

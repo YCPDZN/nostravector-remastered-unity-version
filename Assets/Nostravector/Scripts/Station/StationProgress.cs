@@ -167,6 +167,8 @@ namespace Nostravector
         public bool PlanReady => Plans && tigrisTold && silasTold && faces >= NewFaces;
         /// <summary>He has been fought in the House of Commons and has gone down on one knee (Space/SpaceCommons.cs). What becomes of him is still to be told.</summary>
         public bool ancinBeaten;
+        /// <summary>Everybody has heard that the player’s realm has called a war of vassalisation on the Federation, for what goes on in there.</summary>
+        public bool houseWar;
         public bool ToAncin => PlanReady && !ancinBeaten;
         public int PlanDone => (tigrisTold ? 1 : 0) + (silasTold ? 1 : 0) + (faces >= NewFaces ? 1 : 0);
         /// <summary>A resident was made. True if it is one of those for the plan.</summary>

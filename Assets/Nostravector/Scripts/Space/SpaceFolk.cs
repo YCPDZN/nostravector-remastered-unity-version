@@ -397,7 +397,8 @@ namespace Nostravector
                 space.credits += pay;
                 save.belongings.Add("scrap", 2 + many);
                 folk.Gain($"+{pay} credits, and {2 + many} {Items.Called("scrap")}");
-                Deed(1, "Stood up to " + Loyalists.Called(ambush.Side));
+                // Whoever answers for a war of the player’s own is no villain
+                if (!Loyalists.Realm(ambush.Side)) Deed(1, "Stood up to " + Loyalists.Called(ambush.Side));
             }
             else
             {

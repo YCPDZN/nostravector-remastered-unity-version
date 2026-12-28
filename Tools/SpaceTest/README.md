@@ -2,7 +2,7 @@
 
 In this folder, with .NET 8:
 
-- `dotnet build sim3.csproj`, then `sim3.dll test`, `play`, `sit`, `keys` or `folk` (`folk 1` to `folk 7` for one part of it: who lives where, talking and sparring, Terra Imperia, towns, cabins, speed, the Catharsis). `test` compares with `/tmp/oldnames`: the names of ships 1 and 3000 on two lines,
+- `dotnet build sim3.csproj`, then `sim3.dll test`, `play`, `sit`, `keys` or `folk` (`folk 1` to `folk 8` for one part of it: who lives where, talking and sparring, Terra Imperia, towns, cabins, speed, the Catharsis, the other realms). `test` compares with `/tmp/oldnames`: the names of ships 1 and 3000 on two lines,
   `Celestra Eclipse` and `Rostra Errant`.
 - `python3 look.py <folder> <scene> ...` draws pictures; the scenes are listed at its top. Needs glslang-tools, spirv-cross and node with playwright
   (`NODE_PATH`). `WIDE=2560` makes them larger. It also says so when a shader makes a number that is none.
@@ -34,7 +34,7 @@ In this folder, with .NET 8:
 
 `malia ships`, `scene`, `dead` or `skip`: Malia de Toro and Nico aboard, and the fight in the middle of it. `plan ground`, `faces`, `her`, `echo`, `him` or `looks`: MC Irie's three errands, the bunker on Mercury and the previews. Each part can run at the same time as the others. For `look.py`: `malia-1-jewel-30` (Croxian alive, which ship, tenths of a second; `f40` into the fight, `a15` after it), `bunker-far`, `door`, `in`, `back`, `talk-20`, `informant-room`, `informant-30`.
 
-`commons door`, `room`, `fight3`, `alone`, `flight` or `preview`: Darius Ancin in the House of Commons, from the door in New London and back to it. For `look.py`: `house2-empty`, `house2-back`, `house2-talk-<seconds>`, `house2-fight-<seconds>`, `house2-knee`.
+`commons door`, `room`, `fight3`, `alone`, `orion`, `sworn` (residents who defend him), `flight` or `preview`: Darius Ancin in the House of Commons, from the door in New London and back to it. For `look.py`: `house2-empty`, `house2-back`, `house2-talk-<seconds>`, `house2-fight-<seconds>`, `house2-knee`.
 `lines`: one press shows all the words of a line and leaves the voice alone, the second goes on, and a scene is skipped by pressing Esc twice.
 
 `./decls.sh`: looks through every script of the game, also those the simulator leaves out, for names that are used twice. Run it before anything goes to Unity.
