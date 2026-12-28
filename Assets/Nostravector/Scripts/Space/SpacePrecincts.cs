@@ -210,7 +210,7 @@ namespace Nostravector
             var with = new HashSet<string>(Mates.Select(m => m.id));
             foreach (var f in CompanionFile.All)
             {
-                if (with.Contains(f.id) || !save.station.company.Contains(f.id) && !(save.station.fled && f.id is "orion" or "nico" && !(f.id == "orion" && save.station.OrionAway))) continue;
+                if (with.Contains(f.id) || save.station.Ahead(f.id) || !save.station.company.Contains(f.id) && !(save.station.fled && f.id is "orion" or "nico" && !(f.id == "orion" && save.station.OrionAway))) continue;
                 var file = f;
                 if (!(f.Look(catalog) is WandererLook look)) continue;
                 yield return (f.id, f.name, () => { look.callsign = file.name.ToUpperInvariant(); return new Stranger { id = file.id, look = look, trade = "your guest", rank = file.level }; });

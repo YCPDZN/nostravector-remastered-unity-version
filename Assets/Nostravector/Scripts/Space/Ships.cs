@@ -151,6 +151,8 @@ namespace Nostravector
         /// <summary>Metres a second under her own thrust and in pulse; light years in one jump; how fast she turns; what she can take.</summary>
         public float speed, pulse, turn, armour;
         public int range;
+        /// <summary>How far one warp cell takes her, in light years.</summary>
+        public int perCell = Hangar.PerCell;
         /// <summary>The one that goes down to the ground and into a station for her. For all but the Cygnus that is she herself.</summary>
         public ShipDesign Small => number == Decks.Cygnus ? Of(Decks.Lander) : this;
         /// <summary>She came with the story, and nobody can buy her.</summary>
@@ -373,9 +375,9 @@ namespace Nostravector
 
         // ------------------------------------------------------------ jumping
 
-        /// <summary>One cell takes a ship this far.</summary>
+        /// <summary>One cell takes most ships this far. The Jewel of Archamus gets four times as much out of it.</summary>
         public const int PerCell = 2500;
-        public static int Cells(int lightYears) => Mathf.Max(1, Mathf.CeilToInt(lightYears / (float)PerCell));
+        public int Cells(int lightYears) => Mathf.Max(1, Mathf.CeilToInt(lightYears / (float)Flown.perCell));
         public string Jumps(StarSystem to)
         {
             var here = Galaxy.Get(Space.system) ?? Galaxy.Sol;

@@ -29,4 +29,6 @@ In this folder, with .NET 8:
 `saves back`: a game that is saved and loaded goes on exactly where it was, in flight, in stations, aboard, on worlds and in the mountain.
 
 `grave`: Josiah Williams II at his father's grave: the churchyard, the whole scene with both answers, and the way there from space. `look.py` draws it as `yard-<road|above|walk|stone>`, and `yard-0` to `yard-21` for the view of each line.
+
+`affairs`: MC Irie rings, his table in The Salt Lantern, Daniel Brown's farmhouse with and without Croxian Mascar, who is away meanwhile, and all of it from space, in the real rooms. `look.py` draws it as `ring-0` to `ring-4`, `plan-room`, `plan-0` to `plan-7`, `house-<out|room|boy>` and `house-0` to `house-40`.
 `lines`: one press shows all the words of a line and leaves the voice alone, the second goes on, and a scene is skipped by pressing Esc twice.

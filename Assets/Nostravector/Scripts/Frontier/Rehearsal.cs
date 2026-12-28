@@ -55,6 +55,7 @@ namespace Nostravector
             if (trying == Reaper) { At_the_pier(); return; }
             if (trying is Vengeful or Armoured or Early) { Before_his_house(trying == Armoured, trying == Early); return; }
             if (trying == Graveside) { Before_the_churchyard(); return; }
+            if (trying is Ringing_ or Browns or Brown) { Before_the_farmhouse(trying); return; }
             if (trying < 3) return;
             var own = SaveSystem.Load();
             if (own == null) return;
@@ -101,14 +102,20 @@ namespace Nostravector
         public const int Vengeful = 10, Armoured = 11, Early = 12;
         /// <summary>And of the one outside the churchyard where Josiah Williams II stands (Ferry/Graveside.cs).</summary>
         public const int Graveside = 13;
+        /// <summary>And of the three of Ferry/Affairs.cs: MC Irie rings; in front of the farmhouse with Croxian and Orion Mascar; and there with Nico alone.</summary>
+        public const int Ringing_ = 14, Browns = 15, Brown = 16;
         public const string TrialAt = Trial + "At";
 
         void Beside_her()
         {
-            Downpour();
-            var story = save.station;
-            story.nostraLost = story.betrayed = story.landfall = false;
-            save.chapter = 3;
+            // Whoever has come down in the middle of a preview goes on with that one
+            if (!visiting)
+            {
+                Downpour();
+                var story = save.station;
+                story.nostraLost = story.betrayed = story.landfall = false;
+                save.chapter = 3;
+            }
             save.space ??= new SpaceSave();
             save.space.landed = true;
             var m = save.space.berth = JsonUtility.FromJson<Moorage>(UnityEditor.SessionState.GetString(TrialAt, "{}"));
@@ -157,7 +164,7 @@ namespace Nostravector
         {
             Downpour();
             var story = save.station;
-            story.orionGone = story.josiahMet = story.josiahLight = false;
+            story.orionGone = story.josiahMet = story.josiahLight = story.irieCalled = story.irieMet = story.danielDone = story.irieBack = false;
             story.solFree = story.nostraLost = story.betrayed = story.archMet = story.archShown = story.landfall = story.timeSkip = story.woken = story.jewelGiven = true;
             story.nameless = 99;
             story.company.Clear();
@@ -165,6 +172,21 @@ namespace Nostravector
             while (save.growth.Level < 34) save.growth.experience += 500;
             Stands_by(Sights.Get(Churchyard.Id), new Vector3(Churchyard.Gate.x, 0f, -30f));
             save.place.heading = save.place.orbit = 0f;
+        }
+
+        /// <summary>Chapter IV, with Josiah Williams II along: in the street before The Salt Lantern when the phone rings, or in front of the farmhouse.</summary>
+        void Before_the_farmhouse(int which)
+        {
+            Before_the_churchyard();
+            var story = save.station;
+            story.josiahMet = story.josiahLight = true;
+            story.irieCalled = story.irieMet = which != Ringing_;
+            story.danielDone = story.irieBack = false;
+            story.chosenBadly.Remove(Fate.Croxian);
+            story.company.AddRange(new[] { "nico", "malia" });
+            if (which == Brown) { story.orionGone = true; story.chosenBadly.Add(Fate.Croxian); story.mascar.phase = 3; } else story.company.Add("croxian");
+            if (which == Ringing_) Stands_by(Sights.Get(AdNostra.Id), AdNostra.Spot(-88f, 0f, 2f));
+            else { Stands_by(Sights.Get("farm"), new Vector3(-22f, 0f, 0f)); save.place.heading = save.place.orbit = 90f; }
         }
 
         /// <summary>What has been done when the ferry comes for them.</summary>
@@ -202,7 +224,7 @@ namespace Nostravector
                 if (!brewed && rain != null && planet.Ready) { brewed = true; rain.left = rain.kind.warns + 2f; }
                 return;
             }
-            if (trying is Doorway or Moored or Lantern or Reaper or Vengeful or Armoured or Early or Graveside) return;
+            if (trying is Doorway or Moored or Lantern or Reaper or Vengeful or Armoured or Early or Graveside or Ringing_ or Browns or Brown) return;
             if (trying > 2) { if (planet.Ready && fade <= 0.2f) Jumped(ref keys, dt); return; }
             if (trying == 0 || !planet.Ready || fade > 0.2f) return;
             if (!bout.On)

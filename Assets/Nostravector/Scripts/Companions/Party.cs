@@ -84,7 +84,7 @@ namespace Nostravector
             if (save.station.joined && (!save.station.OrionAway || home && !save.station.orionGone)) Add("orion");
             foreach (string id in save.station.company) Add(id);
             // Somebody who was let go gives back what was not theirs.
-            foreach (var l in save.belongings.lent.ToList()) if (CompanionFile.Get(l.who)?.imported != false && Mate(l.who) == null) Part(l.who);
+            foreach (var l in save.belongings.lent.ToList()) if (CompanionFile.Get(l.who)?.imported != false && Mate(l.who) == null && !save.station.Ahead(l.who)) Part(l.who);
             moved = move => { foreach (var c in imported) c.Shift(move); Hut?.Shift(move); };
             planet.Moved += moved;
         }
@@ -96,7 +96,7 @@ namespace Nostravector
         {
             var file = CompanionFile.Get(id);
             var look = file?.Look(catalog);
-            if (look == null || imported.Exists(c => c.file == file) || save.space?.state?.Away(id) == true) return null;
+            if (look == null || imported.Exists(c => c.file == file) || save.space?.state?.Away(id) == true || save.station.Ahead(id)) return null;
             var actor = PrologueActor.Cast(file.name, look, catalog, root);
             if (file.imported) actor.Body.WearCape(false);         // nobody has one in the game they come from
             var who = new Companion(file, new Explorer(actor, planet, life), Jetpack.Wear(actor, look), planet, life, player, this)
@@ -129,14 +129,19 @@ namespace Nostravector
         }
 
         /// <summary>Somebody goes to serve another realm, at once.</summary>
-        public void Leaves(string id)
+        public void Leaves(string id) => Goes(id, true);
+
+        /// <summary>Somebody is off for a while, with everything they carry.</summary>
+        public void Steps(string id) => Goes(id, false);
+
+        void Goes(string id, bool parts)
         {
             if (!(Mate(id) is Companion who) || !imported.Remove(who)) return;
             Beam.Flash(who.who.at);
             UnityEngine.Object.Destroy(lamps[who].gameObject);
             lamps.Remove(who);
             if (chosen == who) chosen = null;
-            Part(id);
+            if (parts) Part(id);
             UnityEngine.Object.Destroy(who.who.actor.gameObject);
         }
 

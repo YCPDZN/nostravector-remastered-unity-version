@@ -26,6 +26,7 @@ namespace Nostravector
         void Settle(Vector3 from, float heading, bool rich)
         {
             Churchyard.Taken = save.station.timeSkip;
+            Farmhouse.Mended = save.station.fled;
             camp = new Camp(planet, life, player, ui, save) { Catalog = catalog };
             story.town = camp.town;
             story.James.town = camp.town;
@@ -90,7 +91,7 @@ namespace Nostravector
             crowd.PlayerInScene = Flat(player.at);
             crowd.Begin(catalog, (x, z) => { float h = planet.Height(x, z); return Mathf.Max(h, camp.town.Top(x, z, h + 0.6f)); }, speech, rich ? 6 : 3);
             folk = new Folk(planet, camp.town, catalog, crowd, (x, z) => { float h = planet.Height(x, z); return Mathf.Max(h, camp.town.Top(x, z, h + 0.6f)); });
-            folk.Absent = l => l.name == Local.Irie && (!save.station.arrested || party.Mate(CompanionFile.Irie) != null);
+            folk.Absent = l => l.name == Local.Irie && (!save.station.arrested || escape.IrieInside || party.Mate(CompanionFile.Irie) != null);
             // The chat in the corner is for what the player can hear.
             folk.crowd.Said += (agent, text) => { if ((agent.at - folk.crowd.Player).magnitude < 12f) ui.Log(agent, text); };
             OpenCrew();

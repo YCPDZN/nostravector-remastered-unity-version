@@ -12,6 +12,9 @@ Written on 27 December 2026, and kept up to date part by part.
 - The files of those four, and Zark's own, are redacted in the Nostrapedia until the player has met them. When a part of the story brings one of them face to face, call `save.station.Meets("taravesh")`, or `tajiri`, `hawthorne`, `draven`, `zark`.
 - In Chapter IV Darius Ancin is with the Catharsis (Lawful Evil), on the main menu and in the Nostrapedia. In every other chapter he is with the leaders.
 
+- Part 5, in their words: MC Irie calls the wanderer, like Nico did to Orion in Chapter II, and says to meet him in The Salt Lantern. This dismisses Nico, and if Croxian is spared him and Orion leave as well, for a while. Irie says that he devised a plan to defeat Darius Ancin, but first Daniel's affairs have to be taken care of; then come back to him. Daniel's affairs are the story of Orion Brown's true father, from the Remastered browser game.
+- The Jewel of Archamus jumps further and gets more out of a warp cell than any other ship: 30,000 light years, 10,000 to a cell (`Decks.OfArchamus`, `ShipDesign.perCell`).
+
 ## The outline of Chapter IV
 
 The names are the user's. "Browser" is `index.html` in `YCPDZN/nostravector-remastered`, with the line where to begin reading.
@@ -22,7 +25,7 @@ The names are the user's. "Browser" is `index.html` in `YCPDZN/nostravector-rema
 | 2 | Archiostal space station, and obtaining the Jewel of Archamus. **Done**: `SpaceWakes.cs`, `SpaceHosts.cs` | Browser, 26588 (waking, Am-Grek and the voice), 30698 (inside Archiostal), 25969 (the Jewel). The user says the dialogue is there |
 | 3 | The Vengeful Mascar: Orion's boss fight of Chapter III. It can be done in Chapter IV **and** V, depending on the ending. **Done**, and on the user's word for Chapters III, IV and V: `MascarFight.cs`, `Vengeful.cs`, `SpaceMascar.cs` | Browser, 19130: three phases. What leaving him alive does to the ending is still to come, with part 15 |
 | 4 | Finding Josiah Williams II. **Done**: `Graveside.cs`, `Churchyard.cs`. The user wants him to look like the companion: `CompanionFile.Get("josiah2").Look(catalog)`, with nothing painted over | Browser, 29370 and 29426: at his father's grave |
-| 5 | Meeting MC Irie in Ad Nostra | Browser, 13714 has a cantina fight with Irie; the Ad Nostra repos |
+| 5 | Meeting MC Irie in Ad Nostra, and whose son Orion Brown is. **Done**: `Ferry/Affairs.cs`, `Space/SpaceIrie.cs`. The outline is the user's, in "What the user has said" | Browser, 33153 (`nhLines`): the farmhouse, NICOHOUSE1-70 |
 | 6 | Fighting Darius Ancin in the House of Commons, New London | New. The place: browser, 21838 and 14395, and our own New London |
 | 7 | Finding the weapon in Ulmira I, the old capital of the Catharsis | New |
 | 8 | The ship gets attacked | Browser, 7715 (`shipClear`, retake the Jewel) and 32734 (Zark's nightmare after the brood) |
@@ -36,7 +39,7 @@ The names are the user's. "Browser" is `index.html` in `YCPDZN/nostravector-rema
 
 Ask the user before building the part in question, not all at once:
 
-- 5: does it take place in the Ad Nostra game's own places, or is Irie met somewhere in this one? He can already be a companion here.
+- 6, first: what is MC Irie's plan against Darius Ancin? He sends the player to Daniel first and says he will tell them "everything" afterwards; the story stops when they are back at his table.
 - 6: what happens to Ancin afterwards, and is it a choice that counts? His lines have to be written and recorded.
 - 7: what is the weapon, and who is it for?
 - 13: who holds Ulmira I, and who comes along?
@@ -50,9 +53,14 @@ Ask the user before building the part in question, not all at once:
 5. Waking on the bier in the gardens of Archiostal, and Am-Grek (`station.woken`). A little later the interface turns blood red and the voice without a name speaks (`station.nameless`, 11 when it is through). Archamus by the lake: the meeting, the galaxy over his hand, the Jewel (`archMet`, `archShown`, `jewelGiven`).
 6. The Vengeful Mascar, a side quest, for whoever killed Croxian (`station.mascar`, in `Core/Vengeance.cs`; when, in `StationProgress.Avenged`). It opens in Chapter III once the War of Restoration is called, as in the browser, is silent from the loss of the Nostra until they wake, and stays open in Chapters IV and V until he is dead. In Chapter III his level follows theirs (`Taunts.LevelFor`). He waits at his house on the road outside Ad-Nostra, in the open world, as the user asked: on foot, then in the Mascar Frame, then in space, where he takes a system every 75 seconds, though never the one the player is in. Moves, words, voices and both songs are the browser game's. He looks like the companion Orion, as the user asked, not in the crimson of the browser. Killing him is one of the choices that count.
 7. Josiah Williams II at his father's grave, in the churchyard of Uxbridge outside New London, in the open world (`Scripts/Ferry/Graveside.cs`, `Scripts/World/Churchyard.cs`). Asking about the Catharsis sends the player away, and they can come back; telling him about their own two years brings him along as a companion (`station.josiahMet`, `josiahLight`). The grave is there once `timeSkip` is set. Words and all 25 recordings (`Resources/Josiah/`) are the browser game's. Preview: Tools > Nostravector > Josiah at the grave. In the browser he is also on Earth in Chapter III, without the grave and with one line (`josiah_ch3`); that is not in here.
-8. **Nothing yet after that.** The goal says "The first world of the Catharsis, to be continued": he has told them where the ships are. Next is part 5, MC Irie in Ad Nostra; ask the question below first.
+8. MC Irie (`station.irieCalled`, `irieMet`, `danielDone`, `irieBack`). A little after Josiah he rings the wanderer, on Earth with a scene and in space over the radio. Nico goes ahead to the farmhouse, and Croxian and Orion with her if Croxian was spared: nobody has them along until it is over (`StationProgress.Ahead`, `Party.Steps`; they keep what they carry). At his table in The Salt Lantern he says he has a plan to defeat Darius Ancin, but Daniel's affairs come first.
+9. The farmhouse. With Croxian there it is the browser game's scene, all of it, in the takes for Chapter IV and with Orion: the boy is Croxian's son. Without him (he was killed) Daniel and Nico have eight of the same lines and nothing is revealed, as in the browser. The house has been put in order (`Farmhouse.Mended`, from the escape from New London on), Daniel is at home from Chapter III on and can be visited, and the boy, two years old, sleeps in the back room. All 81 recordings are in `Resources/Daniel/`. Previews: Tools > Nostravector > MC Irie and Daniel Brown.
+10. Back at his table he says it is time to talk about Darius Ancin. **Nothing yet after that**: "MC Irie's plan against Darius Ancin, to be continued". Ask the question for part 6 below first.
 
 ## Still open
+
+- MC Irie's lines of part 5 were written for this game and have no recordings: `Irie/Call_1` to `Call_5` (and `Call_5B`, with the Mascars), `Irie/Plan_1` to `Plan_8` (and `Plan_7B`, with Croxian), `Irie/Back_1` to `Back_3`. The words are at the top of `Ferry/Affairs.cs`.
+- In the browser Malia de Toro has it out with Nico aboard, the first time after the truth is out (33287, `MN_LINES`, all recorded). That is not in here; offered to the user.
 
 - The fights with Orion Mascar have only been played by a bot, never watched in Unity: Tools > Nostravector > The vengeful Mascar. How hard he hits and how long he lasts are at the top of `MascarFight.cs` (`Afoot_`, `Hull_`, `Blow`, `Shot`).
 - The last version of `Landfall.json` (Archamus no longer bows, so his staff stays whole) has not been watched in Unity.

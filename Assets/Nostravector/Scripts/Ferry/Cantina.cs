@@ -126,10 +126,7 @@ namespace Nostravector
 
         IEnumerator Gather()
         {
-            var men = catalog[Species.Human].maleWardrobe;
-            int Man(string outfit) => Mathf.Max(0, Array.FindIndex(men.outfits, o => o.name == outfit));
-            int Face(string face) => Mathf.Max(0, Array.FindIndex(men.faces, f => f.name == face));
-            Enter(Daniel, new WandererLook { species = Species.Human, gender = Gender.Male, outfit = Man("Young Orion"), face = Face("Thomas"), hairStyle = 2, hair = 2, skin = 4 }, Mason.Hex(0x6A7A4B), Mason.Hex(0x4A3A2A));
+            Enter(Daniel, Farmer(), Mason.Hex(0x6A7A4B), Mason.Hex(0x4A3A2A));
             yield return null;
             // Tigris, as she is on the bridge of the Cygnus. Nobody here knows her name
             if (EnterKnown(Spy, "Tigris") is PrologueActor spy) spy.Body.WearCape(false);
@@ -139,15 +136,32 @@ namespace Nostravector
             {
                 var r = Regulars[i];
                 if (r.name == Irie && EnterKnown(Irie, "Irie") != null) { yield return null; continue; }
-                Enter(r.name, new WandererLook
-                {
-                    species = Species.Human, gender = r.she ? Gender.Female : Gender.Male, skin = r.skin, hair = 1 + i % 3, beard = i % 2 == 0,
-                    outfit = r.she ? i % 2 : Man(i % 2 == 0 ? "James" : "Young Orion"), face = r.she ? 1 + i % 2 : Face(new[] { "Young Orion", "Darius", "James", "Croxian" }[i % 4]), hairStyle = i % 5
-                }, Mason.Hex(r.armour), Mason.Hex(r.trim));
+                Enter(r.name, Regular_(i), Mason.Hex(r.armour), Mason.Hex(r.trim));
                 yield return null;
             }
             for (int i = 0; i < Watch; i++) { Soldier(Squad(i)); yield return null; }
-            // The lamps over the tables, for real.
+            Lamps();
+            gathered = true;
+            gathering = null;
+        }
+
+        int Man(string outfit) => Mathf.Max(0, Array.FindIndex(catalog[Species.Human].maleWardrobe.outfits, o => o.name == outfit));
+        int Visage(string face) => Mathf.Max(0, Array.FindIndex(catalog[Species.Human].maleWardrobe.faces, f => f.name == face));
+        /// <summary>Daniel Brown, here and in his farmhouse.</summary>
+        WandererLook Farmer() => new WandererLook { species = Species.Human, gender = Gender.Male, outfit = Man("Young Orion"), face = Visage("Thomas"), hairStyle = 2, hair = 2, skin = 4 };
+        WandererLook Regular_(int i)
+        {
+            var r = Regulars[i];
+            return new WandererLook
+            {
+                species = Species.Human, gender = r.she ? Gender.Female : Gender.Male, skin = r.skin, hair = 1 + i % 3, beard = i % 2 == 0,
+                outfit = r.she ? i % 2 : Man(i % 2 == 0 ? "James" : "Young Orion"), face = r.she ? 1 + i % 2 : Visage(new[] { "Young Orion", "Darius", "James", "Croxian" }[i % 4]), hairStyle = i % 5
+            };
+        }
+
+        /// <summary>The lamps over the tables, for real.</summary>
+        void Lamps()
+        {
             lit = new Light[PhoneGraphics.Sparing ? 2 : AdNostra.Hung.Length];
             for (int i = 0; i < lit.Length; i++)
             {
@@ -155,8 +169,6 @@ namespace Nostravector
                 lit[i].transform.SetParent(transform, false);
                 lit[i].type = LightType.Point; lit[i].range = 9f; lit[i].intensity = PhoneGraphics.Sparing ? 4f : 2.6f; lit[i].color = new Color(1f, 0.74f, 0.46f);
             }
-            gathered = true;
-            gathering = null;
         }
 
         /// <summary>Closing time.</summary>
@@ -198,6 +210,8 @@ namespace Nostravector
             {
                 if (!(Extra(r.name) is PrologueActor who) || who == null) continue;
                 bool mc = r.name == Irie;
+                // He sits at a table and has other things on his mind (Affairs.cs)
+                if (mc && plotting) continue;
                 var at = Town(r.at.x, r.at.y, AdNostra.RoomFloor + r.up);
                 // Nobody stands between the camera and the fight.
                 bool seen = on && !(Shot is (Vector3 eye, Vector3, float) && (Flat(eye) - Flat(at)).sqrMagnitude < (mc ? 0.3f : 1.1f));

@@ -148,6 +148,19 @@ namespace Nostravector
         public bool josiahMet, josiahLight;
         /// <summary>Archamus has sent them, and Josiah Williams II still stands at his father's grave on Earth.</summary>
         public bool JosiahWaits => timeSkip && jewelGiven && !josiahLight;
+        /// <summary>
+        /// Chapter IV, once Josiah Williams II has come along: MC Irie has rung them; he has sent them to Daniel Brown first; that is settled; and they have
+        /// come back to his table (Ferry/Affairs.cs).
+        /// </summary>
+        public bool irieCalled, irieMet, danielDone, irieBack;
+        public bool IrieRings => timeSkip && josiahLight && !irieCalled;
+        /// <summary>He sits in The Salt Lantern, and there is a second chair at his table.</summary>
+        public bool IrieWaits => irieCalled && !irieMet || danielDone && !irieBack;
+        public bool DanielWaits => irieMet && !danielDone;
+        /// <summary>Croxian Mascar was spared at the siege of Janira Prime, and lives.</summary>
+        public bool CroxianSpared => company.Contains("croxian") && !chosenBadly.Contains(Fate.Croxian) && !orionGone;
+        /// <summary>This one has gone ahead to Daniel Brown’s farmhouse, and is not with the wanderer until things are settled there.</summary>
+        public bool Ahead(string who) => irieCalled && !danielDone && (who == "nico" ? company.Contains("nico") : (who == "croxian" || who == "orion" && joined) && CroxianSpared);
         /// <summary>They know of the churchyard outside New London.</summary>
         public bool KnowsChurchyard => timeSkip && jewelGiven || seen.Contains(FrontierDirector.Been + Churchyard.Id);
         /// <summary>The siege of Sol: Silas Brennan has broken with Hawthorne, and Venus is Nox Imperia's. NightmareDirector.cs sets it.</summary>

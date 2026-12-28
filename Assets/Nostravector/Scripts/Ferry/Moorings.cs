@@ -49,6 +49,39 @@ namespace Nostravector
             }
         }
 
+        /// <summary>1 high above her place and 0 on the ground.</summary>
+        float descends;
+
+        /// <summary>
+        /// Whoever is with them on board brings the ship to where she is needed: she comes down on the road into Ad-Nostra, for whoever got there with a teleporter.
+        /// </summary>
+        void Fetches(params Vector3[] spots)
+        {
+            if (!Told.fled || harbour == null) return;
+            save.space ??= new SpaceSave();
+            if (OffShip < 700.0) return;
+            // Not on top of anybody
+            var spot = spots[0];
+            foreach (var p in spots) if ((Flat(p) - Flat(player.at)).magnitude > 34f) { spot = p; break; }
+            var (latitude, longitude) = planet.PlaceOf(spot);
+            save.space.berth = new Moorage { set = true, latitude = latitude, longitude = longitude, yaw = 90f };
+            save.space.landed = false;
+            levelled = false;
+            descends = 1f;
+            sound(Sounds.Motor(), 0.7f);
+            ui.Gain($"The {new Hangar(save).Flown.name} is coming down to pick you up", true);
+            Changed?.Invoke();
+        }
+
+        void Descends(Vector3 at)
+        {
+            descends = Mathf.MoveTowards(descends, 0f, Time.deltaTime / 7f);
+            float up = descends * descends;
+            nostra.transform.position = at + new Vector3(0f, SpaceStation.Stand + 170f * up, 0f) - Quaternion.Euler(0f, Alongside, 0f) * new Vector3(0f, 0f, 260f * up * descends);
+            nostra.transform.rotation = Quaternion.Euler(9f * Smooth(descends * 2f), Alongside, 0f);
+            nostra.thrust = 0.15f + 0.75f * descends;
+        }
+
         /// <summary>They have come down somewhere. True once they stand beside her.</summary>
         bool StepsOut()
         {

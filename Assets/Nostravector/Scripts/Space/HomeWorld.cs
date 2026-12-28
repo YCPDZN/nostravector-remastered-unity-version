@@ -129,6 +129,12 @@ namespace Nostravector
         bool OverHome(Heavens.Body near, float room, ref string offer, ref Action does)
         {
             if (near == null || !near.pictured) return false;
+            if (ToAdNostra && Off_(near, BeforeThem) < 620.0)
+            {
+                offer = ToDaniel ? "Land by the farmhouse  \u00b7  Daniel Brown" : "Land by Ad-Nostra  \u00b7  MC Irie";
+                does = () => StartCoroutine(Comes_down(near, BeforeThem));
+                return true;
+            }
             if (WithJosiah && Off_(near, BeforeTheYard) < 620.0)
             {
                 offer = "Land outside New London  \u00b7  Josiah Williams II";
@@ -165,6 +171,7 @@ namespace Nostravector
         {
             if (heavens.Within == null || !heavens.Within.pictured) return;
             if (save.station.OrionWaits && Vector3.Dot(BeforeHisHouse, (Vector3)(float3)math.normalize(here - heavens.Within.at)) > 0.55f) mark(Ground(heavens.Within, BeforeHisHouse), 0f, "Orion Mascar\u2019s house", Vengeful);
+            if (ToAdNostra && Vector3.Dot(BeforeThem, (Vector3)(float3)math.normalize(here - heavens.Within.at)) > 0.55f) mark(Ground(heavens.Within, BeforeThem), 0f, Affair_, Gold);
             foreach (var k in Known_)
             {
                 // Not through the middle of the Earth
@@ -208,6 +215,7 @@ namespace Nostravector
             // Somebody who only looks at it steps out in a game that is not theirs either
             if (!real)
             {
+                FrontierDirector.Visiting = visiting ? save : null;
                 UnityEditor.SessionState.SetInt("Nostravector.Trial", 7);
                 UnityEditor.SessionState.SetString("Nostravector.TrialAt", JsonUtility.ToJson(space.berth));
             }

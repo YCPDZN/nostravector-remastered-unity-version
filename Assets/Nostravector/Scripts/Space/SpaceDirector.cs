@@ -54,9 +54,20 @@ namespace Nostravector
         /// <summary>Where the middle of the scene is.</summary>
         double3 here;
 
+        /// <summary>
+        /// The game of somebody who only looks at it, on its way up from the Earth: a preview goes on in space with its own story, and never with the one that is
+        /// saved. FrontierDirector.Visiting is the way back down.
+        /// </summary>
+        public static ExpeditionSave Visiting;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void NobodyVisits() => Visiting = null;
+        bool visiting;
+
         void Start()
         {
-            save = SaveSystem.Load();
+            save = Visiting ?? SaveSystem.Load();
+            visiting = Visiting != null;
+            Visiting = null;
 #if UNITY_EDITOR
             bool rehearsal = UnityEditor.SessionState.GetBool(Preview, false);
             UnityEditor.SessionState.EraseBool(Preview);
@@ -72,7 +83,7 @@ namespace Nostravector
 #else
             bool rehearsal = false;
 #endif
-            real = save != null && !rehearsal;
+            real = save != null && !rehearsal && !visiting;
             save ??= new ExpeditionSave();
             save.belongings ??= new Belongings();
             save.station ??= new StationProgress();
@@ -159,7 +170,7 @@ namespace Nostravector
             AudioDirector.Instance?.FadeMusic(0.72f, 3f);
             if (Seeks && !save.station.mountain) StartCoroutine(Tells());
             else if (real && !witnessed && !save.station.charon) StartCoroutine(Bids(5f));
-            if (real) Resumes_();
+            if (real || visiting) Resumes_();
 #if UNITY_EDITOR
             Debug.Log($"Space: ready after {watch.ElapsedMilliseconds} ms");
 #endif
@@ -492,7 +503,7 @@ namespace Nostravector
             int far = Galaxy.Distance(heavens.system, to);
             bool lost = Mascar_.InSpace && Mascar_.fallen.Contains(to.id);
             string text = $"{(lost ? "The Imperium of Orion Mascar  \u00b7  conquered" : s.Flies)}\n{to.starType}  \u00b7  {to.worlds.Length} worlds\n\n{s.name}\n{s.trade}  \u00b7  {s.Wealth}  \u00b7  {s.mood}\nPays {Percent(s.gives)} for goods, asks {Percent(s.asks)} for warp cells";
-            if (to != heavens.system) text += $"\n\n{far:N0} light years  \u00b7  {Hangar.Cells(far)} of your {space.cells} warp cells";
+            if (to != heavens.system) text += $"\n\n{far:N0} light years  \u00b7  {hangar.Cells(far)} of your {space.cells} warp cells";
             if (Mascar_.InSpace && Mascar_.system == to.id) text += $"\n\nORION MASCAR IS HERE  \u00b7  LV {Taunts.LevelFor(save, 3)}\n{(to == heavens.system ? "He is held here while you stay" : $"He takes it in {Mathf.CeilToInt(Mascar_.next)} s, unless you go there")}";
             text += $"\n{to.worlds.Count(w => w.kind != "station" && !w.minor)} stations" + (SpaceStation.Den(to) == null ? "" : space.cleared.Contains(to.id) ? "  \u00b7  its pirates have given up" : "  \u00b7  pirates have one of them");
             if (space.visited.Contains(to.id)) text += "\nYou have been there";

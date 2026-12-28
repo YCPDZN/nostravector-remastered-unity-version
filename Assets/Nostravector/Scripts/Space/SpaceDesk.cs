@@ -188,7 +188,7 @@ namespace Nostravector
                 int cost = s.Cell * many;
                 page.rows.Add(new SheetRow
                 {
-                    label = many == 1 ? "A warp cell" : $"{many} warp cells", side = $"{cost:N0}", dim = cost > hangar.Credits, title = "WARP CELLS", about = $"One takes a ship {Hangar.PerCell:N0} light years. You have {space.cells}.",
+                    label = many == 1 ? "A warp cell" : $"{many} warp cells", side = $"{cost:N0}", dim = cost > hangar.Credits, title = "WARP CELLS", about = $"One takes the {hangar.Flown.name} {hangar.Flown.perCell:N0} light years. You have {space.cells}.",
                     chosen = () => { if (!hangar.Pay(cost)) return; space.cells += many; Sound(beep, 0.3f, 1.2f); Market(ui.Row); }
                 });
             }
@@ -259,7 +259,7 @@ namespace Nostravector
                     var s = SpaceStation.Of(to);
                     page.rows.Add(new SheetRow
                     {
-                        label = $"To {s.name}", side = $"{pay:N0} credits", title = to.name.ToUpperInvariant(), about = $"{far:N0} light years, {Hangar.Cells(far)} warp cells.\n{s.realm}  \u00b7  {s.mood}" + (far > Ship.range ? $"\n\nFurther than the {Ship.name} jumps at once. You would have to stop on the way." : ""),
+                        label = $"To {s.name}", side = $"{pay:N0} credits", title = to.name.ToUpperInvariant(), about = $"{far:N0} light years, {hangar.Cells(far)} warp cells.\n{s.realm}  \u00b7  {s.mood}" + (far > Ship.range ? $"\n\nFurther than the {Ship.name} jumps at once. You would have to stop on the way." : ""),
                         chosen = () => { space.parcel = new Parcel { to = to.id, from = space.system, pay = pay }; ui.CloseSheet(); Sound(beep, 0.4f); ui.Notice("THE PARCEL IS ABOARD", to.name.ToUpperInvariant(), 4f); Snapshot(); }
                     });
                 }

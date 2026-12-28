@@ -270,7 +270,7 @@ namespace Nostravector
         void CourtMark(Action<double3, float, string, Color> mark)
         {
             CityMark(mark);
-            if ((ToJames || WithJosiah) && InSol("earth") is Heavens.Body earth) mark(earth.at, earth.radius, ToJames ? "Earth  \u00b7  James Brown" : "Earth  \u00b7  Josiah Williams II", Gold);
+            if ((ToJames || WithJosiah || ToAdNostra) && InSol("earth") is Heavens.Body earth) mark(earth.at, earth.radius, "Earth  \u00b7  " + (ToJames ? "James Brown" : WithJosiah ? "Josiah Williams II" : Affair_), Gold);
             if (Janira is Heavens.Body j && (ToAudience || ToBase || math.length(CityAt(j) - here) < 4000.0))
             {
                 bool near_ = Vector3.Dot((Vector3)(float3)math.normalize(here - j.at), Karribassa.Way) > j.radius / (float)math.length(here - j.at) * 0.96f;

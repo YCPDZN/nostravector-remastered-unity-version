@@ -104,6 +104,8 @@ namespace Nostravector
         {
             noticeSmall.text = small;
             noticeBig.text = big;
+            // The line under the last one was not about this
+            if (noticeNote != null) noticeNote.style.display = DisplayStyle.None;
             noticeUntil = clock + seconds;
             Show(notice, true);
         }

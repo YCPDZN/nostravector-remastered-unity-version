@@ -216,7 +216,6 @@ namespace Nostravector
             party.Join(Heir, at, yaw);
             Joined?.Invoke();
             ui.Notice("JOSIAH WILLIAMS II", "JOINS YOUR CREW", 5.5f);
-            Tell?.Invoke("THE FIRST WORLD OF THE CATHARSIS", "TO BE CONTINUED");
             Changed?.Invoke();
         }
     }

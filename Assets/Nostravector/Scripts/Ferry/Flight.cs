@@ -49,7 +49,7 @@ namespace Nostravector
             get
             {
                 if (Storms) return South ? "Go to the door of the research station" : "Fly to the research station in Antarctica. James Brown is waiting";
-                if (Told.OrionRampages && Told.fled) return "Board your ship and shoot down Orion Mascar in space";
+                if (Told.OrionRampages && Told.fled) return "Board your ship and shoot down Orion Mascar in space" + (South || Afield || Off(london) <= Abroad ? "" : $"  \u00b7  she waits in {(Berthed is Moorage b ? HomeWorld.Named(b.latitude, b.longitude) : "New London")}");
                 if (Told.OrionWaits && Told.fled) return "Board your ship, or find Orion Mascar at his house outside Ad-Nostra in South Africa";
                 if (South || Afield) return "Board your ship, or explore the seven continents";
                 if (Off(london) > Abroad) return Told.fled ? $"Your ship waits in {(Berthed is Moorage m ? HomeWorld.Named(m.latitude, m.longitude) : "New London")}. The world is open" : "Return to New London for your trial";
@@ -78,7 +78,7 @@ namespace Nostravector
                 if (SouthOffer is string knock) return knock;
                 if (playing != null || !South && !Afield && !Standing(london)) return null;
                 if (!Told.tried) return Near(Steps(0f, 0.8f), 4.2f) ? "Go in to your trial" : null;
-                if (nostra == null || !Near(Ramp, 4.4f)) return null;
+                if (nostra == null || descends > 0f || !Near(Ramp, 4.4f)) return null;
                 return $"Board the {nostra.design.name}";
             }
         }
@@ -122,6 +122,7 @@ namespace Nostravector
             var at = On(Berth);
             nostra.transform.SetPositionAndRotation(at + new Vector3(0f, SpaceStation.Stand, 0f), Quaternion.Euler(0f, Alongside, 0f));
             nostra.thrust = Told.tried && !Told.fled ? 0.12f : 0f;
+            if (descends > 0f) Descends(at);
         }
         bool lifting;
 
@@ -698,7 +699,12 @@ namespace Nostravector
             SpaceDirector.FromEarth = true;
 #if UNITY_EDITOR
             // A game that is only looked at never goes on in somebody's own save
-            if (!real) UnityEditor.SessionState.SetString(SpaceDirector.MountainAt, "earthup");
+            if (!real)
+            {
+                save.space.taught = true;
+                save.space.cells = Mathf.Max(save.space.cells, 25);
+                SpaceDirector.Visiting = save;
+            }
 #endif
             yield return SceneManager.LoadSceneAsync(SpaceDirector.Here);
         }

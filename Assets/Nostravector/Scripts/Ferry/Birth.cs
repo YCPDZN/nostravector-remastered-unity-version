@@ -106,7 +106,18 @@ namespace Nostravector
             lamp.transform.SetParent(room, false);
             lamp.transform.localPosition = new Vector3(13.2f, Floor + 1.05f, -1.25f);
             lamp.type = LightType.Point; lamp.range = 8f; lamp.intensity = 3.4f; lamp.color = new Color(1f, 0.72f, 0.42f);
-            opened = Told.inside ? 1f : 0f;
+            // And one in the front room, for when Daniel Brown lives there
+            hung = new GameObject("Lamp in the front room").AddComponent<Light>();
+            hung.transform.SetParent(room, false);
+            hung.transform.localPosition = Farmhouse.Hung - new Vector3(0f, 0.25f, 0f);
+            hung.type = LightType.Point; hung.range = 8f; hung.intensity = 3.2f; hung.color = new Color(1f, 0.76f, 0.48f);
+            // What it throws back from the south end of the room, so nobody stands in the dark there
+            var back_ = new GameObject("Its light by the table").AddComponent<Light>();
+            back_.transform.SetParent(hung.transform, false);
+            back_.transform.localPosition = new Vector3(3.9f, 2.3f, -2.4f) - hung.transform.localPosition;
+            back_.type = LightType.Point; back_.range = 5f; back_.intensity = 1.5f; back_.color = hung.color;
+            hung.gameObject.SetActive(false);
+            opened = Told.inside && !Told.summoned ? 1f : 0f;
             linen = water = false;
             baby = Told.nico ? Child.Asleep : Child.Unborn;
         }
@@ -125,30 +136,47 @@ namespace Nostravector
             if (nico == null && catalog.Person("Nico") is WandererBody body) { nico = PrologueActor.Cast("Nico", body, transform); }
             room.SetPositionAndRotation(farm.at, Quaternion.Euler(0f, farm.turn, 0f));
 
-            opened = Mathf.MoveTowards(opened, Told.inside ? 1f : 0f, dt * 1.4f);
+            // From her trial on she is gone, and Daniel Brown keeps that door shut: the boy sleeps behind it
+            bool shut = !Told.inside || Told.summoned;
+            opened = Mathf.MoveTowards(opened, shut ? 0f : 1f, dt * 1.4f);
             leaf.localRotation = Quaternion.Euler(0f, -96f * Smooth(opened), 0f);
             bool born = baby != Child.Unborn;
-            sheet.gameObject.SetActive(baby == Child.Unborn || baby == Child.Held);
+            sheet.gameObject.SetActive(baby == Child.Unborn || baby == Child.Held || Told.timeSkip);
             cradle.localRotation = Quaternion.Euler(0f, 0f, baby == Child.Asleep ? Mathf.Sin(Time.time * 1.5f) * 4f : 0f);
             // By the bed once somebody has brought them.
             kettle.localPosition = water || born ? new Vector3(10.95f, Floor, -1.95f) : new Vector3(5.72f, Floor + 0.85f, -3.0f);
             cloths.localPosition = linen || born ? new Vector3(10.60f, Floor, -2.35f) : new Vector3(13.35f, Floor + 0.65f, 2.45f);
             Swaddle();
+            if (Told.timeSkip) Tucked();
+            if (nico != null && nico.gameObject.activeSelf == Told.summoned) nico.gameObject.SetActive(!Told.summoned);
+            if (hung != null && hung.gameObject.activeSelf != Told.fled) hung.gameObject.SetActive(Told.fled);
 
             party.Staying = Told.Bedside ? Friend : null;
             if (playing == null)
             {
                 if (Told.Bedside) { var o = Orion(); o.gameObject.SetActive(true); Kneel(o); }
-                Lie(Told.nico);
+                if (!Told.summoned) Lie(Told.nico);
                 // The door is still shut.
                 var q = farm.Local(player.at);
-                if (!Told.inside && !Mine && q.x > Farmhouse.Between - 0.42f && q.x < Farmhouse.East && Mathf.Abs(q.z) < Farmhouse.Side && q.y < 2.8f)
+                if (shut && !Mine && q.x > Farmhouse.Between - 0.42f && q.x < Farmhouse.East && Mathf.Abs(q.z) < Farmhouse.Side && q.y < 2.8f)
                 {
                     q.x = Farmhouse.Between - 0.42f;
                     var back = farm.Scene(q);
                     player.at.x = player.actor.ground.x = back.x; player.at.z = player.actor.ground.z = back.z;
                 }
             }
+        }
+
+        Light hung;
+        /// <summary>Two years old, and in the bed: asleep on his back, with the blanket up to his chest.</summary>
+        void Tucked()
+        {
+            cradle.gameObject.SetActive(false);
+            child.gameObject.SetActive(true);
+            child.localScale = Vector3.one * 1.9f;
+            child.SetPositionAndRotation(In(new Vector3(12.98f, Mattress + 0.11f, -2.75f)), Quaternion.Euler(0f, farm.turn, 0f));
+            sheet.localPosition = new Vector3(12.05f, Mattress, -2.75f);
+            sheet.localScale = new Vector3(0.96f, 0.72f + 0.02f * Mathf.Sin(Time.time * 1.6f), 0.95f);
         }
 
         void Swaddle()

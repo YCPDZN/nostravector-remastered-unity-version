@@ -141,7 +141,7 @@ namespace Nostravector
             {
                 if (playing != null) return null;
                 if (FerryOffer is string sails) return sails;
-                if (Told.nico && !(Standing(farm) && Off(farm) < There)) return TownOffer;
+                if (Told.nico && (Told.summoned || !(Standing(farm) && Off(farm) < There))) return TownOffer;
                 if (!Told.joined) return Standing(harbour) && Near(Road(5.6f, 0f, 145.6f), 3f) ? "Speak to Orion" : null;
                 if (!Told.lions || !Standing(farm)) return null;
                 if (Told.inside) return IndoorOffer;
@@ -155,7 +155,7 @@ namespace Nostravector
         {
             if (FarmOffer == null) return;
             if (FerryOffer != null) playing = StartCoroutine(Crossover());
-            else if (Told.nico && !(Standing(farm) && Off(farm) < There)) TownUse();
+            else if (Told.nico && (Told.summoned || !(Standing(farm) && Off(farm) < There))) TownUse();
             else if (!Told.joined) playing = StartCoroutine(Woken());
             else if (!Told.inside) playing = StartCoroutine(Knock());
             else IndoorUse();
