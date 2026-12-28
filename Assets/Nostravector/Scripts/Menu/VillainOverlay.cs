@@ -19,10 +19,16 @@ namespace Nostravector
         int shown = -1;
         float laughing, darkness;
 
-        public VillainOverlay(VisualElement screen)
+        readonly bool cold;
+
+        /// <param name="cold">Thomas Hawthorne's, in the cyan of Terra Imperia (HawthorneAlone.cs).</param>
+        public VillainOverlay(VisualElement screen, bool cold = false)
         {
+            this.cold = cold;
             behind = Layer("nightmare");
             before = Layer("nightmare");
+            behind.EnableInClassList("nightmare--cold", cold);
+            before.EnableInClassList("nightmare--cold", cold);
             // Under the menu: it can always be read.
             screen.Insert(1, behind);
             screen.Insert(screen.IndexOf(screen.Q("dialog")), before);
@@ -140,7 +146,8 @@ namespace Nostravector
                 s.style.left = Length.Percent(Random.Range(-10f, 40f));
                 s.style.width = Length.Percent(Random.Range(30f, 110f));
                 float tone = Random.value;
-                s.style.backgroundColor = tone < 0.4f ? new Color(1f, 0.06f, 0.05f) : tone < 0.6f ? new Color(0.25f, 0.8f, 0.8f) : Color.black;
+                s.style.backgroundColor = cold ? tone < 0.4f ? new Color(0.10f, 0.80f, 1f) : tone < 0.55f ? new Color(0.85f, 0.97f, 1f) : Color.black
+                    : tone < 0.4f ? new Color(1f, 0.06f, 0.05f) : tone < 0.6f ? new Color(0.25f, 0.8f, 0.8f) : Color.black;
             }
             if (laughing > 0f)
             {

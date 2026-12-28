@@ -1128,6 +1128,44 @@
     font-size: 14px;
 }
 
+/* ---------- Thomas Hawthorne at his lowest: the villain's menu, in his cyan. */
+.nightmare--cold .nightmare__line {
+    color: rgb(95, 242, 255);
+    background-color: rgba(1, 6, 11, 0.58);
+}
+
+.nightmare--cold .nightmare__name {
+    color: rgb(143, 233, 255);
+}
+
+.nightmare--cold .nightmare__word,
+.nightmare--cold .nightmare__laugh {
+    color: rgb(72, 226, 255);
+    text-shadow: 3px 0 0 rgba(255, 96, 32, 0.45);
+}
+
+.nightmare--cold .nightmare__word--soft {
+    color: rgb(196, 246, 255);
+    text-shadow: 0 0 12px rgba(30, 190, 255, 0.9);
+}
+
+.is-alone .brand__wordmark {
+    -unity-background-image-tint-color: rgb(112, 236, 255);
+}
+
+.is-alone .brand__division {
+    color: rgb(58, 128, 148);
+}
+
+.is-alone .menu-item {
+    color: rgba(160, 222, 234, 0.62);
+}
+
+.is-alone .menu-item:hover,
+.is-alone .menu-item:focus {
+    color: rgb(222, 251, 255);
+}
+
 /* ---------- Lord Zark's menu, in Chapter IV. */
 .imperarch--zark .imperarch__line {
     color: rgb(255, 78, 62);

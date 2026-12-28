@@ -9,6 +9,7 @@ Shader "Nostravector/Nightmare"
         _Fear ("All of them awake and staring", Range(0, 1)) = 0
         _Near ("How close the people have come", Range(0, 1)) = 0
         _Beat ("Heartbeat", Range(0, 1)) = 0
+        _Cold ("Thomas Hawthorne's: cyan instead of red, and nobody stands there", Range(0, 1)) = 0
         _Look ("What the eyes look at (xy), who stands in front (zw)", Vector) = (0, 0, 0.2, 0)
     }
     SubShader
@@ -24,7 +25,7 @@ Shader "Nostravector/Nightmare"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "NVCommon.hlsl"
             CBUFFER_START(UnityPerMaterial)
-                half4 _Smoke; float4 _Look; float _Open, _Fear, _Near, _Beat;
+                half4 _Smoke; float4 _Look; float _Open, _Fear, _Near, _Beat, _Cold;
             CBUFFER_END
             struct A { float4 pos : POSITION; };
             struct V { float4 cs : SV_POSITION; float3 dir : TEXCOORD0; };
@@ -121,6 +122,7 @@ Shader "Nostravector/Nightmare"
                 eyes = lerp(eyes, mid, step(0.0001, dot(mid, half3(1, 1, 1))));
                 eyes = lerp(eyes, large, step(0.0001, dot(large, half3(1, 1, 1))));
                 c += eyes * room * (1.0 + 0.8 * _Fear);
+                if (_Cold > 0.5) return half4(c.b * 0.6 + c.r * 0.10, c.g * 0.7 + c.r * 0.50, c.r * 0.72 + c.b * 0.2, 1);
                 float come = _Near * _Near;
                 c = Crowd(c, p, 0.085, -0.075 + 0.02 * come, 0.42, 11.0);
                 c = Crowd(c, p, 0.140 + 0.03 * come, -0.110 + 0.05 * come, 0.20, 23.0);

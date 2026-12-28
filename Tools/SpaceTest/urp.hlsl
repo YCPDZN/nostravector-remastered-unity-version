@@ -21,6 +21,7 @@ cbuffer Scene { float4x4 sceneModel, sceneBack, sceneView; float4 _Time; float4 
 #define _WorldSpaceCameraPos sceneEye.xyz
 TextureCube sceneMirror; SamplerState sampler_sceneMirror;
 float3 TransformObjectToWorld(float3 p) { return mul(sceneModel, float4(p, 1.0)).xyz; }
+float3 TransformWorldToObject(float3 p) { return mul(sceneBack, float4(p, 1.0)).xyz; }
 float4 TransformWorldToHClip(float3 p) { return mul(sceneView, float4(p, 1.0)); }
 float4 TransformObjectToHClip(float3 p) { return TransformWorldToHClip(TransformObjectToWorld(p)); }
 float3 TransformObjectToWorldDir(float3 d, bool one = true) { float3 v = mul((float3x3)sceneModel, d); return one ? normalize(v) : v; }

@@ -32,6 +32,7 @@ namespace Nostravector.EditorTools
             if (!on) return;
             SessionState.SetBool(MainMenuController.VillainPreview, false);
             SessionState.SetBool(MainMenuController.HawthornePreview, false);
+            SessionState.SetBool(MainMenuController.AlonePreview, false);
         }
 
         /// <summary>James Brown, Tigris, Malia de Toro, Croxian Mascar and Silas Brennan among the companions in the Nostrapedia.</summary>
