@@ -97,6 +97,21 @@ namespace Nostravector
         /// blows, rolls and being hit carry them along.
         /// </summary>
         /// <param name="climbs">How steep it is ahead of them, given the way they go: metres up for every metre.</param>
+        /// <summary>Which way the next round goes. Null for straight ahead.</summary>
+        float? aims;
+        /// <summary>Whoever is nearest to the middle of the picture, within the reach of a rifle.</summary>
+        void Lines_up()
+        {
+            aims = orbit + aslant;
+            float reach = 1.5f + Arms.Reach(Grip.Rifle), least = 40f;
+            void At(Vector3 at) { var to = Flat(at) - Flat(feet); if (to.magnitude > reach || to.sqrMagnitude < 0.01f) return; float way = Direction(to), off = Mathf.Abs(Mathf.DeltaAngle(orbit + aslant, way)) + to.magnitude * 0.6f; if (off < least) { least = off; aims = way; } }
+            if (brood != null) { if (brood.Aimed(feet, orbit + aslant, reach, 40f) is Brood.One o) aims = Direction(Flat(o.at) - Flat(feet)); return; }
+            if (cave == null) return;
+            if (pont != null && pont.fights) At(pont.at);
+            if (khaz != null && khaz.fights) At(khaz.at);
+            if (beasts != null) foreach (var one in beasts.all) if (MarsBeasts.Awake(one) && cave.Sees(feet, one.body.at)) At(one.body.at);
+        }
+
         /// <param name="deep">Metres of water they stand in.</param>
         Vector2 Moves(Keys keys, Func<Vector2, float> climbs, float deep, float dt)
         {
@@ -154,9 +169,11 @@ namespace Nostravector
             if (wished > 0f && !swims)
             {
                 if (fights && bout.TryFlash()) wished = 0f;
-                else if (able && walker.Attack()) { wished = 0f; if (fights) bout.Spend(Bout.Cost(walker.Grip)); Sound(swing, 0.5f, Random.Range(0.9f, 1.15f)); }
+                else if (able && walker.Attack()) { wished = 0f; if (fights) bout.Spend(Bout.Cost(walker.Grip)); if (walker.Grip == Grip.Rifle) Lines_up(); else Sound(swing, 0.5f, Random.Range(0.9f, 1.15f)); }
             }
 
+            // A rifle looks where it is going to shoot
+            if (walker.Grip == Grip.Rifle && walker.Attacking && !fights && aims.HasValue && !walker.Dodging) face = aims;
             float top = swims ? sprint ? Explorer.SwimSprint : Explorer.SwimPace
                 : airborne ? power > 0.2f ? sprint ? Explorer.JetSprint : Explorer.Jet : Mathf.Max(going.magnitude, 3.4f)
                 : sprint ? Explorer.Sprint : keys.stroll ? Explorer.Stroll : Explorer.Run;

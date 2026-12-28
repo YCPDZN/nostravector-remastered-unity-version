@@ -132,28 +132,58 @@ namespace Nostravector
         /// <summary>Whoever was written that way joins, and whoever was written anew leaves.</summary>
         void Swear()
         {
-            Loyalists.At(save.chapter);
-            var fresh = new Dictionary<Cause, List<string>> { [Cause.Imperia] = new List<string>(), [Cause.Catharsis] = new List<string>() };
-            var left = new Dictionary<Cause, List<string>> { [Cause.Imperia] = new List<string>(), [Cause.Catharsis] = new List<string>() };
+            Loyalists.At(save);
+            var fresh = new Dictionary<Cause, List<string>>();
+            var left = new Dictionary<Cause, List<string>>();
+            void Note(Dictionary<Cause, List<string>> to, Cause side, Resident r) { if (!to.TryGetValue(side, out var names)) to[side] = names = new List<string>(); names.Add(Speech.Name(r.look.callsign).ToUpperInvariant()); }
+            // Whose they were when this was looked at last, and what they were like before a war turned them
+            var were = new Dictionary<string, Cause>();
+            var before = new Dictionary<string, Alignment>();
+            foreach (string mark in save.sworn)
+            {
+                if (mark == Zark) continue;
+                if (mark.StartsWith(Wars, StringComparison.Ordinal)) { if (mark.Length > Wars.Length + 2 && char.IsDigit(mark[Wars.Length])) before[mark.Substring(Wars.Length + 2)] = (Alignment)(mark[Wars.Length] - '0'); continue; }
+                var side = Array.Find(Sides, s => s != Cause.Imperia && mark.StartsWith(Prefix(s), StringComparison.Ordinal));
+                if (side == Cause.None) were[mark] = Cause.Imperia; else were[mark.Substring(Prefix(side).Length)] = side;
+            }
+            var turned = new List<Cause>();
             foreach (var r in save.residents)
             {
                 var now = Loyalists.Of(r);
-                if (now != Cause.None) r.alignment = Loyalists.Hostile(r) ? Alignment.Villain : Alignment.Neutral;
-                foreach (var side in Sides)
+                bool war = Loyalists.Realm(now) && Loyalists.Hostile(r);
+                if (now != Cause.None && !Loyalists.Realm(now)) r.alignment = Loyalists.Hostile(r) ? Alignment.Villain : Alignment.Neutral;
+                if (before.TryGetValue(r.id, out var was))
                 {
-                    string mark = Mark(r, side);
-                    bool was = save.sworn.Contains(mark);
-                    if (now == side == was) continue;
-                    if (was) save.sworn.Remove(mark); else save.sworn.Add(mark);
-                    (was ? left : fresh)[side].Add(Speech.Name(r.look.callsign).ToUpperInvariant());
+                    before.Remove(r.id);
+                    // There is peace, and they are who they were
+                    if (!war) { save.sworn.Remove(WarMark(r, was)); if (now == Cause.None || Loyalists.Realm(now)) r.alignment = was; }
                 }
+                else if (war) { save.sworn.Add(WarMark(r, r.alignment)); turned.Add(now); }
+                if (war) r.alignment = Alignment.Villain;
+                were.TryGetValue(r.id, out var old);
+                were.Remove(r.id);
+                if (old == now) continue;
+                if (old != Cause.None) { save.sworn.Remove(Mark(r.id, old)); Note(left, old, r); }
+                if (now != Cause.None) { save.sworn.Add(Mark(r.id, now)); Note(fresh, now, r); }
             }
+            // Those who are not in this world any more
+            foreach (var gone in were) save.sworn.Remove(Mark(gone.Key, gone.Value));
+            foreach (var gone in before) save.sworn.Remove($"{Wars}{(int)gone.Value}|{gone.Key}");
             foreach (var side in Sides)
             {
-                var (came, went) = (fresh[side], left[side]);
-                string whom = Loyalists.Called(side).ToUpperInvariant();
-                if (came.Count > 0) Tell(came.Count == 1 ? "A RESIDENT OF YOURS" : "RESIDENTS OF YOURS", $"{(came.Count == 1 ? came[0] + " HAS" : came.Count + " HAVE")} JOINED {whom}");
-                else if (went.Count > 0) Tell("THEY HAVE THOUGHT AGAIN", $"{(went.Count == 1 ? went[0] + " HAS" : went.Count + " HAVE")} LEFT {whom}");
+                if (Loyalists.Realm(side)) continue;
+                Tells(side, fresh.TryGetValue(side, out var came) ? came : null, left.TryGetValue(side, out var went) ? went : null);
+            }
+            // One line for all of the realms, however many of them it is
+            var joined_ = fresh.Where(f => Loyalists.Realm(f.Key)).ToList();
+            var gone_ = left.Where(f => Loyalists.Realm(f.Key)).ToList();
+            if (joined_.Count > 1) Tell("RESIDENTS OF YOURS", $"{joined_.Sum(f => f.Value.Count)} HAVE JOINED {joined_.Count} REALMS");
+            else if (joined_.Count == 1) Tells(joined_[0].Key, joined_[0].Value, null);
+            else if (gone_.Count > 0) Tells(gone_[0].Key, null, gone_[0].Value);
+            if (turned.Count > 0)
+            {
+                var whose = turned.Distinct().ToList();
+                Tell(whose.Count == 1 ? $"FRIENDS OF {Loyalists.Called(whose[0]).ToUpperInvariant()}" : "FRIENDS OF THOSE YOU ARE AT WAR WITH", turned.Count == 1 ? "A RESIDENT TURNS ON YOU" : $"{turned.Count} RESIDENTS TURN ON YOU");
             }
             // Those who joined it earlier have done no harm so far
             var his = save.residents.Where(r => Loyalists.Of(r) == Cause.Catharsis).ToList();
@@ -161,14 +191,21 @@ namespace Nostravector
             else if (his.Count > 0 && !save.sworn.Contains(Zark))
             {
                 save.sworn.Add(Zark);
-                if (fresh[Cause.Catharsis].Count == 0) Tell("LORD ZARK CALLS HIS OWN", $"{(his.Count == 1 ? Speech.Name(his[0].look.callsign).ToUpperInvariant() + " TURNS" : his.Count + " OF YOUR RESIDENTS TURN")} ON YOU");
+                if (!fresh.ContainsKey(Cause.Catharsis)) Tell("LORD ZARK CALLS HIS OWN", $"{(his.Count == 1 ? Speech.Name(his[0].look.callsign).ToUpperInvariant() + " TURNS" : his.Count + " OF YOUR RESIDENTS TURN")} ON YOU");
             }
-            if (save.sworn.Count > 0) save.sworn.RemoveAll(mark => mark != Zark && !save.residents.Exists(r => Mark(r, Cause.Imperia) == mark || Mark(r, Cause.Catharsis) == mark));
         }
-        /// <summary>Kept beside the names once the Catharsis has turned.</summary>
-        const string Zark = "zark calls";
-        static readonly Cause[] Sides = { Cause.Imperia, Cause.Catharsis };
-        static string Mark(Resident r, Cause side) => side == Cause.Catharsis ? "catharsis|" + r.id : r.id;
+        void Tells(Cause side, List<string> came, List<string> went)
+        {
+            string whom = Loyalists.Called(side).ToUpperInvariant();
+            if (came != null) Tell(came.Count == 1 ? "A RESIDENT OF YOURS" : "RESIDENTS OF YOURS", $"{(came.Count == 1 ? came[0] + " HAS" : came.Count + " HAVE")} JOINED {whom}");
+            else if (went != null) Tell("THEY HAVE THOUGHT AGAIN", $"{(went.Count == 1 ? went[0] + " HAS" : went.Count + " HAVE")} LEFT {whom}");
+        }
+        /// <summary>Kept beside the names once the Catharsis has turned, and before whoever a war with their realm has turned, with what they were.</summary>
+        const string Zark = "zark calls", Wars = "war|";
+        static readonly Cause[] Sides = { Cause.Imperia, Cause.Catharsis, Cause.Sol, Cause.Grek, Cause.Chompy, Cause.Timpur, Cause.Erisian, Cause.Order };
+        static string Prefix(Cause side) => side switch { Cause.Catharsis => "catharsis|", Cause.Sol => "sol|", Cause.Grek => "grek|", Cause.Chompy => "chompy|", Cause.Timpur => "timpur|", Cause.Erisian => "erisian|", Cause.Order => "order|", _ => "" };
+        static string Mark(string id, Cause side) => Prefix(side) + id;
+        static string WarMark(Resident r, Alignment was) => $"{Wars}{(int)was}|{r.id}";
 
         // ------------------------------------------------------------ who comes
 

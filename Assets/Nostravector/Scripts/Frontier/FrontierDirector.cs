@@ -492,7 +492,9 @@ namespace Nostravector
             story.Tick(dt, free && !camp.Driving);
             party.Listen(bout, dt);
             camp.radio.still = pause.Open;
-            camp.radio.hush = escape.Quiet || leaving || jumping ? 0f : story.Holds || tale.Speaking || party.Speaking || mobile.Loud ? 0.3f : 1f;
+            bool theirs = ambush.On && ambush.Side == Cause.Catharsis && !leaving;
+            AudioDirector.Instance?.Catharsis(theirs);
+            camp.radio.hush = theirs || escape.Quiet || leaving || jumping ? 0f : story.Holds || tale.Speaking || party.Speaking || mobile.Loud ? 0.3f : 1f;
             // The score makes room for the radio.
             float wanted = escape.Quiet || camp.radio.On ? 0f : story.Holds || tale.Speaking || pause.Open || mobile.Loud ? Behind : Open;
             if (wanted != score && !leaving) AudioDirector.Instance?.FadeMusic(score = wanted, 1.6f);

@@ -52,7 +52,8 @@ namespace Nostravector
         public static readonly string[] Ideas =
         {
             "shy", "bold", "funny", "grumpy", "kind", "sarcastic", "cheerful", "calm", "curious", "dramatic", "lazy", "charming", "proud", "loyal",
-            "loves mining", "loves exploring", "loves fighting", "loves dancing", "loves cooking", "formal", "casual", "talks like a pirate", "poetic", "few words", "loud", "loyal to Hawthorne", "hates xenos", "loves the Catharsis", "serves Lord Zark"
+            "loves mining", "loves exploring", "loves fighting", "loves dancing", "loves cooking", "formal", "casual", "talks like a pirate", "poetic", "few words", "loud", "loyal to Hawthorne", "hates xenos", "loves the Catharsis", "serves Lord Zark",
+            "friendly with the HFOS", "admires the Grek Empire", "serves the Chompy Empire", "believes in Timpur", "loyal to the Erisian Empire", "follows Archamus"
         };
 
         public readonly string[] traits, likes, styles;

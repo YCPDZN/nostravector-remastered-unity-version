@@ -49,7 +49,7 @@ namespace Nostravector
             };
             mobile = new PhoneView(root, save.phone, tube, folk.Refocus)
             {
-                People = Contacts, Send = Answer, Cast = () => InSight().ToList(), Spot = Filming, Posted = React, Sounded = Heard, Changed = () => Snapshot(), Chapter = () => save.chapter
+                People = Contacts, Send = Answer, Cast = () => InSight().ToList(), Spot = Filming, Posted = React, Sounded = Heard, Changed = () => Snapshot(), Chapter = () => save.chapter < 3 ? save.chapter : Galaxy.Now
             };
             mobile.Finder = Viewfinder.Begin(view, () => walker != null ? (walker.Head.position + new Vector3(0f, 0.1f, 0f), facing) : (view.transform.position, 0f));
             FilmStage.Open(catalog, LookOf);
@@ -196,7 +196,8 @@ namespace Nostravector
             if (doing == Doing.Flies && dial != Dial.None && keys.tune) { radio.Next(); Announce(); Snapshot(); }
             else if (doing == Doing.Flies && dial != Dial.None && keys.skip) { radio.Skip(); Announce(); }
             radio.still = pause.Open;
-            radio.hush = leaving || doing == Doing.Gone ? 0f : mobile.Loud || party != null && party.Speaking ? 0.3f : 1f;
+            bool theirs = Theirs_();
+            radio.hush = leaving || doing == Doing.Gone || theirs ? 0f : mobile.Loud || party != null && party.Speaking ? 0.3f : 1f;
             // The score makes room for it. Whatever else asked for music in the meantime has to wait.
             if (radio.On && !leaving) { AudioDirector.Instance?.FadeMusic(0f, 1.6f); still = true; }
             else if (still) { still = false; if (!leaving) AudioDirector.Instance?.FadeMusic(0.72f, 1.6f); }
@@ -489,7 +490,7 @@ namespace Nostravector
 
         (string place, string spot) Filming()
         {
-            string name = cave != null ? cave.camp ? cave.bastion.name : cave.aboard ? "The " + Cygnus.Name : cave.deep ? Crypt.Name : cave.house ? Commons.Name : Olympus.Name : decks != null ? "The " + Ship.name : inside != null ? heavens.station.name : on != null ? on.world.name : heavens.system.name;
+            string name = cave != null ? cave.camp ? cave.bastion.name : cave.aboard ? "The " + Cygnus.Name : cave.deep ? Crypt.Name : cave.house ? Commons.Name : cave.hold ? Gaol.Name : Olympus.Name : decks != null ? "The " + Ship.name : inside != null ? heavens.station.name : on != null ? on.world.name : heavens.system.name;
             return (name.StartsWith("The ") ? "the " + name.Substring(4) : name, name);
         }
 

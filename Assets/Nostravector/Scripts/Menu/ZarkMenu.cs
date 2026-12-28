@@ -10,13 +10,13 @@ namespace Nostravector
     /// The main menu of Chapter IV, once the two years are over. Darius Ancin, who planned all of it, stands in the dark with the burning world between his hands,
     /// as the villain's menu has it (VillainMenu.cs), but nothing jumps, laughs or whispers here: he only talks. He is on his
     /// own, or with Orion Mascar, if his son was killed: as himself, the Grand Imperarch, if they left him alive, and otherwise what the Catharsis made of him.
-    /// Lord Zark himself does not appear until much later (Era.ZarkBack). Then he holds the world, and with him stand what is left of Thomas Hawthorne, Draven,
-    /// Taravesh, his high priest, and Tajiri Juko. The music is CATHARSIS. Built when it is first needed.
+    /// Once they know that this Ancin was a fake, Lord Zark holds the world (Era.ZarkBack), and with him stand Draven, Taravesh, his high priest, and Tajiri Juko.
+    /// What is left of Thomas Hawthorne has a place there as well, and comes later (Era.HawthorneBack). The music is CATHARSIS. Built when it is first needed.
     /// </summary>
     [DefaultExecutionOrder(600)]        // before FaceMotion, which follows the head
     public class ZarkMenu : MonoBehaviour
     {
-        const string Orion = "CatharsisOrion", Alive = "orion";
+        const string Orion = "CatharsisOrion", Alive = "orion", Fallen = "CatharsisHawthorne";
 
         /// <summary>Whoever holds the world: how he is framed, how he holds it, and who stands where around him. The first are the last to be left out on a phone.</summary>
         class Throne
@@ -33,12 +33,14 @@ namespace Nostravector
             public (string person, string name, float x, float z)[] court;
         }
 
+        const float Empty = -1.20f;
         static readonly Throne Zark = new Throne
         {
             person = "LordZark", name = "Lord Zark", book = "Zark", size = 1.1f, away = 5.2f, eyes = 2.05f, aim = 2.12f, aside = 0.22f, ball = 0.44f, under = 0.60f, ahead = 0.70f, gap = 0.04f, back = 0.07f,
             court = new[]
             {
-                ("CatharsisHawthorne", "What is left of Thomas Hawthorne", -1.20f, 0f), ("Draven", "Draven", 1.08f, -0.35f), ("Taravesh", "Taravesh", 1.72f, 0.40f), ("TajiriJuko", "Tajiri Juko", 2.32f, -0.10f)
+                // At his other hand, where Taravesh stands until then
+                (Fallen, "What is left of Thomas Hawthorne", Empty, 0f), ("Draven", "Draven", 1.08f, -0.35f), ("Taravesh", "Taravesh", 1.72f, 0.40f), ("TajiriJuko", "Tajiri Juko", 2.32f, -0.10f)
             }
         };
         static readonly Throne Ancin = new Throne
@@ -50,10 +52,10 @@ namespace Nostravector
                 (Orion, "What is left of Orion Mascar", 0.62f, 1.35f), (Alive, "Orion Mascar", 0.88f, 0.78f)
             }
         };
-        static Throne Now => Era.ZarkBack ? Zark : Ancin;
+        static Throne Now(ExpeditionSave save) => Era.ZarkBack(save) ? Zark : Ancin;
 
         /// <summary>For all of Chapter IV after the ambush. Unity puts him together when it opens; until then the ridge is there.</summary>
-        public static bool Holds(ExpeditionSave save, SpeciesCatalog catalog) => Era.Skipped(save) && Era.Chapter(save) == 4 && catalog != null && catalog.Person(Now.person) != null;
+        public static bool Holds(ExpeditionSave save, SpeciesCatalog catalog) => Era.Skipped(save) && Era.Chapter(save) == 4 && catalog != null && catalog.Person(Now(save).person) != null;
 
         const float Angle = 42f, Letter = 0.058f, Stop = 0.18f, Fade = 0.6f, Entering = MainMenuController.LaunchTime;
         const float Ahead = 60f;
@@ -107,7 +109,9 @@ namespace Nostravector
         {
             if (on)
             {
-                if (set == null) Build();
+                // Another game, or the same one after the House of Commons: somebody else holds the world
+                if (set != null && his != Now(save)) { Turn(false, null); Clears(); }
+                if (set == null) Build(Now(save));
                 lines = book.For(save);
                 taken = Era.OrionTaken(save);
                 if (taken && father == null) Calls(Orion);
@@ -149,11 +153,22 @@ namespace Nostravector
 
         void OnDestroy()
         {
-            words?.RemoveFromHierarchy();
             if (On && menuCamera != null) menuCamera.Held = null;
+            Clears();
+        }
+
+        /// <summary>Everything that was put together for whoever held the world.</summary>
+        void Clears()
+        {
+            words?.RemoveFromHierarchy();
+            if (set != null) Destroy(set);
+            set = null; him = null; father = living = null;
+            servants.Clear(); coming.Clear();
+            saying = "";
             if (sky != null) Destroy(sky);
             if (earth != null) Destroy(earth);
-            if (grade != null && grade.profile != null) Destroy(grade.profile);
+            if (grade != null) { if (grade.profile != null) Destroy(grade.profile); Destroy(grade); }
+            grade = null; sky = earth = null;
         }
 
         // ------------------------------------------------------------ putting it together
@@ -161,9 +176,9 @@ namespace Nostravector
         /// <summary>One of the two Orions, who is only wanted now. Lord Zark has neither.</summary>
         void Calls(string person) { var one = System.Array.Find(his.court, c => c.person == person); if (one.person != null && !coming.Contains(one)) coming.Enqueue(one); }
 
-        void Build()
+        void Build(Throne whose)
         {
-            his = Now;
+            his = whose;
             ridge = new Ridge(stage);
             book = ZarkLines.Load(his.book);
             sky = new Material(Resources.Load<Material>("Menu/QuietSky"));
@@ -234,7 +249,7 @@ namespace Nostravector
             grain.response.Override(0.6f);
 
             int most = PhoneGraphics.Sparing || Mobile.On ? 3 : his.court.Length;
-            foreach (var one in his.court) if (one.person != Orion && one.person != Alive && coming.Count < most) coming.Enqueue(one);
+            foreach (var one in his.court) if (one.person != Orion && one.person != Alive && (one.person != Fallen || Era.HawthorneBack) && coming.Count < most) coming.Enqueue(one);
         }
 
         /// <summary>One of them takes their place. A body is a lot of work, so there is only one in a frame.</summary>
@@ -242,6 +257,7 @@ namespace Nostravector
         {
             if (coming.Count == 0) return;
             var (person, name, x, z) = coming.Dequeue();
+            if (person == "Taravesh" && !Era.HawthorneBack) (x, z) = (Empty, 0f);
             bool alive = person == Alive;
             var body = alive ? null : stage.Catalog.Person(person);
             if (body == null && !alive) return;

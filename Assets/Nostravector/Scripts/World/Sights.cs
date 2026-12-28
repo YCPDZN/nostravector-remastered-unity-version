@@ -200,10 +200,10 @@ namespace Nostravector
                 id = "farm", name = "The Farmhouse", kind = SightKind.Camp, country = "Africa \u00b7 the Cape, South Africa", latitude = -33.9416, longitude = 18.4948, flat = 26f, fall = 34f, padX = -18f, padZ = 5.5f, note = "East of town, past the dry riverbed. There is a lamp in the back room.", build = Farmhouse.Build,
                 cuts = Dry(3.5f, 8f, Farmhouse.Bed, 27f, 25.5f, 23.5f, 21f, 18f, 13f, 7f, 2.5f, 0.6f)
             },
-            // Where the Williams family comes from: 600 m west of the middle of New London, clear of its streets.
+            // In the green west of the middle of New London, which Cities.London keeps free for it: 158 m west and 74 m north.
             new Sight
             {
-                id = Churchyard.Id, name = "The Churchyard", kind = SightKind.Camp, country = "Europe \u00b7 Uxbridge, West London", latitude = 51.546, longitude = -0.479, flat = 32f, fall = 34f, cleared = 30f, padX = -9.5f, padZ = -21f, note = "A quiet place outside New London, with a church older than the city.", build = Churchyard.Build
+                id = Churchyard.Id, name = "The Churchyard", kind = SightKind.Camp, country = "Europe \u00b7 New London", latitude = 51.53364, longitude = -0.21939, flat = 32f, fall = 34f, level = 3.4f, cleared = 30f, padX = -9.5f, padZ = -21f, note = "A quiet place in New London, with a church older than the city.", build = Churchyard.Build
             }
         };
 

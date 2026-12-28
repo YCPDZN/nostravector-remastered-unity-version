@@ -61,10 +61,27 @@ static void Grounds_(){SpaceView.Loud=false;FrontierView.Loud=false;Fair=true;Do
   var b=W(id);if(!Land(sys,b,5)){Must(false,"landing on "+b.world.name);continue;}Set("metAt",-99f);var bt=Get<Bout>("bout");Secs(40,null,()=>bt.On);Must(bt.On&&Get<Ambush>("ambush").Holds!=null,$"the garrison comes on {b.world.name}: {string.Join(" / ",Ui.noticed.TakeLast(2))}; {Fk.notes.LastOrDefault()}");
   var pack=Get<Ambush>("ambush").pack.Around.Select(a=>$"{a.who.look.callsign} ({a.who.look.species})");Secs(8);Console.WriteLine("      "+string.Join(", ",pack));
   int many=bt.Many;Secs(200,()=>{foreach(var r in (IEnumerable)typeof(Bout).GetField("rivals",B).GetValue(bt))new Health_(r).Set(.5f);var me=typeof(Bout).GetField("me",B).GetValue(bt);me.GetType().GetField("health").SetValue(me,9999f);BotBout();},()=>!bt.On);Free();Secs(3);
-  Must(Dp.Enemy(H.system,b.world)==null&&Dp.War(Fc(mine?"imperia":"timpur")).score==(mine?25:15),$"{many} beaten, and {b.world.name} is taken: {b.world.Flag(3)}, score {Dp.War(Fc(mine?"imperia":"timpur")).score}");Must((Dp.Mine(H.system,b.world)!=null)==mine,mine?"it is a colony":"until there is peace");
+  Must(Dp.Enemy(H.system,b.world)==null&&Dp.War(Fc(mine?"imperia":"timpur")).score==15,$"{many} beaten, and {b.world.name} is taken: {b.world.Flag(3)}, score {Dp.War(Fc(mine?"imperia":"timpur")).score}");Must((Dp.Mine(H.system,b.world)!=null)==mine,mine?"it is a colony":"until there is peace");
   Secs(100);Must(!bt.On||Get<Ambush>("ambush").Holds==null,"nobody comes for it again");}}
 class Health_{readonly object of;public Health_(object o)=>of=o;public void Set(float h){var f=of.GetType().GetField("health");f.SetValue(of,Mathf.Min((float)f.GetValue(of),h));}}
 static void level_(this Growth g,int l){g.experience=0;while(g.Level<l)g.experience+=50;}
 static void BotBout(){var k=Keyboard.current;var m=Mouse.current;var bt=Get<Bout>("bout");var to=bt.Target-Ft;to.y=0;Set("orbit",Ang(to));k.wKey.isPressed=to.magnitude>1.6f;if(to.magnitude<2.4f&&fr%20==0)m.leftButton.wasPressedThisFrame=true;}
 static void Diplo_(string[] a){string w=a.Length>1?a[1]:"";if(w is ""or"rules")Rules_();if(w is ""or"sheet")Sheets_();if(w is ""or"space")Fleets_();if(w is ""or"ground")Grounds_();}
+}}
+// sim3.dll capitals: who rules from where, and what the map says, from Chapter III to the real Darius Ancin's return
+namespace Nostravector{
+public static partial class Run3{
+ static void Capitals_(){Resources.loader=Load;
+  ExpeditionSave S(int ch,Action<StationProgress> f){var s=new ExpeditionSave();s.chapter=ch;s.space??=new SpaceSave();s.space.system="sol";s.station=new StationProgress();f(s.station);return s;}
+  void Say(string when,ExpeditionSave s,params (string id,string seat,bool there)[] want){var d=new Diplomacy(s);Console.WriteLine("-- "+when);foreach(var (id,seat,there) in want){var f=Faction.Get(id);bool lives=d.Realms.Contains(f);Must(lives==there&&(!there||d.Seat(f).Contains(seat)),$"{f.name}: {(lives?d.Seat(f):"not there")}, {d.Head(f)}, {d.Holds(f).Count} worlds");}}
+  string Red(){var g=Galaxy.Systems.Where(y=>y.Flag(Galaxy.Now).StartsWith("The Catharsis")).ToList();return $"{g.Count} systems, colour {Galaxy.Banner(g[0].Flag(Galaxy.Now))}, Grek {Galaxy.Systems.Count(y=>y.Flag(Galaxy.Now).StartsWith("The Grek"))}";}
+  string W_(string w)=>Galaxy.Sol.worlds.First(x=>x.id==w).Flag(Galaxy.Now);
+  Say("Chapter III",S(3,t=>{}),("sol","Earth",true),("grek","Carax",true),("order","Archiostal",true),("catharsis","Ulmira I",true),("timpur","Timpur Prime",true),("erisian","Eris",true),("imperia","Mercury",true),("nox","",false),("chompy","Aridaxx",true));Console.WriteLine(Red());
+  Say("the Earth has fallen",S(3,t=>t.imperarch=true),("sol","Mars",true),("imperia","Mercury",true));Must(W_("earth").StartsWith("Terra Imperia")&&W_("mars").Contains("exile"),W_("earth")+" / "+W_("mars"));
+  Say("the War of Restoration",S(3,t=>t.imperarch=t.warCalled=t.erisFallen=t.noxImperia=true),("sol","landless",true),("erisian","for Terra Imperia",true),("nox","Venus",true));Must(Galaxy.Sol.Flag(3).StartsWith("Terra Imperia"),Galaxy.Sol.Flag(3));
+  Say("Hawthorne is dead",S(3,t=>t.imperarch=t.warCalled=t.erisFallen=t.erisFree=t.noxImperia=t.hawthorneBeaten=t.solFree=true),("sol","Earth",true),("erisian","Eris",true),("nox","Mercury",true),("imperia","",false));Must(W_("mercury").StartsWith("Nox")&&W_("earth").StartsWith("Human"),W_("mercury")+" / "+W_("earth"));
+  Say("Orion reigns",S(3,t=>{t.imperarch=t.warCalled=t.hawthorneBeaten=t.solFree=t.orionGone=true;t.chosenBadly.Add(Fate.Croxian);}),("imperia","Orion Mascar",true));
+  Say("Chapter IV, before the two years",S(4,t=>t.hawthorneBeaten=t.noxImperia=true),("grek","Carax",true),("order","Archiostal",true));Console.WriteLine(Red());
+  Say("Chapter IV",S(4,t=>t.hawthorneBeaten=t.noxImperia=t.timeSkip=true),("grek","Archiostal",true),("order","",false),("catharsis","Ulmira I",true),("sol","Earth",true),("nox","Mercury",true));Must(Red().StartsWith("48 systems")&&Galaxy.Get("sgra").Flag(Galaxy.Now).StartsWith("The Catharsis"),Red());Must(W_("earth").Contains("puppet of the Catharsis"),W_("earth"));
+  var last=S(4,t=>t.hawthorneBeaten=t.noxImperia=t.timeSkip=t.ancinFreed=true);var e=new Diplomacy(last);e.Pledge();Must(W_("earth").Contains("puppet of "+e.Realm)&&W_("mercury").Contains("puppet of "+e.Realm),W_("earth")+" / "+W_("mercury"));}
 }}

@@ -26,19 +26,23 @@ namespace Nostravector
             m.Haunt(0f, 0f, r * 0.75f); m.Haunt(r * 0.5f, 0f, r * 0.5f); m.Haunt(-r * 0.5f, r * 0.2f, r * 0.5f);
         }
 
-        static void Park(Mason m, float x, float z, float w, float d, Action<float, float, float> plant, float apart = 11f)
+        static void Park(Mason m, float x, float z, float w, float d, Action<float, float, float> plant, float apart = 11f, bool yard = false)
         {
             m.Go(x, z).Keep(w, d).Paint(Hex(0x55803F)).Sheet(0f, 0f, w, d, 0.08f);
-            m.Paint(Hex(0xBFAE8C)).Sheet(0f, 0f, 2.6f, d, 0.10f).Sheet(0f, 0f, w, 2.6f, 0.10f);
+            if (yard) m.Paint(Hex(0x9A9080)).Sheet(Churchyard.Gate.x, -23.4f, 1.9f, 11.4f, 0.11f);
+            else m.Paint(Hex(0xBFAE8C)).Sheet(0f, 0f, 2.6f, d, 0.10f).Sheet(0f, 0f, w, 2.6f, 0.10f);
             for (float a = -w * 0.5f + apart * 0.5f; a < w * 0.5f; a += apart)
                 for (float b = -d * 0.5f + apart * 0.5f; b < d * 0.5f; b += apart)
                 {
                     float px = a + m.Luck(-2.4f, 2.4f), pz = b + m.Luck(-2.4f, 2.4f);
                     if (Mathf.Abs(px) < 2.6f || Mathf.Abs(pz) < 2.6f) continue;
                     m.Go(x, z);
-                    plant(px, pz, m.Luck(0.8f, 1.35f));
+                    float size = m.Luck(0.8f, 1.35f);
+                    // Within the walls of the churchyard, and on the way to its gate, nothing else grows. The dice fall as before, so the city stays as it was
+                    if (yard && (Mathf.Abs(px) < 24.5f && Mathf.Abs(pz) < 20.5f || pz < 0f && px > -14f && px < 1f)) continue;
+                    plant(px, pz, size);
                 }
-            m.Go(x, z).Haunt(0f, 0f, Mathf.Min(w, d) * 0.4f);
+            if (!yard) m.Go(x, z).Haunt(0f, 0f, Mathf.Min(w, d) * 0.4f);
         }
 
         // ============================================================ New London
@@ -122,7 +126,8 @@ namespace Nostravector
             m.Drum(0f, 0f, 0f, 8f, 46f);
             static float Swell(float t) => t < 0.35f ? Mathf.Lerp(0.82f, 1f, t / 0.35f) : Mathf.Sqrt(Mathf.Max(0f, 1f - Mathf.Pow((t - 0.35f) / 0.65f, 2.2f)));
 
-            Park(m, -158f, 74f, 64f, 58f, (x, z, s) => m.Tree(x, z, s, Leaf));
+            // The green in the west, round the churchyard of All Souls (Churchyard.cs, which stands there on its own)
+            Park(m, -158f, 74f, 64f, 58f, (x, z, s) => m.Tree(x, z, s, Leaf), 11f, true);
             foreach (var (x, z) in new[] { (22f, -8f), (-22f, 6f), (-20f, 40f) }) Phone(m, x, z);
             foreach (var (x, z) in new[] { (-60f, 32f), (64f, 36f), (28f, 128f) }) { m.Go(x, z, Mathf.Abs(x) > 40f ? 90f : 0f); Bus(m); }
             m.Quarter(-200f, 40f, 200f, 205f, 22f, 5f, wet, (w, d) => { if (m.Luck() < 0.16f) m.Tower(w * 0.8f, d * 0.8f, m.Luck(30f, 62f), Glass, Steel, Hex(0x6FB4FF)); else m.House(w, d, m.Luck(9f, 16f), m.Pick(brick, Hex(0xD8D0BE), Hex(0xA7654A), Hex(0xC9C2B4)), White, dark, m.Luck(1.5f, 3f)); });

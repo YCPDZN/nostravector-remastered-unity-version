@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Nostravector
 {
     /// <summary>What somebody has in their right hand, for how they carry and swing it.</summary>
-    public enum Grip { None, Pick, Sword, Axe, Spear, Naginata, Scythe }
+    public enum Grip { None, Pick, Sword, Axe, Spear, Naginata, Scythe, Rifle }
 
     /// <summary>
     /// Swords, battle axes, spears, naginatas, scythes and pickaxes: which item is which, how they look, and who carries what. Items.cs says what they are
@@ -46,6 +46,13 @@ namespace Nostravector
             Deputy = new Matter { id = "deputy", item = "", name = "Deputy", body = new Color(0.14f, 0.15f, 0.17f), edge = new Color(0.30f, 0.20f, 0.13f), guard = 26 },
             Williams = new Matter { id = "williams", item = "", name = "Williams", body = new Color(0.24f, 0.25f, 0.24f), edge = new Color(0.34f, 0.32f, 0.26f), guard = 25 },
             Triplicate = new Matter { id = "triplicate", item = "", name = "Triplicate", body = new Color(0.20f, 0.21f, 0.23f), edge = new Color(0.36f, 0.24f, 0.16f), guard = 17 };
+
+        /// <summary>The rifle that goes through the shell of the Catharsis: black, with crimson plates of the same shell, and a coil that glows a deep red.</summary>
+        public static readonly Matter Carapace = new Matter { id = "carapace", item = "", name = "Carapace", body = new Color(0.10f, 0.085f, 0.11f), edge = new Color(0.40f, 0.055f, 0.075f), glow = new Color(0.92f, 0.13f, 0.10f), guard = 46 };
+        /// <summary>What is in somebody's bag then.</summary>
+        public static readonly string ShellBreaker = Id(Grip.Rifle, Carapace);
+        /// <summary>It goes through the shell of the Catharsis. Nothing else does.</summary>
+        public static bool Pierces(string id) => id == ShellBreaker;
 
         /// <summary>What Orion Mascar's sword is made of: a hilt, and light.</summary>
         public static readonly Matter Thermal = new Matter { id = "thermal", item = "", name = "Thermal", body = new Color(0.23f, 0.25f, 0.28f), edge = new Color(0.43f, 0.46f, 0.51f), glow = new Color(0.20f, 0.58f, 1f), guard = 26 };
@@ -96,6 +103,7 @@ namespace Nostravector
             (Grip.Sword, new Matter { id = "toledo", item = "", name = "Toledo", body = new Color(0.79f, 0.82f, 0.85f), edge = new Color(0.55f, 0.16f, 0.16f), guard = 16 }, "Toledo sword", "Malia de Toro\u2019s. Spanish steel, kept sharper than any order she was ever given."),
             (Grip.Axe, Hermit, "Craftsman\u2019s hammer", "Khazglar\u2019s. It has mended more engines than it has broken bones."),
             (Grip.Axe, Cutter, "Grinding cutter", "Charon\u2019s. Made for ice, rock and airlock doors."),
+            (Grip.Rifle, Carapace, "Carapace rifle", "The shell-breaker, from the hold under Ulmira. Its rounds go through the shell of the Catharsis, and nothing else does. It shoots as far as you can see, and through up to three of them."),
             (Grip.Sword, new Matter { id = "precision", item = "", name = "Precision", body = new Color(0.85f, 0.87f, 0.89f), edge = new Color(0.85f, 0.55f, 0.12f), glow = new Color(0.35f, 0.78f, 1.00f), guard = 18 }, "Precision cutter", "Kizna\u2019s. It goes exactly where she means it to, and then she apologises."),
             (Grip.Spear, new Matter { id = "eris", item = "", name = "Erisian", body = new Color(0.81f, 0.90f, 1.00f), edge = new Color(0.18f, 0.34f, 0.78f), glow = new Color(0.50f, 0.77f, 1.00f), guard = 24 }, "Royal staff of Eris", "Nyrexia Erisconos\u2019s. It belongs at court. She took it along."),
             (Grip.Naginata, new Matter { id = "andromeda", item = "", name = "Andromedan", body = new Color(0.73f, 0.70f, 0.80f), edge = new Color(0.29f, 0.23f, 0.47f), glow = new Color(0.71f, 0.55f, 1.00f), guard = 32 }, "Andromedan blade", "Tyrotaronus\u2019s. He held a galaxy with it once, and will not say how he lost it."),
@@ -110,14 +118,14 @@ namespace Nostravector
         /// <summary>What one plain blow takes from somebody who has a hundred. Bare fists do for a start.</summary>
         public static int Bite(Grip grip, Matter m) => m == null ? 6 : Mathf.RoundToInt((5f + m.guard * 0.6f) * grip switch
         {
-            Grip.Axe => 1.3f, Grip.Scythe => 1.25f, Grip.Naginata => 1.05f, Grip.Spear => 0.9f, Grip.Pick => 0.8f, _ => 1f
+            Grip.Axe => 1.3f, Grip.Scythe => 1.25f, Grip.Rifle => 1.2f, Grip.Naginata => 1.05f, Grip.Spear => 0.9f, Grip.Pick => 0.8f, _ => 1f
         });
 
         /// <summary>How much further than a fist it reaches, in metres.</summary>
-        public static float Reach(Grip grip) => grip switch { Grip.Naginata => 0.6f, Grip.Spear => 0.55f, Grip.Scythe => 0.45f, Grip.Sword => 0.3f, Grip.Axe => 0.2f, _ => 0f };
+        public static float Reach(Grip grip) => grip switch { Grip.Naginata => 0.6f, Grip.Spear => 0.55f, Grip.Scythe => 0.45f, Grip.Sword => 0.3f, Grip.Axe => 0.2f, Grip.Rifle => 15f, _ => 0f };
 
         /// <summary>Degrees to either side of straight ahead that one blow covers.</summary>
-        public static float Sweep(Grip grip) => grip switch { Grip.Scythe => 95f, Grip.Naginata => 85f, Grip.Sword => 62f, Grip.Axe => 58f, Grip.Spear => 32f, _ => 45f };
+        public static float Sweep(Grip grip) => grip switch { Grip.Scythe => 95f, Grip.Naginata => 85f, Grip.Sword => 62f, Grip.Axe => 58f, Grip.Spear => 32f, Grip.Rifle => 9f, _ => 45f };
 
         /// <summary>Held with a hand at either end of the grip, for every blow.</summary>
         public static bool Long(Grip grip) => grip >= Grip.Spear;
@@ -126,7 +134,7 @@ namespace Nostravector
         public static int Fells(Grip grip, Matter m) => grip != Grip.Axe ? 3 : m.guard < 20 ? 2 : 1;
 
         /// <summary>From the fist to the end of it, in metres.</summary>
-        public static float Length(Grip grip) => grip switch { Grip.Naginata => 1.27f, Grip.Spear => 1.12f, Grip.Scythe => 1.0f, Grip.Sword => 0.92f, _ => 0.52f };
+        public static float Length(Grip grip) => grip switch { Grip.Naginata => 1.27f, Grip.Spear => 1.12f, Grip.Scythe => 1.0f, Grip.Sword => 0.92f, Grip.Rifle => 0.86f, _ => 0.52f };
 
         // ------------------------------------------------------------ who carries what
 
@@ -155,6 +163,35 @@ namespace Nostravector
         }
 
         // ------------------------------------------------------------ how they look
+
+        /// <summary>The hand is at the grip. The barrel goes to +z, the top is +y.</summary>
+        static void ShellRifle(Pen pen, Matter m)
+        {
+            Color dark = Pen.Shade(m.body, 0.75f), steel = Pen.Shade(m.body, 1.7f), shell = m.edge, pale = Pen.Shade(m.edge, 1.5f);
+            // The grip, the trigger and the body
+            pen.Paint(dark).Tube(new Vector3(0f, -0.075f, -0.030f), new Vector3(0f, 0.030f, 0.004f), 0.017f, 0.020f, 8);
+            pen.Paint(m.body).Box(0f, 0.062f, 0.105f, 0.050f, 0.078f, 0.36f, 0.86f);
+            pen.Paint(steel).Box(0f, 0.108f, 0.09f, 0.022f, 0.016f, 0.34f).Tube(new Vector3(0f, -0.010f, 0.030f), new Vector3(0f, -0.004f, 0.085f), 0.005f, 0.005f, 6);
+            // The stock, to the shoulder
+            pen.Paint(m.body).Box(0f, 0.052f, -0.175f, 0.034f, 0.052f, 0.22f, 0.9f).Box(0f, 0.018f, -0.305f, 0.042f, 0.150f, 0.052f, 0.84f);
+            // Three plates of shell over the barrel, one behind the other, like a back
+            for (int i = 0; i < 3; i++)
+            {
+                float z = 0.335f + i * 0.108f, w = 0.036f - i * 0.005f;
+                pen.Paint(i == 0 ? pale : shell);
+                foreach (float s in Both) Wedge(pen, new Vector3(s * 0.010f, 0.090f, z), new Vector3(s * (w + 0.012f), 0.046f, z - 0.022f), 0.012f, 0.004f, 0.100f, 0.060f);
+                Wedge(pen, new Vector3(0f, 0.092f, z), new Vector3(0f, 0.132f - i * 0.008f, z - 0.050f), 0.010f, 0.002f, 0.060f, 0.012f);
+            }
+            pen.Paint(steel).Tube(new Vector3(0f, 0.066f, 0.28f), new Vector3(0f, 0.066f, 0.82f), 0.0135f, 0.0115f, 10).Tube(new Vector3(0f, 0.034f, 0.28f), new Vector3(0f, 0.034f, 0.60f), 0.009f, 0.009f, 8);
+            // The coil, and what comes out of it
+            pen.Shine(m.glow);
+            for (int i = 0; i < 5; i++) pen.Tube(new Vector3(0f, 0.066f, 0.325f + i * 0.090f), new Vector3(0f, 0.066f, 0.337f + i * 0.090f), 0.0180f, 0.0180f, 10);
+            foreach (float s in Both) pen.Box(s * 0.0262f, 0.066f, 0.10f, 0.002f, 0.010f, 0.20f);
+            pen.Paint(dark).Tube(new Vector3(0f, 0.066f, 0.79f), new Vector3(0f, 0.066f, 0.865f), 0.021f, 0.017f, 10);
+            foreach (float s in Both) Wedge(pen, new Vector3(s * 0.014f, 0.066f, 0.80f), new Vector3(s * 0.020f, 0.066f, 0.905f), 0.010f, 0.002f, 0.012f, 0.002f);
+            // A sight, and the magazine
+            pen.Paint(m.body).Box(0f, 0.132f, 0.045f, 0.024f, 0.028f, 0.100f, 0.9f).Shine(m.glow).Box(0f, 0.132f, 0.097f, 0.013f, 0.014f, 0.003f).Paint(shell).Box(0f, -0.030f, 0.160f, 0.030f, 0.120f, 0.052f, 0.88f);
+        }
 
         /// <summary>The fist is at the origin, the end points along +z and the edge towards -y.</summary>
         public static void Draw(Pen pen, Grip grip, Matter m)
@@ -258,6 +295,9 @@ namespace Nostravector
                     pen.Paint(m.edge).Tube(new Vector3(0f, 0f, -0.93f), new Vector3(0f, 0f, -0.86f), 0.006f, 0.019f, 8).Tube(new Vector3(0f, 0f, 0.74f), new Vector3(0f, 0f, 0.84f), 0.020f, 0.025f, 8);
                     Blade(pen, body, light, (0.82f, 0.014f, 0.012f), (0.90f, rough ? 0.056f : 0.048f, 0.014f), (1.02f, 0.030f, 0.010f), (1.12f, 0.001f, 0.001f));
                     if (shines) { pen.Shine(m.glow).Box(0f, 0f, 0.94f, 0.033f, 0.009f, 0.12f); pen.Tube(new Vector3(0f, 0f, 0.775f), new Vector3(0f, 0f, 0.795f), 0.027f, 0.027f, 8); }
+                    break;
+                case Grip.Rifle:
+                    ShellRifle(pen, m);
                     break;
                 case Grip.Naginata:
                 {

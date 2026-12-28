@@ -2,7 +2,7 @@
 using System;using System.Collections;using System.Collections.Generic;using System.IO;using System.Linq;using Unity.Mathematics;using UnityEngine;using UnityEngine.InputSystem;
 namespace Nostravector{
 // The door of Parliament, as World/Cities.cs has it
-public static class Cities{public static readonly Vector2 Parliament=new Vector2(-70.75f,-47.8f);public const float ParliamentFaces=4f;}
+
 public partial class Escape{
  const string Mascar="ORION MASCAR",Mother="NICO",Daniel="DANIEL BROWN",Irie="MC IRIE";const float There=130;
  public class Town_{public List<(Solids s,Vector3 at)> all=new();public Vector3 Clear(Vector3 from,Vector3 to){foreach(var (s,at) in all){var clear=from;bool no=false;for(int i=1;i<=18&&!no;i++){var p=Vector3.Lerp(from,to,i/18f);if(s.Holds(p-at,.14f))no=true;else clear=p;}to=clear;}return to;}}

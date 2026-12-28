@@ -10,6 +10,7 @@ namespace Nostravector.EditorTools
     {
         const string Entry = "Tools/Nostravector/Preview Chapter IV's menu", Taken = "Tools/Nostravector/Preview Chapter IV's menu, with what is left of Orion",
             Alive = "Tools/Nostravector/Preview Chapter IV's menu, with Orion left alive",
+            Lord = "Tools/Nostravector/Preview Lord Zark's menu",
             Left = "Tools/Nostravector/Preview everybody who leaves Terra Imperia";
 
         [UnityEditor.MenuItem(Entry)]
@@ -22,11 +23,12 @@ namespace Nostravector.EditorTools
         [UnityEditor.MenuItem(Alive)]
         static void ToggleAlive() => Show(false, true);
 
-        static bool Now(bool orion, bool alive) => SessionState.GetBool(Era.Preview, false) && SessionState.GetBool(Era.PreviewOrion, false) == orion && SessionState.GetBool(Era.PreviewReigns, false) == alive;
+        static bool Now(bool orion, bool alive) => SessionState.GetBool(Era.Preview, false) && SessionState.GetBool(Era.PreviewOrion, false) == orion && SessionState.GetBool(Era.PreviewReigns, false) == alive && !SessionState.GetBool(Era.PreviewZark, false);
 
         static void Show(bool orion, bool alive)
         {
             bool on = !Now(orion, alive);
+            SessionState.SetBool(Era.PreviewZark, false);
             SessionState.SetBool(Era.PreviewReigns, on && alive);
             SessionState.SetBool(Era.Preview, on);
             SessionState.SetBool(Era.PreviewOrion, on && orion);
@@ -34,6 +36,26 @@ namespace Nostravector.EditorTools
             SessionState.SetBool(MainMenuController.VillainPreview, false);
             SessionState.SetBool(MainMenuController.HawthornePreview, false);
             SessionState.SetBool(MainMenuController.AlonePreview, false);
+        }
+
+        /// <summary>After the House of Commons: Lord Zark with Draven, Taravesh and Tajiri Juko.</summary>
+        [UnityEditor.MenuItem(Lord)]
+        static void ToggleLord()
+        {
+            bool on = !Shows;
+            SessionState.SetBool(Era.PreviewZark, false);
+            // The rest is as for Darius Ancin's
+            if (Now(false, false) != on) Show(false, false);
+            SessionState.SetBool(Era.PreviewZark, on);
+        }
+
+        static bool Shows => SessionState.GetBool(Era.Preview, false) && SessionState.GetBool(Era.PreviewZark, false);
+
+        [UnityEditor.MenuItem(Lord, true)]
+        static bool CheckLord()
+        {
+            Menu.SetChecked(Lord, Shows);
+            return true;
         }
 
         /// <summary>James Brown, Tigris, Malia de Toro, Croxian Mascar and Silas Brennan among the companions in the Nostrapedia.</summary>

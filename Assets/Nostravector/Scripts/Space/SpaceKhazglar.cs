@@ -109,6 +109,7 @@ namespace Nostravector
             Rocks(dt);
             if (cave.camp) { Raids(dt); return; }
             if (cave.house) { Presides(dt); return; }
+            if (cave.hold) { Watches_hold(dt); return; }
             if (cave.deep || cave.aboard) { Lurks(dt); return; }
             if (khaz == null) return;
             if (khaz.fights) Duels(dt);
@@ -126,6 +127,7 @@ namespace Nostravector
         {
             if (cave != null && cave.camp) Poses_camp(dt);
             if (cave != null && cave.house) Attend_house(dt);
+            if (cave != null && cave.hold) Attends_hold(dt);
             if (corpse != null) corpse.Pose(dt);
             if (ghost_ != null) ghost_.Pose(dt);
             if (pont != null) { Burns(dt); Stood_(dt); return; }

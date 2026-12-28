@@ -41,6 +41,7 @@ namespace Nostravector
             bool free = !Busy && !pause.Open && !Pocketed && !ui.SheetOpen && !ui.MapOpen && cave == null;
             if (Warned && !diplomacy.State.declared && free && foes.Count == 0 && (declareIn -= dt) <= 0f) { Sound(thud, 0.8f, 0.5f); diplomacy.Invaded(); Snapshot(); }
             if (free && diplomacy.Pay(dt)) Snapshot();
+            if (free && diplomacy.March(dt)) Snapshot();
             Garrisons(dt, free);
         }
 
@@ -73,7 +74,7 @@ namespace Nostravector
         /// <summary>The governor first, and then the guards.</summary>
         List<Stranger> Garrison(Faction f, StarWorld w)
         {
-            bool seat = Diplomacy.Key(heavens.system, w) == f.capital;
+            bool seat = Diplomacy.Key(heavens.system, w) == diplomacy.Capital(f);
             int level = save.growth.Level;
             var those = new List<Stranger>();
             for (int i = 0; i < (seat ? 5 : 3); i++)
@@ -212,7 +213,7 @@ namespace Nostravector
             var t = diplomacy.Treaty(f);
             var terms = diplomacy.Of(f);
             if (terms is Terms.Destroyed or Terms.Crushed) return "Gone. Their worlds are your colonies now.";
-            string about = terms == Terms.Subjugated ? $"They fight on in their old space: their fighters jump you there, and your colonies there are restless. Your governors never complain." : $"Led by {diplomacy.Leader(f)}. {Counted(diplomacy.Holds(f).Count)}.";
+            string about = terms == Terms.Subjugated ? $"They fight on in their old space: their fighters jump you there, and your colonies there are restless. Your governors never complain." : $"Led by {diplomacy.Leader(f)}. {Counted(diplomacy.Holds(f).Count)}.{(diplomacy.Seat(f) is { Length: > 0 } seat ? $"\nCapital: {seat}." : "")}";
             if (terms == Terms.Tributary) about += $"\n\nThey pay you {diplomacy.Tribute(f):N0} credits every {Diplomacy.Tributes / 60} minutes of play. {t.paid:N0} so far.";
             var serving = diplomacy.State.envoys.Where(e => e.to == f.id && !e.rules).Select(e => CompanionFile.Get(e.who)?.name).Where(n => n != null).ToList();
             if (serving.Count > 0) about += $"\n\nServing them: {string.Join(", ", serving)}.";

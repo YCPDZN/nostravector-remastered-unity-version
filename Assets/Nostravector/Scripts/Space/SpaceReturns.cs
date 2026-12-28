@@ -76,7 +76,7 @@ namespace Nostravector
             if (cave != null)
             {
                 // A fight with somebody who has a name begins again at the door, and a base at its gate
-                if (scripted || cave.camp || cave.deep || cave.house) return;
+                if (scripted || cave.camp || cave.deep || cave.house || cave.hold) return;
                 s.at = Below_ + (cave.throne ? "door" : "floor");
                 s.floor = cave.floor;
             }

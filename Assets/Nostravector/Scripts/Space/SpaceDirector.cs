@@ -169,6 +169,8 @@ namespace Nostravector
             else if (back != null && back.at.StartsWith(Below_)) StartCoroutine(Wakes_below(back));
             if (real) { save.place = new Place { scene = Here }; save.chapter = Mathf.Max(save.chapter, 3); space.landed = false; Snapshot(); }
             AudioDirector.Instance?.FadeMusic(0.72f, 3f);
+            // Once the two years are over: 2 Years Later, Darkness in the Cosmos, Is There More Out There, and You Changed, So Has the Galaxy
+            if (Awake4) AudioDirector.Instance?.Join(new[] { 1, 2, 3, 4 }.Select(n => Resources.Load<AudioClip>("Music/Cosmos_" + n)).ToArray());
             if (Seeks && !save.station.mountain) StartCoroutine(Tells());
             else if (real && !witnessed && !save.station.charon) StartCoroutine(Bids(5f));
             if (real || visiting) Resumes_();
@@ -188,7 +190,7 @@ namespace Nostravector
         ExpeditionSave Snapshot()
         {
             if (!real || pause?.Loading == true || doing == Doing.Gone) return null;
-            save.location = cave != null ? cave.camp ? heavens.bodies.Find(q => q.world.id == cave.bastion.world)?.world.name ?? cave.bastion.name : cave.aboard ? Cygnus.Name : cave.deep ? "Research station" : cave.house ? "New London" : "Olympus Mons, Mars" : decks != null ? $"Aboard the {Ship.name}" : doing == Doing.Walks || space.docked ? heavens.station.name : space.ground.Any && on != null ? on.world.name : heavens.system.name;
+            save.location = cave != null ? cave.camp ? heavens.bodies.Find(q => q.world.id == cave.bastion.world)?.world.name ?? cave.bastion.name : cave.aboard ? Cygnus.Name : cave.deep ? "Research station" : cave.house ? "New London" : cave.hold ? "Ulmira I" : "Olympus Mons, Mars" : decks != null ? $"Aboard the {Ship.name}" : doing == Doing.Walks || space.docked ? heavens.station.name : space.ground.Any && on != null ? on.world.name : heavens.system.name;
             Notes_();
             SaveSystem.Write(save);
             savedAt = Time.time;
@@ -481,7 +483,7 @@ namespace Nostravector
         {
             ui.Map(true, heavens.system);
             ui.Conquest(Mascar_.InSpace ? Mascar_.fallen : null, Mascar_.InSpace ? Mascar_.system : "", Taunts.LevelFor(save, 3));
-            Points(space.parcel.Any && Galaxy.Get(space.parcel.to) is StarSystem to ? to : heavens.system);
+            Points(ToHold && heavens.system.id != Gaol.System_ && Galaxy.Get(Gaol.System_) is StarSystem core ? core : ToInformant && heavens.system.id != "malana" && (!ToSilas || heavens.system.id == "sol") ? Galaxy.Get("malana") : ToSilas && Hollow == null ? Galaxy.Sol : space.parcel.Any && Galaxy.Get(space.parcel.to) is StarSystem to ? to : heavens.system);
             if (pointed != heavens.system) ui.Choose(pointed);
             Sound(beep, 0.25f);
         }

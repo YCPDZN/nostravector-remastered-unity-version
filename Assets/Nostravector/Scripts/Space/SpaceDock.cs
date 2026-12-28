@@ -285,7 +285,8 @@ namespace Nostravector
                 best = far / within;
                 offer = what; does = then;
             }
-            Can(SpaceStation.Own, 11.5f, $"Take off in the {Ship.name}", () => StartCoroutine(TakeOff()));
+            if (Overrun) Can(SpaceStation.Own, 11.5f, $"Go aboard. The Catharsis are in the {Ship.name}", () => StartCoroutine(Boards(99, "ramp")));
+            else Can(SpaceStation.Own, 11.5f, $"Take off in the {Ship.name}", () => StartCoroutine(TakeOff()));
             var ramp = ship.transform.TransformPoint(SpaceStation.RampOf(ship.design));
             if (Ship.number != Decks.Pod) Can(ramp, 3.4f, $"Go aboard the {Ship.name}", () => StartCoroutine(Boards(99, "ramp")));
             foreach (var (model, pad) in shown) { int p = pad; var d = model.design; Can(SpaceStation.Pad(pad).at, 15f, $"Look at the {d.name}  \u00b7  {d.price:N0} credits", () => ShipSheet(d, null)); }

@@ -109,7 +109,7 @@ namespace Nostravector
 
             map = Box(over, "space__map");
             map.pickingMode = PickingMode.Position;
-            stars = new StarMap(3);
+            stars = new StarMap(Galaxy.Now);
             stars.style.position = Position.Absolute;
             stars.style.left = stars.style.top = stars.style.right = stars.style.bottom = 0f;
             stars.Picked += s => Picked?.Invoke(s);
@@ -316,7 +316,7 @@ namespace Nostravector
             MapOpen = on;
             Show(map, on);
             if (!on) return;
-            stars.Recolour(3);
+            stars.Recolour(Galaxy.Now);
             stars.Here = here;
             stars.Choose(here, true);
         }

@@ -271,9 +271,7 @@ namespace Nostravector
                 if (p == Bastion.Janira || !Stands(p) || !(World(p) is Heavens.Body b)) continue;
                 bool next = p == Next_, near = math.length(PostAt(p, b) - here) < 4000.0;
                 if (!next && !near) continue;
-                bool seen = Vector3.Dot((Vector3)(float3)math.normalize(here - b.at), p.way) > b.radius / (float)math.length(here - b.at) * 0.96f;
-                if (seen) mark(PostAt(p, b), 0f, p.mark, next ? Gold : Hue(p));
-                else mark(b.at, b.radius, p == Bastion.Venus ? "Venus  \u00b7  Nox Imperia" : p == Bastion.Eris ? "Eris  \u00b7  The siege" : "Mercury  \u00b7  The siege", Gold);
+                Leads(mark, b, p.way, PostAt(p, b), p.mark, next ? Gold : Hue(p));
             }
         }
 

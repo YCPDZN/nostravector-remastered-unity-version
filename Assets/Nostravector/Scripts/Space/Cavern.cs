@@ -62,11 +62,27 @@ namespace Nostravector
             bastion = Bastion.Of(floor);
             camp = bastion != null;
             house = floor == Commons.Floor;
-            aboard = floor > Crypt.Floor && !camp && !house;
-            look = camp ? bastion.look : house ? Commons.Look : aboard ? Cygnus.Of(floor) : deep ? Crypt.Look : Olympus.Of(floor);
-            throne = camp || house || floor is Olympus.Floors or Crypt.Floor or Cygnus.Bridge;
+            hold = floor == Gaol.Floor;
+            aboard = floor > Crypt.Floor && !camp && !house && !hold;
+            look = camp ? bastion.look : house ? Commons.Look : hold ? Gaol.Look : aboard ? Cygnus.Of(floor) : deep ? Crypt.Look : Olympus.Of(floor);
+            throne = camp || house || hold || floor is Olympus.Floors or Crypt.Floor or Cygnus.Bridge;
             var luck = new System.Random(9100 + floor * 7919);
-            if (house) Sits(); else if (throne) Chamber(); else if (aboard) Berths(luck); else Maze(luck);
+            if (house) Sits(); else if (hold) Hides(); else if (throne) Chamber(); else if (aboard) Berths(luck); else Maze(luck);
+        }
+
+        /// <summary>The hold under Ulmira.</summary>
+        public readonly bool hold;
+        void Hides()
+        {
+            down = up = Gaol.Gate;
+            downWay = upWay = Vector3.forward;
+            var violet = new Color(0.62f, 0.34f, 1f);
+            foreach (float z in new[] { 9f, 22f, 38f, 52f }) foreach (float s in new[] { -1f, 1f }) glows.Add(new Glow { at = new Vector3(s * 14.6f, 4.2f, z), colour = look.vein, bright = 3.2f, reach = 17f });
+            glows.Add(new Glow { at = new Vector3(0f, 6.8f, 16f), colour = violet, bright = 3.0f, reach = 22f });
+            glows.Add(new Glow { at = new Vector3(0f, 6.8f, 42f), colour = violet, bright = 3.0f, reach = 22f });
+            // On what they came for
+            glows.Add(new Glow { at = Gaol.Stand + new Vector3(0f, 4.0f, -0.6f), colour = look.lamp, bright = 4.6f, reach = 11f });
+            glows.Add(new Glow { at = new Vector3(-15f, 3.6f, 55.6f), colour = new Color(1f, 0.82f, 0.62f), bright = 2.4f, reach = 10f });
         }
 
         // ------------------------------------------------------------ which way it goes
@@ -308,7 +324,7 @@ namespace Nostravector
                 p.x = t.at.x + dx / d * close; p.z = t.at.z + dz / d * close;
             }
             p.y = 0f;
-            return house ? Commons.Inside(p, wide, lobby) : throne ? InChamber(p, wide) : InCells(p, wide + Skirt);
+            return house ? Commons.Inside(p, wide, lobby) : hold ? Gaol.Inside(p, wide, true) : throne ? InChamber(p, wide) : InCells(p, wide + Skirt);
         }
 
         Vector3 InChamber(Vector3 p, float wide)
@@ -385,6 +401,7 @@ namespace Nostravector
         {
             if (camp) return 60f;
             if (house) return Commons.High;
+            if (hold) return Gaol.High;
             if (aboard && !throne) return Brow + 1.5f * Mathf.Clamp01(ToWall(x, z) / 2.4f);
             if (!throne) { float u = Mathf.Clamp01(ToWall(x, z) / 8f); return Brow + 4.2f * u * (2f - u); }
             float r = new Vector2(x - Centre.x, z - Centre.z).magnitude;
@@ -395,6 +412,7 @@ namespace Nostravector
         public bool Sees(Vector3 a, Vector3 b)
         {
             if (house) return true;
+            if (hold) return Gaol.Sees(a, b);
             if (throne) return !shut || a.z > Gate.z == b.z > Gate.z;
             float far = (b - a).magnitude;
             int n = Mathf.CeilToInt(far / 0.8f);

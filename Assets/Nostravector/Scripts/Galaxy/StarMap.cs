@@ -18,6 +18,8 @@ namespace Nostravector
         /// <summary>How near a press has to be to a star, and how far a finger may slip while it presses.</summary>
         const float Near = 26f, Slip = 8f;
         const int Names = 40;
+        /// <summary>A realm with fewer systems than this has its name under its star, and only from close by.</summary>
+        const int Empire = 5;
         static readonly Color32 Deep = new Color32(1, 1, 4, 255), Marked = new Color32(199, 180, 255, 255), Home = new Color32(159, 230, 255, 255), Ember = new Color32(255, 207, 138, 255);
 
         class Star { public StarSystem system; public Vector2 at; public Color32 colour; public Color32? banner; }
@@ -43,6 +45,9 @@ namespace Nostravector
         readonly VisualElement sky = new VisualElement { pickingMode = PickingMode.Ignore };
         readonly List<Label> names = new List<Label>();
         readonly List<Star> stars;
+        /// <summary>The realms of the moment: the name, the colour, how many systems, and the star in the thick of them.</summary>
+        readonly List<(string name, Color32 colour, int many, Vector2 at)> realms = new List<(string, Color32, int, Vector2)>();
+        readonly List<Label> banners = new List<Label>();
         readonly Dictionary<int, Vector2> fingers = new Dictionary<int, Vector2>();
         Star chosen;
         Vector2 middle;
@@ -53,7 +58,33 @@ namespace Nostravector
         public void Recolour(int chapter)
         {
             foreach (var s in stars) s.banner = Galaxy.Banner(s.system.Flag(chapter));
-            sky.MarkDirtyRepaint();
+            Realms(chapter);
+            Show();
+        }
+
+        /// <summary>Who there is, and where their name goes: over the star that has the most of their others around it.</summary>
+        void Realms(int chapter)
+        {
+            const float Around = 0.16f;
+            realms.Clear();
+            foreach (var realm in stars.Where(s => s.banner.HasValue).GroupBy(s => Galaxy.Realm(s.system.Flag(chapter))))
+            {
+                var those = realm.ToList();
+                var heart = those.OrderByDescending(s => those.Count(o => (o.at - s.at).sqrMagnitude < Around * Around)).First();
+                // Not the star itself but the middle of what is around it
+                var near = those.Where(o => (o.at - heart.at).sqrMagnitude < Around * Around).ToList();
+                realms.Add((realm.Key, those[0].banner.Value, those.Count, near.Aggregate(Vector2.zero, (sum, o) => sum + o.at) / near.Count));
+            }
+            realms.Sort((a, b) => b.many.CompareTo(a.many));
+            while (banners.Count < realms.Count)
+            {
+                var name = new Label { pickingMode = PickingMode.Ignore, enableRichText = false };
+                name.AddToClassList("stars__name");
+                name.style.letterSpacing = 2f;
+                name.style.unityTextAlign = TextAnchor.MiddleCenter;
+                banners.Add(name);
+                Add(name);
+            }
         }
 
         public StarMap(int chapter)
@@ -73,6 +104,7 @@ namespace Nostravector
                 names.Add(name);
                 Add(name);
             }
+            Realms(chapter);
             RegisterCallback<GeometryChangedEvent>(_ => Show());
             RegisterCallback<PointerDownEvent>(e =>
             {
@@ -158,6 +190,31 @@ namespace Nostravector
             sky.MarkDirtyRepaint();
             var taken = new List<Rect>();
             int used = 0;
+            for (int i = 0; i < banners.Count; i++)
+            {
+                var label = banners[i];
+                bool on = false;
+                if (i < realms.Count && zoom < Named && (realms[i].many >= Empire || zoom >= 1.6f))
+                {
+                    var r = realms[i];
+                    string called = r.name.ToUpperInvariant();
+                    var p = Place(r.at);
+                    float wide = called.Length * 11f + 12f;
+                    // Under a single star, whose own name stands beside it; and where another name is already, a line further
+                    foreach (float down in r.many < Empire ? new[] { 22f, 40f, -26f } : new[] { 0f, -24f, 24f, -46f, 46f })
+                    {
+                        var room = new Rect(p.x - wide * 0.5f, p.y + down - 9f, wide, 18f);
+                        if (!InView(p, 0f) || taken.Exists(o => o.Overlaps(room))) continue;
+                        taken.Add(room);
+                        label.text = called;
+                        label.style.left = room.x; label.style.top = room.y; label.style.width = wide;
+                        label.style.color = Color.Lerp(r.colour, Color.white, 0.18f);
+                        on = true;
+                        break;
+                    }
+                }
+                label.style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
+            }
             foreach (var s in stars.Where(s => s == chosen || s.system.charted || zoom >= Named || s.system.id == him).OrderBy(s => s == chosen || s.system.id == him ? 0 : s.system == Here ? 1 : s.system.charted ? 2 : 3))
             {
                 if (used == Names) break;

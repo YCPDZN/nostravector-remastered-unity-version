@@ -332,6 +332,7 @@ namespace Nostravector
             float toShip = Vector3.ProjectOnPlane((Vector3)(float3)(shipAt - here) - Quaternion.Inverse(transform.rotation) * feet, up).magnitude;
             var find = on.land != null && height < 1f && !swims ? on.land.Near(up, 3.4f) : null;
             if (find != null) { offer = $"Dig out {find.many} {Items.Called(find.id)}"; does = () => Dig(find); }
+            else if (toShip < 13f && Overrun) { offer = $"Go aboard. The Catharsis are in the {Ship.name}"; does = () => StartCoroutine(Boards(99, "ramp")); }
             else if (toShip < 13f) { offer = $"Take off in the {Ship.name}"; does = () => StartCoroutine(Rise()); }
             if (find == null && Beside() is ResidentAgent near) { offer = $"Talk to {Speech.Name(near.who.look.callsign)}"; does = () => StartTalking(near); }
             else if (find == null && Ship.number != Decks.Pod && AtRamp(up)) { offer = $"Go aboard the {Ship.name}"; does = () => StartCoroutine(Boards(99, "ramp")); }

@@ -27,6 +27,8 @@ namespace Nostravector
         /// <summary>Seconds of silence between two tracks.</summary>
         static readonly Vector2 Silence = new Vector2(9f, 25f);
         AudioClip[] tracks, next, before;
+        /// <summary>Songs that have only just joined the others. One of them comes first.</summary>
+        AudioClip[] fresh;
         readonly List<AudioClip> waiting = new List<AudioClip>();
         float quiet;
         float nextLevel, levelBefore, held = 1f;
@@ -36,7 +38,7 @@ namespace Nostravector
 
         void Awake()
         {
-            if (Instance != null) { Instance.before = null; Instance.Change(Tracks, musicLevel); Destroy(gameObject); return; }
+            if (Instance != null) { Instance.before = null; Instance.Fighting = false; Instance.Change(Tracks, musicLevel); Destroy(gameObject); return; }
             Instance = this;
             DontDestroyOnLoad(gameObject);
 
@@ -58,6 +60,7 @@ namespace Nostravector
             if (waiting.Count == 0)
             {
                 waiting.AddRange(tracks.OrderBy(_ => Random.value));
+                if (fresh != null) { int first = waiting.FindIndex(c => fresh.Contains(c)); if (first > 0) { waiting.Insert(0, waiting[first]); waiting.RemoveAt(first + 1); } fresh = null; }
                 if (waiting.Count > 1 && waiting[0] == musicSource.clip) { waiting.Add(waiting[0]); waiting.RemoveAt(0); }
             }
             musicSource.clip = waiting[0];
@@ -74,6 +77,20 @@ namespace Nostravector
             nextLevel = level;
         }
 
+        /// <summary>Songs that take turns with those of the scene from now on. If they do already, nothing is interrupted.</summary>
+        public void Join(AudioClip[] more)
+        {
+            more = more.Where(c => c != null).ToArray();
+            if (more.Length == 0) return;
+            AudioClip[] With(AudioClip[] those) => those.Union(more).ToArray();
+            if (Fighting) { after = With(after); return; }
+            if (before != null) { before = With(before); return; }
+            var all = With(next ?? tracks);
+            if (all.SequenceEqual(tracks)) { next = null; return; }
+            fresh = more;
+            Change(all, next != null ? nextLevel : musicLevel);
+        }
+
         /// <summary>Other music for as long as it takes. Unhaunt brings back what the scene plays.</summary>
         public void Haunt(AudioClip theme, float level) { if (theme != null) Haunt(new[] { theme }, level); }
 
@@ -81,6 +98,7 @@ namespace Nostravector
         public void Haunt(AudioClip[] themes, float level)
         {
             if (themes.Length == 0) return;
+            if (Fighting) { if (before == null) (before, levelBefore) = (after, levelAfter); (after, levelAfter) = (themes, level); return; }
             if (before == null) (before, levelBefore) = next != null ? (next, nextLevel) : (tracks, musicLevel);
             Change(themes, level);
         }
@@ -91,8 +109,25 @@ namespace Nostravector
         public void Unhaunt()
         {
             if (before == null) return;
-            Change(before, levelBefore);
+            if (Fighting) (after, levelAfter) = (before, levelBefore); else Change(before, levelBefore);
             before = null;
+        }
+
+        /// <summary>The song of a fight is on. It is as loud as it is, whatever the scene around it does with its own music.</summary>
+        public bool Fighting { get; private set; }
+        AudioClip[] after;
+        float levelAfter;
+
+        /// <summary>"The Catharsis Are Here", for as long as somebody fights one of their bosses, or residents who are sworn to them. Said every frame.</summary>
+        public void Catharsis(bool here)
+        {
+            if (here == Fighting) return;
+            if (!here) { Fighting = false; Change(after, levelAfter); return; }
+            var theme = Resources.Load<AudioClip>("Music/Catharsis");
+            if (theme == null) return;
+            (after, levelAfter) = next != null ? (next, nextLevel) : (tracks, musicLevel);
+            Change(new[] { theme }, 0.8f);
+            Fighting = true;
         }
 
         public void FadeMusic(float target, float seconds)
@@ -118,7 +153,7 @@ namespace Nostravector
 
         void Update()
         {
-            fade = Mathf.MoveTowards(fade, fadeTarget, fadeSpeed * Time.unscaledDeltaTime);
+            fade = Mathf.MoveTowards(fade, Fighting ? 0.75f : fadeTarget, (Fighting ? Mathf.Max(fadeSpeed, 1.4f) : fadeSpeed) * Time.unscaledDeltaTime);
             // The first frame of a scene is a long one. It should not swallow the fade.
             held = Mathf.MoveTowards(held, next != null ? 0f : 1f, Mathf.Min(Time.unscaledDeltaTime, 0.05f) / Handover);
             if (next != null && held <= 0f)

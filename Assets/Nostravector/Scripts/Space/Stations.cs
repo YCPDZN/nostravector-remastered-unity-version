@@ -137,7 +137,7 @@ namespace Nostravector
             other = Items.Hex(Lights[luck.Next(Lights.Length)]);
         }
         /// <summary>Whose it is now. The realm is that of the people who built it.</summary>
-        public string Flies => kind == Kind.Den ? realm : Galaxy.Realm(kind == Kind.Outpost ? world.Flag(3) : system.Flag(3)) is { Length: > 0 } now ? now : realm;
+        public string Flies => kind == Kind.Den ? realm : Galaxy.Realm(kind == Kind.Outpost ? world.Flag(Galaxy.Now) : system.Flag(Galaxy.Now)) is { Length: > 0 } now ? now : realm;
         /// <summary>0 to 3: how likely it is that somebody jumps on a ship here.</summary>
         public int Danger => kind == Kind.Den ? 3 : Array.IndexOf(Moods, mood);
         /// <summary>The ships on its pads.</summary>
