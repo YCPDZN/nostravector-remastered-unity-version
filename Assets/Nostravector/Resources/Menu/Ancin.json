@@ -1,0 +1,88 @@
+{
+ "general": [
+  "Good evening. Do sit down. This will not take long. It is already done.",
+  "I put you in Antarctica. I have been meaning to ask: was it cold?",
+  "Everything I ever promised, I delivered. Nobody read the small print.",
+  "Hawthorne wanted to own the world. I only wanted it signed over.",
+  "Two years, and not one of them noticed you were missing. I gave the speech myself. It was very moving.",
+  "The Federation has never been so orderly. You should see the paperwork.",
+  "I do not raise my voice. I have never had to.",
+  "You were useful, wanderer. You put down my dog for me.",
+  "They still call me Mister President. I have grown fond of it.",
+  "You keep looking for a monster. There is only a desk, and a man behind it.",
+  "Every seat at my table is taken. Yours was never real.",
+  "I shook every hand in this system. It told me where to cut.",
+  "Burning is only another way of clearing the ground. I built New London on rubble. I can do it again.",
+  "They asked me to choose between peace and power. I asked them why they thought there was a difference.",
+  "Carax was the capital of the Grek. The view is better now.",
+  "You won a war for me. I sent flowers.",
+  "I do answer to somebody. You would not enjoy meeting him.",
+  "The Commons voted. It always votes. That is what it is for.",
+  "Come home, wanderer. I kept your file open. I keep all of them open.",
+  "Hope is a line in a budget. I cut it.",
+  "I watched your ship come apart from the bridge of mine. It was quieter than I expected.",
+  "You think I was corrupted. That is kind of you. No. I was asked, and I said yes.",
+  "Humanity will outlive every one of its enemies. I have arranged for it to have only one friend.",
+  "Do not take it personally. I never have."
+ ],
+ "orion": [
+  "The Grand Imperarch hates you more than I ever could. I find that very convenient.",
+  "Mascar does not read what I give him to sign. He only asks where you are."
+ ],
+ "races": [
+  {
+   "species": "Human",
+   "lines": [
+    "You are my own kind. I want you to know that I did think about that, briefly.",
+    "I have a birth certificate with your name on it. I also have the other one.",
+    "Humanity first. I meant every word. I simply never said what came second.",
+    "You voted for me, I believe. Thank you."
+   ]
+  },
+  {
+   "species": "Chompy",
+   "lines": [
+    "Your Emperor writes to me every week. I have a drawer for it.",
+    "The Chompy broke once, for one young prince. I am very patient, and there are so many princes.",
+    "Karribassa rebuilt itself beautifully. I do admire good timber.",
+    "Do give my regards to Aridaxx. I shall be there in person before long."
+   ]
+  },
+  {
+   "species": "Erisian",
+   "lines": [
+    "A billion years of patience. I managed with forty.",
+    "Eris fell to one sister with a grudge. I took notes.",
+    "Your Matriarch signed my treaty. She has lovely handwriting.",
+    "It is cold where you come from. Then you will not mind what comes next."
+   ]
+  },
+  {
+   "species": "Grek",
+   "lines": [
+    "Your crown jewel hangs over a black hole. I have always wanted to see it from the inside.",
+    "The Grek trusted Am-Grek to guard the door. I only had to knock.",
+    "Malana is the last of your worlds. I am saving it.",
+    "You tended your worlds like gardens. So did I. Then I harvested."
+   ]
+  },
+  {
+   "species": "Taredesiban",
+   "lines": [
+    "Your Consul calls it a republic. I called mine one too.",
+    "You pray to a light. I have an arrangement with the dark. Mine answers.",
+    "Timpur Prime sent an ambassador. He was very brave about it.",
+    "There is room for Taredesiba in my Federation. There is a form."
+   ]
+  },
+  {
+   "species": "Oilkoumene",
+   "lines": [
+    "You had an empire once, and eleven kings who would not pay. I always pay.",
+    "A dragon. I was told your people were finished. I do dislike loose ends.",
+    "Obra-Spira fell in a night. I am told the sky was lovely.",
+    "You remember everything, they say. Then remember that I asked politely."
+   ]
+  }
+ ]
+}

@@ -373,7 +373,13 @@ namespace Nostravector
             [Species.Chompy] = ("steca", "Here is Aridaxx, where you were born, the heart of the Chompy Empire. And here, a long way from it, Archiostal, where you slept."),
             [Species.Grek] = ("malana", "Here is Malana, where you were born. And here, circling above it, Archiostal, where you slept. You never truly left home."),
             [Species.Oilkoumene] = ("tamez", "Here is Tamez Prime, where you were born. And here, a long way from it, Archiostal, where you slept."),
-            [Species.Taredesiban] = ("g471", "Here is Timpur Prime, out at the far edge of the galaxy, where you were born. And here, a long way from it, Archiostal, where you slept.")
+            [Species.Taredesiban] = ("g471", "Here is Timpur Prime, out at the far edge of the galaxy, where you were born. And here, a long way from it, Archiostal, where you slept."),
+            // These four are not in the browser game
+            [Species.Hamadalian] = ("sol", "Here is Mars, in the light of Sol, where you were born. It still had seas when your people came to it. And here, a short jump away, Archiostal, where you slept."),
+            [Species.Grob] = ("steca", "Here is Steca, where you were born, and where your people were broken. And here, a long way from it, Archiostal, where you slept."),
+            [Species.Conqrix] = ("steca", "Here is Steca, where you were born, with its blue plains and its red rivers. It was yours before it was anybody\u2019s empire. And here, a long way from it, Archiostal, where you slept."),
+            // Their world is on no chart
+            [Species.Minotaurus] = (null, "Mintropolis, where you were born, is on no chart, not even mine. But here is Sol, which took you in. And here, a short jump away, Archiostal, where you slept.")
         };
         IEnumerable<(string, string)> Shows_()
         {

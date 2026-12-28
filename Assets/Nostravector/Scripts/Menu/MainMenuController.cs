@@ -473,12 +473,12 @@ namespace Nostravector
             var wanted = !stage.FrontView || next == settingsPanel ? behind : Backdrop.Ridge;
             bool cut = wanted != Backdrop.Ridge || nightmare.On || imperarch.On || zark.On || alone.On;
             Stand(wanted);
-            // The evil and the Catharsis have the same music, and so has whoever has lost everybody
+            // The evil and the Catharsis have the same music. Whoever has lost everybody has his own
             if (behind is not (Backdrop.Villain or Backdrop.Zark or Backdrop.Alone)) nightmare.Forget();
             if (cut) menuCamera.Cut(shot); else menuCamera.Move(shot);
         }
 
-        /// <summary>What is behind the main menu: the ridge, Thomas Hawthorne in Chapter III, at his height and then at his lowest, Orion Mascar after him, Lord Zark in Chapter IV after the ambush, or, in any chapter, the dark of somebody who has turned to evil.</summary>
+        /// <summary>What is behind the main menu: the ridge, Thomas Hawthorne in Chapter III, at his height and then at his lowest, Orion Mascar after him, Darius Ancin in Chapter IV after the ambush, or, in any chapter, the dark of somebody who has turned to evil.</summary>
         enum Backdrop { Ridge, Hawthorne, Alone, Zark, Villain }
 
         Backdrop Behind

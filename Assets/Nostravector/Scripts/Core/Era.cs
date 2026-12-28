@@ -5,12 +5,12 @@ namespace Nostravector
 {
     /// <summary>
     /// What the age looks like. After the ambush in Chapter IV two years go by, and when they are over the galaxy belongs to the Catharsis:
-    /// Lord Zark holds the world on the main menu, Terra Imperia is filed under the Catharsis, and everything that is written or can be pressed
+    /// Darius Ancin holds the world on the main menu, Terra Imperia is filed under the Catharsis, and everything that is written or can be pressed
     /// is blood red. From Chapter V on the player chooses, in the settings.
     /// </summary>
     public static class Era
     {
-        /// <summary>Tools > Nostravector > Preview Zark's menu, and the same with Orion Mascar among them.</summary>
+        /// <summary>Tools > Nostravector > Preview Chapter IV's menu, and the same with either Orion Mascar among them.</summary>
         public const string Preview = "Nostravector.ZarkPreview", PreviewOrion = "Nostravector.ZarkOrionPreview", PreviewReigns = "Nostravector.OrionReignsPreview";
 
         /// <summary>Tools > Nostravector > Preview everybody who leaves Terra Imperia.</summary>
@@ -40,15 +40,22 @@ namespace Nostravector
 
         /// <summary>
         /// He is the Grand Imperarch: from the day Thomas Hawthorne falls, for as long as he is left alive. In Chapter III he holds the main menu then, and from
-        /// Chapter IV on he stands beside Lord Zark, because what is left of Terra Imperia belongs to the Catharsis.
+        /// Chapter IV on he stands with the Catharsis, because what is left of Terra Imperia belongs to the Catharsis.
         /// </summary>
         public static bool OrionReigns(ExpeditionSave save) => OrionVengeful(save) && (Set(PreviewReigns) || save.station.OrionReigns || Skipped(save));
 
         /// <summary>Darius Ancin stands with the Catharsis, for as long as Chapter IV lasts. Before and after that his file is with the leaders.</summary>
         public static bool AncinTurned(ExpeditionSave save) => Skipped(save) && Chapter(save) == 4;
 
-        /// <summary>What is left of Thomas Hawthorne does not show himself yet: not beside Lord Zark, and not in the Nostrapedia. It comes back much later in the story.</summary>
-        public static readonly bool HawthorneBack = false;
+        /// <summary>
+        /// Lord Zark does not show himself until much later in the story: Darius Ancin holds the world on the main menu of Chapter IV. People do speak of him.
+        /// With this he is on the menu again, and Taravesh, Tajiri Juko, Draven and what is left of Thomas Hawthorne with him. Their files, and his, are
+        /// redacted until they have been met, one by one (StationProgress.met).
+        /// </summary>
+        public static readonly bool ZarkBack = false;
+
+        /// <summary>What is left of Thomas Hawthorne comes back with him.</summary>
+        public static readonly bool HawthorneBack = ZarkBack;
 
         /// <summary>They have betrayed Terra Imperia, and their file is with the companions.</summary>
         public static bool Left(ExpeditionSave save, string who) => Set(PreviewLeft) || (save?.station?.Left(who) ?? false);

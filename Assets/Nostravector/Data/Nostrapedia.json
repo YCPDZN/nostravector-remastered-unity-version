@@ -1151,6 +1151,7 @@
           "title": "The Prime Evil · master of the Catharsis",
           "chapter": 4,
           "when": "after",
+          "until": "zark",
           "stance": "Corruption for its own sake. Zark keeps no promises, follows no law and is never satisfied by any amount of ruin.",
           "facts": [
             {
@@ -1306,7 +1307,7 @@
           "title": "Grand Imperarch · the Catharsis",
           "chapter": 4,
           "when": "after",
-          "needs": "hawthorne-back",
+          "until": "hawthorne",
           "stance": "Something has changed. Terra Imperia’s own records no longer agree on what he is.",
           "facts": [
             {
@@ -1394,6 +1395,7 @@
           "title": "Disciple of Sevirrus · the Catharsis",
           "chapter": 4,
           "when": "after",
+          "until": "draven",
           "stance": "Ruin in his master’s image. Draven answers to no law and no throne, only to a prince who stopped existing three hundred years ago, and to that prince’s old master.",
           "facts": [
             {
@@ -1443,6 +1445,7 @@
           "title": "Heir of the Juko Zaibatsu · the Catharsis",
           "chapter": 4,
           "when": "after",
+          "until": "tajiri",
           "stance": "He was almost a god once, and he remembers exactly how it felt. He also remembers who took it from him.",
           "facts": [
             {
@@ -1498,6 +1501,7 @@
           "title": "High Priest of Zark",
           "chapter": 4,
           "when": "after",
+          "until": "taravesh",
           "stance": "He used to keep the light in the spire. He knows every prayer to Archamus by heart, and says them backwards now.",
           "facts": [
             {

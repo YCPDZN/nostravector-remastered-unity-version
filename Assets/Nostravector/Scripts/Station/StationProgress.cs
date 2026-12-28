@@ -81,6 +81,12 @@ namespace Nostravector
         public int pontifexHunts, sisterHunts;
         /// <summary>The choices that will be remembered, by the names in Core/Fate.cs.</summary>
         public List<string> chosenWell = new List<string>(), chosenBadly = new List<string>();
+        /// <summary>
+        /// Whom of the Catharsis they have stood face to face with, which opens their file in the Nostrapedia: "taravesh", "tajiri", "hawthorne", "draven" and "zark".
+        /// Nothing in the story does that yet. Taravesh in white, in Chapter III, does not count, and neither does Thomas Hawthorne while he was a man.
+        /// </summary>
+        public List<string> met = new List<string>();
+        public void Meets(string who) { if (!met.Contains(who)) met.Add(who); }
         /// <summary>Chapter III: Thomas Hawthorne is dead, and the ridge is behind the main menu again. NightmareDirector.cs sets it.</summary>
         public bool hawthorneBeaten;
         /// <summary>

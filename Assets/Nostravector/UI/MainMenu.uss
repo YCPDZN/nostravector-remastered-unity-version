@@ -1167,28 +1167,48 @@
 }
 
 /* ---------- Lord Zark's menu, in Chapter IV. */
-.imperarch--zark .imperarch__line {
-    color: rgb(255, 78, 62);
+.imperarch__box {
+    position: absolute;
+    left: 53%;
+    width: 41%;
+    bottom: 10.5%;
+    padding: 12px 26px 12px 26px;
     background-color: rgba(12, 1, 2, 0.58);
-    top: 75%;
-    padding-bottom: 46px;
+    border-radius: 18px;
 }
 
-/* Inside the line's own box, so it is always right under the words. */
+.imperarch--zark .imperarch__line,
 .imperarch--zark .imperarch__name {
+    position: relative;
     left: 0;
+    top: 0;
+    bottom: 0;
     width: 100%;
-    bottom: 12px;
+    padding: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.imperarch--zark .imperarch__line {
+    color: rgb(255, 78, 62);
+}
+
+.imperarch--zark .imperarch__name {
+    margin-top: 6px;
     color: rgb(255, 138, 126);
 }
 
+.touch .imperarch__box {
+    bottom: 11%;
+    padding: 6px 16px 6px 16px;
+}
+
 .touch .imperarch--zark .imperarch__line {
-    top: 72%;
-    padding-bottom: 30px;
+    top: 0;
+    padding: 0;
 }
 
 .touch .imperarch--zark .imperarch__name {
-    bottom: 8px;
+    margin-top: 3px;
 }
 
 /* ---------- making a resident, in the pause menu */

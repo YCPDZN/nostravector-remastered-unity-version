@@ -19,7 +19,8 @@ namespace Nostravector
             [Tooltip("The file stays redacted until the save reaches this chapter.")] public int chapter = 1;
             public WandererBody body;
             [Tooltip("before: only until the two years of Chapter IV are over. after: only from then on. Empty for always.")] public string when;
-            [Tooltip("orion: only if Orion Mascar was killed after his son. orion-loyal, orion-vengeful and orion-reigns: he is their friend; his son is dead and he serves Hawthorne; he is the Grand Imperarch himself. hawthorne-reigns: until then. gareth and gareth-turned: Gareth Williams, before and after he has become a villain. left-james: only once James Brown has left Terra Imperia, and stays-james: only until then; the same for tigris, malia, croxian and silas. ancin-turned: Darius Ancin while he is with the Catharsis, and ancin-loyal at any other time. hawthorne-back: not until Era.HawthorneBack is set. Empty for always.")] public string needs;
+            [Tooltip("orion: only if Orion Mascar was killed after his son. orion-loyal, orion-vengeful and orion-reigns: he is their friend; his son is dead and he serves Hawthorne; he is the Grand Imperarch himself. hawthorne-reigns: until then. gareth and gareth-turned: Gareth Williams, before and after he has become a villain. left-james: only once James Brown has left Terra Imperia, and stays-james: only until then; the same for tigris, malia, croxian and silas. ancin-turned: Darius Ancin while he is with the Catharsis, and ancin-loyal at any other time.HawthorneBack is set. Empty for always.")] public string needs;
+            [Tooltip("The file also stays redacted until this one has been met: StationProgress.met. Empty for always.")] public string until;
             public string stance;
             public Fact[] facts = Array.Empty<Fact>();
             public string[] text = Array.Empty<string>();
@@ -51,7 +52,6 @@ namespace Nostravector
                 "hawthorne-reigns" => !Era.OrionReigns(save),
                 "ancin-loyal" => !Era.AncinTurned(save),
                 "ancin-turned" => Era.AncinTurned(save),
-                "hawthorne-back" => Era.HawthorneBack,
                 "gareth" => !turned,
                 "gareth-turned" => turned,
                 _ when needs.StartsWith("left-") => Era.Left(save, needs.Substring(5)),
@@ -63,8 +63,9 @@ namespace Nostravector
 
         public static string Name(Section section, ExpeditionSave save) => !string.IsNullOrEmpty(section.later) && Era.Skipped(save) ? section.later : section.title;
 
-        public bool IsOpen(Entry entry, int chapter) => declassifyAll || chapter >= entry.chapter;
+        public bool IsOpen(Entry entry, ExpeditionSave save) => declassifyAll
+            || Era.Chapter(save) >= entry.chapter && (string.IsNullOrEmpty(entry.until) || (save?.station?.met.Contains(entry.until) ?? false));
 
-        public bool IsNamed(Section section, ExpeditionSave save) => !section.secret || Array.Exists(Of(section, save), e => IsOpen(e, Era.Chapter(save)));
+        public bool IsNamed(Section section, ExpeditionSave save) => !section.secret || Array.Exists(Of(section, save), e => IsOpen(e, save));
     }
 }

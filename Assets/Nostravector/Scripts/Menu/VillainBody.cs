@@ -222,19 +222,37 @@ namespace Nostravector
         }
 
         Vector3 Arm(string of, int joint) => bones[(joint == 0 ? "Arm_" : joint == 1 ? "Forearm_" : "Hand_") + of].position;
-        Vector3 Between() => (Arm("L", 0) + Arm("R", 0)) * 0.5f - transform.up * (0.56f * length) + transform.forward * (0.72f * length);
+        // Two halves are held a little higher and nearer, or the arms would have to be straight
+        Vector3 Between()
+        {
+            float half = Mathf.Clamp01(Apart / (0.27f * length));
+            return (Arm("L", 0) + Arm("R", 0)) * 0.5f - transform.up * (Mathf.Lerp(0.56f, 0.47f, half) * length) + transform.forward * (Mathf.Lerp(0.72f, 0.60f, half) * length);
+        }
 
         void Grasp(string of, float way)
         {
             var outward = transform.right * way;
             var from = Arm(of, 0);
+            if (Led) { Grips(of, outward); return; }
             var touch = (outward * 0.93f - transform.up * 0.34f - transform.forward * 0.12f).normalized;
-            var hand = World + outward * Apart + touch * (Size * (1f - 0.3f * Squeeze) + 0.05f * length) - transform.forward * (0.16f * length) - transform.up * (0.04f * length);
+            var hand = World + touch * (Size * (1f - 0.3f * Squeeze) + 0.05f * length) - transform.forward * (0.16f * length) - transform.up * (0.04f * length);
             float gone = way == side ? reaching : 0f;
             if (gone > 0f) hand = Vector3.Lerp(hand, from + (Watcher + (outward * 0.10f - transform.up * 0.16f) * body.Height - from).normalized * (length * 0.96f), gone);
             WorldGrip.Bend(bones["Arm_" + of], bones["Forearm_" + of], bones["Hand_" + of], outward, World, hand, Vector3.Lerp(outward * 0.8f - transform.up * 0.75f - transform.forward * 0.25f, outward * 0.3f - transform.up, gone), 1f - gone);
             // The palm turns up at whoever is watching.
             if (gone > 0f) { var wrist = bones["Hand_" + of]; wrist.rotation = Quaternion.AngleAxis(-55f * gone, transform.right) * wrist.rotation; }
+        }
+
+        /// <summary>His hands are fists, and they end well beyond the wrist: it is the fist that has to be at the world, under its outer edge.</summary>
+        void Grips(string of, Vector3 outward)
+        {
+            float half = Mathf.Clamp01(Apart / (0.27f * length));
+            var touch = (outward * Mathf.Lerp(0.90f, 0.84f, half) - transform.up * Mathf.Lerp(0.40f, 0.55f, half) - transform.forward * Mathf.Lerp(0.05f, 0.12f, half)).normalized;
+            var fist = World + outward * Apart + touch * (Size * (1f - 0.10f * Squeeze) + 0.035f * length);
+            var hint = outward * 1.2f - transform.up * 0.4f - transform.forward * 0.3f;
+            Transform upper = bones["Arm_" + of], fore = bones["Forearm_" + of], wrist = bones["Hand_" + of];
+            WorldGrip.Bend(upper, fore, wrist, outward, World, fist, hint, 0f);
+            WorldGrip.Bend(upper, fore, wrist, outward, World + outward * Apart, fist - (wrist.position - fore.position).normalized * (0.14f * length), hint, 1f);
         }
 
         // x leans ahead, y turns to their right, z hangs over to their left.

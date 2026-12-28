@@ -5,9 +5,11 @@ Written on 27 December 2026, and kept up to date part by part.
 ## What the user has said
 
 - Chapter IV is going to be a **significantly longer chapter**. The outline below is theirs, in their order.
-- Thomas Hawthorne's Catharsis form does not appear yet, neither beside Lord Zark nor in the Nostrapedia, and comes back much later. They will say when. The switch is `Era.HawthorneBack`.
+- Thomas Hawthorne's Catharsis form does not appear yet, and comes back much later, together with Lord Zark. They will say when.
 - If Croxian was killed and Orion Mascar is left alive, Orion is the **Grand Imperarch**: on the main menu of Chapter III and under Terra Imperia there, on the main menu of Chapter IV and under the Catharsis there (`Era.OrionReigns`). Ad-Nostra does not leave him standing outside: the town helps to drive him off (`Combat/Defenders.cs`).
 - Hawthorne's main menu in Chapter III has two states. At his height whoever still serves him stands there (`StationProgress.Guards`); at his lowest, after Silas's rebellion, it is only him, and he breaks the Earth in half (`HawthorneAlone.cs`). With Orion alive there is no ridge between Hawthorne's death and the time skip.
+- **Lord Zark does not appear until much later.** On the main menu of Chapter IV it is Darius Ancin who holds the world, alone or with Orion. When Zark comes, Taravesh, Tajiri Juko, Draven and Hawthorne's Catharsis form stand with him. They will say when. The switch is `Era.ZarkBack`.
+- The files of those four, and Zark's own, are redacted in the Nostrapedia until the player has met them. When a part of the story brings one of them face to face, call `save.station.Meets("taravesh")`, or `tajiri`, `hawthorne`, `draven`, `zark`.
 - In Chapter IV Darius Ancin is with the Catharsis (Lawful Evil), on the main menu and in the Nostrapedia. In every other chapter he is with the leaders.
 
 ## The outline of Chapter IV
@@ -44,7 +46,7 @@ Ask the user before building the part in question, not all at once:
 1. Sol is free, five jumps in the Nostra, something is aboard, the escape pod, the Nostra is lost (`SpaceNostra.cs`).
 2. Darius Ancin's betrayal, "CHAPTER IV" (`Betrayal.json`). `save.chapter` is 4 from here, and the party waits in `station.parted`.
 3. Adrift in the pod, the first landing, the wanderer dies, Archamus comes, "TO BE CONTINUED" (`Landfall.json`). `station.landfall` is set. Then the main menu.
-4. The two years while they slept (`Slept.json`), which set `station.timeSkip`: from then on Zark holds the main menu, and the Catharsis section is there. The game goes straight on from there.
+4. The two years while they slept (`Slept.json`), which set `station.timeSkip`: from then on Darius Ancin holds the main menu, and the Catharsis section is there. The game goes straight on from there.
 5. Waking on the bier in the gardens of Archiostal, and Am-Grek (`station.woken`). A little later the interface turns blood red and the voice without a name speaks (`station.nameless`, 11 when it is through). Archamus by the lake: the meeting, the galaxy over his hand, the Jewel (`archMet`, `archShown`, `jewelGiven`).
 6. The Vengeful Mascar, a side quest, for whoever killed Croxian (`station.mascar`, in `Core/Vengeance.cs`; when, in `StationProgress.Avenged`). It opens in Chapter III once the War of Restoration is called, as in the browser, is silent from the loss of the Nostra until they wake, and stays open in Chapters IV and V until he is dead. In Chapter III his level follows theirs (`Taunts.LevelFor`). He waits at his house on the road outside Ad-Nostra, in the open world, as the user asked: on foot, then in the Mascar Frame, then in space, where he takes a system every 75 seconds, though never the one the player is in. Moves, words, voices and both songs are the browser game's. He looks like the companion Orion, as the user asked, not in the crimson of the browser. Killing him is one of the choices that count.
 7. **Nothing yet after that.** The goal says to find Josiah Williams II on Earth. Next is part 4, Josiah.

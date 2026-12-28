@@ -77,7 +77,16 @@ Shader "Nostravector/Split World"
                     float3 p = eye + way * far;
                     float r = length(p) * 2.0;
                     // The face lies in front of the shell behind it, and so nothing that is behind the half shows through
-                    if (r > 1.0) { p = i.at; r = 1.0; } else depth = Depth(p);
+                    if (r > 1.0)
+                    {
+                        // Past the jagged rim: as near as the ball itself, or an arm behind it would show through
+                        float mid = -dot(eye, way), in_ = mid - sqrt(max(0.0, mid * mid - dot(eye, eye) + 0.25));
+                        float3 skin = eye + way * in_;
+                        // Where there is still ground in front of it, that is what is seen
+                        if (Seam(normalize(skin)) * _Side < 0.0) depth = Depth(skin + way * 0.03);      // under the other half, while it is whole
+                        p = i.at; r = 1.0;
+                    }
+                    else depth = Depth(p);
                     float veins = NVFbm(p * 13.0 + float3(0.0, t * 0.10, 0.0), 4), fine = NVFbm(p * 34.0 - t * 0.06, 3);
                     r += 0.07 * (veins - 0.47);
                     half3 c = half3(4.2, 2.1, 0.62);
