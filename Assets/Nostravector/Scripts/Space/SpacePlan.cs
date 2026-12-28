@@ -101,8 +101,19 @@ namespace Nostravector
             else { int n = asked_++ % EchoAgain.Length; yield return (EchoAgain[n], at + (first.Length + n + 1)); }
         }
 
-        /// <summary>The recording of what Tigris or Silas Brennan says on the way, or null if it is not theirs.</summary>
+        /// <summary>What MC Irie talks about on the road.</summary>
+        static readonly string[] IrieChats =
+        {
+            "Mi bring di sound system inna mi head. No light bill, no neighbour a complain.",
+            "Yuh know seh space nuh have no echo? A di worst venue mi ever play.",
+            "Every hero need a entrance. Next door we kick down, gimme two second fi announce yuh.",
+            "Mi mother seh fi find a real job. Mi tell har: mama, mi a hype man fi di end a di world.",
+            "Wah yuh do pon dis road, mi a write it. One day dem a go sing it inna The Salt Lantern."
+        };
+
+        /// <summary>The recording of what Tigris, Silas Brennan or MC Irie says on the way, or null if it is not theirs.</summary>
         static string OfPlan(string text) => Array.IndexOf(TigrisChats, text) is int t and >= 0 ? "Plan/Tigris_" + (TigrisSays.Length + t + 1)
+            : Array.IndexOf(IrieChats, text) is int m and >= 0 ? "Companions/Irie_Chat_" + (m + 1)
             : Array.IndexOf(SilasChats, text) is int s and >= 0 ? "Plan/Silas_" + (SilasSays.Length + s + 1) : null;
 
         /// <summary>One of the two who could not stay with them in Chapter III, and does now: from where they stand.</summary>

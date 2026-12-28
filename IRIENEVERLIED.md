@@ -62,7 +62,7 @@ Ask the user before building the part in question, not all at once:
 
 ## Still open
 
-- Lines for the plan that have no recording. They are shown as text until these files are there: `Resources/Irie/Back_4` to `Back_8` and `Back_5B` (if Tigris is dead), `Resources/Plan/Tigris_1` to `11`, `Echo_1` to `9`, `Silas_1` to `11`, all .mp3. The words are in `Ferry/Affairs.cs` (`IrieAgain`, `WithoutTigris`) and `Space/SpacePlan.cs`.
+- Lines for the plan that have no recording. They are shown as text until these files are there: `Resources/Irie/Back_4` to `Back_8` and `Back_5B` (if Tigris is dead), `Resources/Plan/Tigris_1` to `12`, `Echo_1` to `9`, `Silas_1` to `12`; as companions `Resources/Companions/Tigris_` and `Silas_` with `Order_1` to `6`, `Hero_1` to `5` and `Villain_1` to `5`, and for MC Irie `Irie_Order_1` to `6`, `Irie_Hero_1`, `3`, `4`, `Irie_Villain_1`, `3`, `4`, `5` and `Irie_Chat_1` to `5`. All .mp3. The words are in `Ferry/Affairs.cs` (`IrieAgain`, `WithoutTigris`) and `Space/SpacePlan.cs`.
 - Malia's scene and the plan have been tested and drawn with stand-ins, never watched in Unity: Tools > Nostravector > MC Irie's plan.
 - The fights with Orion Mascar have only been played by a bot, never watched in Unity: Tools > Nostravector > The vengeful Mascar. How hard he hits and how long he lasts are at the top of `MascarFight.cs` (`Afoot_`, `Hull_`, `Blow`, `Shot`).
 - The last version of `Landfall.json` (Archamus no longer bows, so his staff stays whole) has not been watched in Unity.
