@@ -57,6 +57,18 @@ namespace Nostravector
         public void Notice(string small, string big, float seconds, string below)
         {
             Notice(small, big, seconds);
+            if (noticeNote == null)
+            {
+                // On Earth, where the style sheet of space is not there
+                noticeNote = new Label { pickingMode = PickingMode.Ignore };
+                noticeNote.AddToClassList("notice__small");
+                noticeNote.style.fontSize = Mobile.On ? 16f : 20f;
+                noticeNote.style.letterSpacing = 1f;
+                noticeNote.style.marginTop = 10f;
+                noticeNote.style.maxWidth = 900f;
+                noticeNote.style.whiteSpace = WhiteSpace.Normal;
+                notice.Add(noticeNote);
+            }
             noticeNote.text = below;
             noticeNote.style.display = string.IsNullOrEmpty(below) ? DisplayStyle.None : DisplayStyle.Flex;
         }
