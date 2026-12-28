@@ -28,10 +28,12 @@ namespace Nostravector
 
         readonly HashSet<string> fallen = new HashSet<string>();
         string him = "";
+        int rank;
         static readonly Color32 Crimson = new Color32(255, 58, 70, 255);
         /// <summary>The systems that Orion Mascar has taken get a red ring, and he himself a mark and a name.</summary>
-        public void Conquest(ICollection<string> taken, string where)
+        public void Conquest(ICollection<string> taken, string where, int level)
         {
+            rank = level;
             fallen.Clear();
             if (taken != null) fallen.UnionWith(taken);
             him = where ?? "";
@@ -161,7 +163,7 @@ namespace Nostravector
                 if (used == Names) break;
                 var p = Place(s.at);
                 if (!InView(p, 0f)) continue;
-                string called = s.system.id == him ? $"{s.system.name}  \u00b7  Orion Mascar  \u00b7  LV {Taunts.Level[3]}" : s.system.name;
+                string called = s.system.id == him ? $"{s.system.name}  \u00b7  Orion Mascar  \u00b7  LV {rank}" : s.system.name;
                 var room = new Rect(p.x + 10f, p.y - 9f, called.Length * 8.5f + 6f, 18f);
                 if (taken.Exists(o => o.Overlaps(room))) continue;
                 taken.Add(room);

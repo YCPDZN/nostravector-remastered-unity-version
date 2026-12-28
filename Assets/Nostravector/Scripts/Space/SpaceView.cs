@@ -321,7 +321,7 @@ namespace Nostravector
             stars.Choose(here, true);
         }
         /// <summary>What Orion Mascar has taken, and where he is now. Null and "" while he is not out there.</summary>
-        public void Conquest(ICollection<string> fallen, string him) => stars.Conquest(fallen, him);
+        public void Conquest(ICollection<string> fallen, string him, int level) => stars.Conquest(fallen, him, level);
         public void Zoom(float by) => stars.Zoom(by);
         public void Choose(StarSystem s) => stars.Choose(s);
         public void Info(string name, string text, string below) { infoName.text = name.ToUpperInvariant(); infoText.text = text; infoFoot.text = below; }

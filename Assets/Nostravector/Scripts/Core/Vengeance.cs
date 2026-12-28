@@ -67,8 +67,11 @@ namespace Nostravector
     public class Taunts
     {
         public const string Him = "ORION MASCAR";
-        /// <summary>His levels in the three phases.</summary>
+        /// <summary>His levels in the three phases, once the two years are over.</summary>
         public static readonly int[] Level = { 0, 40, 45, 60 };
+        static readonly int[] Above = { 0, 2, 5, 8 };
+        /// <summary>His level for this wanderer. In Chapter III he is a step above them in each phase, though never beyond what he is later.</summary>
+        public static int LevelFor(ExpeditionSave save, int phase) => Era.Skipped(save) ? Level[phase] : Math.Min(Level[phase], Math.Max(10, save.growth.Level + Above[phase]));
 
         public static readonly string[][] Lines =
         {
