@@ -504,10 +504,6 @@
     font-size: 24px;
 }
 
-.touch .chapter__name {
-    font-size: 62px;
-}
-
 /* Beside the corner, and under the buttons. */
 .touch .notice {
     left: 316px;

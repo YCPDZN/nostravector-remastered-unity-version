@@ -28,14 +28,6 @@
             <ui:Label class="alert__title" text="THERMAL REGULATION FAILURE" picking-mode="Ignore" />
             <ui:Label name="temperature" class="alert__value" picking-mode="Ignore" />
         </ui:VisualElement>
-        <ui:VisualElement name="speech" class="speech" picking-mode="Ignore">
-            <ui:Label name="who" class="speech__who" picking-mode="Ignore" />
-            <ui:Label name="line" class="speech__line" picking-mode="Ignore" />
-        </ui:VisualElement>
-        <ui:VisualElement name="chapter" class="chapter" picking-mode="Ignore">
-            <ui:Label class="chapter__number" text="CHAPTER I" picking-mode="Ignore" />
-            <ui:Label class="chapter__name" text="ANTARCTICA" picking-mode="Ignore" />
-        </ui:VisualElement>
         <ui:VisualElement name="pageBox" class="page" picking-mode="Ignore">
             <ui:Label name="page" class="page__words" picking-mode="Ignore" />
         </ui:VisualElement>

@@ -40,7 +40,7 @@ namespace Nostravector
         }
 
         /// <summary>A choice asked in the middle of a scene stands above the black bar, which the other view draws.</summary>
-        public void Films(bool on) => talk.EnableInClassList("talk--film", on);
+        public void Films(bool on) { told = on; talk.EnableInClassList("talk--film", on); }
 
         /// <param name="covered">A scene, a desk or the galaxy has the screen.</param>
         /// <param name="flies">They sit in the ship: no compass, no jetpack, and other keys.</param>

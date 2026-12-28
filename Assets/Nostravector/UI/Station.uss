@@ -105,10 +105,6 @@
     min-height: 168px;
 }
 
-.speech--dream .speech__who {
-    color: rgb(196, 180, 255);
-}
-
 .more {
     position: absolute;
     right: 26px;

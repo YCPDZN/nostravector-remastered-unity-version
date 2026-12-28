@@ -4,11 +4,12 @@ using UnityEngine.UIElements;
 
 namespace Nostravector
 {
-    /// <summary>Everything flat in the prologue: quotes, subtitles, suit alarm, frost, eyelids and the fade.</summary>
+    /// <summary>Everything flat in the prologue and in the films of the story: quotes, words, suit alarm, frost, eyelids and the fade.</summary>
     public class PrologueView
     {
-        readonly VisualElement fader, frost, lidTop, lidBottom, barTop, barBottom, quoteBox, place, alert, speech, sol, chapter, hint, yearBox, pageBox;
-        readonly Label year, page, quote, quoteNumber, temperature, who, line, hintText;
+        readonly VisualElement fader, frost, lidTop, lidBottom, barTop, barBottom, quoteBox, place, alert, sol, hint, yearBox, pageBox;
+        readonly Label year, page, quote, quoteNumber, temperature, hintText;
+        readonly FilmWords words;
 
         /// <summary>Continue the line, and leave this part.</summary>
         public event Action Next, Skip;
@@ -21,10 +22,12 @@ namespace Nostravector
             barTop = root.Q("barTop"); barBottom = root.Q("barBottom");
             quoteBox = root.Q("quoteBox"); quote = root.Q<Label>("quote"); quoteNumber = root.Q<Label>("quoteNumber");
             place = root.Q("place"); alert = root.Q("alert"); temperature = root.Q<Label>("temperature");
-            speech = root.Q("speech"); who = root.Q<Label>("who"); line = root.Q<Label>("line");
-            sol = root.Q("sol"); chapter = root.Q("chapter"); hint = root.Q("hint"); hintText = root.Q<Label>("hintText");
+            sol = root.Q("sol"); hint = root.Q("hint"); hintText = root.Q<Label>("hintText");
 
             yearBox = root.Q("yearBox"); year = root.Q<Label>("year"); pageBox = root.Q("pageBox"); page = root.Q<Label>("page");
+            words = FilmWords.Begin(screen, "hint");
+            FilmWords.Hand(quote, page);
+            FilmWords.Capitals(year, quoteNumber);
 
             screen.RegisterCallback<KeyDownEvent>(e =>
             {
@@ -89,18 +92,8 @@ namespace Nostravector
         public void Letterbox(bool on) { Show(barTop, on); Show(barBottom, on); }
         public void Place(bool on) => Show(place, on);
         public void Alert(bool on) => Show(alert, on);
-        public void Chapter(bool on) => Show(chapter, on);
-        /// <summary>The same card with other words on it, in a colour of its own.</summary>
-        public void Card(string small, string big, Color ink)
-        {
-            foreach (var (style, text) in new[] { ("chapter__number", small), ("chapter__name", big) })
-            {
-                var label = chapter.Q<Label>(className: style);
-                label.text = text;
-                label.style.color = ink;
-            }
-            Chapter(true);
-        }
+        public void Chapter(bool on) { if (on) Card("CHAPTER I", "ANTARCTICA"); else words.TitleOff(); }
+        public void Card(string small, string big) => words.Title(small, big);
         public void Hint(bool on, string text = null) { Show(hint, on); if (text != null) hintText.text = text; }
 
         public float Temperature
@@ -108,12 +101,10 @@ namespace Nostravector
             set { temperature.text = "CORE TEMP " + value.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " \u00b0C"; }
         }
 
-        public void Speak(string name) { who.text = name; line.text = ""; Show(speech, true); }
-        public void Hush() => Show(speech, false);
-
-        /// <summary>The rest of the line stays in place, invisible, so words never jump to the next row while it types.</summary>
-        public void Type(string text, int shown) =>
-            line.text = shown >= text.Length ? text : text.Substring(0, shown) + "<alpha=#00>" + text.Substring(shown);
+        /// <param name="loud">Shouted.</param>
+        public void Speak(string name, bool loud = false) => words.Speak(name, loud);
+        public void Type(string text, int shown) => words.Type(text, shown);
+        public void Hush() => words.Hush();
 
         static void Show(VisualElement element, bool on) => element.EnableInClassList("is-on", on);
     }

@@ -1,0 +1,5 @@
+The typefaces in this folder are free (SIL Open Font License 1.1, see ../../Fonts/OFL.txt). They come from the fontsource packages on npm,
+with only the Latin letters in them, and have other names here because the licence keeps the old ones for the originals:
+
+Beacon.ttf  -  michroma, 400 normal. Copyright 2011 The Michroma Project Authors (https://github.com/googlefonts/Michroma-font)
+Voice.ttf  -  chakra-petch, 500 normal. Copyright 2018 The Chakra Petch Project Authors (https://github.com/m4rc1e/Chakra-Petch.git)

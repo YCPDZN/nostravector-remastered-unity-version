@@ -8,6 +8,9 @@ namespace Nostravector
     {
         readonly VisualElement screen, fader, lidTop, lidBottom, tasks, prompt, speech, more, notice, skip, keys, drift;
         readonly Label promptText, who, line, noticeSmall, noticeBig;
+        /// <summary>A dream is a film of the story, and has their words (FilmWords.cs).</summary>
+        readonly FilmWords film;
+        bool dreams;
         float noticeUntil;
 
         public StationView(VisualElement root)
@@ -17,6 +20,8 @@ namespace Nostravector
             speech = root.Q("speech"); who = root.Q<Label>("who"); line = root.Q<Label>("line"); more = root.Q("more");
             notice = root.Q("notice"); noticeSmall = root.Q<Label>("noticeSmall"); noticeBig = root.Q<Label>("noticeBig");
             skip = root.Q("skip"); keys = root.Q("keys"); drift = root.Q("drift");
+            film = FilmWords.Begin(screen, "skip");
+            FilmWords.Capitals(drift);
         }
 
         public float Fade { set { fader.style.opacity = value; } }
@@ -64,18 +69,21 @@ namespace Nostravector
 
         public void Speak(string name, bool dreaming = false)
         {
+            dreams = dreaming;
+            if (dreaming) { Show(speech, false); film.Speak(name); return; }
+            film.Hush();
             who.text = name;
             line.text = "";
-            speech.EnableInClassList("speech--dream", dreaming);
             Show(more, false);
             Show(speech, true);
         }
 
-        public void Hush() => Show(speech, false);
+        public void Hush() { film.Hush(); Show(speech, false); }
 
         /// <summary>The rest of the line stays in place, invisible, so words never jump to the next row while it types.</summary>
         public void Type(string text, int shown)
         {
+            if (dreams) { film.Type(text, shown); return; }
             line.text = shown >= text.Length ? text : text.Substring(0, shown) + "<alpha=#00>" + text.Substring(shown);
             Show(more, shown >= text.Length);
         }

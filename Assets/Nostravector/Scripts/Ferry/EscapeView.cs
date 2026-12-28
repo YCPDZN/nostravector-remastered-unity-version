@@ -6,8 +6,7 @@ namespace Nostravector
     /// <summary>What the wanderer's own eyes add to the picture: red at the edges, darkness closing in, eyelids, and cards on black.</summary>
     public partial class FrontierView
     {
-        VisualElement red, tunnel, lidTop, lidBottom, black, card;
-        Label cardSmall, cardBig, cardNote;
+        VisualElement red, tunnel, lidTop, lidBottom, black;
         Texture2D rim, hole;
 
         void FindEyes()
@@ -32,11 +31,9 @@ namespace Nostravector
             }
             lidTop = Lid("lid--top"); lidBottom = Lid("lid--bottom");
             black = Cover(); black.style.backgroundColor = Color.black; black.style.opacity = 0f;
-            card = Cover("ending");
-            cardSmall = Line("ending__small"); cardBig = Line("ending__big"); cardNote = Line("ending__note");
             // Under the bars and the words, over the world.
             int at = screen.IndexOf(barTop);
-            foreach (var e in new[] { red, tunnel, lidTop, lidBottom, black, card }) screen.Insert(at++, e);
+            foreach (var e in new[] { red, tunnel, lidTop, lidBottom, black }) screen.Insert(at++, e);
             Lids = 0f;
 
             VisualElement Lid(string side)
@@ -49,13 +46,6 @@ namespace Nostravector
                 edge.style.backgroundColor = new Color(0f, 0f, 0f, 0.5f);
                 lid.Add(edge);
                 return lid;
-            }
-            Label Line(string style)
-            {
-                var label = new Label { pickingMode = PickingMode.Ignore };
-                label.AddToClassList(style);
-                card.Add(label);
-                return label;
             }
         }
 
@@ -95,10 +85,7 @@ namespace Nostravector
         /// <summary>Words in the middle of the picture. Null takes them away.</summary>
         public void Card(string small, string big = "", string note = "")
         {
-            FindEyes();
-            Show(card, small != null);
-            if (small == null) return;
-            cardSmall.text = small; cardBig.text = big; cardNote.text = note;
+            if (small == null) Film.TitleOff(); else Film.Title(small, big, note);
         }
     }
 }
