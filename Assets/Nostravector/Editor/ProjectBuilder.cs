@@ -373,7 +373,9 @@ namespace Nostravector.EditorTools
         static readonly string[] Story = { "Nico", "Khazglar", "Charon", "Kizna", "Nyrexia", "Tyrotaronus", "Sevirrus", "ThomasHawthorne", "Irie", "Tigris", "Vishara", "Alexia", "JamesPontifex", "HakChompjak", "DariusAncin",
             // Chapter IV, the anointed, and the people of Project BC
             "LordZark", "CatharsisHawthorne", "CatharsisOrion", "Draven", "TajiriJuko", "Taravesh", "PontifexMaximus", "SisterOfHawthorne", "JosiahWilliams",
-            "JosiahRichards", "PeterChambers", "GarethWilliams", "GarethWilliamsSuit", "KevinMurderhorn" };
+            "JosiahRichards", "PeterChambers", "GarethWilliams", "GarethWilliamsSuit", "KevinMurderhorn",
+            // Archiostal
+            "Archamus", "AmGrek" };
 
         static SpeciesEntry BuildEntry(SpeciesData d)
         {

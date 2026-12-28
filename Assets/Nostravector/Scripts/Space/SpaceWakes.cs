@@ -216,6 +216,9 @@ namespace Nostravector
             space.docked = true; space.port = ""; space.aboard = 0;
             space.ground = new Grounded();
             Through = null;
+            // Whoever was with them is scattered over the galaxy
+            foreach (var c in save.party) if (!save.station.parted.Exists(p => p.id == c.id)) save.station.parted.Add(c);
+            save.party.Clear();
         }
 
         /// <summary>To that much dark, in so many seconds.</summary>
@@ -430,7 +433,8 @@ namespace Nostravector
         void Films_galaxy(Host h, Vector3 face, Vector3 me_, Vector3 dir, Vector3 side)
         {
             float t = heardFor;
-            var hub = h.at + dir * 1.5f + new Vector3(0f, 1.62f, 0f);
+            bool tall = h.actor.Body.Height > 2.6f;
+            var hub = h.at + dir * (tall ? 2.0f : 1.5f) + new Vector3(0f, tall ? 1.78f : 1.62f, 0f);
             h.actor.raise = Mathf.MoveTowards(h.actor.raise, 1f, Time.deltaTime * 1.4f);
             holo.At(hub, Focus[Mathf.Clamp(heardFrom, 0, Focus.Length - 1)], Time.deltaTime);
             var (from, to, wide) = (heardFrom % 4) switch
@@ -473,7 +477,7 @@ namespace Nostravector
             h.disc = new GameObject("Disc").transform;
             h.disc.SetParent(h.root, false);
             Transform Part(string name, Transform under, Pen pen) { var o = new GameObject(name).transform; o.SetParent(under, false); Shown.Under(o, pen, name, false); return o; }
-            Color blue = new Color(0.30f, 0.66f, 0.92f), faint = new Color(0.08f, 0.24f, 0.38f), gold = new Color(1f, 0.82f, 0.45f), blood = new Color(1f, 0.12f, 0.10f);
+            Color blue = new Color(0.30f, 0.66f, 0.92f), faint = new Color(0.08f, 0.24f, 0.38f), gold = new Color(1f, 0.82f, 0.45f), blood = new Color(0.72f, 0f, 0.03f);
             Pen stars = new Pen().Seed(5), lost = new Pen().Seed(6);
             // Dust along the arms
             for (int i = 0; i < 1500; i++)
