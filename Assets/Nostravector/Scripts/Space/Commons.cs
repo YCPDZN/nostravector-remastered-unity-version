@@ -50,8 +50,8 @@ namespace Nostravector
         {
             A(1, "There it is. The corpse that would not stay in the ground. Shut the door. You are letting the smell in."),
             A(2, "Listen to that. Six hundred and fifty seats, and not a whimper. I emptied every one of them myself. Some of them wept. Some of them begged. I do miss the begging."),
-            A(3, "They have a word for me out there, and they only dare to whisper it. Dictator. Go on, say it. I like the way it tastes."),
-            A(4, "I gave your eulogy from this chair. Real tears, right down my face. Then I went home and laughed until I was sick. And the fools lit candles for you, so I put a tax on the candles.")
+            A(3, "Dictator. That is what they call me out there, when they think I cannot hear it. And do you know what? They are right. I am a dictator. And I enjoyed it. Every last minute of it."),
+            A(4, "I left you to die in that pod. I gave your eulogy from this chair, with real tears down my face, and then I went home and laughed until I was sick. I enjoyed that most of all.")
         };
         /// <summary>To the two who opened the way in for them, if they have come along, and what they say to that.</summary>
         public static readonly Crypt.Line
@@ -67,6 +67,6 @@ namespace Nostravector
             Calls = A(10, "Did you think that a dictator fights fair? Guards! Drag this filth out of my House!"),
             Second = A(11, "There is no law! There is no vote! There is ME! I am your dictator, and you will crawl! Guards! Again!"),
             Third = A(12, "Kill them! Kill them all! I do not care how many of you I have to bury for it! GUARDS!"),
-            Beaten = A(13, "\u2026Look at you. You think that they will thank you? They cheered for me. They kissed the boot, every last one of them, and they will be on their knees for the next one before my blood is dry.");
+            Beaten = A(13, "\u2026You want me to say that I am sorry? I enjoyed it. All of it. They kissed the boot, every last one of them, and they will be on their knees for the next one before my blood is dry.");
     }
 }
