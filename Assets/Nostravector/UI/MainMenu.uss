@@ -1171,7 +1171,7 @@
     position: absolute;
     left: 53%;
     width: 41%;
-    top: 75%;
+    bottom: 10.5%;
     padding: 12px 26px 12px 26px;
     background-color: rgba(12, 1, 2, 0.58);
     border-radius: 18px;
@@ -1198,7 +1198,7 @@
 }
 
 .touch .imperarch__box {
-    top: 72%;
+    bottom: 11%;
     padding: 6px 16px 6px 16px;
 }
 
