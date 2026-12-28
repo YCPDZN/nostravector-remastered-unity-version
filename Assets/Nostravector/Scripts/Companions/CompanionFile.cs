@@ -74,6 +74,7 @@ namespace Nostravector
             "charon" => Known(catalog, Species.Human, "Charon"),
             "kizna" => Known(catalog, Species.Human, "Kizna"),
             "james-ti" => Known(catalog, Species.Human, "JamesPontifex"),
+            "tigris" => Known(catalog, Species.Human, "Tigris"),
             "nyrexia" => Known(catalog, Species.Erisian, "Nyrexia"),
             "tyrotaronus" => Known(catalog, Species.Oilkoumene, "Tyrotaronus"),
             "sevirrus" => Known(catalog, Species.Chompy, "Sevirrus"),

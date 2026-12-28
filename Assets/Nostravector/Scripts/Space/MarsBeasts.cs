@@ -151,7 +151,7 @@ namespace Nostravector
         /// <summary>One wakes in every room but the first, more of them further in, and the warden before the stairs.</summary>
         public void Fill(bool warden)
         {
-            if (cave.camp) return;
+            if (cave.camp || cave.house) return;
             if (cave.aboard) { Musters(); return; }
             foreach (var r in cave.rooms)
             {
@@ -175,8 +175,8 @@ namespace Nostravector
         public One Add(Sort s, Vector3 at, bool warden, PrologueActor person = null)
         {
             var one = new One { sort = s, warden = warden, home = at, goal = at, round = (float)luck.NextDouble() * 6.28f, way = luck.Next(2) == 0 ? 1f : -1f, growl = 2f + (float)luck.NextDouble() * 5f, scale = warden && !s.person ? 1.6f : 1f };
-            one.health = one.most = s.health * (cave.camp ? cave.bastion.tough : cave.aboard ? Cygnus.Tough(cave.floor) : Olympus.Tough(cave.floor)) * (warden ? s.person ? 2f : 2.6f : 1f);
-            one.harm = s.harm * (cave.camp ? cave.bastion.fierce : cave.aboard ? Cygnus.Fierce(cave.floor) : Olympus.Fierce(cave.floor)) * (warden ? 1.2f : 1f);
+            one.health = one.most = s.health * (cave.camp ? cave.bastion.tough : cave.house ? Commons.Tough : cave.aboard ? Cygnus.Tough(cave.floor) : Olympus.Tough(cave.floor)) * (warden ? s.person ? 2f : 2.6f : 1f);
+            one.harm = s.harm * (cave.camp ? cave.bastion.fierce : cave.house ? Commons.Fierce : cave.aboard ? Cygnus.Fierce(cave.floor) : Olympus.Fierce(cave.floor)) * (warden ? 1.2f : 1f);
             if (person != null) { one.body = new Trooper(s.kind, person, at, (float)luck.NextDouble() * 360f); all.Add(one); return one; }
             one.body = new Creature(s.kind, null, root, at, (float)luck.NextDouble() * 360f, luck, PhoneGraphics.Sparing);
             one.body.root.localScale = Vector3.one * (one.body.size * one.scale);
@@ -365,6 +365,8 @@ namespace Nostravector
                     {
                         float long_ = o.sort.stamps ? 0.32f : 0.40f, u = Mathf.Clamp01(o.time / long_);
                         var p = Vector3.Lerp(o.from, o.to, u);
+                        // Not through the frame of the doors
+                        if (cave.house) p = cave.Inside(p, o.sort.thick);
                         c.at.x = p.x; c.at.z = p.z;
                         height = o.sort.person ? 0f : o.sort.flies > 0f ? Mathf.Lerp(o.sort.flies * 1.2f, 0.9f, Mathf.Sin(u * Mathf.PI)) : (o.sort.stamps ? 0.25f : 0.55f) * 4f * u * (1f - u);
                         c.speed = o.sort.run;

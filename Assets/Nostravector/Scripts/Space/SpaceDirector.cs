@@ -159,6 +159,7 @@ namespace Nostravector
             if (mountain.Length > 0) { Rehearses(mountain); return; }
             if (toured.Length > 0) { ShowsDecks(toured); return; }
 #endif
+            if (InHouse) { InHouse = false; if (real || visiting) { ComesIn(); return; } }
             if (Below) { Below = false; if (real) { ComesDown(); return; } }
             if (ToWake) Lies();
             int slept = space.aboard;
@@ -187,7 +188,7 @@ namespace Nostravector
         ExpeditionSave Snapshot()
         {
             if (!real || pause?.Loading == true || doing == Doing.Gone) return null;
-            save.location = cave != null ? cave.camp ? heavens.bodies.Find(q => q.world.id == cave.bastion.world)?.world.name ?? cave.bastion.name : cave.aboard ? Cygnus.Name : cave.deep ? "Research station" : "Olympus Mons, Mars" : decks != null ? $"Aboard the {Ship.name}" : doing == Doing.Walks || space.docked ? heavens.station.name : space.ground.Any && on != null ? on.world.name : heavens.system.name;
+            save.location = cave != null ? cave.camp ? heavens.bodies.Find(q => q.world.id == cave.bastion.world)?.world.name ?? cave.bastion.name : cave.aboard ? Cygnus.Name : cave.deep ? "Research station" : cave.house ? "New London" : "Olympus Mons, Mars" : decks != null ? $"Aboard the {Ship.name}" : doing == Doing.Walks || space.docked ? heavens.station.name : space.ground.Any && on != null ? on.world.name : heavens.system.name;
             Notes_();
             SaveSystem.Write(save);
             savedAt = Time.time;
@@ -410,6 +411,7 @@ namespace Nostravector
             else if (doing == Doing.Ashore) Stroll(keys, dt);
             Towns();
             Hermits();
+            Bunkers();
             Flagship();
             Courts(dt);
             Cities(dt);
@@ -417,6 +419,7 @@ namespace Nostravector
             Weathers(paused ? 0f : dt);
             heavens.Tick(here, key, inside != null, dt);
             Daylight();
+            Lamplight();
             Rampages(paused ? 0f : dt);
             Shots(dt);
             Seen(even);

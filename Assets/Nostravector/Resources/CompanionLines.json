@@ -922,7 +922,7 @@
       "voice": "Silas",
       "arms": "weapon.sword.lunar",
       "level": 30,
-      "about": "He was Thomas Hawthorne’s right hand for nine years, and nobody has seen him without his helmet. He took Venus and everybody who had stopped sleeping, and he fights beside you until Sol is free.",
+      "about": "He was Thomas Hawthorne’s right hand for nine years, and nobody has seen him without his helmet. He took Venus, and with it everybody who had stopped sleeping. When he says he is with you, he does not say it twice.",
       "orders": [
         "Digging. Understood.",
         "I’ll go ahead. If I’m not back in ten minutes, don’t come after me.",
@@ -938,7 +938,51 @@
         "Get up, wanderer. You don’t have permission to die.",
         "Clear. Count them, and then count ours."
       ],
-      "villain": []
+      "villain": [
+        "No salutes. No prisoners.",
+        "I trained him. Badly, it seems.",
+        "Now I’m awake.",
+        "On your feet. I have buried better than you for less.",
+        "Leave them where they lie. That was the old rule, and it is the only one I kept."
+      ]
+    },
+    {
+      "id": "tigris",
+      "name": "Tigris",
+      "she": true,
+      "game": "",
+      "here": true,
+      "imported": false,
+      "title": "Spymistress, once",
+      "home": "Struck from the record",
+      "born": "",
+      "nature": "True Neutral",
+      "voice": "Tigris",
+      "arms": "weapon.sword.obsidian",
+      "level": 30,
+      "about": "She ran Terra Imperia’s spies and followed you from Antarctica to the Cygnus without being seen once. You let her live there. Everybody thinks she is dead, and she has not corrected them.",
+      "orders": [
+        "Digging. I’ve buried things in worse places.",
+        "Give me an hour. I’ll know everybody’s name.",
+        "I’ll be at the base. You won’t see me. I’ll be there.",
+        "I’ll take a walk. People talk when they think you’re only passing.",
+        "Three steps behind you. Old habit.",
+        "A house? Two doors, then. Always two doors."
+      ],
+      "hero": [
+        "Watch the one on the left. He favours his right knee.",
+        "I had a page on him. I can close it now.",
+        "Careful. That was my good side.",
+        "Get up. I put a great deal of work into your file.",
+        "Quiet again. That’s how I like a room."
+      ],
+      "villain": [
+        "I know where each of them sleeps. It won’t matter now.",
+        "Struck from the record.",
+        "You’ll wish I had only written that down.",
+        "Get up. I don’t keep files on dead people.",
+        "Nobody saw this. I’ll see to that."
+      ]
     },
     {
       "id": "nox-1",

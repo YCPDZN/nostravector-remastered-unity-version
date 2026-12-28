@@ -47,7 +47,7 @@ namespace Nostravector
         // ------------------------------------------------------------ their worlds
 
         /// <summary>Where the story has a place of its own nobody else steps in.</summary>
-        bool Storied => cave != null || court != null || city != null || reactor != null || hermit != null;
+        bool Storied => cave != null || court != null || city != null || reactor != null || hermit != null || bunker != null;
 
         void Garrisons(float dt, bool free)
         {

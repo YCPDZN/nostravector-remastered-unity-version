@@ -34,14 +34,14 @@ namespace Nostravector
             skin.SetColor(Vein, cave.look.vein); skin.SetColor(Dark, cave.look.dark); skin.SetFloat(Gloss, cave.look.gloss); skin.SetFloat(Beat, 0f);
             var rock = new Rock(cave);
             if (cave.aboard) rock.rough = 0f;
-            if (cave.camp) Field(rock); else if (cave.throne) Chamber(rock); else Halls(rock);
-            Hang(rock.Make(cave.look.name), "Rock");
+            if (cave.house) { } else if (cave.camp) Field(rock); else if (cave.throne) Chamber(rock); else Halls(rock);
+            if (!cave.house) Hang(rock.Make(cave.look.name), "Rock");
             Stand();
 
             foreach (var g in cave.glows) if (g.fire) fires.Add(g);
             flames = new Streak[fires.Count * 2];
             for (int i = 0; i < flames.Length; i++) flames[i] = Streak.Begin(root, i % 2 == 0 ? cave.look.lamp : Color.Lerp(cave.look.lamp, Color.white, 0.55f), Streak.Kind.Ball, "Flame");
-            embers = new Streak[cave.aboard ? 0 : PhoneGraphics.Sparing ? 14 : 34];
+            embers = new Streak[cave.aboard || cave.house ? 0 : PhoneGraphics.Sparing ? 14 : 34];
             motes = new Vector3[embers.Length]; lives = new float[embers.Length];
             bool ash = cave.floor == 2;
             for (int i = 0; i < embers.Length; i++) embers[i] = Streak.Begin(root, ash && i % 3 > 0 ? new Color(0.42f, 0.38f, 0.35f) : cave.look.vein, Streak.Kind.Ball, "Ember");
@@ -141,6 +141,7 @@ namespace Nostravector
         {
             // Out in the open there is always the evening sky
             if (cave.camp) return cave.bastion.rest;
+            if (cave.house) return Commons.Rest;
             // Down in the ice only the lamps light it, and what is in the cracks stays there
             var c = (Color.Lerp(Color.Lerp(cave.look.lamp, cave.look.vein, cave.deep || cave.aboard ? 0.04f : 0.25f), Color.white, 0.42f) * 0.74f).linear;
             return new Vector3(c.r, c.g, c.b) * cave.look.light;
@@ -275,7 +276,8 @@ namespace Nostravector
             var made = new Pen().Seed(cave.floor * 17 + 9);
             Pen hot = new Pen();
             Color iron = new Color(0.20f, 0.18f, 0.18f), stone = Color.Lerp(l.rock, l.floor, 0.5f);
-            if (cave.camp) Pitch(made);
+            if (cave.house) House(made);
+            else if (cave.camp) Pitch(made);
             else if (cave.aboard) { if (cave.throne) Command(made); else { Fits(made); Lift(made, cave.down, cave.downWay, l.lamp, null); } }
             else foreach (var t in cave.things)
             {
@@ -350,8 +352,8 @@ namespace Nostravector
                     if ((p - cave.down).magnitude < 3.4f || (p - cave.up).magnitude < 3.4f || Mathf.Abs(p.x - r.Middle.x) < 3.2f || Mathf.Abs(p.z - r.Middle.z) < 3.2f) continue;
                     pen.Paint(Pen.Shade(l.rock, pen.Next(0.7f, 1f))).Boulder(p, new Vector3(1f, 0.7f, 0.9f) * pen.Next(0.35f, 1.3f), 0.25f);
                 }
-            if (cave.deep) Forge(made); else if (cave.throne && !cave.aboard && !cave.camp) Throne(made, pen);
-            if (!cave.deep && !cave.aboard && !cave.camp) Arch(made, cave.down, cave.downWay, new Color(0.80f, 0.62f, 0.46f), null);
+            if (cave.deep) Forge(made); else if (cave.throne && !cave.aboard && !cave.camp && !cave.house) Throne(made, pen);
+            if (!cave.deep && !cave.aboard && !cave.camp && !cave.house) Arch(made, cave.down, cave.downWay, new Color(0.80f, 0.62f, 0.46f), null);
             Baked(root, pen, "Stones", l.heat * 0.35f);
             Baked(root, made, "Works", 0f, true);
             Baked(root, hot, "Pools", 2f);
@@ -359,7 +361,7 @@ namespace Nostravector
             foreach (bool free in new[] { false, true })
             {
                 var arch = new Pen();
-                if (cave.camp) { } else if (!cave.aboard) Arch(arch, cave.up, cave.upWay, free ? new Color(1f, 0.74f, 0.28f) : new Color(1f, 0.10f, 0.06f), free);
+                if (cave.camp || cave.house) { } else if (!cave.aboard) Arch(arch, cave.up, cave.upWay, free ? new Color(1f, 0.74f, 0.28f) : new Color(1f, 0.10f, 0.06f), free);
                 else if (!cave.throne) Lift(arch, cave.up, cave.upWay, free ? new Color(0.36f, 1f, 0.62f) : new Color(1f, 0.10f, 0.06f), free);
                 var t = new GameObject(free ? "Way on" : "Closed").transform;
                 t.SetParent(root, false);
@@ -526,6 +528,13 @@ namespace Nostravector
                     key.transform.rotation = Quaternion.Euler(cave.bastion.from);
                     key.color = cave.bastion.light;
                     key.intensity = (cave.bastion.strong + 1.4f * flash) * up;
+                }
+                // By day, through the windows on one side
+                else if (cave.house)
+                {
+                    key.transform.rotation = Quaternion.Euler(Commons.From);
+                    key.color = Commons.Light;
+                    key.intensity = 1.15f * up;
                 }
             }
             var hand = root.TransformPoint(around + new Vector3(0f, 2.1f, 0f));

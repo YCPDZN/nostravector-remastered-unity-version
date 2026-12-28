@@ -209,6 +209,7 @@ namespace Nostravector
             if (gate != null) facing = orbit = 0f;
             // The hermit's hut is what they came for
             if (gate == null && !out_ && b == Mars && Seeks && math.length(HutAt(b) - here) < 60.0) { var hut = transform.rotation * (Vector3)(float3)(HutAt(b) - here); facing = orbit = Mathf.Atan2(hut.x, hut.z) * Mathf.Rad2Deg; }
+            if (gate == null && b == Hollow && math.length(BunkerAt(b) - here) < 110.0) { var hall = transform.rotation * (Vector3)(float3)(BunkerAt(b) - here); facing = orbit = Mathf.Atan2(hall.x, hall.z) * Mathf.Rad2Deg; }
             if (gate == null && b == Eris && math.length(CourtAt(b) - here) < 110.0) { var hall = transform.rotation * (Vector3)(float3)(CourtAt(b) - here); facing = orbit = Mathf.Atan2(hall.x, hall.z) * Mathf.Rad2Deg; }
             if (gate == null && b == Janira && math.length(CityAt(b) - here) < 160.0) { var hall = transform.rotation * (Vector3)(float3)(CityAt(b) - here); facing = orbit = Mathf.Atan2(hall.x, hall.z) * Mathf.Rad2Deg; }
             if (gate == null && !out_ && Bastion.On(b.world.id) is Bastion camp_ && camp_ != Bastion.Janira && Stands(camp_) && math.length(PostAt(camp_, b) - here) < 160.0) { var hall = transform.rotation * (Vector3)(float3)(PostAt(camp_, b) - here); facing = orbit = Mathf.Atan2(hall.x, hall.z) * Mathf.Rad2Deg; }
@@ -336,6 +337,7 @@ namespace Nostravector
             else if (find == null && Ship.number != Decks.Pod && AtRamp(up)) { offer = $"Go aboard the {Ship.name}"; does = () => StartCoroutine(Boards(99, "ramp")); }
             else Offers(ref offer, ref does, find == null);
             if (find == null && !AtRamp(up)) Hermit_(ref offer, ref does, toShip);
+            Bunker_(ref offer, ref does);
             Court_(ref offer, ref does, toShip);
             City_(ref offer, ref does);
             if (Building) { offer = null; does = null; }
@@ -380,9 +382,10 @@ namespace Nostravector
             wanted.y = Mathf.Max(wanted.y, Mathf.Max(Onto(wanted).at.y, on.relief.wet ? Onto(wanted).at.y - Onto(wanted).high : -9999f) + 0.45f);
             wanted = Beneath(ship.transform, wanted);
             if (haunt != null && talkingTo == null) wanted = haunt.town.Clear(walker.ground + new Vector3(0f, 1.4f, 0f), wanted);
+            if (within_) wanted = bunker.TransformPoint(Caloris.Seen(bunker.InverseTransformPoint(wanted)));
             // Not into a house
             var clear = AroundHouses(wanted, 0.3f);
-            if (talkingTo == null && (clear - wanted).sqrMagnitude > 1e-6f) wanted = Vector3.Lerp(focus, wanted, 0.45f) + new Vector3(0f, 0.6f, 0f);
+            if (!within_ && talkingTo == null && (clear - wanted).sqrMagnitude > 1e-6f) wanted = Vector3.Lerp(focus, wanted, 0.45f) + new Vector3(0f, 0.6f, 0f);
             Films(focus, wanted, blend, angle, dt);
         }
 

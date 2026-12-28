@@ -8,7 +8,7 @@ namespace Nostravector
     /// One floor inside Olympus Mons: which way it goes, where its walls are, and what stands in it. The same floor is always the same. The
     /// last one is no maze but a short hall and the round chamber with the throne. How it is drawn is in CavernView.cs.
     /// </summary>
-    public class Cavern
+    public partial class Cavern
     {
         /// <summary>Cells to a side, metres to a cell, and rooms to a side.</summary>
         public const int Side = 16, Across = 4;
@@ -61,11 +61,12 @@ namespace Nostravector
             deep = floor == Crypt.Floor;
             bastion = Bastion.Of(floor);
             camp = bastion != null;
-            aboard = floor > Crypt.Floor && !camp;
-            look = camp ? bastion.look : aboard ? Cygnus.Of(floor) : deep ? Crypt.Look : Olympus.Of(floor);
-            throne = camp || floor is Olympus.Floors or Crypt.Floor or Cygnus.Bridge;
+            house = floor == Commons.Floor;
+            aboard = floor > Crypt.Floor && !camp && !house;
+            look = camp ? bastion.look : house ? Commons.Look : aboard ? Cygnus.Of(floor) : deep ? Crypt.Look : Olympus.Of(floor);
+            throne = camp || house || floor is Olympus.Floors or Crypt.Floor or Cygnus.Bridge;
             var luck = new System.Random(9100 + floor * 7919);
-            if (throne) Chamber(); else if (aboard) Berths(luck); else Maze(luck);
+            if (house) Sits(); else if (throne) Chamber(); else if (aboard) Berths(luck); else Maze(luck);
         }
 
         // ------------------------------------------------------------ which way it goes
@@ -307,7 +308,7 @@ namespace Nostravector
                 p.x = t.at.x + dx / d * close; p.z = t.at.z + dz / d * close;
             }
             p.y = 0f;
-            return throne ? InChamber(p, wide) : InCells(p, wide + Skirt);
+            return house ? Commons.Inside(p, wide, lobby) : throne ? InChamber(p, wide) : InCells(p, wide + Skirt);
         }
 
         Vector3 InChamber(Vector3 p, float wide)
@@ -383,6 +384,7 @@ namespace Nostravector
         public float Roof(float x, float z)
         {
             if (camp) return 60f;
+            if (house) return Commons.High;
             if (aboard && !throne) return Brow + 1.5f * Mathf.Clamp01(ToWall(x, z) / 2.4f);
             if (!throne) { float u = Mathf.Clamp01(ToWall(x, z) / 8f); return Brow + 4.2f * u * (2f - u); }
             float r = new Vector2(x - Centre.x, z - Centre.z).magnitude;
@@ -392,6 +394,7 @@ namespace Nostravector
         /// <summary>Nothing but air between two places.</summary>
         public bool Sees(Vector3 a, Vector3 b)
         {
+            if (house) return true;
             if (throne) return !shut || a.z > Gate.z == b.z > Gate.z;
             float far = (b - a).magnitude;
             int n = Mathf.CeilToInt(far / 0.8f);

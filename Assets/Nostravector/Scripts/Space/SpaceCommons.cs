@@ -1,0 +1,361 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using Random = UnityEngine.Random;
+
+namespace Nostravector
+{
+    /// <summary>
+    /// Chapter IV: MC Irie's plan is ready, and they go in to Darius Ancin. The door is in New London (Ferry/Affairs.cs), the room is in Commons.cs,
+    /// and he fights as the others with a name do (SpaceJames.cs). Three times he calls the guard of the House, and soldiers of the Federation come in by the
+    /// doors. In the end he goes down on one knee. What becomes of him is not told yet: from there they are back outside, and it is to be continued.
+    /// </summary>
+    public partial class SpaceDirector
+    {
+        /// <summary>New London loads this scene to take them in to him. It sets this first, and it is asked once.</summary>
+        public static bool InHouse;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void NotInHouse() => InHouse = false;
+
+        static readonly Rival President = new Rival
+        {
+            id = "darius", name = "Darius Ancin", title = "President of the Federation", arms = "weapon.sword.service", hint = "He goes for you in a straight line. Step off it, and strike while he gets his breath back", light = new Color(0.42f, 0.78f, 1f),
+            second = "THE GUARD IS COMING", third = "HE HAS RAISED HIS VOICE", waits = "Darius Ancin has sat down again",
+            begins = Commons.Begins, speaks2 = Commons.Second, speaks3 = Commons.Third, beaten = Commons.Beaten,
+            slow = 0.90f, mends = 0.12f, reaps = 1.25f, charges = 1.5f, leaps = 0.35f, volleys = 0f, blinks = 0f, spirals = 0f, drags = 0f, grand = false
+        };
+        /// <summary>How many come each time that he calls, and no more than so many at once.</summary>
+        static readonly int[] Guard_ = { 3, 4, 5 };
+        const int Crowded = 7;
+
+        /// <summary>He has told them what he thinks of it; how often he has called; and for how long they have been at it.</summary>
+        bool addressed;
+        int called_;
+        float session;
+
+        string Sitting => save.station.ancinBeaten ? "Darius Ancin is beaten" : Fights ? beasts != null && beasts.Left > 0 ? $"Beat Darius Ancin  \u00b7  {beasts.Left} of his soldiers" : "Beat Darius Ancin" : addressed ? "Face Darius Ancin" : "Go in to Darius Ancin";
+
+        // ------------------------------------------------------------ in
+
+        /// <summary>From the door in New London. The save still says that they stand before it.</summary>
+        void ComesIn()
+        {
+            space.system = "sol";
+            space.ground = new Grounded();
+            space.docked = false;
+            Arrive(false);
+            StopAllCoroutines();
+            vigour = MostVigour;
+            ui.Flying(false);
+            addressed = false;
+            Delves(Commons.Floor, false);
+            doing = Doing.Walks;
+            AudioDirector.Instance?.FadeMusic(0f, 1f);
+            ui.Notice("A DOOR WAS LEFT OPEN", "THE HOUSE OF COMMONS", 5.5f, "The garrison has been called away. For now");
+        }
+
+        /// <summary>The House has been put up, and he sits in the chair of it.</summary>
+        void Sits_()
+        {
+            Kindles();
+            // Nothing burns between them here
+            foreach (var c in curtain) if (c != null) Destroy(c.gameObject);
+            curtain = null;
+            if (save.station.ancinBeaten) return;
+            var file = CompanionFile.Get("darius");
+            pont = new Pont { who = President, level = Commons.Level, hard = 1f + 0.012f * (Commons.Level - 18), most = 6600f * Levels.Might(Commons.Level - 15) * (1f + (Friends < 3 ? 0.10f : 0.08f) * Mathf.Clamp(Friends - 3, -3, 7)) };
+            pont.health = pont.most;
+            pont.actor = PrologueActor.Cast(President.name, file.Look(catalog), catalog, inside);
+            Sits_down();
+        }
+
+        void Sits_down()
+        {
+            called_ = 0; session = 0f;
+            pont.Set(Pont.Does.Waits);
+            pont.at = Commons.Chair; pont.yaw = 180f; pont.up = pont.pace = 0f;
+            pont.actor.Wield(null);
+            pont.actor.poised = false;
+            pont.actor.seated = 1f;
+        }
+
+        /// <summary>He was too much for them this time. The soldiers have gone back out, and the doors are closed again.</summary>
+        void Sits_again()
+        {
+            foreach (var one in beasts.all.ToArray()) beasts.Vanish(one);
+            facingOff = null;
+            cave.ajar = false;
+            cavern.portal.Shut();
+            RetriesJames();
+            Sits_down();
+            called_ = -1;
+            feet = cave.Inside(cave.down + cave.downWay * 2.4f, 0.4f);
+        }
+
+        // ------------------------------------------------------------ every frame
+
+        void Presides(float dt)
+        {
+            if (pont == null) return;
+            if (pont.fights) { Wars(dt); if (pont != null && pont.fights) Calls_(dt); }
+            else if (pont.does == Pont.Does.Waits && !scripted)
+            {
+                pont.actor.headYaw = Mathf.Clamp(Mathf.DeltaAngle(pont.yaw, Direction(Flat(feet) - Flat(pont.at))), -50f, 50f);
+                if (!addressed && feet.z > 48.5f) StartCoroutine(Rises_());
+            }
+            Stood_(dt);
+        }
+
+        /// <summary>First when it goes badly for him or has gone on for a while, and then with every part of the fight.</summary>
+        void Calls_(float dt)
+        {
+            session += dt;
+            int by = pont.phase >= 3 ? 3 : pont.phase == 2 ? 2 : pont.health < pont.most * 0.88f || session > 13f ? 1 : 0;
+            if (by <= called_ || pont.does is not (Pont.Does.Stalks or Pont.Does.Rests or Pont.Does.Howls)) return;
+            called_ = by;
+            // The other two times he has said so already, and stands there shouting
+            if (by == 1) { Stills(); Roars(Commons.Calls); pont.sudden = false; pont.Set(Pont.Does.Howls); }
+            StartCoroutine(Answers(Guard_[by - 1], by));
+        }
+
+        /// <summary>The doors fly open, and in they come, one behind the other.</summary>
+        IEnumerator Answers(int many, int time)
+        {
+            var house = cave;
+            for (float t = 0f; t < 1.1f; t += Time.deltaTime) yield return null;
+            if (cave != house || pont == null || !pont.fights) yield break;
+            cave.ajar = true;
+            cavern.portal.Open();
+            Sound(smash, 0.5f, 0.6f); Sound(thud, 0.8f, 0.6f); Sound(Sounds.Alarm(), 0.22f, 0.9f);
+            ui.Notice("DARIUS ANCIN CALLS THE GUARD", "FEDERATION SOLDIERS", 3.4f, time == 1 ? "Not all of them were called away" : time == 2 ? "More of them" : "Every one that is left");
+            for (int i = 0; i < many; i++)
+            {
+                if (cave != house || pont == null || !pont.fights) yield break;
+                if (beasts.Left >= Crowded) break;
+                beasts.Answers(new Vector3((i % 2 == 0 ? -1f : 1f) * 0.75f, 0f, Commons.Lobby + 0.8f), time == 3 && i == 0 || time == 2 && i == 0, time * 8 + i);
+                for (float t = 0f; t < 0.55f; t += Time.deltaTime) yield return null;
+            }
+        }
+
+        // ------------------------------------------------------------ what he has to say
+
+        /// <summary>He gets up, and comes down to them.</summary>
+        IEnumerator Rises_()
+        {
+            addressed = true;
+            Quiets();
+            var stand = new Vector3(Mathf.Clamp(feet.x, -1.6f, 1.6f), 0f, 57f);
+            feet = stand; facing = 0f;
+            Gathers(stand);
+            Behind_(stand, Vector3.back);
+            regards = pont.at;
+            ui.Notice(President.title.ToUpperInvariant(), President.Caps, 4f, "");
+            folk.Skip(true);
+            Vector3 chair = pont.at;
+            // He does not get up for the first of it
+            yield return Growls(Commons.Comes[0], (t, _) => Shoots(chair + new Vector3(2.0f - 0.05f * t, 1.0f, -6.4f + 0.22f * t), chair + new Vector3(0f, 0.95f, 0f), 36f));
+            if (pont == null) yield break;
+            if (!skipped_) yield return Growls(Commons.Comes[1], (t, _) => { if (t < 5f) Shoots(chair + new Vector3(-0.55f, 1.25f, -2.1f + 0.04f * t), chair + new Vector3(0f, 1.15f, 0f), 34f); else Shoots(chair + new Vector3(3.4f, 3.0f, -0.3f), stand + new Vector3(0f, 0.8f, 0f), 46f); });
+            if (pont == null) yield break;
+            Vector3 foot = Commons.Steps, goal = stand + new Vector3(0f, 0f, 6.2f);
+            const float Long = 4.6f;
+            Sound(thud, 0.3f, 0.7f);
+            for (float t = 0f; t < Long && !skipped_; t += Time.deltaTime)
+            {
+                float dt = Mathf.Min(Time.deltaTime, 0.05f);
+                if (Skips_()) skipped_ = true;
+                pont.actor.seated = 1f - Mathf.SmoothStep(0f, 1f, t / 0.9f);
+                var was = pont.at;
+                // Down the steps, and then along the floor
+                float down = Mathf.SmoothStep(0f, 1f, (t - 0.8f) / 1.9f), on = Mathf.SmoothStep(0f, 1f, (t - 2.5f) / 1.9f);
+                var p = Vector3.Lerp(chair, foot, down);
+                p.y = p.z > 72.4f ? 0.62f : p.z > 69.7f ? 0.32f * Mathf.InverseLerp(69.7f, 70.1f, p.z) + 0.30f * Mathf.InverseLerp(71.9f, 72.4f, p.z) : 0f;
+                pont.at = Vector3.Lerp(p, goal, on);
+                pont.pace = dt > 0f ? Mathf.Min(2.6f, Flat(pont.at - was).magnitude / dt) : 0f;
+                regards = pont.at;
+                Holds(dt);
+                if (t < 2.4f) Shoots(chair + new Vector3(2.4f, 0.5f, -5.6f), pont.at + new Vector3(0f, 1.3f, 0f), 42f); else Shoots(feet + new Vector3(1.4f, 1.85f, -2.5f), pont.at + new Vector3(0f, 1.3f, 0f), 40f);
+                yield return null;
+                if (pont == null) yield break;
+            }
+            pont.actor.seated = 0f;
+            pont.at = goal; pont.yaw = 180f; pont.pace = 0f;
+            regards = goal;
+            var lines = Commons.Comes;
+            if (!skipped_) yield return Growls(lines[2], Rounds(goal, 4));
+            if (!skipped_ && pont != null) yield return Growls(lines[3], Rounds(goal, 0));
+            foreach (var (id, his, theirs) in new[] { (Fate.Tigris, Commons.ToTigris, Commons.Tigris), ("silas", Commons.ToSilas, Commons.Silas) })
+            {
+                if (pont == null) yield break;
+                if (skipped_ || !(party?.Mate(id) is Companion c)) continue;
+                yield return Growls(his, Portrait(goal));
+                if (pont == null) yield break;
+                var at = c.who.at;
+                if (!skipped_) yield return Growls(theirs, (t, _) => Shoots(at + new Vector3(0.7f, 1.4f, 2.0f - 0.05f * t), at + new Vector3(0f, 1.48f, 0f), 36f), c.file.name.ToUpperInvariant(), c.who.actor);
+            }
+            if (pont == null) yield break;
+            yield return Divides(true);
+        }
+
+        /// <summary>Him alone, at the height of his eyes, with the empty chair behind him.</summary>
+        Action<float, float> Portrait(Vector3 him)
+        {
+            var out_ = Flat(feet - him);
+            var way = out_.sqrMagnitude > 0.01f ? new Vector3(out_.x, 0f, out_.y).normalized : Vector3.back;
+            var side = Vector3.Cross(Vector3.up, -way);
+            return (t, _) => Shoots(him + way * (1.7f - 0.03f * t) - side * 0.6f + new Vector3(0f, 1.50f, 0f), him + new Vector3(0f, 1.50f, 0f), 34f);
+        }
+
+        /// <summary>Whether they are ready for it.</summary>
+        IEnumerator Divides(bool fresh)
+        {
+            if (!fresh)
+            {
+                Quiets();
+                // He waits where he stood, or in the chair
+                if (pont.actor.seated > 0.5f)
+                {
+                    pont.actor.seated = 0f;
+                    pont.at = Commons.Steps + new Vector3(0f, 0f, -1.2f);
+                }
+                feet = cave.Inside(new Vector3(Mathf.Clamp(feet.x, -2.5f, 2.5f), 0f, pont.at.z - 4.2f), 0.4f);
+                Gathers(feet);
+                Behind_(feet, Vector3.back);
+                regards = pont.at; facing = Direction(Flat(pont.at - feet)); pont.yaw = Direction(Flat(feet - pont.at));
+                folk.Skip(true);
+                if (called_ < 0) yield return Growls(Commons.Again, Rounds(pont.at, 0));
+                if (pont == null) yield break;
+            }
+            else if (!skipped_) yield return Growls(Commons.Asks, Portrait(pont.at));
+            if (pont == null) yield break;
+            folk.Hush();
+            folk.Skip(false);
+            int said = 0;
+            yield return Asks_what(President.name, $"{President.title}  \u00b7  Level {pont.level}", Commons.Asks.text, pont.at, n => said = n, "Face Darius Ancin.", "Not yet.");
+            if (pont == null) yield break;
+            parley = false;
+            if (said == 1)
+            {
+                Shouts(President.Caps, Commons.Waits.text, Commons.Waits.Recording, pont.actor);
+                Stirs();
+                yield break;
+            }
+            called_ = 0; session = 0f;
+            pont.actor.Wield(President.arms);
+            Squares();
+            Roars(Commons.Begins);
+            chase_ ??= Resources.Load<AudioClip>("Ferry/Chase");
+            if (chase_ != null) { AudioDirector.Instance?.Haunt(chase_, 0.8f); AudioDirector.Instance?.FadeMusic(0.72f, 0.6f); }
+        }
+        AudioClip chase_;
+
+        void Offers_house(ref string offer, ref Action does)
+        {
+            if (Fights) return;
+            if (pont != null && addressed && Flat(pont.at - feet).magnitude < 6.4f) { offer = "Face Darius Ancin"; does = () => StartCoroutine(Divides(false)); }
+            else if (Flat(cave.down - feet).magnitude < 2.6f) { offer = "Go back out to New London"; does = () => StartCoroutine(Goes_out()); }
+        }
+
+        /// <summary>Out by the door they came in by, where the save says that they are.</summary>
+        IEnumerator Goes_out()
+        {
+            doing = Doing.Delves;
+            party?.Hush(true);
+            ui.Prompt(null);
+            Snapshot();
+            AudioDirector.Instance?.Unhaunt();
+            AudioDirector.Instance?.FadeMusic(0.72f, 2f);
+#if UNITY_EDITOR
+            if (!real) { ui.Notice("THE PREVIEW", "ENDS HERE", 5f, "In the game this door leads back out to New London"); doing = Doing.Walks; yield break; }
+#endif
+            yield return To("Antarctica");
+        }
+
+        // ------------------------------------------------------------ and what becomes of him
+
+        /// <summary>He is down on one knee, and his soldiers have seen it. That is as far as this goes until it is told what the wanderer does with him.</summary>
+        IEnumerator Adjourns()
+        {
+            beasts.Yields();
+            facingOff = null;
+            AudioDirector.Instance?.FadeMusic(0f, 1.6f);
+            skipped_ = false;
+            yield return Sinks(true);
+            if (pont == null) yield break;
+            folk.Skip(false);
+            Vector3 him = pont.at, way = toMe, side = Vector3.Cross(Vector3.up, -way);
+            folk.Hush();
+            // Nobody says anything, and the House is as quiet as he likes it
+            for (float t = 0f; t < 4.2f; t += Time.deltaTime)
+            {
+                Holds(Mathf.Min(Time.deltaTime, 0.05f));
+                Shoots(him + way * (4.6f + 0.35f * t) + side * 1.2f + new Vector3(0f, 1.5f + 0.5f * t, 0f), him + new Vector3(0f, 0.9f, 0f), 46f);
+                black = Mathf.Clamp01((t - 2.4f) / 1.6f);
+                ui.Black = black;
+                yield return null;
+                if (cave == null) yield break;
+            }
+            save.station.ancinBeaten = true;
+            Told_("ancin", 2500f);
+            parley = staged = scripted = false;
+            ui.Letterbox(false);
+            Snapshot();
+            ui.Notice("DARIUS ANCIN IS BEATEN", "TO BE CONTINUED", 5f, "");
+            for (float t = 0f; t < 4.6f; t += Time.deltaTime) { black = 1f; ui.Black = 1f; yield return null; }
+#if UNITY_EDITOR
+            if (!real) { Destroy(pont.actor.gameObject); pont = null; foreach (var one in beasts.all.ToArray()) beasts.Vanish(one); }
+#endif
+            yield return Goes_out();
+        }
+
+        /// <summary>In a scene his soldiers stand there as well.</summary>
+        void Attend_house(float dt)
+        {
+            foreach (var one in beasts.all) if (one.body is Trooper t) { one.time += dt; one.body.speed = 0f; t.Does(one, dt); t.Pose(dt, true); }
+        }
+
+        /// <summary>In flight: New London once it is on this side of the Earth, and the Earth until then.</summary>
+        void HouseMark(Action<Unity.Mathematics.double3, float, string, Color> mark)
+        {
+            if (!Awake4 || !save.station.ToAncin || !(InSol("earth") is Heavens.Body b)) return;
+            const string What = "New London  \u00b7  Darius Ancin";
+            var way = HomeWorld.Way(Escape.LondonLatitude, Escape.LondonLongitude);
+            var off = here - b.at;
+            float far = (float)Unity.Mathematics.math.length(off);
+            bool seen = Vector3.Dot((Vector3)(Unity.Mathematics.float3)Unity.Mathematics.math.normalize(off), way) > b.radius / far * 0.96f;
+            if (seen) mark(b.at + (Unity.Mathematics.double3)(Unity.Mathematics.float3)way * (double)b.radius, 0f, What, Gold); else mark(b.at, b.radius, What, Gold);
+        }
+    }
+
+    // The guard of the House.
+    public partial class MarsBeasts
+    {
+        public static readonly Sort
+            Federal = new Sort { person = true, arms = "weapon.sword.service", name = "Federation soldier", health = 74f, harm = 9f, run = 5.0f, reach = 2.5f, gathers = 0.55f, rests = 1.25f, leap = 1.6f, thick = 0.42f, chest = 1.2f, worth = 30, ember = new Color(0.5f, 0.78f, 1f), kind = Man("federal", 1.3f, 5.0f) },
+            Sergeant = new Sort { person = true, arms = "weapon.spear.metal", name = "Sergeant-at-arms", health = 140f, harm = 13f, run = 4.8f, reach = 3.2f, gathers = 0.62f, rests = 1.15f, leap = 2.2f, thick = 0.45f, chest = 1.25f, worth = 60, ember = new Color(1f, 0.82f, 0.4f), kind = Man("sergeant", 1.2f, 4.8f) };
+
+        /// <summary>One of them comes in, and knows where to go.</summary>
+        public One Answers(Vector3 at, bool sergeant, int number)
+        {
+            enlisted = 700 + number;
+            var one = Soldier(sergeant ? Sergeant : Federal, at, false, false);
+            one.body.heading = 0f;
+            Set(one, Does.Hunts);
+            return one;
+        }
+
+        /// <summary>Those who still stand throw down their arms and kneel.</summary>
+        public void Yields()
+        {
+            foreach (var o in all)
+            {
+                if (o.does == Does.Falls) continue;
+                o.left = true;
+                o.body.speed = 0f;
+                if (o.body is Trooper t) { t.actor.Calm(); t.actor.Wield(null); }
+                Set(o, Does.Kneels);
+            }
+        }
+    }
+}

@@ -77,7 +77,7 @@ async function draw({ scene, W, H }) {
     if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) said.push('no picture to draw into');
     gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.frontFace(gl.CW); gl.depthFunc(gl.LEQUAL);
 
-    const kinds = { 'Space/Cave': 'cave', 'Space/WorldGround': 'ground', 'Space/WorldAir': 'air', 'Space/WorldGrowth': 'growth', 'Space/Star': 'star', 'Space/HullPlate': 'plate', 'Space/SpaceFire': 'fire', 'Nightmare/CyrannusSky': 'picture', 'Planet/GearLight': 'energy', 'Planet/Flame': 'energy', 'Space/Nostra': 'ship', 'Space/Plain': 'ship', 'Planet/Gear': 'gear', 'Menu/SplitWorld': 'split', 'Menu/EarthInHand': 'held', 'Menu/Nightmare': 'dread', 'Menu/QuietSky': 'hush' };
+    const kinds = { 'Space/Cave': 'cave', 'Space/WorldGround': 'ground', 'Space/WorldAir': 'air', 'Space/WorldGrowth': 'growth', 'Space/Star': 'star', 'Space/HullPlate': 'plate', 'Space/SpaceFire': 'fire', 'Nightmare/CyrannusSky': 'picture', 'Nightmare/BurningWorld': 'picture', 'Planet/GearLight': 'energy', 'Planet/Flame': 'energy', 'Space/Nostra': 'ship', 'Space/Plain': 'ship', 'Planet/Gear': 'gear', 'Menu/SplitWorld': 'split', 'Menu/EarthInHand': 'held', 'Menu/Nightmare': 'dread', 'Menu/QuietSky': 'hush' };
     const vertex = {}, sizes = { pos: 3, nrm: 3, c: 4, t: 4, uv: 4, u0: 4, u1: 4 };
     const data = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, data); gl.bufferData(gl.ARRAY_BUFFER, B, gl.STATIC_DRAW);
     const index = S.meshes.map(m => { const b = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(B, m.i, m.count), gl.STATIC_DRAW); return b; });

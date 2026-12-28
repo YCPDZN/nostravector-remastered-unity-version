@@ -12,7 +12,7 @@ namespace Nostravector
     {
         public const string Command = "command", Nox = "nox", Mercury = "mercury", Bunker_ = "bunker";
         /// <summary>The front of the bunker on the plain, and the door seen from inside.</summary>
-        public const float FrontAt = -29.8f, Inside = 2.15f;
+        public const float FrontAt = -29.8f, Inside = Caloris.Inside;
 
         static readonly Mood
             Raging = new Mood
@@ -125,7 +125,7 @@ namespace Nostravector
 
         static void DrawPlain(Pen pen)
         {
-            Color dust = Items.Hex(0x6E6258), stone = Items.Hex(0x453C36), black = Items.Hex(0x15161B), plate = Items.Hex(0x2A2B33), red = new Color(1f, 0.16f, 0.10f);
+            Color dust = Items.Hex(0x6E6258), stone = Items.Hex(0x453C36);
             Ground(pen, dust, Craters, 4.4f, 40, 0.14f);
             for (int i = 0; i < 330; i++)
             {
@@ -133,17 +133,8 @@ namespace Nostravector
                 if (Mathf.Abs(x) < 6.6f && (r > 0.3f || Mathf.Abs(x) < 2.6f) && z < 60f || Mathf.Abs(x) < 26f && r > 1.1f && z > 20f || (new Vector2(x - 17f, z + 25f)).magnitude < 5f || Mathf.Abs(x) < 10f && z < -20f && z > -40f) continue;
                 Worn(pen, stone, 0.2f).Boulder(new Vector3(x, Craters(x, z) + r * 0.15f, z), new Vector3(r * 2.2f, r * 1.4f, r * 1.9f), 0.26f);
             }
-            // The bunker: a slab half in the ground, with one door and red light behind the crack of it
-            float f = FrontAt;
-            pen.Paint(black).Box(new Vector3(0f, 2.3f, f - 5f), new Vector3(17f, 5.2f, 10f), 0.80f).Paint(plate).Box(new Vector3(0f, 1.95f, f + 0.15f), new Vector3(5.6f, 4.1f, 1.0f), 0.94f).Box(new Vector3(0f, 5.0f, f - 5f), new Vector3(10f, 0.7f, 7f), 0.9f);
-            pen.Paint(Items.Hex(0x060203)).Box(new Vector3(0f, 1.6f, f + 0.66f), new Vector3(2.5f, 3.2f, 0.06f)).Shine(Pen.Shade(red, 0.30f)).Box(new Vector3(0f, 1.6f, f + 0.70f), new Vector3(2.2f, 3.0f, 0.03f));
-            foreach (int s in new[] { -1, 1 })
-            {
-                pen.Paint(black).Box(new Vector3(s * 1.5f, 1.8f, f + 0.8f), new Vector3(0.5f, 3.6f, 0.5f), 0.95f).Shine(red).Box(new Vector3(s * 1.5f, 3.75f, f + 0.8f), new Vector3(0.34f, 0.20f, 0.34f));
-                pen.Paint(plate).Box(new Vector3(s * 6.3f, 1.0f, f + 1.6f), new Vector3(2.6f, 1.9f, 1.2f), 0.86f);
-            }
-            pen.Shine(red).Box(new Vector3(0f, 3.62f, f + 0.72f), new Vector3(2.4f, 0.08f, 0.06f));
-            pen.Paint(Items.Hex(0x4A4C57)).Tube(new Vector3(4.2f, 5f, f - 6f), new Vector3(4.2f, 10.5f, f - 6f), 0.12f, 0.05f, 6).Shine(red).Box(new Vector3(4.2f, 10.6f, f - 6f), Vector3.one * 0.2f);
+            // The bunker, as it stands in the Caloris Basin (Space/Caloris.cs)
+            Caloris.Front(pen, FrontAt, 10f);
             // What is left of his base, further back than he has run
             pen.At(new Vector3(-54f, Craters(-54f, 62f), 62f), 40f);
             Fort.Draw(pen, false);
@@ -155,31 +146,10 @@ namespace Nostravector
         /// <summary>Twelve metres wide and five high. The door is at +z, and there is nothing at the other end but the wall.</summary>
         static void DrawBunker(Pen pen)
         {
-            Color wall = Items.Hex(0x33343B), plate = Items.Hex(0x24252B), floor = Items.Hex(0x2B2A2E), steel = Items.Hex(0x50525C), black = Items.Hex(0x101116), red = new Color(1f, 0.14f, 0.08f);
-            const float W = 6.1f, H = 4.9f, Far = -8.6f, D = Inside;
-            for (int x = -3; x < 3; x++) for (int z = 0; z < 6; z++) pen.Paint(Pen.Shade(floor, pen.Next(0.80f, 1.12f))).Box(new Vector3(x * 2.05f + 1.02f, -0.1f, Far + 0.95f + z * 1.85f), new Vector3(2.0f, 0.2f, 1.8f), 0.985f);
-            pen.Paint(Pen.Shade(wall, 0.6f)).Box(new Vector3(0f, H + 0.15f, (Far + D) * 0.5f), new Vector3(W * 2f + 0.6f, 0.3f, D - Far + 0.6f));
-            foreach (int s in new[] { -1, 1 })
-            {
-                pen.Paint(wall).Box(new Vector3(s * (W + 0.15f), H * 0.5f, (Far + D) * 0.5f), new Vector3(0.3f, H, D - Far + 0.6f));
-                for (float z = Far + 1.2f; z < D - 0.6f; z += 2.4f) pen.Paint(plate).Box(new Vector3(s * (W - 0.16f), H * 0.5f, z), new Vector3(0.34f, H, 0.5f), 0.96f);
-                // Racks, a dead screen, and the pipes
-                pen.Paint(black).Box(new Vector3(s * (W - 0.75f), 1.1f, -5.2f), new Vector3(1.0f, 2.2f, 2.6f), 0.97f).Shine(Pen.Shade(red, 0.35f)).Box(new Vector3(s * (W - 1.27f), 1.6f, -5.2f), new Vector3(0.03f, 0.06f, 2.0f)).Box(new Vector3(s * (W - 1.27f), 0.9f, -5.2f), new Vector3(0.03f, 0.04f, 1.4f));
-                pen.Paint(steel).Tube(new Vector3(s * (W - 0.4f), H - 0.5f, Far), new Vector3(s * (W - 0.4f), H - 0.5f, D), 0.11f, 0.11f, 8).Tube(new Vector3(s * (W - 0.72f), H - 0.34f, Far), new Vector3(s * (W - 0.72f), H - 0.34f, D), 0.07f, 0.07f, 8);
-            }
-            pen.Paint(wall).Box(new Vector3(0f, H * 0.5f, Far - 0.15f), new Vector3(W * 2f, H, 0.3f));
-            // His sign, where he can see it
-            var had = pen.Frame;
-            pen.Within(new Vector3(0f, H - 0.35f, Far + 0.06f), Vector3.right * 0.62f, Vector3.up * 0.55f, Vector3.forward * 0.6f);
-            DrawImperial(pen);
-            pen.Frame = had;
-            // The wall round the door
-            foreach (int s in new[] { -1, 1 }) pen.Paint(wall).Box(new Vector3(s * (W + Gap) * 0.5f, H * 0.5f, D + 0.16f), new Vector3(W - Gap, H, 0.32f)).Paint(steel).Box(new Vector3(s * (Gap + 0.12f), Lintel * 0.5f, D + 0.02f), new Vector3(0.24f, Lintel, 0.24f));
-            pen.Paint(wall).Box(new Vector3(0f, (H + Lintel) * 0.5f, D + 0.16f), new Vector3(Gap * 2f, H - Lintel, 0.32f)).Paint(steel).Box(new Vector3(0f, Lintel + 0.10f, D + 0.02f), new Vector3(Gap * 2f + 0.5f, 0.24f, 0.24f));
-            for (float z = Far + 2f; z < D - 0.5f; z += 2.6f) pen.Paint(plate).Box(new Vector3(0f, H - 0.12f, z), new Vector3(W * 2f, 0.24f, 0.4f));
+            Caloris.Room(pen, DrawImperial);
         }
         /// <summary>Half as wide as the door, and how high it is.</summary>
-        internal const float Gap = 1.25f, Lintel = 3.1f;
+        internal const float Gap = Caloris.Gap, Lintel = Caloris.Lintel;
 
         // ------------------------------------------------------------ and what lives in them
 
@@ -275,17 +245,11 @@ namespace Nostravector
         {
             var b = new GameObject("Lights").AddComponent<Bunker>();
             b.transform.SetParent(root, false);
-            Color plate = Items.Hex(0x3A3C45), dark = Items.Hex(0x1C1D23), sign = new Color(1f, 0.16f, 0.10f);
-            float d = NightmareSets.Inside, g = NightmareSets.Gap, t = NightmareSets.Lintel;
+            float d = NightmareSets.Inside;
             b.door = new GameObject("Door").transform;
             b.door.SetParent(b.transform, false);
             var pen = new Pen().Seed(5);
-            foreach (int s in new[] { -1, 1 })
-            {
-                pen.Paint(plate).Box(new Vector3(s * g * 0.5f, t * 0.5f, d + 0.12f), new Vector3(g - 0.03f, t, 0.16f));
-                for (int i = 0; i < 3; i++) pen.Paint(dark).Box(new Vector3(s * g * 0.5f, 0.55f + i * 1.0f, d + 0.03f), new Vector3(g - 0.26f, 0.7f, 0.05f), 0.95f);
-            }
-            pen.Shine(sign).Box(new Vector3(0f, t * 0.55f, d + 0.02f), new Vector3(0.05f, 0.34f, 0.04f));
+            Caloris.Door(pen);
             Shown.Under(b.door, pen, "Door");
             b.beyond = new GameObject("Mercury").transform;
             b.beyond.SetParent(b.transform, false);

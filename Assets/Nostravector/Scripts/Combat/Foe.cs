@@ -15,6 +15,8 @@ namespace Nostravector
         public float fire, wit;
         /// <summary>How much harder they strike than what they hold.</summary>
         public float might = 1f;
+        /// <summary>What a bare hand does here, against that of any other bout. It counts for both of them.</summary>
+        public float fists = 1f;
 
         public abstract PrologueActor Body { get; }
         public Vector3 At => Body.ground;

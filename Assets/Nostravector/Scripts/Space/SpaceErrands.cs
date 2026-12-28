@@ -203,6 +203,7 @@ namespace Nostravector
             {
                 if (!save.station.robotsAlong && !Puts("charon", reactor, new Vector3(-0.9f, 0f, 3.5f), 0f, true, CompanionFile.Get("charon").Look(catalog))) Puts("kizna", reactor, new Vector3(1.5f, 0f, 3.1f), 0f, true, CompanionFile.Get("kizna").Look(catalog));
             }
+            else if (bunker != null) { if (ToSilas) Puts("silas", bunker, Caloris.HisPlace, 0f, true, CompanionFile.Get("silas").Look(catalog)); }
             else if (city != null) Citizens();
             else if (court != null && (court.position - feet).sqrMagnitude < 200f * 200f)
             {
@@ -245,6 +246,7 @@ namespace Nostravector
         {
             if (on == null) return;
             CityMark(from);
+            BunkerMark(from);
             FortMark(from);
             PostMark(from);
             if (on == Eris && Warned)
@@ -270,6 +272,7 @@ namespace Nostravector
         void CourtMark(Action<double3, float, string, Color> mark)
         {
             CityMark(mark);
+            PlanMark(mark);
             if ((ToJames || WithJosiah || ToAdNostra) && InSol("earth") is Heavens.Body earth) mark(earth.at, earth.radius, "Earth  \u00b7  " + (ToJames ? "James Brown" : WithJosiah ? "Josiah Williams II" : Affair_), Gold);
             if (Janira is Heavens.Body j && (ToAudience || ToBase || math.length(CityAt(j) - here) < 4000.0))
             {
@@ -432,6 +435,7 @@ namespace Nostravector
                 _ => (feet + dir * (9f - 0.25f * t) - side * 3.2f + new Vector3(0f, 0.9f, 0f), f.actor.ground + new Vector3(0f, 13f, 0f), 66f)
             };
             from.y = Mathf.Max(from.y, Onto(from).at.y + 0.5f);
+            if (within_) from = bunker.TransformPoint(Caloris.Seen(bunker.InverseTransformPoint(from)));
             view.transform.SetPositionAndRotation(from, Quaternion.LookRotation(to - from));
             view.fieldOfView = wide;
             walker.Body.gameObject.SetActive(true);

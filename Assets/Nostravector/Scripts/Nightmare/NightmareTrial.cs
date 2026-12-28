@@ -24,9 +24,18 @@ namespace Nostravector
         static bool DrawTrial(Pen pen, string set)
         {
             if (set != House) return false;
+            DrawHouse(pen, 5, 0f, true);
+            return true;
+        }
+
+        /// <summary>The same room, as it was for the trial or as it is later: with fewer rows of benches on either side, a wider floor, and no Table on it.</summary>
+        public static void DrawHouse(Pen pen, int rows, float wider, bool table)
+        {
             Color oak = Items.Hex(0x4C3A2B), dark = Items.Hex(0x2A2019), leather = Items.Hex(0x24513C), carpet = Items.Hex(0x33453B), brass = Items.Hex(0xA98548), light = new Color(0.36f, 0.86f, 1f), glass = new Color(0.44f, 0.66f, 0.84f);
-            const float Half = 11f, Long = 18f, High = 12.5f;
-            for (int x = -5; x <= 5; x++) for (int z = -9; z < 9; z++) Worn(pen, carpet, 0.05f).Box(x * 2f, -0.1f, z * 2f + 1f, 1.99f, 0.2f, 1.99f);
+            const float Long = 18f, High = 12.5f;
+            float Half = 11f + wider - (5 - rows) * 1.16f;
+            int tiles = Mathf.CeilToInt((Half - 1f) * 0.5f);
+            for (int x = -tiles; x <= tiles; x++) for (int z = -9; z < 9; z++) Worn(pen, carpet, 0.05f).Box(x * 2f, -0.1f, z * 2f + 1f, 1.99f, 0.2f, 1.99f);
             // Two red lines on the floor, two swords and a bit apart
             foreach (int s in new[] { -1, 1 }) pen.Paint(Items.Hex(0x8A2A24)).Box(s * 2.25f, 0.006f, -1f, 0.09f, 0.012f, 27f);
             pen.Paint(Items.Hex(0xD8D2C0)).Box(0f, 0.008f, 9.4f, 6.4f, 0.016f, 0.16f);
@@ -49,10 +58,10 @@ namespace Nostravector
                     pen.Shine(Pen.Shade(glass, (i & 1) == 0 ? 0.62f : 0.50f)).Box(s * (Half - 0.02f), 8.7f, m, 0.06f, 3.0f, 1.5f);
                     pen.Paint(dark).Box(s * (Half - 0.10f), 8.7f, m, 0.10f, 3.0f, 0.09f).Box(s * (Half - 0.10f), 8.5f, m, 0.10f, 0.09f, 1.5f);
                 }
-                // Five tiers of green benches
-                for (int i = 0; i < 5; i++)
+                // Tiers of green benches, five of them for the trial
+                for (int i = 0; i < rows; i++)
                 {
-                    float x = s * (3.45f + i * 1.16f), y = i * 0.46f;
+                    float x = s * (3.45f + wider + i * 1.16f), y = i * 0.46f;
                     Worn(pen, dark, 0.06f).Box(x, (y + 0.02f) * 0.5f, -1f, 1.16f, y + 0.02f, 27f);
                     for (int k = 0; k < 9; k++)
                     {
@@ -64,14 +73,14 @@ namespace Nostravector
                     pen.Shine(Pen.Shade(light, 0.55f)).Box(x - s * 0.565f, y + 0.035f, -1f, 0.02f, 0.03f, 27f);
                 }
                 // The galleries, on their columns
-                Worn(pen, oak, 0.04f).Box(s * 9.9f, 5.5f, -1f, 2.3f, 0.5f, 31f);
-                pen.Paint(dark).Box(s * 8.72f, 6.25f, -1f, 0.14f, 1.0f, 31f);
-                pen.Paint(brass).Box(s * 8.72f, 6.80f, -1f, 0.18f, 0.07f, 31f);
-                for (int i = -5; i <= 5; i++) { pen.Paint(oak).Tube(new Vector3(s * 9.0f, 2.2f, i * 2.75f), new Vector3(s * 9.0f, 5.3f, i * 2.75f), 0.13f, 0.11f, 8); pen.Paint(brass).Box(s * 8.62f, 6.25f, i * 2.75f, 0.05f, 0.42f, 0.42f); }
+                Worn(pen, oak, 0.04f).Box(s * (Half - 1.1f), 5.5f, -1f, 2.3f, 0.5f, 31f);
+                pen.Paint(dark).Box(s * (Half - 2.28f), 6.25f, -1f, 0.14f, 1.0f, 31f);
+                pen.Paint(brass).Box(s * (Half - 2.28f), 6.80f, -1f, 0.18f, 0.07f, 31f);
+                for (int i = -5; i <= 5; i++) { pen.Paint(oak).Tube(new Vector3(s * (Half - 2f), 2.2f, i * 2.75f), new Vector3(s * (Half - 2f), 5.3f, i * 2.75f), 0.13f, 0.11f, 8); pen.Paint(brass).Box(s * (Half - 2.38f), 6.25f, i * 2.75f, 0.05f, 0.42f, 0.42f); }
             }
             Worn(pen, oak, 0.04f).Box(0f, High * 0.5f, -Long - 0.3f, Half * 2f, High, 0.6f);
             // Panelling, as high as a man can reach and then once more
-            for (int x = -6; x <= 6; x++) for (int y = 0; y < 5; y++)
+            for (int x = -9; x <= 9; x++) for (int y = 0; y < 5; y++)
             {
                 if (y > 2 && (x & 1) != 0) continue;
                 float wide = y > 2 ? 3.2f : 1.5f, tall = y > 2 ? 2.7f : 1.75f, up = y > 2 ? 6.2f + (y - 3) * 3.0f + 1.4f : 1.1f + y * 1.95f;
@@ -99,12 +108,7 @@ namespace Nostravector
                 pen.Paint(brass).Tube(new Vector3(0f, 8.4f, z), new Vector3(0f, High, z), 0.035f, 0.035f, 5, false).Ring(new Vector3(0f, 8.4f, z), 1.05f, 1.20f, 0.10f, 26);
                 for (int k = 0; k < 10; k++) { float a = k / 10f * Mathf.PI * 2f; pen.Shine(new Color(1f, 0.84f, 0.56f)).Tube(new Vector3(Mathf.Cos(a) * 1.12f, 8.46f, z + Mathf.Sin(a) * 1.12f), new Vector3(Mathf.Cos(a) * 1.12f, 8.68f, z + Mathf.Sin(a) * 1.12f), 0.05f, 0.02f, 6, false); }
             }
-            // The Table of the House, the two despatch boxes and the mace
-            Worn(pen, oak, 0.04f).Box(0f, 0.46f, -1f, 2.1f, 0.92f, 6f, 0.97f);
-            pen.Paint(leather).Box(0f, 0.945f, -1f, 2.2f, 0.05f, 6.1f);
-            foreach (int s in new[] { -1, 1 }) { pen.Paint(Items.Hex(0x3A2A1C)).Box(s * 0.76f, 1.08f, -0.6f, 0.32f, 0.22f, 0.44f); pen.Paint(brass).Box(s * 0.76f, 1.20f, -0.6f, 0.33f, 0.02f, 0.45f).Box(s * 0.76f, 0.985f, -0.6f, 0.33f, 0.02f, 0.45f).Box(s * 0.76f, 1.09f, -0.375f, 0.07f, 0.09f, 0.012f); }
-            pen.Paint(brass).Tube(new Vector3(-0.75f, 1.05f, 1.55f), new Vector3(0.62f, 1.05f, 1.55f), 0.035f, 0.045f, 8).Dome(new Vector3(0.74f, 1.05f, 1.55f), new Vector3(0.14f, 0.14f, 0.14f), -1f, 1f, 10, 5);
-            for (int i = 0; i < 7; i++) pen.Paint(Items.Hex(0xD9D2BE)).Box(pen.Next(-0.6f, 0.6f), 0.978f + i * 0.002f, pen.Next(-3.4f, 0.4f), 0.21f, 0.006f, 0.30f);
+            if (table) Table(pen);
             // The Speaker's chair under its canopy, on its steps
             pen.Paint(dark).Box(0f, 0.15f, -13.9f, 5.0f, 0.3f, 4.6f).Box(0f, 0.45f, -14.4f, 4.0f, 0.3f, 3.4f);
             Worn(pen, oak, 0.05f).Box(0f, 2.6f, -16.0f, 1.9f, 4.0f, 0.5f);
@@ -120,7 +124,17 @@ namespace Nostravector
                 pen.Paint(brass).Ring(new Vector3(s * 4.2f, 7.2f, -17.84f), 0.01f, 0.02f, 0.01f, 6);
                 for (int k = 0; k < 24; k++) { float a = k / 24f * Mathf.PI * 2f, b = (k + 1) / 24f * Mathf.PI * 2f; pen.Tube(new Vector3(s * 4.2f + Mathf.Cos(a) * 0.62f, 7.2f + Mathf.Sin(a) * 0.62f, -17.84f), new Vector3(s * 4.2f + Mathf.Cos(b) * 0.62f, 7.2f + Mathf.Sin(b) * 0.62f, -17.84f), 0.035f, 0.035f, 4, false); }
             }
-            return true;
+        }
+
+        /// <summary>The Table of the House, the two despatch boxes and the mace.</summary>
+        static void Table(Pen pen)
+        {
+            Color oak = Items.Hex(0x4C3A2B), leather = Items.Hex(0x24513C), brass = Items.Hex(0xA98548);
+            Worn(pen, oak, 0.04f).Box(0f, 0.46f, -1f, 2.1f, 0.92f, 6f, 0.97f);
+            pen.Paint(leather).Box(0f, 0.945f, -1f, 2.2f, 0.05f, 6.1f);
+            foreach (int s in new[] { -1, 1 }) { pen.Paint(Items.Hex(0x3A2A1C)).Box(s * 0.76f, 1.08f, -0.6f, 0.32f, 0.22f, 0.44f); pen.Paint(brass).Box(s * 0.76f, 1.20f, -0.6f, 0.33f, 0.02f, 0.45f).Box(s * 0.76f, 0.985f, -0.6f, 0.33f, 0.02f, 0.45f).Box(s * 0.76f, 1.09f, -0.375f, 0.07f, 0.09f, 0.012f); }
+            pen.Paint(brass).Tube(new Vector3(-0.75f, 1.05f, 1.55f), new Vector3(0.62f, 1.05f, 1.55f), 0.035f, 0.045f, 8).Dome(new Vector3(0.74f, 1.05f, 1.55f), new Vector3(0.14f, 0.14f, 0.14f), -1f, 1f, 10, 5);
+            for (int i = 0; i < 7; i++) pen.Paint(Items.Hex(0xD9D2BE)).Box(pen.Next(-0.6f, 0.6f), 0.978f + i * 0.002f, pen.Next(-3.4f, 0.4f), 0.21f, 0.006f, 0.30f);
         }
 
         /// <summary>What moves in there: the doors, and the emblem over the chair that is made of light.</summary>
@@ -174,6 +188,8 @@ namespace Nostravector
         }
 
         public void Open() => to = 1f;
+        /// <summary>At once, while nobody can see it.</summary>
+        public void Shut() { open = to = 0f; Hang(); }
 
         void OnEnable() { open = to = 0f; Hang(); }
 

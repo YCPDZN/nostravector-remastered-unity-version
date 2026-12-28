@@ -34,6 +34,7 @@ namespace Nostravector
                     ui.Mark(view, s.at + new Vector3(0f, level == 1 ? 5.4f : 3.4f, 0f), $"{s.number}  {s.name.ToUpperInvariant()}", Metres(far), s.tint);
                 }
             if (level == 1 && !bout.On && talkingTo == null && !attends) AwakeMarks();
+            if (!bout.On && talkingTo == null && !attends) InformantMark(level);
             ui.MarksEnd();
             RaceNears(dt);
 
