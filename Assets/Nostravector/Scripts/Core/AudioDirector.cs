@@ -27,6 +27,8 @@ namespace Nostravector
         /// <summary>Seconds of silence between two tracks.</summary>
         static readonly Vector2 Silence = new Vector2(9f, 25f);
         AudioClip[] tracks, next, before;
+        /// <summary>Songs that have only just joined the others. One of them comes first.</summary>
+        AudioClip[] fresh;
         readonly List<AudioClip> waiting = new List<AudioClip>();
         float quiet;
         float nextLevel, levelBefore, held = 1f;
@@ -58,6 +60,7 @@ namespace Nostravector
             if (waiting.Count == 0)
             {
                 waiting.AddRange(tracks.OrderBy(_ => Random.value));
+                if (fresh != null) { int first = waiting.FindIndex(c => fresh.Contains(c)); if (first > 0) { waiting.Insert(0, waiting[first]); waiting.RemoveAt(first + 1); } fresh = null; }
                 if (waiting.Count > 1 && waiting[0] == musicSource.clip) { waiting.Add(waiting[0]); waiting.RemoveAt(0); }
             }
             musicSource.clip = waiting[0];
@@ -72,6 +75,19 @@ namespace Nostravector
         {
             next = those.Length == 0 || those.SequenceEqual(tracks) ? null : those;
             nextLevel = level;
+        }
+
+        /// <summary>Songs that take turns with those of the scene from now on. If they do already, nothing is interrupted.</summary>
+        public void Join(AudioClip[] more)
+        {
+            more = more.Where(c => c != null).ToArray();
+            if (more.Length == 0) return;
+            AudioClip[] With(AudioClip[] those) => those.Union(more).ToArray();
+            if (before != null) { before = With(before); return; }
+            var all = With(next ?? tracks);
+            if (all.SequenceEqual(tracks)) { next = null; return; }
+            fresh = more;
+            Change(all, next != null ? nextLevel : musicLevel);
         }
 
         /// <summary>Other music for as long as it takes. Unhaunt brings back what the scene plays.</summary>

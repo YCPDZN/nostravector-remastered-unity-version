@@ -169,6 +169,8 @@ namespace Nostravector
             else if (back != null && back.at.StartsWith(Below_)) StartCoroutine(Wakes_below(back));
             if (real) { save.place = new Place { scene = Here }; save.chapter = Mathf.Max(save.chapter, 3); space.landed = false; Snapshot(); }
             AudioDirector.Instance?.FadeMusic(0.72f, 3f);
+            // Once the two years are over: 2 Years Later, Darkness in the Cosmos, Is There More Out There, and You Changed, So Has the Galaxy
+            if (Awake4) AudioDirector.Instance?.Join(new[] { 1, 2, 3, 4 }.Select(n => Resources.Load<AudioClip>("Music/Cosmos_" + n)).ToArray());
             if (Seeks && !save.station.mountain) StartCoroutine(Tells());
             else if (real && !witnessed && !save.station.charon) StartCoroutine(Bids(5f));
             if (real || visiting) Resumes_();
