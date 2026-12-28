@@ -100,8 +100,7 @@ namespace Nostravector
         /// <summary>Hak Chompjak, over every channel, when it is won.</summary>
         public const string Won = "The empires stand again, and Terra Imperia is broken. Rest while you can, wanderer.";
 
-        /// <summary>What there is no recording of. Whoever records them puts them into Resources/War by these names.</summary>
-        public static readonly string[] Unheard = { "Silas_1", "Silas_2", "Silas_3", "Silas_4", "Silas_5", "Silas_6", "Silas_7", "Silas_8", "Silas_9", "Silas_10", "Silas_11", "Silas_12", "Silas_13", "Alexia_11", "Alexia_12", "Alexia_13", "Alexia_14", "Alexia_15",
-            "Vishara_1", "Hawthorne_1", "Hawthorne_2", "Hawthorne_3", "Hawthorne_4", "Hawthorne_5", "Hawthorne_6", "Hawthorne_7", "Hawthorne_8", "Hawthorne_9", "Hawthorne_10" };
+        /// <summary>Stays without a recording, as the user wants it: the line is only written. So do the goodbyes in Siege.cs, Bye_1 to Bye_3.</summary>
+        public static readonly string[] Unheard = { "Vishara_1" };
     }
 }
