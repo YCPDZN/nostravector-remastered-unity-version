@@ -54,24 +54,24 @@ namespace Nostravector
         /// <summary>Somebody has come along for good.</summary>
         public Action Joined;
 
-        SightView yard;
+        SightView graves;
         /// <summary>How far down he is, 0 to 1, and how much of him has turned to whoever is there.</summary>
         float slump = 1f, turned;
 
         /// <summary>So many metres east and north of the middle of the churchyard.</summary>
-        Vector3 Yard(float x, float y, float z) => yard.Scene(new Vector3(x, y, z));
-        Vector3 His => On(Yard(Churchyard.Son.x, 0f, Churchyard.Son.y));
-        Vector3 Beside_ => On(Yard(Churchyard.Son.x - 1.35f, 0f, Churchyard.Son.y - 0.35f));
-        Vector3 Headstone => Yard(Churchyard.Stone.x, 0.7f, Churchyard.Stone.y);
+        Vector3 Graves(float x, float y, float z) => graves.Scene(new Vector3(x, y, z));
+        Vector3 His => On(Graves(Churchyard.Son.x, 0f, Churchyard.Son.y));
+        Vector3 Beside_ => On(Graves(Churchyard.Son.x - 1.35f, 0f, Churchyard.Son.y - 0.35f));
+        Vector3 Headstone => Graves(Churchyard.Stone.x, 0.7f, Churchyard.Stone.y);
 
         // ------------------------------------------------------------ what to do next
 
-        string GraveGoal => !Told.JosiahWaits || playing != null || yard == null ? null
-            : Off(yard) > Abroad ? "Find Josiah Williams II  \u00b7  the churchyard of Uxbridge, outside New London"
+        string GraveGoal => !Told.JosiahWaits || playing != null || graves == null ? null
+            : Off(graves) > Abroad ? "Find Josiah Williams II  \u00b7  the churchyard of Uxbridge, outside New London"
             : Told.josiahMet ? "Bring Josiah Williams II back into the light" : "Find Josiah Williams II in the churchyard of Uxbridge";
 
-        (Vector3 at, string name)? GraveMark => !Told.JosiahWaits || playing != null || yard == null || Off(yard) > Abroad ? ((Vector3, string)?)null
-            : (Yard(Churchyard.Son.x, 0f, Churchyard.Son.y), Josiah);
+        (Vector3 at, string name)? GraveMark => !Told.JosiahWaits || playing != null || graves == null || Off(graves) > Abroad ? ((Vector3, string)?)null
+            : (Graves(Churchyard.Son.x, 0f, Churchyard.Son.y), Josiah);
 
         PrologueActor Mourner => Extra(Josiah) is PrologueActor j && j != null ? j : null;
 
@@ -81,8 +81,8 @@ namespace Nostravector
 
         void GraveTick()
         {
-            if (yard == null) return;
-            bool here = Told.JosiahWaits && Standing(yard) && Off(yard) < 260.0;
+            if (graves == null) return;
+            bool here = Told.JosiahWaits && Standing(graves) && Off(graves) < 260.0;
             if (!here) { if (playing == null && Mourner != null) Leaves(Josiah); return; }
             if (playing != null) return;
             if (Mourner == null)
@@ -125,7 +125,7 @@ namespace Nostravector
         // ------------------------------------------------------------ the two of them
 
         /// <summary>The camera, somewhere in the churchyard.</summary>
-        void From(float x, float y, float z, Vector3 focus, float angle) => Film(On(Yard(x, 0f, z)) + new Vector3(0f, y, 0f), focus, angle);
+        void From(float x, float y, float z, Vector3 focus, float angle) => Film(On(Graves(x, 0f, z)) + new Vector3(0f, y, 0f), focus, angle);
 
         IEnumerator AtHisSide()
         {

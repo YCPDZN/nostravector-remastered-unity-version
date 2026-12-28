@@ -88,7 +88,7 @@ namespace Nostravector
             e.harbour = e.town.Sights.All.Find(v => v.sight.id == AdNostra.Id);
             e.farm = e.town.Sights.All.Find(v => v.sight.id == "farm");
             e.london = e.town.Sights.All.Find(v => v.sight.id == "london");
-            e.yard = e.town.Sights.All.Find(v => v.sight.id == Churchyard.Id);
+            e.graves = e.town.Sights.All.Find(v => v.sight.id == Churchyard.Id);
             e.blood = Blood.Begin(p => Mathf.Max(e.planet.Height(p.x, p.z), Planet.SeaLevel(p.x, p.z), e.town.Top(p.x, p.z, p.y + 0.3f)));
             e.blood.transform.SetParent(e.transform, false);
             e.spray = Blood.Begin(p => Planet.SeaLevel(p.x, p.z) - 0.1f, true);

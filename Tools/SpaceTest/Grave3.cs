@@ -19,7 +19,7 @@ public partial class Escape:MonoBehaviour{
  IEnumerator Say(string who,string text,string file){lines.Add(text);if(!File.Exists("../../Assets/Nostravector/Resources"+file+".mp3"))throw new Exception("no recording "+file);speaking=true;speaker=who;yield return null;for(float t=0;t<text.Length*.058f*Quick&&!skipped;t+=Time.deltaTime)yield return null;speaking=false;yield return null;}
  IEnumerator Line(string who,string text,string file,Action<float> each){var line=StartCoroutine(Say(who,text,file));for(float t=0;t==0||speaking;t+=Time.deltaTime){each(t);if(Shot is (Vector3 e,Vector3 f,float a)&&t>1.2f&&(shots.Count==0||shots[^1].text!=text))shots.Add((e,f,a,text));yield return null;}yield return line;}
  void Ends(Vector3 at,float h){Mine=false;player.Put(at,h);party.Absent=Quiet=false;Film(false);playing=null;}
- public void Begin_(){yard=new SightView{root=transform,at=new Vector3(0,0,0)};player.actor=PrologueActor.Cast("Wanderer",new WandererLook{species=Species.Human},catalog,transform);player.actor.pace=0;player.Put(new Vector3(-4,0,-26),0);}
+ public void Begin_(){graves=new SightView{root=transform,at=new Vector3(0,0,0)};player.actor=PrologueActor.Cast("Wanderer",new WandererLook{species=Species.Human},catalog,transform);player.actor.pace=0;player.Put(new Vector3(-4,0,-26),0);}
  public void Update(){GraveTick();player.actor.pace=0;player.actor.Pose(Time.deltaTime);}
  public string goal=>GraveGoal;public string offer=>GraveOffer;public (Vector3 at,string name)? mark=>GraveMark;public void Use(){if(GraveOffer!=null)playing=StartCoroutine(AtHisSide());}public PrologueActor him=>Mourner;}
 public static partial class Run3{
