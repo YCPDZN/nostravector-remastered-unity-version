@@ -1152,6 +1152,297 @@
     "Elumeth",
     "Arcalis"
    ]
+  },
+  {
+   "key": "jobs.oilkoumene",
+   "lines": [
+    "an exile scholar",
+    "a star-reader",
+    "a collector of lost empires",
+    "a silent pilgrim",
+    "a keeper of old oaths",
+    "an emissary without an empire",
+    "a breeder of void-moths",
+    "a hermit philosopher",
+    "a lamp keeper",
+    "a glass blower"
+   ]
+  },
+  {
+   "key": "names.oilkoumene.a",
+   "lines": [
+    "Our",
+    "Zhaa",
+    "Vel",
+    "Tyrr",
+    "Osz",
+    "Khai",
+    "Ilx",
+    "Aur",
+    "Sev",
+    "Draa",
+    "Myx",
+    "Quor"
+   ]
+  },
+  {
+   "key": "names.oilkoumene.b",
+   "lines": [
+    "ak",
+    "l",
+    "kor",
+    "hax",
+    "uun",
+    "van",
+    "eth",
+    "oss",
+    "ith"
+   ]
+  },
+  {
+   "key": "names.oilkoumene.last",
+   "lines": [
+    "Ilkoumar",
+    "Saveth",
+    "Orrun",
+    "Vashkai",
+    "Thessuun",
+    "Korvaal",
+    "Ixhaar",
+    "Ulmerax"
+   ]
+  },
+  {
+   "key": "jobs.hamadalian",
+   "lines": [
+    "a clock maker",
+    "a carpet trader",
+    "a caravan guide",
+    "a seller of dates",
+    "an astronomer",
+    "a water finder",
+    "a story teller",
+    "a spice merchant",
+    "a maker of hourglasses",
+    "a letter writer"
+   ]
+  },
+  {
+   "key": "names.hamadalian.a",
+   "lines": [
+    "Ash",
+    "Zer",
+    "Qad",
+    "Nour",
+    "Sam",
+    "Ily",
+    "Haz",
+    "Tam",
+    "Yaz",
+    "Rah",
+    "Dun",
+    "Mir"
+   ]
+  },
+  {
+   "key": "names.hamadalian.b",
+   "lines": [
+    "ara",
+    "im",
+    "esh",
+    "adin",
+    "oun",
+    "ir",
+    "asha",
+    "afet",
+    "ur",
+    "eem"
+   ]
+  },
+  {
+   "key": "names.hamadalian.last",
+   "lines": [
+    "of the Falling Sand",
+    "of the Ninth Hour",
+    "of the Long Noon",
+    "of the Last Grain",
+    "of the Turned Glass",
+    "of the Slow River"
+   ]
+  },
+  {
+   "key": "jobs.minotaurus",
+   "lines": [
+    "a tunnel surveyor",
+    "a stone mason",
+    "a smith",
+    "a porter",
+    "a maze builder",
+    "a bouncer",
+    "a quarry master",
+    "a bridge builder",
+    "a brewer",
+    "a wrestler"
+   ]
+  },
+  {
+   "key": "names.minotaurus.a",
+   "lines": [
+    "Ast",
+    "Tor",
+    "Gar",
+    "Bru",
+    "Mal",
+    "Oxo",
+    "Dro",
+    "Kar",
+    "Hor",
+    "Ur",
+    "Bal",
+    "Ther"
+   ]
+  },
+  {
+   "key": "names.minotaurus.b",
+   "lines": [
+    "ion",
+    "vak",
+    "dun",
+    "gorn",
+    "rax",
+    "mund",
+    "toros",
+    "bek",
+    "nos",
+    "hild"
+   ]
+  },
+  {
+   "key": "names.minotaurus.last",
+   "lines": [
+    "Ironhorn",
+    "Stonewalker",
+    "of the Deep Stair",
+    "Broadshoulder",
+    "Eleven-Turns",
+    "Gatebreaker"
+   ]
+  },
+  {
+   "key": "jobs.grob",
+   "lines": [
+    "a scrap dealer",
+    "a mushroom grower",
+    "a soup cook",
+    "a plumber",
+    "a finder of lost things",
+    "a compost master",
+    "a bottle collector",
+    "a pipe tuner",
+    "a sock merchant",
+    "a swamp gardener"
+   ]
+  },
+  {
+   "key": "names.grob.a",
+   "lines": [
+    "Blub",
+    "Mug",
+    "Slor",
+    "Gub",
+    "Pudd",
+    "Squel",
+    "Mire",
+    "Glo",
+    "Bog",
+    "Snur",
+    "Plop",
+    "Wort"
+   ]
+  },
+  {
+   "key": "names.grob.b",
+   "lines": [
+    "bert",
+    "gle",
+    "ma",
+    "dox",
+    "wick",
+    "na",
+    "gus",
+    "lina",
+    "bo",
+    "zig"
+   ]
+  },
+  {
+   "key": "names.grob.last",
+   "lines": [
+    "Puddlewick",
+    "of the Good Mud",
+    "Underboot",
+    "Mossback",
+    "Three-Buckets",
+    "Sumpwater"
+   ]
+  },
+  {
+   "key": "jobs.conqrix",
+   "lines": [
+    "a retired captain",
+    "a drill instructor",
+    "a weapons polisher",
+    "a caravan guard",
+    "a map maker",
+    "a herald",
+    "an armourer",
+    "a duelling teacher",
+    "a gate keeper",
+    "a quartermaster"
+   ]
+  },
+  {
+   "key": "names.conqrix.a",
+   "lines": [
+    "Vex",
+    "Drak",
+    "Tyr",
+    "Xar",
+    "Kael",
+    "Obsid",
+    "Raz",
+    "Qor",
+    "Szar",
+    "Vol",
+    "Imper",
+    "Krys"
+   ]
+  },
+  {
+   "key": "names.conqrix.b",
+   "lines": [
+    "ix",
+    "arius",
+    "on",
+    "ana",
+    "eth",
+    "iax",
+    "ur",
+    "essa",
+    "orn",
+    "ith"
+   ]
+  },
+  {
+   "key": "names.conqrix.last",
+   "lines": [
+    "of the Ninth Legion",
+    "Obsidna",
+    "Warbanner",
+    "of the Black Gate",
+    "Lastguard",
+    "Highspear"
+   ]
   }
  ],
  "pairs": [

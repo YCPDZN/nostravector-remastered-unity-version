@@ -160,6 +160,10 @@ namespace Nostravector
 
         float Luck(string key) => Residents.Hash($"{seed}|deck|{key}");
 
+        /// <summary>Something that is no ship but has decks with numbered places all the same, like a station.</summary>
+        public static Decks Laid(string name, IEnumerable<Deck> all) { var d = new Decks(name); d.decks.AddRange(all); return d; }
+        Decks(string name) { ship = new ShipDesign { name = name }; half = 20f; }
+
         public Decks(ShipDesign ship)
         {
             this.ship = ship;

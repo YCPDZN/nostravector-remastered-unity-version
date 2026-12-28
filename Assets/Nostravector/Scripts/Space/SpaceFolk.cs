@@ -44,8 +44,10 @@ namespace Nostravector
         }
 
         /// <summary>Somebody of this place: where they stay, and what they have to say if that is their own.</summary>
-        class Dweller { public Resident who; public Vector2 at; public float roam; public float? post; public string[] lines; public int said; public Town town; public bool cape; }
+        class Dweller { public Resident who; public Vector2 at; public float roam; public float? post; public string[] lines; public int said; public Town town; public bool cape; /* dances all the time, and stays in the apartment */ public bool dances, guest; }
         readonly List<Dweller> locals = new List<Dweller>();
+        /// <summary>How many the crowd holds elsewhere. In Archiostal there are more of them.</summary>
+        int busy_;
         Dweller Known(ResidentAgent a) => locals.Find(l => l.who == a.who);
 
         void OpenFolk(VisualElement root)
@@ -79,6 +81,7 @@ namespace Nostravector
             crowd.Dressed = a => { if (Known(a)?.cape == true) a.actor.Body.WearCape(true); };
             crowd.Said += (a, text) => { if ((a.at - crowd.Player).magnitude < 16f) folk.Log(a, text); };
             crowd.Begin(catalog, Footing, words, Mathf.Max(Living, Passing + 10));
+            busy_ = Mathf.Max(Living, Passing + 10);
             ambush = new Ambush(bout, save, catalog, own, Footing)
             {
                 Player = () => feet,
@@ -217,6 +220,7 @@ namespace Nostravector
                 var at = i % 3 == 0 ? new Vector2(H("x") * 60f - 30f, -41f) : i % 3 == 1 ? new Vector2((H("side") < 0.5f ? -1f : 1f) * 11.5f, 12f + H("z") * 58f) : new Vector2(H("x") * 44f - 22f, -26f + H("z") * 3f);
                 locals.Add(new Dweller { who = Populace.Somebody(realm, id, i + s.seed % 5, words, catalog), at = at, roam = 9f });
             }
+            Peoples();
         }
 
         /// <summary>On a square: whoever lives in the towns nearby. Called every other second.</summary>
@@ -243,7 +247,7 @@ namespace Nostravector
             if (cave != null) return new List<(Resident, Vector2, float)>();
             if (decks != null) return Crowding();
             if (inside == null) Townsfolk();
-            var here_ = locals.Where(l => !ambush.Has(l.who) && Town_(l.who.id) == null && (!Ours.Has(l.who.id) || talkingTo?.who.id == l.who.id && !Ours.Follows(l.who.id))).Select(l => (l.who, l.at, l.roam)).ToList();
+            var here_ = locals.Where(l => !ambush.Has(l.who) && Town_(l.who.id) == null && (!Ours.Has(l.who.id) || talkingTo?.who.id == l.who.id && !Ours.Follows(l.who.id))).Where(l => !InPrecincts || (l.at - Flat(feet)).sqrMagnitude < 46f * 46f).Select(l => (l.who, l.at, l.roam)).ToList();
             if (inside != null)
                 foreach (var (who, spot, there) in Tenants)
                     if (there && !ambush.Has(who) && !lives.Follows(who) && !Helps(who)) here_.Add((who, spot, 7f));

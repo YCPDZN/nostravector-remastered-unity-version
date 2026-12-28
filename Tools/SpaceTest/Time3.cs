@@ -1,4 +1,4 @@
-using System;using System.Linq;using System.Reflection;using System.Diagnostics;using Unity.Mathematics;using UnityEngine;using UnityEngine.InputSystem;
+using System;using System.Linq;using System.Reflection;using System.Diagnostics;using Unity.Mathematics;using UnityEngine;using UnityEngine.InputSystem;using System.Collections.Generic;
 namespace Nostravector{
 public static partial class Run3{
  /// <summary>How long it takes until somebody flies: time [system]</summary>
@@ -53,5 +53,27 @@ public static partial class Run3{
   for(int i=0;i<300;i++){k.wKey.isPressed=true;var to=fort.position-r.at;r.heading=Mathf.Atan2(to.x,to.z)*Mathf.Rad2Deg;Frame();}k.wKey.isPressed=false;Must(fort.InverseTransformPoint(r.at) is var l&&new Vector2(l.x,l.z).magnitude>Siege.Ring,"the wall holds");
   Secs(1);Press(k.eKey);Frame();Secs(.3f);Must(!Drives(),"out again");Set("feet",fort.TransformPoint(new Vector3(0,0,Siege.Ring+3)));Secs(.5f);Must(Ui.prompt=="Enter the base of Nox Imperia","E: "+Ui.prompt);
   Press(k.eKey);black=0;for(int i=0;i<120;i++){Frame();black=Mathf.Max(black,Get<float>("black"));}Must(Get<Cavern>("cave")?.bastion==bs&&Doing=="Walks","inside: "+Doing);Must(black<=0,"without a dark screen: "+black);
+ }
+
+ /// <summary>The numbered places of Archiostal: on foot to each of them, what E does there, who is about, and the party.</summary>
+ static void Wards_(){
+  FrontierView.Loud=SpaceView.Loud=false;In("malana",true);save.station.fled=true;save.space.credits=9000;Secs(1.5f);var k=Keyboard.current;Must(Doing=="Walks","in the hall");
+  foreach(var s in Precincts.All){
+   if(s.level==1){Set("feet",new Vector3(0,2.4f,-70));}else Set("feet",Precincts.Find("up").at+new Vector3(0,0,-3));Set("placed",false);Frame();
+   // Is there a way there? From where they come in, over whatever is free
+   var from=Get<Vector3>("feet");bool Free(Vector3 p){var q=Sanctum.Within(new Vector3(p.x,0,p.z),.45f);return new Vector2(q.x-p.x,q.z-p.z).magnitude<.05f;}
+   var goal=s.at;if(!Free(goal)){Must(s.number==1,$"{s.level}.{s.number} {s.name} can be stood on");}
+   var open=new Queue<(int,int)>();var seen=new HashSet<(int,int)>();(int,int) C(Vector3 p)=>((int)Math.Round(p.x),(int)Math.Round(p.z));open.Enqueue(C(from));seen.Add(C(from));bool there=false;
+   while(open.Count>0&&!there){var c=open.Dequeue();foreach(var (dx,dz) in new[]{(1,0),(-1,0),(0,1),(0,-1)}){var n=(c.Item1+dx,c.Item2+dz);if(seen.Contains(n)||!Free(new Vector3(n.Item1,0,n.Item2)))continue;seen.Add(n);open.Enqueue(n);if((new Vector2(n.Item1-goal.x,n.Item2-goal.z)).magnitude<2.2f)there=true;}}
+   Must(there||s.number==1&&s.level==1,$"{s.level}.{s.number} {s.name}: a way there, {seen.Count} m2 looked at");
+   Set("feet",goal);Secs(.6f);var said=Ui.prompt;Must(s.use==""||said!=null&&(said.StartsWith(s.number+"  ")||s.use=="port"&&said.Contains("hangar")),$"   E: {said}");
+   if(s.use!=""&&s.use!="up"&&s.use!="down"){Press(k.eKey);Frame();Secs(.1f);var page=Ui.page;Console.WriteLine("      "+(page!=null&&Ui.SheetOpen?page.title+": "+string.Join(" | ",page.rows.Select(r=>r.label+(r.side!=""?" ("+r.side+")":""))):Ui.noticed.LastOrDefault()));if(Ui.SheetOpen)Ui.CloseSheet();}
+   Secs(1.4f);Console.WriteLine("      about: "+string.Join(", ",Get<ResidentCrowd>("crowd").Around.Select(a=>a.who.look.callsign.ToLower()+(a.actor.dance>.5f?"*":""))));
+  }
+  Set("feet",Precincts.Find("down").at);Secs(.3f);Press(k.eKey);Frame();Secs(.5f);Must(Precincts.Level(Get<Vector3>("feet"))==2,"down");Set("feet",Precincts.Find("up").at);Secs(.3f);Press(k.eKey);Frame();Secs(.5f);Must(Precincts.Level(Get<Vector3>("feet"))==1,"and up again");
+  foreach(var g in Precincts.Nine){Set("feet",g.at);Secs(.4f);Must(Ui.prompt?.Contains(g.name)==true,$"E: {Ui.prompt}");}
+  Set("feet",Precincts.Find("home").at);Secs(.5f);save.space.guests.Add("nico");d.Call("Guests");typeof(SpaceDirector).GetMethod("Parties",B).Invoke(d,new object[]{true});Secs(4);var cr=Get<ResidentCrowd>("crowd").Around;Must(cr.Count(a=>a.actor.dance>.5f)>=6,$"{cr.Count(a=>a.actor.dance>.5f)} dance at the party");
+  // And out again without anything left behind
+  Set("feet",new Vector3(0,0,-6));Secs(.4f);d.StartCoroutine((System.Collections.IEnumerator)typeof(SpaceDirector).GetMethod("TakeOff",B).Invoke(d,null));Secs(9);Must(Doing=="Flies","out: "+Doing);
  }
 }}

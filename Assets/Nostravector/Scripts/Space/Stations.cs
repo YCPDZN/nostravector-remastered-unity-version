@@ -389,7 +389,7 @@ namespace Nostravector
                 for (int k = 0; k < Steps; k++)
                 {
                     // Here and there a pane instead of a plate, and the stars behind it
-                    if (k is > 4 and < 9 && (i + k) % 3 == 0) { foreach (float u in new[] { 0f, 1f }) pen.Paint(dark).Tube(Vector3.Lerp(On(k, 0.6f), On(k + 1, 0.6f), u) + new Vector3(0f, 0f, z0), Vector3.Lerp(On(k, 0.6f), On(k + 1, 0.6f), u) + new Vector3(0f, 0f, z1), 0.35f, 0.35f, 5, false); continue; }
+                    if (Flower && k is > 1 and < 12 || k is > 4 and < 9 && (i + k) % 3 == 0) { foreach (float u in new[] { 0f, 1f }) pen.Paint(dark).Tube(Vector3.Lerp(On(k, 0.6f), On(k + 1, 0.6f), u) + new Vector3(0f, 0f, z0), Vector3.Lerp(On(k, 0.6f), On(k + 1, 0.6f), u) + new Vector3(0f, 0f, z1), 0.35f, 0.35f, 5, false); continue; }
                     Vector3 a = On(k, 0.6f), b = On(k + 1, 0.6f);
                     pen.Paint(Pen.Shade(wall, 0.62f + 0.22f * pen.Next())).Quad(new Vector3(a.x, a.y, z0), new Vector3(b.x, b.y, z0), new Vector3(b.x, b.y, z1), new Vector3(a.x, a.y, z1));
                     pen.Quad(new Vector3(a.x, a.y, z1), new Vector3(b.x, b.y, z1), new Vector3(b.x, b.y, z0), new Vector3(a.x, a.y, z0));
@@ -406,7 +406,9 @@ namespace Nostravector
             // The stairs and the terrace, with a rail
             for (int i = 0; i < 8; i++) { float z = Stairs - (i + 0.5f) * (Stairs - Edge) / 8f, y = (i + 1) / 8f * Terrace; pen.Paint(Pen.Shade(pale, 0.86f)).Box(0f, y * 0.5f, z, Half * 1.9f, y, (Stairs - Edge) / 8f); pen.Shine(light).Box(0f, y - 0.05f, z + (Stairs - Edge) / 16f + 0.01f, Half * 1.86f, 0.05f, 0.03f); }
             pen.Paint(Pen.Shade(floor, 1.25f)).Box(0f, Terrace - 0.6f, (Edge + End) * 0.5f, Half * 1.94f, 1.2f, Edge - End);
-            // The end wall, with a great round window
+            // The end wall, with a great round window. Archiostal has none: there the gardens begin
+            if (!Flower)
+            {
             pen.Paint(Pen.Shade(wall, 0.8f)).Box(0f, Terrace + 4.2f, End - 0.6f, Half * 1.9f, 8.4f, 1.2f);
             for (int k = 0; k < 36; k++)
             {
@@ -416,6 +418,7 @@ namespace Nostravector
                 pen.Paint(pale).Tube(p, q, 0.7f, 0.7f, 6, false).Shine(light).Tube(p * 1f + new Vector3(0f, 0f, 0.8f), q + new Vector3(0f, 0f, 0.8f), 0.16f, 0.16f, 4, false);
             }
             foreach (int s in new[] { -2, -1, 0, 1, 2 }) pen.Paint(pale).Tube(new Vector3(s * 8.6f, Terrace + 8.4f, End - 0.4f), new Vector3(s * 8.6f, Terrace + 8.4f + 19f * Mathf.Sqrt(1f - s * s * 8.6f * 8.6f / 676f), End - 0.4f), 0.3f, 0.3f, 6, false);
+            }
             // Four desks under their signs
             for (int i = 0; i < Desks.Length; i++)
             {
@@ -433,6 +436,7 @@ namespace Nostravector
                 for (int k = 0; k < 4; k++) pen.Shine(Pen.Shade(k % 2 == 0 ? c : Items.Hex(0xFFE2AE), 0.7f)).Box(d.x - 3f + k * 2f, d.y + 2.3f + 0.7f * (k % 2), d.z - 3.3f, 1.4f, 0.9f, 0.06f);
             }
             // Its name over the window
+            if (!Flower)
             {
                 var frame = pen.Frame;
                 pen.At(new Vector3(0f, Terrace + 9.4f, End + 0.55f), 180f).Shine(Items.Hex(0xFFF2D8)).Write(name.ToUpperInvariant(), Vector3.zero, Mathf.Min(1.5f, 44f / name.Length));
@@ -455,6 +459,7 @@ namespace Nostravector
             pen.Shine(light).Box(0f, 0.05f, Front + 0.6f, Half * 2f - 1f, 0.12f, 0.5f);
             Shown.Under(root, pen, "Hall", false);
             SpaceSkins.Plated(root, 3.8f, lair ? 0.95f : 0.30f, 0.5f, lair ? 0.40f : 0.66f);
+            if (Flower) Sanctum.Draw(root);
             // What lights it
             void Lamp(Vector3 at, Color c, float far, float strong)
             {

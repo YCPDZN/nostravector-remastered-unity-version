@@ -373,7 +373,7 @@ namespace Nostravector
             }
             else if (keys.back && Building) { camping.Cancel(); keys = default; }
             else if (keys.back) { pause.Show(); keys = default; }
-            else if (keys.map && doing is Doing.Flies or Doing.Walks or Doing.Ashore) { if (decks != null) ui.Unroll(true); else if (doing == Doing.Ashore) Unfolds(); else OpenMap(); keys = default; }
+            else if (keys.map && doing is Doing.Flies or Doing.Walks or Doing.Ashore) { if (decks != null || InPrecincts) ui.Unroll(true); else if (doing == Doing.Ashore) Unfolds(); else OpenMap(); keys = default; }
             Hold(!Mobile.On && !paused && !talks && !Pocketed && !ui.SheetOpen && !ui.MapOpen && !ui.PlanOpen && doing is Doing.Flies or Doing.Walks or Doing.Ashore && !leaving && !Mobile.On);
 
             if (!leaving && !dozes && doing is Doing.Flies or Doing.Walks or Doing.Ashore) black = Mathf.MoveTowards(black, 0f, dt / 1.2f);

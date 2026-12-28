@@ -117,6 +117,8 @@ namespace Nostravector
                 row.chosen = () => Berth(slot);
                 page.rows.Add(row);
             }
+            // On Archiostal one hears of a ship that is in no dealer’s book
+            if (heavens.station.Flower && !hangar.Has(Decks.Jewel)) page.rows.Add(new SheetRow { label = "Jewel of Archamus", side = "not yours yet", dim = true, title = "JEWEL OF ARCHAMUS", about = "White stone, gold and candles. She lies in a dock without a number, and only he gives her away.", stats = Stats(ShipDesign.Of(Decks.Jewel)) });
             page.rows.Add(new SheetRow { heading = true, label = "WORKSHOP" });
             void Better(string name, int now, string about, System.Action done)
             {

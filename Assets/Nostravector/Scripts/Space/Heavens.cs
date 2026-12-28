@@ -236,6 +236,8 @@ namespace Nostravector
             RenderSettings.ambientSkyColor = Color.Lerp(foul ? new Color(0.24f, 0.18f, 0.15f) : new Color(0.46f, 0.48f, 0.52f), c, 0.14f); RenderSettings.ambientEquatorColor = Color.Lerp(foul ? new Color(0.20f, 0.14f, 0.12f) : new Color(0.36f, 0.38f, 0.42f), c, 0.20f); RenderSettings.ambientGroundColor = foul ? new Color(0.10f, 0.08f, 0.07f) : new Color(0.22f, 0.23f, 0.26f);
             SpaceSkins.Mirror(RenderSettings.ambientSkyColor.linear * 2.2f, RenderSettings.ambientEquatorColor.linear * 1.4f, RenderSettings.ambientGroundColor.linear, Vector3.up, Color.Lerp(c, Color.white, 0.6f).linear * 0.6f, true);
             mirrored = false;
+            // Under glass, with green all around
+            if (station.Flower) { RenderSettings.ambientSkyColor = new Color(0.60f, 0.67f, 0.74f); RenderSettings.ambientEquatorColor = new Color(0.47f, 0.52f, 0.50f); RenderSettings.ambientGroundColor = new Color(0.22f, 0.27f, 0.18f); }
         }
 
         /// <summary>The world in whose air somebody is, and how deep, 0 to 1. The star sinks behind a world: how much of it is left.</summary>
@@ -469,7 +471,7 @@ namespace Nostravector
                     }
                     b.painting = null;
                 }
-                if (b.relief.gas || aboard) continue;
+                if (b.relief.gas) continue;
                 int wide = PhoneGraphics.Sparing ? 512 : 2048;
                 if (!b.pictured && b.painting == null)
                 {
@@ -477,6 +479,7 @@ namespace Nostravector
                     if (b.painted < wide && far < b.radius * 16.0) Picture(b, wide);
                     else if (b.painted == 0 && far < b.radius * 260.0) Picture(b, 256);
                 }
+                if (aboard) continue;
                 bool close = b == nearest && far < b.radius * 4.0;
                 if (close && b.land == null)
                 {
