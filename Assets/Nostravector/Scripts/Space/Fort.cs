@@ -209,9 +209,47 @@ namespace Nostravector
                 Barricades(pen, -46f, -30f);
                 Ship(pen, new Vector3(-58f, 78f, 30f), 32f, 1.9f);
                 Ship(pen, new Vector3(66f, 104f, -40f), -20f, 2.3f);
+                if (whose != Bastion.Janira) Spire(pen);
             });
             Shown.Under(root, pen, whose.name);
             return root;
+        }
+
+        /// <summary>Behind the base, from the middle of it. The gate is at +z.</summary>
+        public static readonly Vector3 SpireAt = new Vector3(0f, 0f, -47f);
+        public const float SpireTall = 190f;
+
+        /// <summary>
+        /// On a small world the horizon is close, and a wall of five metres is gone behind it after a few hundred. So a blade of black stone stands
+        /// behind the base, which one sees from kilometres away, with their banner down both sides of it.
+        /// </summary>
+        static void Spire(Pen pen)
+        {
+            var had = pen.Frame;
+            pen.Within(new Vector3(0f, 0f, 47f), 0f);
+            Color stone = Pen.Shade(Black, 0.8f);
+            pen.Paint(Black).Box(0f, 1.5f, 0f, 15f, 5f, 15f, 0.8f).Paint(Plate).Box(0f, 5f, 0f, 11f, 3f, 11f, 0.8f);
+            // Three lengths, each narrower than the one below it, and a point
+            float[] y = { 5f, 62f, 118f, 160f, SpireTall }, w = { 8.6f, 7.0f, 5.4f, 3.8f, 0.3f };
+            for (int i = 0; i < 4; i++)
+            {
+                float tall = y[i + 1] - y[i], mid = (y[i + 1] + y[i]) * 0.5f;
+                pen.Paint(i % 2 == 0 ? stone : Black).Box(0f, mid, 0f, w[i], tall, w[i] * 0.62f, w[i + 1] / w[i]);
+                if (i < 3) pen.Paint(Plate).Box(0f, y[i + 1], 0f, w[i + 1] + 2.2f, 1.6f, w[i + 1] * 0.62f + 2.2f).Shine(Red).Box(0f, y[i + 1] - 1.1f, 0f, w[i + 1] + 2.4f, 0.5f, w[i + 1] * 0.62f + 2.4f);
+                // Light up its edges
+                foreach (float s in new[] { -1f, 1f }) foreach (float t in new[] { -1f, 1f })
+                    pen.Shine(Red).Tube(new Vector3(s * w[i] * 0.5f, y[i], t * w[i] * 0.31f), new Vector3(s * w[i + 1] * 0.5f, y[i + 1], t * w[i + 1] * 0.31f), 0.34f, 0.26f, 5, false);
+            }
+            pen.Shine(Red).Dome(new Vector3(0f, SpireTall, 0f), Vector3.one * 2.6f, -1f, 1f, 12, 8);
+            foreach (float turn in new[] { 0f, 180f })
+            {
+                var one = pen.Frame;
+                pen.Within(Vector3.zero, turn);
+                pen.Within(new Vector3(0f, 58f, 3.4f), Vector3.right * 4.6f, Vector3.up * 5.4f, Vector3.forward * 2f);
+                if (Night) DrawNox(pen); else NightmareSets.DrawImperial(pen);
+                pen.Frame = one;
+            }
+            pen.Frame = had;
         }
 
         /// <summary>A rover of the Chompy Empire, violet and pale blue, for whoever does not want to walk there.</summary>

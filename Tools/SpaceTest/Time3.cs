@@ -41,4 +41,17 @@ public static partial class Run3{
   To(new Vector3(100,200,2200));k.eKey.wasPressedThisFrame=true;Frame();Must(Doing=="Flies","nobody docks: "+Doing);Secs(80);Must(Archiostal.Fold==0,"and open again: "+Archiostal.Fold);
   save.chapter=3;var dip=Get<Diplomacy>("diplomacy");dip.Declare(Faction.Get("order"),(WarAim)0);To(new Vector3(100,200,2200));Secs(9);Must(Archiostal.Fold==1,"shut in a war");
  }
+
+ /// <summary>Venus: out of the ship, into the rover, to the base and in at the gate.</summary>
+ static void Venus_(float far){
+  var s=JsonUtility.FromJson<ExpeditionSave>(System.IO.File.ReadAllText("/tmp/theirs.json"));var bs=Bastion.Venus;var w=bs.At(far);s.space.ground=new Grounded{world="venus",x=w.x,y=w.y,z=w.z,yaw=bs.turn};s.space.landed=true;Begin(s);var k=Keyboard.current;
+  Secs(16,null,()=>Doing=="Ashore");Secs(2);Fair=true;var fort=Get<Transform>("fort");Must(fort!=null,$"the base stands {(fort.position-Get<Vector3>("feet")).magnitude:0} m away");
+  var r=Tn.Rovers.Find(q=>q.Record.id=="lent.nox");Must(r!=null,"a rover is there");Set("feet",r.Beside(1));Secs(.4f);Must(Ui.prompt!=null,"E: "+Ui.prompt);Press(k.eKey);Frame();bool Drives()=>(bool)typeof(SpaceDirector).GetProperty("Driving",B).GetValue(d);Must(Drives(),"they drive");
+  float black=0;int stuck=0;Vector3 last=default;for(int i=0;i<60*400;i++){fort=Get<Transform>("fort");var to=fort.TransformPoint(new Vector3(0,0,Siege.Ring+9))-r.at;to.y=0;if(to.magnitude<5)break;k.wKey.isPressed=true;k.leftShiftKey.isPressed=to.magnitude>40;r.heading=Mathf.MoveTowardsAngle(r.heading,Mathf.Atan2(to.x,to.z)*Mathf.Rad2Deg+(stuck>0?55:0),90*Dt);if(i%60==0){stuck=stuck>0?stuck-1:(i>300&&Mathf.Abs(r.speed)<1f)?2:0;}Frame();black=Mathf.Max(black,Get<float>("black"));if(!Drives()){Must(false,"thrown out: "+Doing);break;}}
+  k.wKey.isPressed=k.leftShiftKey.isPressed=false;Must((fort.TransformPoint(new Vector3(0,0,Siege.Ring+9))-r.at).magnitude<8,$"at the gate after {Time.time:0} s");Must(black<=0,"nothing went dark on the way");
+  // And not through the wall
+  for(int i=0;i<300;i++){k.wKey.isPressed=true;var to=fort.position-r.at;r.heading=Mathf.Atan2(to.x,to.z)*Mathf.Rad2Deg;Frame();}k.wKey.isPressed=false;Must(fort.InverseTransformPoint(r.at) is var l&&new Vector2(l.x,l.z).magnitude>Siege.Ring,"the wall holds");
+  Secs(1);Press(k.eKey);Frame();Secs(.3f);Must(!Drives(),"out again");Set("feet",fort.TransformPoint(new Vector3(0,0,Siege.Ring+3)));Secs(.5f);Must(Ui.prompt=="Enter the base of Nox Imperia","E: "+Ui.prompt);
+  Press(k.eKey);black=0;for(int i=0;i<120;i++){Frame();black=Mathf.Max(black,Get<float>("black"));}Must(Get<Cavern>("cave")?.bastion==bs&&Doing=="Walks","inside: "+Doing);Must(black<=0,"without a dark screen: "+black);
+ }
 }}

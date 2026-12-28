@@ -225,6 +225,7 @@ namespace Nostravector
             }
             Omens(b);
             Settles(b);
+            Lends(b);
         }
 
         /// <summary>Turns everything so that this direction of the world points up, and as little as possible otherwise.</summary>

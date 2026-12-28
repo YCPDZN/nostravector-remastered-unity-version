@@ -216,6 +216,36 @@ namespace Nostravector
         /// <summary>Low over one of them she can come down in front of its gate.</summary>
         Bastion OverPost(Heavens.Body near) => near != null && post != null && post != Bastion.Janira && World(post) == near && math.length(PostAt(post, near) - here) < 1100.0 ? post : null;
 
+        /// <summary>
+        /// Whoever comes down on a world with one of those bases finds a rover of Nox Imperia beside their ship, and drives there. It is the
+        /// player's own to steer: over open ground, all the way to the gate.
+        /// </summary>
+        void Lends(Heavens.Body b)
+        {
+            const string Lent = "lent.nox";
+            if (haunt?.town == null || on != b || !(Bastion.On(b.world.id) is Bastion p) || p == Bastion.Janira || !Stands(p)) return;
+            if (p == Bastion.Mercury && !save.station.erisFree) return;
+            var had = haunt.town.Rovers.Find(r => r.Record.id == Lent);
+            if (haunt.town.NearestRover(feet, 45f) != null) return;
+            if (had != null) haunt.town.Remove(had);
+            // Near where they step out, on ground that is not too steep, clear of the ship and of the houses
+            var to = Flat(transform.rotation * (Vector3)(float3)(PostAt(p, b) - here));
+            float far = to.magnitude, way = Direction(to);
+            Vector3 best = feet; float least = 1e9f;
+            for (int i = 0; i < 24; i++)
+            {
+                float a = way + (i % 2 == 0 ? 1f : -1f) * (i / 2) * 15f, off = 9f + i % 3 * 2.5f;
+                var at = Onto(feet + Quaternion.Euler(0f, a, 0f) * new Vector3(0f, 0f, off)).at;
+                if (Flat(at - ship.transform.position).magnitude < 13f) continue;
+                float rough = Mathf.Abs(at.y - feet.y) + (Clear(at, false) - at).magnitude * 3f + i * 0.05f;
+                foreach (var d in new[] { new Vector3(2.4f, 0f, 0f), new Vector3(-2.4f, 0f, 0f), new Vector3(0f, 0f, 2.4f), new Vector3(0f, 0f, -2.4f) }) rough += Mathf.Abs(Onto(at + d).at.y - at.y) * 1.5f;
+                if (rough < least) { least = rough; best = at; }
+            }
+            var rover = haunt.town.Park(best, way);
+            rover.Record.id = Lent;
+            if (p == Next_ && far > 60f) folk.Gain($"Silas Brennan has sent you a rover. {p.mark} is {Metres(far)} away: follow the marker", true);
+        }
+
         /// <summary>What there is to do in front of one of those in Sol.</summary>
         bool Posts_(ref string offer, ref Action does)
         {

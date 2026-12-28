@@ -394,6 +394,9 @@ namespace Nostravector
             Turns(keys, dt);
             camping.Drive(new Vector2(keys.move.x, keys.move.y), keys.sprint, torch.enabled, dt);
             var rover = camping.Rover;
+            // Not through the walls of a base, however fast it is
+            var clear = AroundFort(rover.at, 3f);
+            if ((clear - rover.at).sqrMagnitude > 1e-4f) { rover.at = clear; rover.speed *= 0.4f; }
             // The view swings round behind the rover while nobody turns it.
             if (keys.turn.sqrMagnitude > 0.0001f) lookedAround = 1.6f;
             else if ((lookedAround -= dt) <= 0f && Mathf.Abs(rover.speed) > 1.5f) orbit = Mathf.MoveTowardsAngle(orbit, rover.heading, Mathf.Abs(Mathf.DeltaAngle(orbit, rover.heading)) * 1.8f * dt);

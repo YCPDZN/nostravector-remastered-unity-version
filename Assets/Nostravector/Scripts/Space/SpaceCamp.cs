@@ -61,8 +61,9 @@ namespace Nostravector
             party?.Hush(true);
             ui.Prompt(null);
             ui.MarksBegin(); ui.MarksEnd();
-            Sound(Sounds.Alarm(), 0.35f, 0.9f); Sound(blast, 0.6f, 0.7f);
-            for (; black < 1f; black = Mathf.MoveTowards(black, 1f, Time.deltaTime / 0.5f)) { ui.Black = black; yield return null; }
+            if (where == Bastion.Venus) Sound(thud, 0.5f, 0.7f); else { Sound(Sounds.Alarm(), 0.35f, 0.9f); Sound(blast, 0.6f, 0.7f); }
+            // On Venus the gate stands open for them: they walk through it, and nothing goes dark
+            if (where != Bastion.Venus) for (; black < 1f; black = Mathf.MoveTowards(black, 1f, Time.deltaTime / 0.5f)) { ui.Black = black; yield return null; }
             Unmeet();
             Destroy(walker.gameObject);
             walker = null; pack = null;
