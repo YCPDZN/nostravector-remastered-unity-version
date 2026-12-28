@@ -347,6 +347,7 @@ namespace Nostravector
             bool below = heavens.Depth > 0.3f;
             HermitMark(On);
             HomeMarks(On);
+            if (orion != null) On(orionAt, 0f, "Orion Mascar", Vengeful);
             foreach (var p in heavens.ports)
             {
                 double far = math.length(p.at - here);

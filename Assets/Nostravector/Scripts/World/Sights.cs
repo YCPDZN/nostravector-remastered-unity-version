@@ -174,6 +174,8 @@ namespace Nostravector
                 {
                     // The road east as far as it is level, the water in front of the quay, and a deep way out for the ferry.
                     new Cut { x0 = 90f, z0 = 0f, x1 = 176f, z1 = 0f, reach = 24f, fall = 34f, level = 2.2f },
+                    // Across the road from Orion's house there is room to fight him (Ferry/Vengeful.cs).
+                    new Cut { x0 = 112f, z0 = 18f, x1 = 172f, z1 = 18f, reach = 28f, fall = 34f, level = 2.2f },
                     Dig(-141f, -150f, -141f, 150f, 56f, -6f, 6f), Dig(-190f, 6f, -900f, 40f, 46f, -9f, 30f)
                 }
             }

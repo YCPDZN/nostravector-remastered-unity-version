@@ -296,7 +296,7 @@ namespace Nostravector
         // ------------------------------------------------------------ the lions
 
         /// <summary>There are lions around the player, and they are on the ground among them.</summary>
-        public bool Fights => Among || Cornered;
+        public bool Fights => Among || Cornered || Avenging;
         bool Among => lions != null && lions.Left > 0 && playing == null && !Mine && !camp.Driving && Off(farm) < Yard && player.Above < 2.5f;
 
         void Prowl(float dt)
@@ -361,6 +361,7 @@ namespace Nostravector
         /// <returns>False when there was no lion in the way.</returns>
         public bool Struck(float further)
         {
+            if (Avenging) return Avenged_(further);
             if (Cornered) return Strikes_(further);
             if (!Among) return false;
             var (grip, matter) = Arms.Of(camp.InHand);

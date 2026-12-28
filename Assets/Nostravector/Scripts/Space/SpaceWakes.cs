@@ -20,7 +20,7 @@ namespace Nostravector
         bool ToArchamus => Awake4 && save.station.woken && !save.station.jewelGiven;
 
         /// <summary>What there is to do after the two years, or null.</summary>
-        string Awake_ => !Awake4 ? null : ToWake ? "" : ToArchamus ? "Find Archamus in the gardens of Archiostal" : "Find Josiah Williams II on Earth  \u00b7  To be continued";
+        string Awake_ => !Awake4 ? null : ToWake ? "" : ToArchamus ? "Find Archamus in the gardens of Archiostal" : Revenge ?? "Find Josiah Williams II on Earth  \u00b7  To be continued";
 
         /// <summary>A scene that has the camera and everybody in it, every frame.</summary>
         Action<float> films_;

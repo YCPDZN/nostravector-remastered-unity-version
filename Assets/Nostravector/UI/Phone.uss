@@ -1552,6 +1552,11 @@
     color: rgb(239, 232, 255);
 }
 
+.stars__name.is-vengeful {
+    -unity-font-definition: var(--regular);
+    color: rgb(255, 96, 104);
+}
+
 .stars__keys {
     position: absolute;
     right: 10px;

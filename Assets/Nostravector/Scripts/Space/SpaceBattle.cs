@@ -65,6 +65,7 @@ namespace Nostravector
             foreach (var f in foes) Destroy(f.model.gameObject);
             foes.Clear();
             Parts_wings();
+            OrionGoes();
             foreach (var g in guns) if (g.look != null) Destroy(g.look.gameObject);
             guns.Clear();
             foreach (var b in bolts) { b.left = 0f; b.look.Hide(); b.glow.Hide(); }
@@ -233,6 +234,7 @@ namespace Nostravector
 
             for (int i = foes.Count - 1; i >= 0; i--) Steer(foes[i], dt);
             Wings(dt);
+            Orion(dt);
             foreach (var g in guns) Aim(g, dt);
             Guard();
             Rockets(dt);
@@ -381,9 +383,9 @@ namespace Nostravector
             var from = ship.transform.TransformPoint(new Vector3(side * 0.112f * Ship.shape.x, 0.058f * Ship.shape.y, 0.2f * Ship.shape.z) * ShipModel.Length);
             // They meet far ahead, where the ship points, and help a little if that is nearly where somebody will be
             var goal = heading * new Vector3(0f, 0f, 1500f);
-            if (target != null)
+            if (Quarry is (double3, Vector3) quarry)
             {
-                var lead = Lead((Vector3)(float3)(target.at - here), target.Moves - Moving, Fast);
+                var lead = Lead((Vector3)(float3)(quarry.Item1 - here), quarry.Item2 - Moving, Fast);
                 float off = Vector3.Angle(lead, heading * Vector3.forward);
                 if (off < 4.5f && lead.magnitude < 2100f) goal = Vector3.Slerp(goal.normalized, lead.normalized, Mathf.InverseLerp(4.5f, 2f, off)) * lead.magnitude;
             }
@@ -439,6 +441,7 @@ namespace Nostravector
                 Wound(f, b.bite, b.at + (double3)(float3)(way * along), -way);
                 return true;
             }
+            if (StrikesOrion(b, step, way)) return true;
             foreach (var g in guns)
             {
                 if (g.look == null) continue;
@@ -508,12 +511,12 @@ namespace Nostravector
         {
             if (Time.time < rocketAt || pulsing) return;
             if (space.rockets <= 0) { ui.Gain("No rockets left. Stations sell them"); Sound(thud, 0.3f, 1.5f); rocketAt = Time.time + 0.6f; return; }
-            if (target == null && !guns.Exists(g => g.look != null)) { ui.Gain("Nothing to lock on to"); rocketAt = Time.time + 0.6f; return; }
+            if (Quarry == null && !guns.Exists(g => g.look != null)) { ui.Gain("Nothing to lock on to"); rocketAt = Time.time + 0.6f; return; }
             space.rockets--;
             rocketAt = Time.time + 0.9f;
             heat = 2f;
             var r = new Rocket { at_ = target, left = 7f, way = heading * new Vector3(0f, -0.25f, 1f).normalized * 260f + Moving, flame = Streak.Begin(transform, new Color(1f, 0.75f, 0.45f), Streak.Kind.Ball, "Rocket"), trail = Streak.Begin(transform, new Color(0.75f, 0.80f, 0.90f), Streak.Kind.Stripe, "Trail", 8) };
-            if (r.at_ == null) r.gun = guns.Find(g => g.look != null);
+            if (r.at_ == null && orion == null) r.gun = guns.Find(g => g.look != null);
             r.at = here + (double3)(float3)(heading * new Vector3(0f, -1f, 6f));
             for (int i = 0; i < r.was.Length; i++) r.was[i] = r.at;
             rockets.Add(r);
@@ -527,7 +530,8 @@ namespace Nostravector
                 var r = rockets[i];
                 r.left -= dt;
                 if (r.at_ != null && !foes.Contains(r.at_)) r.at_ = target;
-                double3? goal = r.at_ != null ? r.at_.at : r.gun?.look != null ? r.gun.Where(heavens.den) : (double3?)null;
+                bool him = r.at_ == null && r.gun == null && orion != null;
+                double3? goal = r.at_ != null ? r.at_.at : r.gun?.look != null ? r.gun.Where(heavens.den) : him ? orionAt : (double3?)null;
                 bool gone = r.left <= 0f, hit = false;
                 float fast = Mathf.MoveTowards(r.way.magnitude, 900f, dt * 700f);
                 if (goal is double3 g)
@@ -543,6 +547,7 @@ namespace Nostravector
                 {
                     if (hit && r.at_ != null) { var f = r.at_; float through = Mathf.Max(0f, 95f - f.shield); f.shield = Mathf.Max(0f, f.shield - 95f); f.model.Struck(f.model.transform.position - r.way); Wound(f, 0.01f, r.at, -r.way.normalized); if (foes.Contains(f)) { f.hull -= through; if (f.hull <= 0f) { f.shield = 0f; Wound(f, 1f, r.at, -r.way.normalized); } } }
                     else if (hit && r.gun != null) Knock(r.gun, 120f);
+                    else if (hit && him) WoundOrion(120f, r.at, -r.way.normalized);
                     blasts.Boom(r.at, 11f, Vector3.zero, Color.gray, 0);
                     Near(blast, r.at, 0.6f, 1.35f);
                     Destroy(r.flame.gameObject); Destroy(r.trail.gameObject);
@@ -651,10 +656,15 @@ namespace Nostravector
             }
             foreach (var q in guns) if (q.look != null && lair == Lair.Fights) g.Foe(view, Heavens.Drawn(q.Where(heavens.den), here).at, new Color(1f, 0.45f, 0.30f, 0.8f), false, 0f, q.hull / 170f, "");
             foreach (var c in crates) g.Thing(view, Heavens.Drawn(c.at, here).at, new Color(0.49f, 1f, 0.75f));
-            if (target != null)
+            if (orion != null)
             {
-                var to = (Vector3)(float3)(target.at - here);
-                if (to.magnitude < 2300f) g.Aim(view, Lead(to, target.Moves - Moving, Fast));
+                float far = (float)math.length(orionAt - here);
+                g.Foe(view, Heavens.Drawn(orionAt, here).at, Vengeful, target == null, 0f, Mascar_.hull < 0f ? 1f : Mascar_.hull / RampageHull, target == null ? $"ORION MASCAR  \u00b7  LV {Taunts.Level[3]}\nTHE ORBITAL RAMPAGE\n{far:N0} m" : $"{far:N0} m");
+            }
+            if (Quarry is (double3, Vector3) quarry)
+            {
+                var to = (Vector3)(float3)(quarry.Item1 - here);
+                if (to.magnitude < 2300f) g.Aim(view, Lead(to, quarry.Item2 - Moving, Fast));
             }
             g.Show_();
         }

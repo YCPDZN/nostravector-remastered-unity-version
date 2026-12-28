@@ -721,6 +721,7 @@ namespace Nostravector
         {
             // In a bout the button that jumps rolls out of the way instead, and nobody flies off.
             if (Embattled) { keys.dodge |= keys.jump; keys.jump = keys.hold = false; }
+            if (escape.Held) { keys.move = Vector2.zero; keys.sprint = keys.dodge = keys.attack = keys.draw = false; }
             if (escape.Chased) { keys.sprint = escape.Sprints(keys.sprint && keys.move.sqrMagnitude > 0.04f, dt); keys.dodge &= escape.Rolls; }
             float a = (orbit + aslant) * Mathf.Deg2Rad;
             var wish = new Wish
