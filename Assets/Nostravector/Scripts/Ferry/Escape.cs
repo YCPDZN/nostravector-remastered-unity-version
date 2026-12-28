@@ -253,7 +253,7 @@ namespace Nostravector
                 if (!Told.terminal && Told.rover && new Vector2(q.x, q.z).magnitude < 75f) { Told.terminal = true; Changed?.Invoke(); }
                 bool foot = !camp.Driving && !player.airborne && !player.swimming;
                 if (foot && !Told.pushed && james.Now == JamesMeeting.Stage.Together && q.z > 7f && q.z < 70f && q.x > -4.2f && q.x < 19f && q.y > -0.6f) playing = StartCoroutine(Betrayal());
-                else if (foot && Told.pushed && q.z > -4f && q.z < 70f && q.x > -8f && q.x < 19f) playing = StartCoroutine(Arrival(true));
+                else if (foot && Told.pushed && q.z > -4f && q.z < 70f && q.x > -8f && q.x < 19f) { playing = StartCoroutine(Arrival(!Unmet)); Unmet = false; }
             }
             if (Chased) Chase(dt);
             if (Told.landed) FarmTick(dt, free);
@@ -338,6 +338,8 @@ namespace Nostravector
             player.heading += turn - before;
         }
 
+        /// <summary>A preview begins at the pier without having met him (Frontier/Rehearsal.cs).</summary>
+        public static bool Unmet;
         Vector3 Pier(float x, float y, float z) => Harbours.Scene(ferry, x, y, z);
 
         // ------------------------------------------------------------ words

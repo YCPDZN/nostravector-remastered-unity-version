@@ -27,6 +27,16 @@ namespace Nostravector.EditorTools
         [UnityEditor.MenuItem("Tools/Nostravector/The edge of Sol/The fall of Eris", false, 22)] static void Coup() => SpacePreview.Roll(NightmareDirector.Coup);
         // James Brown: the station with the hole in its floor, and what is below it
         [UnityEditor.MenuItem("Tools/Nostravector/James Brown/1 Out of the sea", false, 0)] static void Rises() => SpacePreview.Roll(NightmareDirector.Rise);
+        /// <summary>Chapters I and II: Croxian Mascar steps off the ferry, and Daniel Brown in his corner. BoutPreview.cs tidies up after them.</summary>
+        [UnityEditor.MenuItem("Tools/Nostravector/Croxian at the pier")] static void Reaper() => Tries(FrontierDirector.Reaper);
+        [UnityEditor.MenuItem("Tools/Nostravector/The Salt Lantern")] static void Lantern() => Tries(FrontierDirector.Lantern);
+        static void Tries(int trial)
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+            SessionState.SetInt(FrontierDirector.Trial, trial);
+            EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>("Assets/Nostravector/Scenes/Antarctica.unity");
+            EditorApplication.EnterPlaymode();
+        }
         /// <summary>On the ice in front of it. That is another scene, and BoutPreview.cs tidies up after it.</summary>
         [UnityEditor.MenuItem("Tools/Nostravector/James Brown/2 At his door", false, 1)]
         static void Door_()

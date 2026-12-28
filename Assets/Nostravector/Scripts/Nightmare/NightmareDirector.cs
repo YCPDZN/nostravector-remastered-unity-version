@@ -305,6 +305,7 @@ namespace Nostravector
                 actor = PrologueActor.Cast(role.who, model, transform, body => { body.EmptyHands(); if (role.limbs) Supple.Give(body); });
                 if (ColorUtility.TryParseHtmlString(role.armour, out var plate) && ColorUtility.TryParseHtmlString(role.trim, out var edging)) actor.Body.Dye(plate, edging);
                 if (role.wears.Length > 0) Dress(actor.Body, role.wears);
+                if (role.capeless) actor.Body.WearCape(false);
                 if (actor.Body.Painted) actor.Body.LetLimbsPart();
             }
             else

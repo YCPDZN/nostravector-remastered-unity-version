@@ -59,7 +59,7 @@ namespace Nostravector
             Arms.Draw(pen, Grip.Scythe, Arms.Mascar);
             Shown.Under(blade, pen, "Scythe");
             var glow = blade.gameObject.AddComponent<Light>();
-            glow.type = LightType.Point; glow.range = 5f; glow.intensity = 2.2f; glow.color = Arms.Mascar.glow;
+            glow.type = LightType.Point; glow.range = 4f; glow.intensity = 1.1f; glow.color = Arms.Mascar.glow;
             whirl = blade.gameObject.AddComponent<AudioSource>();
             whirl.clip = Sounds.Whirl(); whirl.loop = true; whirl.playOnAwake = false;
             blade.gameObject.SetActive(false);

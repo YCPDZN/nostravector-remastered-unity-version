@@ -30,8 +30,8 @@ namespace Nostravector
             return m != null ? (grip, m) : (Grip.None, null);
         }
 
-        /// <summary>What Croxian Mascar's scythe is made of: slate, dark couplings and cyan light.</summary>
-        public static readonly Matter Mascar = new Matter { id = "mascar", item = "", name = "Mascar", body = new Color(0.28f, 0.32f, 0.41f), edge = new Color(0.125f, 0.13f, 0.18f), glow = new Color(0.31f, 0.94f, 0.97f), guard = 34 };
+        /// <summary>What Croxian Mascar's scythe is made of: slate, dark couplings and cyan light. The light is a low one: there are four blades of it, and any brighter they run together into one glare.</summary>
+        public static readonly Matter Mascar = new Matter { id = "mascar", item = "", name = "Mascar", body = new Color(0.28f, 0.32f, 0.41f), edge = new Color(0.125f, 0.13f, 0.18f), glow = new Color(0.16f, 0.50f, 0.52f), guard = 34 };
 
         /// <summary>James Brown's, since Hawthorne made his Pontifex Maximus of him: black steel, a red stone at the head of it, and two horns.</summary>
         public static readonly Matter Pontifex = new Matter { id = "pontifex", item = "", name = "Pontifex", body = new Color(0.17f, 0.18f, 0.21f), edge = new Color(0.42f, 0.10f, 0.11f), glow = new Color(1f, 0.12f, 0.14f), guard = 30 };

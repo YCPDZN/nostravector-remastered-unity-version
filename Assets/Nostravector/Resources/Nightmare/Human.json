@@ -10,7 +10,7 @@
     {"id": "nico", "who": "NICO", "file": "nico"},
     {"id": "orion", "who": "ORION MASCAR", "file": "orion"},
     {"id": "daniel", "species": "Human", "outfit": "Young Orion", "face": "Thomas", "style": "Short", "hair": 2, "skin": 4, "beard": true, "armour": "#6A7A4B", "trim": "#4A3A2A"},
-    {"id": "woman", "species": "Human", "female": true, "outfit": "Inés", "face": "Talina", "style": "Long", "hair": 1, "skin": 2, "armour": "#8F2F5A", "trim": "#2B2F36"},
+    {"id": "woman", "file": "tigris", "capeless": true},
     {"id": "h1", "who": "HFOS OFFICER", "species": "Human", "army": "Federation", "rifle": "Federation"},
     {"id": "h2", "species": "Human", "army": "Federation", "rifle": "Federation"},
     {"id": "hawthorne", "who": "THOMAS HAWTHORNE", "species": "Human", "outfit": "Hawthorne", "face": "Hawthorne", "style": "Buzzed", "beard": true},

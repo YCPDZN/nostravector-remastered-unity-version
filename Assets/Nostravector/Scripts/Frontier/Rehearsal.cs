@@ -51,6 +51,8 @@ namespace Nostravector
             if (trying == Rainy) { Downpour(); return; }
             if (trying == Doorway) { Occupied(); return; }
             if (trying == Moored) { Beside_her(); return; }
+            if (trying == Lantern) { Before_the_lantern(); return; }
+            if (trying == Reaper) { At_the_pier(); return; }
             if (trying < 3) return;
             var own = SaveSystem.Load();
             if (own == null) return;
@@ -89,6 +91,10 @@ namespace Nostravector
         public const int Doorway = 6;
         /// <summary>And of the one in which they have just come down from space (Space/HomeWorld.cs).</summary>
         public const int Moored = 7;
+        /// <summary>And of the one in the door of The Salt Lantern, with Daniel Brown in the corner (Ferry/Cantina.cs).</summary>
+        public const int Lantern = 8;
+        /// <summary>And of the one on the pier of the Ross Sea ferry, as Croxian Mascar steps off her (Ferry/Pier.cs).</summary>
+        public const int Reaper = 9;
         public const string TrialAt = Trial + "At";
 
         void Beside_her()
@@ -102,6 +108,40 @@ namespace Nostravector
             var m = save.space.berth = JsonUtility.FromJson<Moorage>(UnityEditor.SessionState.GetString(TrialAt, "{}"));
             save.works.clock = PlanetSky.DaySeconds * (1.0 + (180.0 - m.longitude - 25.0) / 360.0);
             save.place = new Place { scene = Here, roaming = true, latitude = m.latitude, longitude = m.longitude, heading = m.yaw };
+        }
+
+        void Before_the_lantern()
+        {
+            Downpour();
+            var story = save.station;
+            Tells_up_to(story, UpToTheFerry + "escaped landed joined called farm lions inside nico town clue ");
+            save.chapter = 2;
+            Stands_by(Sights.Get(AdNostra.Id), AdNostra.Spot(AdNostra.RoomDoor, 0f, AdNostra.RoomFront + 1.2f));
+        }
+
+        void At_the_pier()
+        {
+            Downpour();
+            Tells_up_to(save.station, UpToTheFerry);
+            save.chapter = 1;
+            Stands_by(Sights.Get("ferry"), new Vector3(-20f, 0f, 0f));
+            Escape.Unmet = true;
+        }
+
+        /// <summary>What has been done when the ferry comes for them.</summary>
+        const string UpToTheFerry = " woke talked slept left sawMeeting found table linked warned sheltered weathered bedded dreaming dreamt rover terminal pushed ";
+        /// <summary>This much of the story has happened, and nothing else.</summary>
+        static void Tells_up_to(StationProgress story, string done)
+        {
+            foreach (var f in typeof(StationProgress).GetFields()) if (f.FieldType == typeof(bool)) f.SetValue(story, done.Contains(" " + f.Name + " "));
+        }
+
+        /// <summary>So many metres east and north of a place, in the middle of its morning.</summary>
+        void Stands_by(Sight place, Vector3 at)
+        {
+            double metre = 180.0 / (System.Math.PI * Terra.Radius);
+            save.works.clock = PlanetSky.DaySeconds * (1.0 + (180.0 - place.longitude - 25.0) / 360.0);
+            save.place = new Place { scene = Here, roaming = true, latitude = place.latitude + at.z * metre, longitude = place.longitude + at.x * metre / System.Math.Cos(place.latitude * System.Math.PI / 180.0), heading = 180f };
         }
         bool brewed;
 
@@ -123,7 +163,7 @@ namespace Nostravector
                 if (!brewed && rain != null && planet.Ready) { brewed = true; rain.left = rain.kind.warns + 2f; }
                 return;
             }
-            if (trying is Doorway or Moored) return;
+            if (trying is Doorway or Moored or Lantern or Reaper) return;
             if (trying > 2) { if (planet.Ready && fade <= 0.2f) Jumped(ref keys, dt); return; }
             if (trying == 0 || !planet.Ready || fade > 0.2f) return;
             if (!bout.On)
