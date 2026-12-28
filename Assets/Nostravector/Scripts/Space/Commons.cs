@@ -48,25 +48,27 @@ namespace Nostravector
 
         public static readonly Crypt.Line[] Comes =
         {
-            A(1, "You are late, wanderer. Two years late. Do close the door. There is a draught."),
-            A(2, "I come here once a week to listen. Six hundred and fifty seats, and not one of them answers back. It took me a lifetime to get it this quiet."),
-            A(3, "I had the Table taken out, and the front benches. Nobody was using them. There is no other side of the House any more."),
-            A(4, "You stood right there, behind the Bar, and I found you guilty. Then I gave your eulogy from this chair. People wept. You will not do better than that by being alive.")
+            A(1, "There it is. The corpse that would not stay in the ground. Shut the door. You are letting the smell in."),
+            A(2, "Listen to that. Six hundred and fifty seats, and not a whimper. I emptied every one of them myself. Some of them wept. Some of them begged. I do miss the begging."),
+            A(3, "Dictator. That is what they call me out there, when they think I cannot hear it. And do you know what? They are right. I am a dictator. And I enjoyed it. Every last minute of it."),
+            A(4, "I left you to die in that pod. I gave your eulogy from this chair, with real tears down my face, and then I went home and laughed until I was sick. I enjoyed that most of all.")
         };
+        /// <summary>What Orion Mascar has to say to him after those two, for whoever spared his son and still has him along. The words are the user's.</summary>
+        public static readonly Crypt.Line Orion = new Crypt.Line { text = "I used to drag strangers out of burning wrecks. I used to believe everyone deserved another chance. I should have left them there. Perhaps then I would have learned what you are sooner.", at = "Commons/Orion_1" };
         /// <summary>To the two who opened the way in for them, if they have come along, and what they say to that.</summary>
         public static readonly Crypt.Line
-            ToTigris = A(5, "Tigris. I did wonder who had been taking pages out of my file."),
+            ToTigris = A(5, "Tigris. So you are the rat that has been tearing pages out of my file. I will have that tongue in a jar by morning."),
             Tigris = new Crypt.Line { text = "I didn\u2019t take them. I read them out loud.", at = "Commons/Tigris_1" },
-            ToSilas = A(6, "Silas Brennan. You swore an oath once, to a flag like the one behind me."),
+            ToSilas = A(6, "Silas Brennan. Hawthorne\u2019s old lapdog. You licked every boot he owned, and you swore an oath, to a flag like the one behind me."),
             Silas = new Crypt.Line { text = "I did. Then I saw who was holding it.", at = "Commons/Silas_1" },
-            Asks = A(7, "I do not raise my voice, and I do not raise my hand. I have never had to. For you, wanderer, I will make an exception."),
-            Waits = A(8, "By all means. There is nothing else on the order paper."),
-            Again = A(9, "Back so soon? The motion was defeated."),
+            Asks = A(7, "I am going to break you in here, slowly, where nobody can hear it. And then I will have you stuffed, and sit you in one of those seats, so that somebody applauds when I speak."),
+            Waits = A(8, "Run along, then. Kiss whoever it is you love. I will have them all dragged in here by the hair before the week is out."),
+            Again = A(9, "You again? I have only just scraped you off my boot."),
             // The words that he opened the trial with
             Begins = new Crypt.Line { text = "Order. Order! This House is in session.", at = "Nightmare/Trial_1" },
-            Calls = A(10, "I have no intention of doing this alone. Guards! Clear the House."),
-            Second = A(11, "You would strike a President, in his own chair? Guards! Again!"),
-            Third = A(12, "I said that I do not raise my voice. GUARDS! ALL OF YOU!"),
-            Beaten = A(13, "So. The ayes have it. \u2026Go on, then. Take the chair. See how long it is before you come here just to hear how quiet it is.");
+            Calls = A(10, "Did you think that a dictator fights fair? Guards! Drag this filth out of my House!"),
+            Second = A(11, "There is no law! There is no vote! There is ME! I am your dictator, and you will crawl! Guards! Again!"),
+            Third = A(12, "Kill them! Kill them all! I do not care how many of you I have to bury for it! GUARDS!"),
+            Beaten = A(13, "\u2026You want me to say that I am sorry? I enjoyed it. All of it. They kissed the boot, every last one of them, and they will be on their knees for the next one before my blood is dry.");
     }
 }

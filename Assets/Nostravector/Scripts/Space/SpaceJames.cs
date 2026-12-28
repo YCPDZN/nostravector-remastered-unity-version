@@ -217,6 +217,8 @@ namespace Nostravector
             if (clip != null) { voice_.clip = clip; voice_.volume = GameSettings.Master; voice_.Play(); }
             who?.Body.Speak(voice_, line.text, length);
             folk.Speak(name);
+            // Not the last one's words under the next one's name, for a frame
+            folk.Type("", 0);
             yield return null;
             // The first press shows all the words while the voice goes on, and the second goes on to the next line
             bool whole_ = false;
