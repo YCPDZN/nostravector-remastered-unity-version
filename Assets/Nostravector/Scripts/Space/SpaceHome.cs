@@ -235,8 +235,8 @@ namespace Nostravector
             party = new Party(haunt.world, haunt.life, body, folk, save, null, catalog, decks != null)
             {
                 Shared = c => Share(c.file), Threatened = c => Threaten(c.file), Charted = OpenChart, Guild = OpenGuild, Home = OpenHome, Earned = Teach, Traded = () => Snapshot(),
-                Recorded = Siege.ChatRecording,
-                Chat = c => c.file.id == "orion" ? Told_(save.station.OrionAway ? new[] { Siege.Waits } : OrionSays) : c.file.id == "croxian" ? Told_(Siege.CroxianChats) : c.file.id == "malia" ? Told_(Siege.MaliaChats) : c.file.id == "nico" ? Told_(NicoSays) : c.file.id == "khazglar" ? Told_(Olympus.Chats) : c.file.id == "nyrexia" ? Told_(Erisconos.Chats) : c.file.id == "james-ti" ? Told_(Crypt.Chats) : null
+                Recorded = text => OfPlan(text) ?? Siege.ChatRecording(text),
+                Chat = c => c.file.id == "orion" ? Told_(save.station.OrionAway ? new[] { Siege.Waits } : OrionSays) : c.file.id == "croxian" ? Told_(Siege.CroxianChats) : c.file.id == "malia" ? Told_(Siege.MaliaChats) : c.file.id == "nico" ? Told_(NicoSays) : c.file.id == "khazglar" ? Told_(Olympus.Chats) : c.file.id == "nyrexia" ? Told_(Erisconos.Chats) : c.file.id == "james-ti" ? Told_(Crypt.Chats) : c.file.id == Fate.Tigris ? Told_(TigrisChats) : c.file.id == "silas" ? Told_(SilasChats) : null
             };
             camping = new Camp(haunt.world, haunt.life, body, folk, save, haunt.town, haunt.ore, radio) { Catalog = catalog, Gates = OpenGates, Beside = () => decks != null && decks[deck].places.Exists(p => p.use == "craft" && (p.at - Flat(feet)).magnitude < 2.6f) };
             camping.Changed += () => { Keep(); Snapshot(); };

@@ -22,8 +22,6 @@ namespace Nostravector
         bool Planning => Awake4 && save.station.Plans;
         bool ToInformant => Planning && !save.station.tigrisTold;
         bool ToSilas => Planning && !save.station.silasTold;
-        /// <summary>He stays there once they have spoken, until the plan goes ahead.</summary>
-        bool SilasWaits => Planning;
 
         /// <summary>What there is to do for it, a line for each that is left.</summary>
         string Three_
@@ -71,12 +69,13 @@ namespace Nostravector
             "He holds the House of Commons in New London. Guards on the roofs, guards on the doors, and never the same bed twice.",
             "But once a week he sends all of them out, and sits in that chamber on his own. No guns, no aides. I think he likes to hear how quiet it is. That\u2019s your way in.",
             "He knows every face that ever stood next to you. So bring him some he doesn\u2019t. My people will leave a door open, and look the other way.",
-            "You let me live on the Cygnus. I said it was a mistake. \u2026Go and make it a good one."
-        }, TigrisAgain =
+            "You let me live on the Cygnus. I said it was a mistake. \u2026Let\u2019s make it a good one.",
+            "I\u2019ve been three steps behind you since Antarctica. This time I\u2019ll walk where you can see me. I\u2019m coming with you."
+        }, TigrisChats =
         {
-            "Once a week, on his own, in the House of Commons. I\u2019ll know the hour. You bring the faces.",
-            "Don\u2019t look round. The one at the bar works for me. So does the one watching the one at the bar.",
-            "Everyone thinks I died on that ship. It\u2019s the best thing that ever happened to my business."
+            "Everyone thinks I died on that ship. It\u2019s the best thing that ever happened to my business.",
+            "I had a page on everybody you travel with. I burned most of them. Don\u2019t ask me whose I kept.",
+            "In the war I couldn\u2019t be seen beside you. I\u2019d forgotten what it is like, to be seen beside anybody."
         }, EchoSays =
         {
             "Don\u2019t say her name. Not down here. I know who you are, and I know what you did to her.",
@@ -98,15 +97,28 @@ namespace Nostravector
             bool dead = TigrisDead;
             string at = dead ? "Plan/Echo_" : "Plan/Tigris_";
             var first = dead ? EchoSays : TigrisSays;
-            var again = dead ? EchoAgain : TigrisAgain;
             if (!save.station.tigrisTold) for (int i = 0; i < first.Length; i++) yield return (first[i], at + (i + 1));
-            else { int n = asked_++ % again.Length; yield return (again[n], at + (first.Length + n + 1)); }
+            else { int n = asked_++ % EchoAgain.Length; yield return (EchoAgain[n], at + (first.Length + n + 1)); }
         }
 
-        /// <summary>She is down there from the moment MC Irie has told them, and stays.</summary>
+        /// <summary>The recording of what Tigris or Silas Brennan says on the way, or null if it is not theirs.</summary>
+        static string OfPlan(string text) => Array.IndexOf(TigrisChats, text) is int t and >= 0 ? "Plan/Tigris_" + (TigrisSays.Length + t + 1)
+            : Array.IndexOf(SilasChats, text) is int s and >= 0 ? "Plan/Silas_" + (SilasSays.Length + s + 1) : null;
+
+        /// <summary>One of the two who could not stay with them in Chapter III, and does now: from where they stand.</summary>
+        void Comes_(string id, Vector3 at, float yaw, string below)
+        {
+            if (party != null) party.Join(id, at, yaw);
+            else if (!save.station.company.Contains(id)) save.station.company.Add(id);
+            Sound(ping, 0.5f, 0.6f);
+            ui.Notice(CompanionFile.Get(id).name.ToUpperInvariant(), "JOINS YOUR CREW", 5f, below);
+            Snapshot();
+        }
+
+        /// <summary>She is down there from the moment MC Irie has told them, until she comes along. Echo stays.</summary>
         void Informs()
         {
-            if (!Planning || hosts.Exists(h => h.id == Informant_)) return;
+            if (!(TigrisDead ? Planning : ToInformant) || hosts.Exists(h => h.id == Informant_)) return;
             var look = TigrisDead ? Echo_() : Person_("Tigris", 0, "Tigris");
             var a = PrologueActor.Cast(Informant_, look, catalog, inside);
             a.pace = 0f; a.ground = InformantAt; a.yaw = 60f;
@@ -124,7 +136,14 @@ namespace Nostravector
         {
             if (!ToInformant) return;
             save.station.tigrisTold = true;
-            StartCoroutine(Ticks($"{InformantName.ToUpperInvariant()} IS IN", "Once a week Darius Ancin is on his own in the House of Commons", 0.8f));
+            bool dead = TigrisDead;
+            if (!dead && hosts.Find(h => h.id == Informant_) is Host her)
+            {
+                Destroy(her.actor.gameObject);
+                hosts.Remove(her);
+                Comes_(Fate.Tigris, her.at, her.yaw, "She was three steps behind you all the way. Now she walks beside you");
+            }
+            StartCoroutine(Ticks($"{InformantName.ToUpperInvariant()} IS IN", "Once a week Darius Ancin is on his own in the House of Commons", dead ? 0.8f : 5.6f));
         }
 
         void InformantMark(int level)
@@ -287,7 +306,6 @@ namespace Nostravector
                     c.who.Put(Onto(bunker.TransformPoint((into ? Caloris.Entrance : Caloris.Outside) + new Vector3(x, 0f, into ? 0.1f : -0.4f))).at, facing);
                 }
             }
-            if (into && party?.Mate("silas") != null) party.Leaves("silas");
             for (float t = 0f; t < 0.25f; t += Time.deltaTime) yield return null;
             Attends(false);
             tilt = 5f;
@@ -308,29 +326,31 @@ namespace Nostravector
             Night__(5, "Half his garrison in New London is our old one. New flag, same drills, same codes. He painted over the doors and never changed the locks. I know. I wrote the locks."),
             Night__(6, "When you go in, they\u2019ll hear a recall order. My voice, my code. A quarter of an hour, perhaps, before somebody thinks to check it."),
             Night__(7, "Nox Imperia will be behind the Moon with every ship I have left. Tell Irie he has us."),
-            Night__(8, "And when you\u2019re standing in front of him, wanderer, know what you came for before you lift your hand. I\u2019ve seen what this room did to Hak.")
-        }, SilasAgain =
-        {
-            Night__(9, "The order is written. I only have to say it out loud."),
-            Night__(10, "A quarter of an hour. Don\u2019t spend it talking."),
-            Night__(11, "Go on. I\u2019ll sit with the ghosts a while longer.")
+            Night__(8, "And when you\u2019re standing in front of him, wanderer, know what you came for before you lift your hand. I\u2019ve seen what this room did to Hak."),
+            Night__(9, "In the war I went back to my post when it was over. My people can hold a line without me now. Lead on. I\u2019m with you.")
         };
-        int nights_;
+        static readonly string[] SilasChats =
+        {
+            "I left the door of the bunker open. Let the ghosts have some air.",
+            "Nine years, and I never asked him why. You give me an order, and I\u2019ll ask.",
+            "You sleep with your back to the door. I don\u2019t. So that is settled."
+        };
 
         IEnumerator Brennan()
         {
-            bool first = !save.station.silasTold;
             Attends(true);
             speaks = Who_("silas");
             Faces(speaks);
-            if (first) for (int i = 0; i < SilasSays.Length; i++) yield return Utters(SilasSays[i], new[] { 2, 1, 0, 1, 0, 1, 2, 1 }[i]);
-            else yield return Utters(SilasAgain[nights_++ % SilasAgain.Length], 1);
+            for (int i = 0; i < SilasSays.Length; i++) yield return Utters(SilasSays[i], new[] { 2, 1, 0, 1, 0, 1, 2, 0, 1 }[i]);
             if (!attends) yield break;
+            var him = Who_("silas");
             Attends(false);
-            if (!first) yield break;
             save.station.silasTold = true;
-            Snapshot();
-            StartCoroutine(Ticks("NOX IMPERIA IS IN", "Silas Brennan will call the garrison of New London away", 0.8f));
+            Vector3 at = him != null ? him.actor.ground : feet;
+            float yaw = him?.yaw ?? facing;
+            if (him != null) Dismisses(him);
+            Comes_("silas", at, yaw, "The founder of Nox Imperia. He does not go back to his post this time");
+            StartCoroutine(Ticks("NOX IMPERIA IS IN", "Silas Brennan will call the garrison of New London away", 5.6f));
         }
 
 #if UNITY_EDITOR || REHEARSAL
@@ -354,6 +374,7 @@ namespace Nostravector
             if (part == "echo") story.chosenBadly.Add(Fate.Tigris);
             foreach (string id in new[] { "malia", "croxian", "khazglar" }) if (!story.company.Contains(id)) story.company.Add(id);
             if (part == "photo") story.company.Remove("croxian");
+            story.company.Remove("tigris"); story.company.Remove("silas");
             foreach (string id in new[] { "nico", "malia" }) if (!save.party.Exists(c => c.id == id)) save.party.Add(new Comrade { id = id });
             foreach (string what in new[] { "war", "eris.free", "nox.rises" }) if (!save.growth.told.Contains(what)) save.growth.told.Add(what);
             hangar.Grants(Decks.Jewel); hangar.Fly(hangar.Count - 1);

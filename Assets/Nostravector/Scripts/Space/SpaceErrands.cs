@@ -203,7 +203,7 @@ namespace Nostravector
             {
                 if (!save.station.robotsAlong && !Puts("charon", reactor, new Vector3(-0.9f, 0f, 3.5f), 0f, true, CompanionFile.Get("charon").Look(catalog))) Puts("kizna", reactor, new Vector3(1.5f, 0f, 3.1f), 0f, true, CompanionFile.Get("kizna").Look(catalog));
             }
-            else if (bunker != null) { if (SilasWaits) Puts("silas", bunker, Caloris.HisPlace, 0f, true, CompanionFile.Get("silas").Look(catalog)); }
+            else if (bunker != null) { if (ToSilas) Puts("silas", bunker, Caloris.HisPlace, 0f, true, CompanionFile.Get("silas").Look(catalog)); }
             else if (city != null) Citizens();
             else if (court != null && (court.position - feet).sqrMagnitude < 200f * 200f)
             {
