@@ -299,6 +299,8 @@ namespace Nostravector
             save.space.parcel ??= new Parcel(); save.space.ground ??= new Grounded(); save.space.cleared ??= new List<string>(); save.space.dug ??= new List<string>();
             // The Nostra is always there, for as long as there is one. She came with the story, and she is not for sale.
             if (save.station?.nostraLost != true && !Space.ships.Exists(s => s.number == ShipDesign.Nostra)) Space.ships.Insert(0, new OwnedShip());
+            // Nobody is ever without a ship
+            if (Space.ships.Count == 0) Space.ships.Add(new OwnedShip { number = save.station?.jewelGiven == true ? Decks.Jewel : Decks.Pod });
             Space.flying = Mathf.Clamp(Space.flying, 0, Space.ships.Count - 1);
         }
 

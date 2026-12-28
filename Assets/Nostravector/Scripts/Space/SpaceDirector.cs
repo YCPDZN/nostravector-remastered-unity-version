@@ -85,6 +85,13 @@ namespace Nostravector
             save.residents ??= new List<Resident>();
             save.outlands ??= new List<Outland>();
             if (rehearsal) { save.space = new SpaceSave { credits = 1500000, cells = 25, taught = true, rockets = 12 }; save.station.nightmare = true; }
+            // A preview begins before the end of the Nostra, however far their own game is
+            if (rehearsal && save.station.nostraLost)
+            {
+                var was = save.station;
+                was.nostraLost = was.betrayed = was.landfall = was.timeSkip = was.woken = was.archMet = was.archShown = was.jewelGiven = false;
+                was.nameless = 0; save.chapter = 3;
+            }
             space = save.space;
             hangar = new Hangar(save);
             OpensDiplomacy();
