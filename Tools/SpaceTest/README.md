@@ -20,7 +20,7 @@ In this folder, with .NET 8:
 
 `cygnus [decks|storm|bridge|kill|ship]`: the Cygnus Terra Imperius, from the hangar to her helm, and flying her. `cygnus fight .6 4` for Tigris alone (skill and seed), as `james fight .6 4` for James Brown.
 `mascar [taunts|conquest|ground|space|chapters|town|fights]`: Orion Mascar at his house, in the Mascar Frame and in space. `mascar fight .65 1` for one fight on the Earth, with a bot of that skill and seed.
-`menus`: who stands on the main menu of Chapter III at each step of the story, and Hawthorne at his lowest. `look.py` draws them as `menu-<height|risen|orion|reigns|alone>[-<seconds>]`.
+`menus`: who stands on the main menu of Chapter III at each step of the story, and Hawthorne at his lowest. `look.py` draws them as `menu-<height|risen|orion|reigns|alone|zark>[-<seconds>]`.
 `far [charon|eris|fate]`: Charon and Kizna, Nyrexia on Eris, and the choices that are remembered.
 `mountain talk` for what the companions say in those fights and how often, `mountain sol` for when Hawthorne comes down on Mars and whether his film has all its recordings.
 `decks 1`, `decks 2` and `decks 3`: the inside of the ships. The plans of 242 ships, going aboard, the lift, who stays aboard, saving, and the ramp in a station and on the ground. `decks plan` and `decks planjewel` print a plan as JSON.
@@ -34,7 +34,7 @@ In this folder, with .NET 8:
 
 `malia ships`, `scene`, `dead` or `skip`: Malia de Toro and Nico aboard, and the fight in the middle of it. `plan ground`, `faces`, `her`, `echo`, `him` or `looks`: MC Irie's three errands, the bunker on Mercury and the previews. Each part can run at the same time as the others. For `look.py`: `malia-1-jewel-30` (Croxian alive, which ship, tenths of a second; `f40` into the fight, `a15` after it), `bunker-far`, `door`, `in`, `back`, `talk-20`, `informant-room`, `informant-30`.
 
-`commons door`, `room`, `fight3`, `alone`, `orion`, `sworn` (residents who defend him), `flight` or `preview`: Darius Ancin in the House of Commons, from the door in New London and back to it. For `look.py`: `house2-empty`, `house2-back`, `house2-talk-<seconds>`, `house2-fight-<seconds>`, `house2-knee`.
+`commons door`, `room`, `fight3`, `alone`, `orion`, `sworn` (residents who defend him), `voice` (what comes after the fight), `flight` or `preview`: Darius Ancin in the House of Commons, from the door in New London and back to it. For `look.py`: `house2-empty`, `house2-back`, `house2-talk-<seconds>`, `house2-fight-<seconds>`, `house2-knee`.
 `lines`: one press shows all the words of a line and leaves the voice alone, the second goes on, and a scene is skipped by pressing Esc twice.
 
 `./decls.sh`: looks through every script of the game, also those the simulator leaves out, for names that are used twice. Run it before anything goes to Unity.

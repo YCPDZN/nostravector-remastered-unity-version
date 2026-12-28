@@ -68,6 +68,24 @@ namespace Nostravector
         };
         /// <summary>What Orion Mascar has to say to him after those two, for whoever spared his son and still has him along. The words are the user's.</summary>
         public static readonly Crypt.Line Orion = new Crypt.Line { text = "I used to drag strangers out of burning wrecks. I used to believe everyone deserved another chance. I should have left them there. Perhaps then I would have learned what you are sooner.", at = "Commons/Orion_1" };
+        /// <summary>
+        /// Lord Zark, who does not show himself: a voice out of the dark, and "????" is all that stands above it. The user's plot: the man they have
+        /// beaten was nothing more than a fake, and the true Darius Ancin is held captive in Ulmira I, where they have to go for the weapon.
+        /// </summary>
+        public const string Nobody = "????";
+        static Crypt.Line Z(int n, string text) => new Crypt.Line { text = text, at = "Commons/Zark_" + n };
+        public static readonly Crypt.Line
+            Enough = Z(1, "Enough."),
+            Lent = Z(2, "I gave you a face, a chair and a flag. You were to keep them warm for me. And now you want Carax for yourself."),
+            Made = Z(3, "You are nothing. I made you out of the dark, on a quiet afternoon, and I put his face on you."),
+            Put = Z(4, "You remember what I put there.");
+        public static readonly Crypt.Line[] Tells =
+        {
+            Z(5, "That was never Darius Ancin, wanderer. You have been fighting a mask."),
+            Z(6, "The real one is alive. He sits in a cell in Ulmira I, and he has been calling your name for two years."),
+            Z(7, "You will come to Ulmira in any case, for the weapon. Now you have two reasons to hurry."),
+            Z(8, "I will leave a door open for you.")
+        };
         /// <summary>To the two who opened the way in for them, if they have come along, and what they say to that.</summary>
         public static readonly Crypt.Line
             ToTigris = A(5, "Tigris. So you are the rat that has been tearing pages out of my file. I will have that tongue in a jar by morning."),
@@ -82,6 +100,9 @@ namespace Nostravector
             Calls = A(10, "Did you think that a dictator fights fair? Guards! Drag this filth out of my House!"),
             Second = A(11, "There is no law! There is no vote! There is ME! I am your dictator, and you will crawl! Guards! Again!"),
             Third = A(12, "Kill them! Kill them all! I do not care how many of you I have to bury for it! GUARDS!"),
+            // To the voice that has no name yet, once he is on his knee
+            Begs = A(21, "My lord! No, please! I did all of it for you! I am Darius Ancin! I am the President! I\u2026"),
+            Denies = A(22, "That is a lie! I remember it! I remember the rubble! I remember my mother! I\u2026"),
             Beaten = A(13, "\u2026You want me to say that I am sorry? I enjoyed it. All of it. They kissed the boot, every last one of them, and they will be on their knees for the next one before my blood is dry.");
     }
 }

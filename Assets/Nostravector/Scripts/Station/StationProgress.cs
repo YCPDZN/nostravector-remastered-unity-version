@@ -165,16 +165,21 @@ namespace Nostravector
         public const int NewFaces = 5;
         public bool Plans => timeSkip && irieBack;
         public bool PlanReady => Plans && tigrisTold && silasTold && faces >= NewFaces;
-        /// <summary>He has been fought in the House of Commons and has gone down on one knee (Space/SpaceCommons.cs). What becomes of him is still to be told.</summary>
+        /// <summary>He has been fought in the House of Commons and has gone down on one knee (Space/SpaceCommons.cs). What becomes of him comes right after it.</summary>
         public bool ancinBeaten;
         /// <summary>Everybody has heard that the player’s realm has called a war of vassalisation on the Federation, for what goes on in there.</summary>
         public bool houseWar;
-        public bool ToAncin => PlanReady && !ancinBeaten;
+        /// <summary>
+        /// The one they have beaten was a fake. A voice without a name has told them so and has put an end to him: the true Darius Ancin is held captive in
+        /// Ulmira I. From here on Lord Zark holds the main menu (Core/Era.cs). A save from before this was told has ancinBeaten alone, and hears it in the House.
+        /// </summary>
+        public bool ancinFake;
+        public bool ToAncin => PlanReady && !ancinFake;
         public int PlanDone => (tigrisTold ? 1 : 0) + (silasTold ? 1 : 0) + (faces >= NewFaces ? 1 : 0);
         /// <summary>A resident was made. True if it is one of those for the plan.</summary>
         public bool FaceMade() { if (!Plans || faces >= NewFaces) return false; faces++; return true; }
         /// <summary>What is left of it, a line for each.</summary>
-        public string PlanLeft(string tigris, string silas, string made) => ancinBeaten ? "Darius Ancin is beaten  \u00b7  To be continued" : PlanReady ? "Face Darius Ancin  \u00b7  the House of Commons in New London, on Earth"
+        public string PlanLeft(string tigris, string silas, string made) => ancinFake ? "Find the weapon, and free the real Darius Ancin  \u00b7  Ulmira I, in Ulmira Hollow  \u00b7  To be continued" : PlanReady ? "Face Darius Ancin  \u00b7  the House of Commons in New London, on Earth"
             : "MC Irie\u2019s plan, in any order:" + (tigrisTold ? "" : "\n\u00b7  " + tigris) + (silasTold ? "" : "\n\u00b7  " + silas) + (faces >= NewFaces ? "" : $"\n\u00b7  {made}  \u00b7  {faces} of {NewFaces}");
         public bool IrieRings => timeSkip && josiahLight && !irieCalled;
         /// <summary>He sits in The Salt Lantern, and there is a second chair at his table.</summary>
