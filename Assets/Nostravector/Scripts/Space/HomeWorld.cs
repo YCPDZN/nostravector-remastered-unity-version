@@ -113,16 +113,6 @@ namespace Nostravector
         };
         (string, string, Vector3, bool)[] known_;
 
-        /// <summary>The road past the churchyard outside New London, some way short of its gate.</summary>
-        static Vector3 BeforeTheYard
-        {
-            get
-            {
-                var (latitude, longitude) = Sights.Get(Churchyard.Id).Place(Churchyard.Gate.x, -64f);
-                return HomeWorld.Way(latitude, longitude);
-            }
-        }
-
         double Off_(Heavens.Body earth, Vector3 way) => math.length(Ground(earth, way) - here);
 
         /// <summary>Over the Earth: what one can do with E, or false if this is not the Earth.</summary>
@@ -135,16 +125,10 @@ namespace Nostravector
                 does = () => StartCoroutine(Comes_down(near, BeforeThem));
                 return true;
             }
-            if (WithJosiah && Off_(near, BeforeTheYard) < 620.0)
-            {
-                offer = "Land outside New London  \u00b7  Josiah Williams II";
-                does = () => StartCoroutine(Comes_down(near, BeforeTheYard));
-                return true;
-            }
             foreach (var k in Known_)
                 if (Off_(near, k.way) < 620.0)
                 {
-                    offer = k.south && ToJames ? "Land at the research station  \u00b7  James Brown" : k.offer;
+                    offer = k.south && ToJames ? "Land at the research station  \u00b7  James Brown" : !k.south && WithJosiah ? "Land in New London  \u00b7  Josiah Williams II" : k.offer;
                     does = () => StartCoroutine(Land(k.south));
                     return true;
                 }
@@ -154,7 +138,7 @@ namespace Nostravector
                 does = () => StartCoroutine(Comes_down(near, BeforeHisHouse));
                 return true;
             }
-            if (room > 190f) return true;
+            if (Guided(near, room, ref offer, ref does) || room > 190f) return true;
             if (Time.time > searched) { searched = Time.time + 0.25f; spot = Spot(near); }
             if (spot is Vector3 on)
             {
@@ -176,7 +160,7 @@ namespace Nostravector
             {
                 // Not through the middle of the Earth
                 if (Vector3.Dot(k.way, (Vector3)(float3)math.normalize(here - heavens.Within.at)) < 0.55f) continue;
-                mark(Ground(heavens.Within, k.way), 0f, k.south && ToJames ? "James Brown" : !k.south && WithJosiah ? "Josiah Williams II" : k.name, k.south && ToJames || !k.south && WithJosiah ? Gold : new Color(0.80f, 0.86f, 0.95f));
+                mark(Ground(heavens.Within, k.way), 0f, k.south && ToJames ? "James Brown" : !k.south && WithJosiah ? "New London  \u00b7  Josiah Williams II" : k.name, k.south && ToJames || !k.south && WithJosiah ? Gold : new Color(0.80f, 0.86f, 0.95f));
             }
         }
 

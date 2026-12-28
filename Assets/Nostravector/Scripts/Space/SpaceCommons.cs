@@ -546,12 +546,8 @@ namespace Nostravector
         void HouseMark(Action<Unity.Mathematics.double3, float, string, Color> mark)
         {
             if (!Awake4 || !save.station.ToAncin || !(InSol("earth") is Heavens.Body b)) return;
-            const string What = "New London  \u00b7  Darius Ancin";
             var way = HomeWorld.Way(Escape.LondonLatitude, Escape.LondonLongitude);
-            var off = here - b.at;
-            float far = (float)Unity.Mathematics.math.length(off);
-            bool seen = Vector3.Dot((Vector3)(Unity.Mathematics.float3)Unity.Mathematics.math.normalize(off), way) > b.radius / far * 0.96f;
-            if (seen) mark(b.at + (Unity.Mathematics.double3)(Unity.Mathematics.float3)way * (double)b.radius, 0f, What, Gold); else mark(b.at, b.radius, What, Gold);
+            Leads(mark, b, way, b.at + (Unity.Mathematics.double3)(Unity.Mathematics.float3)way * (double)b.radius, "New London  \u00b7  Darius Ancin", Gold);
         }
     }
 

@@ -227,8 +227,7 @@ namespace Nostravector
             if (ToCygnus && InSol(Cygnus.World) is Heavens.Body under) mark(CygnusPlace(under), 80f, Cygnus.Name, Gold);
             if (Claimed && Mars is Heavens.Body his) mark(his.at, his.radius, "Mars", Gold);
             if (!Seeks || !(Mars is Heavens.Body m)) return;
-            bool seen = Vector3.Dot((Vector3)(float3)math.normalize(here - m.at), Olympus.Shelf) > m.radius / (float)math.length(here - m.at) * 0.96f;
-            if (seen) mark(HutAt(m), 0f, "Olympus Mons  \u00b7  Khazglar", Gold); else mark(m.at, m.radius, "Mars  \u00b7  Khazglar", Gold);
+            Leads(mark, m, Olympus.Shelf, HutAt(m), "Olympus Mons  \u00b7  Khazglar", Gold);
         }
 
         /// <summary>Low over the mountain, she can come down on the shelf by herself.</summary>

@@ -274,7 +274,12 @@ namespace Nostravector
         {
             CityMark(mark);
             PlanMark(mark);
-            if ((ToJames || WithJosiah || ToAdNostra) && InSol("earth") is Heavens.Body earth) mark(earth.at, earth.radius, "Earth  \u00b7  " + (ToJames ? "James Brown" : WithJosiah ? "Josiah Williams II" : Affair_), Gold);
+            if ((ToJames || WithJosiah || ToAdNostra) && InSol("earth") is Heavens.Body earth)
+            {
+                // Low over the Earth HomeMarks has the names of its places
+                var way = ToJames ? Known_[1].way : WithJosiah ? Known_[0].way : BeforeThem;
+                if (heavens.Within != earth || Vector3.Dot(way, (Vector3)(float3)math.normalize(here - earth.at)) < 0.55f) Leads(mark, earth, way, Ground(earth, way), ToJames ? "James Brown" : WithJosiah ? "New London  \u00b7  Josiah Williams II" : Affair_, Gold);
+            }
             if (Janira is Heavens.Body j && (ToAudience || ToBase || math.length(CityAt(j) - here) < 4000.0))
             {
                 bool near_ = Vector3.Dot((Vector3)(float3)math.normalize(here - j.at), Karribassa.Way) > j.radius / (float)math.length(here - j.at) * 0.96f;
@@ -284,8 +289,7 @@ namespace Nostravector
             WarMark(mark);
             if ((ToCharon || ToReturn) && Moon is Heavens.Body c) mark(c.at, c.radius, "Charon  \u00b7  Main quest", Gold);
             if (!ToEris || !(Eris is Heavens.Body e)) return;
-            bool seen = Vector3.Dot((Vector3)(float3)math.normalize(here - e.at), Erisconos.Way) > e.radius / (float)math.length(here - e.at) * 0.96f;
-            if (seen) mark(CourtAt(e), 0f, "Citadel el Erisconos  \u00b7  Nyrexia", Violet); else mark(e.at, e.radius, "Eris  \u00b7  Side quest", Violet);
+            Leads(mark, e, Erisconos.Way, CourtAt(e), "Citadel el Erisconos  \u00b7  Nyrexia", Violet);
         }
 
         /// <summary>Low over the Citadel, she can come down in front of its gate.</summary>

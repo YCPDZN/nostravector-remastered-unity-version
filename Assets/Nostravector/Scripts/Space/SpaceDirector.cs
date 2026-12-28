@@ -481,7 +481,7 @@ namespace Nostravector
         {
             ui.Map(true, heavens.system);
             ui.Conquest(Mascar_.InSpace ? Mascar_.fallen : null, Mascar_.InSpace ? Mascar_.system : "", Taunts.LevelFor(save, 3));
-            Points(ToHold && heavens.system.id != Gaol.System_ && Galaxy.Get(Gaol.System_) is StarSystem core ? core : space.parcel.Any && Galaxy.Get(space.parcel.to) is StarSystem to ? to : heavens.system);
+            Points(ToHold && heavens.system.id != Gaol.System_ && Galaxy.Get(Gaol.System_) is StarSystem core ? core : ToInformant && heavens.system.id != "malana" && (!ToSilas || heavens.system.id == "sol") ? Galaxy.Get("malana") : ToSilas && Hollow == null ? Galaxy.Sol : space.parcel.Any && Galaxy.Get(space.parcel.to) is StarSystem to ? to : heavens.system);
             if (pointed != heavens.system) ui.Choose(pointed);
             Sound(beep, 0.25f);
         }

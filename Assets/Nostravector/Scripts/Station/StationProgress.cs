@@ -195,7 +195,7 @@ namespace Nostravector
         public bool CroxianSpared => company.Contains("croxian") && !chosenBadly.Contains(Fate.Croxian) && !orionGone;
         /// <summary>This one has gone ahead to Daniel Brown’s farmhouse, and is not with the wanderer until things are settled there.</summary>
         public bool Ahead(string who) => irieCalled && !danielDone && (who == "nico" ? company.Contains("nico") : (who == "croxian" || who == "orion" && joined) && CroxianSpared);
-        /// <summary>They know of the churchyard outside New London.</summary>
+        /// <summary>They know of the churchyard in New London.</summary>
         public bool KnowsChurchyard => timeSkip && jewelGiven || seen.Contains(FrontierDirector.Been + Churchyard.Id);
         /// <summary>The siege of Sol: Silas Brennan has broken with Hawthorne, and Venus is Nox Imperia's. NightmareDirector.cs sets it.</summary>
         public bool noxImperia;

@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Nostravector
 {
     /// <summary>
-    /// The churchyard of Uxbridge, a short walk west of New London, where the Williams family comes from: a small church of flint, a gate with a
+    /// The churchyard of All Souls, in the green in the west of New London: a small church of flint, a gate with a
     /// roof of its own, and the old stones of the village. x points east and z north. Once the two years are over one of them is new: the one
     /// where Josiah Williams II stands (Ferry/Graveside.cs).
     /// </summary>
@@ -43,15 +43,15 @@ namespace Nostravector
             foreach (float x in new[] { -1.3f, 1.3f }) foreach (float z in new[] { -0.95f, 0.95f }) m.Box(Gate.x + x, -0.2f, Gate.y + z, 0.2f, 2.6f, 0.2f);
             m.Trim(Gate.x, 2.3f, Gate.y - 0.95f, 2.9f, 0.2f, 0.2f).Trim(Gate.x, 2.3f, Gate.y + 0.95f, 2.9f, 0.2f, 0.2f);
             m.Paint(Slate).Roof(Gate.x, 2.5f, Gate.y, 3.7f, 3.1f, 1.15f, 0.75f);
-            m.Sign(Gate.x, 1.92f, Gate.y - 1.02f, 2.3f, 0.34f, "ALL SOULS UXBRIDGE", Oak, Mason.Hex(0xE8DEC4), 0.13f);
+            m.Sign(Gate.x, 1.92f, Gate.y - 1.02f, 2.3f, 0.34f, "ALL SOULS  LONDON", Oak, Mason.Hex(0xE8DEC4), 0.13f);
             foreach (float s in new[] { -1f, 1f }) { m.Go(Gate.x + s * 1.1f, Gate.y + 0.95f, s * 78f); m.Paint(Pen.Shade(Oak, 1.2f)); for (int i = 0; i < 5; i++) m.Trim(s * -0.12f - s * i * 0.2f, 0.12f, 0f, 0.09f, 1.0f, 0.05f); m.Trim(s * -0.52f, 0.95f, 0f, 1.05f, 0.09f, 0.07f).Trim(s * -0.52f, 0.3f, 0f, 1.05f, 0.09f, 0.07f); }
             m.Go(0f, 0f);
         }
 
         static void Paths(Mason m)
         {
-            m.Paint(Gravel).Sheet(Gate.x, -10.4f, 1.9f, 21f, 0.05f);
-            m.Paint(Pen.Shade(Gravel, 0.92f)).Sheet(4.4f, -0.9f, 15f, 0.95f, 0.045f);
+            m.Paint(Gravel).Sheet(Gate.x, -10.4f, 1.9f, 21f, 0.11f);
+            m.Paint(Pen.Shade(Gravel, 0.92f)).Sheet(4.4f, -0.9f, 15f, 0.95f, 0.105f);
             m.Lamp(Gate.x - 1.9f, -13.6f);
         }
 

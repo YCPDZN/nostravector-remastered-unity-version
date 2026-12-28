@@ -97,9 +97,7 @@ namespace Nostravector
             if (!ToHold || heavens.system.id != Gaol.System_) return;
             var (m, b, _) = GreatCity();
             if (m == null || m.id != Gaol.City) return;
-            bool seen = Vector3.Dot((Vector3)(float3)math.normalize(here - b.at), m.way) > b.radius / (float)math.length(here - b.at) * 0.96f;
-            const string What = "Ulmira  \u00b7  the weapon, and Darius Ancin";
-            if (seen) mark(MiddleOf(m, b), 0f, What, Gold); else mark(b.at, b.radius, What, Gold);
+            Leads(mark, b, m.way, MiddleOf(m, b), "Ulmira  \u00b7  the weapon, and Darius Ancin", Gold);
         }
 
         // ------------------------------------------------------------ in, and out again
@@ -172,7 +170,7 @@ namespace Nostravector
         Transform prize, lock_, shutter;
         PrologueActor captive;
         Vector3 captiveAt;
-        float captiveYaw, shuts, opens_, comesIn, spotted, lastGlance;
+        float captiveYaw, shuts, opens_, comesIn, lastGlance;
         int waves;
         bool caught_, told_;
         /// <summary>The rifle is off its stand, and all of them know.</summary>
@@ -191,7 +189,7 @@ namespace Nostravector
                 Inside = (p, wide) => Gaol.Inside(p, wide, false), Toward = Gaol.Toward, Ray = Gaol.Ray, Mauls = Claws_, Spots = Spotted_, Breaks = Broken_, Sound = (clip, loud, pitch) => Sound(clip, loud, pitch)
             };
             if (!s.holdCleared) for (int i = 0; i < Gaol.Rounds.Length; i++) { var r = Gaol.Rounds[i]; var at = r[4]; at.y = 0f; brood.Add(at, i == 0 ? -90f : 200f, 4.2f, false, r, 5); }
-            waves = s.holdCleared ? More : 0; comesIn = 2.2f; shuts = opens_ = 0f; spotted = 0f; caught_ = told_ = false;
+            waves = s.holdCleared ? More : 0; comesIn = 2.2f; shuts = opens_ = 0f; caught_ = told_ = false;
             Pen pen;
             if (!s.shellBreaker)
             {

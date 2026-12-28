@@ -28,7 +28,7 @@ namespace Nostravector
         {
             get
             {
-                string her = Underneath ? $"Speak to {InformantName}" : InPrecincts ? $"{InformantName} is down in the Underward: take the lift" : heavens.station.Flower ? $"{InformantName} is in the Underward of Archiostal" : $"{InformantName} is in the Underward of Archiostal, above Malana";
+                string her = Underneath ? $"Speak to {InformantName}" : InPrecincts ? $"{InformantName} is down in the Underward: take the lift" : heavens.station.Flower ? $"{InformantName} is in the Underward of Archiostal" : $"{InformantName} is in the Underward of Archiostal, above Malana: jump to Malana Prime";
                 string him = within_ ? "Speak to Silas Brennan" : Hollow == null ? "Silas Brennan is in the old bunker in the Caloris Basin, on Mercury in Sol" : on != null && on == Hollow && BunkerNear < 260f ? "Silas Brennan is in the old bunker" : "Silas Brennan is in the old bunker in the Caloris Basin, on Mercury";
                 return save.station.PlanLeft(her, him, Mobile.On ? "Make new residents, in the menu" : "Make new residents with J, wherever you are");
             }
@@ -189,8 +189,8 @@ namespace Nostravector
         {
             var b = inside == null ? Hollow : null;
             float far = b == null ? 1e9f : (float)math.length(BunkerAt(b) - here);
-            if (bunker != null && far > 2400f) { Destroy(bunker.gameObject); bunker = shell = room_ = null; signal = null; within_ = false; }
-            if (far > 1900f) return;
+            if (bunker != null && far > 5600f) { Destroy(bunker.gameObject); bunker = shell = room_ = null; signal = null; within_ = false; }
+            if (far > 5000f) return;
             if (bunker == null) Digs();
             bunker.localPosition = (Vector3)(float3)(BunkerAt(b) - here);
             bool walks = doing == Doing.Ashore && walker != null;
@@ -276,8 +276,7 @@ namespace Nostravector
             HoldMark(mark);
             if (ToInformant && heavens.station.Flower) mark(heavens.stationAt, 330f, $"Archiostal  \u00b7  {InformantName}", Gold);
             if (!ToSilas || !(Hollow is Heavens.Body b)) return;
-            bool seen = Vector3.Dot((Vector3)(float3)math.normalize(here - b.at), Caloris.Way) > b.radius / (float)math.length(here - b.at) * 0.96f;
-            if (seen) mark(BunkerAt(b), 0f, "The old bunker  \u00b7  Silas Brennan", Nox_); else mark(b.at, b.radius, "Mercury  \u00b7  Silas Brennan", Nox_);
+            Leads(mark, b, Caloris.Way, BunkerAt(b), "The old bunker  \u00b7  Silas Brennan", Nox_);
         }
 
         void Bunker_(ref string offer, ref Action does)

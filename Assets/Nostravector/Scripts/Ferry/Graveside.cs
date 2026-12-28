@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Nostravector
 {
     /// <summary>
-    /// Chapter IV: Archamus has sent them to Josiah Williams II, who stands at his father's grave outside New London and has not truly woken in two
+    /// Chapter IV: Archamus has sent them to Josiah Williams II, who stands at his father's grave in New London and has not truly woken in two
     /// years. Whoever comes with questions is sent away, and may try again; whoever tells him about their own two years brings him back into the
     /// light, and he comes along. Words and recordings are from the browser game. The place is World/Churchyard.cs, the way there from space is in
     /// Space/HomeWorld.cs.
@@ -67,8 +67,8 @@ namespace Nostravector
         // ------------------------------------------------------------ what to do next
 
         string GraveGoal => !Told.JosiahWaits || playing != null || graves == null ? null
-            : Off(graves) > Abroad ? "Find Josiah Williams II  \u00b7  the churchyard of Uxbridge, outside New London"
-            : Told.josiahMet ? "Bring Josiah Williams II back into the light" : "Find Josiah Williams II in the churchyard of Uxbridge";
+            : Off(graves) > Abroad ? "Find Josiah Williams II  \u00b7  the churchyard in New London"
+            : Told.josiahMet ? "Bring Josiah Williams II back into the light" : "Find Josiah Williams II in the churchyard, in the west of New London";
 
         (Vector3 at, string name)? GraveMark => !Told.JosiahWaits || playing != null || graves == null || Off(graves) > Abroad ? ((Vector3, string)?)null
             : (Graves(Churchyard.Son.x, 0f, Churchyard.Son.y), Josiah);

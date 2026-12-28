@@ -25,8 +25,8 @@ namespace Nostravector
         /// <summary>He stands at his father's grave on Earth, and Ferry/Graveside.cs has the rest of it.</summary>
         bool WithJosiah => Awake4 && save.station.JosiahWaits;
         string ToJosiah => !save.station.JosiahWaits ? ToPlan
-            : InSol("earth") == null ? "Jump to Sol: Josiah Williams II is somewhere on Earth"
-            : $"{(save.station.josiahMet ? "Bring Josiah Williams II back into the light" : "Find Josiah Williams II")}  \u00b7  land on Earth, outside New London";
+            : InSol("earth") == null ? "Jump to Sol: Josiah Williams II is in New London, on Earth"
+            : $"{(save.station.josiahMet ? "Bring Josiah Williams II back into the light" : "Find Josiah Williams II")}  \u00b7  land in New London, on Earth";
 
         /// <summary>A scene that has the camera and everybody in it, every frame.</summary>
         Action<float> films_;
@@ -435,7 +435,7 @@ namespace Nostravector
                 folk.Gain("+100 warp cells, in the Jewel\u2019s hold", true);
                 Snapshot();
                 for (float t = 0f; t < 6.5f; t += Time.deltaTime) yield return null;
-                if (!attends) ui.Notice("NEW OBJECTIVE", "FIND JOSIAH WILLIAMS II", 5f, "On Earth, outside New London");
+                if (!attends) ui.Notice("NEW OBJECTIVE", "FIND JOSIAH WILLIAMS II", 5f, "In New London, on Earth");
                 yield break;
             }
             yield return Hears(h);
