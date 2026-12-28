@@ -108,7 +108,7 @@ namespace Nostravector
             OpenFolk(root);
             ui.Earth = folk;
             pause = new PauseMenu(root, Snapshot, folk.Refocus, () => { if (!leaving) StartCoroutine(Quit()); }, OpenChart, OpenPhone, OpenGuild, OpenHome, OpenOrders,
-                new ResidentDesk { catalog = catalog, save = () => save, where = r => lives.Words(r, DateTime.UtcNow), sent = SendsIn }, OpenDiplomacy);
+                new ResidentDesk { catalog = catalog, save = () => save, where = r => lives.Words(r, DateTime.UtcNow), sent = SendsIn }, OpenDiplomacy) { Preview = !real };
             if (Mobile.On)
             {
                 touch = new TouchPad(root, "Left thumb: up and down for the engines, sideways to roll.  Right thumb steers.");

@@ -46,7 +46,7 @@ namespace Nostravector
             cover.AddToClassList("pause");
             list.AddToClassList("pause__column");
             slotsRoot.AddToClassList("pause__column");
-            var title = new Label("PAUSED") { pickingMode = PickingMode.Ignore };
+            title = new Label("PAUSED") { pickingMode = PickingMode.Ignore };
             title.AddToClassList("view__title");
             list.Add(title);
             Add("RESUME", Close);
@@ -57,7 +57,8 @@ namespace Nostravector
             if (home != null) Add("HOME AND RENT", () => { Close(); home(); });
             if (diplomacy != null) Add("DIPLOMACY", () => { Close(); diplomacy(); });
             if (desk != null) Add("RESIDENTS", () => ShowMaker());
-            Add("SAVE GAME", () => ShowSlots(SlotMode.Save));
+            Add("SAVE GAME", () => { if (preview) Home(); else ShowSlots(SlotMode.Save); });
+            saves = (MenuItem)lines[lines.Count - 1];
             Add("LOAD GAME", () => ShowSlots(SlotMode.Load));
             Add("DELETE A SAVE", () => ShowSlots(SlotMode.Delete));
             Add("MAIN MENU", () => { Close(); leave(); });
@@ -112,6 +113,31 @@ namespace Nostravector
             item.Chosen += () => { if (!Open) return; AudioDirector.Instance?.Play(Cue.Confirm); chosen(); };
             list.Add(item);
             lines.Add(item);
+        }
+
+        readonly Label title;
+        readonly MenuItem saves;
+        bool preview;
+        /// <summary>
+        /// A scene that was started from the menu of the Editor. Nothing of it is ever written, so it says so, and in place of saving it leads
+        /// into the player's own game.
+        /// </summary>
+        public bool Preview
+        {
+            get => preview;
+            set
+            {
+                preview = value;
+                title.text = value ? "PREVIEW  \u00b7  NOT SAVED" : "PAUSED";
+                saves.label = value ? "PLAY MY OWN GAME" : "SAVE GAME";
+            }
+        }
+        /// <summary>Out of the preview, to where their own game stands.</summary>
+        void Home()
+        {
+            Loading = true;
+            Close();
+            SceneManager.LoadScene(SaveSystem.SceneFor(SaveSystem.Load()));
         }
 
         public void Show()
