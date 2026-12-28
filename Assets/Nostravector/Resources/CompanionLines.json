@@ -55,11 +55,11 @@
         "A shelter? We dug trenches at Kaliningrad. A hut’s a holiday."
       ],
       "hero": [
-        "Contact! Stay behind me, wanderer. The Commander taught me to take point.",
-        "Target down. By the book, like he taught me.",
+        "The Commander’s not here. You’ve got me instead.",
+        "It’s down… It’s down!",
         "Is that all? The Bear hit harder than that at Kaliningrad.",
-        "Wanderer, stay with me! I didn’t let Orion finish alone, and I won’t let you.",
-        "Area clear. That’s why we fight. Not for Command. For them."
+        "Commander? Commander, respond!",
+        "…It’s down. We actually did it."
       ],
       "villain": [
         "The rules of engagement are simple. They apply to whoever I say they do.",
@@ -603,7 +603,7 @@
       "home": "The Cyrannus Galaxy, five galaxies away",
       "born": "In the Big Bang",
       "nature": "True Neutral",
-      "voice": "",
+      "voice": "Tyrotaronus",
       "arms": "weapon.naginata.andromeda",
       "level": 55,
       "about": "A son of Lord Zark who sides with nobody: not with his father, not with Archamus, and not with you. He held the whole Andromeda Galaxy once and kept it in balance. Now he waits in the Milky Way, and he is patient.",

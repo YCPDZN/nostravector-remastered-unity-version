@@ -56,7 +56,7 @@ Ask the user before building the part in question, not all at once:
 
 - The fights with Orion Mascar have only been played by a bot, never watched in Unity: Tools > Nostravector > The vengeful Mascar. How hard he hits and how long he lasts are at the top of `MascarFight.cs` (`Afoot_`, `Hull_`, `Blow`, `Shot`).
 - The last version of `Landfall.json` (Archamus no longer bows, so his staff stays whole) has not been watched in Unity.
-- Not recorded yet: Silas_1-13, Alexia_11-15, Vishara_1 and Hawthorne_1-10 for `Resources/War/`, Young_1-6 and Bye_1-3 for `Resources/Siege/`. The words are in `War.cs` and the siege's files. Without a recording a line is only written.
+- Everything in the war and the siege is voiced, apart from Vishara_1 (`War.cs`) and Bye_1-3 (`Siege.cs`). The user wants those four to stay text only: do not ask for them again.
 
 ## How it was made and tested
 

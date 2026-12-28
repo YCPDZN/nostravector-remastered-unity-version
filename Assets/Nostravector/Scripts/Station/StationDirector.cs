@@ -586,16 +586,18 @@ namespace Nostravector
             if (clip != null) { voice.clip = clip; voice.volume = GameSettings.Master; voice.Play(); }
             if (face != null) face.Speak(voice, text, clip != null ? length : text.Length * 0.055f);
             yield return null;          // the press that opened this line must not also finish it
+            // The first press shows all the words while the voice goes on, and the second goes on to the next line
+            bool all = false;
             for (float t = 0f; ; t += Time.deltaTime)
             {
-                bool whole = t >= text.Length * rate;
+                bool whole = all || t >= text.Length * rate;
                 if (Onward())
                 {
                     if (whole) break;
-                    t = text.Length * rate;
+                    all = true;
                 }
                 if (clip != null && t > length + 0.9f) break;
-                ui.Type(text, (int)(t / rate));
+                ui.Type(text, all ? text.Length : (int)(t / rate));
                 yield return null;
             }
             voice.Stop();
@@ -643,7 +645,8 @@ namespace Nostravector
             touch?.Tick(!busy && !pause.Open && !pause.JustChanged);
             if (!leaving && !pause.Open && !pause.JustChanged && (Cancelled() || ui.SkipTapped || touch != null && touch.Menu.Pressed))
             {
-                if (Cutscenes.On)
+                if (Cutscenes.On && !ui.SkipTapped && !SkipKey.Pressed()) { }
+                else if (Cutscenes.On)
                 {
                     StopAllCoroutines();
                     voice.Stop();
@@ -652,7 +655,7 @@ namespace Nostravector
                     ui.Skip(false);
                     StartCoroutine(Leave(menuScene));
                 }
-                else if (!progress.woke) skip = true;
+                else if (!progress.woke) skip |= ui.SkipTapped || SkipKey.Pressed();
                 else if (!busy) pause.Show();
             }
 

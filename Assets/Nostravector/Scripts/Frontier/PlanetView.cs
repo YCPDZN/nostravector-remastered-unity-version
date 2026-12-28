@@ -20,6 +20,7 @@ namespace Nostravector
         void FindSigns(VisualElement root)
         {
             marks = root.Q("marks"); goal = root.Q("goal"); tank = root.Q("tank"); fuel = root.Q("fuel"); notice = root.Q("notice"); speech = root.Q("speech");
+            root.schedule.Execute(() => { if (skip.ClassListContains("is-on")) skip.Q<Label>(className: "skip__text").text = SkipKey.Text; }).Every(50);
             skip = root.Q("skip"); barTop = root.Q("barTop"); barBottom = root.Q("barBottom"); atlas = root.Q("atlas"); sheet = root.Q("sheet"); corner = root.Q("corner"); compass = root.Q("compass");
             drift = root.Q<Label>("drift");
             place = root.Q<Label>("place"); hour = root.Q<Label>("hour"); where = root.Q<Label>("where"); goalText = root.Q<Label>("goalText"); noticeSmall = root.Q<Label>("noticeSmall"); noticeBig = root.Q<Label>("noticeBig");

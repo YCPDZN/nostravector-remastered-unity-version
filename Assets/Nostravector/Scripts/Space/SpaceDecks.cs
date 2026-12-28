@@ -172,11 +172,12 @@ namespace Nostravector
             rooms = DecksView.Begin(inside, decks, to, outdoors);
             Lit_();
             Lands();
-            var place = by == "lift" ? null : decks[to].places.Find(p => p.use == by);
+            var place = by is "lift" or "back" ? null : decks[to].places.Find(p => p.use == by);
             var at = place != null ? place.at : decks.landing;
             feet = decks.Inside(to, new Vector3(at.x, 0f, at.y), 0.4f);
             facing = orbit = place == null ? -decks.side * 90f : by == "helm" ? 180f : by == "ramp" ? 180f : place.face;
             tilt = 9f;
+            if (by == "back" && Back(Deck_(to)) is Stood was) { feet = decks.Inside(to, was.Spot, 0.4f); Faces(was); }
             placed = false;
             height = 0f;
             Meet();

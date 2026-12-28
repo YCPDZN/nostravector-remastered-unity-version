@@ -393,12 +393,14 @@ namespace Nostravector
             f.actor.Body.Speak(voice_, line.text, length);
             folk.Speak(line.who == "hak" ? "HAK CHOMPJAK V" : line.who == "orion-thomas" ? "YOUNG THOMAS HAWTHORNE" : CompanionFile.Get(line.who).name.ToUpperInvariant());
             yield return null;
+            // The first press shows all the words while the voice goes on, and the second goes on to the next line
+            bool whole_ = false;
             for (float t = 0f; t < length + 0.4f; t += Time.deltaTime)
             {
                 if (!attends || Who_(line.who) != f) yield break;
                 if (Skips_()) { skipped_ = true; break; }
-                if (Onward_()) { if (t >= line.text.Length * rate) break; t = line.text.Length * rate; }
-                folk.Type(line.text, (int)(t / rate));
+                if (Onward_()) { if (whole_ || t >= line.text.Length * rate) break; whole_ = true; }
+                folk.Type(line.text, whole_ ? line.text.Length : (int)(t / rate));
                 saidFor = t;
                 yield return null;
             }

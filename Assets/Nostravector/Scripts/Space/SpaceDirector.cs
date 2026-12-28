@@ -151,8 +151,10 @@ namespace Nostravector
             if (Below) { Below = false; if (real) { ComesDown(); return; } }
             if (ToWake) Lies();
             int slept = space.aboard;
+            Recalls();
             Arrive(space.docked);
-            if (slept > 0) StartCoroutine(WakesAboard(slept));
+            if (slept > 0) StartCoroutine(WakesAboard(slept, "back"));
+            else if (back != null && back.at.StartsWith(Below_)) StartCoroutine(Wakes_below(back));
             if (real) { save.place = new Place { scene = Here }; save.chapter = Mathf.Max(save.chapter, 3); space.landed = false; Snapshot(); }
             AudioDirector.Instance?.FadeMusic(0.72f, 3f);
             if (Seeks && !save.station.mountain) StartCoroutine(Tells());
@@ -175,6 +177,7 @@ namespace Nostravector
         {
             if (!real || pause?.Loading == true || doing == Doing.Gone) return null;
             save.location = cave != null ? cave.camp ? heavens.bodies.Find(q => q.world.id == cave.bastion.world)?.world.name ?? cave.bastion.name : cave.aboard ? Cygnus.Name : cave.deep ? "Research station" : "Olympus Mons, Mars" : decks != null ? $"Aboard the {Ship.name}" : doing == Doing.Walks || space.docked ? heavens.station.name : space.ground.Any && on != null ? on.world.name : heavens.system.name;
+            Notes_();
             SaveSystem.Write(save);
             savedAt = Time.time;
             return save;
@@ -198,6 +201,7 @@ namespace Nostravector
             leaving = true;
             for (; black < 1f; black = Mathf.MoveTowards(black, 1f, Time.unscaledDeltaTime / 1.1f)) { ui.Black = black; yield return null; }
             doing = Doing.Gone;
+            Forgets_();
             if (real) SaveSystem.Write(save);
             yield return SceneManager.LoadSceneAsync(scene);
         }
@@ -413,6 +417,7 @@ namespace Nostravector
 #if UNITY_EDITOR || REHEARSAL
             Frames();
 #endif
+            if (!leaving) Notes_(Time.unscaledTime);
             if (real && !leaving && Time.time - savedAt > 90f && doing is Doing.Flies or Doing.Walks or Doing.Ashore) Snapshot();
         }
 
