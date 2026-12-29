@@ -37,10 +37,10 @@ namespace Nostravector
         string Shore_ => FormattableString.Invariant($"ashore/{space.system}/{space.ground.world}/{space.ground.x:0.0000}/{space.ground.y:0.0000}/{space.ground.z:0.0000}");
         const string Below_ = "below/";
 
-        /// <summary>Before anything is put up: a game that is loaded goes on where it was. Out of a film, off the Earth and through a teleporter it does not.</summary>
+        /// <summary>Before anything is put up: a game that is loaded goes on where it was. Out of a film, off the Earth and through a teleporter it does not, but for a dream.</summary>
         void Recalls()
         {
-            bool loaded = real && !ToWake && !FromEarth && Rose == null && Through == null && save.place?.scene == Here;
+            bool loaded = real && !ToWake && !FromEarth && Rose == null && Through == null && (save.place?.scene == Here || save.station.zarkDream && !save.growth.told.Contains("zark.dream"));
             back = loaded ? space.stood : null;
             backAt = loaded ? space.course : null;
         }

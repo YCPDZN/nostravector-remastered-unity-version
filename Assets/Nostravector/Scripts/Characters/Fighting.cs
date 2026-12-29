@@ -46,7 +46,7 @@ namespace Nostravector
         public bool Shaken => stunt == Stunt.Flinch || stunt == Stunt.Reel;
         public bool Reeling => stunt == Stunt.Reel;
         /// <summary>The part of a roll or a hop in which nothing touches them.</summary>
-        public bool Untouchable => stunt == Stunt.Roll && stuntTime < 0.62f || stunt == Stunt.Hop && stuntTime < 0.60f || flash;
+        public bool Untouchable => stunt == Stunt.Roll && stuntTime < 0.62f || stunt == Stunt.Hop && stuntTime < 0.60f || flash || Leaping;
         public bool Flashing => flash;
         /// <summary>The guard is up far enough to catch something.</summary>
         public bool Guarded => guarding && guard > 0.25f && stunt == Stunt.None;
@@ -62,12 +62,12 @@ namespace Nostravector
         public bool Charging => attack >= 0 && attackTime < Drawn && charge > 0.10f;
         /// <summary>Seconds until the blow lands that is on its way. Endless for none, and for one that is held back.</summary>
         public float ToHit => attack < 0 || attackTime >= Hit || holding && charge > 0f ? float.PositiveInfinity
-            : (Hit - attackTime) * Lasts(grip, attack) / haste + Mathf.Max(0f, delay);
+            : (Hit - attackTime) * Length_ / haste + Mathf.Max(0f, delay);
 
         bool Recovered => stunt == Stunt.None || Dodging && stuntTime > 0.80f;
         /// <summary>Whether they could roll away this very moment: before a blow is on its way and after it has landed.</summary>
         public bool Nimble => Rigged && !airborne && !swimming && (attack < 0 || attackTime < Drawn || attackTime > 0.45f) && !flash
-            && (Recovered || stunt == Stunt.Flinch && stuntTime > 0.5f);
+            && !Bound_ && (Recovered || stunt == Stunt.Flinch && stuntTime > 0.5f);
 
         /// <summary>Metres a second that the move itself carries them. Which way is up to whoever moves them.</summary>
         public float Rush => stunt switch
@@ -76,7 +76,7 @@ namespace Nostravector
             Stunt.Hop => 5.4f * (1.6f - 1.2f * stuntTime),
             Stunt.Flinch => stuntTime < 0.5f ? 1.7f + 2.2f * shaken * (1f - 2f * stuntTime) : 0f,
             Stunt.Reel => stuntTime < 0.22f ? 1.8f : 0f,
-            _ => attack < 0 || attackTime < Drawn || attackTime > Hit || grip is Grip.Pick or Grip.Rifle ? 0f : 6f * (1f + 0.8f * Charged)
+            _ => attack >= 0 && drill is Drill.Leap or Drill.Charge ? Rushing : attack < 0 || attackTime < Drawn || attackTime > Hit || grip is Grip.Pick or Grip.Rifle ? 0f : 6f * (1f + 0.8f * Charged)
         };
 
         /// <summary>Seconds that the leap of a flash counter takes.</summary>
@@ -121,6 +121,7 @@ namespace Nostravector
             chained = false;
             bounce = 0f;
             charge = delay = 0f;
+            drill = Drill.None; beat = 0;
             flash = true;
             Blows++;
         }

@@ -760,6 +760,7 @@ namespace Nostravector
             var body = player.actor;
             float loud = GameSettings.Master * GameSettings.Effects;
             if (Strikes()) { effects.pitch = UnityEngine.Random.Range(0.9f, 1.15f); effects.PlayOneShot(body.Burning ? sweep : swing, 0.5f * loud); }
+            Recoils();
             if (body.Struck && !bout.On)
             {
                 bool lion = escape.Struck(camp.ArmReach);

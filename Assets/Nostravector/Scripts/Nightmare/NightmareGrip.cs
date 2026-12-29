@@ -199,6 +199,7 @@ namespace Nostravector
             }
             if (Fades_(act)) return true;
             if (!parts.TryGetValue(act.who, out var one)) return false;
+            if (Stands_up(act, one)) return true;
             parts.TryGetValue(act.whom, out var two);
             var a = one.actor;
             switch (act.act)

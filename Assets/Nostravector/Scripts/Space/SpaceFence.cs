@@ -103,9 +103,11 @@ namespace Nostravector
         void Lines_up()
         {
             aims = orbit + aslant;
+            aimedAt = null;
             float reach = 1.5f + Arms.Reach(Grip.Rifle), least = 40f;
-            void At(Vector3 at) { var to = Flat(at) - Flat(feet); if (to.magnitude > reach || to.sqrMagnitude < 0.01f) return; float way = Direction(to), off = Mathf.Abs(Mathf.DeltaAngle(orbit + aslant, way)) + to.magnitude * 0.6f; if (off < least) { least = off; aims = way; } }
-            if (brood != null) { if (brood.Aimed(feet, orbit + aslant, reach, 40f) is Brood.One o) aims = Direction(Flat(o.at) - Flat(feet)); return; }
+            void At(Vector3 at) { var to = Flat(at) - Flat(feet); if (to.magnitude > reach || to.sqrMagnitude < 0.01f) return; float way = Direction(to), off = Mathf.Abs(Mathf.DeltaAngle(orbit + aslant, way)) + to.magnitude * 0.6f; if (off < least) { least = off; aims = way; aimedAt = at; } }
+            if (bout.On) { if (bout.Nearest(feet) is Vector3 near) At(bout.Locked ? bout.Target : near); return; }
+            if (brood != null) { if (brood.Aimed(feet, orbit + aslant, reach, 40f) is Brood.One o) { aims = Direction(Flat(o.at) - Flat(feet)); aimedAt = o.at; } return; }
             if (cave == null) return;
             if (pont != null && pont.fights) At(pont.at);
             if (khaz != null && khaz.fights) At(khaz.at);
@@ -128,13 +130,15 @@ namespace Nostravector
                 folk.Gain(has == had ? has == null ? "There is nothing in your bag to hold" : $"Only the {Items.Called(has)} to hold" : has == null ? "Empty hands" : $"In your hand: {Items.Called(has)}", has != had);
             }
             // Nobody talks to people past a blade
-            walker.Wield(talkingTo != null || attends || Calls || quarrel != null ? null : camping != null ? camping.InHand : save.belongings.InHand);
+            walker.Wield(talkingTo != null || attends || Calls || quarrel != null || lesson != null ? null : camping != null ? camping.InHand : save.belongings.InHand);
             float towards = locked ? Direction(Flat(bout.Target) - Flat(feet)) : orbit + aslant;
             var to = way.sqrMagnitude > 0.04f ? way.normalized : Vector2.zero;
+            Readies_(towards);
             walker.holding = keys.fire && able;
             walker.poised = fights && !bout.Over;
             walker.guarding = keys.guard && ground && able;
             wished = keys.fired ? 0.30f : wished - dt;
+            if (able && Lobs_(keys)) wished = 0f;
             // For ore the pickaxe comes out by itself
             if (wished > 0f && !fights && !swims && !walker.Attacking) camping?.Ready();
             if (ground)
@@ -157,6 +161,7 @@ namespace Nostravector
 
                 if (walker.Dodging) { dash = dodging * walker.Rush; if (walker.Rolling) face = Direction(dodging); else if (locked) face = towards; }
                 else if (bout.Leap is Vector2 leap) { dash = leap; face = Direction(leap); }
+                else if (walker.Carried) { dash = Ahead(rushes) * walker.Rush; face = rushes; }
                 else if (walker.Shaken) dash = fights ? bout.Back * walker.Rush : Vector2.zero;
                 else
                 {
@@ -169,11 +174,11 @@ namespace Nostravector
             if (wished > 0f && !swims)
             {
                 if (fights && bout.TryFlash()) wished = 0f;
-                else if (able && walker.Attack()) { wished = 0f; if (fights) bout.Spend(Bout.Cost(walker.Grip)); if (walker.Grip == Grip.Rifle) Lines_up(); else Sound(swing, 0.5f, Random.Range(0.9f, 1.15f)); }
+                else if (able && Trigger_(keys.sprint, to)) { wished = 0f; if (fights) bout.Spend(Bout.Cost(walker.Grip) * (walker.Drill == Drill.Charge ? 1.6f : 1f)); if (walker.Grip == Grip.Rifle) Lines_up(); else Sound(swing, 0.5f, Random.Range(0.9f, 1.15f)); }
             }
 
             // A rifle looks where it is going to shoot
-            if (walker.Grip == Grip.Rifle && walker.Attacking && !fights && aims.HasValue && !walker.Dodging) face = aims;
+            if (walker.Grip == Grip.Rifle && walker.Attacking && !fights && aims.HasValue && !walker.Dodging && !walker.Carried) face = aims;
             float top = swims ? sprint ? Explorer.SwimSprint : Explorer.SwimPace
                 : airborne ? power > 0.2f ? sprint ? Explorer.JetSprint : Explorer.Jet : Mathf.Max(going.magnitude, 3.4f)
                 : sprint ? Explorer.Sprint : keys.stroll ? Explorer.Stroll : Explorer.Run;
@@ -193,7 +198,7 @@ namespace Nostravector
             if (face is float to_) facing = Mathf.MoveTowardsAngle(facing, to_, 900f * dt);
             else if (way.sqrMagnitude > 0.01f) facing = Mathf.MoveTowardsAngle(facing, Direction(way), (swims ? 200f : airborne ? 260f : 540f) * dt);
             else if (ground && (keys.fired || walker.Attacking)) facing = Mathf.MoveTowardsAngle(facing, orbit + aslant, 720f * dt);
-            walker.pace = dash != null ? 0f : pace;
+            walker.pace = dash != null && walker.Drill != Drill.Charge ? 0f : pace;
             walker.stray = face.HasValue && dash == null && pace > 0.3f ? Mathf.DeltaAngle(facing, Direction(going)) : 0f;
             return going * dt;
         }

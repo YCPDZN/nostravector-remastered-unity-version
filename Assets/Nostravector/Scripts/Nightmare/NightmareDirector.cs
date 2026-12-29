@@ -78,6 +78,8 @@ namespace Nostravector
         {
             public NightmareFile.Role role;
             public PrologueActor actor;
+            public float stood = -1f, standsX, standsZ, spread;
+            public bool spreads;
             public NightmareFile.Place place;
             public bool falling, speaking;
             /// <summary>Whom their blow is meant for, what becomes of them, and how long it has been on its way.</summary>
@@ -203,7 +205,7 @@ namespace Nostravector
             if (file == null) { Leave(); return; }
             if (save.station?.nyrexia == true) file.Spares(Fate.Nyrexia);
             // What Orion Mascar says about Malia de Toro depends on whether she lives
-            file.Needs(id => save.party?.Exists(c => c.id == id) == true || rehearsal || Cutscenes.On && save.station?.company.Contains(id) == true);
+            file.Needs(id => id == "orion.taken" ? Era.OrionTaken(save) : save.party?.Exists(c => c.id == id) == true || rehearsal || Cutscenes.On && save.station?.company.Contains(id) == true);
             if (showing == Grief) file.Spares(save.station?.chosenBadly.Contains(Fate.Malia) == true ? "malia.dead" : "malia.lives");
             Tells_two_years();
 
@@ -330,6 +332,7 @@ namespace Nostravector
                     actor.Body.DyeCape(wool);
                 }
             }
+            if (role.size > 0f && role.size != 1f) actor.transform.localScale *= role.size;
             if (role.arms.Length > 0) actor.Wield(role.arms);
             if (role.shade) actor.Body.Redact(true);
             Transform crown = null;
@@ -460,6 +463,7 @@ namespace Nostravector
                 else if (showing == Betrayal) save.station.betrayed = true;
                 else if (showing == Landfall) save.station.landfall = true;
                 else if (showing == Slept) save.station.timeSkip = true;
+                else if (showing == Zark) { save.station.zarkDream = true; save.station.Meets("zark"); }
                 else save.station.nightmare = true;
                 SaveSystem.Write(save);
             }
@@ -736,7 +740,9 @@ namespace Nostravector
             p.locking = 0f;
             p.bound = null;
             p.facing = null;
-            p.bowing = p.unhurt = p.rising = p.lifts = false;
+            p.bowing = p.unhurt = p.rising = p.lifts = p.spreads = false;
+            p.stood = -1f; p.spread = 0f;
+            a.seated = 0f;
             p.lifted = 0f;
             a.raise = 0f;
             // Whoever hangs there already does not have to be lifted again
@@ -822,6 +828,7 @@ namespace Nostravector
                 if (p.snap > 0f) { float bent = Mathf.Sin(Mathf.Clamp01(p.snap / 0.7f) * Mathf.PI); a.sway += 11f * bent; a.headYaw += 26f * bent; a.headPitch -= 7f * bent; }
             }
             Gesture(p, dt);
+            Enthroned(p, dt);
             if (p.lifts)
             {
                 p.lifted = Mathf.MoveTowards(p.lifted, 1f, dt / 0.26f);

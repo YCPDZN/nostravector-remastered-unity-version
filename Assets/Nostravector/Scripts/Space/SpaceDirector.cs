@@ -209,13 +209,13 @@ namespace Nostravector
             yield return SceneManager.LoadSceneAsync(menuScene);
         }
 
-        /// <summary>Into another scene, with the save as it is now.</summary>
-        IEnumerator To(string scene)
+        /// <summary>Into another scene, with the save as it is now. "returns" when they come back to the very spot they stand on.</summary>
+        IEnumerator To(string scene, bool returns = false)
         {
             leaving = true;
             for (; black < 1f; black = Mathf.MoveTowards(black, 1f, Time.unscaledDeltaTime / 1.1f)) { ui.Black = black; yield return null; }
             doing = Doing.Gone;
-            Forgets_();
+            if (!returns) Forgets_();
             if (real) SaveSystem.Write(save);
             yield return SceneManager.LoadSceneAsync(scene);
         }

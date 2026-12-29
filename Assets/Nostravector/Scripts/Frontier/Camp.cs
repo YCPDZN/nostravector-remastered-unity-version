@@ -180,7 +180,7 @@ namespace Nostravector
         /// <summary>What the player's right hand holds just now. The pickaxe comes out by itself for ore.</summary>
         public string InHand => mining > 0f && Bag.BestPick != null ? Bag.BestPick : Bag.InHand;
         /// <summary>How much further than a fist that reaches.</summary>
-        public float ArmReach => player.actor.Grip == Grip.Rifle ? 0.3f : Arms.Reach(player.actor.Grip);
+        public float ArmReach => player.actor.Grip == Grip.Rifle ? player.actor.Shoots ? 0.3f : player.actor.Reaches : Arms.Reach(player.actor.Grip);
 
         /// <summary>Right before a blow: picks up what it takes for whatever they stand in front of.</summary>
         public void Ready()

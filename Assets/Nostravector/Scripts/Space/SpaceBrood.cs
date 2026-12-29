@@ -228,6 +228,7 @@ namespace Nostravector
             ui.Notice($"PUPPETS OF {diplomacy?.Realm.ToUpperInvariant() ?? "YOURS"}", string.Join("  \u00b7  ", pledged.Select(p => p.ToUpperInvariant())), 7f, "Darius Ancin leads the Federation again, under you. Whenever you declare a war, both of them come.\nTo be continued");
             yield return null;
             doing = Doing.Walks;
+            StartCoroutine(Dreams_(16f));
         }
         bool retaking;
 

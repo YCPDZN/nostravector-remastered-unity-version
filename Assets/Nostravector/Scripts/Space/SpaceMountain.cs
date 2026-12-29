@@ -660,14 +660,14 @@ namespace Nostravector
         {
             if (cave.hold) { Strikes_brood(); return; }
             var (grip, matter) = Arms.Of(camping.InHand);
-            if (grip == Grip.Rifle && aims.HasValue) facing = aims.Value;
-            float hurt = Difficulties.DamageDealt((8f + Arms.Bite(grip, matter) * (1f + 1.15f * walker.Charged)) * (walker.Combo == 2 ? 1.35f : 1f) * Levels.Might(save.growth.Level - 1));
+            if (walker.Shoots && aims.HasValue) facing = aims.Value;
+            float hurt = walker.Drill != Drill.None ? Wounding(grip, matter, walker.Force) : Difficulties.DamageDealt((8f + Arms.Bite(grip, matter) * (1f + 1.15f * walker.Charged)) * (walker.Combo == 2 ? 1.35f : 1f) * Levels.Might(save.growth.Level - 1));
             var from = feet + new Vector3(0f, height, 0f);
-            Vector3? at = StruckHim(from, facing, Arms.Reach(grip), Arms.Sweep(grip), hurt);
-            at ??= beasts.Struck(from, facing, Arms.Reach(grip), Arms.Sweep(grip), hurt, true);
+            Vector3? at = StruckHim(from, facing, walker.Reaches, walker.Sweeps, hurt);
+            at ??= beasts.Struck(from, facing, walker.Reaches, walker.Sweeps, hurt, true, walker.Drill == Drill.Leap ? 8 : 3);
             if (!(at is Vector3 where)) return;
             Sound(walker.Burning ? sear ??= Sounds.Sear() : smash, 0.6f, 1.15f);
-            folk.Hurt(where, Mathf.RoundToInt(hurt), walker.Combo == 2 || walker.Charged > 0.5f ? Blow.Heavy : Blow.Plain);
+            folk.Hurt(where, Mathf.RoundToInt(hurt), walker.Hardness > 0.4f ? Blow.Heavy : Blow.Plain);
             jolted = Mathf.Max(jolted, 0.35f);
             if (beasts.Nearest(feet, 4f) is MarsBeasts.One one) facingOff = one;
         }

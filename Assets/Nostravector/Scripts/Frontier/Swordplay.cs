@@ -134,11 +134,14 @@ namespace Nostravector
             bool locked = duel && bout.Locked;
             float towards = locked ? Angle(Flat(player.at), Flat(bout.Target)) : orbit + aslant;
             var way = keys.move.sqrMagnitude > 0.04f && wish.way.sqrMagnitude > 0f ? wish.way.normalized : Vector2.zero;
+            Readies(towards, feet);
+            runsTo = wish.sprint && feet && able ? way : Vector2.zero;
             body.holding = keys.draw && able;
             body.poised = duel ? !bout.Over : escape.Fights;
             body.guarding = keys.guard && feet && able && !camp.Building;
             if (!feet) { dodgeWish = 0f; return; }
             if (bout.Down) wish.way = Vector2.zero;
+            if (able && Lobs(keys)) blowWish = 0f;
 
             dodgeWish = keys.dodge && !camp.Building ? 0.22f : dodgeWish - dt;
             if (dodgeWish > 0f && able && body.Nimble)
@@ -165,6 +168,7 @@ namespace Nostravector
 
             if (body.Dodging) { Dash(ref wish, dodging * body.Rush); if (body.Rolling) wish.face = Direction(dodging); else if (locked) wish.face = towards; return; }
             if (bout.Leap is Vector2 leap) { Dash(ref wish, leap); wish.face = Direction(leap); return; }
+            if (body.Carried) { Dash(ref wish, Ahead(carries) * body.Rush); wish.face = carries; return; }
             if (body.Shaken) { Dash(ref wish, duel ? bout.Back * body.Rush : Vector2.zero); return; }
             if (locked && !running && !bout.Down) wish.face = towards;
             else if (body.guarding || body.Charging) wish.face = towards;
@@ -181,9 +185,9 @@ namespace Nostravector
             if (blowWish <= 0f || player.swimming) return false;
             bool duel = bout.On;
             if (duel && bout.TryFlash()) { blowWish = 0f; return false; }
-            if (duel && !bout.Able || !player.actor.Attack()) return false;
+            if (duel && !bout.Able || !Trigger()) return false;
             blowWish = 0f;
-            if (duel) bout.Spend(Bout.Cost(player.actor.Grip));
+            if (duel) bout.Spend(Bout.Cost(player.actor.Grip) * (player.actor.Drill == Drill.Charge ? 1.6f : 1f));
             return true;
         }
 

@@ -51,3 +51,30 @@ la=[
  S(W,[.70,.30,2.35],[.50,.34,2.65],[-.25,1.95,5.7],46,[K()],[a(7,V[6],2.2)],acts=[A(0,2.9,'gold',seconds=2.4)]),
 ]
 save('Landfall',dict(plain=True,gentle=True,ink='#FFDF9A',flare='#FFB45A',tint='#FFEFE0',faded=2,pulse=1.2,haze=.36,song='',cast=[dict(id='you',self=True),dict(id='arch',who='ARCHAMUS',file='archamus',shade=True)],shots=la))
+
+# ------------------------------------------------------------ Lord Zark, once the ship is theirs again (NightmareZark.cs). Words and recordings are the browser game's
+T='zarkthrone';z=lambda n,t,pause=.5,**k:L('zark',t,f'Zark_{n}',pause,**k)
+Z=['So. The little wanderer dreams of me at last.','You crawled out of the ice with nothing. No name, no home, no one. And you still have nothing.',
+'You slaughtered my brood with a stolen rifle, aboard a stolen ship. Is that what passes for courage where you come from?',
+'Every world you land on, you leave a little more broken. You and I are not so different, wanderer.','You call them your crew. I call them the ones who will die first.',
+'Hawthorne hunted you. The Federation chained you. And you thought they were the monsters.','I have watched you since your first night on the ice. Every step you have taken, you took towards me.',
+'You are no hero. You are a stray who wandered too far from home, and found my door.','Come to Carax. Climb my steps. Look me in the eye, if you have the stomach for it.','I am Zark. I am the Prime Evil. And I invite you to challenge me.']
+lord=lambda **k:dict(P('zark',0,-8.1,0,pose='throne',**k),y=.9)
+up=dict(P('zark',0,-6.75,0),y=.9)
+me=lambda z=.8,**k:P('you',0,z,180,**k)
+# What is left of Orion Mascar, if they killed him; and the brood along the carpet, who look at nobody but him
+side=[P('orion',3.5,-6.1,-10)]+[P(f'b{i}',s*(3.3+.35*(i%2)),q,180-s*24,hunch=8) for i,(s,q) in enumerate([(-1,-1.6),(1,-1.4),(-1,1.9),(1,2.1),(-1,5.4),(1,5.6)])]
+za=[
+ S(T,[0,4.9,10.0],[0,3.2,4.0],[0,3.6,-8.4],50,[lord(),me()]+side,[z(1,Z[0],1.0)],small='A NIGHTMARE',big='CARAX',acts=[A(0,0,'song',whom='Laniakea'),A(0,.1,'heart',seconds=1.0)]),
+ S(T,[.95,1.45,-1.2],[.7,1.5,-.8],[0,1.42,.8],36,[lord(),me()]+side,[z(2,Z[1],.6)],acts=[A(0,.4,'gasp',seconds=.5)]),
+ S(T,[-3.1,1.7,-3.4],[-2.3,2.1,-4.3],[0,3.15,-8.1],42,[lord(),me()]+side,[z(3,Z[2],.7)]),
+ S(T,[.75,3.35,-5.1],[.55,3.45,-5.5],[0,3.55,-8.0],32,[lord()],[z(4,Z[3],.6)]),
+ S(T,[2.2,.7,-3.0],[1.6,.8,-3.8],[0,3.0,-8.2],50,[lord()]+side,[z(5,Z[4],.8)],acts=[A(0,.2,'heart',seconds=1.35)]),
+ S(T,[3.4,3.5,-5.6],[2.9,3.6,-5.9],[0,3.35,-8.1],38,[lord()],[z(6,Z[5],.6)]),
+ S(T,[.42,1.62,-.75],[.3,1.62,-.45],[0,1.58,.8],30,[lord(),me()],[z(7,Z[6],.6)],acts=[A(0,3.6,'heart',seconds=1.6)]),
+ S(T,[1.5,4.3,-6.2],[1.2,4.0,-5.3],[0,.9,.8],40,[lord(),me()]+side,[z(8,Z[7],.8)],acts=[A(0,1.9,'trip','you')]),
+ S(T,[.5,1.5,-.6],[.35,1.9,-2.0],[0,3.7,-7.4],50,[lord(),me(pose='knees')]+side,[z(9,Z[8],.7)],acts=[A(0,.25,'stands','zark',x=0,z=-6.75),A(0,.3,'heart',seconds=1.7)]),
+ S(T,[-.7,1.0,-2.2],[-.4,1.35,-3.4],[0,4.0,-6.9],50,[dict(up,pose='risen')]+side,[z(10,Z[9],1.1)],acts=[A(0,.2,'arms','zark'),A(0,2.2,'heart',seconds=2.0),A(0,.05,'sting',after=True)]),
+]
+save('Zark',dict(plain=True,gentle=True,ink='#E0281C',flare='#FF2A12',tint='#FFDACB',faded=8,pulse=1.0,haze=.62,song='',cast=[dict(id='zark',who='LORD ZARK',file='zark',size=1.35),dict(id='you',self=True),
+ dict(id='orion',file='orion-catharsis',only='orion.taken',size=1.0)]+[dict(id=f'b{i}',model='CatharsisSpawn',**({'spare':True} if i>1 else {})) for i in range(6)],shots=za))

@@ -2,6 +2,8 @@
 
 Written on 27 December 2026, and kept up to date part by part.
 
+What comes next is part 9, the return to Hak. Part 8 is done, with Zark's nightmare at its end. A second keyword, ORIONTAUGHTME, is for the rifle (`ORIONTAUGHTME.md`).
+
 ## What the user has said
 
 - Chapter IV is going to be a **significantly longer chapter**. The outline below is theirs, in their order.
@@ -35,7 +37,7 @@ The names are the user's. "Browser" is `index.html` in `YCPDZN/nostravector-rema
 | 5 | Meeting MC Irie in Ad Nostra, and whose son Orion Brown is. **Done**: `Ferry/Affairs.cs`, `Space/SpaceIrie.cs`, then `Space/SpaceMalia.cs` and `Space/SpacePlan.cs`. The outline is the user's, in "What the user has said" | Browser, 33153 (`nhLines`): the farmhouse, NICOHOUSE1-70 |
 | 6 | Fighting Darius Ancin in the House of Commons, New London. **Done**: `Space/SpaceCommons.cs`, `Space/Commons.cs`, `Space/CommonsView.cs` | New. The place: browser, 21838 and 14395, and our own New London |
 | 7 | Finding the weapon in Ulmira I, the old capital of the Catharsis, and freeing the true Darius Ancin, who is held captive there. **Done**: `Space/Gaol.cs`, `Space/SpaceHold.cs`, `Space/Brood.cs`, `Crafting/Arms.cs` (`ShellBreaker`) | New. What the Catharsis say is the browser game’s |
-| 8 | The ship gets attacked. The attack is **done**: `Space/SpaceBrood.cs`. Zark's nightmare is what comes next | Browser, 7715 (`shipClear`, retake the Jewel) and 32734 (Zark's nightmare after the brood) |
+| 8 | The ship gets attacked. **Done**: `Space/SpaceBrood.cs`, then Zark's nightmare: `Space/SpaceZark.cs`, `Zark.json`, `NightmareZark.cs`, `BastionHall.cs` | Browser, 7715 (`shipClear`, retake the Jewel) and 32734 (Zark's nightmare after the brood) |
 | 9 | Return to Hak | Browser, 7715 (`hakMet`: Alphinos, on Aridaxx) |
 | 10 | Create 5 species | Browser, 20274 (uplift) |
 | 11 | Tamez | Browser, 32690, 29924, 29953: Tyrotaronus's house, and the night there |
@@ -64,8 +66,12 @@ Ask the user before building the part in question, not all at once:
 12. The House of Commons, once all three are done (`StationProgress.ToAncin`). In at the door of Parliament in New London (`Ferry/Affairs.cs`, `IntoTheHouse`), which loads the space scene with `SpaceDirector.InHouse`; the save stays before the door, as under the station on the ice. The room is that of the trial without the Table and the front benches. Darius Ancin sits in the Speaker's chair as **his own model** (`CompanionFile.Get("darius").Look`, nothing painted over: the user asked for that), level 35 always. He has a word for Tigris and Silas if they are along. In the fight he calls the guard three times, 3, 4 and 5 soldiers of the Federation, who come in by the doors. Whoever falls starts again at the doors. When the fight begins everybody hears that the player’s realm (its name under Diplomacy) "called a war of vassalisation on the HFOS", once (`station.houseWar`). It is a message only: no war is entered under Diplomacy. Residents whose bio says that they are friends or members of the HFOS come in by the doors and defend him, up to ten (five on phones), the strongest first; they kneel and are never killed (`Loyalists.Friend`, `Rallies_`). A bot with three companions needs about three minutes; alone and clumsy it falls four times. Once he is on his knee the lamps go out and a voice speaks: `????` on the screen, Lord Zark, who does not show himself (`Commons.Enough` to `Commons.Tells`, `Undone`). The user's plot: this Ancin was nothing more than a fake, and the true one is held captive in Ulmira I, where they go for the weapon anyway. There is no choice to spare or kill him: the voice kills him with magic. That sets `station.ancinFake`; a save that has only `ancinBeaten` hears it when it goes in again. **Part 7 comes next.**
 13. The hold under Ulmira I (`station.holdMet`, `shellBreaker`, `holdCleared`, `ancinFreed`). The door stands open at the foot of the needle in the middle of Ulmira Hollow. The companions wait outside. The two guards see in a cone that is drawn on the floor, and nothing hurts them yet: whoever is seen is thrown back to the gate. In the cell the real Ancin says what broke them, which stands on its stand further in. Taking the rifle puts the lights out, they speak, and the way out is a fight. Then the lock can be broken, and he comes along.
 14. The Jewel is overrun (`StationProgress.Overrun`, `broodDecks`, `jewelRetaken`): five decks from the ramp to the bridge, with the Commander on the last. After that they speak, Ancin and Silas pledge themselves, and the HFOS and Nox Imperia are puppets (`Diplomacy.Pledge`) who are called into every war and add to its score (`Diplomacy.March`).
+15. Zark's nightmare (`station.zarkDream`, `Space/SpaceZark.cs`): the first quiet moment aboard after that, or for a save that is past it already the next time they go aboard. Panic, on their knees, and then `Zark.json`: ten shots in the throne room on Carax with the browser game's words and its ten recordings, 81 seconds. Orion stands beside the throne if the Catharsis have him (`Era.OrionTaken`). Hawthorne does in the browser, and is left out until the user says when. They come to on the very spot. Then the goal says "To be continued".
+16. Orion's lesson with the carapace rifle (`station.orionTaught`, `Space/SpaceLesson.cs`), right after that and only if he is still on their side. `ORIONTAUGHTME.md` has all of it.
 
 ## Still open
+
+- Zark's nightmare has been drawn with his own model and stand-ins for the rest, never watched in Unity: Tools > Nostravector > MC Irie's plan > Lord Zark's nightmare.
 
 - The real Ancin and Silas are recorded (`Resources/Catharsis/Ancin_1` to `Ancin_10`, `Silas_1`). The user has decided that the swap happened the night after Hawthorne fell: the Ancin of Chapters I to III is the real one, and in the betrayal (`Betrayal.json`) the fake lies about having held Hawthorne's leash and about Antarctica. No lines are to be added about that.
 - From anywhere over a world that the story leads to, E flies the ship round to the place and lands her there (`Space/SpaceGuides.cs`); its mark goes round the world ahead of the ship.

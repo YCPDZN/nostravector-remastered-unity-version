@@ -285,8 +285,9 @@ namespace Nostravector
 
         /// <summary>A blow, or a round.</summary>
         /// <param name="shots">What it is worth in plain rounds. 0 for whatever does not go through a shell.</param>
+        /// <param name="most">Through how many of them it goes.</param>
         /// <returns>The first that it met, and where.</returns>
-        public (One one, Vector3 at)? Struck(Vector3 from, float heading, float reach, float sweep, float shots)
+        public (One one, Vector3 at)? Struck(Vector3 from, float heading, float reach, float sweep, float shots, int most = 3)
         {
             (One, Vector3)? first = null;
             int many = 0;
@@ -303,7 +304,7 @@ namespace Nostravector
                 var way = far > 0.01f ? to / far : Vector3.forward;
                 if (shots <= 0f) Glances(o, at, way); else Hit(o, at, way, shots * (many == 0 ? 1f : 0.6f));
                 first ??= (o, at);
-                if (++many >= (shots > 0f ? 3 : 1)) break;
+                if (++many >= (shots > 0f ? most : 1)) break;
             }
             return first;
         }
