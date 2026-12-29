@@ -171,7 +171,8 @@ namespace Nostravector
         public static readonly Vector3 HoleAt = new Vector3(-9f, 22f, -88f);
         public const float HoleSize = 11f;
 
-        static void Hole(Transform root)
+        static void Hole(Transform root) => Hole(root, HoleAt, HoleSize, 14f);
+        static void Hole(Transform root, Vector3 at, float size, float tilt)
         {
             var sheet = new Mesh { name = "Hole" };
             sheet.vertices = new[] { new Vector3(-5f, -5f, 0f), new Vector3(-5f, 5f, 0f), new Vector3(5f, 5f, 0f), new Vector3(5f, -5f, 0f) };
@@ -179,9 +180,9 @@ namespace Nostravector
             sheet.triangles = new[] { 0, 1, 2, 0, 2, 3 };
             sheet.RecalculateBounds();
             var hole = Shown.Mesh(root, sheet, Resources.Load<Material>("Nightmare/BlackHole"), "The black hole", false).transform;
-            hole.localPosition = HoleAt;
-            hole.localRotation = Quaternion.LookRotation(HoleAt - new Vector3(0f, 1.4f, 2f)) * Quaternion.Euler(0f, 0f, 14f);
-            hole.localScale = Vector3.one * HoleSize;
+            hole.localPosition = at;
+            hole.localRotation = Quaternion.LookRotation(at - new Vector3(0f, 1.4f, 2f)) * Quaternion.Euler(0f, 0f, tilt);
+            hole.localScale = Vector3.one * size;
         }
 
         /// <summary>Nothing grows, and there is no air. Six homes, and rock.</summary>

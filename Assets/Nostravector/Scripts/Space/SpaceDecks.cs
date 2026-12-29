@@ -162,6 +162,8 @@ namespace Nostravector
             yield return null;
             doing = Doing.Walks;
             if (ToQuarrel) StartCoroutine(Quarrels(3.5f));
+            if (ToDream) StartCoroutine(Dreams_(9f));
+            if (Dreamt) StartCoroutine(Comes_to());
         }
         Color outdoors;
 

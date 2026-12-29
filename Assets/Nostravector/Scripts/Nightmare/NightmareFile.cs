@@ -87,6 +87,8 @@ namespace Nostravector
             public string stare = "", haunts = "";
             /// <summary>Metres from the joint of the head up to those eyes, for faces that nobody has measured.</summary>
             public float brow = 0.115f;
+            /// <summary>How much larger than their model they are.</summary>
+            public float size = 1f;
             /// <summary>Silas Brennan, under his helmet.</summary>
             public bool brennan;
         }
@@ -100,7 +102,7 @@ namespace Nostravector
             /// <summary>
             /// Empty for standing; or "knees", "kneel" for one knee, "down", or "aloft" with what they hold in the air. With their arms:
             /// "plead", "cower", "grip" somebody by the throat who is "held", and "stab" through somebody who is "impaled"; "offer", "spread" or "point"; "aim" what they carry, "hug", "rage", "clutch" a hand over an eye, "cradle", on their knees
-            /// with a child in their arms, or "weep", on their knees with both hands before their eyes. "sky" for somebody who is yet to land, "back" for somebody who was thrown on theirs,
+            /// with a child in their arms, or "weep", on their knees with both hands before their eyes. "sky" for somebody who is yet to land, "back" for somebody who was thrown on theirs, "throne" for a lord on his, "risen" once he has got up,
             /// and for those with wings "open", or "hover" over where they would stand. "still" for somebody who was only made to stand.
             /// </summary>
             public string pose = "";
@@ -149,6 +151,7 @@ namespace Nostravector
         /// For the House of Commons: "doors", when they fly open.
         /// For the plain on Mars: "thunder", lightning and a blow with it, in white if "whom" says so; "ranks", when everybody whose id begins with what is in "whom" is there at once out of a violet light; and "fists", when all of them lift an arm with whatever is in it.
         /// For Mercury: "beat" with a fist; "impale" and "draw"; "possess" and "release"; "snap" of a neck; "trip"; "lights" and "gate" of the bunker, "bang" on it; "sting", "gasp"; "heart", so many beats a second; "pose", which is in "whom"; and "vanish".
+        /// For the throne of Carax: "stands", up from it to x and z, and "arms", when he opens them.
         /// Anywhere: "hush", when the music stops and does not come back; "turn" to somebody; "bow", down on one knee; "ready", with their weapon up; and "omen", when the aurora turns red.
         /// </summary>
         [Serializable]
