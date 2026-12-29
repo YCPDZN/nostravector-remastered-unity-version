@@ -51,7 +51,7 @@ namespace Nostravector
         }
 
         /// <summary>What comes down with them, and what leaves their hand.</summary>
-        void Feels()
+        void Recoils()
         {
             var body = player.actor;
             if (!body.drilled) return;
