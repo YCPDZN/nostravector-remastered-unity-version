@@ -164,6 +164,7 @@ namespace Nostravector
             if (ToQuarrel) StartCoroutine(Quarrels(3.5f));
             if (ToDream) StartCoroutine(Dreams_(9f));
             if (Dreamt) StartCoroutine(Comes_to());
+            if (ToLesson) StartCoroutine(Learns_(7f));
         }
         Color outdoors;
 
@@ -591,6 +592,7 @@ namespace Nostravector
         void Aboard_(Keys keys, float dt)
         {
             if (quarrel != null) { Quarrelled(keys, dt); return; }
+            if (lesson != null) { Taught_(dt); return; }
             if (dozes) keys = default;
             Works_(ref keys);
             Turns(keys, dt);

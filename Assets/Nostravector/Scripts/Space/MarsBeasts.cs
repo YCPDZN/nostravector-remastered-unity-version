@@ -442,7 +442,7 @@ namespace Nostravector
         /// <param name="further">How much further than a fist the weapon reaches.</param>
         /// <param name="sweep">Degrees to either side.</param>
         /// <returns>Where it struck the first of them, or null.</returns>
-        public Vector3? Struck(Vector3 from, float heading, float further, float sweep, float hurt, bool mine)
+        public Vector3? Struck(Vector3 from, float heading, float further, float sweep, float hurt, bool mine, int most = 3)
         {
             Vector3? first = null;
             int many = 0;
@@ -457,7 +457,7 @@ namespace Nostravector
                 var at = o.body.at + new Vector3(0f, o.sort.chest * o.scale, 0f);
                 Hit(o, from, hurt * (many == 0 ? 1f : 0.6f), at);
                 first ??= at;
-                if (++many >= 3) break;
+                if (++many >= most) break;
             }
             return first;
         }

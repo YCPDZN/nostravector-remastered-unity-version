@@ -405,13 +405,33 @@ namespace Nostravector
 
         void Slow(float seconds, float to) { slowFor = seconds; slowTo = to; }
 
+        /// <summary>Something of the player's went off there. It takes no notice of a guard.</summary>
+        public bool Blast(Vector3 at, float wide, float force)
+        {
+            if (stage != Stage.Fight) return false;
+            bool any = false;
+            var (grip, matter) = Arms.Of(hand());
+            foreach (var r in rivals.ToArray())
+            {
+                if (r.down || r.body.Untouchable || Flat(r.foe.At - at).magnitude > wide) continue;
+                any = true;
+                var way = Flat(r.foe.At - at);
+                sparks.Hit(Chest(r.foe.At), way.sqrMagnitude > 0.01f ? new Vector3(way.x, 0.4f, way.y).normalized : Vector3.up, Impacts.Hot, 1f);
+                r.body.Flinch(0f, 1f);
+                r.chain = 0;
+                Hurt(me, r, Arms.Bite(grip, matter) * force * Levels.Might(growth.Level - 1), null, Blow.Heavy);
+                if (stage != Stage.Fight) break;
+            }
+            return any;
+        }
+
         // ------------------------------------------------------------ what a blow does
 
         float Damage(Side by)
         {
             var (grip, matter) = Arms.Of(by == me ? hand() : by.weapon);
-            float weight = by == me ? 1f + 1.15f * by.body.Charged : by.heavy ? 1.7f : 1f;
-            return Arms.Bite(grip, matter) * (matter == null && them != null ? them.foe.fists : 1f) * weight * (by.body.Combo == 2 ? 1.35f : 1f) * (by == me ? Levels.Might(growth.Level - 1) : ((Rival)by).foe.might);
+            float weight = by == me ? by.body.Force : (by.heavy ? 1.7f : 1f) * (by.body.Combo == 2 ? 1.35f : 1f);
+            return Arms.Bite(grip, matter) * (matter == null && them != null ? them.foe.fists : 1f) * weight * (by == me ? Levels.Might(growth.Level - 1) : ((Rival)by).foe.might);
         }
 
         /// <summary>The way a blade goes through somebody, as seen by whoever holds it.</summary>
@@ -433,7 +453,7 @@ namespace Nostravector
             Vector3 from = mine ? player.at : foe.At, to = mine ? foe.At : player.at;
             float heading = mine ? player.heading : foe.Heading, facing = mine ? foe.Heading : player.heading;
             var way = Way(from, to);
-            if (Far(r) > Range(by.body.Grip) || Mathf.Abs(from.y - to.y) > 1.7f || Mathf.Abs(Mathf.DeltaAngle(heading, Angle(way))) > Arms.Sweep(by.body.Grip)) return;
+            if (Far(r) > (by.body.Drill is Drill.None or Drill.Burst ? Range(by.body.Grip) : 1.9f + by.body.Reaches) || Mathf.Abs(from.y - to.y) > 1.7f || Mathf.Abs(Mathf.DeltaAngle(heading, Angle(way))) > by.body.Sweeps) return;
             if (!mine) { if (spared > 0f) return; last = r; }
             if (on.body.Untouchable)
             {
@@ -444,7 +464,7 @@ namespace Nostravector
             float hurt = Damage(by);
             var between = Chest(Vector3.Lerp(from, to, 0.62f));
             // From here on: how heavy it is, 0 to 1, and which way it goes.
-            float hard = Mathf.Clamp01((mine ? by.body.Charged : by.heavy ? 0.8f : 0f) + (by.body.Combo == 2 ? 0.45f : 0f));
+            float hard = mine ? by.body.Hardness : Mathf.Clamp01((by.heavy ? 0.8f : 0f) + (by.body.Combo == 2 ? 0.45f : 0f));
             var along = Along(by, heading);
             if (on.open > 0f && on.body.Shaken)
             {
@@ -482,7 +502,7 @@ namespace Nostravector
                 by.body.Bounce();
                 sound(clash, 0.6f);
                 jolt = 0.25f;
-                Tire(on, 6f + hurt * (by.heavy || by.body.Charged > 0.5f ? 1.3f : 0.9f));
+                Tire(on, 6f + hurt * (by.heavy || by.body.Charged > 0.5f || !by.body.Shoots && by.body.Hardness > 0.5f && by.body.Drill != Drill.None ? 1.3f : 0.9f));
                 Hurt(by, on, hurt * (armed ? 0.12f : 0.4f), null, Blow.Blocked);
                 if (on.stamina > 0f || stage != Stage.Fight) return;
                 on.body.Reel(1.3f);

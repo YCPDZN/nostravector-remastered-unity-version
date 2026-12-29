@@ -110,6 +110,7 @@ namespace Nostravector
             doing = Doing.Walks;
             Sound(thud, 0.7f, 0.6f);
             ui.Notice("LORD ZARK", "HE WAITS FOR YOU ON CARAX", 6f, "To be continued");
+            StartCoroutine(Learns_(11f));
         }
 
         /// <summary>Both hands to the head, bent over it, and how far down they are.</summary>

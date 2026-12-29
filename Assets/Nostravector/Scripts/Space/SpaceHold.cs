@@ -370,13 +370,15 @@ namespace Nostravector
         {
             var (grip, matter) = Arms.Of(camping.InHand);
             bool pierces = Arms.Pierces(camping.InHand);
-            if (grip == Grip.Rifle && aims.HasValue) facing = aims.Value;
-            var hit = brood.Struck(feet, facing, Arms.Reach(grip), Arms.Sweep(grip), pierces ? 1f + 1.15f * walker.Charged : 0f);
+            if (walker.Shoots && aims.HasValue) facing = aims.Value;
+            // Somebody whom Orion has taught hits with more than rounds, and all of it breaks a shell
+            float shots = walker.drilled ? walker.Force : 1f + 1.15f * walker.Charged;
+            var hit = brood.Struck(feet, facing, walker.Reaches, walker.Sweeps, pierces ? shots : 0f, walker.Drill == Drill.Leap ? 8 : 3);
             if (!(hit is (Brood.One one, Vector3 at))) return;
             jolted = Mathf.Max(jolted, 0.3f);
             if (pierces)
             {
-                folk.Hurt(at, Mathf.RoundToInt(Difficulties.DamageDealt((8f + Arms.Bite(grip, matter) * (1f + 1.15f * walker.Charged)) * Levels.Might(save.growth.Level - 1))), walker.Charged > 0.5f ? Blow.Heavy : Blow.Plain);
+                folk.Hurt(at, Mathf.RoundToInt(walker.drilled ? Wounding(grip, matter, shots) : Difficulties.DamageDealt((8f + Arms.Bite(grip, matter) * (1f + 1.15f * walker.Charged)) * Levels.Might(save.growth.Level - 1))), walker.Hardness > 0.5f ? Blow.Heavy : Blow.Plain);
                 return;
             }
             if (Time.time - lastGlance < 2.6f) return;

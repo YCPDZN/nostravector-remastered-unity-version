@@ -226,7 +226,7 @@ namespace Nostravector
             shownY = airborne || swimming || afloat > 0f ? goalY : Mathf.Lerp(shownY, goalY, 1f - Mathf.Exp(-dt * 22f));
             actor.ground = new Vector3(at.x, shownY, at.z);
             actor.yaw = heading;
-            actor.pace = dashes ? 0f : Pace;
+            actor.pace = dashes && actor.Drill != Drill.Charge ? 0f : Pace;
             actor.stray = wish.face.HasValue && !dashes && Pace > 0.3f ? Mathf.DeltaAngle(heading, Mathf.Atan2(speed.x, speed.y) * Mathf.Rad2Deg) : 0f;
             actor.airborne = airborne;
             actor.swimming = swimming;

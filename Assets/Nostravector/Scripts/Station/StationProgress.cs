@@ -181,6 +181,8 @@ namespace Nostravector
         public bool holdMet, shellBreaker, holdCleared, ancinFreed, jewelRetaken;
         /// <summary>Lord Zark has spoken to them in a nightmare, the first time that they were at rest aboard after that. NightmareDirector.cs sets it.</summary>
         public bool zarkDream;
+        /// <summary>Orion Mascar has shown them how he fights with a rifle (Space/SpaceLesson.cs).</summary>
+        public bool orionTaught;
         public int broodDecks;
         public bool ToAncin => PlanReady && !ancinFake;
         public int PlanDone => (tigrisTold ? 1 : 0) + (silasTold ? 1 : 0) + (faces >= NewFaces ? 1 : 0);

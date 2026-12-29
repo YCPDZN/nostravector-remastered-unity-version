@@ -1,48 +1,50 @@
 # ORIONTAUGHTME: the carapace rifle with Orion's way of fighting
 
-Written on 28 December 2026. **Nothing of this has been built.** The user asked for the notes only ("don't code"), and wants to go on with it later.
-It stands beside `IRIENEVERLIED.md` (the story of Chapter IV); the two do not depend on each other.
+**Built on 29 December 2026.** What is left are the recordings of the lesson, and whatever the user wants changed after playing it.
 
-## What the user has said
+## What the user has decided
 
-- "does the carapace rifle make you fight like orion did in his boss fight, i loved orion's attack style"
-- They mean phase 1, on foot. It is the boss fight they lost most often, and Darius Ancin is the other one they found hard.
-- Everything under "Proposed" was suggested to them. They have not chosen yet.
+- All five moves that were proposed: the burst, the butt and the grenade, the leap with the stamp, and the shoulder charge.
+- Orion teaches them, in a short scene.
+- Whoever killed Croxian has no Orion and does not get them: that is the price.
+- The lines were written for them, and they record them.
+- Orion keeps the hold, the red lights, the pull and the guns from orbit for himself.
 
-## What the rifle does now
+## The moves
 
-- One shot to a click, a stronger one when the button is held, about 15 m. It alone goes through what the Catharsis grow (`Arms.Pierces`).
-- `Crafting/Arms.cs` (`Grip.Rifle`, `ShellBreaker`), `Characters/Wielding.cs`, `Fighting.cs` and `Locomotion.cs` (stance, kick, `Fires()`), `Characters/Round.cs` (the round),
-  `Space/SpaceFence.cs` (`Lines_up()`, the aim), `Frontier/Camp.cs` (`ArmReach`).
-
-## What Orion does in phase 1
-
-Ten attacks in a shuffled order (`Combat/MascarFight.cs`, `Patterns[1]`):
-
-| Name | What it is | For the player? |
+| Press | Move | Worth in plain shots |
 |---|---|---|
-| Fires | four shots, or six that cannot miss | proposed: a burst at the end of three quick clicks |
-| Butts | the butt of the rifle | proposed: when somebody is too close |
-| Lobs | a grenade, to where they stood | proposed: on a key of its own |
-| Leaps | onto them | proposed: the heavy attack, with Stamps |
-| Stamps | a ring of force across the ground; one can roll through it | proposed, with Leaps |
-| Charges | shoulder first, down the line he has marked | open |
-| Holds | arms folded, a red ring; whoever is inside at the end cannot move | leave it to him |
-| Conjures | three red lights that follow them | leave it to him |
-| Pulls | he reaches out, and they come to him | leave it to him |
-| Rains | Terra Imperia's guns, from orbit | leave it to him |
+| three quick clicks | two shots, then a burst of four | 1, 1 and 4 x 0.62 |
+| click with somebody within 1.9 m | the butt | 1.25 |
+| hold and let go | a leap onto whoever is within 9 m, and a ring of force 4.6 m wide; farther off it is the strong shot of before | 2.1 to 2.6 |
+| sprint and click | the shoulder, for about 7 m, through whoever is in the way | 0.75 each time |
+| R, or guard and click | a grenade, 3.6 m wide, every 6 seconds | 2 |
 
-## Proposed for the story
+They work in space, aboard, in the mountain and the bases, in every bout, and on Earth. All of them break a Catharsis shell.
+Without the lesson the rifle is what it was. The numbers are in `Characters/Drill.cs` (`Force`, `Length_`, `Beats_`) and at the top of `Combat/Shell.cs`.
 
-Orion teaches it to the player when he is in the crew ("Let me show you how a Mascar uses a rifle"; the line is only an example).
+- `Characters/Drill.cs`: the moves of the body. `Combat/Shell.cs`: the grenade and the ring. `Bout.Blast`: a grenade in a bout.
+- `Space/SpaceRifle.cs` and `Frontier/RifleWay.cs`: which press means what, in space and on Earth.
+- `Space/SpaceLesson.cs`: the scene (`StationProgress.orionTaught`). It comes 7 seconds after they go aboard, or 11 after they wake from Zark's nightmare, if Orion is aboard.
+- To look at it: Tools > Nostravector > MC Irie's plan > Orion and the rifle. Tests: `sim3.dll rifle`.
 
-## Ask before building
+## Lines to record
 
-1. Which of the moves they want, and on which keys. Is Charges among them?
-2. Only for the carapace rifle, or for other rifles as well if there are any later?
-3. Who teaches it to somebody whose Orion is an enemy or dead (Croxian was killed)? Perhaps it is taken from him when he is beaten.
-4. Does the player have to earn it, or does the rifle simply do it?
-5. Will there be lines to record?
+As `Assets/Nostravector/Resources/Mascar/Lesson_1.mp3` to `Lesson_11.mp3`. Until then they are text.
 
-Also open, from the same evening: whether Darius Ancin should gain less health for each companion past three (`Sits_` in `Space/SpaceCommons.cs`, 8% each now).
+1. You look like you've seen the devil. Come here. This always helped me.
+2. That's a fine rifle. And you've been using it like a broom. Give it here.
+3. Two shots to make them flinch. Then four more, while they're still flinching.
+4. Nobody tells Nico about that wall.
+5. Someone gets too close? The other end works just as well.
+6. In a hurry? Don't go around them. Go through them. Shoulder first.
+7. And when they think they've got room, you take it away from them.
+8. Ha! Fifty-eight years old. My knees are going to hate me for that.
+9. It throws grenades, too. Not in here, obviously.
+10. I taught Croxian all of this, you know. He still drops his shoulder too early.
+11. Here. It's yours again. Bring it back in one piece. And yourself.
+
+## Still open
+
+Whether Darius Ancin should gain less health for each companion past three (`Sits_` in `Space/SpaceCommons.cs`, 8% each now).
 The user came with seven companions and found that he "took ages to die".
