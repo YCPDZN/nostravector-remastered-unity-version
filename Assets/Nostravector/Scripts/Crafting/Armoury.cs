@@ -181,6 +181,8 @@ namespace Nostravector
 
         public static void Dress(PrologueActor who, WandererLook look, SpeciesCatalog catalog, List<string> worn)
         {
+            // Nothing is cut for them
+            if (look.Made) return;
             foreach (var old in who.GetComponentsInChildren<ArmourPiece>(true)) Object.Destroy(old.gameObject);
             who.Body.Apply(look, catalog[look.species]);
             if (!who.Rigged) who.Body.LetLimbsPart();

@@ -93,8 +93,10 @@ namespace Nostravector
             "pbc-peter" => Known(catalog, Species.Human, "PeterChambers"),
             "pbc-gareth" => Known(catalog, Species.Human, Turned ? "GarethWilliamsSuit" : "GarethWilliams"),
             "pbc-kevin" => Known(catalog, Species.Human, "KevinMurderhorn"),
-            _ => null
+            _ => look?.Clone()
         };
+        /// <summary>For those whom the player has made.</summary>
+        [NonSerialized] public WandererLook look;
 
         /// <summary>The game they are in, so somebody who has turned can look like it. Era.cs sets it with every scene.</summary>
         public static ExpeditionSave Kept { get; set; }
@@ -132,7 +134,7 @@ namespace Nostravector
         static CompanionFile[] all;
 
         public static CompanionFile[] All => all ??= JsonUtility.FromJson<List>(Resources.Load<TextAsset>("CompanionLines").text).companions;
-        public static CompanionFile Get(string id) => Array.Find(All, c => c.id == id);
+        public static CompanionFile Get(string id) => Array.Find(All, c => c.id == id) ?? Uplifts.File(Kept, id);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Forget() { all = null; Kept = null; }

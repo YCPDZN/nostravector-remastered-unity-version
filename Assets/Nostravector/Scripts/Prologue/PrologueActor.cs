@@ -82,6 +82,7 @@ namespace Nostravector
         /// <summary>Puts somebody into the scene, dressed and ready to be moved.</summary>
         public static PrologueActor Cast(string name, WandererLook look, SpeciesCatalog catalog, Transform parent)
         {
+            if (look.Made) return KinBody.Cast(name, look, parent);
             var entry = catalog[look.species];
             bool known = !string.IsNullOrEmpty(look.person);
             var actor = Cast(name, catalog.BodyFor(look), parent, body => { body.Apply(look, entry); if (look.plate is Color plate) body.Dye(plate, look.edge ?? plate); if (known) body.EmptyHands(); });
@@ -135,7 +136,7 @@ namespace Nostravector
             if (pace >= 0f) walk = 0f;
             Still();
             phase += dt * stepsPerSecond * Mathf.PI * walk;
-            float s = Mathf.Sin(phase), c = Mathf.Cos(phase), t = Time.time;
+            float s = Mathf.Sin(phase), c = Mathf.Cos(phase), t = Clock;
             Stepped = walk > 0.2f && s > 0f != stepped;
             stepped = s > 0f;
             float breath = Mathf.Sin(t * 1.7f);
@@ -200,6 +201,7 @@ namespace Nostravector
             if (Rigged) Express(beat, t);
             Move(dt);
             Settle();
+            OwnWays(dt);
             Hold();
             HoldPhone();
         }
@@ -207,7 +209,7 @@ namespace Nostravector
         /// <summary>On their back: one leg drawn up a little, the right hand pressed to the left side, the other where it fell.</summary>
         void Lie()
         {
-            float s = Mathf.SmoothStep(0f, 1f, supine), size = body != null ? body.Height / 1.85f : 1f, breath = Mathf.Sin(Time.time * 2.6f);
+            float s = Mathf.SmoothStep(0f, 1f, supine), size = body != null ? body.Height / 1.85f : 1f, breath = Mathf.Sin(Clock * 2.6f);
             transform.SetPositionAndRotation(ground + new Vector3(0f, 0.15f * size * s, 0f), Quaternion.Euler(0f, yaw, 0f) * Quaternion.Euler(-88f * s, 0f, 0f));
             void To(int bone, float x, float y, float z) => pose[bone] = Vector3.Lerp(pose[bone], new Vector3(x, y, z), s);
             To(Hips, 0f, 0f, 0f); To(Chest, 3f + breath * 1.6f, 0f, 0f); To(Head_, 12f + headPitch, headYaw, 0f);

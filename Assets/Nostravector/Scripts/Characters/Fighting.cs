@@ -182,7 +182,7 @@ namespace Nostravector
         {
             float u = attackTime + ahead;
             float back = -0.09f * Mathf.Sin(Mathf.InverseLerp(0.08f, 0.27f, u) * Mathf.PI) - 0.12f * Charged * (1f - Mathf.InverseLerp(Drawn, 0.30f, attackTime));
-            if (Charging) back += 0.012f * Charged * Mathf.Sin(Time.time * 47f);
+            if (Charging) back += 0.012f * Charged * Mathf.Sin(Clock * 47f);
             float through = Mathf.Pow(Mathf.InverseLerp(0.23f, Hit, u), 2.1f);
             float past = u > Hit ? 0.17f * Mathf.Sin(Mathf.InverseLerp(Hit, 0.70f, u) * Mathf.PI) : 0f;
             // Thrown back from a guard it does not get there.
@@ -210,7 +210,7 @@ namespace Nostravector
             poise = Mathf.MoveTowards(poise, poised && stunt != Stunt.Roll ? 1f : 0f, dt / (poised ? 0.22f : 0.35f));
             steady = 0f;
             if (poise <= 0f) return;
-            float t = Time.time * 3.3f + cycle, sink = Mathf.Sin(t), sway = Mathf.Sin(t * 0.5f), run = Mathf.InverseLerp(4.2f, 6.5f, pace);
+            float t = Clock * 3.3f + cycle, sink = Mathf.Sin(t), sway = Mathf.Sin(t * 0.5f), run = Mathf.InverseLerp(4.2f, 6.5f, pace);
             float w = Mathf.SmoothStep(0f, 1f, poise) * onFoot * (1f - Mathf.Clamp01(kneel * 2f)) * (1f - cheer) * (1f - Mathf.Clamp01(collapse * 3f));
             Clear();
             Lay(Hips, 7f, 22f + 2f * sway, 1.5f * sway); Lay(Chest, 11f + 1.6f * sink, -2f - 3f * sway); Lay(Head_, -10f - 1.2f * sink, -18f + sway);
@@ -342,7 +342,7 @@ namespace Nostravector
                 }
                 default:
                     w = Part(0f, Mathf.Min(0.5f, 0.12f / stuntLength)) * (1f - Part(Mathf.Max(0.5f, 1f - 0.30f / stuntLength), 1f));
-                    float away = 1f - Part(0f, 0.35f), rock = Mathf.Sin(Time.time * 7f) * (1f - away);
+                    float away = 1f - Part(0f, 0.35f), rock = Mathf.Sin(Clock * 7f) * (1f - away);
                     // First thrown back, then bent over.
                     Lay(Hips, Mathf.Lerp(8f, -10f, away), 0f, rock * 3f); Lay(Chest, Mathf.Lerp(30f, -24f, away), 0f, rock * 5f); Lay(Head_, Mathf.Lerp(18f, 10f, away), rock * 8f);
                     Lay(ThighL, -32f); Lay(ShinL, 46f); Lay(FootL, -10f);

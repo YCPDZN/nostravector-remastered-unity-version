@@ -74,6 +74,8 @@ namespace Nostravector
         public List<Treaty> treaties = new List<Treaty>();
         public List<Dominion> worlds = new List<Dominion>();
         public List<Envoy> envoys = new List<Envoy>();
+        /// <summary>Realms of species that the player has made.</summary>
+        public List<Born> founded = new List<Born>();
 
         public bool Away(string companion) => envoys.Exists(e => e.who == companion);
     }
@@ -93,7 +95,17 @@ namespace Nostravector
         /// <summary>Who governs its worlds.</summary>
         public string[] governors = Array.Empty<string>();
 
-        public static readonly Faction[] All =
+        /// <summary>Whoever rules it, for those that the player has called into being. Null for the realms of the story.</summary>
+        public string head;
+        /// <summary>All of them, with those of this game.</summary>
+        public static Faction[] All { get; private set; }
+        static Faction() => All = Known;
+        public static void Knows(List<Born> born) => All = born == null || born.Count == 0 ? Known : Known.Concat(born.Select(b => new Faction
+        {
+            id = b.id, name = b.name, flag = b.name, people = b.people, fleet = b.name, capital = b.at, species = Species.Human, colour = b.colour, head = b.leader
+        })).ToArray();
+
+        static readonly Faction[] Known =
         {
             new Faction { id = "chompy", name = "The Chompy Empire", flag = "The Chompy Empire", people = "Chompy", fleet = "Chompy Navy", capital = "steca/aridaxx", species = Species.Chompy, colour = new Color32(154, 92, 255, 255), governors = new[] { "Kraxa", "Hiss-Tamar", "Vorro", "Chazzik", "Ombrel" } },
             new Faction { id = "timpur", name = "The Republic of Timpur", flag = "The Republic of Timpur", people = "Timpur", fleet = "Timpur Republic Guard", capital = "g471/g471-1", species = Species.Taredesiban, colour = new Color32(46, 230, 255, 255), governors = new[] { "Senator Ivaro", "Senator Quellith", "Senator Darsa" } },
@@ -156,7 +168,8 @@ namespace Nostravector
         {
             this.save = save;
             var s = State;
-            s.wars ??= new List<Conflict>(); s.treaties ??= new List<Treaty>(); s.worlds ??= new List<Dominion>(); s.envoys ??= new List<Envoy>();
+            s.wars ??= new List<Conflict>(); s.treaties ??= new List<Treaty>(); s.worlds ??= new List<Dominion>(); s.envoys ??= new List<Envoy>(); s.founded ??= new List<Born>();
+            Faction.Knows(s.founded);
             // Whoever went out of the story while somebody was at war with them, or served them
             s.wars.RemoveAll(w => !Lives(Faction.Get(w.with)) || w.with == Faction.Imperia && save.station?.hawthorneBeaten == true);
             s.envoys.RemoveAll(e => !Lives(Faction.Get(e.to)));
@@ -222,7 +235,7 @@ namespace Nostravector
         static string NameOf(Faction f, Treaty t) => t == null ? f.name : t.terms == Terms.Subjugated ? $"The {f.people} Resistance" : t.name.Length > 0 ? t.name : f.name;
 
         /// <summary>Their own leader, whoever rules them now.</summary>
-        public string Head(Faction f) => f.id switch
+        public string Head(Faction f) => f.head ?? f.id switch
         {
             "chompy" => "Emperor Hak Chompjak V", "timpur" => "Timpur IV, First Consul, answering to Aridaxx", "grek" => Chapter >= 4 ? "Archamus and Am-Grek, co-leaders" : "Am-Grek, High Hierarch", "catharsis" => "Lord Zark",
             "sol" => Strung(save) ? "President Darius Ancin, answering to Lord Zark" : "President Darius Ancin", "erisian" => Usurped(save) ? "Alexia Erisconos, usurper" : "Vishara Erisconos, Matriarch", Faction.Imperia => save.station?.hawthorneBeaten == true ? "Orion Mascar, Grand Imperarch" : "Thomas Hawthorne, Grand Imperarch", Faction.Nox => "Silas Brennan", Faction.Exiles => "Vishara Erisconos, Matriarch in exile", Faction.Humans => "Darius Ancin, President in exile", _ => "Archamus"
@@ -258,6 +271,7 @@ namespace Nostravector
         /// <summary>All that is theirs in the story, stations too. Nobody holds a gas giant.</summary>
         static List<(StarSystem system, StarWorld world)> Lands(Faction f, int chapter)
         {
+            if (f.head != null) return At(f.capital) is var home && home.world != null ? new List<(StarSystem, StarWorld)> { home } : new List<(StarSystem, StarWorld)>();
             if (lands.TryGetValue((f.id, chapter), out var known)) return known;
             return lands[(f.id, chapter)] = Galaxy.Systems.SelectMany(s => s.worlds.Where(w => w.kind != "gas" && Faction.Of(w.Native(chapter), chapter) == f).Select(w => (s, w))).ToList();
         }
@@ -308,7 +322,7 @@ namespace Nostravector
             : Faction.Of((w != null ? w.Native(Chapter) : s.Native(Chapter)), Chapter) is Faction f && Fights(f) && War(f).aim != WarAim.Crush && !(w != null && War(f).held.Contains(Key(s, w))) ? f : null;
 
         /// <summary>Nobody's world, and nobody's flag on it.</summary>
-        public bool Free(StarSystem s, StarWorld w) => s != null && w != null && w.kind != "gas" && w.kind != "station" && Mine(s, w) == null && w.Native(Chapter).StartsWith("Unclaimed", StringComparison.Ordinal);
+        public bool Free(StarSystem s, StarWorld w) => s != null && w != null && w.kind != "gas" && w.kind != "station" && Mine(s, w) == null && !State.founded.Exists(b => b.at == Key(s, w)) && w.Native(Chapter).StartsWith("Unclaimed", StringComparison.Ordinal);
 
         // ------------------------------------------------------------ wars
 
@@ -480,6 +494,16 @@ namespace Nostravector
             Fly(save);
         }
 
+        /// <summary>A realm that was not there before, on a world that belonged to nobody. It answers to the player.</summary>
+        public void Raise(Born born)
+        {
+            born.name = Clean(born.name);
+            State.founded.Add(born);
+            Faction.Knows(State.founded);
+            Bind(Faction.Get(born.id), Terms.Vassal);
+            Fly(save);
+        }
+
         public void Retitle(Faction f, string name) { if (Treaty(f) is Treaty { terms: Terms.Vassal } t && Clean(name).Length > 0) { t.name = Clean(name) == f.name ? "" : Clean(name); Fly(save); } }
 
         /// <summary>A puppet, or somebody who pays, is free again.</summary>
@@ -608,6 +632,7 @@ namespace Nostravector
             var colours = new Dictionary<string, Color32>();
             Galaxy.Fly(flags, colours);
             Galaxy.Now = save == null || save.chapter < 3 ? 3 : ChapterOf(save);
+            Faction.Knows(save?.space?.state?.founded);
             if (save == null || save.chapter < 3) return;
             int chapter = ChapterOf(save);
             bool fallen = Usurped(save);

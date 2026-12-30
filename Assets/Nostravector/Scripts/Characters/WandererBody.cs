@@ -51,8 +51,13 @@ namespace Nostravector
             if (cape != null) idle.Carry(cape.transform);
             if (neck != null) idle.CarryOnHead(neck);
             // A closed helmet hides whatever the face does.
-            if (helmet == null && idle.Head != null) { motion = FaceMotion.Begin(this, idle.Head); Look(); }
+            if (helmet == null && idle != null && idle.Head != null) { motion = FaceMotion.Begin(this, idle.Head); Look(); }
         }
+
+        /// <summary>A body that was drawn and not modelled: somebody from the Species Creator (Kin/KinBody.cs).</summary>
+        public void Made(Renderer skin, float high) { body = skin; height = high; painted = false; }
+        /// <summary>Until when they are talking, for mouths that are moved elsewhere.</summary>
+        public float SpeaksUntil { get; private set; }
 
         // ------------------------------------------------------------ the living face
 
@@ -60,8 +65,8 @@ namespace Nostravector
         public bool IsSeen => TakesHead ? face != null && face.isVisible : body != null && body.isVisible;
 
         /// <summary>Moves the lips to a recording that plays, or to the words when there is none. "seconds" is how long the words take.</summary>
-        public void Speak(AudioSource voice, string words, float seconds) { if (motion != null) motion.Speak(voice, words, seconds); }
-        public void Hush() { if (motion != null) motion.Hush(); }
+        public void Speak(AudioSource voice, string words, float seconds) { SpeaksUntil = Time.time + seconds; if (motion != null) motion.Speak(voice, words, seconds); }
+        public void Hush() { SpeaksUntil = 0f; if (motion != null) motion.Hush(); }
 
         /// <summary>Something else has their face: the jaw hangs at least this far open, 1 is as far as it should go, and the eyes do not blink.</summary>
         public void Possess(float gape, bool staring) { if (motion != null) { motion.Gape = gape; motion.Staring = staring; } }
@@ -120,6 +125,7 @@ namespace Nostravector
 
         public void Apply(WandererLook look, SpeciesEntry entry)
         {
+            if (look.Made) return;
             block ??= new MaterialPropertyBlock();
             if (TakesHead) PutOnHead(look, entry.WardrobeFor(look));
             bool helmeted = entry.visor.Length > 0 && !TakesHead;
