@@ -234,7 +234,7 @@ namespace Nostravector
         {
             if (arm == null) return;
             // Nobody swims with a spear in their hand.
-            bool out_ = afloat < 0.4f && collapse < 0.3f;
+            bool out_ = afloat < 0.4f && collapse < 0.3f && !Folded;
             if (arm.gameObject.activeSelf != out_) arm.gameObject.SetActive(out_);
             if (!out_) return;
             Transform hand = rig[HandR].bone, fore = rig[ForearmR].bone;

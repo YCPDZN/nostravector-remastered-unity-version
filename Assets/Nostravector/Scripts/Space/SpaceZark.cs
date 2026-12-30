@@ -62,6 +62,7 @@ namespace Nostravector
                     UnityEditor.SessionState.SetInt(NightmareDirector.Preview, (int)save.look.species);
                     UnityEditor.SessionState.SetString(NightmareDirector.PreviewFrom, "");
                     UnityEditor.SessionState.SetString(NightmareDirector.PreviewFilm, NightmareDirector.Zark);
+                    UnityEditor.SessionState.SetBool(NightmareDirector.PreviewFallen, Era.OrionTaken(save));
                     yield return To(NightmareDirector.Here);
                     yield break;
                 }

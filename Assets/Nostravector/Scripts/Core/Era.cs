@@ -55,8 +55,8 @@ namespace Nostravector
         /// </summary>
         public static bool ZarkBack(ExpeditionSave save) => Set(Preview) && Set(PreviewZark) || (save?.station?.ancinFake ?? false);
 
-        /// <summary>What is left of Thomas Hawthorne does not come back with him yet. The user will say when.</summary>
-        public static readonly bool HawthorneBack = false;
+        /// <summary>What is left of Thomas Hawthorne stands with him from the night on in which they have seen both of them, in Lord Zark's nightmare (Space/SpaceZark.cs).</summary>
+        public static bool HawthorneBack(ExpeditionSave save) => ZarkBack(save) && (Set(Preview) && Set(PreviewZark) || (save?.station?.zarkDream ?? false));
 
         /// <summary>They have betrayed Terra Imperia, and their file is with the companions.</summary>
         public static bool Left(ExpeditionSave save, string who) => Set(PreviewLeft) || (save?.station?.Left(who) ?? false);

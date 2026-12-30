@@ -11,7 +11,8 @@ namespace Nostravector
     /// as the villain's menu has it (VillainMenu.cs), but nothing jumps, laughs or whispers here: he only talks. He is on his
     /// own, or with Orion Mascar, if his son was killed: as himself, the Grand Imperarch, if they left him alive, and otherwise what the Catharsis made of him.
     /// Once they know that this Ancin was a fake, Lord Zark holds the world (Era.ZarkBack), and with him stand Draven, Taravesh, his high priest, and Tajiri Juko.
-    /// What is left of Thomas Hawthorne has a place there as well, and comes later (Era.HawthorneBack). The music is CATHARSIS. Built when it is first needed.
+    /// What is left of Thomas Hawthorne takes his place there once they have seen him in Zark's nightmare (Era.HawthorneBack),
+    /// and from then on Orion Mascar does as well, if his son was killed: what the Catharsis made of him, or himself, if they left him alive. The music is CATHARSIS. Built when it is first needed.
     /// </summary>
     [DefaultExecutionOrder(600)]        // before FaceMotion, which follows the head
     public class ZarkMenu : MonoBehaviour
@@ -40,7 +41,9 @@ namespace Nostravector
             court = new[]
             {
                 // At his other hand, where Taravesh stands until then
-                (Fallen, "What is left of Thomas Hawthorne", Empty, 0f), ("Draven", "Draven", 1.08f, -0.35f), ("Taravesh", "Taravesh", 1.72f, 0.40f), ("TajiriJuko", "Tajiri Juko", 2.32f, -0.10f)
+                (Fallen, "What is left of Thomas Hawthorne", Empty, 0f), ("Draven", "Draven", 1.08f, -0.35f), ("Taravesh", "Taravesh", 1.72f, 0.40f), ("TajiriJuko", "Tajiri Juko", 2.32f, -0.10f),
+                // Behind Hawthorne, and a man of flesh and blood in front of him, or nobody would see him
+                (Orion, "What is left of Orion Mascar", -1.95f, 0.85f), (Alive, "Orion Mascar", -1.95f, -0.45f)
             }
         };
         static readonly Throne Ancin = new Throne
@@ -84,7 +87,7 @@ namespace Nostravector
 
         Vector3 ground, world;
         float length, size, spin, glance, entering = -1f, heart, squeeze;
-        bool taken, reigns;
+        bool taken, reigns, fallen;
 
         List<string> lines = new List<string>();
         string saying = "";
@@ -110,13 +113,15 @@ namespace Nostravector
             if (on)
             {
                 // Another game, or the same one after the House of Commons: somebody else holds the world
-                if (set != null && his != Now(save)) { Turn(false, null); Clears(); }
+                if (set != null && (his != Now(save) || fallen != Era.HawthorneBack(save))) { Turn(false, null); Clears(); }
+                fallen = Era.HawthorneBack(save);
+                bool orion = fallen || Now(save) != Zark;
+                taken = orion && Era.OrionTaken(save);
+                reigns = orion && Era.OrionReigns(save);
                 if (set == null) Build(Now(save));
                 lines = book.For(save);
-                taken = Era.OrionTaken(save);
                 if (taken && father == null) Calls(Orion);
                 if (father != null) father.who.gameObject.SetActive(taken);
-                reigns = Era.OrionReigns(save);
                 if (reigns && living == null) Calls(Alive);
                 if (living != null) living.who.gameObject.SetActive(reigns);
                 next = 0;
@@ -173,7 +178,7 @@ namespace Nostravector
 
         // ------------------------------------------------------------ putting it together
 
-        /// <summary>One of the two Orions, who is only wanted now. Lord Zark has neither.</summary>
+        /// <summary>One of the two Orions, who is only wanted now.</summary>
         void Calls(string person) { var one = System.Array.Find(his.court, c => c.person == person); if (one.person != null && !coming.Contains(one)) coming.Enqueue(one); }
 
         void Build(Throne whose)
@@ -248,8 +253,8 @@ namespace Nostravector
             grain.intensity.Override(0.22f);
             grain.response.Override(0.6f);
 
-            int most = PhoneGraphics.Sparing || Mobile.On ? 3 : his.court.Length;
-            foreach (var one in his.court) if (one.person != Orion && one.person != Alive && (one.person != Fallen || Era.HawthorneBack) && coming.Count < most) coming.Enqueue(one);
+            int most = PhoneGraphics.Sparing || Mobile.On ? taken || reigns ? 2 : 3 : his.court.Length;
+            foreach (var one in his.court) if (one.person != Orion && one.person != Alive && (one.person != Fallen || fallen) && coming.Count < most) coming.Enqueue(one);
         }
 
         /// <summary>One of them takes their place. A body is a lot of work, so there is only one in a frame.</summary>
@@ -257,7 +262,7 @@ namespace Nostravector
         {
             if (coming.Count == 0) return;
             var (person, name, x, z) = coming.Dequeue();
-            if (person == "Taravesh" && !Era.HawthorneBack) (x, z) = (Empty, 0f);
+            if (person == "Taravesh" && !fallen) (x, z) = (Empty, 0f);
             bool alive = person == Alive;
             var body = alive ? null : stage.Catalog.Person(person);
             if (body == null && !alive) return;

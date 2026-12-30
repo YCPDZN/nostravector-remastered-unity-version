@@ -27,7 +27,7 @@ namespace Nostravector
                 // The spy in the cantina of Ad-Nostra is Tigris, long before anybody hears that name
                 "TERRA IMPERIA" or "ARMOURED OFFICER" or "SPY" => true,
                 // He never leaves: he is Terra Imperia, until the Catharsis brings him back
-                "THOMAS HAWTHORNE" => !(Era.HawthorneBack && Era.Skipped(CompanionFile.Kept)),
+                "THOMAS HAWTHORNE" => !(Era.HawthorneBack(CompanionFile.Kept) && Era.Skipped(CompanionFile.Kept)),
                 "CROXIAN MASCAR" => !Left(Fate.Croxian),
                 "MALIA DE TORO" => !Left(Fate.Malia),
                 "TIGRIS" => !Left(Fate.Tigris),

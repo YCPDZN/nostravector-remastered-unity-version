@@ -62,19 +62,20 @@ Z=['So. The little wanderer dreams of me at last.','You crawled out of the ice w
 lord=lambda **k:dict(P('zark',0,-8.1,0,pose='throne',**k),y=.9)
 up=dict(P('zark',0,-6.75,0),y=.9)
 me=lambda z=.8,**k:P('you',0,z,180,**k)
-# What is left of Orion Mascar, if they killed him; and the brood along the carpet, who look at nobody but him
-side=[P('orion',3.5,-6.1,-10)]+[P(f'b{i}',s*(3.3+.35*(i%2)),q,180-s*24,hunch=8) for i,(s,q) in enumerate([(-1,-1.6),(1,-1.4),(-1,1.9),(1,2.1),(-1,5.4),(1,5.6)])]
+# What the Catharsis made of Thomas Hawthorne; and of Orion Mascar, if they killed him. Neither says a word. And the brood along the carpet, who look at nobody but him
+side=[P('haw',-3.5,-6.1,18),P('orion',3.5,-6.1,-18)]+[P(f'b{i}',s*(3.3+.35*(i%2)),q,180-s*24,hunch=8) for i,(s,q) in enumerate([(-1,-1.6),(1,-1.4),(-1,1.9),(1,2.1),(-1,5.4),(1,5.6)])]
 za=[
  S(T,[0,4.9,10.0],[0,3.2,4.0],[0,3.6,-8.4],50,[lord(),me()]+side,[z(1,Z[0],1.0)],small='A NIGHTMARE',big='CARAX',acts=[A(0,0,'song',whom='Laniakea'),A(0,.1,'heart',seconds=1.0)]),
  S(T,[.95,1.45,-1.2],[.7,1.5,-.8],[0,1.42,.8],36,[lord(),me()]+side,[z(2,Z[1],.6)],acts=[A(0,.4,'gasp',seconds=.5)]),
  S(T,[-3.1,1.7,-3.4],[-2.3,2.1,-4.3],[0,3.15,-8.1],42,[lord(),me()]+side,[z(3,Z[2],.7)]),
  S(T,[.75,3.35,-5.1],[.55,3.45,-5.5],[0,3.55,-8.0],32,[lord()],[z(4,Z[3],.6)]),
- S(T,[2.2,.7,-3.0],[1.6,.8,-3.8],[0,3.0,-8.2],50,[lord()]+side,[z(5,Z[4],.8)],acts=[A(0,.2,'heart',seconds=1.35)]),
- S(T,[3.4,3.5,-5.6],[2.9,3.6,-5.9],[0,3.35,-8.1],38,[lord()],[z(6,Z[5],.6)]),
+ # Past Orion, if he is there, on the ones who will die first; and past Hawthorne when he is spoken of
+ S(T,[3.35,1.55,-2.0],[3.15,1.6,-2.6],[1.75,2.35,-7.4],50,[lord()]+side,[z(5,Z[4],.8)],acts=[A(0,.2,'heart',seconds=1.35)]),
+ S(T,[-3.35,1.7,-2.5],[-3.2,1.75,-3.1],[-1.9,2.35,-7.4],46,[lord()]+side[:1],[z(6,Z[5],.6)]),
  S(T,[.42,1.62,-.75],[.3,1.62,-.45],[0,1.58,.8],30,[lord(),me()],[z(7,Z[6],.6)],acts=[A(0,3.6,'heart',seconds=1.6)]),
  S(T,[1.5,4.3,-6.2],[1.2,4.0,-5.3],[0,.9,.8],40,[lord(),me()]+side,[z(8,Z[7],.8)],acts=[A(0,1.9,'trip','you')]),
  S(T,[.5,1.5,-.6],[.35,1.9,-2.0],[0,3.7,-7.4],50,[lord(),me(pose='knees')]+side,[z(9,Z[8],.7)],acts=[A(0,.25,'stands','zark',x=0,z=-6.75),A(0,.3,'heart',seconds=1.7)]),
  S(T,[-.7,1.0,-2.2],[-.4,1.35,-3.4],[0,4.0,-6.9],50,[dict(up,pose='risen')]+side,[z(10,Z[9],1.1)],acts=[A(0,.2,'arms','zark'),A(0,2.2,'heart',seconds=2.0),A(0,.05,'sting',after=True)]),
 ]
 save('Zark',dict(plain=True,gentle=True,ink='#E0281C',flare='#FF2A12',tint='#FFDACB',faded=8,pulse=1.0,haze=.62,song='',cast=[dict(id='zark',who='LORD ZARK',file='zark',size=1.35),dict(id='you',self=True),
- dict(id='orion',file='orion-catharsis',only='orion.taken',size=1.0)]+[dict(id=f'b{i}',model='CatharsisSpawn',**({'spare':True} if i>1 else {})) for i in range(6)],shots=za))
+ dict(id='haw',file='hawthorne-catharsis',size=1.0),dict(id='orion',file='orion-catharsis',only='orion.taken',size=1.0)]+[dict(id=f'b{i}',model='CatharsisSpawn',**({'spare':True} if i>1 else {})) for i in range(6)],shots=za))

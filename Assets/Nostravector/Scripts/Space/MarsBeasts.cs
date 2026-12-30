@@ -115,6 +115,8 @@ namespace Nostravector
             public bool elite, woman, left;
             /// <summary>They stand there and wait, whoever comes near.</summary>
             public bool held;
+            /// <summary>Seconds for which it cannot move, whatever it was about to do.</summary>
+            public float bound;
             public Cygnus.Anointed hunter;
             public int level, phase = 1;
             public string name;
@@ -324,7 +326,14 @@ namespace Nostravector
                 float towards = Angle(Flat(at) - Flat(c.at));
                 bool sees = whom >= 0 && cave.Sees(c.at, at);
                 float room = o.sort.reach + (o.scale - 1f) * 1.4f;
-                switch (o.does)
+                if (o.bound > 0f && o.does is not (Does.Falls or Does.Kneels))
+                {
+                    o.bound -= dt;
+                    c.speed = 0f; c.flapping = 0.4f;
+                    c.bank = 3f * Mathf.Sin(Time.time * 9f);
+                    if (o.bound <= 0f) { c.bank = 0f; Set(o, Does.Hunts); }
+                }
+                else switch (o.does)
                 {
                     case Does.Rests:
                         if (o.held) { c.speed = 0f; break; }
@@ -436,6 +445,22 @@ namespace Nostravector
                 if (far < within && cave.Sees(from, o.body.at)) { within = far; best = o; }
             }
             return best;
+        }
+
+        /// <summary>Whoever is that near and in sight cannot move for so many seconds; those with a name for fewer.</summary>
+        /// <returns>Where each of them stands, for as long as it lasts for them.</returns>
+        public List<Func<Vector3?>> Binds(Vector3 from, float wide, float seconds, float theirs)
+        {
+            var held = new List<Func<Vector3?>>();
+            foreach (var o in all)
+            {
+                if (!Awake(o) || (Flat(o.body.at) - Flat(from)).magnitude > wide || !cave.Sees(from, o.body.at)) continue;
+                o.bound = o.warden || o.hunter != null ? theirs : seconds;
+                Set(o, Does.Recovers);
+                if (o.body is Trooper t) { t.actor.Calm(); t.actor.Reel(o.bound); }
+                held.Add(() => o.bound > 0f && o.does is not (Does.Falls or Does.Kneels) && all.Contains(o) ? root.TransformPoint(new Vector3(o.body.at.x, 0f, o.body.at.z)) : (Vector3?)null);
+            }
+            return held;
         }
 
         /// <summary>A blow from that place, to that side. It goes through as many as stand in its way.</summary>

@@ -379,7 +379,7 @@ namespace Nostravector
             story.tigrisTold = story.silasTold = false; story.faces = 0;
             save.chapter = 4;
             while (save.growth.Level < 34) save.growth.experience += 500;
-            bool aboard = part is "malia" or "photo" or "ship" or "zark" or "lesson";
+            bool aboard = part is "malia" or "photo" or "ship" or "zark" or "zarkorion" or "lesson";
             if (part == "ancin") { Rehearses_house(); return; }
             story.irieBack = part is not ("malia" or "photo"); story.maliaKnows = part is not ("malia" or "photo"); story.orionGone = part == "photo";
             story.chosenBadly.Remove(Fate.Croxian); story.chosenBadly.Remove(Fate.Tigris); story.chosenBadly.Remove(Fate.Malia);
@@ -401,11 +401,14 @@ namespace Nostravector
             }
             else if (!aboard) { space.system = "malana"; space.docked = true; space.port = ""; }
             Arrive(space.docked);
-            if (part is "ship" or "zark" or "lesson")
+            if (part is "ship" or "zark" or "zarkorion" or "lesson")
             {
                 story.tigrisTold = story.silasTold = story.ancinBeaten = story.ancinFake = story.houseWar = story.holdMet = story.shellBreaker = story.holdCleared = story.ancinFreed = true;
                 story.faces = StationProgress.NewFaces; story.broodDecks = 0; story.jewelRetaken = part != "ship"; story.zarkDream = part == "lesson"; story.orionTaught = false;
                 save.growth.told.Remove("zark.dream");
+                // His son dead, and he after him: he stands beside the throne
+                if (part == "zarkorion") { story.chosenBadly.Add(Fate.Croxian); story.company.Remove("croxian"); if (!story.chosenWell.Contains(Fate.Orion)) story.chosenWell.Add(Fate.Orion); story.orionGone = true; }
+                else story.chosenWell.Remove(Fate.Orion);
                 if (part == "lesson")
                 {
                     save.growth.told.Add("zark.dream");

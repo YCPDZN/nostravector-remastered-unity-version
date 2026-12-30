@@ -27,6 +27,8 @@ namespace Nostravector
             /// <summary>How sure it is that somebody is there, 0 to 1.</summary>
             public float sure;
             public float based, next_claw, wakes, glances;
+            /// <summary>Seconds for which it cannot move.</summary>
+            public float bound;
             public Streak sight, eye;
             public readonly Dictionary<string, (Transform bone, Quaternion rest)> tail = new Dictionary<string, (Transform, Quaternion)>();
             public bool Up => does != Does.Falls;
@@ -119,7 +121,14 @@ namespace Nostravector
                 Vector3 to = Flat(prey - o.at);
                 float far = to.magnitude;
                 o.actor.hunch = 7f;
-                switch (o.does)
+                if (o.bound > 0f && o.Up)
+                {
+                    o.bound -= dt;
+                    o.does = Does.Reels; o.time = 0f;
+                    if (!o.actor.Shaken) o.actor.Reel(Mathf.Max(o.bound, 0.3f));
+                    o.next_claw = Mathf.Max(o.next_claw, 0.6f);
+                }
+                else switch (o.does)
                 {
                     case Does.Walks:
                     {
@@ -281,6 +290,22 @@ namespace Nostravector
             One best = null;
             foreach (var o in all) { float far = Flat(o.at - from).magnitude; if (o.Up && far < within) { within = far; best = o; } }
             return best;
+        }
+
+        /// <summary>Whoever is that near, with nothing in between, cannot move for so many seconds; the Commander for fewer.</summary>
+        /// <returns>Where each of them stands, for as long as it lasts for them.</returns>
+        public List<Func<Vector3?>> Binds(Vector3 at, float wide, float seconds, float his)
+        {
+            var held = new List<Func<Vector3?>>();
+            foreach (var o in all)
+            {
+                if (!o.Up || Flat(o.at - at).magnitude > wide || Ray(at, o.at) < 0.98f) continue;
+                if (o.does is Does.Walks or Does.Looks) Hunts(o);
+                o.bound = o.commander ? his : seconds;
+                o.actor.Calm(); o.actor.Reel(o.bound);
+                held.Add(() => o.Up && o.bound > 0f && o.actor != null ? under.TransformPoint(o.at) : (Vector3?)null);
+            }
+            return held;
         }
 
         /// <summary>A blow, or a round.</summary>

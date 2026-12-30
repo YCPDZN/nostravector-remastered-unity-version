@@ -162,7 +162,7 @@ namespace Nostravector
 
         void Move(float dt)
         {
-            Struck = Thrown = false;
+            Struck = Thrown = Closed = false;
             if (pace < 0f || !Rigged) return;
             Stepped = false;
             float ease(float value, bool on, float seconds) => Mathf.MoveTowards(value, on ? 1f : 0f, dt / seconds);
@@ -345,19 +345,22 @@ namespace Nostravector
             Struck = beat < beats.Length && attackTime >= beats[beat];
             if (Struck) beat++;
             Thrown = drill == Drill.Lob && before < 0.42f && attackTime >= 0.42f;
+            Closed = drill == Drill.Hold && before < Shuts && attackTime >= Shuts;
+            // From the crossed arms to the shoulder within a moment
+            if (drill == Drill.Hold && before < Opens && attackTime >= Opens) Cut(0.16f);
             if (Struck && Shoots) Fires();
             if (attackTime >= 1f) { attack = -1; sinceAttack = 0f; flash = false; drill = Drill.None; return; }
             float u = attackTime;
-            float ready = chained ? 1f : Mathf.SmoothStep(0f, 1f, Mathf.Min(u / 0.17f, 1f)), done = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(drill == Drill.Burst ? 0.84f : 0.68f, 1f, u));
+            float ready = chained ? 1f : Mathf.SmoothStep(0f, 1f, Mathf.Min(u / 0.17f, 1f)), done = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(Lowers, 1f, u));
             // The hips go first, then the shoulders, then the arm.
             float swing = Whip(0f), hips = Whip(0.045f), chest = Whip(0.022f);
             float W(float a, float b) => Mathf.LerpUnclamped(a, b, swing);
             float H(float a, float b) => Mathf.LerpUnclamped(a, b, hips);
             float C(float a, float b) => Mathf.LerpUnclamped(a, b, chest);
             Clear();
-            float whole = drill is Drill.None or Drill.Burst ? -1f : Performs(u, ref lift);
+            float whole = Levelled ? -1f : Performs(u, ref lift);
             if (whole >= 0f) { }
-            else if (grip != Grip.None) lift += Blow(swing, hips, chest, u, drill == Drill.Burst && beat > 0 ? Four_[beat - 1] : Hit, done);
+            else if (grip != Grip.None) lift += Blow(swing, hips, chest, u, Went, done);
             else if (attack == 2)
             {
                 Lay(Hips, H(-9f, 16f)); Lay(Chest, C(-20f, 36f)); Lay(Head_, C(8f, -20f));

@@ -721,7 +721,7 @@ namespace Nostravector
             k.health -= hurt;
             k.wound += hurt;
             impacts.Hit(k.Chest, new Vector3(gap.x, 0f, gap.y).normalized, new Color(1f, 0.52f, 0.22f), Mathf.Clamp01(hurt / 70f));
-            if (k.wound > Khaz.Most * 0.075f && k.does is Khaz.Does.Stalks or Khaz.Does.Rests) { k.wound = 0f; k.actor.Flinch(0f, 0.8f); k.Set(Khaz.Does.Rests); k.next = 0.8f; }
+            if (k.wound > Khaz.Most * 0.075f && Time.time > stilled && k.does is Khaz.Does.Stalks or Khaz.Does.Rests) { k.wound = 0f; k.actor.Flinch(0f, 0.8f); k.Set(Khaz.Does.Rests); k.next = 0.8f; }
             if (k.health <= 0f) { k.health = 0f; StartCoroutine(Kneels_()); }
             else if (k.phase == 1 && k.health < Khaz.Most * 0.60f) Turns_(2);
             else if (k.phase == 2 && k.health < Khaz.Most * 0.30f) Turns_(3);
