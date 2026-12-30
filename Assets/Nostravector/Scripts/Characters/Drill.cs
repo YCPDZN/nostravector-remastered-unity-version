@@ -153,7 +153,7 @@ namespace Nostravector
                 case Drill.Hold:
                 {
                     // Arms crossed, chin up, and as if there were all the time in the world
-                    float hum = Mathf.Sin(Time.time * 31f) * 0.8f * Part(0.10f, Shuts);
+                    float hum = Mathf.Sin(Clock * 31f) * 0.8f * Part(0.10f, Shuts);
                     both = 0f;
                     Lay(Hips, -2f); Lay(Chest, -5f + hum); Lay(Head_, -7f);
                     Lay(ArmL, -36f, 16f, 0f); Lay(ForearmL, -80f, 30f, 0f);

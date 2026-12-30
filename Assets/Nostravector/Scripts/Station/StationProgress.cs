@@ -181,6 +181,12 @@ namespace Nostravector
         public bool holdMet, shellBreaker, holdCleared, ancinFreed, jewelRetaken;
         /// <summary>Lord Zark has spoken to them in a nightmare, the first time that they were at rest aboard after that. NightmareDirector.cs sets it.</summary>
         public bool zarkDream;
+        /// <summary>They have been to Hak Chompjak in Alphinos after that, and he has asked them for five new peoples (Space/SpacePalace.cs).</summary>
+        public bool hakPalace;
+        /// <summary>How many of their species have been uplifted (Kin/Uplifts.cs keeps it).</summary>
+        public int uplifted;
+        /// <summary>What Hak Chompjak is still waiting for.</summary>
+        public string UpliftsLeft => uplifted < Uplifts.Goal ? $"Uplift five species  \u00b7  {uplifted} of {Uplifts.Goal}  \u00b7  {(Mobile.On ? "the menu" : "Esc")}, Species Creator" : "To be continued";
         /// <summary>Orion Mascar has shown them how he fights with a rifle (Space/SpaceLesson.cs).</summary>
         public bool orionTaught;
         public int broodDecks;
@@ -189,7 +195,7 @@ namespace Nostravector
         /// <summary>A resident was made. True if it is one of those for the plan.</summary>
         public bool FaceMade() { if (!Plans || faces >= NewFaces) return false; faces++; return true; }
         /// <summary>What is left of it, a line for each.</summary>
-        public string PlanLeft(string tigris, string silas, string made) => ancinFake ? jewelRetaken ? zarkDream ? "To be continued" : "Catch your breath aboard your ship" : ancinFreed ? "Get back aboard your ship. The Catharsis are inside" : "Find the weapon, and free the real Darius Ancin  \u00b7  Ulmira I, in Ulmira Hollow" : PlanReady ? "Face Darius Ancin  \u00b7  the House of Commons in New London, on Earth"
+        public string PlanLeft(string tigris, string silas, string made) => ancinFake ? jewelRetaken ? zarkDream ? hakPalace ? UpliftsLeft : "Meet Hak Chompjak in Alphinos  \u00b7  on Aridaxx, in Steca Prime" : "Catch your breath aboard your ship" : ancinFreed ? "Get back aboard your ship. The Catharsis are inside" : "Find the weapon, and free the real Darius Ancin  \u00b7  Ulmira I, in Ulmira Hollow" : PlanReady ? "Face Darius Ancin  \u00b7  the House of Commons in New London, on Earth"
             : "MC Irie\u2019s plan, in any order:" + (tigrisTold ? "" : "\n\u00b7  " + tigris) + (silasTold ? "" : "\n\u00b7  " + silas) + (faces >= NewFaces ? "" : $"\n\u00b7  {made}  \u00b7  {faces} of {NewFaces}");
         public bool IrieRings => timeSkip && josiahLight && !irieCalled;
         /// <summary>He sits in The Salt Lantern, and there is a second chair at his table.</summary>

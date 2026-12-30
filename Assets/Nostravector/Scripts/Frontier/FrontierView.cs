@@ -70,7 +70,7 @@ namespace Nostravector
 
         public void Talk(ResidentAgent who, string line, params (string text, Action chosen)[] options) =>
             Ask(Speech.Name(who.who.look.callsign), Residents.Colour(who.who.alignment),
-                who.who is Stranger s ? $"{s.Role}  \u00b7  {s.look.species}" : $"Level {who.level}  \u00b7  {who.who.look.species}  \u00b7  {who.who.alignment}", line, options);
+                who.who is Stranger s ? $"{s.Role}  \u00b7  {s.look.species}" : $"Level {who.level}  \u00b7  {who.who.look.People}  \u00b7  {who.who.alignment}", line, options);
 
         /// <summary>The same for somebody in a scene.</summary>
         public void Ask(string name, Color colour, string about, string line, params (string text, Action chosen)[] options)
@@ -153,7 +153,7 @@ namespace Nostravector
             tag.root.style.opacity = Mathf.Clamp01((36f - away) / 10f);
             tag.bubble.text = a.saying ?? "";
             tag.bubble.style.display = a.saying != null && away < 24f ? DisplayStyle.Flex : DisplayStyle.None;
-            tag.about.text = a.who is Stranger s ? $"{s.Role}  \u00b7  {s.look.species}" : $"Level {a.level}  \u00b7  {a.who.look.species}";
+            tag.about.text = a.who is Stranger s ? $"{s.Role}  \u00b7  {s.look.species}" : $"Level {a.level}  \u00b7  {a.who.look.People}";
             tag.about.style.display = away < 14f ? DisplayStyle.Flex : DisplayStyle.None;
         }
 

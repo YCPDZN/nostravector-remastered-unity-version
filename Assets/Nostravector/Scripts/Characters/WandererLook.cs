@@ -22,6 +22,11 @@ namespace Nostravector
 
         /// <summary>Somebody from the story in the body they have there, by the name of their prefab. Empty for everybody else.</summary>
         public string person = "";
+        /// <summary>Somebody of a species from the Species Creator: its body and colours, as Kin.Code. Empty for everybody else, and then nothing above but the callsign counts.</summary>
+        public string made = "";
+        public bool Made => !string.IsNullOrEmpty(made);
+        /// <summary>What their people are called.</summary>
+        public string People => Made ? Kin.From(made)?.Called ?? "Unknown" : species.ToString();
 
         /// <summary>Terra Imperia's black, for the capes of those who lead it. Nobody else has a say about the colour of theirs, and no save knows it.</summary>
         [NonSerialized] public UnityEngine.Color? cloak;

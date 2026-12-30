@@ -30,7 +30,7 @@ namespace Nostravector
             }
             calling = Mathf.MoveTowards(calling, onPhone && !swimming && attack < 0 && stunt == Stunt.None ? 1f : 0f, dt / 0.28f);
             if (calling <= 0f) return;
-            float w = Mathf.SmoothStep(0f, 1f, calling) * (1f - afloat), typing = Mathf.Sin(Time.time * 7f) * Mathf.Clamp01(Mathf.Sin(Time.time * 0.9f) * 2f);
+            float w = Mathf.SmoothStep(0f, 1f, calling) * (1f - afloat), typing = Mathf.Sin(Clock * 7f) * Mathf.Clamp01(Mathf.Sin(Clock * 0.9f) * 2f);
             pose[ArmR] = Vector3.Lerp(pose[ArmR], new Vector3(-34f, 0f, -8f), w);
             pose[ForearmR] = Vector3.Lerp(pose[ForearmR], new Vector3(-92f + typing, 0f, 0f), w);
             pose[Head_] = Vector3.Lerp(pose[Head_], new Vector3(18f, 4f, 0f), w * 0.9f);

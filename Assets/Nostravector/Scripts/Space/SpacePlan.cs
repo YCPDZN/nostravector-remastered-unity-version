@@ -274,6 +274,7 @@ namespace Nostravector
         {
             HouseMark(mark);
             HoldMark(mark);
+            PalaceMark(mark);
             if (ToInformant && heavens.station.Flower) mark(heavens.stationAt, 330f, $"Archiostal  \u00b7  {InformantName}", Gold);
             if (!ToSilas || !(Hollow is Heavens.Body b)) return;
             Leads(mark, b, Caloris.Way, BunkerAt(b), "The old bunker  \u00b7  Silas Brennan", Nox_);
@@ -399,17 +400,25 @@ namespace Nostravector
                 var to = Caloris.At(Caloris.Pad);
                 space.ground = new Grounded { world = Caloris.World, x = to.x, y = to.y, z = to.z, yaw = 180f };
             }
+            else if (part == "hak")
+            {
+                space.system = Alphinos.System_;
+                var city_ = Metropolis.On(Alphinos.World);
+                var to = city_.At(city_.Pad);
+                space.ground = new Grounded { world = Alphinos.World, x = to.x, y = to.y, z = to.z, yaw = 180f };
+            }
             else if (!aboard) { space.system = "malana"; space.docked = true; space.port = ""; }
             Arrive(space.docked);
-            if (part is "ship" or "zark" or "zarkorion" or "lesson")
+            if (part is "ship" or "zark" or "zarkorion" or "lesson" or "hak")
             {
                 story.tigrisTold = story.silasTold = story.ancinBeaten = story.ancinFake = story.houseWar = story.holdMet = story.shellBreaker = story.holdCleared = story.ancinFreed = true;
-                story.faces = StationProgress.NewFaces; story.broodDecks = 0; story.jewelRetaken = part != "ship"; story.zarkDream = part == "lesson"; story.orionTaught = false;
+                story.faces = StationProgress.NewFaces; story.broodDecks = 0; story.jewelRetaken = part != "ship"; story.zarkDream = part is "lesson" or "hak"; story.orionTaught = part == "hak"; story.hakPalace = false;
                 save.growth.told.Remove("zark.dream");
                 // His son dead, and he after him: he stands beside the throne
                 if (part == "zarkorion") { story.chosenBadly.Add(Fate.Croxian); story.company.Remove("croxian"); if (!story.chosenWell.Contains(Fate.Orion)) story.chosenWell.Add(Fate.Orion); story.orionGone = true; }
                 else story.chosenWell.Remove(Fate.Orion);
-                if (part == "lesson")
+                save.growth.told.Remove("hak.years");
+                if (part is "lesson" or "hak")
                 {
                     save.growth.told.Add("zark.dream");
                     if (!save.party.Exists(c => c.id == "orion")) save.party.Add(new Comrade { id = "orion" });

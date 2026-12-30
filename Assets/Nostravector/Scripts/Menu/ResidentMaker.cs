@@ -94,6 +94,22 @@ namespace Nostravector
             New();
         }
 
+        Action returns;
+        /// <summary>Somebody of a species from the Species Creator, who has a body and a name already: only who they are is left to say.</summary>
+        public void Settle(WandererLook made, Action back)
+        {
+            direct = false;
+            Start();
+            wanderer = null;
+            id = Person.NewId();
+            look = made;
+            returns = back;
+            before = Page.Mind;
+            mind.Open("WHO ARE THEY?", id, look, Alignment.Neutral, "", "SEND " + look.callsign, "They live in this world from now on, and beam over to you first.");
+            Turn(Page.Mind, true);
+            portrait.Dress(look, Catalog, 0f);
+        }
+
         void Start()
         {
             Open = true;
@@ -106,7 +122,8 @@ namespace Nostravector
         {
             if (!Open) return;
             AudioDirector.Instance?.Play(Cue.Back);
-            if (page == Page.Mind) { if (before == Page.Looks) Turn(Page.Looks, true); else Waiting(); }
+            if (page == Page.Mind && returns != null) { var to = returns; Close(); to(); }
+            else if (page == Page.Mind) { if (before == Page.Looks) Turn(Page.Looks, true); else Waiting(); }
             else if (page == Page.People || direct) { Close(); left(); }
             else List();
         }
@@ -114,6 +131,7 @@ namespace Nostravector
         public void Close()
         {
             Open = false;
+            returns = null;
             Away();
             if (portrait == null) return;
             figure.style.backgroundImage = StyleKeyword.None;
@@ -154,7 +172,7 @@ namespace Nostravector
                 title.AddToClassList("group");
                 root.Add(title);
                 var now = DateTime.UtcNow;
-                Rows(root, save.residents.Select(r => ((Person)r, $"Level {Residents.Level(r, now)}  \u00b7  {desk.where(r)}", $"{r.alignment} {r.look.species}. {new Personality(r).Summary}")), null);
+                Rows(root, save.residents.Select(r => ((Person)r, $"Level {Residents.Level(r, now)}  \u00b7  {desk.where(r)}", $"{r.alignment} {r.look.People}. {new Personality(r).Summary}")), null);
             }
             Item(root, "BACK", "", Back);
             Turn(Page.People, false);

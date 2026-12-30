@@ -155,6 +155,7 @@ namespace Nostravector
             switch (style)
             {
                 case Style.Imperial:
+                    foreach (float s in new[] { -1f, 1f }) { yield return (s * 9.4f, 72.4f, 2.8f, 26f); yield return (s * 6.6f, 80f, 0.6f, 4f); }
                     yield return (0f, 0f, 71f, 76f); yield return (0f, 0f, 36f, spire * 1.24f + 75f);
                     foreach (float s in new[] { -1f, 1f }) { yield return (s * (a + 6f), g, 8.5f, 90f); for (float z = plaza + 22f; z < reach - 10f; z += 32f) { yield return (s * 10f, z, 1.7f, 12f); yield return (s * 13.5f, z + 16f, 0.8f, 4f); } }
                     break;
@@ -248,7 +249,7 @@ namespace Nostravector
             // Lines of light along the avenue and round the plaza
             pen.At(Vector3.zero).Shine(k.trim);
             for (float z = plaza * 0.9f; z < half + 50f; z += 8f) foreach (float s in new[] { -1f, 1f }) Strip(pen, s * avenue * 0.5f, 0.34f, 0f, 0.12f, z - 3.7f, z + 3.7f);
-            for (int i = 0; i < 72; i++) { float a = i / 72f * 6.2832f, b = (i + 1) / 72f * 6.2832f; pen.Tube(new Vector3(Mathf.Cos(a) * plaza, 0.08f, Mathf.Sin(a) * plaza), new Vector3(Mathf.Cos(b) * plaza, 0.08f, Mathf.Sin(b) * plaza), 0.16f, 0.16f, 4, false); }
+            for (int i = 0; i < 72; i++) { float a = i / 72f * 6.2832f, b = (i + 1) / 72f * 6.2832f; if (style == Style.Imperial && Mathf.Sin(a) > 0.98f) continue; pen.Tube(new Vector3(Mathf.Cos(a) * plaza, 0.08f, Mathf.Sin(a) * plaza), new Vector3(Mathf.Cos(b) * plaza, 0.08f, Mathf.Sin(b) * plaza), 0.16f, 0.16f, 4, false); }
 
             foreach (var t in towers) { Stand(t.x, t.z); if (style == Style.Catharsis) Spike(pen, t, k); else Rise(pen, t, k); }
             // Lamps, and the market
@@ -387,6 +388,23 @@ namespace Nostravector
             pen.Paint(k.trim).Tube(new Vector3(0f, y + spire, 0f), new Vector3(0f, y + spire * 1.22f, 0f), 9f, 0f, 10).Shine(C(0xFFD68C)).Dome(new Vector3(0f, y + spire * 1.24f, 0f), Vector3.one * 7f, -1f, 1f, 16, 9);
             // The crest, two rings that cross
             for (int i = 0; i < 48; i++) { float a = i / 48f * 6.2832f, b = (i + 1) / 48f * 6.2832f, cy = y + spire * 0.62f; pen.Shine(k.trim).Tube(new Vector3(Mathf.Cos(a) * 34f, cy + Mathf.Sin(a) * 34f, 0f), new Vector3(Mathf.Cos(b) * 34f, cy + Mathf.Sin(b) * 34f, 0f), 0.8f, 0.8f, 5, false).Shine(k.accent).Tube(new Vector3(Mathf.Cos(a) * 28f, cy, Mathf.Sin(a) * 28f), new Vector3(Mathf.Cos(b) * 28f, cy, Mathf.Sin(b) * 28f), 0.6f, 0.6f, 5, false); }
+            // The gate, where the Emperor receives: two pylons, doors of dark metal with light between them, the crest over it, and a carpet down to the water
+            pen.At(new Vector3(0f, Drop(0f, 72f), 0f));
+            foreach (float s in new[] { -1f, 1f })
+            {
+                pen.Paint(k.wall).Box(new Vector3(s * 9.4f, 10.6f, 72.4f), new Vector3(5f, 22f, 5f), 0.8f).Paint(k.trim).Box(new Vector3(s * 9.4f, 0.7f, 72.4f), new Vector3(5.6f, 1.6f, 5.6f)).Box(new Vector3(s * 9.4f, 21.8f, 72.4f), new Vector3(4.8f, 0.8f, 4.8f)).Tube(new Vector3(s * 9.4f, 22.2f, 72.4f), new Vector3(s * 9.4f, 26f, 72.4f), 1.5f, 0f, 4).Shine(k.tip).Dome(new Vector3(s * 9.4f, 26.4f, 72.4f), Vector3.one * 0.5f, -1f, 1f, 9, 5);
+                // A banner on each
+                pen.Paint(C(0x4A1E78)).Box(new Vector3(s * 9.4f, 11f, 75.1f), new Vector3(2.6f, 12f, 0.12f)).Paint(k.trim).Box(new Vector3(s * 9.4f, 17.1f, 75.1f), new Vector3(3f, 0.3f, 0.3f)).Box(new Vector3(s * 9.4f, 5f, 75.1f), new Vector3(2.7f, 0.25f, 0.18f)).Tube(new Vector3(s * 9.4f, 11f, 75.2f), new Vector3(s * 9.4f, 12.4f, 75.2f), 0f, 0.7f, 4).Tube(new Vector3(s * 9.4f, 12.4f, 75.2f), new Vector3(s * 9.4f, 13.8f, 75.2f), 0.7f, 0f, 4);
+                pen.Paint(k.slab).Box(new Vector3(s * 2.9f, 6.2f, 70.9f), new Vector3(5.6f, 12.4f, 0.8f)).Paint(k.trim);
+                for (int i = 0; i < 4; i++) pen.Box(new Vector3(s * 2.9f, 1.7f + 3f * i, 71.35f), new Vector3(4.6f, 0.22f, 0.14f));
+                pen.Tube(new Vector3(s * 0.7f, 4.4f, 71.5f), new Vector3(s * 0.7f, 6.4f, 71.5f), 0.12f, 0.12f, 8);
+                // Fires
+                pen.Paint(k.trim).Tube(new Vector3(s * 6.6f, 0f, 80f), new Vector3(s * 6.6f, 2.6f, 80f), 0.3f, 0.7f, 10, false).Shine(Pen.Shade(C(0xFF7A20), 0.7f)).Dome(new Vector3(s * 6.6f, 2.7f, 80f), new Vector3(0.6f, 0.95f, 0.6f), -0.2f, 1f, 9, 5);
+            }
+            pen.Shine(Pen.Shade(C(0xE08A2C), 0.6f)).Box(new Vector3(0f, 6.2f, 71.32f), new Vector3(0.08f, 12.2f, 0.1f)).Paint(k.wall).Box(new Vector3(0f, 14.6f, 72f), new Vector3(15f, 4f, 3.4f)).Paint(k.trim).Box(new Vector3(0f, 12.5f, 72f), new Vector3(14.6f, 0.4f, 3.7f)).Box(new Vector3(0f, 16.8f, 72f), new Vector3(15.4f, 0.5f, 3.8f));
+            for (int i = 0; i < 28; i++) { float a = i / 28f * 6.2832f, b = (i + 1) / 28f * 6.2832f; pen.Shine(k.trim).Tube(new Vector3(Mathf.Cos(a) * 2.7f, 20.2f + Mathf.Sin(a) * 2.7f, 72f), new Vector3(Mathf.Cos(b) * 2.7f, 20.2f + Mathf.Sin(b) * 2.7f, 72f), 0.14f, 0.14f, 5, false).Shine(k.accent).Tube(new Vector3(Mathf.Cos(a) * 2.2f, 20.2f, 72f + Mathf.Sin(a) * 2.2f), new Vector3(Mathf.Cos(b) * 2.2f, 20.2f, 72f + Mathf.Sin(b) * 2.2f), 0.11f, 0.11f, 5, false); }
+            pen.At(Vector3.zero);
+            for (float z = 71f; z < 87f; z += 4f) { pen.Paint(C(0x4A1E78)); Strip(pen, 0f, 4.6f, 0f, 0.09f, z, z + 4f); pen.Paint(k.trim); foreach (float s in new[] { -1f, 1f }) Strip(pen, s * 2.4f, 0.22f, 0f, 0.11f, z, z + 4f); }
             // Water down the middle of the Boulevard, emperors and fires on both sides of it
             for (float z = plaza + 10f; z < reach - 14f; z += 8f) { pen.Paint(C(0x2A6AA8)); Strip(pen, 0f, 8.2f, 0f, 0.2f, z, z + 8f); pen.Paint(k.trim); Strip(pen, 4.4f, 0.7f, 0f, 0.55f, z, z + 8f); Strip(pen, -4.4f, 0.7f, 0f, 0.55f, z, z + 8f); }
             for (float z = plaza + 22f; z < reach - 10f; z += 32f) foreach (float s in new[] { -1f, 1f })

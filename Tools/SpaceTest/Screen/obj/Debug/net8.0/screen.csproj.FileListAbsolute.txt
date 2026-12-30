@@ -1,0 +1,16 @@
+/home/claude/nostravector-remastered-unity-version/Tools/SpaceTest/Screen/obj/Debug/net8.0/screen.csproj.AssemblyReference.cache
+/home/claude/nostravector-remastered-unity-version/Tools/SpaceTest/Screen/obj/Debug/net8.0/screen.GeneratedMSBuildEditorConfig.editorconfig
+/home/claude/nostravector-remastered-unity-version/Tools/SpaceTest/Screen/obj/Debug/net8.0/screen.AssemblyInfoInputs.cache
+/home/claude/nostravector-remastered-unity-version/Tools/SpaceTest/Screen/obj/Debug/net8.0/screen.AssemblyInfo.cs
+/home/claude/nostravector-remastered-unity-version/Tools/SpaceTest/Screen/obj/Debug/net8.0/screen.csproj.CoreCompileInputs.cache
+/home/claude/nostravector-remastered-unity-version/Tools/SpaceTest/Screen/obj/Debug/net8.0/screen.sourcelink.json
+/home/claude/bins/screen.deps.json
+/home/claude/bins/screen.runtimeconfig.json
+/home/claude/bins/screen.dll
+/home/claude/bins/screen.pdb
+/home/claude/nostravector-remastered-unity-version/Tools/SpaceTest/Screen/obj/Debug/net8.0/screen.csproj.CopyComplete
+/home/claude/nostravector-remastered-unity-version/Tools/SpaceTest/Screen/obj/Debug/net8.0/screen.dll
+/home/claude/nostravector-remastered-unity-version/Tools/SpaceTest/Screen/obj/Debug/net8.0/refint/screen.dll
+/home/claude/nostravector-remastered-unity-version/Tools/SpaceTest/Screen/obj/Debug/net8.0/screen.pdb
+/home/claude/nostravector-remastered-unity-version/Tools/SpaceTest/Screen/obj/Debug/net8.0/screen.genruntimeconfig.cache
+/home/claude/nostravector-remastered-unity-version/Tools/SpaceTest/Screen/obj/Debug/net8.0/ref/screen.dll

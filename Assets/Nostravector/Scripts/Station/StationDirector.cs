@@ -228,7 +228,7 @@ namespace Nostravector
             Era.Dress(root, save);
             ui = new StationView(root);
             if (Mobile.On) touch = new TouchPad(root, "Left thumb walks, past the ring runs.  Right thumb looks around.");
-            pause = new PauseMenu(root, Snapshot, null, () => StartCoroutine(Leave(menuScene)));
+            pause = new PauseMenu(root, Snapshot, null, () => StartCoroutine(Leave(menuScene)), species: () => save ??= new ExpeditionSave());
             if (!stormed && progress.woke && save.place.scene == Here)
             {
                 at = new Vector2(save.place.x, save.place.z);

@@ -109,7 +109,7 @@ namespace Nostravector
         }
 
         /// <summary>Whose they are now.</summary>
-        public static Cause Of(Resident r) => r is Stranger s ? s.imperia ? Cause.Imperia : Cause.None : Rising ? Now(Drawn(r.look.species, r.personality)) : Cause.None;
+        public static Cause Of(Resident r) => r is Stranger s ? s.imperia ? Cause.Imperia : Cause.None : Rising && !r.look.Made ? Now(Drawn(r.look.species, r.personality)) : Cause.None;
         /// <summary>A realm that is gone has nobody. The Order of Archamus becomes one with the Grek Empire in Chapter IV.</summary>
         static Cause Now(Cause side) => !Realm(side) || there.Contains(side) ? side : side == Cause.Order && there.Contains(Cause.Grek) ? Cause.Grek : Cause.None;
         /// <summary>They would go for the player.</summary>

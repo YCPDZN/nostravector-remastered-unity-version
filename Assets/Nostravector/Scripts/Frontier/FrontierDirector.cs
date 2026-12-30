@@ -130,7 +130,7 @@ namespace Nostravector
             Era.Dress(root, save);
             ui = new FrontierView(root, save.residents.Count);
             pause = new PauseMenu(root, Snapshot, ui.Refocus, () => { if (!leaving) StartCoroutine(Leave()); }, () => OpenChart(), () => OpenPhone(), () => ToggleGuild(), () => ToggleHome(), Mobile.On ? null : () => OpenOrders(),
-                new ResidentDesk { catalog = catalog, save = () => save, where = r => lives.Words(r, DateTime.UtcNow), sent = SendsIn });
+                new ResidentDesk { catalog = catalog, save = () => save, where = r => lives.Words(r, DateTime.UtcNow), sent = SendsIn }, raised: Raised);
             ui.Cancelled += Cancel;
             if (Mobile.On)
             {

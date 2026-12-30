@@ -260,7 +260,7 @@ namespace Nostravector
 
         float InTheAir(ref float lift)
         {
-            float t = Time.time, pitch = 0f;
+            float t = Clock, pitch = 0f;
             if (flying > 0f)
             {
                 rising = Mathf.Lerp(rising, Mathf.InverseLerp(-7f, 3.5f, climb), 0.2f);
@@ -294,7 +294,7 @@ namespace Nostravector
         float InTheWater(float dt, ref float lift)
         {
             if (afloat <= 0f) return 0f;
-            float moving = Mathf.InverseLerp(0.3f, 1.4f, pace), t = Time.time;
+            float moving = Mathf.InverseLerp(0.3f, 1.4f, pace), t = Clock;
             stroke = Mathf.Repeat(stroke + dt * Mathf.Lerp(0.5f, 0.95f, Mathf.InverseLerp(1f, 3.2f, pace)), 1f);
             float kick = Mathf.Sin(t * 9f), scull = Mathf.Sin(t * 2.6f);
             Clear();
@@ -396,7 +396,7 @@ namespace Nostravector
             for (int i = 0; i < Count; i++) Set(rig[i], pose[i]);
             for (int i = 0; i < tail.Length; i++)
             {
-                float t = Time.time * 1.9f - i * 0.8f, lively = 0.6f + going + floating;
+                float t = Clock * 1.9f - i * 0.8f, lively = 0.6f + going + floating;
                 Set(tail[i], new Vector3(Mathf.Sin(t * 0.7f) * 3f - going * 5f, Mathf.Sin(t) * 9f * lively + Mathf.Sin(cycle * Mathf.PI * 2f - i * 0.7f) * 8f * going, 0f));
             }
             Beat();
@@ -435,9 +435,9 @@ namespace Nostravector
             beating = Mathf.Lerp(beating, floating, 1f - Mathf.Exp(-dt * 7f));
             flap = Mathf.Repeat(flap + dt * Mathf.Lerp(2f, 11f, beating), Mathf.PI * 2f);
             float bounce = Mathf.Abs(Mathf.Sin(cycle * Mathf.PI * 2f)) * going * (1f - spread), tuck = stunt == Stunt.Roll ? 16f : 0f;
-            float back = Mathf.Lerp(20f + 3f * Mathf.Sin(Time.time * 1.3f) + 5f * bounce + tuck, -14f, spread);
+            float back = Mathf.Lerp(20f + 3f * Mathf.Sin(Clock * 1.3f) + 5f * bounce + tuck, -14f, spread);
             float lift = Mathf.Lerp(-3f + 4f * bounce, 9f + Mathf.Sin(flap) * Mathf.Lerp(3f, 33f, beating), spread), pitch = Mathf.Cos(flap) * 10f * beating * spread;
-            float shut = furled * (1f - spread), breath = Mathf.Sin(Time.time * 1.3f);
+            float shut = furled * (1f - spread), breath = Mathf.Sin(Clock * 1.3f);
             pitch = Mathf.Lerp(pitch, -50f, shut); back = Mathf.Lerp(back, 45f + 1.5f * breath, shut); lift = Mathf.Lerp(lift, -35f + breath, shut);
             Set(wings[0], new Vector3(pitch, -back, -lift));
             Set(wings[1], new Vector3(pitch, back, lift));

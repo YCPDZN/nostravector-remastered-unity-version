@@ -1065,6 +1065,23 @@
    ]
   },
   {
+   "key": "species.made",
+   "lines": [
+    "I am new to having a name. I like it.",
+    "Somebody dreamt us up. I keep wondering what the dream was about.",
+    "Do your legs also do what they want in the morning?",
+    "{player} gave us the stars. I would have settled for a warm rock.",
+    "We {species} have no history yet. This might be the first day of it.",
+    "I looked for my home on the map. It is not on any map.",
+    "People stare. I stare back. That is how friends are made.",
+    "Are all of you made like that, or only the tall ones?",
+    "I found out about soup today. Soup!",
+    "My people have one song so far. It is short.",
+    "I thought everybody was painted.",
+    "Last week I did not know what a door was. Now I have opinions about doors."
+   ]
+  },
+  {
    "key": "species.human",
    "lines": [
     "Still miss real coffee.",
