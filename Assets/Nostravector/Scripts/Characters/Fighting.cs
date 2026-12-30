@@ -97,6 +97,8 @@ namespace Nostravector
         /// <param name="hard">0 for a plain one, 1 for the heaviest.</param>
         public void Flinch(float side = 0f, float hard = 0f)
         {
+            // Whoever has their arms crossed is not to be moved, nor before the last round is gone
+            if (Unmoved) { Jar(0.5f); return; }
             Begin(Stunt.Flinch, 0.36f + 0.14f * hard);
             pushed = side;
             shaken = hard;

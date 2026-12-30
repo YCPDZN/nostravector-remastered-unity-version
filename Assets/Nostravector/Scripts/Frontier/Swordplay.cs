@@ -141,7 +141,7 @@ namespace Nostravector
             body.guarding = keys.guard && feet && able && !camp.Building;
             if (!feet) { dodgeWish = 0f; return; }
             if (bout.Down) wish.way = Vector2.zero;
-            if (able && Lobs(keys)) blowWish = 0f;
+            if (able && (Lobs(keys) || Folds(keys))) blowWish = 0f;
 
             dodgeWish = keys.dodge && !camp.Building ? 0.22f : dodgeWish - dt;
             if (dodgeWish > 0f && able && body.Nimble)
@@ -169,6 +169,7 @@ namespace Nostravector
             if (body.Dodging) { Dash(ref wish, dodging * body.Rush); if (body.Rolling) wish.face = Direction(dodging); else if (locked) wish.face = towards; return; }
             if (bout.Leap is Vector2 leap) { Dash(ref wish, leap); wish.face = Direction(leap); return; }
             if (body.Carried) { Dash(ref wish, Ahead(carries) * body.Rush); wish.face = carries; return; }
+            if (body.Drill == Drill.Hold) { wish.sprint = false; if (body.Folded) wish.way = Vector2.zero; wish.face = carries; return; }
             if (body.Shaken) { Dash(ref wish, duel ? bout.Back * body.Rush : Vector2.zero); return; }
             if (locked && !running && !bout.Down) wish.face = towards;
             else if (body.guarding || body.Charging) wish.face = towards;

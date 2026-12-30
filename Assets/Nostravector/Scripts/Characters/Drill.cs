@@ -4,11 +4,12 @@ using UnityEngine;
 namespace Nostravector
 {
     /// <summary>What Orion Mascar does with a rifle besides shooting straight.</summary>
-    public enum Drill { None, Burst, Butt, Lob, Leap, Charge }
+    public enum Drill { None, Burst, Butt, Lob, Leap, Charge, Hold }
 
     /// <summary>
     /// Orion's way with the carapace rifle, for whoever he has taught it (Combat/MascarFight.cs is where it comes from): the third of three quick shots is a
-    /// burst of four, the butt for whoever is too close, a grenade, a leap onto them when the trigger was held back, and the shoulder when they come running.
+    /// burst of four, the butt for whoever is too close, a grenade, a leap onto them when the trigger was held back, the shoulder when they come running,
+    /// and the crossed arms, which hold everybody around in place while six rounds go into them.
     /// Each is a blow like any other, only that some of them land more than once. Who is hit is up to whoever moves them.
     /// </summary>
     public partial class PrologueActor
@@ -29,6 +30,16 @@ namespace Nostravector
         public Drill Drill => attack < 0 ? Drill.None : drill;
         /// <summary>True for the frame in which a grenade leaves their hand.</summary>
         public bool Thrown { get; private set; }
+        /// <summary>True for the frame in which whoever is inside the ring cannot move any more.</summary>
+        public bool Closed { get; private set; }
+        /// <summary>Their arms are crossed. The rifle is out of the way.</summary>
+        public bool Folded => attack >= 0 && drill == Drill.Hold && attackTime > 0.04f && attackTime < Opens;
+        /// <summary>From the crossed arms to the last round no blow puts them off. It hurts all the same.</summary>
+        bool Unmoved => attack >= 0 && drill == Drill.Hold && attackTime < Lowers;
+        /// <summary>How far out the ring is, 0 to 1. Below nought there is none.</summary>
+        public float Ring => attack < 0 || drill != Drill.Hold || attackTime > Shuts ? -1f : Mathf.InverseLerp(0.08f, Shuts, attackTime);
+        /// <summary>Nobody was inside it, and so there is nobody to shoot at.</summary>
+        public void Lets_go() { if (attack >= 0 && drill == Drill.Hold) { Cut(0.18f); beat = Six_.Length; attackTime = Mathf.Max(attackTime, 0.90f); } }
         /// <summary>On the way to somebody, and nothing else decides where they go.</summary>
         public bool Carried => attack >= 0 && drill is Drill.Leap or Drill.Charge && attackTime < Ends_(drill);
         /// <summary>Off the ground in the middle of a leap.</summary>
@@ -37,23 +48,23 @@ namespace Nostravector
         /// <summary>Metres past the reach of an arm, degrees to either side, and what one hit is worth in plain ones.</summary>
         public float Reaches => Drill switch { Drill.Butt => 0.5f, Drill.Leap => Stamps - 1.9f, Drill.Charge => 0.2f, _ => Arms.Reach(grip) };
         public float Sweeps => Drill switch { Drill.Butt => 62f, Drill.Leap => 180f, Drill.Charge => 75f, _ => Arms.Sweep(grip) };
-        public float Force => Drill switch { Drill.Burst => 0.62f, Drill.Butt => 1.25f, Drill.Leap => 2.1f + 0.5f * Charged, Drill.Charge => 0.75f, _ => (1f + 1.15f * Charged) * (Combo == 2 ? 1.35f : 1f) };
+        public float Force => Drill switch { Drill.Burst or Drill.Hold => 0.62f, Drill.Butt => 1.25f, Drill.Leap => 2.1f + 0.5f * Charged, Drill.Charge => 0.75f, _ => (1f + 1.15f * Charged) * (Combo == 2 ? 1.35f : 1f) };
         /// <summary>How hard it looks and feels, 0 to 1.</summary>
-        public float Hardness => Drill switch { Drill.Burst => 0.2f, Drill.Butt => 0.6f, Drill.Leap => 1f, Drill.Charge => 0.7f, _ => Mathf.Clamp01(Charged + (Combo == 2 ? 0.45f : 0f)) };
+        public float Hardness => Drill switch { Drill.Burst or Drill.Hold => 0.2f, Drill.Butt => 0.6f, Drill.Leap => 1f, Drill.Charge => 0.7f, _ => Mathf.Clamp01(Charged + (Combo == 2 ? 0.45f : 0f)) };
         /// <summary>It is the round that hits, and not what they throw their weight behind.</summary>
-        public bool Shoots => grip == Grip.Rifle && Drill is Drill.None or Drill.Burst;
+        public bool Shoots => grip == Grip.Rifle && Drill is Drill.None or Drill.Burst or Drill.Hold;
 
         /// <summary>How far they leap at most, and how wide the ring is that they land with.</summary>
         public const float Springs = 9f, Stamps = 4.6f;
-        const float Off = 0.14f, Down_ = 0.60f, Runs_ = 0.10f, Stops_ = 0.80f, Fast = 10.5f;
+        const float Off = 0.14f, Down_ = 0.60f, Runs_ = 0.10f, Stops_ = 0.80f, Fast = 10.5f, Shuts = 0.40f, Opens = 0.43f;
 
-        static readonly float[] Once_ = { Hit }, Four_ = { 0.36f, 0.48f, 0.60f, 0.72f }, Down1_ = { Down_ }, Ram_ = { 0.20f, 0.36f, 0.52f, 0.68f }, Never_ = { };
-        static float[] Beats_(Drill d) => d switch { Drill.Burst => Four_, Drill.Leap => Down1_, Drill.Charge => Ram_, Drill.Lob => Never_, _ => Once_ };
+        static readonly float[] Once_ = { Hit }, Four_ = { 0.36f, 0.48f, 0.60f, 0.72f }, Down1_ = { Down_ }, Six_ = { 0.520f, 0.584f, 0.648f, 0.712f, 0.776f, 0.840f }, Ram_ = { 0.20f, 0.36f, 0.52f, 0.68f }, Never_ = { };
+        static float[] Beats_(Drill d) => d switch { Drill.Burst => Four_, Drill.Hold => Six_, Drill.Leap => Down1_, Drill.Charge => Ram_, Drill.Lob => Never_, _ => Once_ };
         static float Ends_(Drill d) => d == Drill.Leap ? Down_ : Stops_;
         /// <summary>Seconds.</summary>
-        float Length_ => drill switch { Drill.Burst => 0.95f, Drill.Butt => 0.56f, Drill.Lob => 0.72f, Drill.Leap => 1.05f, Drill.Charge => 0.95f, _ => Lasts(grip, attack) };
+        float Length_ => drill switch { Drill.Burst => 0.95f, Drill.Butt => 0.56f, Drill.Lob => 0.72f, Drill.Leap => 1.05f, Drill.Charge => 0.95f, Drill.Hold => 2.5f, _ => Lasts(grip, attack) };
         /// <summary>From when on the next one may follow.</summary>
-        float Free_ => drill switch { Drill.None => 0.56f, Drill.Butt => 0.62f, Drill.Leap => 0.76f, Drill.Lob => 0.70f, _ => 0.82f };
+        float Free_ => drill switch { Drill.None => 0.56f, Drill.Butt => 0.62f, Drill.Leap => 0.76f, Drill.Lob => 0.70f, Drill.Hold => 0.92f, _ => 0.82f };
         /// <summary>Out of a leap or a charge nobody rolls away.</summary>
         bool Bound_ => attack >= 0 && drill is Drill.Leap or Drill.Charge && attackTime < Ends_(drill);
 
@@ -80,6 +91,12 @@ namespace Nostravector
             attackTime = 0f; beat = 0; combo = 0;
             Blows++;
         }
+
+        /// <summary>It is done with a rifle at the shoulder, like any other shot.</summary>
+        bool Levelled => drill is Drill.None or Drill.Burst || drill == Drill.Hold && attackTime >= Opens;
+        /// <summary>When the last round went, for the kick of it, and from when on the rifle comes down.</summary>
+        float Went => beat > 0 && drill == Drill.Burst ? Four_[beat - 1] : beat > 0 && drill == Drill.Hold ? Six_[beat - 1] : Hit;
+        float Lowers => drill == Drill.Burst ? 0.84f : drill == Drill.Hold ? 0.90f : 0.68f;
 
         /// <summary>What the body does, laid over the pose.</summary>
         /// <returns>How much of it there is.</returns>
@@ -132,6 +149,18 @@ namespace Nostravector
                     both = 0f;
                     struck = Pointing(Vector3.Slerp(new Vector3(-0.40f, 0.10f, 0.91f), new Vector3(0.62f, 0.20f, 0.76f), lands).normalized);
                     return Part(0f, 0.06f) * (1f - Part(0.74f, 1f));
+                }
+                case Drill.Hold:
+                {
+                    // Arms crossed, chin up, and as if there were all the time in the world
+                    float hum = Mathf.Sin(Time.time * 31f) * 0.8f * Part(0.10f, Shuts);
+                    both = 0f;
+                    Lay(Hips, -2f); Lay(Chest, -5f + hum); Lay(Head_, -7f);
+                    Lay(ArmL, -36f, 16f, 0f); Lay(ForearmL, -80f, 30f, 0f);
+                    Lay(ArmR, -32f, -16f, 0f); Lay(ForearmR, -84f, -30f, 0f);
+                    Lay(ThighL, -4f, 0f, -7f); Lay(ShinL, 5f); Lay(FootL, 0f); Lay(ThighR, -2f, 0f, 7f); Lay(ShinR, 5f); Lay(FootR, 0f);
+                    struck = Pointing(new Vector3(-0.50f, 0.60f, 0.62f).normalized);
+                    return Part(0f, 0.09f);
                 }
                 default:
                 {

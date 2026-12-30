@@ -138,13 +138,13 @@ namespace Nostravector
             walker.poised = fights && !bout.Over;
             walker.guarding = keys.guard && ground && able;
             wished = keys.fired ? 0.30f : wished - dt;
-            if (able && Lobs_(keys)) wished = 0f;
+            if (able && (Lobs_(keys) || Folds_(keys))) wished = 0f;
             // For ore the pickaxe comes out by itself
             if (wished > 0f && !fights && !swims && !walker.Attacking) camping?.Ready();
             if (ground)
             {
                 if (bout.Down) way = Vector2.zero;
-                if (walker.Attacking) way *= 0.25f;
+                if (walker.Attacking) way *= walker.Folded ? 0f : 0.25f;
                 dodged = keys.dodge || keys.jump && (fights || Battles) ? 0.22f : dodged - dt;
                 if (dodged > 0f && able && walker.Nimble)
                 {
@@ -178,7 +178,7 @@ namespace Nostravector
             }
 
             // A rifle looks where it is going to shoot
-            if (walker.Grip == Grip.Rifle && walker.Attacking && !fights && aims.HasValue && !walker.Dodging && !walker.Carried) face = aims;
+            if (walker.Grip == Grip.Rifle && walker.Attacking && (!fights || walker.Drill == Drill.Hold) && aims.HasValue && !walker.Dodging && !walker.Carried) face = aims;
             float top = swims ? sprint ? Explorer.SwimSprint : Explorer.SwimPace
                 : airborne ? power > 0.2f ? sprint ? Explorer.JetSprint : Explorer.Jet : Mathf.Max(going.magnitude, 3.4f)
                 : sprint ? Explorer.Sprint : keys.stroll ? Explorer.Stroll : Explorer.Run;

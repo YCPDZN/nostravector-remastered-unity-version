@@ -29,6 +29,7 @@ namespace Nostravector
             new Hint_ { number = 6, text = "In a hurry? Don\u2019t go around them. Go through them. Shoulder first.", shows = "charge", wide = true },
             new Hint_ { number = 7, text = "And when they think they\u2019ve got room, you take it away from them.", shows = "leap", wide = true },
             new Hint_ { number = 8, text = "Ha! Fifty-eight years old. My knees are going to hate me for that." },
+            new Hint_ { number = 12, text = "This one\u2019s my favourite. Cross your arms, let it hum, and nobody goes anywhere.", shows = "arms", wide = true },
             new Hint_ { number = 9, text = "It throws grenades, too. Not in here, obviously." },
             new Hint_ { number = 10, text = "I taught Croxian all of this, you know. He still drops his shoulder too early." },
             new Hint_ { number = 11, text = "Here. It\u2019s yours again. Bring it back in one piece. And yourself.", shows = "gives" }
@@ -86,6 +87,7 @@ namespace Nostravector
             walker.headYaw = walker.headPitch = walker.hunch = 0f;
             Attends(false);
             save.station.orionTaught = true;
+            if (!save.growth.told.Contains("orion.arms")) save.growth.told.Add("orion.arms");
             Musters();
             Onto_(was, "lift");
             feet = decks.Inside(was, at, 0.4f);
@@ -95,8 +97,8 @@ namespace Nostravector
             shade_ = null; black = 0f;
             Sound(thud, 0.8f, 0.6f);
             ui.Notice("THE CARAPACE RIFLE", "THE MASCAR WAY", 11f, Mobile.On
-                ? "Three quick shots: a burst  \u00b7  Hold: leap onto them  \u00b7  Sprint and shoot: charge  \u00b7  Guard and shoot: a grenade  \u00b7  Up close: the butt"
-                : "Three quick clicks: a burst  \u00b7  Hold: leap onto them  \u00b7  Sprint and click: charge  \u00b7  R: a grenade  \u00b7  Up close: the butt");
+                ? "Three quick shots: burst  \u00b7  Hold: leap  \u00b7  Sprint and shoot: charge  \u00b7  Up close: the butt  \u00b7  Guard and shoot: grenade  \u00b7  Guard and use: cross your arms"
+                : "Three quick clicks: burst  \u00b7  Hold: leap  \u00b7  Sprint and click: charge  \u00b7  Up close: the butt  \u00b7  R: grenade  \u00b7  Z: cross your arms");
         }
 
         /// <summary>The two of them on the deck with the most room, and nobody else.</summary>
@@ -173,6 +175,9 @@ namespace Nostravector
                     break;
                 case "butt": a.Drills(Drill.Butt); Sound(swing, 0.5f, 0.85f); break;
                 case "charge": a.Drills(Drill.Charge); Sound(swing, 0.7f, 0.5f); break;
+                case "arms":
+                    if (a.Drills(Drill.Hold)) Stasis.Rolls(inside, () => a.ground, p => { var h = new Vector3(0f, 1.2f, 0f); return decks != null ? Vector3.Lerp(a.ground, p, decks.Sees(deck, a.ground + h, p + h)) : p; }, () => a != null ? a.Ring : -1f);
+                    break;
                 case "leap":
                     a.spring = 3.6f;
                     a.holding = true;
@@ -224,6 +229,7 @@ namespace Nostravector
             a.headPitch = talks ? 2.4f * Mathf.Sin(Time.time * 5.7f) : 0f;
             a.ground = o.at; a.yaw = o.yaw;
             a.Pose(dt);
+            if (a.Closed) { Stasis.Closes(inside, false); jolted = Mathf.Max(jolted, 0.5f); }
             if (a.Struck)
             {
                 if (a.Shoots)

@@ -5,8 +5,8 @@ namespace Nostravector
     /// <summary>Orion's way with the carapace rifle on Earth: the same moves on the same keys as in space (Characters/Drill.cs, Space/SpaceRifle.cs).</summary>
     public partial class FrontierDirector
     {
-        /// <summary>Which way a leap or a charge carries them, which way they run, and when the next grenade is ready.</summary>
-        float carries, reloaded;
+        /// <summary>Which way a leap or a charge carries them, which way they run, and when the next grenade is ready and their arms can be crossed again.</summary>
+        float carries, reloaded, refolded;
         Vector2 runsTo;
         Drill doing_;
 
@@ -50,6 +50,36 @@ namespace Nostravector
             return true;
         }
 
+        /// <summary>Z: their arms crossed, and a ring that rolls out.</summary>
+        bool Folds(Keys keys)
+        {
+            var body = player.actor;
+            if (!body.drilled || !keys.arms || camp.Building || Time.time < refolded || !body.Drills(Drill.Hold)) return false;
+            refolded = Time.time + Stasis.Again;
+            bout.Spend(16f);
+            Stasis.Rolls(body.transform.parent, () => body.ground, p =>
+            {
+                float high = Mathf.Max(planet.Height(p.x, p.z), Planet.SeaLevel(p.x, p.z));
+                // On a roof or a floor it stays on that
+                return new Vector3(p.x, Mathf.Abs(high - player.at.y) > 5f ? player.at.y : high, p.z);
+            }, () => body != null ? body.Ring : -1f);
+            return true;
+        }
+
+        /// <summary>The ring closes. Without anybody inside it the arms come down again.</summary>
+        void Catches()
+        {
+            var body = player.actor;
+            var under = body.transform.parent;
+            var held = bout.Binds(player.at, Stasis.Wide, Stasis.Holds);
+            foreach (var one in held) Stasis.Binds(under, one, Stasis.Holds);
+            Stasis.Closes(under, held.Count > 0);
+            shake = Mathf.Max(shake, held.Count > 0 ? 0.6f : 0.3f);
+            if (held.Count > 0) return;
+            refolded = Time.time + Stasis.Sooner;
+            body.Lets_go();
+        }
+
         /// <summary>What comes down with them, and what leaves their hand.</summary>
         void Recoils()
         {
@@ -60,6 +90,7 @@ namespace Nostravector
                 Shell.Stamp(body.transform.parent, body.ground, Brood.Hunting, PrologueActor.Stamps);
                 shake = Mathf.Max(shake, 0.9f);
             }
+            if (body.Closed) Catches();
             if (!body.Thrown) return;
             float far = body.spring ?? 8f;
             var way = Ahead(carries) * far;

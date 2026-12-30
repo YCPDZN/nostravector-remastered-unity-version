@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -13,8 +14,10 @@ namespace Nostravector
         Vector3? aimedAt;
         /// <summary>Which way a leap or a charge carries them.</summary>
         float rushes;
-        /// <summary>When the next grenade is ready.</summary>
-        float loaded_;
+        /// <summary>When the next grenade is ready, when they can cross their arms again, and until when a lord of a mountain or a siege is held.</summary>
+        float loaded_, crossed_, stilled;
+        /// <summary>Seconds of peace, before they are told something.</summary>
+        float peace_;
         Drill does_;
 
         /// <summary>Every frame on foot, before anything is begun.</summary>
@@ -23,7 +26,15 @@ namespace Nostravector
             bool knows = save.station.orionTaught && walker.Grip == Grip.Rifle && quarrel == null && lesson == null;
             walker.drilled = knows;
             if (!knows) { walker.spring = null; does_ = Drill.None; return; }
-            if (!walker.Attacking || walker.Charging) Lines_up();
+            // While the six rounds go out they can look from one to the next
+            if (!walker.Attacking || walker.Charging || walker.Drill == Drill.Hold) Lines_up();
+            peace_ = scripted || attends || bout.On || brood != null || talkingTo != null ? 0f : peace_ + Time.deltaTime;
+            if (peace_ > 5f && !save.growth.told.Contains("orion.arms"))
+            {
+                // Whoever had his lesson before there was this one
+                save.growth.told.Add("orion.arms");
+                ui.Notice("ONE MORE FROM ORION", "CROSS YOUR ARMS", 8f, (Mobile.On ? "Guard and use" : "Z") + ": whoever is around you cannot move, and six rounds go into them");
+            }
             float far = aimedAt is Vector3 at ? (Flat(at) - Flat(feet)).magnitude : float.MaxValue;
             walker.spring = !airborne && !swims && far < PrologueActor.Springs ? far : (float?)null;
             walker.headroom = (decks != null ? decks.Roof(deck, feet) : cave != null ? cave.Roof(feet.x, feet.z) : 12f) - 1.95f;
@@ -59,6 +70,75 @@ namespace Nostravector
             return true;
         }
 
+        /// <summary>Z: their arms crossed, and a ring that rolls out.</summary>
+        bool Folds_(Keys keys)
+        {
+            if (!walker.drilled || !keys.arms || Building || airborne || swims) return false;
+            if (Time.time < crossed_) { Sound(beep, 0.2f, 0.6f); return false; }
+            if (!walker.Drills(Drill.Hold)) return false;
+            crossed_ = Time.time + Stasis.Again;
+            if (bout.On) bout.Spend(16f);
+            var by = walker;
+            Stasis.Rolls(by.transform.parent, () => by.ground, Lies_, () => by != null ? by.Ring : -1f);
+            return true;
+        }
+
+        /// <summary>Where the ring lies: on the ground, and no further than the wall.</summary>
+        Vector3 Lies_(Vector3 p)
+        {
+            var high = new Vector3(0f, 1.2f, 0f);
+            if (decks != null) return Vector3.Lerp(feet, p, decks.Sees(deck, feet + high, p + high));
+            if (cave != null) return cave.Inside(p, 0.1f);
+            return doing == Doing.Ashore ? Footed(p, feet.y + 3f).at : p;
+        }
+
+        /// <summary>The ring closes. Whoever is inside it stands still, and if there is nobody the arms come down again.</summary>
+        void Catches_()
+        {
+            var held = new List<Func<Vector3?>>();
+            if (bout.On) held.AddRange(bout.Binds(feet, Stasis.Wide, Stasis.Holds));
+            else if (!scripted && !attends)
+            {
+                if (brood != null) held.AddRange(brood.Binds(feet, Stasis.Wide, Stasis.Holds, Stasis.Hard));
+                else if (cave != null)
+                {
+                    if (beasts != null) held.AddRange(beasts.Binds(feet, Stasis.Wide, Stasis.Holds, Stasis.Hard));
+                    if (Stills_him() is Func<Vector3?> him) held.Add(him);
+                }
+            }
+            var under = walker.transform.parent;
+            foreach (var one in held) Stasis.Binds(under, one, Stasis.Holds);
+            Stasis.Closes(under, held.Count > 0);
+            jolted = Mathf.Max(jolted, held.Count > 0 ? 0.7f : 0.3f);
+            if (held.Count > 0) return;
+            crossed_ = Time.time + Stasis.Sooner;
+            walker.Lets_go();
+        }
+
+        /// <summary>The lord of the place, if he is near enough and has both feet on the ground. He is held for less long than anybody else.</summary>
+        Func<Vector3?> Stills_him()
+        {
+            if (!Fights) return null;
+            bool Near_(Vector3 at) => (Flat(at) - Flat(feet)).magnitude < Stasis.Wide && cave.Sees(feet, at);
+            if (pont != null)
+            {
+                var p = pont;
+                if (!p.fights || p.does is Pont.Does.Waits or Pont.Does.Howls or Pont.Does.Kneels or Pont.Does.Blinks || p.up > 1.6f || !Near_(p.at)) return null;
+                Stills();
+                p.up = 0f; p.actor.Calm(); p.actor.Reel(Stasis.Hard);
+                Rest_(Stasis.Hard);
+                stilled = Time.time + Stasis.Hard;
+                return () => pont == p && p.does == Pont.Does.Rests && Time.time < stilled ? inside.TransformPoint(p.at) : (Vector3?)null;
+            }
+            if (khaz == null || threw || khaz.does is Khaz.Does.Sits or Khaz.Does.Waits or Khaz.Does.Calls or Khaz.Does.Kneels || khaz.up > 1.6f || !Near_(khaz.at)) return null;
+            var k = khaz;
+            where.Hide(); glare.Hide();
+            k.up = 0f; k.actor.hunch = 0f; k.actor.leftArm.much = k.actor.rightArm.much = 0f; k.actor.Calm(); k.actor.Reel(Stasis.Hard);
+            k.Set(Khaz.Does.Rests); k.next = Stasis.Hard;
+            stilled = Time.time + Stasis.Hard;
+            return () => khaz == k && k.does == Khaz.Does.Rests && Time.time < stilled ? inside.TransformPoint(k.at) : (Vector3?)null;
+        }
+
         /// <summary>After they have moved: what comes down with them, and what leaves their hand.</summary>
         void Feels_()
         {
@@ -68,6 +148,7 @@ namespace Nostravector
                 Shell.Stamp(walker.transform.parent, walker.ground, Brood.Hunting, PrologueActor.Stamps);
                 jolted = Mathf.Max(jolted, 0.9f);
             }
+            if (walker.Closed) Catches_();
             if (walker.Struck && walker.Shoots) jolted = Mathf.Max(jolted, 0.12f);
             if (!walker.Thrown) return;
             var from = walker.PalmOf("L", new Vector3(0f, -0.6f, 0f));

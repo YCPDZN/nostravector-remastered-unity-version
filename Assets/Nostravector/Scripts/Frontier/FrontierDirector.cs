@@ -412,7 +412,7 @@ namespace Nostravector
         struct Keys
         {
             public Vector2 move, turn;
-            public bool sprint, stroll, jump, hold, use, attack, map, craft, build, rotate, remove, orders, align, phone, guild, home, make;
+            public bool sprint, stroll, jump, hold, use, attack, map, craft, build, rotate, remove, orders, align, phone, guild, home, make, arms;
             /// <summary>One of the orders by its number, from 1. 0 for none.</summary>
             public int order;
             /// <summary>1 to share with a companion, -1 to threaten them.</summary>
@@ -632,6 +632,7 @@ namespace Nostravector
                 k.skip = keys.rKey.wasPressedThisFrame;
                 k.swap = k.tune ? 1 : 0;
                 k.draw = keys.fKey.isPressed;
+                k.arms = keys.zKey.wasPressedThisFrame;
                 k.dodge = keys.vKey.wasPressedThisFrame;
                 k.matter = keys.tKey.wasPressedThisFrame ? 1 : 0;
                 k.orders = keys.gKey.wasPressedThisFrame;
@@ -726,6 +727,8 @@ namespace Nostravector
                 k.rotate |= planning[2].Pressed;
                 k.remove |= planning[3].Pressed;
             }
+            // Without a keyboard: the guard, and the button to use something
+            if (k.guard && k.use && !camp.Building && !camp.Driving && player.actor.drilled) { k.arms = true; k.use = false; }
             k.move = Vector2.ClampMagnitude(k.move, 1f);
             return k;
         }

@@ -38,6 +38,8 @@ namespace Nostravector
             public float act, circle, around, wards;
             public int seen, chain, number;
             public bool sharp, down;
+            /// <summary>Seconds for which they cannot move.</summary>
+            public float bound;
             public Vector2 aside;
         }
 
@@ -405,6 +407,22 @@ namespace Nostravector
 
         void Slow(float seconds, float to) { slowFor = seconds; slowTo = to; }
 
+        /// <summary>Whoever is that near and on their feet cannot move for so many seconds.</summary>
+        /// <returns>Where each of them stands, for as long as it lasts for them.</returns>
+        public List<Func<Vector3?>> Binds(Vector3 at, float wide, float seconds)
+        {
+            var held = new List<Func<Vector3?>>();
+            if (stage != Stage.Fight) return held;
+            foreach (var r in rivals)
+            {
+                if (r.down || Flat(r.foe.At - at).magnitude > wide || Mathf.Abs(r.foe.At.y - at.y) > 4f) continue;
+                r.bound = seconds;
+                r.body.Reel(seconds);
+                held.Add(() => On && !r.down && r.bound > 0f && r.foe.Here ? r.foe.At : (Vector3?)null);
+            }
+            return held;
+        }
+
         /// <summary>Something of the player's went off there. It takes no notice of a guard.</summary>
         public bool Blast(Vector3 at, float wide, float force)
         {
@@ -453,7 +471,7 @@ namespace Nostravector
             Vector3 from = mine ? player.at : foe.At, to = mine ? foe.At : player.at;
             float heading = mine ? player.heading : foe.Heading, facing = mine ? foe.Heading : player.heading;
             var way = Way(from, to);
-            if (Far(r) > (by.body.Drill is Drill.None or Drill.Burst ? Range(by.body.Grip) : 1.9f + by.body.Reaches) || Mathf.Abs(from.y - to.y) > 1.7f || Mathf.Abs(Mathf.DeltaAngle(heading, Angle(way))) > by.body.Sweeps) return;
+            if (Far(r) > (by.body.Drill is Drill.None or Drill.Burst or Drill.Hold ? Range(by.body.Grip) : 1.9f + by.body.Reaches) || Mathf.Abs(from.y - to.y) > 1.7f || Mathf.Abs(Mathf.DeltaAngle(heading, Angle(way))) > by.body.Sweeps) return;
             if (!mine) { if (spared > 0f) return; last = r; }
             if (on.body.Untouchable)
             {
@@ -591,6 +609,16 @@ namespace Nostravector
 
             if (stage == Stage.Over || r.down) { b.guarding = false; if (b.Shaken) { go = -way * rush; dash = rush > 0f; } }
             else if (stage == Stage.Ready) go = way * Mathf.Clamp((far - 3.4f) * 2f, -2.2f, wild ? 5.4f : 2.2f);
+            else if (r.bound > 0f)
+            {
+                // They only sway where they stand
+                r.bound -= dt;
+                b.guarding = b.holding = r.sharp = false;
+                r.wards = r.chain = 0;
+                r.act = Mathf.Max(r.act, 0.5f);
+                r.seen = me.body.Blows;
+                if (!b.Shaken) b.Reel(Mathf.Max(r.bound, 0.3f));
+            }
             else if (b.Dodging) { go = r.aside * rush; dash = true; if (b.Rolling) face = Angle(r.aside); }
             else if (b.Shaken) { b.guarding = false; go = -way * rush; dash = rush > 0f; r.chain = 0; }
             else
