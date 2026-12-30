@@ -1,6 +1,6 @@
 # ORIONTAUGHTME: the carapace rifle with Orion's way of fighting
 
-**Built on 29 December 2026.** What is left are the recordings of the lesson, and whatever the user wants changed after playing it.
+**Built on 29 December 2026.** His twelve lines were recorded on 30 December and are in. What is left is whatever the user wants changed after playing it.
 
 ## What the user has decided
 
@@ -30,9 +30,9 @@ Without the lesson the rifle is what it was. The numbers are in `Characters/Dril
 - `Space/SpaceLesson.cs`: the scene (`StationProgress.orionTaught`). It comes 7 seconds after they go aboard, or 11 after they wake from Zark's nightmare, if Orion is aboard.
 - To look at it: Tools > Nostravector > MC Irie's plan > Orion and the rifle. Tests: `sim3.dll rifle`.
 
-## Lines to record
+## His lines
 
-As `Assets/Nostravector/Resources/Mascar/Lesson_1.mp3` to `Lesson_12.mp3`. Until then they are text.
+Recorded, as `Assets/Nostravector/Resources/Mascar/Lesson_1.mp3` to `Lesson_12.mp3`. Each move begins so many seconds into its line (`Hint_.at`), so that it falls on the right words.
 
 1. You look like you've seen the devil. Come here. This always helped me.
 2. That's a fine rifle. And you've been using it like a broom. Give it here.

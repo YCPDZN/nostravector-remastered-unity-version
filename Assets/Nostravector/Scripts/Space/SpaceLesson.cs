@@ -16,23 +16,25 @@ namespace Nostravector
             public string text, shows;
             public int number;
             public bool wide, nico;
+            /// <summary>Seconds into the line at which he does it, so that it falls on the right words.</summary>
+            public float at;
             public string Recording => "Mascar/Lesson_" + number;
         }
 
         public static readonly Hint_[] Lesson_ =
         {
             new Hint_ { number = 1, text = "You look like you\u2019ve seen the devil. Come here. This always helped me." },
-            new Hint_ { number = 2, text = "That\u2019s a fine rifle. And you\u2019ve been using it like a broom. Give it here.", shows = "takes" },
-            new Hint_ { number = 3, text = "Two shots to make them flinch. Then four more, while they\u2019re still flinching.", shows = "burst", wide = true },
+            new Hint_ { number = 2, text = "That\u2019s a fine rifle. And you\u2019ve been using it like a broom. Give it here.", shows = "takes", at = 4.35f },
+            new Hint_ { number = 3, text = "Two shots to make them flinch. Then four more, while they\u2019re still flinching.", shows = "burst", at = 1.45f, wide = true },
             new Hint_ { number = 4, text = "Nobody tells Nico about that wall.", nico = true },
-            new Hint_ { number = 5, text = "Someone gets too close? The other end works just as well.", shows = "butt", wide = true },
-            new Hint_ { number = 6, text = "In a hurry? Don\u2019t go around them. Go through them. Shoulder first.", shows = "charge", wide = true },
-            new Hint_ { number = 7, text = "And when they think they\u2019ve got room, you take it away from them.", shows = "leap", wide = true },
+            new Hint_ { number = 5, text = "Someone gets too close? The other end works just as well.", shows = "butt", at = 2.25f, wide = true },
+            new Hint_ { number = 6, text = "In a hurry? Don\u2019t go around them. Go through them. Shoulder first.", shows = "charge", at = 2.5f, wide = true },
+            new Hint_ { number = 7, text = "And when they think they\u2019ve got room, you take it away from them.", shows = "leap", at = 2.1f, wide = true },
             new Hint_ { number = 8, text = "Ha! Fifty-eight years old. My knees are going to hate me for that." },
-            new Hint_ { number = 12, text = "This one\u2019s my favourite. Cross your arms, let it hum, and nobody goes anywhere.", shows = "arms", wide = true },
+            new Hint_ { number = 12, text = "This one\u2019s my favourite. Cross your arms, let it hum, and nobody goes anywhere.", shows = "arms", at = 2.9f, wide = true },
             new Hint_ { number = 9, text = "It throws grenades, too. Not in here, obviously." },
             new Hint_ { number = 10, text = "I taught Croxian all of this, you know. He still drops his shoulder too early." },
-            new Hint_ { number = 11, text = "Here. It\u2019s yours again. Bring it back in one piece. And yourself.", shows = "gives" }
+            new Hint_ { number = 11, text = "Here. It\u2019s yours again. Bring it back in one piece. And yourself.", shows = "gives", at = 0.9f }
         };
 
         class Lesson
@@ -40,6 +42,8 @@ namespace Nostravector
             public Player_ orion, me;
             public Vector3 middle, along, across, home;
             public bool wide, wasWide, begun;
+            /// <summary>He is in the middle of a line, and has turned to where he will do it.</summary>
+            public bool says, turned;
             public float since, drill;
         }
         Lesson lesson;
@@ -72,8 +76,10 @@ namespace Nostravector
                 if (skipped_) break;
                 if (h.nico && !nico) continue;
                 l.wide = h.wide;
-                Coroutine shows = h.shows != null ? StartCoroutine(Shows_how(l, h.shows)) : null;
+                Coroutine shows = h.shows != null ? StartCoroutine(Shows_how(l, h.shows, h.at)) : null;
+                l.says = true;
                 yield return Speaks_(l.orion.name, l.orion.actor, h.text, h.Recording);
+                l.says = false;
                 // A move that has begun is seen to its end
                 for (float t = 0f; t < 4f && l.drill > 0f && !Skipped_(); t += Time.deltaTime) yield return null;
                 if (shows != null && skipped_) StopCoroutine(shows);
@@ -142,27 +148,31 @@ namespace Nostravector
         }
 
         /// <summary>What he does with it. "drill" says how long it still takes at most.</summary>
-        IEnumerator Shows_how(Lesson l, string what)
+        IEnumerator Shows_how(Lesson l, string what, float at)
         {
             var a = l.orion.actor;
             float ahead = Direction(Flat(l.along));
             IEnumerator Waits(float s) { for (float t = 0f; t < s; t += Time.deltaTime) yield return null; }
+            // As far as that into the line, or until somebody goes on to the next
+            IEnumerator Hears(float s) { yield return null; yield return null; while (lesson == l && l.says && heardFor < s) yield return null; }
             if (what == "takes")
             {
-                yield return Waits(3.2f);
+                yield return Hears(at);
                 if (lesson != l) yield break;
                 walker.Wield(null); a.Wield(Arms.ShellBreaker);
                 Sound(thud, 0.3f, 1.6f);
                 yield break;
             }
-            if (what == "gives") { yield return Waits(0.9f); if (lesson != l) yield break; a.Wield(null); walker.Wield(Arms.ShellBreaker); Sound(thud, 0.3f, 1.6f); yield break; }
-            l.drill = 6f;
+            if (what == "gives") { yield return Hears(at); if (lesson != l) yield break; a.Wield(null); walker.Wield(Arms.ShellBreaker); Sound(thud, 0.3f, 1.6f); yield break; }
+            l.drill = 9f; l.turned = false;
             // Back to where he began, and round to where there is room
             l.orion.goal = Flat(l.home - l.orion.at).magnitude > 0.3f ? l.home : (Vector3?)null;
-            while (lesson == l && l.orion.goal != null && l.drill > 3f) yield return null;
+            while (lesson == l && l.orion.goal != null && l.drill > 5.5f) yield return null;
             l.orion.goal = null;
-            l.orion.yaw = ahead;
-            yield return Waits(0.35f);
+            yield return Hears(at - 0.45f);
+            l.turned = true;
+            yield return Hears(at);
+            for (float t = 0f; t < 0.5f && lesson == l && Mathf.Abs(Mathf.DeltaAngle(l.orion.yaw, ahead)) > 2f; t += Time.deltaTime) yield return null;
             if (lesson != l) yield break;
             switch (what)
             {
@@ -170,7 +180,7 @@ namespace Nostravector
                     for (int i = 0; i < 3; i++)
                     {
                         while (lesson == l && !a.Attack() && l.drill > 0f) yield return null;
-                        yield return Waits(0.1f);
+                        yield return Waits(0.5f);
                     }
                     break;
                 case "butt": a.Drills(Drill.Butt); Sound(swing, 0.5f, 0.85f); break;
@@ -192,7 +202,7 @@ namespace Nostravector
             if (lesson != l) yield break;
             a.spring = null;
             yield return Waits(0.35f);
-            l.drill = 0f;
+            l.drill = 0f; l.turned = false;
         }
 
         void Taught_(float dt)
@@ -206,7 +216,7 @@ namespace Nostravector
             l.drill = Mathf.Max(0f, l.drill - dt);
             var o = l.orion;
             var a = o.actor;
-            float goes = 0f, want = l.drill > 0f ? Direction(Flat(l.along)) : Direction(Flat(l.me.at - o.at));
+            float goes = 0f, want = l.drill > 0f && l.turned ? Direction(Flat(l.along)) : Direction(Flat(l.me.at - o.at));
             if (o.goal is Vector3 goal)
             {
                 var to = Flat(goal - o.at);

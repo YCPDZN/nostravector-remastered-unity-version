@@ -15,7 +15,7 @@ The outline of the chapter comes from them.
 ## Keyword: ORIONTAUGHTME
 
 When the user writes **ORIONTAUGHTME**, it is about the carapace rifle with Orion Mascar's way of fighting. Read `ORIONTAUGHTME.md`: on `main`, or on
-the branch `archiostal` if it is not merged yet. It is built; what is left are the recordings of his lesson, and changes they want.
+the branch `archiostal` if it is not merged yet. It is built and his lesson is recorded; what is left are changes they want.
 
 ## How this user works
 
