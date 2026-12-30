@@ -31,7 +31,7 @@ namespace Nostravector
         {
             kin = kind;
             kinBones = bones;
-            kinSeed = Mathf.Repeat(GetInstanceID() * 0.137f, 7f);
+            kinSeed = UnityEngine.Random.value * 7f;
             armRest = new Quaternion[kind.arms.Count];
             // Arms are let down for walking about: in the creator they are where one likes to look at them
             for (int i = 0; i < kind.arms.Count; i++)
