@@ -53,7 +53,7 @@ namespace Nostravector
 
             name = new TextField { maxLength = 22, label = "Name" };
             name.AddToClassList("row"); name.AddToClassList("callsign");
-            name.style.width = 330f;
+            Narrow(name, "unity-base-field__input", Mobile.On ? 140f : 236f);
             name.SetValueWithoutNotify(kin.name);
             name.RegisterValueChangedCallback(e => { work.kin.name = e.newValue; if (e.newValue.Trim().Length > 0) work.did.Add("name"); });
 
@@ -78,7 +78,7 @@ namespace Nostravector
 
             // The tutorial, over the middle
             school.style.position = Position.Absolute;
-            school.style.top = 34f; school.style.left = Length.Percent(50f); school.style.width = 700f;
+            school.style.top = 34f; school.style.left = Length.Percent(50f); school.style.width = Mobile.On ? 440f : 700f;
             school.style.translate = new Translate(Length.Percent(-50f), 0f);
             school.style.backgroundColor = new Color(Palette.Hull.r, Palette.Hull.g, Palette.Hull.b, 0.94f);
             school.style.paddingLeft = school.style.paddingRight = 28f; school.style.paddingTop = 18f; school.style.paddingBottom = 12f;
@@ -109,7 +109,7 @@ namespace Nostravector
             e.style.position = Position.Absolute;
             e.style.top = 34f; e.style.bottom = 34f;
             if (left) e.style.left = 34f; else e.style.right = 34f;
-            e.style.width = left ? 430f : 390f;
+            e.style.width = Mobile.On ? left ? 300f : 250f : left ? 430f : 390f;
             e.style.backgroundColor = Panel;
             e.style.paddingLeft = e.style.paddingRight = 22f; e.style.paddingTop = e.style.paddingBottom = 18f;
             root.Add(e);
@@ -172,9 +172,9 @@ namespace Nostravector
             {
                 var part = p;
                 var tile = new VisualElement();
-                tile.style.width = 118f; tile.style.marginRight = 8f; tile.style.marginBottom = 10f;
+                tile.style.width = Mobile.On ? 78f : 118f; tile.style.marginRight = 8f; tile.style.marginBottom = 10f;
                 var image = new VisualElement { pickingMode = PickingMode.Ignore };
-                image.style.height = 112f;
+                image.style.height = Mobile.On ? 74f : 112f;
                 image.style.backgroundImage = Background.FromRenderTexture(stage.Thumb(part));
                 tile.Add(image);
                 var label = new Label(part.name) { pickingMode = PickingMode.Ignore };
@@ -295,10 +295,13 @@ namespace Nostravector
         void Slides(string label, Func<float> get, Action<float> set)
         {
             var s = new SliderRow(label, "", get, v => { if (Time.unscaledTime - slid > 0.7f) work.Mark(); slid = Time.unscaledTime; set(v); stage.Show(work, work.chosen); });
-            s.style.width = 340f;
+            Narrow(s, "row__control", Mobile.On ? 130f : 216f);
             rightSide.Add(s);
         }
         float slid = -9f;
+
+        /// <summary>The rows of the settings are made for a wider column.</summary>
+        static void Narrow(VisualElement row, string part, float wide) { if (row.Q(null, part) is VisualElement e) e.style.width = wide; }
 
         // ------------------------------------------------------------ the hand on the body
 
