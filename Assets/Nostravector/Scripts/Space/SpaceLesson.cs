@@ -6,7 +6,7 @@ namespace Nostravector
 {
     /// <summary>
     /// Chapter IV, aboard, after Lord Zark's nightmare: Orion Mascar takes the carapace rifle out of their hands and shows them how he uses one. From then on they
-    /// have his moves (Characters/Drill.cs). It takes an Orion who is still on their side: whoever killed his son never learns it. The words are new.
+    /// have his moves (Characters/Drill.cs). It takes an Orion who is still on their side: whoever killed his son never learns it. The words are new, and recorded.
     /// </summary>
     public partial class SpaceDirector
     {
