@@ -33,6 +33,8 @@ namespace Nostravector
         public static string Showing;
         /// <summary>The same for Tools > Nostravector.</summary>
         public const string PreviewFilm = Preview + ".Film";
+        /// <summary>Somebody who only looks wants to see it with Orion Mascar among the Catharsis.</summary>
+        public const string PreviewFallen = Preview + ".Fallen";
         /// <summary>The trial in the House of Commons, at the end of Chapter II.</summary>
         public const string Trial = "Trial";
         /// <summary>Thomas Hawthorne on Mars, once they have come out of Olympus Mons with Khazglar.</summary>
@@ -195,7 +197,10 @@ namespace Nostravector
             if (rehearsal && (save == null || save.look.species != whose)) save = new ExpeditionSave { look = new WandererLook { species = whose } };
             showing = Showing;
             Showing = null;
+            bool fallen = Era.OrionTaken(save);
 #if UNITY_EDITOR
+            fallen |= rehearsal && UnityEditor.SessionState.GetBool(PreviewFallen, false);
+            UnityEditor.SessionState.EraseBool(PreviewFallen);
             string shown = UnityEditor.SessionState.GetString(PreviewFilm, "");
             UnityEditor.SessionState.EraseString(PreviewFilm);
             if (rehearsal && shown.Length > 0) showing = shown;
@@ -205,7 +210,7 @@ namespace Nostravector
             if (file == null) { Leave(); return; }
             if (save.station?.nyrexia == true) file.Spares(Fate.Nyrexia);
             // What Orion Mascar says about Malia de Toro depends on whether she lives
-            file.Needs(id => id == "orion.taken" ? Era.OrionTaken(save) : save.party?.Exists(c => c.id == id) == true || rehearsal || Cutscenes.On && save.station?.company.Contains(id) == true);
+            file.Needs(id => id == "orion.taken" ? fallen : save.party?.Exists(c => c.id == id) == true || rehearsal || Cutscenes.On && save.station?.company.Contains(id) == true);
             if (showing == Grief) file.Spares(save.station?.chosenBadly.Contains(Fate.Malia) == true ? "malia.dead" : "malia.lives");
             Tells_two_years();
 
