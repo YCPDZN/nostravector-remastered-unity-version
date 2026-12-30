@@ -110,7 +110,8 @@ namespace Nostravector
             Snapshot();
             doing = Doing.Walks;
             Sound(thud, 0.7f, 0.6f);
-            ui.Notice("LORD ZARK", "HE WAITS FOR YOU ON CARAX", 6f, "To be continued");
+            ui.Notice("LORD ZARK", "HE WAITS FOR YOU ON CARAX", 6f, "");
+            StartCoroutine(Summons_(8f));
             StartCoroutine(Learns_(11f));
         }
 

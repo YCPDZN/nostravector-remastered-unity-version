@@ -2,7 +2,7 @@
 
 Written on 27 December 2026, and kept up to date part by part.
 
-What comes next is part 9, the return to Hak. Part 8 is done, with Zark's nightmare at its end. A second keyword, ORIONTAUGHTME, is for the rifle (`ORIONTAUGHTME.md`).
+What comes next is part 10, five species of their own (30 December: "we don't have the species creator in this game. we have to make a new one"). Part 9, the return to Hak, is done. A second keyword, ORIONTAUGHTME, is for the rifle (`ORIONTAUGHTME.md`).
 
 ## What the user has said
 
@@ -38,7 +38,7 @@ The names are the user's. "Browser" is `index.html` in `YCPDZN/nostravector-rema
 | 6 | Fighting Darius Ancin in the House of Commons, New London. **Done**: `Space/SpaceCommons.cs`, `Space/Commons.cs`, `Space/CommonsView.cs` | New. The place: browser, 21838 and 14395, and our own New London |
 | 7 | Finding the weapon in Ulmira I, the old capital of the Catharsis, and freeing the true Darius Ancin, who is held captive there. **Done**: `Space/Gaol.cs`, `Space/SpaceHold.cs`, `Space/Brood.cs`, `Crafting/Arms.cs` (`ShellBreaker`) | New. What the Catharsis say is the browser game’s |
 | 8 | The ship gets attacked. **Done**: `Space/SpaceBrood.cs`, then Zark's nightmare: `Space/SpaceZark.cs`, `Zark.json`, `NightmareZark.cs`, `BastionHall.cs` | Browser, 7715 (`shipClear`, retake the Jewel) and 32734 (Zark's nightmare after the brood) |
-| 9 | Return to Hak | Browser, 7715 (`hakMet`: Alphinos, on Aridaxx) |
+| 9 | Return to Hak. **Done**: `Space/SpacePalace.cs` (`station.hakPalace`) | Browser, 7715 and 29914 (`HAK4`, `HAK_UP`): Alphinos, on Aridaxx. The words and recordings are those |
 | 10 | Create 5 species | Browser, 20274 (uplift) |
 | 11 | Tamez | Browser, 32690, 29924, 29953: Tyrotaronus's house, and the night there |
 | 12 | Xonexi: 10 floors, and the next choice | Browser, 31601 (the outpost), 24105 (destroy it or take it) |

@@ -55,6 +55,7 @@ namespace Nostravector.EditorTools
         [UnityEditor.MenuItem(Plan_ + "Lord Zark\u2019s nightmare", false, 42)] static void PlanZark() => Watch("planzark");
         [UnityEditor.MenuItem(Plan_ + "Lord Zark\u2019s nightmare, with Orion dead", false, 42)] static void PlanZarkOrion() => Watch("planzarkorion");
         [UnityEditor.MenuItem(Plan_ + "Orion and the rifle", false, 43)] static void PlanLesson() => Watch("planlesson");
+        [UnityEditor.MenuItem(Plan_ + "Hak Chompjak in Alphinos", false, 44)] static void PlanHak() => Watch("planhak");
         static void Tries(int trial)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;

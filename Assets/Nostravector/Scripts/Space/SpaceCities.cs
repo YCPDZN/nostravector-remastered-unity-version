@@ -193,7 +193,8 @@ namespace Nostravector
             float free = m.style == Metropolis.Style.Imperial ? 6.6f : 2f;
             int along = Mathf.RoundToInt((m.reach - m.plaza) / 12f);
             for (int i = 0; i < along; i++) One(number++, (i % 2 == 0 ? -1f : 1f) * Mathf.Lerp(free, a - 5f, Residents.Hash(m.id + i)), m.plaza + 8f + i * 12f, 5f, null, null);
-            for (int i = 0; i < 14; i++) { float t = i / 14f * Mathf.PI * 2f, r = m.plaza - 8f; One(number++, Mathf.Sin(t) * r, Mathf.Cos(t) * r, 6f, null, null); }
+            // Before the gate of the palace there is only who belongs there
+            for (int i = m.style == Metropolis.Style.Imperial ? 1 : 0; i < 14; i++) { float t = i / 14f * Mathf.PI * 2f, r = m.plaza - 8f; One(number++, Mathf.Sin(t) * r, Mathf.Cos(t) * r, 6f, null, null); }
             for (int i = 0; i < 5; i++) One(number++, (i - 2) * 6f, m.reach + 22f + i % 2 * 7f, 5f, null, i == 2 ? "the master of the spaceport" : null);
         }
 
@@ -234,7 +235,7 @@ namespace Nostravector
 
         void City_(ref string offer, ref Action does)
         {
-            if (Strolls_in != null && Mouth_(ref offer, ref does)) return;
+            if (Strolls_in != null && (Mouth_(ref offer, ref does) || Palace_offers(ref offer, ref does))) return;
             if (offer != null || !(Strolls_in is Metropolis m) || !m.own || metroRoot == null || airborne) return;
             int n = 0;
             foreach (var p in m.Stalls())
@@ -252,14 +253,15 @@ namespace Nostravector
         void CityMark(Vector3 from)
         {
             var (m, b, far_) = GreatCity();
-            if (m == null || b != on || !m.own || far_ > 6000f || far_ < m.reach + 40f) return;
+            if (m == null || b != on || !m.own || far_ > 6000f || far_ < m.reach + 40f || ToPalace && m.id == Alphinos.City) return;
             var at = transform.rotation * (Vector3)(float3)(MiddleOf(m, b) - here);
             ui.Mark(view, at + transform.rotation * m.way * 60f, m.name.ToUpperInvariant(), Metres((at - from).magnitude), m.edge);
         }
         void CityMark(Action<double3, float, string, Color> mark)
         {
             var (m, b, far) = GreatCity();
-            if (m == null || !m.own) return;
+            // Where the story leads its mark says so, and one is enough
+            if (m == null || !m.own || ToPalace && m.id == Alphinos.City) return;
             bool seen = Vector3.Dot((Vector3)(float3)math.normalize(here - b.at), m.way) > b.radius / (float)math.length(here - b.at) * 0.96f;
             if (seen && far < 40000f) mark(MiddleOf(m, b), 0f, m.name, m.edge); else mark(b.at, b.radius, $"{b.world.name}  \u00b7  {m.name}", m.edge);
         }

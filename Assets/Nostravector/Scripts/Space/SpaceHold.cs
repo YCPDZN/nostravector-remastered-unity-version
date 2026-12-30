@@ -27,7 +27,7 @@ namespace Nostravector
             get
             {
                 var s = save.station;
-                if (s.jewelRetaken) return s.zarkDream ? "To be continued" : decks != null ? $"The {Ship.name} is yours  \u00b7  catch your breath" : $"Catch your breath aboard the {Ship.name}";
+                if (s.jewelRetaken) return s.zarkDream ? Palace_ : decks != null ? $"The {Ship.name} is yours  \u00b7  catch your breath" : $"Catch your breath aboard the {Ship.name}";
                 if (cave != null && cave.hold) return Holding;
                 if (Overrun) return decks != null ? brood != null && brood.Left > 0 ? $"Clear the Catharsis from the {Ship.name}  \u00b7  {brood.Left} on this deck" : "Take the lift to the next deck" : $"Get back aboard the {Ship.name}: the Catharsis are inside";
                 if (heavens.system.id != Gaol.System_) return "Jump to Ulmira Hollow: the weapon and the real Darius Ancin are on Ulmira I";

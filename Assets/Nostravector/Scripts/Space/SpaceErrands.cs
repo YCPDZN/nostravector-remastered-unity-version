@@ -96,6 +96,7 @@ namespace Nostravector
         void Settles(Heavens.Body b)
         {
             if (b != null && b == Janira && ToAudience && !(save.station.hakBack && save.station.karrVision)) StartCoroutine(Welcomes());
+            if (b != null && b.world.id == Alphinos.World && ToPalace) StartCoroutine(Awaited_());
             if (b != Moon || !Warned) return;
             // In front of her and off to the side where they come out, wherever it is most level
             var way = Vector3.zero;
@@ -205,6 +206,7 @@ namespace Nostravector
             }
             else if (bunker != null) { if (ToSilas) Puts("silas", bunker, Caloris.HisPlace, 0f, true, CompanionFile.Get("silas").Look(catalog)); }
             else if (city != null) Citizens();
+            else if (metroRoot != null) Holds_court();
             else if (court != null && (court.position - feet).sqrMagnitude < 200f * 200f)
             {
                 bool put = ToEris && Puts("nyrexia", court, new Vector3(3.4f, 0f, -26f), 0f, true, CompanionFile.Get("nyrexia").Look(catalog), "weapon.spear.eris")
@@ -248,6 +250,7 @@ namespace Nostravector
             CityMark(from);
             BunkerMark(from);
             HoldMark(from);
+            PalaceMark(from);
             FortMark(from);
             PostMark(from);
             if (on == Eris && Warned)
@@ -436,6 +439,8 @@ namespace Nostravector
                 6 => (f.actor.ground + dir * (2.3f + 0.06f * t) - side * 0.9f + new Vector3(0f, 0.95f, 0f), face - new Vector3(0f, 0.05f, 0f), 44f),
                 7 => (f.actor.ground + dir * (2.4f - 0.03f * t) - side * 1.0f + new Vector3(0f, 0.75f, 0f), f.actor.ground + new Vector3(0f, 0.95f, 0f), 40f),
                 8 => (f.actor.ground + dir * (6.4f + 0.10f * t) + side * 2.6f + new Vector3(0f, 0.8f, 0f), f.actor.ground + new Vector3(0f, 4.4f, 0f), 58f),
+                // Before the gate of the palace, small, with all of it over them
+                9 => (f.actor.ground + dir * (10.5f - 0.18f * t) - side * 3.1f + new Vector3(0f, 1.1f, 0f), f.actor.ground + new Vector3(0f, 5.2f, 0f), 60f),
                 3 => (face - dir * 1.5f - side * (0.95f - 0.02f * t) + new Vector3(0f, 0.22f, 0f), me_ - new Vector3(0f, 0.1f, 0f), 40f),
                 _ => (feet + dir * (9f - 0.25f * t) - side * 3.2f + new Vector3(0f, 0.9f, 0f), f.actor.ground + new Vector3(0f, 13f, 0f), 66f)
             };
