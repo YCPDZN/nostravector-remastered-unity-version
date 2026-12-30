@@ -72,7 +72,7 @@ namespace Nostravector
                 var off = to - from;
                 float far = off.magnitude;
                 if (far < 0.07f) to = from + (far > 1e-4f ? off / far : Vector3.forward * dir) * 0.07f;
-                if (far > 0.40f && s.Count < Kin.MostKnots)
+                if (far > 0.50f && s.Count < Kin.MostKnots)
                 {
                     // Another bead between them. What sat in between stays where it was
                     var mid = Vector3.Lerp(from, to, 0.5f);

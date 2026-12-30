@@ -133,14 +133,14 @@ namespace Nostravector
             if (Current is Resident r)
             {
                 var now = DateTime.UtcNow;
-                Text(pageRoot, $"{r.alignment} {r.look.species}. Lives in this world and can never be played again.", "file__title");
+                Text(pageRoot, $"{r.alignment} {r.look.People}. Lives in this world and can never be played again.", "file__title");
                 facts.Add(("Level", Residents.Level(r, now).ToString()));
                 var lives = new ResidentLives(save.residents, save.works, save.guild);
                 facts.Add(("Right now", lives.Words(r, now)));
                 var friends = lives.Friends(r, now);
                 facts.Add(("Friends", friends.Count > 0 ? string.Join(", ", friends.Select(f => Speech.Name(f.look.callsign))) : "Nobody yet"));
                 facts.Add(("In the world", Ago(Residents.Away(r, now))));
-                facts.Add(("From", Residents.Homeworld(r.look.species)));
+                facts.Add(("From", r.look.Made ? "A world that is not on any map" : Residents.Homeworld(r.look.species)));
                 facts.Add(("Personality", new Personality(r).Summary));
                 Facts(facts);
                 Page("PERSONALITY", "How they talk, what they love and whose side they are on.", () => Sending(r));

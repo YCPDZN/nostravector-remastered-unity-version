@@ -23,6 +23,8 @@ namespace Nostravector
         public bool Flaps => kin != null && kin.joints.ContainsKey("Flap");
         /// <summary>For stages that go on while time stands still.</summary>
         [NonSerialized] public float ownClock = -1f;
+        /// <summary>Their mouth goes, without anything being said.</summary>
+        [NonSerialized] public bool talks;
         float Clock => ownClock >= 0f ? ownClock : Time.time;
 
         public void Take(WandererBody body, KinBody kind, Transform[] bones)
@@ -187,7 +189,7 @@ namespace Nostravector
             foreach (var j in Those("Eye")) kinBones[j.bone].localScale = new Vector3(1f, 1f - 0.92f * shut, 1f);
             foreach (var j in Those("Stalk")) kinBones[j.bone].localRotation = Quaternion.Euler(Mathf.Sin(t * 0.9f + j.side) * 9f, Mathf.Sin(t * 0.6f + j.side * 2f) * 14f, 0f);
 
-            float voice = body != null && body.SpeaksUntil > Time.time ? Mathf.Clamp01(0.25f + 0.55f * Mathf.Sin(t * 19f) * Mathf.Sin(t * 7.3f + 1f) + 0.35f * Mathf.Sin(t * 31f)) : 0f;
+            float voice = talks || body != null && body.SpeaksUntil > Time.time ? Mathf.Clamp01(0.25f + 0.55f * Mathf.Sin(t * 19f) * Mathf.Sin(t * 7.3f + 1f) + 0.35f * Mathf.Sin(t * 31f)) : 0f;
             float gape = Mathf.Max(voice, Mathf.Max(cheer * 0.7f, attack >= 0 ? Mathf.Sin(Mathf.Clamp01(attackTime) * Mathf.PI) : 0f));
             foreach (var j in Those("Jaw")) kinBones[j.bone].localRotation = Quaternion.Euler(gape * 24f, 0f, 0f);
             foreach (string s in Mandibles) foreach (var j in Those(s)) kinBones[j.bone].localRotation = Quaternion.Euler(0f, (s == "MandibleL" ? -1f : 1f) * (6f + gape * 26f + 3f * Mathf.Sin(t * 2.3f)), 0f);

@@ -49,7 +49,7 @@ namespace Nostravector
         {
             get
             {
-                if (save.station.hakPalace) return "To be continued  \u00b7  Hak Chompjak wants five new peoples";
+                if (save.station.hakPalace) return save.station.UpliftsLeft;
                 if (heavens.system.id != Alphinos.System_) return "Jump to Steca Prime: meet Hak Chompjak in Alphinos, on Aridaxx";
                 if (on == null || on.world.id != Alphinos.World) return "Land in Alphinos, on Aridaxx";
                 return Strolls_in != null ? "Meet Hak Chompjak at the gate of the palace, down the Boulevard" : "Fly to Alphinos: Hak Chompjak is waiting at the palace";
@@ -121,8 +121,9 @@ namespace Nostravector
             s.hakPalace = true;
             Told_("hakPalace", 300f);
             Sound(ping, 0.5f, 0.7f);
-            ui.Notice("MAIN QUEST COMPLETE", "YOU MET HAK CHOMPJAK IN ALPHINOS", 6.5f, "Five new peoples, and then he will talk about Carax. To be continued");
+            ui.Notice("MAIN QUEST COMPLETE", "YOU MET HAK CHOMPJAK IN ALPHINOS", 6.5f, "He wants five new peoples at your side, and then he will talk about Carax");
             Snapshot();
+            StartCoroutine(Tasks_(8f));
         }
 
         // ------------------------------------------------------------ on the glass

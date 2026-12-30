@@ -20,6 +20,9 @@ namespace Nostravector
         /// <summary>Its page was opened by its own key, so going back leads into the game.</summary>
         bool direct;
         bool Making => maker != null && maker.Open;
+        /// <summary>The species of this game, and the Species Creator.</summary>
+        readonly KinView kins;
+        bool Creating => kins != null && kins.Open;
         int changedAt = -10;
 
         public bool Open { get; private set; }
@@ -36,8 +39,10 @@ namespace Nostravector
         /// <param name="orders">Opens the orders for the companions, where they have no button on the glass.</param>
         /// <param name="diplomacy">Opens the page about the realms, wars and colonies, where there is one.</param>
         /// <param name="desk">For the page about residents, where there is one.</param>
+        /// <param name="species">The game, for the page about species where there is none about residents.</param>
+        /// <param name="raised">One of the species has been uplifted. Null where that cannot be done.</param>
         public PauseMenu(VisualElement root, Func<ExpeditionSave> current, Action resumed, Action leave, Action chart = null, Action phone = null, Action guild = null, Action home = null, Action orders = null,
-            ResidentDesk desk = null, Action diplomacy = null)
+            ResidentDesk desk = null, Action diplomacy = null, Func<ExpeditionSave> species = null, Action<Kin> raised = null)
         {
             this.resumed = resumed;
             // The style sheets may sit on the screen beside this rather than on the root above it.
@@ -57,6 +62,7 @@ namespace Nostravector
             if (home != null) Add("HOME AND RENT", () => { Close(); home(); });
             if (diplomacy != null) Add("DIPLOMACY", () => { Close(); diplomacy(); });
             if (desk != null) Add("RESIDENTS", () => ShowMaker());
+            if (desk != null || species != null) Add("SPECIES CREATOR", ShowKins);
             Add("SAVE GAME", () => { if (preview) Home(); else ShowSlots(SlotMode.Save); });
             saves = (MenuItem)lines[lines.Count - 1];
             Add("LOAD GAME", () => ShowSlots(SlotMode.Load));
@@ -71,6 +77,12 @@ namespace Nostravector
             cover.Add(list);
             cover.Add(slotsRoot);
             if (desk != null) maker = new ResidentMaker(cover, desk, FocusSoon, () => { AudioDirector.Instance?.Play(Cue.Launch); Close(); }, () => { if (direct) Close(); else ShowList(); });
+            if (desk != null || species != null)
+                kins = new KinView(cover, new KinDesk
+                {
+                    save = desk != null ? desk.save : species, keep = () => current(), raised = raised == null ? (Action<Kin>)null : kin => { Close(); raised(kin); },
+                    settle = maker == null ? (Action<WandererLook>)null : look => { direct = false; maker.Settle(look, ShowKins); }
+                }, FocusSoon, ShowList);
             cover.style.display = DisplayStyle.None;
             root.Add(cover);
 
@@ -81,6 +93,7 @@ namespace Nostravector
                 int step = e.direction == NavigationMoveEvent.Direction.Down || e.direction == NavigationMoveEvent.Direction.Next ? 1
                     : e.direction == NavigationMoveEvent.Direction.Up || e.direction == NavigationMoveEvent.Direction.Previous ? -1 : 0;
                 var at = cover.focusController.focusedElement as VisualElement;
+                if (Creating && (kins.Making || at is TextField && Typing_)) return;
                 if (Making)
                 {
                     if (maker.Typing(at)) return;
@@ -98,12 +111,15 @@ namespace Nostravector
             {
                 e.StopPropagation();
                 if (JustChanged) return;
-                if (Making) maker.Back(); else if (inSlots) ShowList(); else Close();
+                if (Creating) kins.Back(); else if (Making) maker.Back(); else if (inSlots) ShowList(); else Close();
             }, TrickleDown.TrickleDown);
             cover.RegisterCallback<FocusInEvent>(e => remembered = Making ? maker.Line(e.target as VisualElement) ?? remembered : e.target as VisualElement);
         }
 
-        List<VisualElement> Lines => Making ? maker.Lines : inSlots ? slots.Lines : lines;
+        /// <summary>A letter that also walks belongs into the name.</summary>
+        static bool Typing_ => UnityEngine.InputSystem.Keyboard.current is var k && k != null && (k.wKey.isPressed || k.aKey.isPressed || k.sKey.isPressed || k.dKey.isPressed);
+
+        List<VisualElement> Lines => Creating ? kins.Lines : Making ? maker.Lines : inSlots ? slots.Lines : lines;
 
         void Add(string text, Action chosen)
         {
@@ -171,6 +187,7 @@ namespace Nostravector
         {
             if (!Open) return;
             Open = false;
+            if (Creating) kins.Close();
             if (Making) maker.Close();
             changedAt = Time.frameCount;
             Time.timeScale = 1f;
@@ -194,6 +211,13 @@ namespace Nostravector
             list.style.display = DisplayStyle.Flex;
             slotsRoot.style.display = DisplayStyle.None;
             FocusSoon(from != null && lines.Contains(from) ? from : lines[0]);
+        }
+
+        void ShowKins()
+        {
+            direct = inSlots = false;
+            list.style.display = slotsRoot.style.display = DisplayStyle.None;
+            kins.Begin();
         }
 
         void ShowMaker(bool byKey = false)
@@ -223,7 +247,7 @@ namespace Nostravector
         /// <summary>Clicking beside the list drops the focus; this picks it up again.</summary>
         public void Tick()
         {
-            if (Open && !JustChanged && cover.panel != null && cover.focusController.focusedElement == null && remembered != null && !(Mobile.On && remembered is TextField)) remembered.Focus();
+            if (Open && !(Creating && kins.Making) && !JustChanged && cover.panel != null && cover.focusController.focusedElement == null && remembered != null && !(Mobile.On && remembered is TextField)) remembered.Focus();
         }
     }
 }

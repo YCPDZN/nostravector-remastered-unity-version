@@ -2,7 +2,7 @@
 
 Written on 27 December 2026, and kept up to date part by part.
 
-What comes next is part 10, five species of their own (30 December: "we don't have the species creator in this game. we have to make a new one"). Part 9, the return to Hak, is done. A second keyword, ORIONTAUGHTME, is for the rifle (`ORIONTAUGHTME.md`).
+What comes next is part 11, Tamez. Parts 9 and 10, the return to Hak and the five species, are done. A second keyword, ORIONTAUGHTME, is for the rifle (`ORIONTAUGHTME.md`).
 
 ## What the user has said
 
@@ -20,6 +20,7 @@ What comes next is part 10, five species of their own (30 December: "we don't ha
 - Part 6, in their words: after all three objectives, enter the House of Commons and fight Darius Ancin. He is level 35. While they battle him, he calls Federation soldiers to attack.
 - Part 7, in their words: "the weapon you are supposed to get are anti carapace weapons, remember when you couldn't hit the catharsis alien on the ship, that's why. you need to get a rifle, one of the best in the game". Sneak in, fight out. Nobody in particular fights them there: the Catharsis say that they ambushed the ship. The real Ancin leads the HFOS again as their puppet, and Nox Imperia is their puppet as well; both are called into the wars that they declare.
 - *The Catharsis Are Here* (`Music/Catharsis.mp3`) plays when they face Tajiri, Taravesh, Draven, the bosses of Xonexi or the Ancin of New London, and when residents ambush them for the Catharsis. Each new boss has to be added to `Theirs_()` in `SpaceBrood.cs`.
+- The Species Creator, in their words: it "would be inspired by the Spore Creature Creator, which this game has inspiration from"; it can be used "in any chapter (1-5) but not mandatory until chapter 4"; "the species can be turned into residents"; uplifted ones become crew, governors or puppet empires; and it has a tutorial, "as players who will play this may not understand what to do".
 - The Jewel of Archamus jumps further and gets more out of a warp cell than any other ship: 30,000 light years, 10,000 to a cell (`Decks.OfArchamus`, `ShipDesign.perCell`).
 
 - Who rules from where, in their words (`Diplomacy.Capital`, `Diplomacy.Seat`; `sim3.dll capitals` checks it): Grek: Carax, and Archiostal in IV and V, led by Archamus and Am-Grek together. Order: Archiostal, gone after the two years. Catharsis: Ulmira I, and after the two years the whole core is theirs, red on the map. Timpur: Timpur Prime. Erisian: Eris, except while Terra Imperia has it. Federation: Earth, then Mars, then landless, then Earth again once Hawthorne is dead, as a puppet of the Catharsis from Chapter IV on until the real Ancin is home. Terra Imperia: Mercury, or wherever Orion is. Nox Imperia: Venus, then Mercury. The realms count the two years as the beginning of Chapter IV (`Diplomacy.ChapterOf`, `Galaxy.Now`).
@@ -39,7 +40,7 @@ The names are the user's. "Browser" is `index.html` in `YCPDZN/nostravector-rema
 | 7 | Finding the weapon in Ulmira I, the old capital of the Catharsis, and freeing the true Darius Ancin, who is held captive there. **Done**: `Space/Gaol.cs`, `Space/SpaceHold.cs`, `Space/Brood.cs`, `Crafting/Arms.cs` (`ShellBreaker`) | New. What the Catharsis say is the browser game’s |
 | 8 | The ship gets attacked. **Done**: `Space/SpaceBrood.cs`, then Zark's nightmare: `Space/SpaceZark.cs`, `Zark.json`, `NightmareZark.cs`, `BastionHall.cs` | Browser, 7715 (`shipClear`, retake the Jewel) and 32734 (Zark's nightmare after the brood) |
 | 9 | Return to Hak. **Done**: `Space/SpacePalace.cs` (`station.hakPalace`) | Browser, 7715 and 29914 (`HAK4`, `HAK_UP`): Alphinos, on Aridaxx. The words and recordings are those |
-| 10 | Create 5 species | Browser, 20274 (uplift) |
+| 10 | Create 5 species. **Done**: `Kin/` (the Species Creator), `Kin/Uplifts.cs`, `Space/SpaceKin.cs`, `Frontier/FrontierKin.cs` (`station.uplifted`) | Browser, 20274 (uplift). The creator is new: "inspired by the Spore Creature Creator" |
 | 11 | Tamez | Browser, 32690, 29924, 29953: Tyrotaronus's house, and the night there |
 | 12 | Xonexi: 10 floors, and the next choice | Browser, 31601 (the outpost), 24105 (destroy it or take it) |
 | 13 | Siege of Ulmira I | New |

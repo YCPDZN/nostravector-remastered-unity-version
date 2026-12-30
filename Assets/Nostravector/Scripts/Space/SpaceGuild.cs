@@ -315,7 +315,7 @@ namespace Nostravector
             foreach (var r in Ours.People(save.residents).ToList())
             {
                 string id = r.id;
-                p.rows.Add(new CraftRow { label = Speech.Name(r.look.callsign), note = Ours.Follows(id) ? "with you" : "", about = $"Level {Residents.Level(r, now)}  \u00b7  {r.look.species}  \u00b7  {r.alignment}\n\n{lives.Words(r, now)}.\n\n{lives.Mind(r).Summary}", chosen = () => ShowMember(id) });
+                p.rows.Add(new CraftRow { label = Speech.Name(r.look.callsign), note = Ours.Follows(id) ? "with you" : "", about = $"Level {Residents.Level(r, now)}  \u00b7  {r.look.People}  \u00b7  {r.alignment}\n\n{lives.Words(r, now)}.\n\n{lives.Mind(r).Summary}", chosen = () => ShowMember(id) });
             }
             p.rows.Add(new CraftRow { label = "Invite a resident", note = Ours.Full ? "full" : "", dim = Ours.Full || save.residents.All(r => Ours.Has(r.id)), about = "Your residents join wherever they are. To invite anybody else, talk to them.", chosen = ShowInvitations });
             p.rows.Add(new CraftRow { heading = true, label = "THE GUILD" });
@@ -356,7 +356,7 @@ namespace Nostravector
             foreach (var r in save.residents.Where(r => !Ours.Has(r.id)).ToList())
             {
                 var one = r;
-                p.rows.Add(new CraftRow { label = Speech.Name(r.look.callsign), note = $"level {Residents.Level(r, now)}", about = $"{r.look.species}  \u00b7  {r.alignment}\n\n{lives.Words(r, now)}.\n\n{lives.Mind(r).Summary}", chosen = () => { Enrol(one); if (Ours.Full) OpenGuild(); else ShowInvitations(); } });
+                p.rows.Add(new CraftRow { label = Speech.Name(r.look.callsign), note = $"level {Residents.Level(r, now)}", about = $"{r.look.People}  \u00b7  {r.alignment}\n\n{lives.Words(r, now)}.\n\n{lives.Mind(r).Summary}", chosen = () => { Enrol(one); if (Ours.Full) OpenGuild(); else ShowInvitations(); } });
             }
             Sheet(Page.Guild, p);
         }

@@ -38,7 +38,19 @@ namespace Nostravector
             _ => save.residents.Exists(r => r.look.made.StartsWith("k1|" + kin.name + "|", StringComparison.Ordinal)) ? "Some of them live in this world" : "Only you know them"
         };
 
-        static void Becomes(Kin kin, Uplift path, string person) { kin.path = path; kin.person = person; }
+        static void Becomes(ExpeditionSave save, Kin kin, Uplift path, string person) { kin.path = path; kin.person = person; save.station.uplifted = Count(save); }
+
+        /// <summary>What is said when it has happened.</summary>
+        public static (string small, string big, string below) Tells(ExpeditionSave save, Kin kin)
+        {
+            string how = Open(save) && save.chapter == 4 ? $"{Mathf.Min(Count(save), Goal)} of {Goal} species uplifted" : $"The {kin.Called} have been uplifted";
+            return kin.path switch
+            {
+                Uplift.Crew => (kin.person.ToUpperInvariant(), "JOINS YOUR CREW", how),
+                Uplift.Governor => (kin.person.ToUpperInvariant(), "GOVERNS A WORLD FOR YOU", how),
+                _ => (save.space?.state?.founded?.Find(b => b.id == kin.id)?.name.ToUpperInvariant() ?? kin.Called, "AN EMPIRE RISES", $"Under {kin.person}, your puppet.  {how}")
+            };
+        }
 
         // ------------------------------------------------------------ crew
 
@@ -46,7 +58,7 @@ namespace Nostravector
         public static string Crew(ExpeditionSave save, Kin kin, string person)
         {
             if (kin.path != Uplift.None) return null;
-            Becomes(kin, Uplift.Crew, person);
+            Becomes(save, kin, Uplift.Crew, person);
             string id = Of + kin.id;
             if (!save.station.company.Contains(id)) save.station.company.Add(id);
             return id;
@@ -87,7 +99,7 @@ namespace Nostravector
         public static Resident Governor(ExpeditionSave save, Kin kin, string person, Dominion world)
         {
             if (kin.path != Uplift.None || world == null) return null;
-            Becomes(kin, Uplift.Governor, person);
+            Becomes(save, kin, Uplift.Governor, person);
             var r = Residents.Made(Person.NewId(), kin.Somebody(person.ToUpperInvariant()), Alignment.Hero, $"Governs a world for the wanderer who made the {kin.Called}", DateTime.UtcNow);
             save.residents.Add(r);
             new Diplomacy(save).Appoint(world, "res:" + r.id);
@@ -109,7 +121,7 @@ namespace Nostravector
             var (s, w) = Diplomacy.At(at);
             var d = new Diplomacy(save);
             if (kin.path != Uplift.None || !d.Free(s, w)) return null;
-            Becomes(kin, Uplift.Empire, leader);
+            Becomes(save, kin, Uplift.Empire, leader);
             Color.RGBToHSV(kin.skin, out float h, out float sat, out _);
             var born = new Born { id = kin.id, name = name, people = kin.Called, leader = leader, at = at, colour = Color.HSVToRGB(h, Mathf.Max(sat, 0.45f), 0.92f) };
             d.Raise(born);

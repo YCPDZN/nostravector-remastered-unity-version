@@ -71,7 +71,7 @@ namespace Nostravector
             if (r < 0.40f) return Say("muse", who, mind);
             if (r < 0.52f) return Finish(Pick("job." + mind.job), who, mind);
             if (r < 0.62f) return Finish(Pick("likes." + mind.likes[0]), who, mind);
-            if (r < 0.74f) return Finish(Pick("species." + who.look.species.ToString().ToLowerInvariant()), who, mind);
+            if (r < 0.74f) return Finish(Pick(who.look.Made ? "species.made" : "species." + who.look.species.ToString().ToLowerInvariant()), who, mind);
             if (r < 0.86f) return Say("wander", who, mind);
             return Finish(Pick(place != Residents.Antarctica ? "place.any" : r < 0.93f ? "place.antarctica" : "chapter.1"), who, mind);
         }
@@ -103,8 +103,8 @@ namespace Nostravector
                 "player" => Name(player),
                 "b" => Name(other ?? player),
                 "name" => Name(who.look.callsign),
-                "species" => who.look.species.ToString(),
-                "home" => Residents.Homeworld(who.look.species),
+                "species" => who.look.People,
+                "home" => who.look.Made ? "a world that is not on any map" : Residents.Homeworld(who.look.species),
                 "other" => Elsewhere[Random.Range(0, Elsewhere.Length)],
                 "res" => Finds[Random.Range(0, Finds.Length)],
                 "lv" => Residents.Level(who, DateTime.UtcNow).ToString(),
