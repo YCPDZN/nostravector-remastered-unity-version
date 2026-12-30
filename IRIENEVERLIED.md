@@ -7,7 +7,7 @@ What comes next is part 9, the return to Hak. Part 8 is done, with Zark's nightm
 ## What the user has said
 
 - Chapter IV is going to be a **significantly longer chapter**. The outline below is theirs, in their order.
-- Thomas Hawthorne's Catharsis form joins Lord Zark's main menu after Zark's nightmare (`Era.HawthorneBack`, 30 December). In the nightmare he says nothing, and he has not come back in the story itself yet.
+- Thomas Hawthorne's Catharsis form joins Lord Zark's main menu after Zark's nightmare (`Era.HawthorneBack`, 30 December). From then on Orion stands there too, dead (`Era.OrionTaken`) or still raging (`Era.OrionReigns`). In the nightmare he says nothing, and he has not come back in the story itself yet.
 - If Croxian was killed and Orion Mascar is left alive, Orion is the **Grand Imperarch**: on the main menu of Chapter III and under Terra Imperia there, on the main menu of Chapter IV and under the Catharsis there (`Era.OrionReigns`). Ad-Nostra does not leave him standing outside: the town helps to drive him off (`Combat/Defenders.cs`).
 - Hawthorne's main menu in Chapter III has two states. At his height whoever still serves him stands there (`StationProgress.Guards`); at his lowest, after Silas's rebellion, it is only him, and he breaks the Earth in half (`HawthorneAlone.cs`). With Orion alive there is no ridge between Hawthorne's death and the time skip.
 - **Lord Zark does not appear in the story until much later.** On the main menu of Chapter IV it is Darius Ancin who holds the world, alone or with Orion, until the voice in the House of Commons. After that it is Zark with Tajiri Juko, Taravesh and Draven (`Era.ZarkBack(save)`). Hawthorne's Catharsis form is not there yet, and they will say when: `Era.HawthorneBack`.

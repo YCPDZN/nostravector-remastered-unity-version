@@ -10,7 +10,7 @@ namespace Nostravector.EditorTools
     {
         const string Entry = "Tools/Nostravector/Preview Chapter IV's menu", Taken = "Tools/Nostravector/Preview Chapter IV's menu, with what is left of Orion",
             Alive = "Tools/Nostravector/Preview Chapter IV's menu, with Orion left alive",
-            Lord = "Tools/Nostravector/Preview Lord Zark's menu",
+            Lord = "Tools/Nostravector/Preview Lord Zark's menu", LordTaken = Lord + ", with what is left of Orion", LordAlive = Lord + ", with Orion left alive",
             Left = "Tools/Nostravector/Preview everybody who leaves Terra Imperia";
 
         [UnityEditor.MenuItem(Entry)]
@@ -38,25 +38,26 @@ namespace Nostravector.EditorTools
             SessionState.SetBool(MainMenuController.AlonePreview, false);
         }
 
-        /// <summary>After the House of Commons: Lord Zark with Draven, Taravesh and Tajiri Juko.</summary>
-        [UnityEditor.MenuItem(Lord)]
-        static void ToggleLord()
+        /// <summary>After the nightmare: Lord Zark with Hawthorne, Draven, Taravesh and Tajiri Juko, and with either Orion Mascar.</summary>
+        [UnityEditor.MenuItem(Lord)] static void ToggleLord() => ShowLord(false, false);
+        [UnityEditor.MenuItem(LordTaken)] static void ToggleLordTaken() => ShowLord(true, false);
+        [UnityEditor.MenuItem(LordAlive)] static void ToggleLordAlive() => ShowLord(false, true);
+
+        static bool Shows(bool orion, bool alive) => SessionState.GetBool(Era.Preview, false) && SessionState.GetBool(Era.PreviewZark, false)
+            && SessionState.GetBool(Era.PreviewOrion, false) == orion && SessionState.GetBool(Era.PreviewReigns, false) == alive;
+
+        static void ShowLord(bool orion, bool alive)
         {
-            bool on = !Shows;
+            bool on = !Shows(orion, alive);
             SessionState.SetBool(Era.PreviewZark, false);
             // The rest is as for Darius Ancin's
-            if (Now(false, false) != on) Show(false, false);
+            if (Now(orion, alive) != on) Show(orion, alive);
             SessionState.SetBool(Era.PreviewZark, on);
         }
 
-        static bool Shows => SessionState.GetBool(Era.Preview, false) && SessionState.GetBool(Era.PreviewZark, false);
-
-        [UnityEditor.MenuItem(Lord, true)]
-        static bool CheckLord()
-        {
-            Menu.SetChecked(Lord, Shows);
-            return true;
-        }
+        [UnityEditor.MenuItem(Lord, true)] static bool CheckLord() { Menu.SetChecked(Lord, Shows(false, false)); return true; }
+        [UnityEditor.MenuItem(LordTaken, true)] static bool CheckLordTaken() { Menu.SetChecked(LordTaken, Shows(true, false)); return true; }
+        [UnityEditor.MenuItem(LordAlive, true)] static bool CheckLordAlive() { Menu.SetChecked(LordAlive, Shows(false, true)); return true; }
 
         /// <summary>James Brown, Tigris, Malia de Toro, Croxian Mascar and Silas Brennan among the companions in the Nostrapedia.</summary>
         [UnityEditor.MenuItem(Left)]
