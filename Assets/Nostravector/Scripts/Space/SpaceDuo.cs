@@ -24,7 +24,7 @@ namespace Nostravector
         Priest = new Rival
         {
             id = "taravesh", name = "Taravesh", title = "High Priest of Zark", arms = "weapon.scythe.obsidian", hint = "", light = new Color(0.70f, 0.34f, 1f),
-            second = "HE PRAYS BACKWARDS", third = "HE PUTS OUT THE LIGHT", waits = "They are both waiting for you to get up", begins = Outpost.Priest1, speaks2 = Outpost.PriestSecond, speaks3 = Outpost.PriestThird, beaten = Outpost.PriestEnds, alone = Outpost.PriestAlone,
+            second = "HE LIKES IT", third = "HE WANTS MORE", waits = "They are both waiting for you to get up", begins = Outpost.Priest1, speaks2 = Outpost.PriestSecond, speaks3 = Outpost.PriestThird, beaten = Outpost.PriestEnds, alone = Outpost.PriestAlone,
             slow = 1.05f, mends = 0.22f, reaps = 0.5f, charges = 0f, leaps = 0f, volleys = 1.6f, blinks = 1.0f, spirals = 1.0f, drags = 0.6f, prays = 1.5f, keeps = 9f, grand = false
         };
 
@@ -139,6 +139,7 @@ namespace Nostravector
                 Stood_(dt);
             }
             Prayers();
+            Preaching(dt);
             Fronts();
         }
 
@@ -227,19 +228,13 @@ namespace Nostravector
                     if (t < l * 0.40f) Shoots(at + new Vector3(-1.7f, 0.9f, -2.5f + 0.1f * t), at + new Vector3(0.2f, 1.35f, 0f), 40f); else Shoots(at + new Vector3(0.7f, 1.75f, -2.3f), at + new Vector3(0f, 1.75f, 0f), 36f);
                 }, Priest.Caps, priest.p.actor);
                 if (pair == null) yield break;
-                // The other one has nothing to say. He only looks at them
-                folk.Hush();
-                for (float t = 0f; t < 2.2f && !skipped_; t += Time.deltaTime)
-                {
-                    if (Skips_()) skipped_ = true;
-                    Holds(Mathf.Min(Time.deltaTime, 0.05f));
-                    Shoots(from1 + new Vector3(-0.8f, 1.55f, -1.9f + 0.08f * t), from1 + new Vector3(0f, 1.7f, 0f), 36f);
-                    yield return null;
-                    if (pair == null) yield break;
-                }
-                if (pair == null) yield break;
                 priest.p.actor.kneel = 0f; priest.p.yaw = 180f; heir.p.yaw = 180f;
-                if (!skipped_) yield return Growls(Outpost.Priest2, (t, l) =>
+                if (!skipped_) yield return Growls(Outpost.Priest2, (t, _) => Shoots(from2 + new Vector3(-0.75f, 1.7f, -1.9f + 0.03f * t), from2 + new Vector3(0f, 1.78f, 0f), 34f), Priest.Caps, priest.p.actor);
+                if (pair == null) yield break;
+                // The other one has nothing to say. He only looks at them
+                if (!skipped_) yield return Growls(Outpost.Priest3, (t, _) => Shoots(from1 + new Vector3(-0.8f, 1.55f, -1.9f + 0.05f * t), from1 + new Vector3(0f, 1.7f, 0f), 36f), Priest.Caps, priest.p.actor);
+                if (pair == null) yield break;
+                if (!skipped_) yield return Growls(Outpost.Priest4, (t, l) =>
                 {
                     went = Mathf.Clamp01(t / Mathf.Max(3.6f, l * 0.85f));
                     Comes(Mathf.Min(Time.deltaTime, 0.05f), went, went);
@@ -272,6 +267,37 @@ namespace Nostravector
             }
             foreach (var a in allies) a.next = Random.Range(0.5f, 1.6f);
             ui.Notice($"LEVEL {Outpost.Level}, BOTH OF THEM", "TARAVESH AND THE EXALTED ONE", 4.5f, "Taravesh prays for the other one: strike him and he stops");
+        }
+
+        // ------------------------------------------------------------ what Taravesh has to say while it goes on
+
+        /// <summary>Until when somebody is being heard, for lines without a recording as well.</summary>
+        float heardTill, sermonIn = 9f;
+        int prayers_, broken_;
+        readonly List<int> sermons = new List<int>();
+
+        /// <param name="over">Even if he is in the middle of something else.</param>
+        void Preaches(Crypt.Line line, bool over = false)
+        {
+            var priest = pair?.Find(h => h.p.who == Priest);
+            if (priest == null || !over && (Time.time < heardTill || voice_.isPlaying)) return;
+            var had = held_;
+            Takes(priest);
+            Roars(line);
+            Takes(had);
+            sermonIn = Mathf.Max(sermonIn, 7f);
+        }
+
+        /// <summary>He cannot keep his mouth shut for long, and says nothing twice before he has said it all.</summary>
+        void Preaching(float dt)
+        {
+            var priest = pair.Find(h => h.p.who == Priest);
+            if (scripted || vigour <= 0f || !priest.Up || (sermonIn -= dt) > 0f || priest.p.does is Pont.Does.Howls or Pont.Does.Prays or Pont.Does.Blinks || Time.time < heardTill || voice_.isPlaying) return;
+            if (sermons.Count == 0) { sermons.AddRange(Enumerable.Range(0, Outpost.Sermons.Length)); for (int i = sermons.Count - 1; i > 0; i--) { int j = Random.Range(0, i + 1); (sermons[i], sermons[j]) = (sermons[j], sermons[i]); } }
+            int n = sermons[sermons.Count - 1];
+            sermons.RemoveAt(sermons.Count - 1);
+            Preaches(Outpost.Sermons[n]);
+            sermonIn = Random.Range(10f, 15f);
         }
 
         // ------------------------------------------------------------ how they share it
@@ -315,7 +341,7 @@ namespace Nostravector
             k.actor.leftArm = (new Vector3(-150f, 0f, -14f), new Vector3(-14f, 0f, 0f), u);
             k.actor.headPitch = -24f * u; k.actor.hunch = -8f * u;
             var o = Other(held_);
-            if (!k.struck && k.time > 0.5f) { k.struck = true; Sound(warp, 0.6f, 0.45f); if (!save.growth.told.Contains("taravesh.prays")) { save.growth.told.Add("taravesh.prays"); ui.Notice("TARAVESH IS PRAYING", "STRIKE HIM", 3.4f, "Until he stops, almost nothing gets through to the other one"); } }
+            if (!k.struck && k.time > 0.5f) { k.struck = true; Sound(warp, 0.6f, 0.45f); Preaches(Outpost.Prayers[prayers_++ % Outpost.Prayers.Length]); if (!save.growth.told.Contains("taravesh.prays")) { save.growth.told.Add("taravesh.prays"); ui.Notice("TARAVESH IS PRAYING", "STRIKE HIM", 3.4f, "Until he stops, almost nothing gets through to the other one"); } }
             if (o != null && o.Up && k.time > 0.7f) o.p.health = Mathf.Min(o.p.most, o.p.health + o.p.most * 0.016f * dt);
             if (k.time < Long && o != null && o.Up) return;
             Lowers_(k);
@@ -349,6 +375,7 @@ namespace Nostravector
                     Rest_(1.7f);
                     folk.Word("THE PRAYER IS BROKEN", 1.2f, Gold);
                     Sound(smash, 0.6f, 1.5f);
+                    if (h.Up) Preaches(Outpost.Broken[broken_++ % Outpost.Broken.Length], true);
                 }
             }
             if (pair != null) Fronts();
@@ -375,6 +402,7 @@ namespace Nostravector
             // Alone he does everything a little sooner, and the priest comes closer
             o.p.Set(Pont.Does.Howls);
             Roars(o.p.who.alone);
+            if (p.who == Priest) Preaches(Outpost.PriestKneels, true);
             cavern.anger = Mathf.Max(cavern.anger, 0.6f); cavern.flash = 1.4f; jolted = 1f;
             Sound(blast, 0.7f, 0.5f);
             front = o; frontAt = Time.time;
@@ -448,6 +476,8 @@ namespace Nostravector
             shade_ = null; black = 0f; ui.Black = 0f;
             folk.Skip(true);
             yield return Growls(Outpost.PriestEnds, (t, _) => Shoots(theirs + new Vector3(0.9f, 1.0f, -1.9f + 0.03f * t), theirs + new Vector3(0f, 1.22f, 0f), 37f), Priest.Caps, priest.p.actor);
+            if (pair == null) yield break;
+            if (!skipped_) yield return Growls(Outpost.PriestLeaves, (t, _) => Shoots(theirs + new Vector3(-0.8f, 1.05f, -1.7f + 0.03f * t), theirs + new Vector3(0f, 1.24f, 0f), 33f), Priest.Caps, priest.p.actor);
             if (pair == null) yield break;
             folk.Hush();
             // Somebody has use for them yet

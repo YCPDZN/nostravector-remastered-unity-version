@@ -303,14 +303,31 @@ namespace Nostravector
             L("Home_5", "Take your ship there and fly straight through it. It comes out in the Milky Way, over Tamez Prime. Tyrotaronus will be wondering where you went.")
         };
 
-        /// <summary>Taravesh, at the end of it. New, for this game. The Exalted One beside him does not say a word: the user wants it so.</summary>
+        /// <summary>
+        /// Taravesh, at the end of it. New, for this game. The Exalted One beside him does not say a word: the user wants it so, and Taravesh talks for two. He enjoys pain, his own as much as theirs, also as the user wants it. In Chapter III
+        /// he was the Warden of the Spire (SpaceHosts.cs): nineteen years at the lamp of Archamus, who never asked for his name.
+        /// </summary>
         public static readonly Crypt.Line
-            Priest1 = L("Taravesh_1", "I kept the light of Archamus for nine hundred years, wanderer. Do you know what it showed me? Nothing. Not once."),
-            Priest2 = L("Taravesh_2", "And the thief is with you. How kind. Lord Zark will want you both."),
-            PriestSecond = L("Taravesh_3", "I still know every prayer to Archamus. I say them backwards now."),
-            PriestThird = L("Taravesh_4", "Nine hundred years I kept a light alive. I know how to put one out!"),
-            PriestAlone = L("Taravesh_5", "Exalted One! Get up. He pulled you out of the dark once. He will not do it twice."),
-            PriestEnds = L("Taravesh_6", "It was only a door, wanderer. He has others.");
+            Priest1 = L("Taravesh_1", "Nineteen years I lit the lamp of Archamus, wanderer. I used to hold my hand in the flame, to feel something. Nothing. Not once."),
+            Priest2 = L("Taravesh_2", "Lord Zark burned me the very first night. I wept for joy. At last, somebody was listening."),
+            Priest3 = L("Taravesh_3", "You will forgive the Exalted One. He does not play with his victims. I do."),
+            Priest4 = L("Taravesh_4", "And the thief is with you. How kind. I will hurt him first, slowly, so that you can listen."),
+            PriestSecond = L("Taravesh_5", "Yes! There it is. Do you feel how awake it makes you? Again!"),
+            PriestThird = L("Taravesh_6", "More, wanderer! Do not get tired now. I am almost happy!"),
+            PriestAlone = L("Taravesh_17", "On your knees already, Exalted One? I am jealous. Get up!"),
+            PriestKneels = L("Taravesh_18", "Oh, that was a good one. Finish it, Exalted One. I want to watch."),
+            PriestMocks = L("Taravesh_19", "Already? I was enjoying you. Come back, wanderer. Bring the pain with you."),
+            PriestEnds = L("Taravesh_20", "It was only a door, wanderer. But this will hurt for weeks. Thank you."),
+            PriestLeaves = L("Taravesh_21", "Come to Carax. Lord Zark will make us both suffer for tonight. I can hardly wait.");
+        /// <summary>When he begins to pray for the other one, when somebody makes him stop, and in between.</summary>
+        public static readonly Crypt.Line[]
+            Prayers = { L("Taravesh_7", "Rise, Exalted One. You have not suffered enough!"), L("Taravesh_8", "Give me his wounds, Lord Zark. All of them. I will treasure them!"), L("Taravesh_9", "I say the prayers of Archamus backwards. They cut the tongue. That is how I know they work.") },
+            Broken = { L("Taravesh_10", "Ah! You made me lose my place. Harder!"), L("Taravesh_11", "You strike a priest at prayer. Good. Archamus never had the courage.") },
+            Sermons =
+            {
+                L("Taravesh_12", "Pain is the only honest prayer. Let me teach you."), L("Taravesh_13", "Thief! Come closer. Which of your bones are you proudest of?"),
+                L("Taravesh_14", "I wore white once. It shows the blood so beautifully."), L("Taravesh_15", "Do not scream yet. We have only just begun."), L("Taravesh_16", "Did that hurt? Describe it to me. Take your time.")
+            };
 
         // ------------------------------------------------------------ and Tyrotaronus, when they are back
 

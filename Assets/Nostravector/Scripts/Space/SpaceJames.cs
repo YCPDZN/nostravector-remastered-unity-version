@@ -252,6 +252,7 @@ namespace Nostravector
             if (clip != null) { voice_.clip = clip; voice_.volume = GameSettings.Master; voice_.Play(); }
             pont.actor.Body.Speak(voice_, line.text, clip != null ? clip.length : 3f);
             ui.Speak(pont.who.Caps, line.text, clip != null ? clip.length : 0f);
+            heardTill = Time.time + (clip != null ? clip.length : 1f + line.text.Length * 0.055f);
         }
 
         /// <summary>They have come close enough. The way back closes, and he turns round.</summary>
