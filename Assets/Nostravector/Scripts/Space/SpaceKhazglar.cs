@@ -103,13 +103,17 @@ namespace Nostravector
         /// <summary>Everything of his, every frame while they walk about in there.</summary>
         void Fight(float dt)
         {
-            if (cave == null || !cave.throne) return;
+            if (cave == null) return;
+            if (cave.dock) { Moored_(dt); return; }
+            if (cave.nest && !cave.throne) { Prowls_brood(dt); return; }
+            if (!cave.throne) return;
             Curtains(dt);
             Waves(dt);
             Rocks(dt);
             if (cave.camp) { Raids(dt); return; }
             if (cave.house) { Presides(dt); return; }
             if (cave.hold) { Watches_hold(dt); return; }
+            if (cave.nest) { Duos(dt); return; }
             if (cave.deep || cave.aboard) { Lurks(dt); return; }
             if (khaz == null) return;
             if (khaz.fights) Duels(dt);
@@ -130,6 +134,7 @@ namespace Nostravector
             if (cave != null && cave.hold) Attends_hold(dt);
             if (corpse != null) corpse.Pose(dt);
             if (ghost_ != null) ghost_.Pose(dt);
+            if (cave != null && cave.nest) { if (cave.throne) Stands_pair(dt); return; }
             if (pont != null) { Burns(dt); Stood_(dt); return; }
             if (khaz == null) return;
             var a = khaz.actor;
@@ -711,6 +716,7 @@ namespace Nostravector
         /// <summary>A blow against him.</summary>
         Vector3? StruckHim(Vector3 from, float heading, float further, float sweep, float hurt)
         {
+            if (pair != null) return StruckPair(from, heading, further, sweep, hurt);
             if (pont != null) return StruckJames(from, heading, further, sweep, hurt);
             if (khaz == null || !Fights || khaz.does == Khaz.Does.Kneels || khaz.up > 1.6f) return null;
             var gap = Flat(khaz.at) - Flat(from);

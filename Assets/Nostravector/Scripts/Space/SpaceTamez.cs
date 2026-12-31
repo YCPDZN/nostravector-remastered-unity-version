@@ -43,6 +43,11 @@ namespace Nostravector
                     if (on == null || on.world.id != Tamez.World) return "Land at Tyrotaronus\u2019s house, on Tamez Prime";
                     return ToBed ? "Sleep in the bed that Tyrotaronus has made up for you" : "Meet Tyrotaronus in his house";
                 }
+                if (ToTaroBack)
+                {
+                    if (heavens.system.id != Tamez.System_) return "Go back to Tamez: Tyrotaronus will be wondering where you went";
+                    return on == null || on.world.id != Tamez.World ? "Land at Tyrotaronus\u2019s house, on Tamez Prime" : "Talk to Tyrotaronus";
+                }
                 return save.station.TamezLeft;
             }
         }
@@ -120,7 +125,7 @@ namespace Nostravector
             if (manor == null) Raises_manor();
             manor.localPosition = (Vector3)(float3)(ManorAt(b) - here);
             foreach (var l in manorLights) l.enabled = far < 240f;
-            if (ToTamez && !Sheltered) manorLight.Between(manor.TransformPoint(new Vector3(0f, 9f, 0f)), manor.TransformPoint(new Vector3(0f, 430f, 0f)), Mathf.Max(1.4f, far * 0.012f), 0.45f + 0.10f * Mathf.Sin(Time.time * 1.6f));
+            if ((ToTamez || ToTaroBack) && !Sheltered) manorLight.Between(manor.TransformPoint(new Vector3(0f, 9f, 0f)), manor.TransformPoint(new Vector3(0f, 430f, 0f)), Mathf.Max(1.4f, far * 0.012f), 0.45f + 0.10f * Mathf.Sin(Time.time * 1.6f));
             else manorLight.Hide();
         }
 
@@ -183,7 +188,7 @@ namespace Nostravector
         }
 
         /// <summary>He is at home from his call until the morning on which their bed is empty.</summary>
-        bool At_home() => Awake4 && save.station.taroCall && !save.station.taken && Puts(Tamez.Him, manor, Tamez.HisPlace, 0f, true, CompanionFile.Get(Tamez.Him).Look(catalog));
+        bool At_home() => Awake4 && save.station.taroCall && (!save.station.taken || ToTaroBack) && Puts(Tamez.Him, manor, Tamez.HisPlace, 0f, true, CompanionFile.Get(Tamez.Him).Look(catalog));
 
         // ------------------------------------------------------------ what can be done there
 
@@ -198,6 +203,7 @@ namespace Nostravector
 
         IEnumerator Tyrotaronus_()
         {
+            if (ToTaroBack) { yield return Weighs_(); yield break; }
             bool quest = ToTamez;
             Attends(true);
             speaks = Who_(Tamez.Him);
@@ -214,7 +220,7 @@ namespace Nostravector
             Snapshot();
         }
 
-        /// <summary>The lamp goes low. What happens then is a film, and nobody who is in it wakes up.</summary>
+        /// <summary>The lamp goes low. What happens then is a film, and they wake up on Xonexi Station (SpaceXonexi.cs).</summary>
         IEnumerator Beds_down()
         {
             Attends(true);
@@ -223,20 +229,7 @@ namespace Nostravector
             yield return Shades(1f, 1.6f);
             for (float t = 0f; t < 0.6f; t += Time.deltaTime) yield return null;
             Attends(false);
-            yield return Shows_(NightmareDirector.Taken_, () => { save.station.taken = true; StartCoroutine(Continues_()); });
-        }
-
-        /// <summary>After it. What comes next has not been told yet, so they are free to go wherever they like.</summary>
-        IEnumerator Continues_()
-        {
-            if (!save.station.taken || save.growth.told.Contains("taken")) yield break;
-            shade_ = null;
-            Told_("taken", 300f);
-            Snapshot();
-            yield return Quiet_(2.5f);
-            if (leaving) yield break;
-            Sound(thud, 0.7f, 0.5f);
-            ui.Notice("SOMEBODY CAME IN THE NIGHT", "TO BE CONTINUED", 8f, "Where you were taken is the next part of the chapter. Until then the galaxy is yours");
+            yield return Shows_(NightmareDirector.Taken_, () => { save.station.taken = true; StartCoroutine(To(Here)); });
         }
 
         // ------------------------------------------------------------ on the glass
@@ -244,7 +237,7 @@ namespace Nostravector
         /// <summary>On foot.</summary>
         void ManorMark(Vector3 from)
         {
-            if (on == null || on != Tamez_ || !(ToTamez || ToBed)) return;
+            if (on == null || on != Tamez_ || !ToManor) return;
             if (Sheltered)
             {
                 if (ToBed) { var bed = manor.TransformPoint(Tamez.GuestBed + new Vector3(0f, 0.9f, 1.2f)); ui.Mark(view, bed, "YOUR BED", Metres(Flat(bed - from).magnitude), Oilkoumene_); }
@@ -258,7 +251,7 @@ namespace Nostravector
         /// <summary>In flight.</summary>
         void ManorMark(Action<double3, float, string, Color> mark)
         {
-            if ((ToTamez || ToBed) && Tamez_ is Heavens.Body b) Leads(mark, b, Tamez.Way, ManorAt(b), "Tamez Prime  \u00b7  Tyrotaronus", Oilkoumene_);
+            if (ToManor && Tamez_ is Heavens.Body b) Leads(mark, b, Tamez.Way, ManorAt(b), "Tamez Prime  \u00b7  Tyrotaronus", Oilkoumene_);
         }
     }
 }

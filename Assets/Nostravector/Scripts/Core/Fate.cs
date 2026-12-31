@@ -6,12 +6,12 @@ namespace Nostravector
 {
     /// <summary>
     /// "Your actions will be remembered": the few choices that decide how the story ends, as in the browser game. Nyrexia Erisconos, James
-    /// Brown, Tigris, Croxian Mascar and Malia de Toro, and Orion Mascar if Croxian Mascar died. Each is made once and kept in the save. What is said
+    /// Brown, Tigris, Croxian Mascar and Malia de Toro, and Orion Mascar if Croxian Mascar died; and last of all the outpost on Xonexi. Each is made once and kept in the save. What is said
     /// afterwards depends on how they have chosen so far: the first slip is forgiven, and after that it gets less kind.
     /// </summary>
     public static class Fate
     {
-        public const string Nyrexia = "nyrexia", James = "james", Tigris = "tigris", Croxian = "croxian", Malia = "malia", Orion = "orion";
+        public const string Nyrexia = "nyrexia", James = "james", Tigris = "tigris", Croxian = "croxian", Malia = "malia", Orion = "orion", Outpost = "xonexi";
         static readonly string[] Always = { Nyrexia, James, Tigris, Croxian, Malia };
 
         /// <summary>It counts the first time, and never again.</summary>
@@ -26,7 +26,8 @@ namespace Nostravector
         /// <summary>How many there are on the way they are going, how many of them are made, and how many of those were wrong.</summary>
         public static (int all, int made, int wrong) Tally(StationProgress story)
         {
-            var all = story.chosenBadly.Contains(Croxian) ? Always.Append(Orion).ToArray() : Always;
+            // What becomes of the outpost on Xonexi is the last of them, and only counts from Chapter IV on
+            var all = (story.chosenBadly.Contains(Croxian) ? Always.Append(Orion) : Always).Concat(story.timeSkip || story.outpost > 0 ? new[] { Outpost } : Array.Empty<string>()).ToArray();
             int wrong = all.Count(story.chosenBadly.Contains);
             return (all.Length, wrong + all.Count(story.chosenWell.Contains), wrong);
         }

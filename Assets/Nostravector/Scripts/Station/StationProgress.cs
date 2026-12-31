@@ -189,9 +189,17 @@ namespace Nostravector
         public string UpliftsLeft => uplifted < Uplifts.Goal ? $"Uplift five species  \u00b7  {uplifted} of {Uplifts.Goal}  \u00b7  {(Mobile.On ? "the menu" : "Esc")}, Species Creator" : TamezLeft;
         /// <summary>Tyrotaronus has called from the rim, once five peoples stood; they have heard him out in his house on Tamez Prime; and somebody has carried them out of it in the night (Space/SpaceTamez.cs).</summary>
         public bool taroCall, taroMet, taken;
+        /// <summary>
+        /// Xonexi Station (Space/SpaceXonexi.cs): Javek has said who he is; the outpost has been found; how many of its floors are clear; Taravesh and Tajiri
+        /// Juko are beaten; what becomes of it, 1 for destroyed and 2 for kept; Javek has said how to get home; they are home; and Tyrotaronus walks with them.
+        /// </summary>
+        public bool javekMet, xoFound, xoBeaten, javekHome, xoHome, taroBack;
+        public int xoFloors, outpost;
+        /// <summary>They are a galaxy away from everybody, and only Javek is with them.</summary>
+        public bool Kidnapped => taken && !xoHome;
         public bool TamezCalls => hakPalace && uplifted >= Uplifts.Goal && !taroCall;
         /// <summary>What is left of that, for whoever is not out there.</summary>
-        public string TamezLeft => taken ? "To be continued" : taroMet ? "Go back to Tyrotaronus\u2019s house on Tamez Prime, and sleep" : taroCall ? "Meet Tyrotaronus on Tamez Prime  \u00b7  in Tamez, out on the rim" : "Go back to space. Somebody is calling your ship from the rim";
+        public string TamezLeft => taken ? !xoHome ? "Somebody carried you away in the night. Go back to space" : taroBack ? "To be continued" : "Tyrotaronus is wondering where you went  \u00b7  his house on Tamez Prime" : taroMet ? "Go back to Tyrotaronus\u2019s house on Tamez Prime, and sleep" : taroCall ? "Meet Tyrotaronus on Tamez Prime  \u00b7  in Tamez, out on the rim" : "Go back to space. Somebody is calling your ship from the rim";
         /// <summary>Orion Mascar has shown them how he fights with a rifle (Space/SpaceLesson.cs).</summary>
         public bool orionTaught;
         public int broodDecks;
@@ -209,7 +217,7 @@ namespace Nostravector
         /// <summary>Croxian Mascar was spared at the siege of Janira Prime, and lives.</summary>
         public bool CroxianSpared => company.Contains("croxian") && !chosenBadly.Contains(Fate.Croxian) && !orionGone;
         /// <summary>This one has gone ahead to Daniel Brown’s farmhouse, and is not with the wanderer until things are settled there.</summary>
-        public bool Ahead(string who) => irieCalled && !danielDone && (who == "nico" ? company.Contains("nico") : (who == "croxian" || who == "orion" && joined) && CroxianSpared);
+        public bool Ahead(string who) => Kidnapped && who != "javek" || irieCalled && !danielDone && (who == "nico" ? company.Contains("nico") : (who == "croxian" || who == "orion" && joined) && CroxianSpared);
         /// <summary>They know of the churchyard in New London.</summary>
         public bool KnowsChurchyard => timeSkip && jewelGiven || seen.Contains(FrontierDirector.Been + Churchyard.Id);
         /// <summary>The siege of Sol: Silas Brennan has broken with Hawthorne, and Venus is Nox Imperia's. NightmareDirector.cs sets it.</summary>

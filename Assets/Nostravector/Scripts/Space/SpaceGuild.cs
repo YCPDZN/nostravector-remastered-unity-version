@@ -65,6 +65,8 @@ namespace Nostravector
         /// <summary>Whether somebody walks with the player now. Whoever was about already steps out of the other crowd.</summary>
         bool Comes(Resident r)
         {
+            // A galaxy away there is nobody but Javek
+            if (Far_) return false;
             if (!lives.Follows(r) || ambush.Has(r) || Helps(r)) return false;
             if (talkingTo?.who.id == r.id && !band.Around.Contains(talkingTo)) return false;
             // Somebody met in a town is another person there than the one the save knows, with the same id.

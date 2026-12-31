@@ -308,6 +308,7 @@ namespace Nostravector
             var up = heading * Vector3.up;
             view.transform.SetPositionAndRotation(eyeAt, Quaternion.LookRotation(heading * new Vector3(0f, 7f, 90f) - eyeAt, up) * Quaternion.Euler(Mathf.Sin(Time.time * 63f) * jolt, Mathf.Sin(Time.time * 51f) * jolt, 0f));
             view.fieldOfView = Mathf.Lerp(58f, GameSettings.ReducedMotion ? 64f : 78f, zoom) + 4f * push;
+            if (gated_ > 0f) Through_gate(size);
             Lens(zoom, shake);
         }
 

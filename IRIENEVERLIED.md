@@ -2,7 +2,7 @@
 
 Written on 27 December 2026, and kept up to date part by part.
 
-What comes next is part 12, Xonexi. Parts 9 to 11, the return to Hak, the five species and Tamez, are done. A second keyword, ORIONTAUGHTME, is for the rifle (`ORIONTAUGHTME.md`).
+What comes next is part 13, the siege of Ulmira I. Parts 9 to 12, the return to Hak, the five species, Tamez and Xonexi, are done. A second keyword, ORIONTAUGHTME, is for the rifle (`ORIONTAUGHTME.md`).
 
 ## What the user has said
 
@@ -41,8 +41,8 @@ The names are the user's. "Browser" is `index.html` in `YCPDZN/nostravector-rema
 | 8 | The ship gets attacked. **Done**: `Space/SpaceBrood.cs`, then Zark's nightmare: `Space/SpaceZark.cs`, `Zark.json`, `NightmareZark.cs`, `BastionHall.cs` | Browser, 7715 (`shipClear`, retake the Jewel) and 32734 (Zark's nightmare after the brood) |
 | 9 | Return to Hak. **Done**: `Space/SpacePalace.cs` (`station.hakPalace`) | Browser, 7715 and 29914 (`HAK4`, `HAK_UP`): Alphinos, on Aridaxx. The words and recordings are those |
 | 10 | Create 5 species. **Done**: `Kin/` (the Species Creator), `Kin/Uplifts.cs`, `Space/SpaceKin.cs`, `Frontier/FrontierKin.cs` (`station.uplifted`) | Browser, 20274 (uplift). The creator is new: "inspired by the Spore Creature Creator" |
-| 11 | Tamez: Tyrotaronus's house, and the night there. **Done**: `Space/SpaceTamez.cs`, `Space/Tamez.cs`, `Nightmare/NightmareTamez.cs`, `Tools/Films/tamez.py` (`station.taroCall`, `taroMet`, `taken`). It ends with TO BE CONTINUED and the player by their ship on Tamez Prime; part 12 begins for whoever has `taken`: they wake up on Xonexi Station, where Javek says his nine lines (`jvXoVoices.js`, not in this game yet) | Browser, 32690, 29924, 29953 |
-| 12 | Xonexi: 10 floors, and the next choice | Browser, 31601 (the outpost), 24105 (destroy it or take it) |
+| 11 | Tamez: Tyrotaronus's house, and the night there. **Done**: `Space/SpaceTamez.cs`, `Space/Tamez.cs`, `Nightmare/NightmareTamez.cs`, `Tools/Films/tamez.py` (`station.taroCall`, `taroMet`, `taken`). The night leads straight on to part 12 | Browser, 32690, 29924, 29953 |
+| 12 | Xonexi: they wake up on the station with only Javek beside them, ten floors of the Catharsis outpost, **Taravesh and Tajiri Juko together, both level 27**, and the last choice: destroy it or keep it. **Done**: `Space/Outpost.cs` (the deck, the floors, every line), `Space/SpaceXonexi.cs` (what happens), `Space/SpaceDuo.cs` (the last fight), `Space/Thralls.cs` (what lives in there). The user said: level 27 because the kidnapping leaves them with fewer companions. `station.taken && !xoHome` is `Kidnapped`: nobody but Javek is there. The two bosses do not die, they are called back to Carax (part 14). Their eleven lines (`Xonexi/Taravesh_1-6`, `Tajiri_1-5`) are ours and have no recordings yet. `station.outpost` 1 destroyed, 2 kept, `Fate.Outpost` is the last that counts. Home through the Gateway, Tyrotaronus speaks one of five versions (`Outpost.Back`) and joins |
 | 13 | Siege of Ulmira I | New |
 | 14 | Carax | Browser, 19878, 20063, 20135 |
 | 15 | Endings | Browser, 20599 (`ch4Ending`): good, neutral, bad, and as a villain (20705) |

@@ -23,12 +23,16 @@ namespace Nostravector
         {
             public string id, name, title, arms, hint, second, third, waits, her = "his";
             public Color light = new Color(1f, 0.16f, 0.17f);
-            public Crypt.Line begins, speaks2, speaks3, beaten, spared;
+            public Crypt.Line begins, speaks2, speaks3, beaten, spared, alone;
             /// <summary>How long each move and each rest takes, against James Brown's, and how likely each move is.</summary>
             public float slow = 1f;
             /// <summary>How much of their strength comes back each time the player goes down. As much as the player takes off in one life, and the fight never ends.</summary>
             public float mends = 0.4f;
-            public float reaps = 1f, charges = 1f, leaps = 1f, volleys = 1f, blinks = 1f, spirals = 1f, drags = 1f;
+            public float reaps = 1f, charges = 1f, leaps = 1f, volleys = 1f, blinks = 1f, spirals = 1f, drags = 1f, prays;
+            /// <summary>How far they like to be from whoever they fight, for those who would rather not be close. 0 for everybody else.</summary>
+            public float keeps;
+            /// <summary>How often they turn on their heel at the end of a charge, in the last part of the fight. 0 for once, perhaps.</summary>
+            public int chains;
             /// <summary>The ground shakes with them, and the roof comes down. Not for somebody who only looks the part.</summary>
             public bool grand = true;
             /// <summary>So many blows of the player fell them, whatever they are struck with. 0 for somebody who has to be worn down.</summary>
@@ -45,13 +49,13 @@ namespace Nostravector
 
         class Pont
         {
-            public enum Does { Waits, Stalks, Reaps, Charges, Leaps, Volleys, Blinks, Drags, Spirals, Rests, Howls, Kneels }
+            public enum Does { Waits, Stalks, Reaps, Charges, Leaps, Volleys, Blinks, Drags, Spirals, Prays, Rests, Howls, Kneels }
             public const float Reap = 4.3f, Drop = 3.7f, Quake = 11f, Lane = 1.35f, Run = 14f;
 
             public PrologueActor actor;
             public Vector3 at, from, to;
-            public float yaw, pace, up, health, most, time, next, wound, hard = 1f, blinked;
-            public int phase = 1, whom, level;
+            public float yaw, pace, up, health, most, time, next, wound, hard = 1f, blinked, prayedAt;
+            public int phase = 1, whom, level, chained;
             public Does last = Does.Waits, does = Does.Waits;
             public bool fights, struck, sudden;
             public Rival who;
@@ -151,6 +155,7 @@ namespace Nostravector
         void Unforge()
         {
             pont = null; corpse = null;
+            pair = null; held_ = front = null; prayer = blessed = null;
             foreach (var b in bolts_) { if (b.ball != null) Destroy(b.ball.gameObject); if (b.tail != null) Destroy(b.tail.gameObject); }
             bolts_.Clear();
             lane = furnace = veil_ = null;
@@ -183,6 +188,7 @@ namespace Nostravector
             a.pace = pont.pace;
             a.airborne = pont.does == Pont.Does.Leaps && pont.up > 0.05f;
             a.climb = pont.does == Pont.Does.Leaps ? (pont.time < 0.85f ? 3f : -3f) : 0f;
+            if (pair != null && pont.does == Pont.Does.Kneels) { a.kneel = Mathf.MoveTowards(a.kneel, 1f, dt / 0.8f); a.headPitch = 18f * a.kneel; a.hunch = 14f * a.kneel; }
             a.Pose(dt);
         }
 
@@ -370,6 +376,8 @@ namespace Nostravector
                 if (Friend(i).down > 0f || !Friend(i).Shown) continue;
                 can.Add(i + 1);
                 if (Friend(i).guest != null) can.Add(0);
+                // The one of two whom the player is not busy with has more time for them
+                if (pair != null && held_ != front) { can.Add(i + 1); can.Add(i + 1); }
             }
             k.whom = can[Random.Range(0, can.Count)];
             float far = (Flat(Whom(k.whom)) - Flat(k.at)).magnitude;
@@ -378,13 +386,14 @@ namespace Nostravector
             {
                 (Pont.Does.Reaps, far < 4.6f ? 5f * w.reaps : 0f), (Pont.Does.Charges, (far > 5f ? 3f : 0.6f) * w.charges), (Pont.Does.Leaps, far > 3.5f && far < 13f ? 2f * w.leaps : 0f),
                 (Pont.Does.Volleys, (far > 5f ? 2f : 0.7f) * w.volleys), (Pont.Does.Blinks, (far > 6f ? 2.2f : 1f) * w.blinks), (Pont.Does.Stalks, far > 4.6f && far < 9f ? 1f : 0f),
-                (Pont.Does.Spirals, k.phase >= 2 ? 1.1f * w.spirals : 0f), (Pont.Does.Drags, k.phase >= 3 ? 2.4f * w.drags : 0f)
+                (Pont.Does.Spirals, k.phase >= 2 ? 1.1f * w.spirals : 0f), (Pont.Does.Drags, k.phase >= 3 ? 2.4f * w.drags : 0f), (Pont.Does.Prays, Wishes_prayer(k))
             };
             float all = 0f;
             for (int i = 0; i < wish.Count; i++) { if (wish[i].what == k.last && wish[i].what != Pont.Does.Reaps) wish[i] = (wish[i].what, 0f); all += wish[i].much; }
             float luck = Random.value * all;
             var next = Pont.Does.Stalks;
             foreach (var (what, much) in wish) { if (much <= 0f) continue; next = what; if ((luck -= much) <= 0f) break; }
+            if (pair != null) next = Shares_(next);
             k.last = next;
             Starts(next);
         }
@@ -400,7 +409,7 @@ namespace Nostravector
                 case Pont.Does.Reaps: k.actor.haste = 1f; k.actor.Attack((k.sudden ? 0.34f : k.phase == 3 ? 0.42f : 0.60f) * k.who.slow); Sound(swing, 0.4f, 0.7f); break;
                 case Pont.Does.Charges: Aims(); Sound(motor, 0.5f, 1.9f); break;
                 case Pont.Does.Leaps: k.actor.squash = 1f; k.to = cave.Inside(Whom(k.whom), 0.8f); break;
-                case Pont.Does.Blinks: Sound(warp, 0.7f, 1.3f); impacts.Hit(k.Chest, Vector3.up, Void_, 1f); break;
+                case Pont.Does.Blinks: if (k.who.keeps > 0f) k.to = Elsewhere(k); Sound(warp, 0.7f, 1.3f); impacts.Hit(k.Chest, Vector3.up, Void_, 1f); break;
                 case Pont.Does.Drags: folk.Word("\u201CDOWN WITH ME!\u201D", 1.2f, Blood_); Sound(warp, 0.8f, 0.5f); break;
                 case Pont.Does.Spirals: spun = 0f; Sound(warp, 0.5f, 0.8f); break;
             }
@@ -434,13 +443,20 @@ namespace Nostravector
             {
                 case Pont.Does.Stalks:
                     Turn_(300f);
-                    if (far > 2.8f)
+                    if (k.who.keeps > 0f && far < k.who.keeps - 1.5f)
+                    {
+                        // He would rather not
+                        k.pace = -2.6f / k.who.slow;
+                        var back = Ahead(k.yaw);
+                        k.at = cave.Inside(k.at - new Vector3(back.x, 0f, back.y) * (2.6f / k.who.slow * dt), 0.5f);
+                    }
+                    else if (far > Mathf.Max(2.8f, k.who.keeps))
                     {
                         k.pace = (3.6f + 0.7f * (k.phase - 1)) * (far > 9f ? 1.5f : 1f) / k.who.slow;
                         var way = Ahead(k.yaw);
                         k.at = cave.Inside(k.at + new Vector3(way.x, 0f, way.y) * (k.pace * dt), 0.5f);
                     }
-                    if (k.time > k.next || far < 3.2f && k.time > 0.3f) Picks();
+                    if (k.time > k.next || far < 3.2f && k.time > 0.3f && k.who.keeps <= 0f) Picks();
                     break;
 
                 case Pont.Does.Reaps:
@@ -479,7 +495,7 @@ namespace Nostravector
                     if (u < 1f) break;
                     a.hunch = 0f;
                     // Later on he turns on his heel and comes back
-                    if (k.phase == 3 && !k.sudden && Random.value < 0.6f) { k.sudden = true; Starts(Pont.Does.Charges); k.time = 0.25f; } else { k.sudden = false; Rest_(1.05f / swift); }
+                    if (k.phase == 3 && (k.who.chains > 0 ? k.chained < k.who.chains : !k.sudden && Random.value < 0.6f)) { k.chained++; k.sudden = true; Starts(Pont.Does.Charges); k.time = 0.25f; } else { k.sudden = false; Rest_((1.05f + 0.35f * k.chained) / swift); }
                     break;
                 }
 
@@ -524,7 +540,7 @@ namespace Nostravector
                     // Gone, and then behind somebody
                     bool gone = k.time < 0.42f;
                     a.Body.gameObject.SetActive(!gone);
-                    if (gone) { k.to = cave.Inside(goal - (Vector3)Way3(HeadingOf(k.whom)) * 2.3f, 0.6f); veil_.Around(inside.TransformPoint(k.time < 0.2f ? k.from + Vector3.up * 1.2f : k.to + Vector3.up * 1.2f), 2.4f * Mathf.Abs(Mathf.Cos(k.time / 0.42f * Mathf.PI)), 1.2f); break; }
+                    if (gone) { if (k.who.keeps <= 0f) k.to = cave.Inside(goal - (Vector3)Way3(HeadingOf(k.whom)) * 2.3f, 0.6f); veil_.Around(inside.TransformPoint(k.time < 0.2f ? k.from + Vector3.up * 1.2f : k.to + Vector3.up * 1.2f), 2.4f * Mathf.Abs(Mathf.Cos(k.time / 0.42f * Mathf.PI)), 1.2f); break; }
                     veil_.Hide();
                     if (!k.struck)
                     {
@@ -533,6 +549,7 @@ namespace Nostravector
                         k.blinked = 1f;
                         Sound(warp, 0.6f, 1.6f);
                         impacts.Hit(k.Chest, Vector3.up, Void_, 1f);
+                        if (k.who.keeps > 0f) { Starts(Pont.Does.Volleys); break; }
                         k.sudden = true;
                         Starts(Pont.Does.Reaps);
                     }
@@ -582,6 +599,11 @@ namespace Nostravector
                     break;
                 }
 
+                case Pont.Does.Prays:
+                    Turn_(90f);
+                    Prays_(dt);
+                    break;
+
                 case Pont.Does.Howls:
                     Turn_(120f);
                     a.hunch = -16f * Mathf.Clamp01(Mathf.Min(k.time / 0.35f, (2.1f - k.time) / 0.4f));
@@ -614,7 +636,20 @@ namespace Nostravector
 
         static Vector3 Way3(float heading) { float a = heading * Mathf.Deg2Rad; return new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)); }
         float HeadingOf(int k) => k <= 0 || k > Friends ? facing : Friend(k - 1).Heading;
-        void Rest_(float seconds) { pont.Set(Pont.Does.Rests); pont.next = seconds; pont.sudden = false; }
+        void Rest_(float seconds) { pont.Set(Pont.Does.Rests); pont.next = seconds; pont.sudden = false; pont.chained = 0; }
+
+        /// <summary>Where somebody goes who would rather not be close: across the chamber, as far as there is room.</summary>
+        Vector3 Elsewhere(Pont k)
+        {
+            Vector3 best = k.at; float most = 0f;
+            for (int i = 0; i < 9; i++)
+            {
+                var p = cave.Inside(Cavern.Centre + Quaternion.Euler(0f, Random.Range(0f, 360f), 0f) * new Vector3(0f, 0f, Random.Range(4f, 17f)), 0.6f);
+                float far = Mathf.Min((Flat(p) - Flat(feet)).magnitude, 14f);
+                if (far > most) { most = far; best = p; }
+            }
+            return best;
+        }
 
         /// <summary>Metres from a point to the way between two others.</summary>
         static float Beside(Vector2 p, Vector2 a, Vector2 b)
@@ -699,6 +734,7 @@ namespace Nostravector
             k.wound += hurt;
             impacts.Hit(k.Chest, new Vector3(gap.x, 0f, gap.y).normalized, Blood_, Mathf.Clamp01(hurt / 70f));
             if (k.wound > k.most * 0.075f && k.who.frail == 0 && Time.time > stilled && k.does is Pont.Does.Stalks or Pont.Does.Rests) { k.wound = 0f; k.actor.Flinch(0f, 0.8f); Rest_(0.7f); }
+            if (k.health <= 0f && pair != null) { Vector3 chest = k.Chest; Fells_(held_); return chest; }
             if (k.health <= 0f) { k.health = 0f; if (k.who == Reaper) { Vector3 chest = k.Chest; Bends("croxian"); return chest; } if (k.who == Usurper || k.who == Imperarch) { Vector3 chest = k.Chest; Submits(); return chest; } StartCoroutine(k.who == President ? Adjourns() : k.who == Double ? Unmasked() : Falls_()); }
             else if (k.phase == 1 && k.health < k.most * 0.64f) Grows(2);
             else if (k.phase == 2 && k.health < k.most * 0.32f) Grows(3);
@@ -741,6 +777,7 @@ namespace Nostravector
             folk.Duel(k.who.name, k.health / k.most, 1f, vigour / MostVigour, 1f, k.Chest, false, windup && !k.struck, open, view, k.level, save.growth.Level);
             folk.Hold(Weapon_, Mathf.CeilToInt(vigour), Mathf.RoundToInt(MostVigour));
             folk.Phase(k.phase switch { 1 => "", 2 => k.who.second, _ => k.who.third });
+            if (pair != null) Bars_other();
             calm = 0f;
             return true;
         }

@@ -20,7 +20,7 @@ namespace Nostravector
         bool ToArchamus => Awake4 && save.station.woken && !save.station.jewelGiven;
 
         /// <summary>What there is to do after the two years, or null.</summary>
-        string Awake_ => !Awake4 ? null : ToWake ? "" : ToArchamus ? "Find Archamus in the gardens of Archiostal" : ToJosiah;
+        string Awake_ => !Awake4 ? null : Far_ ? Xonexi_ : ToWake ? "" : ToArchamus ? "Find Archamus in the gardens of Archiostal" : ToJosiah;
 
         /// <summary>He stands at his father's grave on Earth, and Ferry/Graveside.cs has the rest of it.</summary>
         bool WithJosiah => Awake4 && save.station.JosiahWaits;
