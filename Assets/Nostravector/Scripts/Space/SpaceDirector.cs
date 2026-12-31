@@ -421,6 +421,7 @@ namespace Nostravector
             Towns();
             Hermits();
             Bunkers();
+            Manors();
             Flagship();
             Courts(dt);
             Cities(dt);
@@ -429,6 +430,7 @@ namespace Nostravector
             heavens.Tick(here, key, inside != null, dt);
             Daylight();
             Lamplight();
+            Lamplit_();
             Rampages(paused ? 0f : dt);
             Shots(dt);
             Seen(even);
@@ -490,7 +492,7 @@ namespace Nostravector
         {
             ui.Map(true, heavens.system);
             ui.Conquest(Mascar_.InSpace ? Mascar_.fallen : null, Mascar_.InSpace ? Mascar_.system : "", Taunts.LevelFor(save, 3));
-            Points(ToHold && heavens.system.id != Gaol.System_ && Galaxy.Get(Gaol.System_) is StarSystem core ? core : ToPalace && heavens.system.id != Alphinos.System_ && Galaxy.Get(Alphinos.System_) is StarSystem steca ? steca : ToInformant && heavens.system.id != "malana" && (!ToSilas || heavens.system.id == "sol") ? Galaxy.Get("malana") : ToSilas && Hollow == null ? Galaxy.Sol : space.parcel.Any && Galaxy.Get(space.parcel.to) is StarSystem to ? to : heavens.system);
+            Points(ToHold && heavens.system.id != Gaol.System_ && Galaxy.Get(Gaol.System_) is StarSystem core ? core : ToPalace && heavens.system.id != Alphinos.System_ && Galaxy.Get(Alphinos.System_) is StarSystem steca ? steca : (ToTamez || ToBed) && heavens.system.id != Tamez.System_ && Galaxy.Get(Tamez.System_) is StarSystem rim_ ? rim_ : ToInformant && heavens.system.id != "malana" && (!ToSilas || heavens.system.id == "sol") ? Galaxy.Get("malana") : ToSilas && Hollow == null ? Galaxy.Sol : space.parcel.Any && Galaxy.Get(space.parcel.to) is StarSystem to ? to : heavens.system);
             if (pointed != heavens.system) ui.Choose(pointed);
             Sound(beep, 0.25f);
         }

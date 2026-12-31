@@ -105,6 +105,7 @@ namespace Nostravector
                 if (world.id == "mars" && Olympus.Covers(way)) continue;
                 if (world.id == "eris" && Erisconos.Covers(way)) continue;
                 if (world.id == Caloris.World && Caloris.Covers(way)) continue;
+                if (world.id == Tamez.World && Tamez.Covers(way)) continue;
                 if (world.id == Karribassa.World && (Karribassa.Covers(way) || Siege.Covers(way))) continue;
                 if (world.id != Karribassa.World && Bastion.On(world.id)?.Covers(way) == true) continue;
                 if (Metropolis.On(world.id)?.Covers(way) == true) continue;
@@ -275,7 +276,7 @@ namespace Nostravector
                 Push(Vector2.zero, 1.5f);
                 if (moved) { var q = t.root.TransformPoint(local); p.x = q.x; p.z = q.z; }
             }
-            return AroundTowers(AroundFort(AroundCourt(AroundHermit(AroundBunker(p, wide), wide), wide), wide), wide);
+            return AroundTowers(AroundFort(AroundCourt(AroundHermit(AroundManor(AroundBunker(p, wide), wide), wide), wide), wide), wide);
         }
 
         /// <summary>Somewhere out of the way of the houses, for the ship.</summary>

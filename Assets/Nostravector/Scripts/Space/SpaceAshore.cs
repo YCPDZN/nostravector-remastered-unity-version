@@ -339,6 +339,7 @@ namespace Nostravector
             else Offers(ref offer, ref does, find == null);
             if (find == null && !AtRamp(up)) Hermit_(ref offer, ref does, toShip);
             Bunker_(ref offer, ref does);
+            Manor_(ref offer, ref does);
             Court_(ref offer, ref does, toShip);
             City_(ref offer, ref does);
             if (Building) { offer = null; does = null; }
@@ -384,9 +385,10 @@ namespace Nostravector
             wanted = Beneath(ship.transform, wanted);
             if (haunt != null && talkingTo == null) wanted = haunt.town.Clear(walker.ground + new Vector3(0f, 1.4f, 0f), wanted);
             if (within_) wanted = bunker.TransformPoint(Caloris.Seen(bunker.InverseTransformPoint(wanted)));
+            wanted = Before_wall(focus, wanted);
             // Not into a house
             var clear = AroundHouses(wanted, 0.3f);
-            if (!within_ && talkingTo == null && (clear - wanted).sqrMagnitude > 1e-6f) wanted = Vector3.Lerp(focus, wanted, 0.45f) + new Vector3(0f, 0.6f, 0f);
+            if (!within_ && !Sheltered && talkingTo == null && (clear - wanted).sqrMagnitude > 1e-6f) wanted = Vector3.Lerp(focus, wanted, 0.45f) + new Vector3(0f, 0.6f, 0f);
             Films(focus, wanted, blend, angle, dt);
         }
 

@@ -68,6 +68,8 @@ namespace Nostravector
         public void Speak(AudioSource voice, string words, float seconds) { SpeaksUntil = Time.time + seconds; if (motion != null) motion.Speak(voice, words, seconds); }
         public void Hush() { SpeaksUntil = 0f; if (motion != null) motion.Hush(); }
 
+        /// <summary>Eyes shut, for somebody who sleeps.</summary>
+        public void Dozes(bool on) { if (motion != null) motion.Asleep = on; }
         /// <summary>Something else has their face: the jaw hangs at least this far open, 1 is as far as it should go, and the eyes do not blink.</summary>
         public void Possess(float gape, bool staring) { if (motion != null) { motion.Gape = gape; motion.Staring = staring; } }
 

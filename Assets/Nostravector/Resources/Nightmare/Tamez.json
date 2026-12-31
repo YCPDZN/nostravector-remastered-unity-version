@@ -1,0 +1,198 @@
+{
+ "plain": true,
+ "gentle": true,
+ "ink": "#C9D2FF",
+ "flare": "#C9D2FF",
+ "tint": "#F2F4FF",
+ "faded": -6,
+ "pulse": 0,
+ "haze": 0.22,
+ "song": "",
+ "cast": [
+  {
+   "id": "taro",
+   "who": "TYROTARONUS",
+   "file": "tyrotaronus"
+  }
+ ],
+ "shots": [
+  {
+   "set": "tamezprime",
+   "from": [
+    -5.4,
+    1.7,
+    15.0
+   ],
+   "to": [
+    -3.4,
+    1.8,
+    9.6
+   ],
+   "at": [
+    -0.6,
+    4.4,
+    -8
+   ],
+   "angle": 52,
+   "place": [
+    {
+     "id": "taro",
+     "x": 0,
+     "z": 0,
+     "yaw": 6
+    }
+   ],
+   "lines": [
+    {
+     "who": "taro",
+     "text": "Wanderer. Forgive the intrusion. I am told you have been busy.",
+     "clip": "Tamez/Call_1",
+     "pause": 0.8
+    }
+   ],
+   "small": "TAMEZ PRIME",
+   "big": "THE RIM OF THE GALAXY"
+  },
+  {
+   "set": "tamezprime",
+   "from": [
+    2.6,
+    1.5,
+    5.0
+   ],
+   "to": [
+    1.7,
+    1.7,
+    4.3
+   ],
+   "at": [
+    -0.35,
+    2.25,
+    0
+   ],
+   "angle": 40,
+   "place": [
+    {
+     "id": "taro",
+     "x": 0,
+     "z": 0,
+     "yaw": 12
+    }
+   ],
+   "lines": [
+    {
+     "who": "taro",
+     "text": "Five new peoples, lifted into the light in a single season. Even where I come from, that would be remarked upon.",
+     "clip": "Tamez/Call_2",
+     "pause": 0.6
+    }
+   ]
+  },
+  {
+   "set": "tamezprime",
+   "from": [
+    -1.5,
+    2.55,
+    2.5
+   ],
+   "to": [
+    -1.1,
+    2.6,
+    2.15
+   ],
+   "at": [
+    0.05,
+    2.55,
+    0
+   ],
+   "angle": 33,
+   "place": [
+    {
+     "id": "taro",
+     "x": 0,
+     "z": 0,
+     "yaw": -14
+    }
+   ],
+   "lines": [
+    {
+     "who": "taro",
+     "text": "You know I take no sides. I have not taken yours, and I will not take one now. But I would be a poor guest in this galaxy if I let you walk blind towards Carax.",
+     "clip": "Tamez/Call_3",
+     "pause": 0.6
+    }
+   ]
+  },
+  {
+   "set": "tamezprime",
+   "from": [
+    0.35,
+    2.62,
+    2.0
+   ],
+   "to": [
+    0.25,
+    2.64,
+    1.65
+   ],
+   "at": [
+    0,
+    2.62,
+    0
+   ],
+   "angle": 29,
+   "place": [
+    {
+     "id": "taro",
+     "x": 0,
+     "z": 0,
+     "yaw": 0,
+     "pitch": 3
+    }
+   ],
+   "lines": [
+    {
+     "who": "taro",
+     "text": "There are things about Zark that you should hear, and they are not things I will say across the stars.",
+     "clip": "Tamez/Call_4",
+     "pause": 0.7
+    }
+   ]
+  },
+  {
+   "set": "tamezprime",
+   "from": [
+    1.0,
+    2.2,
+    5.4
+   ],
+   "to": [
+    0.7,
+    2.7,
+    8.4
+   ],
+   "at": [
+    -3.6,
+    2.3,
+    -9
+   ],
+   "angle": 50,
+   "place": [
+    {
+     "id": "taro",
+     "x": 0,
+     "z": 0,
+     "yaw": 16
+    }
+   ],
+   "lines": [
+    {
+     "who": "taro",
+     "text": "Come to Tamez, out on the rim. I will be waiting for you on Tamez Prime.",
+     "clip": "Tamez/Call_5",
+     "pause": 1.4
+    }
+   ]
+  }
+ ]
+}
