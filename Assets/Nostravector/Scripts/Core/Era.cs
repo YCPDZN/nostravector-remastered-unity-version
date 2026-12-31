@@ -34,6 +34,11 @@ namespace Nostravector
             // The one choice where "well" means dead (Core/Fate.cs)
             || save?.station != null && save.station.chosenBadly.Contains(Fate.Croxian) && save.station.chosenWell.Contains(Fate.Orion));
 
+        /// <summary>
+        /// They killed Croxian Mascar at the siege of Janira Prime, and the Catharsis took what was left of him: his scythe in both hands. Whoever spared him never sees that.
+        /// </summary>
+        public static bool CroxianTaken(ExpeditionSave save) => Set(Preview) && Set(PreviewOrion) || Set(PreviewReigns) || (save?.station?.chosenBadly.Contains(Fate.Croxian) ?? false);
+
         /// <summary>They killed his son, and Orion Mascar is alive: he has gone to Terra Imperia.</summary>
         public static bool OrionVengeful(ExpeditionSave save) => Set(PreviewReigns)
             || (save?.station?.OrionEmbittered ?? false);

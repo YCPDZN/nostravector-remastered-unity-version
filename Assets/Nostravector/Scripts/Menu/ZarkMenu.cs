@@ -12,12 +12,13 @@ namespace Nostravector
     /// own, or with Orion Mascar, if his son was killed: as himself, the Grand Imperarch, if they left him alive, and otherwise what the Catharsis made of him.
     /// Once they know that this Ancin was a fake, Lord Zark holds the world (Era.ZarkBack), and with him stand Draven, Taravesh, his high priest, and Tajiri Juko.
     /// What is left of Thomas Hawthorne takes his place there once they have seen him in Zark's nightmare (Era.HawthorneBack),
-    /// and from then on Orion Mascar does as well, if his son was killed: what the Catharsis made of him, or himself, if they left him alive. The music is CATHARSIS. Built when it is first needed.
+    /// and from then on Orion Mascar does as well, if his son was killed: what the Catharsis made of him, or himself, if they left him alive.
+    /// What is left of his son Croxian is there whenever his father is, whichever of the two his father has become (Era.CroxianTaken). The music is CATHARSIS. Built when it is first needed.
     /// </summary>
     [DefaultExecutionOrder(600)]        // before FaceMotion, which follows the head
     public class ZarkMenu : MonoBehaviour
     {
-        const string Orion = "CatharsisOrion", Alive = "orion", Fallen = "CatharsisHawthorne";
+        const string Orion = "CatharsisOrion", Alive = "orion", Fallen = "CatharsisHawthorne", Son = "CatharsisCroxian";
 
         /// <summary>Whoever holds the world: how he is framed, how he holds it, and who stands where around him. The first are the last to be left out on a phone.</summary>
         class Throne
@@ -43,7 +44,9 @@ namespace Nostravector
                 // At his other hand, where Taravesh stands until then
                 (Fallen, "What is left of Thomas Hawthorne", Empty, 0f), ("Draven", "Draven", 1.08f, -0.35f), ("Taravesh", "Taravesh", 1.72f, 0.40f), ("TajiriJuko", "Tajiri Juko", 2.32f, -0.10f),
                 // Behind Hawthorne, and a man of flesh and blood in front of him, or nobody would see him
-                (Orion, "What is left of Orion Mascar", -1.95f, 0.85f), (Alive, "Orion Mascar", -1.95f, -0.45f)
+                (Orion, "What is left of Orion Mascar", -1.95f, 0.85f), (Alive, "Orion Mascar", -1.95f, -0.45f),
+                // At his father's side, on the outside, because of the blades
+                (Son, "What is left of Croxian Mascar", -2.50f, 1.05f)
             }
         };
         static readonly Throne Ancin = new Throne
@@ -52,7 +55,9 @@ namespace Nostravector
             court = new[]
             {
                 // He is so large that he looks over his shoulder
-                (Orion, "What is left of Orion Mascar", 0.62f, 1.35f), (Alive, "Orion Mascar", 0.88f, 0.78f)
+                (Orion, "What is left of Orion Mascar", 0.62f, 1.35f), (Alive, "Orion Mascar", 0.88f, 0.78f),
+                // Over the other shoulder
+                (Son, "What is left of Croxian Mascar", -0.78f, 1.75f)
             }
         };
         static Throne Now(ExpeditionSave save) => Era.ZarkBack(save) ? Zark : Ancin;
@@ -81,13 +86,13 @@ namespace Nostravector
         PrologueActor him;
         readonly List<Servant> servants = new List<Servant>();
         readonly Queue<(string person, string name, float x, float z)> coming = new Queue<(string, string, float, float)>();
-        Servant father, living;
+        Servant father, living, son;
         Transform globe;
         Light key, glow, left, right;
 
         Vector3 ground, world;
         float length, size, spin, glance, entering = -1f, heart, squeeze;
-        bool taken, reigns, fallen;
+        bool taken, reigns, fallen, lost;
 
         List<string> lines = new List<string>();
         string saying = "";
@@ -118,12 +123,15 @@ namespace Nostravector
                 bool orion = fallen || Now(save) != Zark;
                 taken = orion && Era.OrionTaken(save);
                 reigns = orion && Era.OrionReigns(save);
+                lost = orion && Era.CroxianTaken(save);
                 if (set == null) Build(Now(save));
                 lines = book.For(save);
                 if (taken && father == null) Calls(Orion);
                 if (father != null) father.who.gameObject.SetActive(taken);
                 if (reigns && living == null) Calls(Alive);
                 if (living != null) living.who.gameObject.SetActive(reigns);
+                if (lost && son == null) Calls(Son);
+                if (son != null) son.who.gameObject.SetActive(lost);
                 next = 0;
                 Silence(2.2f);
             }
@@ -167,7 +175,7 @@ namespace Nostravector
         {
             words?.RemoveFromHierarchy();
             if (set != null) Destroy(set);
-            set = null; him = null; father = living = null;
+            set = null; him = null; father = living = son = null;
             servants.Clear(); coming.Clear();
             saying = "";
             if (sky != null) Destroy(sky);
@@ -178,7 +186,7 @@ namespace Nostravector
 
         // ------------------------------------------------------------ putting it together
 
-        /// <summary>One of the two Orions, who is only wanted now.</summary>
+        /// <summary>One of the two Orions, or his son, who is only wanted now.</summary>
         void Calls(string person) { var one = System.Array.Find(his.court, c => c.person == person); if (one.person != null && !coming.Contains(one)) coming.Enqueue(one); }
 
         void Build(Throne whose)
@@ -253,8 +261,8 @@ namespace Nostravector
             grain.intensity.Override(0.22f);
             grain.response.Override(0.6f);
 
-            int most = PhoneGraphics.Sparing || Mobile.On ? taken || reigns ? 2 : 3 : his.court.Length;
-            foreach (var one in his.court) if (one.person != Orion && one.person != Alive && (one.person != Fallen || fallen) && coming.Count < most) coming.Enqueue(one);
+            int most = PhoneGraphics.Sparing || Mobile.On ? 3 - (taken || reigns ? 1 : 0) - (lost ? 1 : 0) : his.court.Length;
+            foreach (var one in his.court) if (one.person != Orion && one.person != Alive && one.person != Son && (one.person != Fallen || fallen) && coming.Count < most) coming.Enqueue(one);
         }
 
         /// <summary>One of them takes their place. A body is a lot of work, so there is only one in a frame.</summary>
@@ -279,6 +287,7 @@ namespace Nostravector
             servants.Add(s);
             if (person == Orion) { father = s; who.gameObject.SetActive(taken); }
             if (alive) { living = s; who.gameObject.SetActive(reigns); }
+            if (person == Son) { son = s; who.gameObject.SetActive(lost); }
         }
 
         Label Text(string of)
