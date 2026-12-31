@@ -186,7 +186,12 @@ namespace Nostravector
         /// <summary>How many of their species have been uplifted (Kin/Uplifts.cs keeps it).</summary>
         public int uplifted;
         /// <summary>What Hak Chompjak is still waiting for.</summary>
-        public string UpliftsLeft => uplifted < Uplifts.Goal ? $"Uplift five species  \u00b7  {uplifted} of {Uplifts.Goal}  \u00b7  {(Mobile.On ? "the menu" : "Esc")}, Species Creator" : "To be continued";
+        public string UpliftsLeft => uplifted < Uplifts.Goal ? $"Uplift five species  \u00b7  {uplifted} of {Uplifts.Goal}  \u00b7  {(Mobile.On ? "the menu" : "Esc")}, Species Creator" : TamezLeft;
+        /// <summary>Tyrotaronus has called from the rim, once five peoples stood; they have heard him out in his house on Tamez Prime; and somebody has carried them out of it in the night (Space/SpaceTamez.cs).</summary>
+        public bool taroCall, taroMet, taken;
+        public bool TamezCalls => hakPalace && uplifted >= Uplifts.Goal && !taroCall;
+        /// <summary>What is left of that, for whoever is not out there.</summary>
+        public string TamezLeft => taken ? "To be continued" : taroMet ? "Go back to Tyrotaronus\u2019s house on Tamez Prime, and sleep" : taroCall ? "Meet Tyrotaronus on Tamez Prime  \u00b7  in Tamez, out on the rim" : "Go back to space. Somebody is calling your ship from the rim";
         /// <summary>Orion Mascar has shown them how he fights with a rifle (Space/SpaceLesson.cs).</summary>
         public bool orionTaught;
         public int broodDecks;

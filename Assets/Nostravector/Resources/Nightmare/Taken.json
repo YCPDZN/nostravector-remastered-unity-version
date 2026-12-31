@@ -1,0 +1,406 @@
+{
+ "plain": true,
+ "gentle": true,
+ "ink": "#AEBBE8",
+ "flare": "#AEBBE8",
+ "tint": "#DDE4FF",
+ "faded": -38,
+ "pulse": 0,
+ "haze": 0.42,
+ "song": "",
+ "cast": [
+  {
+   "id": "you",
+   "self": true
+  },
+  {
+   "id": "taro",
+   "file": "tyrotaronus"
+  },
+  {
+   "id": "hood",
+   "file": "javek",
+   "shade": true
+  }
+ ],
+ "shots": [
+  {
+   "set": "tameznight",
+   "from": [
+    -1.5,
+    2.2,
+    -8.5
+   ],
+   "to": [
+    -3.6,
+    2.4,
+    -12.5
+   ],
+   "at": [
+    -6,
+    4.4,
+    -27
+   ],
+   "angle": 50,
+   "place": [],
+   "seconds": 6.2,
+   "look": [
+    -8,
+    2.6,
+    -24
+   ],
+   "small": "TAMEZ PRIME",
+   "big": "THE MIDDLE OF THE NIGHT"
+  },
+  {
+   "set": "tamezhouse",
+   "from": [
+    4.1,
+    3.35,
+    3.0
+   ],
+   "to": [
+    3.7,
+    3.2,
+    2.6
+   ],
+   "at": [
+    -1.6,
+    0.6,
+    -2.4
+   ],
+   "angle": 54,
+   "place": [
+    {
+     "id": "you",
+     "x": -3.45,
+     "z": -3.55,
+     "yaw": 0,
+     "pose": "asleep",
+     "y": 0.6
+    },
+    {
+     "id": "taro",
+     "x": 3.35,
+     "z": -3.6,
+     "yaw": 0,
+     "pose": "asleep",
+     "y": 0.66
+    }
+   ],
+   "seconds": 5.4
+  },
+  {
+   "set": "tamezhouse",
+   "from": [
+    -2.3,
+    1.15,
+    -2.9
+   ],
+   "to": [
+    -2.1,
+    1.2,
+    -2.5
+   ],
+   "at": [
+    0.1,
+    1.7,
+    3.8
+   ],
+   "angle": 50,
+   "place": [
+    {
+     "id": "you",
+     "x": -3.45,
+     "z": -3.55,
+     "yaw": 0,
+     "pose": "asleep",
+     "y": 0.6
+    },
+    {
+     "id": "taro",
+     "x": 3.35,
+     "z": -3.6,
+     "yaw": 0,
+     "pose": "asleep",
+     "y": 0.66
+    },
+    {
+     "id": "hood",
+     "x": 0.1,
+     "z": 7.6,
+     "yaw": 180,
+     "toX": 0.05,
+     "toZ": 3.1,
+     "speed": 0.8
+    }
+   ],
+   "seconds": 6.6,
+   "acts": [
+    {
+     "line": 0,
+     "at": 0.9,
+     "act": "swing",
+     "x": 1.0,
+     "seconds": 2.2
+    },
+    {
+     "line": 0,
+     "at": 1.0,
+     "act": "heart",
+     "seconds": 0.8
+    }
+   ]
+  },
+  {
+   "set": "tamezhouse",
+   "from": [
+    4.3,
+    1.55,
+    -1.0
+   ],
+   "to": [
+    4.3,
+    1.6,
+    -0.6
+   ],
+   "at": [
+    -1.6,
+    1.15,
+    -1.6
+   ],
+   "angle": 52,
+   "place": [
+    {
+     "id": "you",
+     "x": -3.45,
+     "z": -3.55,
+     "yaw": 0,
+     "pose": "asleep",
+     "y": 0.6
+    },
+    {
+     "id": "taro",
+     "x": 3.35,
+     "z": -3.6,
+     "yaw": 0,
+     "pose": "asleep",
+     "y": 0.66
+    },
+    {
+     "id": "hood",
+     "x": 0.05,
+     "z": 2.9,
+     "yaw": 180,
+     "toX": -1.75,
+     "toZ": -1.5,
+     "speed": 0.95
+    }
+   ],
+   "seconds": 5.0,
+   "acts": [
+    {
+     "line": 0,
+     "at": 0,
+     "act": "swing",
+     "x": 1.0
+    }
+   ]
+  },
+  {
+   "set": "tamezhouse",
+   "from": [
+    -3.9,
+    0.98,
+    -3.25
+   ],
+   "to": [
+    -3.8,
+    1.0,
+    -3.2
+   ],
+   "at": [
+    -2.35,
+    1.72,
+    -2.0
+   ],
+   "angle": 56,
+   "place": [
+    {
+     "id": "taro",
+     "x": 3.35,
+     "z": -3.6,
+     "yaw": 0,
+     "pose": "asleep",
+     "y": 0.66
+    },
+    {
+     "id": "hood",
+     "x": -2.2,
+     "z": -1.85,
+     "yaw": 232,
+     "pose": "looms"
+    }
+   ],
+   "seconds": 4.6,
+   "acts": [
+    {
+     "line": 0,
+     "at": 0.1,
+     "act": "heart",
+     "seconds": 0.55
+    },
+    {
+     "line": 0,
+     "at": 3.5,
+     "act": "dark",
+     "seconds": 1.0
+    }
+   ]
+  },
+  {
+   "set": "tamezhouse",
+   "from": [
+    3.6,
+    0.95,
+    2.9
+   ],
+   "to": [
+    3.0,
+    1.05,
+    3.0
+   ],
+   "at": [
+    -0.6,
+    1.5,
+    -0.6
+   ],
+   "angle": 50,
+   "place": [
+    {
+     "id": "taro",
+     "x": 3.35,
+     "z": -3.6,
+     "yaw": 0,
+     "pose": "asleep",
+     "y": 0.66
+    },
+    {
+     "id": "hood",
+     "x": -1.9,
+     "z": -1.2,
+     "yaw": 40,
+     "pose": "bears",
+     "toX": 0.02,
+     "toZ": 3.3,
+     "speed": 0.95
+    },
+    {
+     "id": "you",
+     "x": 0,
+     "z": 0,
+     "yaw": 0,
+     "pose": "slung",
+     "versus": "hood"
+    }
+   ],
+   "seconds": 5.4,
+   "acts": [
+    {
+     "line": 0,
+     "at": 0,
+     "act": "swing",
+     "x": 1.0
+    },
+    {
+     "line": 0,
+     "at": 0.05,
+     "act": "dawn",
+     "seconds": 1.0
+    }
+   ]
+  },
+  {
+   "set": "tameznight",
+   "from": [
+    -7.2,
+    1.5,
+    -17.4
+   ],
+   "to": [
+    -5.4,
+    1.9,
+    -12.4
+   ],
+   "at": [
+    -9,
+    1.7,
+    -23.6
+   ],
+   "angle": 46,
+   "place": [
+    {
+     "id": "hood",
+     "x": -9,
+     "z": -23.2,
+     "yaw": 12,
+     "pose": "bears",
+     "toX": -7.6,
+     "toZ": -16.0,
+     "speed": 0.95
+    },
+    {
+     "id": "you",
+     "x": 0,
+     "z": 0,
+     "yaw": 0,
+     "pose": "slung",
+     "versus": "hood"
+    }
+   ],
+   "seconds": 7.4,
+   "acts": [
+    {
+     "line": 0,
+     "at": 0,
+     "act": "swing",
+     "x": 1.0
+    },
+    {
+     "line": 0,
+     "at": 5.6,
+     "act": "dark",
+     "seconds": 1.6
+    }
+   ],
+   "look": [
+    -7.6,
+    1.6,
+    -15.6
+   ]
+  },
+  {
+   "set": "void",
+   "from": [
+    0,
+    1,
+    5
+   ],
+   "to": [
+    0,
+    1,
+    5
+   ],
+   "at": [
+    0,
+    1,
+    0
+   ],
+   "angle": 40,
+   "place": [],
+   "seconds": 5.0,
+   "small": "CHAPTER IV",
+   "big": "TO BE CONTINUED"
+  }
+ ]
+}

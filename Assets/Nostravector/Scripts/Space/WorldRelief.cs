@@ -17,7 +17,7 @@ namespace Nostravector
         /// <summary>lush, ocean, arid, lava, toxic, frozen or barren, also for the worlds that have a story and were never sorted.</summary>
         public readonly string sort;
         /// <summary>Mars has a mountain that is no accident.</summary>
-        readonly bool mons, basin;
+        readonly bool mons, basin, rim;
         /// <summary>A base that is fought in under the open sky.</summary>
         readonly Bastion base_;
         readonly Metropolis metro;
@@ -40,6 +40,7 @@ namespace Nostravector
             if (home) HomeWorld.Wake();
             mons = world.id == "mars";
             basin = world.id == Caloris.World;
+            rim = world.id == Tamez.World;
             court = world.id == "eris";
             capital = world.id == Karribassa.World;
             base_ = capital ? null : Bastion.On(world.id);
@@ -199,6 +200,7 @@ namespace Nostravector
             }
             if (base_ != null) metres = base_.Raise(p, metres);
             if (basin) metres = Caloris.Raise(p, metres);
+            if (rim) metres = Tamez.Raise(p, metres);
             if (metro != null) metres = metro.Raise(p, metres);
             return mons ? Olympus.Raise(p, metres) : court ? Erisconos.Raise(p, metres) : capital ? Siege.Raise(p, Karribassa.Raise(p, metres)) : metres;
         }

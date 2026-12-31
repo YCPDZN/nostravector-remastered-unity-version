@@ -275,6 +275,7 @@ namespace Nostravector
             HouseMark(mark);
             HoldMark(mark);
             PalaceMark(mark);
+            ManorMark(mark);
             if (ToInformant && heavens.station.Flower) mark(heavens.stationAt, 330f, $"Archiostal  \u00b7  {InformantName}", Gold);
             if (!ToSilas || !(Hollow is Heavens.Body b)) return;
             Leads(mark, b, Caloris.Way, BunkerAt(b), "The old bunker  \u00b7  Silas Brennan", Nox_);
@@ -407,18 +408,25 @@ namespace Nostravector
                 var to = city_.At(city_.Pad);
                 space.ground = new Grounded { world = Alphinos.World, x = to.x, y = to.y, z = to.z, yaw = 180f };
             }
+            else if (part == "tamez")
+            {
+                space.system = Tamez.System_;
+                var to = Tamez.At(Tamez.Pad);
+                space.ground = new Grounded { world = Tamez.World, x = to.x, y = to.y, z = to.z, yaw = 180f };
+            }
             else if (!aboard) { space.system = "malana"; space.docked = true; space.port = ""; }
             Arrive(space.docked);
-            if (part is "ship" or "zark" or "zarkorion" or "lesson" or "hak")
+            if (part is "ship" or "zark" or "zarkorion" or "lesson" or "hak" or "tamez")
             {
                 story.tigrisTold = story.silasTold = story.ancinBeaten = story.ancinFake = story.houseWar = story.holdMet = story.shellBreaker = story.holdCleared = story.ancinFreed = true;
-                story.faces = StationProgress.NewFaces; story.broodDecks = 0; story.jewelRetaken = part != "ship"; story.zarkDream = part is "lesson" or "hak"; story.orionTaught = part == "hak"; story.hakPalace = false;
+                story.faces = StationProgress.NewFaces; story.broodDecks = 0; story.jewelRetaken = part != "ship"; story.zarkDream = part is "lesson" or "hak" or "tamez"; story.orionTaught = part is "hak" or "tamez"; story.hakPalace = story.taroCall = part == "tamez"; story.uplifted = part == "tamez" ? Uplifts.Goal : 0; story.taroMet = story.taken = false;
+                save.growth.told.Remove("taken");
                 save.growth.told.Remove("zark.dream");
                 // His son dead, and he after him: he stands beside the throne
                 if (part == "zarkorion") { story.chosenBadly.Add(Fate.Croxian); story.company.Remove("croxian"); if (!story.chosenWell.Contains(Fate.Orion)) story.chosenWell.Add(Fate.Orion); story.orionGone = true; }
                 else story.chosenWell.Remove(Fate.Orion);
                 save.growth.told.Remove("hak.years");
-                if (part is "lesson" or "hak")
+                if (part is "lesson" or "hak" or "tamez")
                 {
                     save.growth.told.Add("zark.dream");
                     if (!save.party.Exists(c => c.id == "orion")) save.party.Add(new Comrade { id = "orion" });

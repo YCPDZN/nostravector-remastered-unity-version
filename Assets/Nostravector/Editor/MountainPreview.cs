@@ -56,6 +56,9 @@ namespace Nostravector.EditorTools
         [UnityEditor.MenuItem(Plan_ + "Lord Zark\u2019s nightmare, with Orion dead", false, 42)] static void PlanZarkOrion() => Watch("planzarkorion");
         [UnityEditor.MenuItem(Plan_ + "Orion and the rifle", false, 43)] static void PlanLesson() => Watch("planlesson");
         [UnityEditor.MenuItem(Plan_ + "Hak Chompjak in Alphinos", false, 44)] static void PlanHak() => Watch("planhak");
+        [UnityEditor.MenuItem(Plan_ + "Tyrotaronus calls", false, 45)] static void PlanCall() => SpacePreview.Roll(NightmareDirector.TaroCall);
+        [UnityEditor.MenuItem(Plan_ + "Tyrotaronus\u2019s house on Tamez Prime", false, 45)] static void PlanTamez() => Watch("plantamez");
+        [UnityEditor.MenuItem(Plan_ + "The night on Tamez Prime", false, 45)] static void PlanNight() => SpacePreview.Roll(NightmareDirector.Taken_);
         static void Tries(int trial)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;

@@ -40,7 +40,7 @@ namespace Nostravector
         /// <summary>Before anything is put up: a game that is loaded goes on where it was. Out of a film, off the Earth and through a teleporter it does not, but for a dream.</summary>
         void Recalls()
         {
-            bool loaded = real && !ToWake && !FromEarth && Rose == null && Through == null && (save.place?.scene == Here || save.station.zarkDream && !save.growth.told.Contains("zark.dream"));
+            bool loaded = real && !ToWake && !FromEarth && Rose == null && Through == null && (save.place?.scene == Here || save.station.zarkDream && !save.growth.told.Contains("zark.dream") || save.station.taroCall && !save.growth.told.Contains("taro.call"));
             back = loaded ? space.stood : null;
             backAt = loaded ? space.course : null;
         }

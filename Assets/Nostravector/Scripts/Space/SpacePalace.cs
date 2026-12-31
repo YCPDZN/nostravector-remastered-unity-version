@@ -49,7 +49,7 @@ namespace Nostravector
         {
             get
             {
-                if (save.station.hakPalace) return save.station.UpliftsLeft;
+                if (save.station.hakPalace) return save.station.uplifted >= Uplifts.Goal ? Rim_ : save.station.UpliftsLeft;
                 if (heavens.system.id != Alphinos.System_) return "Jump to Steca Prime: meet Hak Chompjak in Alphinos, on Aridaxx";
                 if (on == null || on.world.id != Alphinos.World) return "Land in Alphinos, on Aridaxx";
                 return Strolls_in != null ? "Meet Hak Chompjak at the gate of the palace, down the Boulevard" : "Fly to Alphinos: Hak Chompjak is waiting at the palace";

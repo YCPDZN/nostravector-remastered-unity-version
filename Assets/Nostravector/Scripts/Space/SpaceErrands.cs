@@ -205,6 +205,7 @@ namespace Nostravector
                 if (!save.station.robotsAlong && !Puts("charon", reactor, new Vector3(-0.9f, 0f, 3.5f), 0f, true, CompanionFile.Get("charon").Look(catalog))) Puts("kizna", reactor, new Vector3(1.5f, 0f, 3.1f), 0f, true, CompanionFile.Get("kizna").Look(catalog));
             }
             else if (bunker != null) { if (ToSilas) Puts("silas", bunker, Caloris.HisPlace, 0f, true, CompanionFile.Get("silas").Look(catalog)); }
+            else if (manor != null) At_home();
             else if (city != null) Citizens();
             else if (metroRoot != null) Holds_court();
             else if (court != null && (court.position - feet).sqrMagnitude < 200f * 200f)
@@ -251,6 +252,7 @@ namespace Nostravector
             BunkerMark(from);
             HoldMark(from);
             PalaceMark(from);
+            ManorMark(from);
             FortMark(from);
             PostMark(from);
             if (on == Eris && Warned)
@@ -446,6 +448,7 @@ namespace Nostravector
             };
             from.y = Mathf.Max(from.y, Onto(from).at.y + 0.5f);
             if (within_) from = bunker.TransformPoint(Caloris.Seen(bunker.InverseTransformPoint(from)));
+            if (Sheltered) from = Before_wall(face, from);
             view.transform.SetPositionAndRotation(from, Quaternion.LookRotation(to - from));
             view.fieldOfView = wide;
             walker.Body.gameObject.SetActive(true);

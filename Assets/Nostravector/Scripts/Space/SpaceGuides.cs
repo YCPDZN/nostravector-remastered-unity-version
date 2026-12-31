@@ -40,6 +40,7 @@ namespace Nostravector
             if (ToSilas && near == Hollow) return (Caloris.Way, "Fly to the old bunker  \u00b7  Silas Brennan", () => Touch(near, Caloris.At(Caloris.Pad)));
             if (ToHold && near.world.id == Gaol.World && Array.Find(Metropolis.All, m => m.id == Gaol.City) is Metropolis city_) return (city_.way, $"Fly to {city_.name}", () => Touch(near, city_.At(city_.Pad)));
             if (ToPalace && near.world.id == Alphinos.World && Metropolis.On(Alphinos.World) is Metropolis his) return (his.way, "Fly to Alphinos  \u00b7  Hak Chompjak", () => Touch(near, his.At(his.Pad)));
+            if ((ToTamez || ToBed) && near == Tamez_) return (Tamez.Way, "Fly to Tyrotaronus\u2019s house", () => Touch(near, Tamez.At(Tamez.Pad)));
             if (Seeks && near == Mars) return (Olympus.Shelf, "Fly to Olympus Mons  \u00b7  Khazglar", () => Touch(near, Olympus.At(Olympus.Pad)));
             if (Next_ is Bastion next && next != Bastion.Janira && Stands(next) && World(next) == near) return (next.way, $"Fly to {(next == Bastion.Venus ? "the base of Nox Imperia" : next.name)}", () => Touch(near, next.At(Bastion.Pad)));
             if (ToEris && near == Eris) return (Erisconos.Way, "Fly to the Citadel el Erisconos  \u00b7  Nyrexia", () => Touch(near, Erisconos.At(Erisconos.Pad)));

@@ -61,6 +61,8 @@ namespace Nostravector
         /// <summary>How far the jaw hangs open at the least, and whether the eyes stay open.</summary>
         public float Gape { get; set; }
         public bool Staring { get; set; }
+        /// <summary>The eyes are shut, and stay so.</summary>
+        public bool Asleep { get; set; }
 
         /// <summary>A second pair of eyes: the camera of a film, while one is shot.</summary>
         public static Transform Filmed;
@@ -115,6 +117,7 @@ namespace Nostravector
         /// <summary>0 for open eyes, 1 for shut ones.</summary>
         float Lids()
         {
+            if (Asleep) return 1f;
             if (Time.time >= blinkAt)
             {
                 blinked = 0f;

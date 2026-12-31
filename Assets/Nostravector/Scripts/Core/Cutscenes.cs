@@ -44,7 +44,9 @@ namespace Nostravector
             new Cut { id = "betrayal", chapter = "Chapter III", name = "JUST AS I PLANNED", about = "A black ship  \u00b7  Whose work it was", scene = "Nightmare", film = "Betrayal", reached = s => s.station.betrayed },
             new Cut { id = "landfall", chapter = "Chapter IV", name = "ANOTHER LIGHT FALLS", about = "Where the pod came down  \u00b7  Archamus finds you", scene = "Nightmare", film = "Landfall", reached = s => s.station.landfall },
             new Cut { id = "slept", chapter = "Chapter IV", name = "WHILE YOU SLEPT", about = "The galaxy  \u00b7  Two years, and the Catharsis", scene = "Nightmare", film = "Slept", reached = s => s.station.timeSkip },
-            new Cut { id = "zark", chapter = "Chapter IV", name = "THE PRIME EVIL", about = "Carax  \u00b7  Lord Zark dreams of you", scene = "Nightmare", film = "Zark", reached = s => s.station.zarkDream }
+            new Cut { id = "zark", chapter = "Chapter IV", name = "THE PRIME EVIL", about = "Carax  \u00b7  Lord Zark dreams of you", scene = "Nightmare", film = "Zark", reached = s => s.station.zarkDream },
+            new Cut { id = "taro", chapter = "Chapter IV", name = "A CALL FROM THE RIM", about = "Tamez Prime  \u00b7  Tyrotaronus has something to tell you", scene = "Nightmare", film = "Tamez", reached = s => s.station.taroCall },
+            new Cut { id = "taken", chapter = "Chapter IV", name = "THE MIDDLE OF THE NIGHT", about = "Tamez Prime  \u00b7  Somebody comes into the house", scene = "Nightmare", film = "Taken", reached = s => s.station.taken }
         };
 
         /// <summary>The one that is on, from the moment its scene is loaded until the menu is back. Null while the game is only a game.</summary>

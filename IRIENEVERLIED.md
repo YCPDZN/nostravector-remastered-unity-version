@@ -2,7 +2,7 @@
 
 Written on 27 December 2026, and kept up to date part by part.
 
-What comes next is part 11, Tamez. Parts 9 and 10, the return to Hak and the five species, are done. A second keyword, ORIONTAUGHTME, is for the rifle (`ORIONTAUGHTME.md`).
+What comes next is part 12, Xonexi. Parts 9 to 11, the return to Hak, the five species and Tamez, are done. A second keyword, ORIONTAUGHTME, is for the rifle (`ORIONTAUGHTME.md`).
 
 ## What the user has said
 
@@ -41,7 +41,7 @@ The names are the user's. "Browser" is `index.html` in `YCPDZN/nostravector-rema
 | 8 | The ship gets attacked. **Done**: `Space/SpaceBrood.cs`, then Zark's nightmare: `Space/SpaceZark.cs`, `Zark.json`, `NightmareZark.cs`, `BastionHall.cs` | Browser, 7715 (`shipClear`, retake the Jewel) and 32734 (Zark's nightmare after the brood) |
 | 9 | Return to Hak. **Done**: `Space/SpacePalace.cs` (`station.hakPalace`) | Browser, 7715 and 29914 (`HAK4`, `HAK_UP`): Alphinos, on Aridaxx. The words and recordings are those |
 | 10 | Create 5 species. **Done**: `Kin/` (the Species Creator), `Kin/Uplifts.cs`, `Space/SpaceKin.cs`, `Frontier/FrontierKin.cs` (`station.uplifted`) | Browser, 20274 (uplift). The creator is new: "inspired by the Spore Creature Creator" |
-| 11 | Tamez | Browser, 32690, 29924, 29953: Tyrotaronus's house, and the night there |
+| 11 | Tamez: Tyrotaronus's house, and the night there. **Done**: `Space/SpaceTamez.cs`, `Space/Tamez.cs`, `Nightmare/NightmareTamez.cs`, `Tools/Films/tamez.py` (`station.taroCall`, `taroMet`, `taken`). It ends with TO BE CONTINUED and the player by their ship on Tamez Prime; part 12 begins for whoever has `taken`: they wake up on Xonexi Station, where Javek says his nine lines (`jvXoVoices.js`, not in this game yet) | Browser, 32690, 29924, 29953 |
 | 12 | Xonexi: 10 floors, and the next choice | Browser, 31601 (the outpost), 24105 (destroy it or take it) |
 | 13 | Siege of Ulmira I | New |
 | 14 | Carax | Browser, 19878, 20063, 20135 |

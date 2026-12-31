@@ -38,7 +38,8 @@ namespace Nostravector
             yield return Quiet_(7f);
             if (leaving) yield break;
             Sound(ping, 0.6f, 0.6f);
-            ui.Notice("MAIN QUEST COMPLETE", "FIVE PEOPLES STAND WITH YOU", 7f, "Hak Chompjak will have to talk about Carax now. To be continued");
+            ui.Notice("MAIN QUEST COMPLETE", "FIVE PEOPLES STAND WITH YOU", 7f, "Hak Chompjak will have to talk about Carax now");
+            StartCoroutine(Hails_(9f));
         }
     }
 }

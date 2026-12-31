@@ -73,7 +73,7 @@ namespace Nostravector
         void Resumes_()
         {
             // The two years are over, and with them everything that was still open before
-            if (Awake4) { StartCoroutine(ToWake ? Wakes() : Nameless(5f)); if (save.station.IrieRings) StartCoroutine(Irie_rings(6f)); StartCoroutine(Summons_(6f)); }
+            if (Awake4) { StartCoroutine(ToWake ? Wakes() : Nameless(5f)); if (save.station.IrieRings) StartCoroutine(Irie_rings(6f)); StartCoroutine(Summons_(6f)); StartCoroutine(Hails_(7f)); StartCoroutine(Invites_(4f)); StartCoroutine(Continues_()); }
             else if (ToFilm) StartCoroutine(Meanwhile(6f));
             else if (ToCoup) StartCoroutine(Meanwhile(8f, NightmareDirector.Coup));
             else if (save.station.erisFallen && !save.station.erisTold) StartCoroutine(Mourns());

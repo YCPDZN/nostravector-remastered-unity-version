@@ -24,14 +24,14 @@ namespace Nostravector
             },
             Blackness = new Mood { key = Color.black, rim = Color.black, other = Color.black };
 
-        static Mood MoodOfLoss(string set) => set switch { BlackBridge => Plotting, Landfall => Setting, Void => Blackness, ZarkThrone => Damned, _ => null };
+        static Mood MoodOfLoss(string set) => set switch { BlackBridge => Plotting, Landfall => Setting, Void => Blackness, ZarkThrone => Damned, _ => MoodOfTamez(set) };
 
         static bool DrawLoss(Pen pen, string set)
         {
             if (set == BlackBridge) DrawBlackBridge(pen);
             else if (set == Landfall) DrawLandfall(pen);
             else if (set == ZarkThrone) BastionHall.Draw(pen);
-            else if (set != Void) return false;
+            else if (set != Void) return DrawTamez(pen, set);
             return true;
         }
 
@@ -121,6 +121,7 @@ namespace Nostravector
                 return;
             }
             if (set == ZarkThrone) { Reigns(root); return; }
+            Rims_(root, set);
             if (set != Landfall) return;
             Sky(root, (0f, 0x3A1E14), (0.5f, 0xF0924A), (0.515f, 0xE07E3E), (0.55f, 0xB45A34), (0.64f, 0x74402F), (0.80f, 0x3A2630), (1f, 0x1C1622));
             Sun(root, new Vector3(3f, 7.5f, 150f), 46f);

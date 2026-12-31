@@ -469,6 +469,8 @@ namespace Nostravector
                 else if (showing == Landfall) save.station.landfall = true;
                 else if (showing == Slept) save.station.timeSkip = true;
                 else if (showing == Zark) { save.station.zarkDream = true; save.station.Meets("zark"); }
+                else if (showing == TaroCall) save.station.taroCall = true;
+                else if (showing == Taken_) save.station.taken = true;
                 else save.station.nightmare = true;
                 SaveSystem.Write(save);
             }
@@ -747,6 +749,7 @@ namespace Nostravector
             p.facing = null;
             p.bowing = p.unhurt = p.rising = p.lifts = p.spreads = false;
             p.stood = -1f; p.spread = 0f;
+            a.Body.Dozes(false);
             a.seated = 0f;
             p.lifted = 0f;
             a.raise = 0f;
@@ -784,6 +787,7 @@ namespace Nostravector
         {
             var a = p.actor;
             var place = p.place;
+            if (Slumbers(p, dt)) return;
             if (place.speed > 0f && a.collapse <= 0f && p.thrown < 0f && !p.still)
             {
                 var goal = new Vector3(place.toX, place.y, place.toZ);
@@ -834,6 +838,7 @@ namespace Nostravector
             }
             Gesture(p, dt);
             Enthroned(p, dt);
+            Bears(p);
             if (p.lifts)
             {
                 p.lifted = Mathf.MoveTowards(p.lifted, 1f, dt / 0.26f);
@@ -1023,7 +1028,7 @@ namespace Nostravector
                 if (!rift.opened) Swallow(rift.transform.position, 0.4f);
                 return;
             }
-            if (Grasps(act)) return;
+            if (Grasps(act) || Creaks(act)) return;
             if (act.act == "omen") { if (aurora != null) aurora.redTo = 1f; Sound(thunder, 0.7f); Sound(warp, 0.6f); jolt = Mathf.Max(jolt, 0.5f); return; }
             if (act.act == "slow") { slowed = act.seconds; return; }
             if (act.act == "shatter")
