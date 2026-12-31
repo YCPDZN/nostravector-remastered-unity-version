@@ -96,6 +96,8 @@ namespace Nostravector
         }
         /// <summary>From now on all of them know where the player is.</summary>
         public void Rouse() { foreach (var o in all) if (o.does is Does.Walks or Does.Looks) Hunts(o); }
+        /// <summary>This one alone.</summary>
+        public void Wakes(One o) { if (o.does is Does.Walks or Does.Looks) Hunts(o); }
         static void Hunts(One o) { o.does = Does.Hunts; o.time = 0f; o.sure = 1f; o.sight?.Hide(); }
 
         /// <summary>Back on their rounds, each at the far end of its yard.</summary>

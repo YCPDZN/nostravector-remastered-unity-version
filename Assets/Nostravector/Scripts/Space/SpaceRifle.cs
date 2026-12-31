@@ -100,7 +100,8 @@ namespace Nostravector
             else if (!scripted && !attends)
             {
                 if (brood != null) held.AddRange(brood.Binds(feet, Stasis.Wide, Stasis.Holds, Stasis.Hard));
-                else if (cave != null)
+                if (pair != null) { foreach (var h in pair.ToArray()) { Takes(h); if (Stills_him() is Func<Vector3?> one) held.Add(one); } Fronts(); }
+                else if (cave != null && (brood == null || cave.nest))
                 {
                     if (beasts != null) held.AddRange(beasts.Binds(feet, Stasis.Wide, Stasis.Holds, Stasis.Hard));
                     if (Stills_him() is Func<Vector3?> him) held.Add(him);
@@ -128,7 +129,7 @@ namespace Nostravector
                 p.up = 0f; p.actor.Calm(); p.actor.Reel(Stasis.Hard);
                 Rest_(Stasis.Hard);
                 stilled = Time.time + Stasis.Hard;
-                return () => pont == p && p.does == Pont.Does.Rests && Time.time < stilled ? inside.TransformPoint(p.at) : (Vector3?)null;
+                return () => (pont == p || pair != null && pair.Exists(h => h.p == p)) && p.does == Pont.Does.Rests && Time.time < stilled ? inside.TransformPoint(p.at) : (Vector3?)null;
             }
             if (khaz == null || threw || khaz.does is Khaz.Does.Sits or Khaz.Does.Waits or Khaz.Does.Calls or Khaz.Does.Kneels || khaz.up > 1.6f || !Near_(khaz.at)) return null;
             var k = khaz;
@@ -176,7 +177,7 @@ namespace Nostravector
             Vector3? met = null;
             float hurt = Wounding(grip, matter, Shell.Worth);
             if (brood != null) met = brood.Struck(at, 0f, reach, 180f, Shell.Worth, 8)?.at;
-            else if (cave != null) { met = StruckHim(at, 0f, reach, 180f, hurt); met ??= beasts?.Struck(at, 0f, reach, 180f, hurt, true, 8); }
+            if (cave != null && (brood == null || cave.nest)) { met ??= StruckHim(at, 0f, reach, 180f, hurt); met ??= beasts?.Struck(at, 0f, reach, 180f, hurt, true, 8); }
             if (met is Vector3 where) folk.Hurt(where, Mathf.RoundToInt(hurt), Blow.Heavy);
         }
 

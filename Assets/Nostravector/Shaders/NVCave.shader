@@ -8,6 +8,7 @@ Shader "Nostravector/Cave"
         _Dark ("The dark at the end of a corridor", Color) = (0.03, 0.02, 0.02, 1)
         _Murk ("How soon it is dark", Float) = 0.022
         _Gloss ("How wet the rock shines", Range(0, 1)) = 0.1
+        _Plate ("Steel, and no rock at all", Range(0, 1)) = 0
         _Beat ("The mountain is angry", Range(0, 2)) = 0
     }
     SubShader
@@ -18,7 +19,7 @@ Shader "Nostravector/Cave"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         CBUFFER_START(UnityPerMaterial)
             float4 _Vein, _Dark;
-            float _Murk, _Gloss, _Beat;
+            float _Murk, _Gloss, _Beat, _Plate;
         CBUFFER_END
         ENDHLSL
         Pass
@@ -70,7 +71,7 @@ Shader "Nostravector/Cave"
                 float3 V_ = -v / max(d, 1e-4), N0 = normalize(i.n), p = i.grain;
                 N0 *= dot(N0, V_) < 0.0 ? -1.0 : 1.0;
                 // Alpha 1: something that was made, which is smoother than the rock
-                float rough = 1.0 - 0.7 * i.c.a;
+                float rough = (1.0 - 0.7 * i.c.a) * (1.0 - _Plate);
                 float h = Stone(p);
                 #ifndef NV_PHONE
                 const float2 e = float2(0.045, 0.0);
@@ -90,7 +91,7 @@ Shader "Nostravector/Cave"
                 float3 L = _NVLamp.xyz - i.ws;
                 float3 H = normalize(normalize(L) + V_);
                 float rim = pow(1.0 - saturate(dot(N, V_)), 4.0);
-                col += _Gloss * (lamp * pow(saturate(dot(N, H)), 46.0) * 0.45 + i.lit.rgb * (0.05 + 0.75 * rim) * smoothstep(0.35, 0.8, h));
+                col += _Gloss * (lamp * pow(saturate(dot(N, H)), 46.0) * 0.45 + i.lit.rgb * (0.05 + 0.75 * rim) * lerp(smoothstep(0.35, 0.8, h), 0.30, _Plate));
 
                 float hot = i.lit.w, t = _Time.y;
                 if (hot > 0.02)

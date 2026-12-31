@@ -27,6 +27,9 @@ namespace Nostravector
             public bool person;
             public string arms;
             public Color ember;
+            /// <summary>What it is built like, for those that are only made up as something else.</summary>
+            public Sort like;
+            public bool Is(Sort other) => this == other || like == other;
         }
 
         static Color Hex(int rgb) => new Color((rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f);
@@ -98,7 +101,7 @@ namespace Nostravector
             }
         };
         static readonly Sort[] Sorts = { Hound, Stalker, Brute, Crawler, Wing };
-        public static Sort Of(string id) => Array.Find(Sorts, s => s.kind.id == id);
+        public static Sort Of(string id) => Array.Find(Sorts, s => s.kind.id == id) ?? Array.Find(Thralls, s => s.kind.id == id);
 
         // ------------------------------------------------------------
 
@@ -153,7 +156,8 @@ namespace Nostravector
         /// <summary>One wakes in every room but the first, more of them further in, and the warden before the stairs.</summary>
         public void Fill(bool warden)
         {
-            if (cave.camp || cave.house || cave.hold) return;
+            if (cave.camp || cave.Bare) return;
+            if (cave.nest) { Hatch(warden); return; }
             if (cave.aboard) { Musters(); return; }
             foreach (var r in cave.rooms)
             {
@@ -177,8 +181,8 @@ namespace Nostravector
         public One Add(Sort s, Vector3 at, bool warden, PrologueActor person = null)
         {
             var one = new One { sort = s, warden = warden, home = at, goal = at, round = (float)luck.NextDouble() * 6.28f, way = luck.Next(2) == 0 ? 1f : -1f, growl = 2f + (float)luck.NextDouble() * 5f, scale = warden && !s.person ? 1.6f : 1f };
-            one.health = one.most = s.health * (cave.camp ? cave.bastion.tough : cave.house ? Commons.Tough : cave.aboard ? Cygnus.Tough(cave.floor) : Olympus.Tough(cave.floor)) * (warden ? s.person ? 2f : 2.6f : 1f);
-            one.harm = s.harm * (cave.camp ? cave.bastion.fierce : cave.house ? Commons.Fierce : cave.aboard ? Cygnus.Fierce(cave.floor) : Olympus.Fierce(cave.floor)) * (warden ? 1.2f : 1f);
+            one.health = one.most = s.health * (cave.nest ? Outpost.Tough(cave.floor) : cave.camp ? cave.bastion.tough : cave.house ? Commons.Tough : cave.aboard ? Cygnus.Tough(cave.floor) : Olympus.Tough(cave.floor)) * (warden ? cave.nest ? 4.6f : s.person ? 2f : 2.6f : 1f);
+            one.harm = s.harm * (cave.nest ? Outpost.Fierce(cave.floor) : cave.camp ? cave.bastion.fierce : cave.house ? Commons.Fierce : cave.aboard ? Cygnus.Fierce(cave.floor) : Olympus.Fierce(cave.floor)) * (warden ? 1.2f : 1f);
             if (person != null) { one.body = new Trooper(s.kind, person, at, (float)luck.NextDouble() * 360f); all.Add(one); return one; }
             one.body = new Creature(s.kind, null, root, at, (float)luck.NextDouble() * 360f, luck, PhoneGraphics.Sparing);
             one.body.root.localScale = Vector3.one * (one.body.size * one.scale);
@@ -200,18 +204,18 @@ namespace Nostravector
             if (head == null) return;
             var pen = new Pen();
             var k = one.sort.kind;
-            float wide = one.sort == Brute ? 0.15f : one.sort == Crawler ? 0.13f : one.sort == Wing ? 0.05f : 0.055f, along = one.sort == Brute ? 0.20f : one.sort == Crawler ? 0.16f : one.sort == Wing ? 0.05f : 0.13f, up = one.sort == Brute ? 0.10f : one.sort == Crawler ? 0.10f : one.sort == Wing ? 0.03f : 0.05f;
+            float wide = one.sort.Is(Brute) ? 0.15f : one.sort.Is(Crawler) ? 0.13f : one.sort.Is(Wing) ? 0.05f : 0.055f, along = one.sort.Is(Brute) ? 0.20f : one.sort.Is(Crawler) ? 0.16f : one.sort.Is(Wing) ? 0.05f : 0.13f, up = one.sort.Is(Brute) ? 0.10f : one.sort.Is(Crawler) ? 0.10f : one.sort.Is(Wing) ? 0.03f : 0.05f;
             pen.Shine(one.warden ? new Color(1f, 0.24f, 0.10f) : one.sort.ember);
             foreach (float s in new[] { -1f, 1f }) pen.Dome(new Vector3(s * wide, up, along), Vector3.one * (wide * 0.32f), -1f, 1f, 6, 4);
             one.eyes = new GameObject("Eyes").transform;
             one.eyes.SetParent(head, false);
             Shown.Under(one.eyes, pen, "Eyes", false);
             var back = Find(one.body.root, "Body");
-            if (back == null || one.sort == Wing) return;
+            if (back == null || one.sort.Is(Wing)) return;
             var spine = new Pen().Seed(7);
-            int many = one.warden ? 9 : one.sort == Hound || one.sort == Stalker ? 0 : 5;
+            int many = one.warden ? 9 : one.sort.Is(Hound) || one.sort.Is(Stalker) ? 0 : 5;
             if (many == 0) return;
-            float long_ = one.sort == Crawler ? 1.3f : 1.2f, high = one.sort == Crawler ? 0.20f : 0.50f;
+            float long_ = one.sort.Is(Crawler) ? 1.3f : 1.2f, high = one.sort.Is(Crawler) ? 0.20f : 0.50f;
             for (int i = 0; i < many; i++)
             {
                 float u = i / (many - 1f) - 0.5f;
@@ -254,7 +258,7 @@ namespace Nostravector
             for (int i = 0; i < many; i++)
             {
                 var at = cave.Inside(from + Quaternion.Euler(0f, i * 120f, 0f) * Vector3.forward * 2f, 0.5f);
-                Set(cave.aboard ? Soldier(Legionary, at, false, false) : Add(Hound, at, false), Does.Hunts);
+                Set(cave.aboard ? Soldier(Legionary, at, false, false) : Add(cave.nest ? Runner : Hound, at, false), Does.Hunts);
             }
             if (!cave.aboard) sound(roar, 0.35f, 1.3f);
         }
@@ -422,7 +426,7 @@ namespace Nostravector
             }
         }
 
-        float Tone(One o) => o.warden ? 0.62f : o.sort == Hound ? 1.35f : o.sort == Wing ? 2.1f : o.sort == Brute ? 0.75f : 1f;
+        float Tone(One o) => o.warden ? 0.62f : o.sort.Is(Hound) ? 1.35f : o.sort.Is(Wing) ? 2.1f : o.sort.Is(Brute) ? 0.75f : 1f;
 
         void Wake(One o)
         {
@@ -517,7 +521,7 @@ namespace Nostravector
             if (o.does == Does.Rests) Wake(o);
             if (o.hunter != null && o.phase < 3 && o.health < o.most * (o.phase == 1 ? 0.64f : 0.32f)) { o.phase++; Speaks?.Invoke(o, o.phase == 2 ? o.hunter.second : o.hunter.third); }
             // The heavy ones are not thrown off by every blow
-            if (o.does == Does.Strikes || (o.warden || o.hunter != null) && Random.value < 0.75f || o.elite && Random.value < 0.4f || o.sort == Brute && Random.value < 0.5f) return;
+            if (o.does == Does.Strikes || (o.warden || o.hunter != null) && Random.value < 0.75f || o.elite && Random.value < 0.4f || o.sort.Is(Brute) && Random.value < 0.5f) return;
             var p = cave.Inside(o.body.at + new Vector3(away.x, 0f, away.y) * 0.5f, o.sort.thick);
             o.body.at.x = p.x; o.body.at.z = p.z;
             if (o.body is Trooper hurt_) { hurt_.actor.Calm(); hurt_.actor.Flinch(0f, 0.4f); }

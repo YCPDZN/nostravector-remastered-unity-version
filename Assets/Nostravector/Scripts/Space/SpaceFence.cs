@@ -107,8 +107,9 @@ namespace Nostravector
             float reach = 1.5f + Arms.Reach(Grip.Rifle), least = 40f;
             void At(Vector3 at) { var to = Flat(at) - Flat(feet); if (to.magnitude > reach || to.sqrMagnitude < 0.01f) return; float way = Direction(to), off = Mathf.Abs(Mathf.DeltaAngle(orbit + aslant, way)) + to.magnitude * 0.6f; if (off < least) { least = off; aims = way; aimedAt = at; } }
             if (bout.On) { if (bout.Nearest(feet) is Vector3 near) At(bout.Locked ? bout.Target : near); return; }
-            if (brood != null) { if (brood.Aimed(feet, orbit + aslant, reach, 40f) is Brood.One o) { aims = Direction(Flat(o.at) - Flat(feet)); aimedAt = o.at; } return; }
+            if (brood != null) { if (brood.Aimed(feet, orbit + aslant, reach, 40f) is Brood.One o) { aims = Direction(Flat(o.at) - Flat(feet)); aimedAt = o.at; if (cave == null) return; least = Mathf.Abs(Mathf.DeltaAngle(orbit + aslant, aims.Value)) + (Flat(o.at) - Flat(feet)).magnitude * 0.6f; } else if (cave == null) return; }
             if (cave == null) return;
+            if (pair != null) { foreach (var h in pair) if (h.Up) At(h.p.at); return; }
             if (pont != null && pont.fights) At(pont.at);
             if (khaz != null && khaz.fights) At(khaz.at);
             if (beasts != null) foreach (var one in beasts.all) if (MarsBeasts.Awake(one) && cave.Sees(feet, one.body.at)) At(one.body.at);

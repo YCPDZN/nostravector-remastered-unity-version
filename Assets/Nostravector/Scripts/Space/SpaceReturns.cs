@@ -69,7 +69,7 @@ namespace Nostravector
         /// <summary>Where they are now. In the middle of a scene, a landing or a race the last place before it counts.</summary>
         void Notes_()
         {
-            if (films_ != null || attends || dozes || race != null) return;
+            if (films_ != null || attends || dozes || race != null || cave != null && cave.nest && !save.station.javekMet) return;
             if (doing == Doing.Flies) { space.course = Flown(); return; }
             if (!(doing is Doing.Walks or Doing.Ashore) || walker == null) return;
             var s = new Stood { x = feet.x, y = feet.y, z = feet.z, yaw = facing, orbit = orbit, tilt = tilt };
@@ -77,7 +77,7 @@ namespace Nostravector
             {
                 // A fight with somebody who has a name begins again at the door, and a base at its gate
                 if (scripted || cave.camp || cave.deep || cave.house || cave.hold) return;
-                s.at = Below_ + (cave.throne ? "door" : "floor");
+                s.at = Below_ + (cave.throne && !cave.dock ? "door" : "floor");
                 s.floor = cave.floor;
             }
             else if (decks != null) s.at = Deck_(deck);

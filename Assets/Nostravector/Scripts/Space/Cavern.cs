@@ -63,11 +63,24 @@ namespace Nostravector
             camp = bastion != null;
             house = floor == Commons.Floor;
             hold = floor == Gaol.Floor;
-            aboard = floor > Crypt.Floor && !camp && !house && !hold;
-            look = camp ? bastion.look : house ? Commons.Look : hold ? Gaol.Look : aboard ? Cygnus.Of(floor) : deep ? Crypt.Look : Olympus.Of(floor);
-            throne = camp || house || hold || floor is Olympus.Floors or Crypt.Floor or Cygnus.Bridge;
+            nest = floor >= Outpost.Dock;
+            dock = floor == Outpost.Dock;
+            aboard = floor > Crypt.Floor && !camp && !house && !hold && !nest;
+            look = nest ? Outpost.Of(floor) : camp ? bastion.look : house ? Commons.Look : hold ? Gaol.Look : aboard ? Cygnus.Of(floor) : deep ? Crypt.Look : Olympus.Of(floor);
+            throne = camp || house || hold || dock || floor == Outpost.Heart || floor is Olympus.Floors or Crypt.Floor or Cygnus.Bridge;
             var luck = new System.Random(9100 + floor * 7919);
-            if (house) Sits(); else if (hold) Hides(); else if (throne) Chamber(); else if (aboard) Berths(luck); else Maze(luck);
+            if (house) Sits(); else if (hold) Hides(); else if (dock) Moors(); else if (throne) Chamber(); else if (aboard) Berths(luck); else Maze(luck);
+        }
+
+        /// <summary>Anything on Xonexi Station, and the deck of it on which nobody fights (Outpost.cs).</summary>
+        public readonly bool nest, dock;
+        /// <summary>Not cut out of rock, but drawn by whoever knows the place.</summary>
+        public bool Bare => house || hold || dock;
+        void Moors()
+        {
+            down = Outpost.Pallet; downWay = Vector3.back;
+            up = Outpost.Membrane; upWay = Vector3.back;
+            Outpost.Lights(glows);
         }
 
         /// <summary>The hold under Ulmira.</summary>
@@ -89,7 +102,7 @@ namespace Nostravector
 
         void Maze(System.Random luck)
         {
-            int long_ = Mathf.Min(10, 5 + (floor + 1) / 2);
+            int long_ = nest ? 5 + Outpost.Depth(floor) / 2 : Mathf.Min(10, 5 + (floor + 1) / 2);
             bool Go(int x, int z, HashSet<(int, int)> been)
             {
                 path.Add(new Room { x = x, z = z, far = path.Count });
@@ -197,7 +210,7 @@ namespace Nostravector
         void Torch(Vector3 at, Vector3 way)
         {
             torches.Add((at + new Vector3(0f, 2.35f, 0f), way));
-            glows.Add(new Glow { at = at + way * (camp ? -0.1f : 0.75f) + new Vector3(0f, 2.9f, 0f), colour = look.lamp, bright = 2.6f * look.light, reach = 14f, fire = !aboard });
+            glows.Add(new Glow { at = at + way * (camp ? -0.1f : 0.75f) + new Vector3(0f, 2.9f, 0f), colour = look.lamp, bright = 2.6f * look.light, reach = 14f, fire = !aboard && !nest });
         }
 
         // ------------------------------------------------------------ a deck of the Cygnus
@@ -274,7 +287,7 @@ namespace Nostravector
             down = new Vector3(0f, 0f, 0.4f); downWay = Vector3.forward;
             up = Seat + new Vector3(-13.5f, 0f, -9.5f); upWay = (Centre - up).normalized;
             // There is only one way in, and it is the way out
-            if (deep || aboard || camp) { up = down; upWay = downWay; }
+            if (deep || aboard || camp || nest) { up = down; upWay = downWay; }
             for (int i = 0; i < 3; i++)
                 foreach (float s in new[] { -1f, 1f }) Torch(new Vector3(s * (HallWide - 0.35f), 0f, 5f + i * 9f), new Vector3(-s, 0f, 0f));
             // Braziers around the ring, with the throne between two of them
@@ -285,7 +298,7 @@ namespace Nostravector
                 float a = (i + 0.5f) * Mathf.PI * 0.2f + Mathf.PI;
                 var at = Centre + new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * 21.4f;
                 Put(at, 0.75f, Pillar);
-                glows.Add(new Glow { at = at + new Vector3(0f, 3.5f, 0f), colour = look.lamp, bright = 4.4f, reach = 21f, fire = !aboard });
+                glows.Add(new Glow { at = at + new Vector3(0f, 3.5f, 0f), colour = look.lamp, bright = 4.4f, reach = 21f, fire = !aboard && !nest });
             }
             for (int i = 0; i < 12; i++)
             {
@@ -324,7 +337,7 @@ namespace Nostravector
                 p.x = t.at.x + dx / d * close; p.z = t.at.z + dz / d * close;
             }
             p.y = 0f;
-            return house ? Commons.Inside(p, wide, lobby) : hold ? Gaol.Inside(p, wide, true) : throne ? InChamber(p, wide) : InCells(p, wide + Skirt);
+            return house ? Commons.Inside(p, wide, lobby) : hold ? Gaol.Inside(p, wide, true) : dock ? Outpost.Inside(p, wide) : throne ? InChamber(p, wide) : InCells(p, wide + Skirt);
         }
 
         Vector3 InChamber(Vector3 p, float wide)
@@ -402,6 +415,7 @@ namespace Nostravector
             if (camp) return 60f;
             if (house) return Commons.High;
             if (hold) return Gaol.High;
+            if (dock) return Outpost.Roof(x, z);
             if (aboard && !throne) return Brow + 1.5f * Mathf.Clamp01(ToWall(x, z) / 2.4f);
             if (!throne) { float u = Mathf.Clamp01(ToWall(x, z) / 8f); return Brow + 4.2f * u * (2f - u); }
             float r = new Vector2(x - Centre.x, z - Centre.z).magnitude;
@@ -413,6 +427,7 @@ namespace Nostravector
         {
             if (house) return true;
             if (hold) return Gaol.Sees(a, b);
+            if (dock) return Outpost.Sees(a, b);
             if (throne) return !shut || a.z > Gate.z == b.z > Gate.z;
             float far = (b - a).magnitude;
             int n = Mathf.CeilToInt(far / 0.8f);
@@ -476,6 +491,7 @@ namespace Nostravector
 
         Vector3 Onward(Vector3 from, Vector3 to)
         {
+            if (dock) return Outpost.Toward(from, to);
             if (throne)
             {
                 bool a = from.z < HallLong, b = to.z < HallLong;
