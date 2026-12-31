@@ -46,7 +46,7 @@ namespace Nostravector
             S("The Choir", "Voice of the Choir", 0x442A48, 0x3A2840, 0xC050FF, 0xE0A8FF, 0x7A34A0, 0.35f, 0.2f, 1.0f, 1.0f, 0.9f, 1.05f, "thrall.stalker", "thrall.wing", "thrall.crawler"),
             S("The Furnace of Shells", "Keeper of the Shells", 0x4E2A26, 0x44282A, 0xFF6A2A, 0xFFB070, 0x9A3020, 0.95f, 0.9f, 0.5f, 0.2f, 0.3f, 1.05f, "thrall.crawler", "thrall.brute"),
             S("The Last Door", "Warden of the Outpost", 0x3A1E26, 0x341E24, 0xFF2A36, 0xFF9088, 0x8A1428, 0.60f, 0.5f, 0.9f, 0.7f, 0.7f, 1.0f, "thrall.brute", "thrall.stalker", "thrall.wing", "thrall.crawler"),
-            S("The Heart of the Outpost", "Taravesh and Tajiri Juko", 0x3E1C24, 0x38202A, 0xFF2A3A, 0xFF9A84, 0x7A1424, 0.75f, 0f, 0f, 0f, 0.5f, 1.1f, "thrall.runner")
+            S("The Heart of the Outpost", "Taravesh and the Exalted One", 0x3E1C24, 0x38202A, 0xFF2A3A, 0xFF9A84, 0x7A1424, 0.75f, 0f, 0f, 0f, 0.5f, 1.1f, "thrall.runner")
         };
         static readonly Olympus.Storey Deck_ = S("The Main Hangar", "", 0x23262E, 0x1C1E25, 0xFF3424, 0xFFB07A, 0x5A1018, 0f, 0f, 0f, 0f, 0.5f, 0.8f, "thrall.runner");
         public static Olympus.Storey Of(int floor) => floor <= Dock ? Deck_ : All[Mathf.Clamp(Depth(floor), 1, All.Length) - 1];
@@ -309,7 +309,7 @@ namespace Nostravector
             Priest2 = L("Taravesh_2", "And the thief is with you. How kind. Lord Zark will want you both."),
             PriestSecond = L("Taravesh_3", "I still know every prayer to Archamus. I say them backwards now."),
             PriestThird = L("Taravesh_4", "Nine hundred years I kept a light alive. I know how to put one out!"),
-            PriestAlone = L("Taravesh_5", "Tajiri! Get up. He pulled you out of the dark once. He will not do it twice."),
+            PriestAlone = L("Taravesh_5", "Exalted One! Get up. He pulled you out of the dark once. He will not do it twice."),
             PriestEnds = L("Taravesh_6", "It was only a door, wanderer. He has others."),
             Heir1 = L("Tajiri_1", "Enough prayer, priest. I fell for a hundred years, and I counted every one of them. I do not want to hear about nothing."),
             HeirSecond = L("Tajiri_2", "Two men threw me into that hole. You are not two men."),

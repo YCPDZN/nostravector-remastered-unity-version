@@ -9,14 +9,15 @@ namespace Nostravector
 {
     /// <summary>
     /// Taravesh and Tajiri Juko, both at once, before the heart of the Catharsis outpost. Tajiri goes for whoever is there; the priest keeps away, throws what he
-    /// has, and prays for the other one until somebody makes him stop. Each of them fights like James Brown does (SpaceJames.cs), with rings and lines of his own,
-    /// and only one of the two winds up a heavy blow at a time. When one is down the other gets worse. Neither dies: they are called back, and Carax is waiting.
+    /// has, and prays for the other one until somebody makes him stop. Each of them fights like James Brown does (SpaceJames.cs), with rings and lines of his own.
+    /// The user wants him to be nobody but the Exalted One in here: his name, Tajiri Juko, is for Carax.
+    /// Only one of the two winds up a heavy blow at a time. When one is down the other gets worse. Neither dies: they are called back, and Carax is waiting.
     /// </summary>
     public partial class SpaceDirector
     {
         static readonly Rival Heir = new Rival
         {
-            id = "tajiri", name = "Tajiri Juko", title = "He who fell for a hundred years", arms = "weapon.axe.obsidian", hint = "", light = new Color(1f, 0.26f, 0.14f),
+            id = "tajiri", name = "The Exalted One", title = "Champion of Lord Zark", arms = "weapon.axe.obsidian", hint = "", light = new Color(1f, 0.26f, 0.14f),
             second = "HE HAS STOPPED COUNTING", third = "MURDER BREAKOUT", waits = "They are both waiting for you to get up", begins = Outpost.Heir1, speaks2 = Outpost.HeirSecond, speaks3 = Outpost.HeirThird, beaten = Outpost.HeirEnds, alone = Outpost.HeirAlone,
             slow = 0.96f, mends = 0.22f, reaps = 1.2f, charges = 1.5f, leaps = 1.3f, volleys = 0f, blinks = 0f, spirals = 0f, drags = 0f, chains = 2
         },
@@ -53,7 +54,7 @@ namespace Nostravector
             {
                 if (pair == null) return "";
                 var up_ = pair.Where(h => !h.down).ToList();
-                return up_.Count == 1 ? $"Beat {up_[0].p.who.name}" : Blessed_ ? "Taravesh is praying for the other one  \u00b7  strike him" : "Beat Taravesh and Tajiri Juko";
+                return up_.Count == 1 ? $"Beat {up_[0].p.who.name.Replace("The ", "the ")}" : Blessed_ ? "Taravesh is praying for the other one  \u00b7  strike him" : "Beat Taravesh and the Exalted One";
             }
         }
 
@@ -85,7 +86,7 @@ namespace Nostravector
             }
             pair = new List<Duellist>
             {
-                new Duellist { p = Made(Heir, Person_("TajiriJuko", 0, "TAJIRI JUKO"), 5600f), where = where, lane = lane, glare = glare, veil = veil_ },
+                new Duellist { p = Made(Heir, Person_("TajiriJuko", 0, "THE EXALTED ONE"), 5600f), where = where, lane = lane, glare = glare, veil = veil_ },
                 new Duellist
                 {
                     p = Made(Priest, Of_(Species.Grek, "Taravesh"), 4500f), where = Streak.Begin(inside, Void_, Streak.Kind.Ward, "Where it lands"), lane = Streak.Begin(inside, Void_, Streak.Kind.Stripe, "What he pulls with"),
@@ -261,7 +262,7 @@ namespace Nostravector
                 h.p.Set(Pont.Does.Stalks);
             }
             foreach (var a in allies) a.next = Random.Range(0.5f, 1.6f);
-            ui.Notice($"LEVEL {Outpost.Level}, BOTH OF THEM", "TARAVESH AND TAJIRI JUKO", 4.5f, "Taravesh prays for the other one: strike him and he stops");
+            ui.Notice($"LEVEL {Outpost.Level}, BOTH OF THEM", "TARAVESH AND THE EXALTED ONE", 4.5f, "Taravesh prays for the other one: strike him and he stops");
         }
 
         // ------------------------------------------------------------ how they share it
@@ -426,7 +427,7 @@ namespace Nostravector
             feet = stand; facing = 0f; regards = (his + theirs) * 0.5f;
             Musters_beside();
             foreach (var m in allies) m.who.who.actor.Wield(null);
-            ui.Notice("THE CATHARSIS OUTPOST", "TARAVESH AND TAJIRI JUKO ARE BEATEN", 4f);
+            ui.Notice("THE CATHARSIS OUTPOST", "TARAVESH AND THE EXALTED ONE ARE BEATEN", 4f);
             for (float t = 0f; t < 2.6f; t += Time.deltaTime)
             {
                 shade_ = 1f - Mathf.Clamp01(t / 0.5f);
@@ -465,7 +466,8 @@ namespace Nostravector
             pair = null; held_ = front = null; pont = null;
             save.station.xoBeaten = true;
             save.station.xoFloors = Outpost.Floors;
-            save.station.Meets("taravesh"); save.station.Meets("tajiri");
+            // Who the other one is they only learn on Carax: his file stays closed until then
+            save.station.Meets("taravesh");
             cave.shut = false;
             Told_("pair", 1400f);
             Snapshot();

@@ -53,7 +53,7 @@ namespace Nostravector
                 {
                     if (s.outpost > 0) return "Back to the hangar";
                     if (s.xoBeaten) return "Decide what becomes of the outpost";
-                    return Fights ? Pair_goal : "Taravesh and Tajiri Juko are waiting";
+                    return Fights ? Pair_goal : "Taravesh and the Exalted One are waiting";
                 }
                 return Cleared < cave.floor ? $"Find the way on, and beat the {cave.look.warden.Replace("The ", "")}" : cave.floor + 1 == Outpost.Heart ? "Go on, to the heart of the outpost" : "Go on to the next floor";
             }
@@ -408,7 +408,7 @@ namespace Nostravector
                 p.rows.Add(new SheetRow
                 {
                     label = f == most ? $"On to floor {f}" : $"Floor {f}", side = Outpost.Of(to).name, title = Outpost.Of(to).name.ToUpperInvariant(),
-                    about = to == Outpost.Heart ? save.station.xoBeaten ? "It is beating, and nobody is there to stop you." : $"Taravesh and Tajiri Juko are waiting, both of them. Level {Outpost.Level}." : save.station.xoFloors >= f ? "The way on is open. Something new has grown there by now." : $"Around level {Outpost.LevelOf(to)}, and a keeper before the way on.",
+                    about = to == Outpost.Heart ? save.station.xoBeaten ? "It is beating, and nobody is there to stop you." : $"Taravesh and the Exalted One are waiting, both of them. Level {Outpost.Level}." : save.station.xoFloors >= f ? "The way on is open. Something new has grown there by now." : $"Around level {Outpost.LevelOf(to)}, and a keeper before the way on.",
                     chosen = () => { ui.CloseSheet(); StartCoroutine(Passes(to, false)); }
                 });
             }

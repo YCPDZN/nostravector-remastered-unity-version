@@ -61,7 +61,7 @@ namespace Nostravector.EditorTools
         [UnityEditor.MenuItem(Plan_ + "The night on Tamez Prime", false, 45)] static void PlanNight() => SpacePreview.Roll(NightmareDirector.Taken_);
         [UnityEditor.MenuItem(Plan_ + "Xonexi Station, waking up", false, 60)] static void PlanXonexi() => Watch("planxonexi");
         [UnityEditor.MenuItem(Plan_ + "Xonexi, the seventh floor of the outpost", false, 61)] static void PlanXoFloor() => Watch("planxofloor");
-        [UnityEditor.MenuItem(Plan_ + "Xonexi, Taravesh and Tajiri Juko", false, 62)] static void PlanXoHeart() => Watch("planxoheart");
+        [UnityEditor.MenuItem(Plan_ + "Xonexi, Taravesh and the Exalted One", false, 62)] static void PlanXoHeart() => Watch("planxoheart");
         [UnityEditor.MenuItem(Plan_ + "Xonexi, destroy it or keep it", false, 63)] static void PlanXoDecide() => Watch("planxodecide");
         [UnityEditor.MenuItem(Plan_ + "Home through the Gateway", false, 64)] static void PlanXoHome() => Watch("planxohome");
         static void Tries(int trial)
