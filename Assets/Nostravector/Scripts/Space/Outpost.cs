@@ -310,6 +310,8 @@ namespace Nostravector
         public static readonly Crypt.Line
             Priest1 = L("Taravesh_1", "Nineteen years I lit the lamp of Archamus, wanderer. I used to hold my hand in the flame, to feel something. Nothing. Not once."),
             Priest2 = L("Taravesh_2", "Lord Zark burned me the very first night. I wept for joy. At last, somebody was listening."),
+            /// <summary>Only if they have spoken in Chapter III.</summary>
+            PriestKnows = L("Taravesh_22", "We have met, you and I. You stood before my lamp when I still wore white. You saw it coming, and you told nobody."),
             Priest3 = L("Taravesh_3", "You will forgive the Exalted One. He does not play with his victims. I do."),
             Priest4 = L("Taravesh_4", "And the thief is with you. How kind. I will hurt him first, slowly, so that you can listen."),
             PriestSecond = L("Taravesh_5", "Yes! There it is. Do you feel how awake it makes you? Again!"),

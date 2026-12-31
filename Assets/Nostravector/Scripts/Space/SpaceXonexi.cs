@@ -643,6 +643,22 @@ namespace Nostravector
         }
 
 #if UNITY_EDITOR || REHEARSAL
+        /// <summary>The same menu: Chapter III, in the Spire of Archiostal, a few steps from Taravesh in white. Nothing of it has been heard yet.</summary>
+        IEnumerator Rehearses_spire()
+        {
+            save.chapter = 3;
+            save.station.timeSkip = save.station.woken = save.station.nostraLost = save.station.betrayed = save.station.landfall = false;
+            space.told.RemoveAll(t => t.StartsWith("taravesh."));
+            space.system = "malana"; space.docked = true; space.port = ""; space.ground = new Grounded();
+            Arrive(true);
+            while (doing != Doing.Walks) yield return null;
+            var him = hosts.Find(h => h.id == "taravesh");
+            if (him == null) yield break;
+            feet = Within(him.at + new Vector3(1.2f, 0f, 3.4f), 0.4f);
+            facing = orbit = Direction(Flat(him.at - feet));
+            placed = false;
+        }
+
         /// <summary>For Tools > Nostravector > MC Irie's plan: from the pallet, from one of the floors, before the two of them, with the outpost undecided, or on the way home.</summary>
         void Rehearses_far(string part)
         {

@@ -168,25 +168,60 @@ namespace Nostravector
 
         // ------------------------------------------------------------ Taravesh, Warden of the Spire
 
-        int wardened;
-        static readonly string[] WardenSays =
+        /// <summary>
+        /// He turns while they come and go, and nobody but the player sees it: what he says goes on from one visit to the next, and at the end there are only short things left.
+        /// On Xonexi he remembers that they have met (SpaceDuo.cs). The recordings are Archiostal/Taravesh_1 and so on, in this order.
+        /// </summary>
+        static readonly string[][] WardenSays =
         {
-            "I know every prayer to him by heart. Shall I tell you something? I say them to the lamp. The lamp answers more often.",
-            "At night I go up alone. One hears a good deal up there when it is quiet. More than he would like, perhaps.",
-            "White is hard to keep clean, traveller. One washes it, and washes it.",
-            "You have seen him, on his bench? He sent you away. He sends everybody away. Nineteen years I have lit his lamp, and he has never once asked my name.",
-            "If I am not here the next time you come, somebody else will light it. They always find somebody."
+            new[]
+            {
+                "Welcome to the house of the Prime Good. Mind the third step. Everybody trips on it, bishops too.",
+                "I am Taravesh, Warden of the Spire. I keep his light. It has not gone out in nine hundred years, and it will not go out on my watch.",
+                "Nineteen years of that watch are mine. In the evenings I hold my hand in the flame. Look. Not a mark.",
+                "It does not hurt, you see. It ought to hurt. That is what bothers me.",
+                "Forgive me. One gets strange up here, with only a lamp to talk to."
+            },
+            new[]
+            {
+                "You have seen him, on his bench? He sent you away. He sends everybody away.",
+                "Nineteen years I have lit his lamp, and he has never once asked my name.",
+                "You have known it since the first day. Is that not funny? I thought about that all night."
+            },
+            new[]
+            {
+                "At night I go up alone. One hears a good deal up there when it is quiet. More than he would like, perhaps.",
+                "Somebody answers me, lately. It is not the lamp. He is very patient. He asks how I am.",
+                "Do not tell the others. They would only send me to bed."
+            },
+            new[]
+            {
+                "White is hard to keep clean, traveller. One washes it, and washes it.",
+                "I cut my hand on the lamp glass last week, and it bled on the robe. I stood there and looked at it for an hour.",
+                "It hurt. It hurt so clearly. You are looking at me as if I had said something wrong."
+            },
+            new[]
+            {
+                "I know every prayer to him by heart. Yesterday I said one of them backwards, by mistake. The lamp went out.",
+                "Only for a moment! I lit it again before anybody saw. You will not say anything, will you?",
+                "If I am not here the next time you come, somebody else will light it. They always find somebody."
+            },
+            new[] { "The light is burning. You may tell them so, if anybody asks." }, new[] { "Mind the third step." }, new[] { "It is quiet tonight. Is it not? No. Not quite quiet." }
         };
+        /// <summary>So many visits have something new in them. The rest comes round again and again.</summary>
+        const int WardenTalks = 5;
         IEnumerable<(string, string)> Warden()
         {
-            if (Once("taravesh.met"))
-            {
-                yield return ("Welcome to the house of the Prime Good. Mind the third step. Everybody trips on it, bishops too.", null);
-                yield return ("I am Taravesh, Warden of the Spire. I keep his light. It has not gone out in nine hundred years, and it will not go out on my watch.", null);
-                yield break;
-            }
-            yield return (WardenSays[wardened++ % WardenSays.Length], null);
+            int visit = 0;
+            // Whoever met him before there was more of it has heard the first of them
+            while (visit < WardenTalks && space.told.Contains(visit == 0 ? "taravesh.met" : "taravesh." + visit)) visit++;
+            if (visit < WardenTalks) space.told.Add(visit == 0 ? "taravesh.met" : "taravesh." + visit);
+            else visit = WardenTalks + wardened++ % (WardenSays.Length - WardenTalks);
+            int first = 1;
+            for (int i = 0; i < visit; i++) first += WardenSays[i].Length;
+            for (int i = 0; i < WardenSays[visit].Length; i++) yield return (WardenSays[visit][i], $"Archiostal/Taravesh_{first + i}");
         }
+        int wardened;
 
         // ------------------------------------------------------------ Apolinothanatus, the Vector of Light
 

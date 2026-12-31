@@ -231,6 +231,11 @@ namespace Nostravector
                 priest.p.actor.kneel = 0f; priest.p.yaw = 180f; heir.p.yaw = 180f;
                 if (!skipped_) yield return Growls(Outpost.Priest2, (t, _) => Shoots(from2 + new Vector3(-0.75f, 1.7f, -1.9f + 0.03f * t), from2 + new Vector3(0f, 1.78f, 0f), 34f), Priest.Caps, priest.p.actor);
                 if (pair == null) yield break;
+                if (!skipped_ && space.told.Contains("taravesh.met"))
+                {
+                    yield return Growls(Outpost.PriestKnows, (t, _) => Shoots(from2 + new Vector3(0.85f, 1.75f, -1.7f + 0.02f * t), from2 + new Vector3(0f, 1.8f, 0f), 31f), Priest.Caps, priest.p.actor);
+                    if (pair == null) yield break;
+                }
                 // The other one has nothing to say. He only looks at them
                 if (!skipped_) yield return Growls(Outpost.Priest3, (t, _) => Shoots(from1 + new Vector3(-0.8f, 1.55f, -1.9f + 0.05f * t), from1 + new Vector3(0f, 1.7f, 0f), 36f), Priest.Caps, priest.p.actor);
                 if (pair == null) yield break;
