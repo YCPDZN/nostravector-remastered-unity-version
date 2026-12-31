@@ -372,7 +372,7 @@ namespace Nostravector.EditorTools
         /// <summary>People from the Nostrapedia who appear in the story as they are.</summary>
         static readonly string[] Story = { "Nico", "Khazglar", "Charon", "Kizna", "Nyrexia", "Tyrotaronus", "Sevirrus", "ThomasHawthorne", "Irie", "Tigris", "Vishara", "Alexia", "JamesPontifex", "HakChompjak", "DariusAncin",
             // Chapter IV, the anointed, and the people of Project BC
-            "LordZark", "CatharsisHawthorne", "CatharsisOrion", "Draven", "TajiriJuko", "Taravesh", "PontifexMaximus", "SisterOfHawthorne", "JosiahWilliams",
+            "LordZark", "CatharsisHawthorne", "CatharsisOrion", "CatharsisCroxian", "Draven", "TajiriJuko", "Taravesh", "PontifexMaximus", "SisterOfHawthorne", "JosiahWilliams",
             "JosiahRichards", "PeterChambers", "GarethWilliams", "GarethWilliamsSuit", "KevinMurderhorn",
             // Archiostal
             "Archamus", "AmGrek" };
