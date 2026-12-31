@@ -303,19 +303,14 @@ namespace Nostravector
             L("Home_5", "Take your ship there and fly straight through it. It comes out in the Milky Way, over Tamez Prime. Tyrotaronus will be wondering where you went.")
         };
 
-        /// <summary>The two at the end of it. New, for this game.</summary>
+        /// <summary>Taravesh, at the end of it. New, for this game. The Exalted One beside him does not say a word: the user wants it so.</summary>
         public static readonly Crypt.Line
             Priest1 = L("Taravesh_1", "I kept the light of Archamus for nine hundred years, wanderer. Do you know what it showed me? Nothing. Not once."),
             Priest2 = L("Taravesh_2", "And the thief is with you. How kind. Lord Zark will want you both."),
             PriestSecond = L("Taravesh_3", "I still know every prayer to Archamus. I say them backwards now."),
             PriestThird = L("Taravesh_4", "Nine hundred years I kept a light alive. I know how to put one out!"),
             PriestAlone = L("Taravesh_5", "Exalted One! Get up. He pulled you out of the dark once. He will not do it twice."),
-            PriestEnds = L("Taravesh_6", "It was only a door, wanderer. He has others."),
-            Heir1 = L("Tajiri_1", "Enough prayer, priest. I fell for a hundred years, and I counted every one of them. I do not want to hear about nothing."),
-            HeirSecond = L("Tajiri_2", "Two men threw me into that hole. You are not two men."),
-            HeirThird = L("Tajiri_3", "MURDER BREAKOUT!"),
-            HeirAlone = L("Tajiri_4", "On your knees, priest? Stay there. I never needed you."),
-            HeirEnds = L("Tajiri_5", "Remember this floor. On Carax there is nothing underneath it.");
+            PriestEnds = L("Taravesh_6", "It was only a door, wanderer. He has others.");
 
         // ------------------------------------------------------------ and Tyrotaronus, when they are back
 

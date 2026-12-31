@@ -245,6 +245,8 @@ namespace Nostravector
         /// <summary>He says something while the fight goes on.</summary>
         void Roars(Crypt.Line line)
         {
+            // Somebody without a word to say
+            if (line == null) { Sound(Sounds.Roar(0), 0.7f, 0.75f); return; }
             var clip = line.at == "" ? null : Resources.Load<AudioClip>(line.Recording);
             party?.Hush();
             if (clip != null) { voice_.clip = clip; voice_.volume = GameSettings.Master; voice_.Play(); }

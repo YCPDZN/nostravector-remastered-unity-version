@@ -18,7 +18,7 @@ namespace Nostravector
         static readonly Rival Heir = new Rival
         {
             id = "tajiri", name = "The Exalted One", title = "Champion of Lord Zark", arms = "weapon.axe.obsidian", hint = "", light = new Color(1f, 0.26f, 0.14f),
-            second = "HE HAS STOPPED COUNTING", third = "MURDER BREAKOUT", waits = "They are both waiting for you to get up", begins = Outpost.Heir1, speaks2 = Outpost.HeirSecond, speaks3 = Outpost.HeirThird, beaten = Outpost.HeirEnds, alone = Outpost.HeirAlone,
+            second = "HE IS ANGRY", third = "NOTHING HOLDS HIM BACK", waits = "They are both waiting for you to get up",
             slow = 0.96f, mends = 0.22f, reaps = 1.2f, charges = 1.5f, leaps = 1.3f, volleys = 0f, blinks = 0f, spirals = 0f, drags = 0f, chains = 2
         },
         Priest = new Rival
@@ -227,7 +227,16 @@ namespace Nostravector
                     if (t < l * 0.40f) Shoots(at + new Vector3(-1.7f, 0.9f, -2.5f + 0.1f * t), at + new Vector3(0.2f, 1.35f, 0f), 40f); else Shoots(at + new Vector3(0.7f, 1.75f, -2.3f), at + new Vector3(0f, 1.75f, 0f), 36f);
                 }, Priest.Caps, priest.p.actor);
                 if (pair == null) yield break;
-                if (!skipped_) yield return Growls(Outpost.Heir1, (t, l) => Shoots(from1 + new Vector3(-0.8f, 1.55f, -1.9f + 0.03f * t), from1 + new Vector3(0f, 1.7f, 0f), 36f), Heir.Caps, heir.p.actor);
+                // The other one has nothing to say. He only looks at them
+                folk.Hush();
+                for (float t = 0f; t < 2.2f && !skipped_; t += Time.deltaTime)
+                {
+                    if (Skips_()) skipped_ = true;
+                    Holds(Mathf.Min(Time.deltaTime, 0.05f));
+                    Shoots(from1 + new Vector3(-0.8f, 1.55f, -1.9f + 0.08f * t), from1 + new Vector3(0f, 1.7f, 0f), 36f);
+                    yield return null;
+                    if (pair == null) yield break;
+                }
                 if (pair == null) yield break;
                 priest.p.actor.kneel = 0f; priest.p.yaw = 180f; heir.p.yaw = 180f;
                 if (!skipped_) yield return Growls(Outpost.Priest2, (t, l) =>
@@ -440,8 +449,6 @@ namespace Nostravector
             folk.Skip(true);
             yield return Growls(Outpost.PriestEnds, (t, _) => Shoots(theirs + new Vector3(0.9f, 1.0f, -1.9f + 0.03f * t), theirs + new Vector3(0f, 1.22f, 0f), 37f), Priest.Caps, priest.p.actor);
             if (pair == null) yield break;
-            if (!skipped_) yield return Growls(Outpost.HeirEnds, (t, _) => Shoots(his + new Vector3(-0.9f, 0.95f, -1.8f + 0.03f * t), his + new Vector3(0f, 1.2f, 0f), 37f), Heir.Caps, heir.p.actor);
-            if (pair == null) yield break;
             folk.Hush();
             // Somebody has use for them yet
             Sound(warp, 0.9f, 0.5f);
@@ -454,7 +461,7 @@ namespace Nostravector
                     h.p.up = 1.1f * Mathf.SmoothStep(0f, 1f, k);
                     h.veil.Around(inside.TransformPoint(h.p.at + new Vector3(0f, h.p.up + 1.0f, 0f)), Mathf.Lerp(0.4f, 3.0f, k) * (gone ? Mathf.Clamp01(1f - (t - 1.9f) / 0.5f) : 1f), gone ? Mathf.Clamp01(1.4f - (t - 1.9f) * 2.6f) : 1.1f * k);
                 }
-                if (t > 1.9f && !gone) { gone = true; foreach (var h in pair) h.p.actor.Body.gameObject.SetActive(false); Sound(thud, 0.9f, 0.6f); Sound(warp, 0.7f, 1.4f); jolted = 0.8f; ui.Notice("SOMEBODY HAS CALLED THEM BACK", "THEY ARE GONE", 4.4f, "To Carax, if he meant what he said. Nobody is left to guard the heart"); }
+                if (t > 1.9f && !gone) { gone = true; foreach (var h in pair) h.p.actor.Body.gameObject.SetActive(false); Sound(thud, 0.9f, 0.6f); Sound(warp, 0.7f, 1.4f); jolted = 0.8f; ui.Notice("SOMEBODY HAS CALLED THEM BACK", "THEY ARE GONE", 4.4f, "Lord Zark is not done with them. Nobody is left to guard the heart"); }
                 if (gone) foreach (var h in pair) h.p.actor.Body.gameObject.SetActive(false);
                 Holds(Mathf.Min(Time.deltaTime, 0.05f));
                 if (gone) foreach (var h in pair) h.p.actor.Body.gameObject.SetActive(false);
