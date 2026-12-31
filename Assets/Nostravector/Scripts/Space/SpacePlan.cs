@@ -383,6 +383,7 @@ namespace Nostravector
             while (save.growth.Level < 34) save.growth.experience += 500;
             bool aboard = part is "malia" or "photo" or "ship" or "zark" or "zarkorion" or "lesson";
             if (part == "ancin") { Rehearses_house(); return; }
+            if (part == "spire") { StartCoroutine(Rehearses_spire()); return; }
             story.irieBack = part is not ("malia" or "photo"); story.maliaKnows = part is not ("malia" or "photo"); story.orionGone = part == "photo";
             story.chosenBadly.Remove(Fate.Croxian); story.chosenBadly.Remove(Fate.Tigris); story.chosenBadly.Remove(Fate.Malia);
             if (part == "photo") story.chosenBadly.Add(Fate.Croxian);
