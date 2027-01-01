@@ -81,6 +81,12 @@ namespace Nostravector
         public int pontifexHunts, sisterHunts;
         /// <summary>The same for a Spawn of the Catharsis, under Ulmira I (Space/SpaceSpawn.cs).</summary>
         public int spawnHunts;
+        /// <summary>What those whom the player has anointed are called: each has a name of their own. By their id in CompanionLines.json.</summary>
+        public List<Given> named = new List<Given>();
+        /// <summary>Empty for nobody.</summary>
+        public string Called(string id) => named.Find(n => n.id == id)?.name ?? "";
+        public void Names(string id, string name) { named.RemoveAll(n => n.id == id); named.Add(new Given { id = id, name = name }); }
+        [Serializable] public class Given { public string id = "", name = ""; }
         /// <summary>The choices that will be remembered, by the names in Core/Fate.cs.</summary>
         public List<string> chosenWell = new List<string>(), chosenBadly = new List<string>();
         /// <summary>

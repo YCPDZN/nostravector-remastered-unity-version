@@ -78,10 +78,10 @@ namespace Nostravector
             Add(chapter);
         }
 
-        public void Show(Nostrapedia.Entry entry, bool open)
+        public void Show(Nostrapedia.Entry entry, bool open, string name)
         {
             Entry = entry;
-            label = open ? entry.name : "";
+            label = open ? name : "";
             bars.Set(open ? "" : entry.name, 20f);
             bars.style.display = open ? DisplayStyle.None : DisplayStyle.Flex;
             chapter.text = open ? "" : NostrapediaView.Chapter(entry);
@@ -193,7 +193,7 @@ namespace Nostravector
                 bool used = i < entries.Length;
                 items[i].style.display = used ? DisplayStyle.Flex : DisplayStyle.None;
                 if (!used) continue;
-                items[i].Show(entries[i], files.IsOpen(entries[i], save));
+                items[i].Show(entries[i], files.IsOpen(entries[i], save), Nostrapedia.Who(entries[i], save));
                 Lines.Add(items[i]);
             }
             Lines.Add(listBack);
@@ -231,7 +231,7 @@ namespace Nostravector
             page.scrollOffset = Vector2.zero;
             pageBack.detail = Mobile.On ? "" : "Up and down scroll." + (entries.Length > 1 ? " Left and right turn to the next file." : "");
 
-            if (open) Text(head, entry.name.ToUpperInvariant(), "file__name");
+            if (open) Text(head, Nostrapedia.Who(entry, save).ToUpperInvariant(), "file__name");
             else Strike(head, entry.name, 34f, "file__name--redacted");
             Text(head, open ? entry.title : Notice(entry), open ? "file__title" : "file__notice");
 
@@ -254,8 +254,8 @@ namespace Nostravector
                     Strike(row, fact.value, TextSize, null, 450f);
                 }
             }
-            Paragraph(entry.stance, open, "file__stance");
-            foreach (string paragraph in entry.text) Paragraph(paragraph, open, "file__text");
+            Paragraph(Nostrapedia.Told(entry, entry.stance, save), open, "file__stance");
+            foreach (string paragraph in entry.text) Paragraph(Nostrapedia.Told(entry, paragraph, save), open, "file__text");
         }
 
         void Paragraph(string text, bool open, string style)

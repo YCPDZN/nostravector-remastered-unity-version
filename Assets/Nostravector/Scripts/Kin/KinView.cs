@@ -153,6 +153,9 @@ namespace Nostravector
             rows = new ScrollView(ScrollViewMode.Vertical) { focusable = false };
             rows.verticalScrollerVisibility = rows.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
             rows.AddToClassList("maker__people");
+            // What is not chosen stands a little further to the left than the list, which would cut off its first letter
+            rows.style.marginLeft = -24f;
+            rows.contentContainer.style.paddingLeft = 24f;
             column.Add(rows);
         }
 

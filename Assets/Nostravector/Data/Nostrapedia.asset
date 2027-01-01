@@ -684,7 +684,7 @@ MonoBehaviour:
       - "Two years ago, during Terra Imperia\u2019s occupation of Earth, soldiers of the Imperia killed his father. Josiah fell into a deep depression and has barely left it since."
     - id: pontifex-left
       name: "Pontifex Maximus"
-      title: "The anointed, and yours"
+      title: "Pontifex Maximus, and yours"
       chapter: 3
       body: {fileID: 1253160404785422993, guid: 3609a6d4c17a2e048918b7cbafd01f9b, type: 3}
       when: 
@@ -705,12 +705,12 @@ MonoBehaviour:
       - label: "Alignment"
         value: "Lawful Evil"
       text:
-      - "He was a soldier on the decks of the Cygnus Terra Imperius. You beat him, and instead of an end you gave him a burning heart and the name of Pontifex Maximus."
+      - "He was a soldier on the decks of the Cygnus Terra Imperius. You beat him, and instead of an end you gave him a burning heart. He kept his name, and became a Pontifex Maximus."
       - "He hunted you for it, deck by deck, and grew stronger every time that he won. Then you beat him a second time, and he knelt."
       - "He prays before a fight and after it. Evil pleases him, and good can sway him, slowly."
     - id: sister-left
       name: "Sister of Hawthorne"
-      title: "The anointed, and yours"
+      title: "Sister of Hawthorne, and yours"
       chapter: 3
       body: {fileID: 5682494166279587835, guid: e10372cf496c4a04986d6fb6913e8b54, type: 3}
       when: 

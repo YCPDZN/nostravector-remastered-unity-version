@@ -1150,7 +1150,7 @@
           "id": "pontifex-left",
           "needs": "left-pontifex",
           "name": "Pontifex Maximus",
-          "title": "The anointed, and yours",
+          "title": "Pontifex Maximus, and yours",
           "chapter": 3,
           "stance": "The heart he was given does not tire. It beats for you now.",
           "facts": [
@@ -1180,7 +1180,7 @@
             }
           ],
           "text": [
-            "He was a soldier on the decks of the Cygnus Terra Imperius. You beat him, and instead of an end you gave him a burning heart and the name of Pontifex Maximus.",
+            "He was a soldier on the decks of the Cygnus Terra Imperius. You beat him, and instead of an end you gave him a burning heart. He kept his name, and became a Pontifex Maximus.",
             "He hunted you for it, deck by deck, and grew stronger every time that he won. Then you beat him a second time, and he knelt.",
             "He prays before a fight and after it. Evil pleases him, and good can sway him, slowly."
           ],
@@ -1195,7 +1195,7 @@
           "id": "sister-left",
           "needs": "left-sister",
           "name": "Sister of Hawthorne",
-          "title": "The anointed, and yours",
+          "title": "Sister of Hawthorne, and yours",
           "chapter": 3,
           "stance": "She sings while she fights. These days she sings beside you.",
           "facts": [
