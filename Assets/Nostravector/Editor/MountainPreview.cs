@@ -106,17 +106,45 @@ namespace Nostravector.EditorTools
         [UnityEditor.MenuItem(Path_ + "The bad road/Thomas against Thomas", false, 149)] static void Dark9() => Watch("plansiegecarax4darkorion-thomas");
         [UnityEditor.MenuItem(Path_ + "The bad road/Arixal and his sons", false, 150)] static void Dark10() => Watch("plansiegecarax5darkarixal");
         [UnityEditor.MenuItem(Path_ + "The bad road/Archamus", false, 151)] static void Dark11() => Watch("plansiegecarax5darkarchamus");
-        const string EndMenu_ = Path_ + "Main menu after an ending/";
+        const string EndMenu_ = Path_ + "Main menu in Chapter V/";
         static void Menu_(string how) { bool on = UnityEditor.SessionState.GetString(EndingMenu.Preview, "") != how; UnityEditor.SessionState.SetString(EndingMenu.Preview, on ? how : ""); }
         static bool Checked_(string item, string how) { UnityEditor.Menu.SetChecked(EndMenu_ + item, UnityEditor.SessionState.GetString(EndingMenu.Preview, "") == how); return true; }
-        [UnityEditor.MenuItem(EndMenu_ + "Good", false, 130)] static void MenuGood() => Menu_("good");
-        [UnityEditor.MenuItem(EndMenu_ + "Neutral", false, 131)] static void MenuNeutral() => Menu_("neutral");
-        [UnityEditor.MenuItem(EndMenu_ + "Bad", false, 132)] static void MenuBad() => Menu_("bad");
-        [UnityEditor.MenuItem(EndMenu_ + "Good", true)] static bool CheckGood() => Checked_("Good", "good");
-        [UnityEditor.MenuItem(EndMenu_ + "Neutral", true)] static bool CheckNeutral() => Checked_("Neutral", "neutral");
-        [UnityEditor.MenuItem(EndMenu_ + "Bad", true)] static bool CheckBad() => Checked_("Bad", "bad");
+        [UnityEditor.MenuItem(EndMenu_ + "The ridge, with every companion", false, 130)] static void Menuridge() => Menu_("ridge");
+        [UnityEditor.MenuItem(EndMenu_ + "The ridge, with every companion", true)] static bool Checkridge() => Checked_("The ridge, with every companion", "ridge");
+        [UnityEditor.MenuItem(EndMenu_ + "A villain, the Earth on fire", false, 131)] static void Menuvillain() => Menu_("villain");
+        [UnityEditor.MenuItem(EndMenu_ + "A villain, the Earth on fire", true)] static bool Checkvillain() => Checked_("A villain, the Earth on fire", "villain");
+        [UnityEditor.MenuItem(EndMenu_ + "Redemption, the Earth and regret", false, 132)] static void Menuregret() => Menu_("regret");
+        [UnityEditor.MenuItem(EndMenu_ + "Redemption, the Earth and regret", true)] static bool Checkregret() => Checked_("Redemption, the Earth and regret", "regret");
+        [UnityEditor.MenuItem(EndMenu_ + "The bad ending, Orion", false, 133)] static void Menubad() => Menu_("bad");
+        [UnityEditor.MenuItem(EndMenu_ + "The bad ending, Orion", true)] static bool Checkbad() => Checked_("The bad ending, Orion", "bad");
         static void Ending(string film, bool evil = false) { UnityEditor.SessionState.SetBool(NightmareDirector.PreviewEvil, evil); SpacePreview.Roll(film); }
         [UnityEditor.MenuItem(Path_ + "The good ending", false, 120)] static void EndsGood() => Ending(NightmareDirector.EndingGood);
+        // The good ending for a villain: the last one standing is the one of their own people (Space/SpaceCrown.cs)
+        static void Crown_(string key, string film) { UnityEditor.SessionState.SetString(NightmareDirector.PreviewCrown, key); SpacePreview.Roll(film); }
+        [UnityEditor.MenuItem(Path_ + "The villain\u2019s good ending/Hak (Chompy)/1 In the dark", false, 124)] static void CrownHak0() => Crown_("hak", NightmareDirector.EndingDark);
+        [UnityEditor.MenuItem(Path_ + "The villain\u2019s good ending/Hak (Chompy)/2 The last one standing", false, 124)] static void CrownHak1() => Watch("plansiegecarax5crown1hak");
+        [UnityEditor.MenuItem(Path_ + "The villain\u2019s good ending/Hak (Chompy)/3 They get back up", false, 124)] static void CrownHak2() => Crown_("hak", NightmareDirector.EndingRises);
+        [UnityEditor.MenuItem(Path_ + "The villain\u2019s good ending/Hak (Chompy)/4 The last fight", false, 124)] static void CrownHak3() => Watch("plansiegecarax5crown2hak");
+        [UnityEditor.MenuItem(Path_ + "The villain\u2019s good ending/Darius Ancin (Human)/1 In the dark", false, 124)] static void CrownDar0() => Crown_("dar", NightmareDirector.EndingDark);
+        [UnityEditor.MenuItem(Path_ + "The villain\u2019s good ending/Darius Ancin (Human)/2 The last one standing", false, 124)] static void CrownDar1() => Watch("plansiegecarax5crown1dar");
+        [UnityEditor.MenuItem(Path_ + "The villain\u2019s good ending/Darius Ancin (Human)/3 They get back up", false, 124)] static void CrownDar2() => Crown_("dar", NightmareDirector.EndingRises);
+        [UnityEditor.MenuItem(Path_ + "The villain\u2019s good ending/Darius Ancin (Human)/4 The last fight", false, 124)] static void CrownDar3() => Watch("plansiegecarax5crown2dar");
+        [UnityEditor.MenuItem(Path_ + "The villain\u2019s good ending/Archamus (Oilkoumene)/1 In the dark", false, 124)] static void CrownArch0() => Crown_("arch", NightmareDirector.EndingDark);
+        [UnityEditor.MenuItem(Path_ + "The villain\u2019s good ending/Archamus (Oilkoumene)/2 The last one standing", false, 124)] static void CrownArch1() => Watch("plansiegecarax5crown1arch");
+        [UnityEditor.MenuItem(Path_ + "The villain\u2019s good ending/Archamus (Oilkoumene)/3 They get back up", false, 124)] static void CrownArch2() => Crown_("arch", NightmareDirector.EndingRises);
+        [UnityEditor.MenuItem(Path_ + "The villain\u2019s good ending/Archamus (Oilkoumene)/4 The last fight", false, 124)] static void CrownArch3() => Watch("plansiegecarax5crown2arch");
+        [UnityEditor.MenuItem(Path_ + "The villain\u2019s good ending/Timpur IV (Taredesiban)/1 In the dark", false, 124)] static void CrownTim0() => Crown_("tim", NightmareDirector.EndingDark);
+        [UnityEditor.MenuItem(Path_ + "The villain\u2019s good ending/Timpur IV (Taredesiban)/2 The last one standing", false, 124)] static void CrownTim1() => Watch("plansiegecarax5crown1tim");
+        [UnityEditor.MenuItem(Path_ + "The villain\u2019s good ending/Timpur IV (Taredesiban)/3 They get back up", false, 124)] static void CrownTim2() => Crown_("tim", NightmareDirector.EndingRises);
+        [UnityEditor.MenuItem(Path_ + "The villain\u2019s good ending/Timpur IV (Taredesiban)/4 The last fight", false, 124)] static void CrownTim3() => Watch("plansiegecarax5crown2tim");
+        [UnityEditor.MenuItem(Path_ + "The villain\u2019s good ending/Vishara (Erisian)/1 In the dark", false, 124)] static void CrownVis0() => Crown_("vis", NightmareDirector.EndingDark);
+        [UnityEditor.MenuItem(Path_ + "The villain\u2019s good ending/Vishara (Erisian)/2 The last one standing", false, 124)] static void CrownVis1() => Watch("plansiegecarax5crown1vis");
+        [UnityEditor.MenuItem(Path_ + "The villain\u2019s good ending/Vishara (Erisian)/3 They get back up", false, 124)] static void CrownVis2() => Crown_("vis", NightmareDirector.EndingRises);
+        [UnityEditor.MenuItem(Path_ + "The villain\u2019s good ending/Vishara (Erisian)/4 The last fight", false, 124)] static void CrownVis3() => Watch("plansiegecarax5crown2vis");
+        [UnityEditor.MenuItem(Path_ + "The villain\u2019s good ending/Am-Grek (Grek)/1 In the dark", false, 124)] static void CrownAmg0() => Crown_("amg", NightmareDirector.EndingDark);
+        [UnityEditor.MenuItem(Path_ + "The villain\u2019s good ending/Am-Grek (Grek)/2 The last one standing", false, 124)] static void CrownAmg1() => Watch("plansiegecarax5crown1amg");
+        [UnityEditor.MenuItem(Path_ + "The villain\u2019s good ending/Am-Grek (Grek)/3 They get back up", false, 124)] static void CrownAmg2() => Crown_("amg", NightmareDirector.EndingRises);
+        [UnityEditor.MenuItem(Path_ + "The villain\u2019s good ending/Am-Grek (Grek)/4 The last fight", false, 124)] static void CrownAmg3() => Watch("plansiegecarax5crown2amg");
         [UnityEditor.MenuItem(Path_ + "The neutral ending", false, 121)] static void EndsNeutral() => Ending(NightmareDirector.EndingNeutral);
         [UnityEditor.MenuItem(Path_ + "The neutral ending, for a villain", false, 122)] static void EndsNeutralEvil() => Ending(NightmareDirector.EndingNeutral, true);
         [UnityEditor.MenuItem(Path_ + "The bad ending (erases nothing)", false, 123)] static void EndsBad() => Ending(NightmareDirector.EndingBad);

@@ -14,10 +14,12 @@ namespace Nostravector
     public partial class NightmareDirector
     {
         public const string EndingGood = "EndingGood", EndingNeutral = "EndingNeutral", EndingBad = "EndingBad";
+        /// <summary>The good ending as a villain lives it: the leaders die in the dark, and the last of them gets up again (Space/Crown.cs).</summary>
+        public const string EndingDark = "EndingDark", EndingRises = "EndingRises", PreviewCrown = Preview + ".Crown", Brawl_ = "@brawl";
         /// <summary>For a film that is only looked at: the words Archamus has for a villain.</summary>
         public const string PreviewEvil = Preview + ".Evil";
         public static string EndingOf(string road) => road == "good" ? EndingGood : road == "bad" ? EndingBad : EndingNeutral;
-        bool Ending_ => showing is EndingGood or EndingNeutral or EndingBad;
+        bool Ending_ => showing is EndingGood or EndingNeutral or EndingBad or EndingDark or EndingRises;
 
         /// <summary>In the file: where the companions stand in a picture, where those lie who are dead by then, and the place of the pictures in which they die.</summary>
         const string Crew_ = "@crew", Dead_ = "@dead", Slain_ = "@slain";
@@ -25,6 +27,7 @@ namespace Nostravector
         /// <summary>That road only exists because three of these were killed and the fourth never came along (Fate.Road).</summary>
         static readonly string[] Never_ = { "james", "james-ti", "croxian", "malia", "nyrexia" };
         bool? evil_;
+        string heir_;
 
         /// <summary>"evil" and "fair" for what is said to whom, and "erased" for what only happens to somebody who really plays.</summary>
         bool Ends_(string id)
@@ -36,6 +39,16 @@ namespace Nostravector
                 if (rehearsal) { evil_ = UnityEditor.SessionState.GetBool(PreviewEvil, false); UnityEditor.SessionState.EraseBool(PreviewEvil); }
 #endif
             }
+            if (heir_ == null)
+            {
+                heir_ = Crown.Of(save.look.species).key;
+#if UNITY_EDITOR
+                string shown = UnityEditor.SessionState.GetString(PreviewCrown, "");
+                if (rehearsal && shown.Length > 0) heir_ = shown;
+#endif
+            }
+            if (id.StartsWith("last.")) return id == "last." + heir_;
+            if (id.StartsWith("prey.")) return id != "prey." + heir_;
             return id switch { "evil" => evil_.Value, "fair" => !evil_.Value, "erased" => !rehearsal && !Cutscenes.On, _ => true };
         }
 
@@ -77,6 +90,7 @@ namespace Nostravector
             var shots = new List<NightmareFile.Shot>();
             foreach (var shot in file.shots)
             {
+                if (shot.set == Brawl_) { if (crew.Count > 0) shots.Add(Brawls(crew, few)); continue; }
                 if (shot.set == Slain_) { shots.AddRange(Slaughter(die, lie, few)); continue; }
                 var places = new List<NightmareFile.Place>();
                 foreach (var p in shot.place)
@@ -100,6 +114,33 @@ namespace Nostravector
                 shots.Add(shot);
             }
             file.shots = shots.ToArray();
+            // Six ways it can end, and nobody stands by for the other five
+            if (showing is EndingDark or EndingRises)
+            {
+                var seen = new HashSet<string>(shots.SelectMany(s => s.place.Select(p => p.id)).Concat(shots.SelectMany(s => s.lines.Select(l => l.who))));
+                file.cast = file.cast.Where(r => r.self || seen.Contains(r.id)).ToArray();
+            }
+        }
+
+        /// <summary>Darius Ancin's guards come through the doors, and whoever travels with the wanderer stands in their way. Nobody of them is hurt.</summary>
+        NightmareFile.Shot Brawls(List<string> crew, bool few)
+        {
+            int n = Mathf.Min(crew.Count, few ? 2 : 4), many = few ? 2 : 4;
+            var places = new List<NightmareFile.Place>();
+            var acts = new List<NightmareFile.Act> { new NightmareFile.Act { at = 0.1f, act = "boom" }, new NightmareFile.Act { at = 0.05f, act = "heart", seconds = 1.2f } };
+            for (int i = 0; i < many; i++)
+            {
+                float x = (i - (many - 1) * 0.5f) * 2.1f;
+                places.Add(new NightmareFile.Place { id = "g" + i, x = x * 0.8f, z = 14.2f + 0.7f * (i % 2), yaw = 180f, toX = x, toZ = 9.9f, speed = 4.6f });
+                string one = "c_" + crew[i % n];
+                acts.Add(new NightmareFile.Act { at = 1.15f + 0.55f * i, act = "strike", who = one, whom = "g" + i });
+            }
+            for (int i = 0; i < Mathf.Min(crew.Count, few ? 4 : 8); i++)
+            {
+                float x = i < n ? (i - (many - 1) * 0.5f) * 2.1f + (n < many ? 1f : 0f) : (i % 2 == 0 ? -1f : 1f) * (4.2f + 0.6f * (i - n));
+                places.Add(new NightmareFile.Place { id = "c_" + crew[i], x = x, z = i < n ? 8.5f : 7.6f, yaw = 0f });
+            }
+            return new NightmareFile.Shot { set = NightmareSets.ZarkThrone, from = new[] { 0.6f, 3.6f, 2.6f }, to = new[] { 0.3f, 2.9f, 4.0f }, at = new[] { 0f, 1.1f, 10f }, angle = 52f, seconds = 4.3f, place = places.ToArray(), acts = acts.ToArray() };
         }
 
         /// <summary>Behind the wanderer, who stands at z = 6; or along both sides of the hall.</summary>
@@ -189,13 +230,38 @@ namespace Nostravector
         /// <summary>"dims", to so many hundredths of darkness. False for anything else.</summary>
         bool Dims_(NightmareFile.Act act)
         {
+            if (act.act == "night") { night = act.seconds > 0.5f; if (night) { Sound(warp, 0.4f); jolt = Mathf.Max(jolt, 0.3f); } return true; }
             if (act.act != "dims") return false;
             dimsTo = act.seconds;
             return true;
         }
 
+        /// <summary>The lights have failed: only something red that goes on and off.</summary>
+        bool night;
+        float strobe;
+        readonly Dictionary<Part, (Streak glow, Color of)> auras = new Dictionary<Part, (Streak, Color)>();
+
         void Dimming(float dt)
         {
+            foreach (var p in parts.Values)
+            {
+                if (p.role.aura.Length == 0) continue;
+                if (!auras.TryGetValue(p, out var a)) { ColorUtility.TryParseHtmlString(p.role.aura, out var c); auras[p] = a = (Streak.Begin(transform, c, Streak.Kind.Ball, "Around " + p.role.id), c); }
+                if (!p.actor.gameObject.activeSelf || p.place == null) { a.glow.Hide(); continue; }
+                float tall = p.actor.Body.Height * p.actor.transform.localScale.y, beat_ = 0.85f + 0.15f * Mathf.Sin(Time.time * 6f + p.seed);
+                a.glow.Around(p.actor.ground + Vector3.up * (tall * 0.55f) - p.actor.transform.forward * 0.8f, tall * (p.role.shade ? 2.1f : 1.5f), (p.role.shade ? 1.1f : 0.34f) * beat_);
+            }
+            if (night)
+            {
+                strobe = Mathf.MoveTowards(strobe, UnityEngine.Random.value < 0.06f ? 0f : 1f, dt * 9f);
+                var red_ = new Color(1f, 0.07f, 0.05f);
+                key.color = Color.Lerp(key.color, red_, 0.9f); key.intensity *= 0.10f + 0.30f * strobe;
+                rim.color = other.color = red_;
+                fill.color = new Color(1f, 0.30f, 0.24f); fill.intensity *= (0.22f + 0.5f * strobe) * (0.8f + 0.2f * Calm);
+                grade.saturation.Override(-28f); grade.contrast.Override(38f);
+                edge.intensity.Override(Mathf.Min(1f, edge.intensity.value + 0.14f));
+            }
+            else if (Ending_) { grade.saturation.Override(file.faded); grade.contrast.Override(24f); }
             dims = Mathf.MoveTowards(dims, dimsTo, dt * 0.16f);
             if (dims <= 0f) return;
             edge.intensity.Override(Mathf.Min(1f, edge.intensity.value + 0.6f * dims));
@@ -230,6 +296,16 @@ namespace Nostravector
             if (!Ending_) return false;
             if (showing == EndingBad) { StartCoroutine(Over()); return true; }
             if (rehearsal || Cutscenes.On) { Leave(); return true; }
+            if (showing is EndingDark or EndingRises)
+            {
+                // It goes on up there: the last of them is waiting
+                var heir = Crown.Of(save.look.species);
+                save.station.crown = showing == EndingDark ? 1 : 2;
+                foreach (var l in Crown.All) if (l != heir && !save.station.slain.Contains(l.id)) save.station.slain.Add(l.id);
+                SaveSystem.Write(save);
+                Leave();
+                return true;
+            }
             save.station.Ends(showing == EndingGood ? "good" : "neutral");
             save.chapter = Mathf.Max(5, save.chapter);
             SaveSystem.Write(save);

@@ -27,6 +27,8 @@ namespace Nostravector
         public bool Face { get; set; }
         /// <summary>For people who asked for less movement: they breathe and hold the world, and that is all.</summary>
         public bool Calm { get; set; }
+        /// <summary>It is over, and they wish it had not happened: the head hangs over the world, and nothing twitches (RegretMenu.cs).</summary>
+        public bool Sorry { get; set; }
         /// <summary>Thomas Hawthorne: both hands stay on the world, and whoever has them decides when they crush it and when they laugh (HawthorneAlone.cs).</summary>
         public bool Led { get; set; }
         /// <summary>How far each hand is from where it would be, because the world between them is in two pieces.</summary>
@@ -99,7 +101,8 @@ namespace Nostravector
             shudder = Mathf.Max(0f, shudder - dt * 1.6f);
             crush = Mathf.Max(0f, crush - dt);
             Squeeze = crush <= 0f ? 0f : crush > 0.85f ? (Hold - crush) / (Hold - 0.85f) : Mathf.Pow(crush / 0.85f, 1.6f);     // in hard, and it springs back
-            if (Calm || Face) { act = Act.None; laugh = 0f; return; }
+            if (Sorry) crush = 0f;
+            if (Calm || Face || Sorry) { act = Act.None; laugh = 0f; return; }
 
             if (laugh > 0f && (laugh -= dt) <= 0f) Begin(Act.Stare);                    // cut off, not faded out
             if (act != Act.None)
@@ -192,6 +195,14 @@ namespace Nostravector
             }
             if (Face) { c = Vector3.zero; h = new Vector3(2f, 0f, cocked * 17f); mouth = 2.1f; arm = 0f; }
             if (Calm) { mouth = 0f; h.z = cocked * 6f; }
+            if (Sorry)
+            {
+                // They cannot look away from it, and now and then they shake their head
+                float no = Mathf.Pow(Mathf.PerlinNoise(t * 0.11f, 3f), 4f) * 2.4f;
+                c = new Vector3(9f - 2f * full, 0f, 0f);
+                h = new Vector3(25f + 2.5f * full + 3f * Mathf.Sin(t * 0.23f), 11f * no * Mathf.Sin(t * 2.1f), 3f * Mathf.Sin(t * 0.17f));
+                mouth = 0f;
+            }
             if (shudder > 0f) { float k = shudder * 20f; h += new Vector3(Random.Range(-k, k), Random.Range(-k, k), Random.Range(-k, k)); c += new Vector3(Random.Range(-k, k), 0f, Random.Range(-k, k)) * 0.3f; }
             bool snap = held || Face;
             if (twitch > 0f) { snap = true; if (twitchHead) h += new Vector3(Random.Range(-8f, 8f), 0f, twitchBy); else c += new Vector3(Random.Range(-3f, 3f), -twitchBy * 0.3f, twitchBy * 0.45f); }
@@ -203,7 +214,7 @@ namespace Nostravector
             head = Vector3.Lerp(head, h, follow);
             reaching = Mathf.Lerp(reaching, arm, snap ? 1f : 1f - Mathf.Exp(-14f * dt));
             gape = Mathf.Lerp(gape, mouth, 1f - Mathf.Exp(-16f * dt));
-            body.Possess(gape, !Calm);
+            body.Possess(gape, !Calm && !Sorry);
             Shape();
         }
 
@@ -214,7 +225,7 @@ namespace Nostravector
             Spin(bones["Head"], head);
 
             // Hands that never stop shaking. The harder the moment, the worse.
-            float t = Time.unscaledTime, nerves = (Still || Calm ? 0f : 1f) * length * (0.004f + 0.010f * Mathf.Clamp01(Squeeze + 0.4f * reaching + shudder + (laugh > 0f ? 0.35f : 0f)));
+            float t = Time.unscaledTime, nerves = (Still || Calm || Sorry ? 0f : 1f) * length * (0.004f + 0.010f * Mathf.Clamp01(Squeeze + 0.4f * reaching + shudder + (laugh > 0f ? 0.35f : 0f)));
             var tremble = transform.right * (Mathf.Sin(t * 47.1f) + 0.6f * Mathf.Sin(t * 61.7f + 1.3f)) + transform.up * (Mathf.Sin(t * 53.3f + 0.7f) + 0.6f * Mathf.Sin(t * 71.9f + 2.4f));
             World = Between() + tremble * nerves;
             Grasp("L", -1f);

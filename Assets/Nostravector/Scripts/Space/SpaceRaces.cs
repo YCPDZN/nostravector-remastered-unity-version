@@ -104,12 +104,12 @@ namespace Nostravector
         {
             var s = save.station;
             bool late = save.chapter > 3 || s.betrayed;
-            yield return "hak";
-            if (!s.erisFallen) yield return "vishara"; else if (!s.erisFree) yield return "alexia";
+            if (!Slain_("hak")) yield return "hak";
+            if (Slain_("vishara")) { } else if (!s.erisFallen) yield return "vishara"; else if (!s.erisFree) yield return "alexia";
             if (!late) yield return "darius";
             yield return "taredesiba";
             if (save.chapter == 3) yield return "amgrek";
-            if (save.chapter >= 5) yield return "archamus";
+            if (save.chapter >= 5 && !Slain_("archamus")) yield return "archamus";
         }
         List<CompanionFile> RaceCrew() => Mates.Concat(CompanionFile.All.Where(f => save.station.company.Contains(f.id) && !save.station.Ahead(f.id))).GroupBy(f => f.id).Select(g => g.First()).Where(f => f.Look(catalog) is WandererLook).Take(7).ToList();
 

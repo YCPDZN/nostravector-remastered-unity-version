@@ -181,7 +181,7 @@ namespace Nostravector
         /// <summary>Puts one of them there, unless they stand there already.</summary>
         bool Puts(string id, Transform root, Vector3 spot, float turn, bool minds, WandererLook look, string holds = null)
         {
-            if (look == null || Who_(id) != null) return false;
+            if (look == null || Who_(id) != null || Slain_(id)) return false;
             var actor = PrologueActor.Cast(id, look, catalog, camp);
             actor.pace = 0f;
             if (holds != null) actor.Wield(holds);

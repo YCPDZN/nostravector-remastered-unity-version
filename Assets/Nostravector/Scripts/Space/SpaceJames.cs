@@ -24,6 +24,10 @@ namespace Nostravector
             public string id, name, title, arms, hint, second, third, waits, her = "his";
             public Color light = new Color(1f, 0.16f, 0.17f);
             public Crypt.Line begins, speaks2, speaks3, beaten, spared, alone;
+            /// <summary>The last leader of the galaxy, for a villain at the end of Chapter IV (SpaceCrown.cs), what they say in between, and whether they have got up again.</summary>
+            public Crown.Leader heir;
+            public Crypt.Line[] taunts;
+            public bool risen;
             /// <summary>How long each move and each rest takes, against James Brown's, and how likely each move is.</summary>
             public float slow = 1f;
             /// <summary>How much of their strength comes back each time the player goes down. As much as the player takes off in one life, and the fight never ends.</summary>
@@ -49,7 +53,7 @@ namespace Nostravector
 
         class Pont
         {
-            public enum Does { Waits, Stalks, Reaps, Charges, Leaps, Volleys, Blinks, Drags, Spirals, Prays, Rests, Howls, Kneels }
+            public enum Does { Waits, Stalks, Reaps, Charges, Leaps, Volleys, Blinks, Drags, Spirals, Prays, Rests, Howls, Kneels, Primes, Cracks }
             public const float Reap = 4.3f, Drop = 3.7f, Quake = 11f, Lane = 1.35f, Run = 14f;
 
             public PrologueActor actor;
@@ -59,12 +63,21 @@ namespace Nostravector
             public Does last = Does.Waits, does = Does.Waits;
             public bool fights, struck, sudden;
             public Rival who;
+            /// <summary>While the floor is about to go off: true when it is the middle of it, and false when it is everything else.</summary>
+            public bool? middle;
             public Vector3 Chest => at + new Vector3(0f, up + 1.35f, 0f);
             public void Set(Does what) { does = what; time = 0f; struck = false; }
 
             /// <summary>Whoever stands there should not, and which way is out of it.</summary>
             public Vector2? Threatens(Vector3 p)
             {
+                if (does == Does.Primes)
+                {
+                    var from_ = Flat_(p - Cavern.Centre);
+                    if (!(middle is bool inner) || (inner ? from_.magnitude > Inner + 0.4f : from_.magnitude < Outer - 0.4f)) return null;
+                    var out_ = from_.sqrMagnitude > 0.01f ? from_.normalized : Vector2.right;
+                    return inner ? out_ : -out_;
+                }
                 if (does == Does.Charges && !struck)
                 {
                     var way = Flat_(to - from).normalized;
@@ -158,7 +171,7 @@ namespace Nostravector
             pair = null; held_ = front = null; prayer = blessed = null;
             foreach (var b in bolts_) { if (b.ball != null) Destroy(b.ball.gameObject); if (b.tail != null) Destroy(b.tail.gameObject); }
             bolts_.Clear();
-            lane = furnace = veil_ = null;
+            lane = furnace = veil_ = surge_ = null;
             ember_ = null;
         }
 
@@ -385,6 +398,7 @@ namespace Nostravector
                 if (pair != null && held_ != front) { can.Add(i + 1); can.Add(i + 1); }
             }
             k.whom = can[Random.Range(0, can.Count)];
+            if (k.who.risen && primed_ <= 0f) { k.last = Pont.Does.Primes; Starts(Pont.Does.Primes); return; }
             float far = (Flat(Whom(k.whom)) - Flat(k.at)).magnitude;
             var w = k.who;
             var wish = new List<(Pont.Does what, float much)>
@@ -444,6 +458,7 @@ namespace Nostravector
             a.poised = true;
             a.headPitch = a.headYaw = 0f;
             bool ring = false, line = false;
+            if (Primes_(k, dt, swift)) { where.Hide(); lane.Hide(); return; }
             switch (k.does)
             {
                 case Pont.Does.Stalks:
@@ -733,6 +748,7 @@ namespace Nostravector
             var gap = Flat(k.at) - Flat(from);
             if (gap.magnitude > 1.9f + further || gap.magnitude > 0.8f && Mathf.Abs(Mathf.DeltaAngle(heading, Direction(gap))) > sweep + 14f) return null;
             if (k.does == Pont.Does.Rests) hurt *= 1.25f;
+            if (k.does == Pont.Does.Cracks) hurt *= 4f;
             // He is not worn down: a few blows of the player do it, and those with them only help
             if (k.who.frail > 0) hurt = k.most / k.who.frail * ((Flat(from) - Flat(feet)).sqrMagnitude < 0.04f ? 1f : 0.2f);
             k.health = Mathf.Max(k.health - hurt, Mathf.Min(k.health, Owes_(k)));
@@ -750,6 +766,7 @@ namespace Nostravector
         {
             var k = pont;
             k.phase = phase;
+            if (k.does is Pont.Does.Primes or Pont.Does.Cracks) primed_ = 18f;
             Stills();
             Roars(phase == 2 ? k.who.speaks2 : k.who.speaks3);
             k.up = 0f; k.sudden = false;
@@ -771,6 +788,9 @@ namespace Nostravector
             var a = pont.actor;
             a.Body.gameObject.SetActive(true);
             a.leftArm.much = a.rightArm.much = 0f; a.hunch = a.headPitch = 0f;
+            if (pont.does is Pont.Does.Primes or Pont.Does.Cracks) a.kneel = 0f;
+            pont.middle = null;
+            if (surge_ != null) surge_.Hide();
             where.Hide(); glare.Hide(); lane.Hide(); veil_.Hide();
         }
 
@@ -778,7 +798,7 @@ namespace Nostravector
         {
             if (!Fights || scripted) return false;
             var k = pont;
-            bool windup = !k.struck && k.does is Pont.Does.Reaps or Pont.Does.Charges or Pont.Does.Leaps or Pont.Does.Drags, open = k.does == Pont.Does.Rests;
+            bool windup = !k.struck && k.does is Pont.Does.Reaps or Pont.Does.Charges or Pont.Does.Leaps or Pont.Does.Drags, open = k.does is Pont.Does.Rests or Pont.Does.Cracks;
             folk.Duel(k.who.name, k.health / k.most, 1f, vigour / MostVigour, 1f, k.Chest, false, windup && !k.struck, open, view, k.level, save.growth.Level);
             folk.Hold(Weapon_, Mathf.CeilToInt(vigour), Mathf.RoundToInt(MostVigour));
             folk.Phase(k.phase switch { 1 => "", 2 => k.who.second, _ => k.who.third });

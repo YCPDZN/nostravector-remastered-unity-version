@@ -62,6 +62,9 @@ namespace Nostravector
             progress = 0f;
         }
 
+        /// <summary>Where a shot is taken from.</summary>
+        public (Vector3 eye, Quaternion look, float angle) Frames(MenuShot shot) { var s = Find(shot); return (s.position, Quaternion.Euler(s.euler), s.fieldOfView); }
+
         Shot Find(MenuShot shot)
         {
             foreach (var s in shots) if (s.id == shot) return s;

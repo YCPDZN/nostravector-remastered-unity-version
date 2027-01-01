@@ -264,6 +264,7 @@ namespace Nostravector
                 p.rows.Add(new CraftRow { label = "How it stands", note = $"{w.score:0}/100", about = Describe(f) });
                 if (!w.theirs) p.rows.Add(new CraftRow { label = "Make peace", about = "The worlds you have taken go back to them.", chosen = () => { diplomacy.Peace(f); Done(Again); } });
             }
+            else if (save.station.usurper && terms is Terms.Destroyed or Terms.Crushed) p.rows.Add(new CraftRow { label = "Nobody is left", about = $"Everything that was theirs is yours. {Diplomacy.Head_of(f)} died in the throne room of Carax." });
             else if (terms is Terms.Destroyed or Terms.Crushed)
                 p.rows.Add(new CraftRow
                 {

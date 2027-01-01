@@ -124,7 +124,7 @@ namespace Nostravector
             if (pont != null)
             {
                 var p = pont;
-                if (!p.fights || p.does is Pont.Does.Waits or Pont.Does.Howls or Pont.Does.Kneels or Pont.Does.Blinks || p.up > 1.6f || !Near_(p.at)) return null;
+                if (!p.fights || p.does is Pont.Does.Waits or Pont.Does.Howls or Pont.Does.Kneels or Pont.Does.Blinks or Pont.Does.Primes or Pont.Does.Cracks || p.up > 1.6f || !Near_(p.at)) return null;
                 Stills();
                 p.up = 0f; p.actor.Calm(); p.actor.Reel(Stasis.Hard);
                 Rest_(Stasis.Hard);

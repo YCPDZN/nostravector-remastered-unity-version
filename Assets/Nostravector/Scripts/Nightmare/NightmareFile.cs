@@ -45,6 +45,8 @@ namespace Nostravector
             public int hair, skin;
             /// <summary>One of those who travel with the wanderer, by their id there, with what they carry.</summary>
             public string companion = "";
+            /// <summary>The colour of the light that stands behind them, for a Prime who is only a shape in it, and for somebody who has been filled with it.</summary>
+            public string aura = "";
             /// <summary>Somebody who is only heard. Nobody stands there.</summary>
             public bool voice;
             /// <summary>Whose mouth moves with it, if it is somebody's who is there.</summary>

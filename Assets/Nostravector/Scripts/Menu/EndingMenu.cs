@@ -13,17 +13,17 @@ namespace Nostravector
     [DefaultExecutionOrder(600)]        // before FaceMotion, which follows the head
     public class EndingMenu : MonoBehaviour
     {
-        /// <summary>Tools > Nostravector > Path of No Return: "good", "neutral" or "bad", to look at it.</summary>
+        /// <summary>Tools > Nostravector > Path of No Return: "bad" for this one, "ridge", "villain" and "regret" for the others of Chapter V (MainMenuController.cs).</summary>
         public const string Preview = "Nostravector.EndingMenu";
 
-        /// <summary>"good", "neutral", "bad", or empty for every other game.</summary>
+        /// <summary>"bad", or empty for every other game.</summary>
         public static string Of(ExpeditionSave save)
         {
 #if UNITY_EDITOR
             string shown = UnityEditor.SessionState.GetString(Preview, "");
-            if (shown.Length > 0) return shown;
+            if (shown.Length > 0) return shown == "bad" ? shown : "";
 #endif
-            return save == null ? SaveSystem.Over ? "bad" : "" : save.station?.ending ?? "";
+            return save == null && SaveSystem.Over ? "bad" : "";
         }
 
         const float Angle = 40f, Entering = MainMenuController.LaunchTime;
