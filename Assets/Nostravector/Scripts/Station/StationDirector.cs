@@ -293,6 +293,7 @@ namespace Nostravector
 
         /// <summary>A phone may close the game for good any time after it leaves the screen.</summary>
         void OnApplicationPause(bool away) { if (away && progress != null && progress.woke) Keep(); }
+        void OnApplicationQuit() => OnApplicationPause(true);
 
         int SeenCount { get { int n = 0; foreach (var s in Spots) if (progress.seen.Contains(s.id)) n++; return n; } }
         bool AllSeen => SeenCount >= Spots.Length;

@@ -177,7 +177,8 @@ namespace Nostravector
             Arrive(space.docked);
             if (gate) Emerges();
             if (slept > 0) StartCoroutine(WakesAboard(slept, "back"));
-            else if (back != null && back.at.StartsWith(Below_)) StartCoroutine(Wakes_below(back));
+            else if (back != null && back.at == Below_ + Hallowed_ && Open_) StartCoroutine(Wakes_keep(back));
+            else if (back != null && back.at.StartsWith(Below_) && back.at != Below_ + Hallowed_) StartCoroutine(Wakes_below(back));
             if (real) { save.place = new Place { scene = Here }; save.chapter = Mathf.Max(save.chapter, 3); space.landed = false; Snapshot(); }
             AudioDirector.Instance?.FadeMusic(0.72f, 3f);
             // Once the two years are over: 2 Years Later, Darkness in the Cosmos, Is There More Out There, and You Changed, So Has the Galaxy
@@ -201,7 +202,8 @@ namespace Nostravector
         ExpeditionSave Snapshot()
         {
             if (!real || pause?.Loading == true || doing == Doing.Gone) return null;
-            save.location = cave != null ? cave.nest ? Outpost.Name : cave.camp ? heavens.bodies.Find(q => q.world.id == cave.bastion.world)?.world.name ?? cave.bastion.name : cave.aboard ? Cygnus.Name : cave.deep ? "Research station" : cave.house ? "New London" : Tower ? "Carax" : cave.hold || cave.pinnacle ? "Ulmira I" : "Olympus Mons, Mars" : decks != null ? $"Aboard the {Ship.name}" : doing == Doing.Walks || space.docked ? heavens.station.name : space.ground.Any && on != null ? on.world.name : heavens.system.name;
+            // While they are on their way back to where they were it is still called what it was called
+            if (back == null || doing is Doing.Flies or Doing.Walks or Doing.Ashore) save.location = cave != null ? cave.nest ? Outpost.Name : cave.camp ? heavens.bodies.Find(q => q.world.id == cave.bastion.world)?.world.name ?? cave.bastion.name : cave.aboard ? Cygnus.Name : cave.deep ? "Research station" : cave.house ? "New London" : Tower ? "Carax" : cave.hold || cave.pinnacle ? "Ulmira I" : "Olympus Mons, Mars" : decks != null ? $"Aboard the {Ship.name}" : doing == Doing.Walks || space.docked ? heavens.station.name : space.ground.Any && on != null ? on.world.name : heavens.system.name;
             Notes_();
             SaveSystem.Write(save);
             savedAt = Time.time;
@@ -209,6 +211,8 @@ namespace Nostravector
         }
 
         void OnApplicationPause(bool away) { if (away && ui != null && !leaving) Snapshot(); }
+        /// <summary>The window is closed, or Play is stopped: up to the last moment, and not to the last time it was written by itself.</summary>
+        void OnApplicationQuit() => OnApplicationPause(true);
         void OnDisable() { Time.timeScale = 1f; Hold(false); Closes(); }
 
         IEnumerator Quit()

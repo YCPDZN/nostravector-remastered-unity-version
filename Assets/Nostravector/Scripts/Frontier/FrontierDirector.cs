@@ -204,6 +204,8 @@ namespace Nostravector
 
         /// <summary>A phone may close the game for good any time after it leaves the screen.</summary>
         void OnApplicationPause(bool away) { if (away && player != null && !leaving) Snapshot(); }
+        /// <summary>The window is closed, or Play is stopped: up to the last moment, and not to the last time it was written by itself.</summary>
+        void OnApplicationQuit() => OnApplicationPause(true);
 
         void OnDisable()
         {

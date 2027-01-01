@@ -805,7 +805,7 @@ namespace Nostravector
         }
 
         /// <summary>In from the plaza, with whoever is with them.</summary>
-        IEnumerator Visits_keep()
+        IEnumerator Visits_keep(int floor = CaraxTower.Avenue + 1)
         {
             doing = Doing.Delves;
             party?.Hush(true);
@@ -814,7 +814,7 @@ namespace Nostravector
             Sound(thud, 0.4f, 0.55f);
             for (; black < 1f; black = Mathf.MoveTowards(black, 1f, Time.deltaTime / 0.6f)) { ui.Black = black; yield return null; }
             Unmeet();
-            Destroy(walker.gameObject);
+            if (walker != null) Destroy(walker.gameObject);
             walker = null; pack = null;
             vigour = MostVigour;
             yield return null;
@@ -822,7 +822,7 @@ namespace Nostravector
             if (metroRoot != null) Destroy(metroRoot.gameObject);
             metro = null; metroRoot = null; metroDrawn = null; metroOn = null; metroBeam = null; keep_ = null;
             metroCars.Clear();
-            Delves(CaraxTower.Avenue + 1, false);
+            Delves(floor, false);
             Snapshot();
             Names_floor();
             yield return null;
