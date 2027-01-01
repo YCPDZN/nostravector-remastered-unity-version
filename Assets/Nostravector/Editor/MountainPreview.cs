@@ -106,6 +106,15 @@ namespace Nostravector.EditorTools
         [UnityEditor.MenuItem(Path_ + "The bad road/Thomas against Thomas", false, 149)] static void Dark9() => Watch("plansiegecarax4darkorion-thomas");
         [UnityEditor.MenuItem(Path_ + "The bad road/Arixal and his sons", false, 150)] static void Dark10() => Watch("plansiegecarax5darkarixal");
         [UnityEditor.MenuItem(Path_ + "The bad road/Archamus", false, 151)] static void Dark11() => Watch("plansiegecarax5darkarchamus");
+        const string EndMenu_ = Path_ + "Main menu after an ending/";
+        static void Menu_(string how) { bool on = UnityEditor.SessionState.GetString(EndingMenu.Preview, "") != how; UnityEditor.SessionState.SetString(EndingMenu.Preview, on ? how : ""); }
+        static bool Checked_(string item, string how) { UnityEditor.Menu.SetChecked(EndMenu_ + item, UnityEditor.SessionState.GetString(EndingMenu.Preview, "") == how); return true; }
+        [UnityEditor.MenuItem(EndMenu_ + "Good", false, 130)] static void MenuGood() => Menu_("good");
+        [UnityEditor.MenuItem(EndMenu_ + "Neutral", false, 131)] static void MenuNeutral() => Menu_("neutral");
+        [UnityEditor.MenuItem(EndMenu_ + "Bad", false, 132)] static void MenuBad() => Menu_("bad");
+        [UnityEditor.MenuItem(EndMenu_ + "Good", true)] static bool CheckGood() => Checked_("Good", "good");
+        [UnityEditor.MenuItem(EndMenu_ + "Neutral", true)] static bool CheckNeutral() => Checked_("Neutral", "neutral");
+        [UnityEditor.MenuItem(EndMenu_ + "Bad", true)] static bool CheckBad() => Checked_("Bad", "bad");
         static void Ending(string film, bool evil = false) { UnityEditor.SessionState.SetBool(NightmareDirector.PreviewEvil, evil); SpacePreview.Roll(film); }
         [UnityEditor.MenuItem(Path_ + "The good ending", false, 120)] static void EndsGood() => Ending(NightmareDirector.EndingGood);
         [UnityEditor.MenuItem(Path_ + "The neutral ending", false, 121)] static void EndsNeutral() => Ending(NightmareDirector.EndingNeutral);

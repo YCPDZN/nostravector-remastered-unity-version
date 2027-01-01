@@ -243,6 +243,8 @@ namespace Nostravector
         /// <summary>The residents of a game that is over. They were never part of it, and move into the next one.</summary>
         [Serializable]
         class Survivors { public List<Resident> residents = new List<Resident>(); public List<Kin> species = new List<Kin>(); }
+        /// <summary>The last game ended badly, and no other one has begun (Menu/EndingMenu.cs).</summary>
+        public static bool Over => !Cutscenes.On && File.Exists(LeftPath);
         static string LeftPath => Path.Combine(Application.persistentDataPath, "residents.json");
         static Survivors Left()
         {
@@ -280,7 +282,8 @@ namespace Nostravector
             }
             try
             {
-                if (save.residents.Count > 0) File.WriteAllText(LeftPath, JsonUtility.ToJson(new Survivors { residents = save.residents, species = save.species }));
+                // Even with nobody in it: it is how the main menu knows
+                File.WriteAllText(LeftPath, JsonUtility.ToJson(new Survivors { residents = save.residents, species = save.species }));
                 File.Delete(FilePath);
             }
             catch (Exception e) { Debug.LogError($"The save could not be erased: {e.Message}"); }

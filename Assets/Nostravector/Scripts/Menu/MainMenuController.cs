@@ -40,6 +40,7 @@ namespace Nostravector
         HawthorneMenu imperarch;
         ZarkMenu zark;
         HawthorneAlone alone;
+        EndingMenu ending;
 
         readonly List<VisualElement> mainLines = new List<VisualElement>();
         readonly List<VisualElement> creditLines = new List<VisualElement>();
@@ -170,6 +171,7 @@ namespace Nostravector
             imperarch = HawthorneMenu.Begin(stage, menuCamera, screen);
             zark = ZarkMenu.Begin(stage, menuCamera, screen);
             alone = HawthorneAlone.Begin(stage, menuCamera, screen, mainLines);
+            ending = EndingMenu.Begin(stage, menuCamera);
             view = mainView;
             lines = mainLines;
             if (watched != null && save != null)
@@ -219,6 +221,11 @@ namespace Nostravector
             {
                 if (gameObject.scene.isLoaded) alone.Turn(false, save);
                 Destroy(alone.gameObject);
+            }
+            if (ending != null)
+            {
+                if (gameObject.scene.isLoaded) ending.Turn(false, save);
+                Destroy(ending.gameObject);
             }
             mainLines.Clear();
             creditLines.Clear();
@@ -471,7 +478,7 @@ namespace Nostravector
             // Looking at the wanderer, or at other people, is for the ridge.
             var behind = Behind;
             var wanted = !stage.FrontView || next == settingsPanel ? behind : Backdrop.Ridge;
-            bool cut = wanted != Backdrop.Ridge || nightmare.On || imperarch.On || zark.On || alone.On;
+            bool cut = wanted != Backdrop.Ridge || nightmare.On || imperarch.On || zark.On || alone.On || ending.On;
             Stand(wanted);
             // The evil and the Catharsis have the same music. Whoever has lost everybody has his own
             if (behind is not (Backdrop.Villain or Backdrop.Zark or Backdrop.Alone)) nightmare.Forget();
@@ -479,7 +486,7 @@ namespace Nostravector
         }
 
         /// <summary>What is behind the main menu: the ridge, Thomas Hawthorne in Chapter III, at his height and then at his lowest, Orion Mascar after him, Darius Ancin in Chapter IV after the ambush, or, in any chapter, the dark of somebody who has turned to evil.</summary>
-        enum Backdrop { Ridge, Hawthorne, Alone, Zark, Villain }
+        enum Backdrop { Ridge, Hawthorne, Alone, Zark, Villain, Ending }
 
         Backdrop Behind
         {
@@ -491,6 +498,8 @@ namespace Nostravector
                 if (UnityEditor.SessionState.GetBool(AlonePreview, false)) return Backdrop.Alone;
                 if (UnityEditor.SessionState.GetBool(Era.Preview, false) && ZarkMenu.Holds(save, stage.Catalog)) return Backdrop.Zark;
 #endif
+                // Once Chapter IV is over, whoever they are
+                if (EndingMenu.Of(save).Length > 0) return Backdrop.Ending;
                 if (save?.standing != null && save.standing.Side == Alignment.Villain) return Backdrop.Villain;
                 if (ZarkMenu.Holds(save, stage.Catalog)) return Backdrop.Zark;
                 if (HawthorneAlone.Holds(save)) return Backdrop.Alone;
@@ -505,10 +514,12 @@ namespace Nostravector
             if (wanted != Backdrop.Hawthorne) imperarch.Turn(false, save);
             if (wanted != Backdrop.Zark) zark.Turn(false, save);
             if (wanted != Backdrop.Alone) alone.Turn(false, save);
+            if (wanted != Backdrop.Ending) ending.Turn(false, save);
             if (wanted == Backdrop.Villain) nightmare.Turn(true, save);
             if (wanted == Backdrop.Hawthorne) imperarch.Turn(true, save);
             if (wanted == Backdrop.Zark) zark.Turn(true, save);
             if (wanted == Backdrop.Alone) alone.Turn(true, save);
+            if (wanted == Backdrop.Ending) ending.Turn(true, save);
         }
 
         /// <summary>The colours of the age this game is in (Core/Era.cs).</summary>
@@ -778,7 +789,7 @@ namespace Nostravector
             pulse = 1f;
             field.Form(FieldShape.Gate);
             foreach (var element in new[] { view, detail, hints, wordmark, division }) element.AddToClassList("is-leaving");
-            if (nightmare.On) nightmare.Fall(); else if (imperarch.On) imperarch.Enter(); else if (zark.On) zark.Enter(); else if (alone.On) alone.Enter(); else menuCamera.Move(MenuShot.Launch);
+            if (nightmare.On) nightmare.Fall(); else if (imperarch.On) imperarch.Enter(); else if (zark.On) zark.Enter(); else if (alone.On) alone.Enter(); else if (ending.On) ending.Enter(); else menuCamera.Move(MenuShot.Launch);
 
             // It is fetched while the camera flies, so nobody waits afterwards for what could have been done before
             string next = Next();
