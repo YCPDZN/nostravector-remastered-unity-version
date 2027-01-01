@@ -242,7 +242,20 @@ namespace Nostravector
 
         /// <summary>The residents of a game that is over. They were never part of it, and move into the next one.</summary>
         [Serializable]
-        class Survivors { public List<Resident> residents = new List<Resident>(); public List<Kin> species = new List<Kin>(); }
+        class Survivors { public List<Resident> residents = new List<Resident>(); public List<Kin> species = new List<Kin>(); public string life = ""; }
+        /// <summary>What the dead wanderer knew, for the Nostrapedia and nothing else: nobody can play it. Null unless the last game ended badly and no other one has begun.</summary>
+        public static ExpeditionSave Last()
+        {
+            if (!Over || Left() is not Survivors left || string.IsNullOrEmpty(left.life)) return null;
+            try { return JsonUtility.FromJson<ExpeditionSave>(left.life); } catch (Exception) { return null; }
+        }
+        static string Life(ExpeditionSave save)
+        {
+            var life = new ExpeditionSave { chapter = save.chapter, look = save.look, standing = save.standing, party = save.party, station = JsonUtility.FromJson<StationProgress>(JsonUtility.ToJson(save.station)) };
+            life.station.ending = "bad";
+            return JsonUtility.ToJson(life);
+        }
+
         /// <summary>The last game ended badly, and no other one has begun (Menu/EndingMenu.cs).</summary>
         public static bool Over => !Cutscenes.On && File.Exists(LeftPath);
         static string LeftPath => Path.Combine(Application.persistentDataPath, "residents.json");
@@ -283,7 +296,7 @@ namespace Nostravector
             try
             {
                 // Even with nobody in it: it is how the main menu knows
-                File.WriteAllText(LeftPath, JsonUtility.ToJson(new Survivors { residents = save.residents, species = save.species }));
+                File.WriteAllText(LeftPath, JsonUtility.ToJson(new Survivors { residents = save.residents, species = save.species, life = Life(save) }));
                 File.Delete(FilePath);
             }
             catch (Exception e) { Debug.LogError($"The save could not be erased: {e.Message}"); }

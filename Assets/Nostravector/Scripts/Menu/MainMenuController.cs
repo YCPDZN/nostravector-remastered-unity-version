@@ -268,7 +268,7 @@ namespace Nostravector
             if (saved) continueItem.detail = $"{save.look.callsign}, {save.look.species}. {save.difficulty} difficulty. Expedition {save.expedition:00}, {save.location}. Saved {save.SavedAt:d MMMM, HH:mm}.";
             if (saved) wandererItem.detail = WanderersView.Summary(save);
             filesItem.style.display = files != null ? DisplayStyle.Flex : DisplayStyle.None;
-            if (files != null) filesItem.detail = NostrapediaView.Summary(nostrapedia, save);
+            if (files != null) filesItem.detail = NostrapediaView.Summary(nostrapedia, save ?? SaveSystem.Last());
             mainLines.Clear();
             foreach (var child in mainView.Children())
                 if (child.style.display != DisplayStyle.None) mainLines.Add(child);
@@ -729,7 +729,7 @@ namespace Nostravector
 
         void OpenFiles()
         {
-            files.Begin(save);
+            files.Begin(save ?? SaveSystem.Last());
             stage.Face(-22f);
             Show(filesPanel, MenuShot.File, Cue.Confirm);
         }

@@ -585,6 +585,10 @@
     color: var(--slate);
 }
 
+.file-item__chapter--dead {
+    color: var(--signal);
+}
+
 /* Terra Imperia, and what comes after it, has more files than fit. */
 .files__list {
     flex-grow: 1;
@@ -614,6 +618,13 @@
 
 .file__notice {
     font-size: 20px;
+    color: var(--signal);
+    margin-bottom: 14px;
+}
+
+.file__dead {
+    font-size: 18px;
+    letter-spacing: 9px;
     color: var(--signal);
     margin-bottom: 14px;
 }
