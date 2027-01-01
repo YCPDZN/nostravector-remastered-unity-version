@@ -47,7 +47,8 @@ namespace Nostravector
                 null or "" => true,
                 "orion" => orion,
                 "croxian-taken" => Era.CroxianTaken(save),
-                "orion-loyal" => !Era.OrionVengeful(save),
+                // What the Catharsis made of him has a file of its own, and nobody is in two of them at once
+                "orion-loyal" => !Era.OrionVengeful(save) && !orion,
                 "orion-vengeful" => Era.OrionVengeful(save) && !Era.OrionReigns(save),
                 "orion-reigns" => Era.OrionReigns(save),
                 "hawthorne-reigns" => !Era.OrionReigns(save),
@@ -65,8 +66,8 @@ namespace Nostravector
         /// <summary>Whom of those who can come along a file is about, or null. Somebody who is still on the other side has a file of their own, which never moves.</summary>
         public static string Mate(string entry) => entry switch
         {
-            "orion" or "nico" or "irie" or "nyrexia" or "khazglar" or "charon" or "kizna" or "josiah2" or "javek" or "tyrotaronus" or "sevirrus" or "hak" or "darius" or "vishara" or "pontifex" or "sister" => entry,
-            "james-left" => "james-ti", "tigris-left" => "tigris", "malia-left" => "malia", "croxian-left" => "croxian", "silas-left" => "silas", "thomas-young" => "orion-thomas",
+            "orion" or "nico" or "irie" or "nyrexia" or "khazglar" or "charon" or "kizna" or "josiah2" or "javek" or "tyrotaronus" or "sevirrus" or "hak" or "darius" or "vishara" => entry,
+            "james-left" => "james-ti", "tigris-left" => "tigris", "malia-left" => "malia", "croxian-left" => "croxian", "silas-left" => "silas", "pontifex-left" => "pontifex", "sister-left" => "sister", "spawn-left" => Hatchery.Id, "thomas-young" => "orion-thomas",
             "richards" => "pbc-josiah", "chambers" => "pbc-peter", "gareth" or "gareth-suit" => "pbc-gareth", "murderhorn" => "pbc-kevin",
             _ => null
         };

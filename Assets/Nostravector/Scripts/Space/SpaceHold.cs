@@ -400,6 +400,7 @@ namespace Nostravector
 
         void Broken_(Brood.One one)
         {
+            save.station.Meets("spawn");
             Teach(one.commander ? 900f : 180f);
             jolted = Mathf.Max(jolted, one.commander ? 1.2f : 0.6f);
             if (one.commander || told_) return;
