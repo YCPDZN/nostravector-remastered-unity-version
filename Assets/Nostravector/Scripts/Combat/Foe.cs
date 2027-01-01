@@ -44,6 +44,8 @@ namespace Nostravector
         readonly Personality mind;
         /// <summary>They mean it. What they say when it is over is not friendly.</summary>
         public bool grim;
+        /// <summary>What they say when it is over, by whether they won. Null for what everybody says.</summary>
+        public Func<bool?, string> after;
 
         public FoeInCrowd(ResidentCrowd crowd, ResidentAgent who, Speech speech, WandererLook player, bool grim = false)
         {
@@ -54,6 +56,9 @@ namespace Nostravector
             name = Speech.Name(who.who.look.callsign);
             level = who.who is Stranger { rank: > 0 } soldier ? soldier.rank : who.who is Stranger ? 1 + (int)(Residents.Hash(who.who.id + "|rank") * 45f) : who.level;
             weapon = Lent(Arms.For(who.who, who.mind, who.level), Residents.Hash(who.who.id + "|lent"));
+            // It has claws, and they are worth a good sword
+            if (Reborn.Of(who.who.look) == Hatchery.Id) { weapon = string.IsNullOrEmpty(who.who.held) ? null : who.who.held; fists = Reborn.Claws; }
+            if (who.who is Stranger { risen: Risen made }) might = 1f + 0.05f * Mathf.Min(made.kills, 10);
             fire = (who.mind.Loves("fighting") || who.mind.Is("bold") ? 0.15f : 0f) - (who.mind.Is("shy") || who.mind.Is("lazy") ? 0.15f : 0f);
             wit = who.mind.Is("calm") || who.mind.Is("curious") ? 0.08f : 0f;
             crowd.Engage(who);
@@ -67,6 +72,7 @@ namespace Nostravector
         public override void End(bool? won)
         {
             if (!crowd.Fights(who)) return;
+            if (after != null) { crowd.Disengage(who, after(won)); return; }
             // Of the two lines after a spar the first is the loser's, and the second has something to boast about.
             if (grim) { crowd.Disengage(who, Loyalists.After(Loyalists.Of(who.who), won)); return; }
             crowd.Disengage(who, won == null ? speech.Say("farewell", who.who, who.mind)

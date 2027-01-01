@@ -73,7 +73,7 @@ namespace Nostravector
             var file = CompanionFile.Get(id);
             var bond = bonds.Find(b => b.id == id);
             // Whoever was made against their will trusts them less
-            if (bond == null) return new Bond { id = id, at = Morals.Begins(file), based = true, influence = id is "pontifex" or "sister" or Hatchery.Id ? 30f : 50f };
+            if (bond == null) return new Bond { id = id, at = Morals.Begins(file), based = true, influence = CompanionFile.Anointed(id) ? 30f : 50f };
             if (!bond.based) { bond.based = true; bond.at = Mathf.Clamp(bond.at + Morals.Begins(file), -100f, 100f); }
             return bond;
         }

@@ -243,6 +243,9 @@ namespace Nostravector
             return new Resident { id = id, look = look, alignment = Alignment.Villain, personality = "Loves Thomas Hawthorne.", level = level, sentAtUtcTicks = System.DateTime.UtcNow.Ticks };
         }
 
+        /// <summary>A name that a soldier could have.</summary>
+        public static string Somebody(bool woman, int number) => woman ? Women[number % Women.Length] : Men[number % Men.Length];
+
         /// <summary>A soldier of Terra Imperia, as strong as the player but never a beginner.</summary>
         public static Stranger Soldier(int number, int level, SpeciesCatalog catalog)
         {

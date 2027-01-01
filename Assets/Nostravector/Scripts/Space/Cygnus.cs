@@ -33,10 +33,8 @@ namespace Nostravector
         public static float Tough(int floor) => 1.15f + 0.13f * Deck(floor);
         public static float Fierce(int floor) => 1.15f + 0.05f * Deck(floor);
 
-        /// <summary>How much an anointed one gains each time they have beaten whoever made them: levels, and a part of what they can take and do.</summary>
-        public const int Gains = 8;
+        /// <summary>How much an anointed one gains each time they have beaten whoever made them, on top of their level (Companions/Reborn.cs): a part of what they can take and do.</summary>
         public const float Grows = 0.12f;
-        public static int HunterLevel(int beaten) => Mathf.Min(100, 20 + Gains * beaten);
 
         // ------------------------------------------------------------ the double on the bridge
 

@@ -863,7 +863,7 @@ namespace Nostravector
             if (body.Struck)
             {
                 // The Spawn has claws, and needs nothing else
-                float hurt = (6f + 0.48f * (grip == Grip.None && a.who?.file.id == Hatchery.Id ? 46f : Arms.Bite(grip, matter))) * (body.Combo == 2 ? 1.35f : 1f) * a.Might;
+                float hurt = (6f + 0.48f * (grip == Grip.None && Reborn.Kind(a.who?.file.id) == Hatchery.Id ? 46f : Arms.Bite(grip, matter))) * (body.Combo == 2 ? 1.35f : 1f) * a.Might;
                 striker = a.who;
                 var hit = him ? StruckHim(at, a.Heading, reach, 60f, hurt * (a.guest != null ? 1f : 1.6f)) : beasts.Struck(at, a.Heading, reach, 45f, hurt, false);
                 striker = null;

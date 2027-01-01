@@ -93,8 +93,8 @@ namespace Nostravector
             var from = cave.rooms.FindAll(r => (r.Middle - player).magnitude > 14f && !cave.Sees(r.Middle, player));
             if (from.Count == 0) from = cave.rooms.FindAll(r => (r.Middle - player).magnitude > 14f);
             var one = Add(Anointed, from[luck.Next(from.Count)].Middle + new Vector3(0f, 0f, 3.4f), false, body);
-            one.hunter = who; one.name = who.name; one.woman = who.woman; one.level = Cygnus.HunterLevel(beaten);
-            float more = 1f + Cygnus.Grows * beaten;
+            one.hunter = who; one.name = who.name; one.woman = who.woman;
+            float more = 1f + Cygnus.Grows * Mathf.Min(beaten, 12);
             one.health = one.most = one.most * more;
             one.harm *= more;
             Set(one, Does.Hunts);

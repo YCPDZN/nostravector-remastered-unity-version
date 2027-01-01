@@ -46,6 +46,16 @@ namespace Nostravector
         public Cause Side { get; private set; }
         /// <summary>The realm whose garrison came last, for a world of its own. Null for everybody else.</summary>
         public string Holds { get; private set; }
+        /// <summary>It was soldiers on patrol, who belong to nobody's garrison and to no siege.</summary>
+        public bool Patrol { get; private set; }
+        /// <summary>Those who came have a reason of their own: somebody whom the player has made, or a resident and their guard. Null for everybody else.</summary>
+        public Motive Own { get; private set; }
+        public class Motive { public string small, big; public Func<Resident, string> says = _ => ""; public Func<Resident, bool?, string> after = (_, __) => ""; }
+        /// <summary>Whoever has stepped up so far this time.</summary>
+        public IEnumerable<Resident> Came => came;
+        readonly List<Resident> came = new List<Resident>();
+        /// <summary>It is over, but nobody leaves yet.</summary>
+        public bool Keeps;
 
         readonly List<Resident> called = new List<Resident>(), coming = new List<Resident>();
         readonly HashSet<string> joined = new HashSet<string>();
@@ -87,7 +97,7 @@ namespace Nostravector
         public void Jump(int many, IEnumerable<Resident> first)
         {
             if (mine || bout.On || called.Count > 0) return;
-            Side = Cause.Imperia; Holds = null;
+            Anew(Cause.Imperia, null);
             coming.Clear();
             many = Mathf.Min(many, Limit);
             coming.AddRange(first.Take(many));
@@ -101,8 +111,7 @@ namespace Nostravector
         public bool Defend(List<Stranger> garrison, string whose)
         {
             if (mine || bout.On || called.Count > 0 || !Calm()) return false;
-            Side = Cause.None;
-            Holds = whose;
+            Anew(Cause.None, whose);
             coming.Clear();
             coming.AddRange(garrison.Take(Limit));
             joined.Clear();
@@ -116,8 +125,7 @@ namespace Nostravector
         public bool Lands(List<Stranger> soldiers)
         {
             if (mine || bout.On || called.Count > 0 || !Calm()) return false;
-            Side = Cause.Imperia;
-            Holds = null;
+            Anew(Cause.Imperia, null);
             coming.Clear();
             coming.AddRange(soldiers.Take(Limit));
             joined.Clear();
@@ -126,6 +134,21 @@ namespace Nostravector
             next = Mathf.Max(next, clock + 240f);
             return true;
         }
+
+        /// <summary>These, one after the other, for a reason of their own. Not while somebody else is here.</summary>
+        public bool Faces(Motive why, IEnumerable<Resident> who)
+        {
+            if (mine || bout.On || called.Count > 0 || !Calm()) return false;
+            Anew(Cause.None, null, why);
+            coming.Clear();
+            coming.AddRange(who.Take(Limit));
+            joined.Clear();
+            mine = true; spoke = true; beaten = 0;
+            nextCall = clock;
+            next = Mathf.Max(next, clock + 240f);
+            return true;
+        }
+        void Anew(Cause side, string holds, Motive why = null, bool patrol = false) { Side = side; Holds = holds; Own = why; Patrol = patrol; came.Clear(); Keeps = false; }
 
         // ------------------------------------------------------------ joining and leaving
 
@@ -213,8 +236,7 @@ namespace Nostravector
         public void Sparring(Resident with)
         {
             if (!Loyalists.Hostile(with) || with is Stranger) return;
-            Holds = null;
-            Side = Loyalists.Of(with);
+            Anew(Loyalists.Of(with), null);
             var others = Loyal.Where(r => r != with && Loyalists.Of(r) == Side).ToList();
             if (others.Count == 0 || Random.value > 0.85f) return;
             Gather(others, Limit - 1);
@@ -234,7 +256,7 @@ namespace Nostravector
 
         void Attack()
         {
-            Holds = null;
+            Anew(Cause.None, null);
             var rested = Loyal.Where(r => !seen.TryGetValue(r.id, out float at) || clock - at > Rested).ToList();
             bool patrols = save.chapter == Loyalists.From && Patrolled();
             if (rested.Count > 0 && (!patrols || Random.value < 0.7f))
@@ -245,7 +267,7 @@ namespace Nostravector
             }
             else if (patrols)
             {
-                Side = Cause.Imperia;
+                Side = Cause.Imperia; Patrol = true;
                 coming.Clear();
                 int count = Mathf.Min(Limit, 1 + Random.Range(0, 2 + save.growth.Level / 15));
                 for (int i = 0; i < count; i++) coming.Add(Loyalists.Soldier(number++, save.growth.Level, catalog));
@@ -288,7 +310,17 @@ namespace Nostravector
         void Step(ResidentCrowd crowd, ResidentAgent who)
         {
             joined.Add(who.who.id);
+            came.Add(who.who);
             var foe = new FoeInCrowd(crowd, who, speech, save.look, true);
+            if (Own is Motive why)
+            {
+                foe.after = won => why.after(who.who, won);
+                bool first = !bout.On;
+                if (first) { Begun(); bout.Begin(foe, why.small, why.big, true); }
+                else if (!bout.Join(foe)) { foe.End(null); return; }
+                if (why.says(who.who) is string line && line.Length > 0) crowd.Say(who, line);
+                return;
+            }
             if (!bout.On)
             {
                 Begun();
@@ -320,7 +352,7 @@ namespace Nostravector
             pack.Tick(dt, DateTime.UtcNow);
             if (!mine)
             {
-                if (called.Count > 0 && over >= 0f && clock > over + 3.5f) { called.Clear(); spots.Clear(); pack.Look(); }
+                if (called.Count > 0 && over >= 0f && clock > over + 3.5f && !Keeps) { called.Clear(); spots.Clear(); pack.Look(); }
                 if (save.chapter < Loyalists.From || clock < next) return;
                 if (!Calm() || bout.On || called.Count > 0) { next = clock + 8f; return; }
                 next = clock + Random.Range(300f, 560f);
@@ -365,7 +397,7 @@ namespace Nostravector
         public void Leave()
         {
             coming.Clear(); called.Clear(); spots.Clear(); joined.Clear();
-            mine = false;
+            mine = Keeps = false;
             foreach (var a in pack.Around.ToList()) pack.Vanish(a.who);
         }
     }

@@ -11,7 +11,7 @@ namespace Nostravector
     {
         /// <summary>Its companion file (Resources/CompanionLines.json), and what it is called once somebody has given it a name.</summary>
         public const string Id = "spawn";
-        public static string Name => CompanionFile.Get(Id)?.name ?? "Orun-thar";
+        public static string Name => Reborn.Hunter(CompanionFile.Kept?.station, Id)?.name ?? "Orun-thar";
         static readonly string[] Sounds_ = { "Vekh", "Naal", "Orun", "Keth", "Saal", "Thar", "Vorr", "Esh", "Rek", "Khar", "Neth", "Ulth", "Shaar", "Varak" };
         /// <summary>A name in their own tongue, as in the browser game.</summary>
         public static string Christens()
@@ -20,9 +20,8 @@ namespace Nostravector
             return $"{Sounds_[a]}-{Sounds_[b].ToLowerInvariant()}";
         }
         public static readonly Color Light = new Color(1f, 0.16f, 0.24f);
-        /// <summary>How many plain rounds one of them takes, and the one that was made; what it gains each time it has won; and its level.</summary>
+        /// <summary>How many plain rounds one of them takes, and the one that was made; and what it gains each time it has won.</summary>
         public const float Shell = 5f, Made = 15f, Grows = 0.25f;
-        public static int Level(int beaten) => 30 + 2 * beaten;
 
         public const string Waits = "It does not beg. It looks up at you, and waits to be told what it is.";
         /// <summary>It speaks with the words and the voice of the Pontifex, as in the browser game: when it comes, when it comes back stronger, at two points of the fight, and on its knees.</summary>
@@ -44,7 +43,9 @@ namespace Nostravector
         /// <summary>The door at the foot of the needle leads down to them.</summary>
         bool Beneath_ => Awake4 && save.station.ulmiraFallen;
         bool Hatching => cave != null && cave.hold && save.station.ulmiraFallen;
-        bool SpawnServes => save.station.company.Contains(Hatchery.Id) || party?.Mate(Hatchery.Id) != null;
+        bool SpawnServes => Reborn.Crew(save.station).Any(r => r.Kind == Hatchery.Id);
+        /// <summary>The one that was made and is down here, or null: it may have left for some other world by now.</summary>
+        Risen Lurker_ => Reborn.Hunter(save.station, Hatchery.Id) is Risen one && one.at == Reborn.Hold ? one : null;
         float creeps_;
         int spoke_;
         void Spawn_says((string text, string at) line, PrologueActor body)
@@ -56,7 +57,7 @@ namespace Nostravector
 
         string Hatching_goal => Mine_ is Brood.One it ? it.Up ? $"{it.Name} has come for you" : $"Decide what becomes of {it.Name}"
             : brood != null && brood.all.Exists(o => o.does == Brood.Does.Kneels && !o.left) ? "Decide what becomes of it, before it crumbles"
-            : save.station.spawnHunts > 0 ? $"{Hatchery.Name} is somewhere down here, and will come for you" : SpawnServes ? "The Spawn are still down here. Out by the gate" : "Beat one of the Spawn with the carapace rifle, and anoint it";
+            : Lurker_ is Risen one ? $"{one.name} is somewhere down here, and will come for you" : Reborn.Hunter(save.station, Hatchery.Id) is Risen off ? $"{off.name} is {Reborn.Where(off)}. Out by the gate" : SpawnServes ? "The Spawn are still down here. Anoint another one, or go out by the gate" : "Beat one of the Spawn with the carapace rifle, and anoint it";
 
         /// <summary>The hold has been put up: there are four of them, on the rounds that the guards had.</summary>
         void Hatches()
@@ -77,7 +78,8 @@ namespace Nostravector
         /// <summary>Whoever was made is somewhere down there, and picks the moment.</summary>
         void Creeps_up(float dt)
         {
-            int won = save.station.spawnHunts - 1;
+            var made = Lurker_;
+            int won = made?.kills ?? -1;
             if (Mine_ is Brood.One it && it.Up && (voice_ == null || !voice_.isPlaying))
             {
                 float left = it.health / it.most;
@@ -93,8 +95,8 @@ namespace Nostravector
             if (hidden.Count > 0) spots = hidden;
             if (spots.Count == 0) return;
             var at = spots[Random.Range(0, spots.Count)];
-            var one = brood.Add(at, Direction(Flat(feet) - Flat(at)), Hatchery.Made * (1f + Hatchery.Grows * won), false);
-            one.hunter = true; one.called = Hatchery.Name; one.level = Hatchery.Level(won); one.fierce = 1.25f + 0.15f * won;
+            var one = brood.Add(at, Direction(Flat(feet) - Flat(at)), Hatchery.Made * (1f + Hatchery.Grows * Mathf.Min(won, 8)), false);
+            one.hunter = true; one.called = made.name; one.level = made.level; one.fierce = 1.25f + 0.15f * Mathf.Min(won, 8);
             one.size = 1.08f; one.actor.transform.localScale *= one.size;
             one.wakes = 1.2f;
             Sound(warp, 0.6f, 0.4f); Sound(Sounds.Roar(0), 0.7f, 0.5f);
@@ -108,7 +110,7 @@ namespace Nostravector
         void Outgrown()
         {
             if (!Hatching || !(Mine_ is Brood.One it)) return;
-            if (it.Up) { save.station.spawnHunts++; ui.Gain($"{it.Name} has grown stronger"); }
+            if (it.Up && Lurker_ is Risen made) { Reborn.Wins(made); ui.Gain($"{it.Name} has grown stronger  \u00b7  level {made.level}"); }
             brood.Vanish(it);
             creeps_ = 45f;
             Snapshot();
@@ -127,7 +129,8 @@ namespace Nostravector
             var way = new Vector3(feet.x - at.x, 0f, feet.z - at.z);
             way = way.sqrMagnitude > 0.01f ? way.normalized : Vector3.back;
             var side = Vector3.Cross(Vector3.up, way);
-            bool mine = one.hunter, can = save.station.spawnHunts == 0 && !SpawnServes;
+            var made = Reborn.Hunter(save.station, Hatchery.Id);
+            bool mine = one.hunter, can = made == null;
             int chosen = -1;
             if (mine)
             {
@@ -135,7 +138,7 @@ namespace Nostravector
                 folk.Ask("Decide its fate", Hatchery.Light, $"{one.Name}  \u00b7  Level {one.level}", Hatchery.Kneels.text, ("Rise, and come with me.", () => chosen = 0), ("Kill it.", () => chosen = 1), ("Let it go.", () => chosen = 2));
             }
             else if (can) folk.Ask("Decide what becomes of it", Hatchery.Light, "Catharsis Spawn", Hatchery.Waits, ("Anoint it.", () => chosen = 0), ("Finish it.", () => chosen = 1), ("Leave it there.", () => chosen = 2));
-            else folk.Ask("Decide what becomes of it", Hatchery.Light, "Catharsis Spawn", $"{Hatchery.Waits} ({(SpawnServes ? $"{Hatchery.Name} serves you already" : $"{Hatchery.Name} is still after you")}.)", ("Finish it.", () => chosen = 1), ("Leave it there.", () => chosen = 2));
+            else folk.Ask("Decide what becomes of it", Hatchery.Light, "Catharsis Spawn", $"{Hatchery.Waits} ({made.name} is still after you.)", ("Finish it.", () => chosen = 1), ("Leave it there.", () => chosen = 2));
             for (float t = 0f; chosen < 0; t += Time.deltaTime)
             {
                 Holds(Mathf.Min(Time.deltaTime, 0.05f));
@@ -166,30 +169,28 @@ namespace Nostravector
                 folk.Flare();
                 if (mine)
                 {
-                    save.station.spawnHunts = 0;
-                    party?.Join(Hatchery.Id, at, yaw);
-                    if (!save.station.company.Contains(Hatchery.Id)) save.station.company.Add(Hatchery.Id);
+                    Reborn.Joins(save, made);
+                    party?.Join(made.id, at, yaw);
                     Told_("spawn.joined", 1400f);
-                    ui.Notice(Hatchery.Name.ToUpperInvariant(), "JOINS YOUR CREW", 6f, "It waits for you outside, at the door");
+                    ui.Notice(made.name.ToUpperInvariant(), "JOINS YOUR CREW", 6f, "It waits for you outside, at the door");
                 }
                 else
                 {
-                    save.station.spawnHunts = 1;
-                    save.station.Names(Hatchery.Id, Hatchery.Christens());
+                    made = Reborn.Makes(save, Hatchery.Id, Hatchery.Christens(), Reborn.Hold);
                     creeps_ = Random.Range(28f, 48f);
                     Told_("spawn.made", 500f);
-                    ui.Notice("YOU HAVE GIVEN IT A NAME", Hatchery.Name.ToUpperInvariant(), 6f, "It has slipped away into the dark. It will come for you down here, until you beat it again");
+                    ui.Notice("YOU HAVE GIVEN IT A NAME", made.name.ToUpperInvariant(), 6f, "It has slipped away into the dark. It will come for you, down here or on some other world, until you beat it again");
                 }
             }
             else if (chosen == 1)
             {
-                if (mine) save.station.spawnHunts = 0;
+                if (mine && made != null) Reborn.Ends(save, made);
                 walker.Wield(camping?.InHand);
                 walker.Attack();
                 Sound(swing, 0.8f, 0.8f);
                 brood.Finish(one);
             }
-            else if (mine) { save.station.spawnHunts = 0; Sound(warp, 0.5f, 1.2f); brood.Vanish(one); ui.Notice(Hatchery.Name.ToUpperInvariant(), "GOES ITS OWN WAY", 4.5f, "Nobody has ever let one of them go"); }
+            else if (mine) { if (made != null) Reborn.Ends(save, made); Sound(warp, 0.5f, 1.2f); brood.Vanish(one); ui.Notice(one.Name.ToUpperInvariant(), "GOES ITS OWN WAY", 4.5f, "Nobody has ever let one of them go"); }
             else one.left = true;
             staged = scripted = false;
             ui.Letterbox(false);
@@ -204,9 +205,8 @@ namespace Nostravector
         {
             var s = save.station;
             s.hakWar = s.noReturn = s.ulmiraSeen = s.croxianLaid = s.dravenBeaten = s.ulmiraFallen = s.caraxReached = true;
-            s.company.Remove(Hatchery.Id);
-            s.spawnHunts = made ? 1 : 0;
-            if (made) s.Names(Hatchery.Id, Hatchery.Christens());
+            foreach (var r in s.risen.Where(r => r.Kind == Hatchery.Id).ToList()) Reborn.Ends(save, r);
+            if (made) Reborn.Makes(save, Hatchery.Id, Hatchery.Christens(), Reborn.Hold);
             diplomacy.Takes(Pinnacle.Prize);
             if (save.belongings.Count(Arms.ShellBreaker) == 0) save.belongings.Add(Arms.ShellBreaker, 1);
             Takes_rifle();
@@ -225,26 +225,6 @@ namespace Nostravector
         }
 #endif
 
-        /// <summary>Those who were made before anybody had a name of their own get one now.</summary>
-        void Christens_()
-        {
-            var s = save.station;
-            s.named ??= new System.Collections.Generic.List<StationProgress.Given>();
-            bool There(string id, int hunts) => (hunts > 0 || s.company.Contains(id)) && s.Called(id).Length == 0;
-            if (There(Hatchery.Id, s.spawnHunts)) s.Names(Hatchery.Id, "Orun-thar");
-            foreach (var (id, hunts, woman) in new[] { ("pontifex", s.pontifexHunts, false), ("sister", s.sisterHunts, true) })
-            {
-                if (!There(id, hunts)) continue;
-                for (int i = 0, n = Random.Range(300, 900); i < 40; i++)
-                {
-                    var look = Loyalists.Soldier(n + i, 20, catalog).look;
-                    if (look.gender == Gender.Female != woman) continue;
-                    s.Names(id, Speech.Name(look.callsign));
-                    break;
-                }
-            }
-        }
-
-        void Says_below() => ui.Notice("UNDER ULMIRA", "THE SPAWN ARE STILL HERE", 6f, save.station.spawnHunts > 0 ? $"{Hatchery.Name} is waiting for you somewhere in the dark" : SpawnServes ? "Your companions wait outside" : "Only the carapace rifle hurts them. Beat one, and it kneels. Your companions wait outside");
+        void Says_below() => ui.Notice("UNDER ULMIRA", "THE SPAWN ARE STILL HERE", 6f, Lurker_ is Risen one ? $"{one.name} is waiting for you somewhere in the dark" : SpawnServes ? "Your companions wait outside" : "Only the carapace rifle hurts them. Beat one, and it kneels. Your companions wait outside");
     }
 }

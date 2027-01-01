@@ -50,6 +50,9 @@ namespace Nostravector
         public Action Charted;
         /// <summary>The guild is asked for, or the page about tenants and rent.</summary>
         public Action Guild, Home;
+        /// <summary>Opens the list of those whom the player has anointed. Null as long as there is nobody in it.</summary>
+        public Func<Action> Risen;
+        public const string OfRisen = "Every Pontifex, Sister and Spawn that you have made: who is after you and where they are now, who serves you, and who has settled down.";
         /// <summary>What somebody has to say about where they are now. Null for those who only take orders.</summary>
         public Func<Companion, Func<string>> Chat;
         /// <summary>Where the recording of something they chat about is, or an empty one.</summary>
@@ -369,6 +372,7 @@ namespace Nostravector
                 page.rows.Add(new CraftRow { label = "Intimidate", about = "Remind them who gives the orders. An evil deed: \u22124.", chosen = () => { ui.CloseSheet(); Threatened(rival); } });
             }
             page.rows.Add(new CraftRow { label = "Alignment", about = "Where you stand between hero and villain, and what your companions have become beside you.", chosen = () => Charted() });
+            if (Risen?.Invoke() is Action risen) page.rows.Add(new CraftRow { label = "The anointed", about = OfRisen, chosen = () => { ui.CloseSheet(); open = false; risen(); } });
             page.rows.Add(new CraftRow { label = "Guild", about = "Those who go where you go, and live where you want to live.", chosen = () => Guild() });
             page.rows.Add(new CraftRow { label = "Home and rent", about = "Your roommates, your tenants and what they owe you, and the room you rent in a city.", chosen = () => { ui.CloseSheet(); open = false; Home(); } });
             if (Told) page.rows.Add(new CraftRow { heading = true, label = "IN A LATER UPDATE" });

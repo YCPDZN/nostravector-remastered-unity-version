@@ -61,7 +61,7 @@ namespace Nostravector
         /// Their body: from the human wardrobe, or the one they have in the story or in their own game. Null for James, who is in the story
         /// already, and for those who are not in this game yet.
         /// </summary>
-        public WandererLook Look(SpeciesCatalog catalog) => id switch
+        public WandererLook Look(SpeciesCatalog catalog) => (Reborn.Kind(id) ?? id) switch
         {
             "orion-thomas" => Dressed(catalog, Gender.Male, "Thomas", "Swept"),
             "orion" => Dressed(catalog, Gender.Male, "Orion", "Slick"),
@@ -138,15 +138,21 @@ namespace Nostravector
         public static CompanionFile Get(string id)
         {
             var file = Array.Find(All, c => c.id == id);
-            if (file == null) return Uplifts.File(Kept, id);
+            if (file == null) return Reborn.File(Kept, id) ?? Uplifts.File(Kept, id);
             // Each of them has a name of their own, and another game has somebody else
-            if (Anointed(id)) { file.rank ??= file.name; file.name = Kept?.station?.Called(id) is string own && own.Length > 0 ? own : file.rank; }
+            if (Anointed(id))
+            {
+                if (file.rank == null) { file.rank = file.name; file.grade = file.level; }
+                file.name = Kept?.station?.Called(id) is string own && own.Length > 0 ? own : file.rank;
+                file.level = Mathf.Max(file.grade, Reborn.Find(Kept?.station, id)?.level ?? 0);
+            }
             return file;
         }
         /// <summary>One of those whom the player makes out of somebody they have beaten.</summary>
-        public static bool Anointed(string id) => id is "pontifex" or "sister" or Hatchery.Id;
+        public static bool Anointed(string id) => Reborn.Kind(id) != null;
         /// <summary>What they are called for as long as nobody has made one.</summary>
         [NonSerialized] public string rank;
+        [NonSerialized] public int grade;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Forget() { all = null; Kept = null; }
