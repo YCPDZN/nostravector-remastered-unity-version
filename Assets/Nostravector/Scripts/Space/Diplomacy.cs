@@ -530,9 +530,29 @@ namespace Nostravector
             Fly(save);
         }
 
+        /// <summary>Who of them was there when the lights went out.</summary>
+        public static string Head_of(Faction f) => f.id switch { "chompy" => "Hak Chompjak V", "timpur" => "Timpur IV", "grek" => "Am-Grek", "order" => "Archamus", "sol" => "Darius Ancin", "erisian" => "Vishara Erisconos", _ => "Lord Zark" };
+
+        /// <summary>Whoever took the throne of Carax over the bodies of all the leaders holds everything that was theirs. Nobody rises again.</summary>
+        public void Conquers()
+        {
+            foreach (string id in new[] { "chompy", "timpur", "grek", "erisian", "sol", "order", "catharsis" })
+            {
+                var f = Faction.Get(id);
+                if (f == null) continue;
+                foreach (var l in Holds(f)) State.worlds.Add(new Dominion { at = Key(l.system, l.world), from = f.id });
+                State.wars.RemoveAll(w => w.with == f.id);
+                if (Of(f) != Terms.Destroyed) Bind(f, Terms.Destroyed);
+                State.envoys.RemoveAll(e => e.to == f.id);
+            }
+            State.declared = true;
+            Fly(save);
+        }
+
         /// <summary>A realm that was destroyed rises again, and takes back what was taken from it.</summary>
         public bool Restore(Faction f)
         {
+            if (save.station?.usurper == true) return false;
             if (!(Of(f) is Terms.Destroyed or Terms.Crushed) || save.space.credits < Restoring) return false;
             save.space.credits -= Restoring;
             State.worlds.RemoveAll(w => w.from == f.id);

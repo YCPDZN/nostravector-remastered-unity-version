@@ -128,9 +128,11 @@ namespace Nostravector
         {
             Sanctum.Lay(inside);
             if (lord == null) { var look = Of_(Species.Grek, "AmGrek") ?? RaceLook("amgrek", Species.Grek, 0x2E5A3A, 0xD8A63A, 3); lord = PrologueActor.Cast("Am-Grek", look, catalog, inside); lord.pace = 0f; }
-            hosts.Add(new Host { id = "amgrek", name = "AM-GREK", actor = lord, at = FromBier(0f, 0f, -2.9f), turn = 0f, yaw = lord.yaw, says = AmGrekAgain });
+            if (Slain_("amgrek")) Destroy(lord.gameObject);
+            else hosts.Add(new Host { id = "amgrek", name = "AM-GREK", actor = lord, at = FromBier(0f, 0f, -2.9f), turn = 0f, yaw = lord.yaw, says = AmGrekAgain });
             for (int i = 0; i < WardenAt.Length; i++) { var a = wardens != null && i < wardens.Count ? wardens[i] : Warden_(i); hosts.Add(new Host { id = "warden." + i, name = "WARDEN", actor = a, at = a.ground, turn = a.yaw, yaw = a.yaw, minds = false }); }
             // And by the lake the one who carried them here
+            if (Slain_("archamus")) return;
             var god = PrologueActor.Cast("Archamus", Of_(Species.Grek, "Archamus") ?? RaceLook("archamus", Species.Grek, 0xE6DCC0, 0xFFD88A, 3), catalog, inside);
             god.pace = 0f; god.ground = Sanctum.Bench; god.yaw = 120f;
             hosts.Add(new Host { id = "archamus", name = "ARCHAMUS", actor = god, at = Sanctum.Bench, turn = 120f, yaw = 120f, says = Prime });

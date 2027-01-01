@@ -224,6 +224,11 @@ namespace Nostravector
         /// <summary>How Chapter IV ended: "good" or "neutral", and empty before that. After the bad ending there is no save to say so. And the wanderer has yet to walk out of the Bastion.</summary>
         public string ending = "";
         public bool walkOut;
+        /// <summary>The good ending as a villain lives it: 1 when the leaders are dead and the last of them waits, 2 once that one has got up again. And when it is done they hold everything.</summary>
+        public int crown;
+        public bool usurper;
+        /// <summary>The leaders of the galaxy who are dead, by their id with the companions.</summary>
+        public List<string> slain = new List<string>();
         public void Ends(string how) { ending = how; zarkDown = walkOut = true; towerFloor = 6; }
         /// <summary>Malia de Toro killed Nico on Ulmira I, and could not live with it: she was gone when they landed on Carax, and has knelt to Lord Zark. She lives through it, and is not with them any more.</summary>
         public bool maliaTurned;

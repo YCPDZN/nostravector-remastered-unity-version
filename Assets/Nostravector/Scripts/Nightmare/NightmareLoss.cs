@@ -9,7 +9,7 @@ namespace Nostravector
     /// </summary>
     public static partial class NightmareSets
     {
-        public const string BlackBridge = "blackbridge", Landfall = "landfall", Void = "void";
+        public const string BlackBridge = "blackbridge", Landfall = "landfall", Void = "void", Unlit = "black";
 
         static readonly Mood
             Plotting = new Mood
@@ -24,7 +24,7 @@ namespace Nostravector
             },
             Blackness = new Mood { key = Color.black, rim = Color.black, other = Color.black };
 
-        static Mood MoodOfLoss(string set) => set switch { BlackBridge => Plotting, Landfall => Setting, Void => Blackness, ZarkThrone => Damned, Needle => Devout, _ => MoodOfCarax(set) ?? MoodOfTamez(set) };
+        static Mood MoodOfLoss(string set) => set switch { BlackBridge => Plotting, Landfall => Setting, Void or Unlit => Blackness, ZarkThrone => Damned, Needle => Devout, _ => MoodOfCarax(set) ?? MoodOfTamez(set) };
 
         static bool DrawLoss(Pen pen, string set)
         {
@@ -33,7 +33,7 @@ namespace Nostravector
             else if (set == ZarkThrone) BastionHall.Draw(pen);
             else if (set == Needle) DrawNeedle(pen);
             else if (DrawToCarax(pen, set)) return true;
-            else if (set != Void) return DrawTamez(pen, set);
+            else if (set != Void && set != Unlit) return DrawTamez(pen, set);
             return true;
         }
 

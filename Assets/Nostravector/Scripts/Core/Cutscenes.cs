@@ -49,7 +49,9 @@ namespace Nostravector
             new Cut { id = "taken", chapter = "Chapter IV", name = "THE MIDDLE OF THE NIGHT", about = "Tamez Prime  \u00b7  Somebody comes into the house", scene = "Nightmare", film = "Taken", reached = s => s.station.taken },
             new Cut { id = "ulmira", chapter = "Chapter IV", name = "THE PATH OF NO RETURN", about = "Alphinos, Ulmira I and Earth  \u00b7  Before the siege", scene = "Nightmare", film = "Ulmira", reached = s => s.station.ulmiraSeen },
             new Cut { id = "carax", chapter = "Chapter IV", name = "THE SIEGE OF CARAX", about = "Sagittarius A*  \u00b7  Lord Zark comes out of the black hole", scene = "Nightmare", film = "Carax", reached = s => s.station.caraxSeen },
-            new Cut { id = "ending.good", chapter = "Chapter IV", name = "THE CATHARSIS FALLS", about = "Carax  \u00b7  the good ending", scene = "Nightmare", film = "EndingGood", reached = s => s.station.ending == "good" },
+            new Cut { id = "ending.good", chapter = "Chapter IV", name = "THE CATHARSIS FALLS", about = "Carax  \u00b7  the good ending", scene = "Nightmare", film = "EndingGood", reached = s => s.station.ending == "good" && !s.station.usurper },
+            new Cut { id = "ending.dark", chapter = "Chapter IV", name = "THE LIGHTS GO OUT", about = "Carax  \u00b7  the good ending, for a villain", scene = "Nightmare", film = "EndingDark", reached = s => s.station.crown > 0 },
+            new Cut { id = "ending.rises", chapter = "Chapter IV", name = "THE LAST ONE STANDING", about = "Carax  \u00b7  they get back up", scene = "Nightmare", film = "EndingRises", reached = s => s.station.crown > 1 },
             new Cut { id = "ending.neutral", chapter = "Chapter IV", name = "THE WAR GOES ON", about = "Carax  \u00b7  the neutral ending", scene = "Nightmare", film = "EndingNeutral", reached = s => s.station.ending == "neutral" }
         };
 

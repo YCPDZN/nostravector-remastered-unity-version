@@ -2,7 +2,7 @@
 
 Written on 27 December 2026, and kept up to date part by part.
 
-Every part is done, with the endings (15) as the last one. What is left are changes the user wants, and the recordings of the last words on the bad road. A second keyword, ORIONTAUGHTME, is for the rifle (`ORIONTAUGHTME.md`).
+Every part is done, with the endings (15) as the last one. The good ending has a version for a villain (`Space/SpaceCrown.cs`): the leaders die, the companions do not, and the player takes all their lands. The 44 last words on the bad road (`Falls_…` in `CaraxTower.cs`) are not recorded. What is left are changes the user wants, and the recordings of the last words on the bad road. A second keyword, ORIONTAUGHTME, is for the rifle (`ORIONTAUGHTME.md`).
 
 ## What the user has said
 
@@ -56,6 +56,7 @@ Ask the user before building the part in question, not all at once:
   - Archamus, Am-Grek, Darius Ancin, Vishara and Timpur IV follow on all roads, as Hak and Arixal do (`Allied_`). Phones only show Hak and Arixal, and on the bad road whoever is to die on that floor.
   - The bad road: everybody with them dies, floor by floor, in the middle of the fight, shot out of the dark by somebody nobody sees. It is Orion. The list is the user's (`Fate.Doomed`): 1 Timpur IV, Nico; 2 Am-Grek, Javek, Charon (Kizna has to watch), Vishara (Alexia Erisconos kills her); 3 Kevin and Sevirrus, Khazglar, Kizna, Gareth and Josiah Williams II, Hak; 4 Silas and MC Irie, Darius Ancin, the young Thomas Hawthorne (against what he became); 5 Tyrotaronus, Josiah Richards, Arixal and his sons, Archamus. Tigris has been dead since the Cygnus. Hak, Arixal and his sons say nothing. Residents live. Whoever is not on the list and still there dies in the film.
   - After it: game over, and the save is erased. That is the game being played and the one slot it was last kept in or loaded from; other slots stay. With more than one wanderer in the game only the dead one goes. Residents move into the next new game (`residents.json`). Previews and "Cutscenes" erase nothing. The stairs to the last floor warn of it.
+  - The bad ending closes on a black screen with GAME OVER and nothing else. The main menu then has a picture of its own for each ending, in the throne room of Carax (`Menu/EndingMenu.cs`): Zark in chains at sunrise, Archamus alone in the burning hall, or Orion before the throne with the dead around him, which stays until a new game begins.
   - Nothing is recorded yet of the last words: `CaraxTower.cs`, every line that begins with `Falls_`, as `Resources/Carax/Falls_<name>.mp3`. They show as text until then.
 
 ## Where the story stands

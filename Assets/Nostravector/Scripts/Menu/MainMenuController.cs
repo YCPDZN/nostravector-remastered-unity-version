@@ -40,6 +40,9 @@ namespace Nostravector
         HawthorneMenu imperarch;
         ZarkMenu zark;
         HawthorneAlone alone;
+        EndingMenu ending;
+        RegretMenu regret;
+        RidgeCrew crew;
 
         readonly List<VisualElement> mainLines = new List<VisualElement>();
         readonly List<VisualElement> creditLines = new List<VisualElement>();
@@ -170,6 +173,9 @@ namespace Nostravector
             imperarch = HawthorneMenu.Begin(stage, menuCamera, screen);
             zark = ZarkMenu.Begin(stage, menuCamera, screen);
             alone = HawthorneAlone.Begin(stage, menuCamera, screen, mainLines);
+            ending = EndingMenu.Begin(stage, menuCamera);
+            regret = RegretMenu.Begin(stage, menuCamera);
+            crew = RidgeCrew.Begin(stage, menuCamera);
             view = mainView;
             lines = mainLines;
             if (watched != null && save != null)
@@ -220,6 +226,17 @@ namespace Nostravector
                 if (gameObject.scene.isLoaded) alone.Turn(false, save);
                 Destroy(alone.gameObject);
             }
+            if (ending != null)
+            {
+                if (gameObject.scene.isLoaded) ending.Turn(false, save);
+                Destroy(ending.gameObject);
+            }
+            if (regret != null)
+            {
+                if (gameObject.scene.isLoaded) regret.Turn(false, save);
+                Destroy(regret.gameObject);
+            }
+            if (crew != null) Destroy(crew.gameObject);
             mainLines.Clear();
             creditLines.Clear();
             dialogLines.Clear();
@@ -290,8 +307,8 @@ namespace Nostravector
             yield return null;
             yield return null;
             menuCamera.SubjectHeight = stage.Height;
-            if (behind != Backdrop.Ridge) Stand(behind);
-            else if (full) menuCamera.Move(MenuShot.Main);
+            Stand(behind);
+            if (behind == Backdrop.Ridge && full) menuCamera.Move(MenuShot.Main);
             if (view == cutsPanel) menuCamera.Cut(MenuShot.Settings);
             StartCoroutine(Fade(0f, full ? 2.6f : 0.9f));
 
@@ -471,15 +488,15 @@ namespace Nostravector
             // Looking at the wanderer, or at other people, is for the ridge.
             var behind = Behind;
             var wanted = !stage.FrontView || next == settingsPanel ? behind : Backdrop.Ridge;
-            bool cut = wanted != Backdrop.Ridge || nightmare.On || imperarch.On || zark.On || alone.On;
+            bool cut = wanted != Backdrop.Ridge || nightmare.On || imperarch.On || zark.On || alone.On || ending.On || regret.On;
             Stand(wanted);
             // The evil and the Catharsis have the same music. Whoever has lost everybody has his own
-            if (behind is not (Backdrop.Villain or Backdrop.Zark or Backdrop.Alone)) nightmare.Forget();
+            if (behind is not (Backdrop.Villain or Backdrop.Zark or Backdrop.Alone or Backdrop.Regret)) nightmare.Forget();
             if (cut) menuCamera.Cut(shot); else menuCamera.Move(shot);
         }
 
         /// <summary>What is behind the main menu: the ridge, Thomas Hawthorne in Chapter III, at his height and then at his lowest, Orion Mascar after him, Darius Ancin in Chapter IV after the ambush, or, in any chapter, the dark of somebody who has turned to evil.</summary>
-        enum Backdrop { Ridge, Hawthorne, Alone, Zark, Villain }
+        enum Backdrop { Ridge, Hawthorne, Alone, Zark, Villain, Ending, Regret }
 
         Backdrop Behind
         {
@@ -490,8 +507,13 @@ namespace Nostravector
                 if (UnityEditor.SessionState.GetBool(HawthornePreview, false)) return Backdrop.Hawthorne;
                 if (UnityEditor.SessionState.GetBool(AlonePreview, false)) return Backdrop.Alone;
                 if (UnityEditor.SessionState.GetBool(Era.Preview, false) && ZarkMenu.Holds(save, stage.Catalog)) return Backdrop.Zark;
+                switch (UnityEditor.SessionState.GetString(EndingMenu.Preview, "")) { case "ridge": return Backdrop.Ridge; case "villain": return Backdrop.Villain; case "regret": return Backdrop.Regret; }
 #endif
+                // Once Chapter IV is over: on the bad road there is nobody left, a villain holds the burning world, and everybody else stands on the ridge with their crew (RidgeCrew.cs)
+                if (EndingMenu.Of(save).Length > 0) return Backdrop.Ending;
                 if (save?.standing != null && save.standing.Side == Alignment.Villain) return Backdrop.Villain;
+                if (RegretMenu.Holds(save)) return Backdrop.Regret;
+                if (save != null && save.chapter >= 5) return Backdrop.Ridge;
                 if (ZarkMenu.Holds(save, stage.Catalog)) return Backdrop.Zark;
                 if (HawthorneAlone.Holds(save)) return Backdrop.Alone;
                 return HawthorneMenu.Holds(save) ? Backdrop.Hawthorne : Backdrop.Ridge;
@@ -505,10 +527,27 @@ namespace Nostravector
             if (wanted != Backdrop.Hawthorne) imperarch.Turn(false, save);
             if (wanted != Backdrop.Zark) zark.Turn(false, save);
             if (wanted != Backdrop.Alone) alone.Turn(false, save);
+            if (wanted != Backdrop.Ending) ending.Turn(false, save);
+            if (wanted != Backdrop.Regret) regret.Turn(false, save);
+            crew.Turn(Crewed && Behind == Backdrop.Ridge && wanted == Backdrop.Ridge, save);
             if (wanted == Backdrop.Villain) nightmare.Turn(true, save);
             if (wanted == Backdrop.Hawthorne) imperarch.Turn(true, save);
             if (wanted == Backdrop.Zark) zark.Turn(true, save);
             if (wanted == Backdrop.Alone) alone.Turn(true, save);
+            if (wanted == Backdrop.Ending) ending.Turn(true, save);
+            if (wanted == Backdrop.Regret) regret.Turn(true, save);
+        }
+
+        /// <summary>In Chapter V the wanderer is not alone on the ridge.</summary>
+        bool Crewed
+        {
+            get
+            {
+#if UNITY_EDITOR
+                if (UnityEditor.SessionState.GetString(EndingMenu.Preview, "") == "ridge") return true;
+#endif
+                return RidgeCrew.Holds(save);
+            }
         }
 
         /// <summary>The colours of the age this game is in (Core/Era.cs).</summary>
@@ -778,7 +817,7 @@ namespace Nostravector
             pulse = 1f;
             field.Form(FieldShape.Gate);
             foreach (var element in new[] { view, detail, hints, wordmark, division }) element.AddToClassList("is-leaving");
-            if (nightmare.On) nightmare.Fall(); else if (imperarch.On) imperarch.Enter(); else if (zark.On) zark.Enter(); else if (alone.On) alone.Enter(); else menuCamera.Move(MenuShot.Launch);
+            if (nightmare.On) nightmare.Fall(); else if (imperarch.On) imperarch.Enter(); else if (zark.On) zark.Enter(); else if (alone.On) alone.Enter(); else if (ending.On) ending.Enter(); else if (regret.On) regret.Enter(); else menuCamera.Move(MenuShot.Launch);
 
             // It is fetched while the camera flies, so nobody waits afterwards for what could have been done before
             string next = Next();
