@@ -92,7 +92,7 @@ namespace Nostravector
             save.standing ??= new Standing();
             // Whoever shot their way out of the hold before there was a file on them has met them
             if (save.station != null && save.station.holdCleared) save.station.Meets("spawn");
-            Christens_();
+            Reborn.Tidy(save);
             save.phone ??= new Handset();
             save.works ??= new Works();
             save.guild ??= new Guild();
@@ -375,6 +375,7 @@ namespace Nostravector
             float even = dt;
             if (bout.On && !(doing is Doing.Walks or Doing.Ashore)) bout.Stop(null);
             if (!pause.Open && doing is Doing.Walks or Doing.Ashore) { dt *= bout.Tempo; me.at = feet; me.heading = facing; ambush.Tick(dt); }
+            Tracks_(even);
             bool paused = pause.Open || pause.JustChanged, open = ui.SheetOpen || ui.MapOpen || ui.PlanOpen, talks = talkingTo != null || attends || Time.unscaledTime - hushed < 0.15f;
             Thumbs();
             touch?.Tick(!paused && !open && !talks && !Pocketed && (doing is Doing.Flies or Doing.Walks or Doing.Ashore));
@@ -532,6 +533,7 @@ namespace Nostravector
             text += $"\n{to.worlds.Count(w => w.kind != "station" && !w.minor)} stations" + (SpaceStation.Den(to) == null ? "" : space.cleared.Contains(to.id) ? "  \u00b7  its pirates have given up" : "  \u00b7  pirates have one of them");
             if (space.visited.Contains(to.id)) text += "\nYou have been there";
             var ours = save.residents.Where(r => lives.Port(r, DateTime.UtcNow)?.system == to).Select(r => Speech.Name(r.look.callsign)).ToList();
+            foreach (var one in save.station.risen) if (one.hunts && Reborn.System(one) == to) text += $"\n{one.name.ToUpperInvariant()} IS HERE  \u00b7  {Reborn.Spot(one)}  \u00b7  LV {one.level}";
             if (ours.Count > 0) text += $"\n{(ours.Count > 5 ? $"{ours.Count} of your residents have" : string.Join(", ", ours) + (ours.Count == 1 ? " has" : " have"))} a base there";
             string keys = Mobile.On ? "Tap the star again to jump" : "Enter or click it again to jump.  M closes the map";
             ui.Info(to.name, text, hangar.Jumps(to) ?? (doing == Doing.Flies || Adrift ? keys : "Take off first, then jump"));

@@ -346,7 +346,7 @@ namespace Nostravector
             if (Busy) return;
             if (party != null)
             {
-                if (!Mates.Any()) { folk.Gain("Nobody travels with you", false); return; }
+                if (!Mates.Any()) { if (Reborn.Any(save)) OpenRisen(); else folk.Gain("Nobody travels with you", false); return; }
                 if (folk.Sheet.Open) folk.CloseSheet();
                 page = Page.Orders;
                 party.Toggle();
@@ -364,6 +364,7 @@ namespace Nostravector
                 });
             }
             p.rows.Add(new CraftRow { label = "Alignment", about = "Where you stand between hero and villain, and what your companions have become beside you.", chosen = OpenChart });
+            if (Reborn.Any(save)) p.rows.Add(new CraftRow { label = "The anointed", note = Reborn.Crew(save.station).Count() < save.station.risen.Count ? "after you" : "", about = Party.OfRisen, chosen = OpenRisen });
             p.rows.Add(new CraftRow { label = "Guild", about = "Those who go where you go, and live where you want to live.", chosen = OpenGuild });
             p.rows.Add(new CraftRow { label = "Home and rent", about = "Your roommates, your tenants and what they owe you, and the room you rent in a city.", chosen = OpenHome });
             if (Diplomatic) p.rows.Add(new CraftRow { label = "Diplomacy", about = "The realms of the galaxy, your wars and your colonies, and whom your companions serve.", chosen = OpenDiplomacy });

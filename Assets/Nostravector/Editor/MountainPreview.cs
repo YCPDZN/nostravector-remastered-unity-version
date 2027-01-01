@@ -77,6 +77,8 @@ namespace Nostravector.EditorTools
         [UnityEditor.MenuItem(Path_ + "After the siege, back to the ship and on to Carax", false, 44)] static void Siege_home() => Watch("plansiegehome");
         [UnityEditor.MenuItem(Path_ + "The Spawn under Ulmira, to anoint one", false, 60)] static void PathSpawn() => Watch("plansiegespawn");
         [UnityEditor.MenuItem(Path_ + "The Spawn that you made comes for you", false, 61)] static void PathSpawnHunt() => Watch("plansiegespawnhunt");
+        [UnityEditor.MenuItem(Path_ + "A Sister that you made lands where you are", false, 62)] static void PathRisen() => Watch("plansiegerisen");
+        [UnityEditor.MenuItem(Path_ + "A Pontifex who is a resident, and his guard", false, 63)] static void PathLord() => Watch("plansiegelord");
         static void Tries(int trial)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;

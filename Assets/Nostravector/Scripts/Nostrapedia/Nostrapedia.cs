@@ -24,6 +24,9 @@ namespace Nostravector
             public string stance;
             public Fact[] facts = Array.Empty<Fact>();
             public string[] text = Array.Empty<string>();
+            /// <summary>The one of those whom the player has anointed that this copy of it is about. See Reborn.Files.</summary>
+            [NonSerialized] public string mate;
+            public Entry Copy() => (Entry)MemberwiseClone();
         }
 
         [Serializable]
@@ -60,7 +63,7 @@ namespace Nostravector
                 _ when needs.StartsWith("stays-") => !Era.Left(save, needs.Substring(6)),
                 _ => true
             };
-            return Array.FindAll(section.entries, e => (string.IsNullOrEmpty(e.when) || e.when == "after" == later) && Fits(e.needs));
+            return Reborn.Files(Array.FindAll(section.entries, e => (string.IsNullOrEmpty(e.when) || e.when == "after" == later) && Fits(e.needs)), save);
         }
 
         /// <summary>Whom of those who can come along a file is about, or null. Somebody who is still on the other side has a file of their own, which never moves.</summary>
@@ -71,11 +74,12 @@ namespace Nostravector
             "richards" => "pbc-josiah", "chambers" => "pbc-peter", "gareth" or "gareth-suit" => "pbc-gareth", "murderhorn" => "pbc-kevin",
             _ => null
         };
+        public static string Mate(Entry entry) => entry.mate ?? Mate(entry.id);
 
         /// <summary>What they have become beside this wanderer, or null for somebody who has never seen them do anything. Only the save that is given counts.</summary>
         public static (CompanionFile file, float at)? Moved(Entry entry, ExpeditionSave save)
         {
-            string id = Mate(entry.id);
+            string id = Mate(entry);
             if (id == null || save?.standing?.bonds == null || !save.standing.bonds.Exists(b => b.id == id) || !(CompanionFile.Get(id) is CompanionFile file)) return null;
             return (file, save.standing.Known(id).at);
         }
@@ -89,9 +93,9 @@ namespace Nostravector
         }
 
         /// <summary>Who a file is about. Whoever was anointed has a name of their own in every game.</summary>
-        public static string Who(Entry entry, ExpeditionSave save) => Mate(entry.id) is string id && CompanionFile.Anointed(id) && save?.station?.Called(id) is string own && own.Length > 0 ? own : entry.name;
+        public static string Who(Entry entry, ExpeditionSave save) => Mate(entry) is string id && CompanionFile.Anointed(id) && save?.station?.Called(id) is string own && own.Length > 0 ? own : entry.name;
         /// <summary>A line of it, with that name.</summary>
-        public static string Told(Entry entry, string text, ExpeditionSave save) => !string.IsNullOrEmpty(text) && Mate(entry.id) == Hatchery.Id ? text.Replace(entry.name, Who(entry, save)) : text;
+        public static string Told(Entry entry, string text, ExpeditionSave save) => !string.IsNullOrEmpty(text) && Reborn.Kind(Mate(entry)) == Hatchery.Id ? text.Replace(entry.name, Who(entry, save)) : text;
 
         public static string Name(Section section, ExpeditionSave save) => !string.IsNullOrEmpty(section.later) && Era.Skipped(save) ? section.later : section.title;
 

@@ -165,7 +165,7 @@ namespace Nostravector
             else if (kind == "crew")
             {
                 int i = 0;
-                foreach (var f in RaceCrew()) { var one = f; var known = RaceMates.TryGetValue(f.id, out var m); field.Add((new Raceathon.Rider { id = f.id, name = f.First, colour = Color.HSVToRGB(Mathf.Repeat(0.08f + i++ * 0.17f, 1f), 0.5f, 1f), skill = known ? m.skill : 0.8f, says = known ? m.says : RaceAnybody }, () => one.Look(catalog))); }
+                foreach (var f in RaceCrew()) { var one = f; var known = RaceMates.TryGetValue(Reborn.Kind(f.id) ?? f.id, out var m); field.Add((new Raceathon.Rider { id = f.id, name = f.First, colour = Color.HSVToRGB(Mathf.Repeat(0.08f + i++ * 0.17f, 1f), 0.5f, 1f), skill = known ? m.skill : 0.8f, says = known ? m.says : RaceAnybody }, () => one.Look(catalog))); }
             }
             // The regulars fill what is free
             foreach (var g in Regulars.OrderBy(_ => Random.value))

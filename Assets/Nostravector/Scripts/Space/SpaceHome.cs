@@ -236,7 +236,7 @@ namespace Nostravector
             haunt.town.Look(feet);
             party = new Party(haunt.world, haunt.life, body, folk, save, null, catalog, decks != null)
             {
-                Shared = c => Share(c.file), Threatened = c => Threaten(c.file), Charted = OpenChart, Guild = OpenGuild, Home = OpenHome, Earned = Teach, Traded = () => Snapshot(),
+                Shared = c => Share(c.file), Threatened = c => Threaten(c.file), Charted = OpenChart, Guild = OpenGuild, Home = OpenHome, Risen = () => Reborn.Any(save) ? OpenRisen : (Action)null, Earned = Teach, Traded = () => Snapshot(),
                 Recorded = text => OfPlan(text) ?? Siege.ChatRecording(text),
                 Chat = c => c.file.id == "orion" ? Told_(save.station.OrionAway ? new[] { Siege.Waits } : OrionSays) : c.file.id == "croxian" ? Told_(Siege.CroxianChats) : c.file.id == "malia" ? Told_(Siege.MaliaChats) : c.file.id == "nico" ? Told_(NicoSays) : c.file.id == "khazglar" ? Told_(Olympus.Chats) : c.file.id == "nyrexia" ? Told_(Erisconos.Chats) : c.file.id == "james-ti" ? Told_(Crypt.Chats) : c.file.id == Fate.Tigris ? Told_(TigrisChats) : c.file.id == CompanionFile.Irie ? Told_(IrieChats) : c.file.id == "silas" ? Told_(SilasChats) : null
             };

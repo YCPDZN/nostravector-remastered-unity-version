@@ -18,6 +18,8 @@ namespace Nostravector
         public bool imperia;
         /// <summary>Somebody with a place in the story, who has their own words. Null for everybody else.</summary>
         public Local local;
+        /// <summary>One of those whom the player has anointed, and who has come for it.</summary>
+        public Risen risen;
         /// <summary>The same for a name tag.</summary>
         public string Role
         {

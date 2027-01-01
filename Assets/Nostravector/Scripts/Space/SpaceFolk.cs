@@ -87,7 +87,7 @@ namespace Nostravector
                 Player = () => feet,
                 Calm = () => cave == null && decks == null && doing is Doing.Walks or Doing.Ashore && talkingTo == null && !attends && !leaving && !pause.Open && !ui.SheetOpen && !ui.MapOpen && !Pocketed && !airborne && !swims && black < 0.01f && Time.time - metAt > 25f,
                 Busy = r => talkingTo?.who == r || lives.Follows(r),
-                Find = r => crowd.Around.Find(a => a.who == r && (a.at - crowd.Player).magnitude < 60f) is ResidentAgent a ? (crowd, a) : ((ResidentCrowd, ResidentAgent)?)null,
+                Find = r => crowd.Around.Find(a => a.who == r && (a.at - crowd.Player).magnitude < 60f) is ResidentAgent a ? (crowd, a) : band.Around.Find(a => a.who == r) is ResidentAgent b ? (band, b) : ((ResidentCrowd, ResidentAgent)?)null,
                 // Hawthorne's people go where Humans are
                 Patrolled = () => heavens.system.id == "sol" || Populace.Majority(inside != null ? heavens.station.realm : on != null ? Populace.Realm(on.world) : "") == Species.Human,
                 Tell = (small, big) => ui.Notice(small, big, 5f),
@@ -308,6 +308,7 @@ namespace Nostravector
             if (HomeChoice(known) is (string, Action) home) choices.Add(home);
             if (known?.post == null && Town_(r.id) == null && GuildChoice() is (string, Action) join) choices.Add(join);
             choices.Add(("Care to spar?", Challenge));
+            if (!(r is Stranger) && Reborn.Of(r.look) != null) choices.Add(("I challenge you, and your guard.", DaresThem));
             // One good and one evil way to treat them, once.
             if (!Settled("met." + r.id))
             {
@@ -390,6 +391,7 @@ namespace Nostravector
         /// <summary>What it brings to beat Terra Imperia off, and what it costs not to.</summary>
         void Beaten(bool won, int many)
         {
+            if (Reckons(won)) return;
             if (won && ambush.Holds != null) { Held(true, many); return; }
             if (won)
             {

@@ -77,15 +77,15 @@ namespace Nostravector
         public bool OrionAway => orionGone || orionStepped && !siegeWon;
         /// <summary>How many of her five decks they have cleared.</summary>
         public int cygnusDecks;
-        /// <summary>The soldiers they have anointed, who are after them now: 0 for nobody, and otherwise 1 and how often that one has beaten them.</summary>
-        public int pontifexHunts, sisterHunts;
-        /// <summary>The same for a Spawn of the Catharsis, under Ulmira I (Space/SpaceSpawn.cs).</summary>
-        public int spawnHunts;
-        /// <summary>What those whom the player has anointed are called: each has a name of their own. By their id in CompanionLines.json.</summary>
+        /// <summary>Everybody whom they have anointed: a Pontifex Maximus, a Sister of Hawthorne or a Spawn, as many as they like (Companions/Reborn.cs).</summary>
+        public List<Risen> risen = new List<Risen>();
+        /// <summary>How many that were in all, so no two of them have the same id.</summary>
+        public int anointed;
+        /// <summary>From older saves, which knew one of each. Reborn.Tidy turns them into the list above.</summary>
+        public int pontifexHunts, sisterHunts, spawnHunts;
         public List<Given> named = new List<Given>();
-        /// <summary>Empty for nobody.</summary>
-        public string Called(string id) => named.Find(n => n.id == id)?.name ?? "";
-        public void Names(string id, string name) { named.RemoveAll(n => n.id == id); named.Add(new Given { id = id, name = name }); }
+        /// <summary>What one of those is called. Empty for nobody.</summary>
+        public string Called(string id) => risen?.Find(r => r.id == id)?.name ?? named?.Find(n => n.id == id)?.name ?? "";
         [Serializable] public class Given { public string id = "", name = ""; }
         /// <summary>The choices that will be remembered, by the names in Core/Fate.cs.</summary>
         public List<string> chosenWell = new List<string>(), chosenBadly = new List<string>();
@@ -243,7 +243,7 @@ namespace Nostravector
         /// <summary>Croxian Mascar was spared at the siege of Janira Prime, and lives.</summary>
         public bool CroxianSpared => company.Contains("croxian") && !chosenBadly.Contains(Fate.Croxian) && !orionGone;
         /// <summary>This one has gone ahead to Daniel Brown’s farmhouse, and is not with the wanderer until things are settled there.</summary>
-        public bool Ahead(string who) => duelDead == who && who.Length > 0 || Kidnapped && who != "javek" || irieCalled && !danielDone && (who == "nico" ? company.Contains("nico") : (who == "croxian" || who == "orion" && joined) && CroxianSpared);
+        public bool Ahead(string who) => risen != null && risen.Exists(r => r.rests && r.id == who) || duelDead == who && who.Length > 0 || Kidnapped && who != "javek" || irieCalled && !danielDone && (who == "nico" ? company.Contains("nico") : (who == "croxian" || who == "orion" && joined) && CroxianSpared);
         /// <summary>They know of the churchyard in New London.</summary>
         public bool KnowsChurchyard => timeSkip && jewelGiven || seen.Contains(FrontierDirector.Been + Churchyard.Id);
         /// <summary>The siege of Sol: Silas Brennan has broken with Hawthorne, and Venus is Nox Imperia's. NightmareDirector.cs sets it.</summary>
@@ -252,7 +252,7 @@ namespace Nostravector
         /// They were Terra Imperia's and have left it: James Brown below the research station, Tigris on the Cygnus Terra Imperius, Malia de Toro and
         /// Croxian Mascar at the siege of Janira Prime, each of them if they were spared; and Silas Brennan with Nox Imperia. By their names in Core/Fate.cs.
         /// </summary>
-        public bool Left(string who) => who == "silas" && noxImperia || who == Fate.James && jamesSpared || chosenWell.Contains(who) || company.Contains(who);
+        public bool Left(string who) => who == "silas" && noxImperia || who == Fate.James && jamesSpared || chosenWell.Contains(who) || company.Exists(c => c == who || c.StartsWith(who + ":", StringComparison.Ordinal));
         /// <summary>They were out in the world before there was a ferry to take, so nothing is closed behind them again.</summary>
         public bool roamer;
         /// <summary>The chapter in Antarctica is over, and the teleporters reach the rest of the world.</summary>

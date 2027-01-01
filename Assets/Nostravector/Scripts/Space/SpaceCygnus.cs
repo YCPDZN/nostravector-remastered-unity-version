@@ -231,11 +231,8 @@ namespace Nostravector
         // ------------------------------------------------------------ those who kneel
 
         float stalked;
-        int Hunts_(Cygnus.Anointed who) => who.woman ? save.station.sisterHunts : save.station.pontifexHunts;
-        void Hunts_(Cygnus.Anointed who, int now) { if (who.woman) save.station.sisterHunts = now; else save.station.pontifexHunts = now; }
-        /// <summary>What this one is called, who was a soldier with a name once.</summary>
-        static string Called_(Cygnus.Anointed who) => CompanionFile.Get(who.id)?.name ?? who.name;
-        bool Serves(Cygnus.Anointed who) => party?.Mate(who.id) != null || save.station.company.Contains(who.id);
+        /// <summary>The one of a kind who was made on these decks and is still on them, or null.</summary>
+        Risen Hunts_(Cygnus.Anointed who) => Reborn.Hunter(save.station, who.id) is Risen one && one.at == Reborn.Ship ? one : null;
 
         /// <summary>Whoever was anointed is somewhere on these decks, and picks the moment.</summary>
         void Chased(float dt)
@@ -244,17 +241,18 @@ namespace Nostravector
             if (beasts.Nearest(feet, 14f) != null || vigour < MostVigour * 0.5f) { stalked = 5f; return; }
             stalked = 80f;
             var both = new List<Cygnus.Anointed>();
-            foreach (var w in new[] { Cygnus.Pontifex, Cygnus.Sister }) if (Hunts_(w) > 0) both.Add(w);
+            foreach (var w in new[] { Cygnus.Pontifex, Cygnus.Sister }) if (Hunts_(w) != null) both.Add(w);
             if (both.Count == 0) return;
             var who = both[Random.Range(0, both.Count)];
-            if (!(CompanionFile.Get(who.id)?.Look(catalog) is WandererLook look)) return;
+            var made = Hunts_(who);
+            if (!(CompanionFile.Get(made.id)?.Look(catalog) is WandererLook look)) return;
             var body = PrologueActor.Cast(who.name, look, catalog, inside);
             body.Wield(who.arms);
-            var one = beasts.Hunts(body, who, Hunts_(who) - 1, feet);
-            one.name = Called_(who);
+            var one = beasts.Hunts(body, who, made.kills, feet);
+            one.name = made.name; one.level = made.level;
             facingOff = one;
             Sound(warp, 0.6f, 0.5f);
-            ui.Notice("SOMEBODY YOU MADE", one.name.ToUpperInvariant(), 4f, $"{who.name}  \u00b7  {(one.level > 20 ? "Stronger than the last time" : who.woman ? "She has come for you" : "He has come for you")}");
+            ui.Notice("SOMEBODY YOU MADE", one.name.ToUpperInvariant(), 4f, $"{who.name}  \u00b7  LV {one.level}  \u00b7  {(made.kills > 0 ? "Stronger than the last time" : who.woman ? "She has come for you" : "He has come for you")}");
             party?.Hush();
             ui.Speak(one.name.ToUpperInvariant(), who.made);
         }
@@ -263,8 +261,7 @@ namespace Nostravector
         void Overcome()
         {
             if (!(beasts?.Hunter is MarsBeasts.One one) || !MarsBeasts.Awake(one)) return;
-            Hunts_(one.hunter, Hunts_(one.hunter) + 1);
-            ui.Gain($"{one.name} has grown stronger");
+            if (Hunts_(one.hunter) is Risen made) { Reborn.Wins(made); ui.Gain($"{one.name} has grown stronger  \u00b7  level {made.level}"); }
             facingOff = null;
             beasts.Vanish(one);
             stalked = 70f;
@@ -289,17 +286,19 @@ namespace Nostravector
             one.body.heading = Direction(new Vector2(way.x, way.z));
             string him = one.woman ? "her" : "him";
             var kind = one.hunter ?? (one.woman ? Cygnus.Sister : Cygnus.Pontifex);
+            var made = one.hunter != null ? Hunts_(kind) : null;
             int chosen = -1;
             if (one.hunter != null)
                 folk.Ask($"Decide {(one.woman ? "her" : "his")} fate", kind.light, $"{one.name}  \u00b7  {kind.name}  \u00b7  Level {one.level}", kind.kneels, ($"Rise, and come with me.", () => chosen = 0), ($"Kill {him}.", () => chosen = 1), ($"Let {him} go.", () => chosen = 2));
             else
             {
-                bool can = Hunts_(kind) == 0 && !Serves(kind);
+                var other = Reborn.Hunter(save.station, kind.id);
+                bool can = other == null;
                 var says = new List<(string, Action)>();
                 if (can) says.Add(($"Anoint {him}. ({kind.name})", () => chosen = 0));
                 says.Add(($"Finish {him}.", () => chosen = 1));
                 says.Add(($"Leave {him} there.", () => chosen = 2));
-                folk.Ask($"Decide what becomes of {him}", kind.light, $"{one.name}  \u00b7  Terra Imperia", can ? "Whatever you are going to do, do it." : $"Whatever you are going to do, do it. ({(Serves(kind) ? $"You have a {kind.name} already" : $"The {kind.name} you made is still after you")}.)", says.ToArray());
+                folk.Ask($"Decide what becomes of {him}", kind.light, $"{one.name}  \u00b7  Terra Imperia", can ? "Whatever you are going to do, do it." : $"Whatever you are going to do, do it. ({other.name}, the {kind.name} you made, is still after you.)", says.ToArray());
             }
             for (float t = 0f; chosen < 0; t += Time.deltaTime)
             {
@@ -333,33 +332,32 @@ namespace Nostravector
                 folk.Flare();
                 if (one.hunter != null)
                 {
-                    Hunts_(kind, 0);
+                    Reborn.Joins(save, made);
                     var had = new List<Vector3>();
                     foreach (var m in allies) had.Add(m.who.who.at);
-                    var who = party.Join(kind.id, at, yaw);
+                    var who = party.Join(made.id, at, yaw);
                     Allies();
                     for (int i = 0; i < allies.Count && i < had.Count; i++) allies[i].who.who.Put(had[i], 0f);
                     who?.who.Put(at, yaw);
-                    ui.Notice(Called_(kind).ToUpperInvariant(), "JOINS YOUR CREW", 5.5f, $"{kind.name}  \u00b7  As the anointing demands");
+                    ui.Notice(made.name.ToUpperInvariant(), "JOINS YOUR CREW", 5.5f, $"{kind.name}  \u00b7  As the anointing demands");
                 }
                 else
                 {
-                    Hunts_(kind, 1);
                     // They keep the name that they had
-                    save.station.Names(kind.id, one.name.Replace("Centurion ", "").Replace("Praetorian ", ""));
+                    made = Reborn.Makes(save, kind.id, one.name.Replace("Centurion ", "").Replace("Praetorian ", ""), Reborn.Ship);
                     stalked = Random.Range(45f, 80f);
-                    ui.Notice($"{Called_(kind).ToUpperInvariant()} GETS UP AGAIN", kind.name.ToUpperInvariant(), 5.5f, $"{(kind.woman ? "She" : "He")} will come for you, somewhere on these decks");
+                    ui.Notice($"{made.name.ToUpperInvariant()} GETS UP AGAIN", kind.name.ToUpperInvariant(), 5.5f, $"{(kind.woman ? "She" : "He")} will come for you, somewhere on these decks");
                 }
             }
             else if (chosen == 1)
             {
-                if (one.hunter != null) Hunts_(kind, 0);
+                if (made != null) Reborn.Ends(save, made);
                 walker.Wield(camping?.InHand);
                 walker.Attack();
                 Sound(swing, 0.8f, 0.8f);
                 beasts.Finish(one);
             }
-            else if (one.hunter != null) { Hunts_(kind, 0); Sound(warp, 0.5f, 1.4f); beasts.Vanish(one); ui.Notice(one.name.ToUpperInvariant(), "GOES THEIR OWN WAY", 4.5f, "Nobody has ever let one of them go"); }
+            else if (one.hunter != null) { if (made != null) Reborn.Ends(save, made); Sound(warp, 0.5f, 1.4f); beasts.Vanish(one); ui.Notice(one.name.ToUpperInvariant(), "GOES THEIR OWN WAY", 4.5f, "Nobody has ever let one of them go"); }
             else one.left = true;
             staged = scripted = false;
             ui.Letterbox(false);
