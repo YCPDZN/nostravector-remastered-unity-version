@@ -1425,63 +1425,6 @@
      "seconds": 1
     }
    ]
-  },
-  {
-   "set": "void",
-   "from": [
-    0,
-    1,
-    5
-   ],
-   "to": [
-    0,
-    1,
-    5
-   ],
-   "at": [
-    0,
-    1,
-    0
-   ],
-   "angle": 40,
-   "place": [],
-   "seconds": 6.0,
-   "acts": [
-    {
-     "line": 0,
-     "at": 0,
-     "act": "dims",
-     "seconds": 0
-    }
-   ],
-   "small": "NO ONE WILL REMEMBER YOU WERE EVER HERE",
-   "big": "GAME OVER",
-   "ink": "#C8141C"
-  },
-  {
-   "set": "void",
-   "from": [
-    0,
-    1,
-    5
-   ],
-   "to": [
-    0,
-    1,
-    5
-   ],
-   "at": [
-    0,
-    1,
-    0
-   ],
-   "angle": 40,
-   "place": [],
-   "seconds": 4.6,
-   "small": "THERE IS NO COMING BACK FROM THIS",
-   "big": "YOUR SAVE HAS BEEN ERASED",
-   "ink": "#C8141C",
-   "only": "erased"
   }
  ]
 }

@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -202,18 +203,33 @@ namespace Nostravector
             grade.saturation.Override(Mathf.Lerp(file.faded, -80f, dims));
         }
 
+        /// <summary>Two words on a black screen and nothing else, as the user wants it, until somebody presses a key. The save is gone before they are read.</summary>
+        IEnumerator Over()
+        {
+            if (!rehearsal && !Cutscenes.On) SaveSystem.Perish(save);
+            voice.Stop();
+            ui.Hush(); ui.Hint(false); ui.Chapter(false);
+            Clear();
+            Darken(true);
+            heartRate = 0f; red = 0f; louder = 0f; camera_ = null;
+            yield return Wait(1.4f);
+            Sound(thud, 1f);
+            ui.Card("", "GAME OVER", new Color(0.78f, 0.08f, 0.11f));
+            next = skip = false;
+            for (float t = 0f; t < 30f && !(t > 2f && (next || skip)); t += Time.unscaledDeltaTime) { if (t <= 2f) next = skip = false; yield return null; }
+            ui.Chapter(false);
+            skip = false;
+            yield return Wait(1.1f);
+            AudioDirector.Instance?.FadeMusic(1f, 2f);
+            UnityEngine.SceneManagement.SceneManager.LoadScene(menuScene);
+        }
+
         /// <summary>After it: the galaxy is open, or there is nobody left to whom it could be.</summary>
         bool Ended()
         {
             if (!Ending_) return false;
+            if (showing == EndingBad) { StartCoroutine(Over()); return true; }
             if (rehearsal || Cutscenes.On) { Leave(); return true; }
-            if (showing == EndingBad)
-            {
-                SaveSystem.Perish(save);
-                AudioDirector.Instance?.FadeMusic(1f, 2f);
-                UnityEngine.SceneManagement.SceneManager.LoadScene(menuScene);
-                return true;
-            }
             save.station.Ends(showing == EndingGood ? "good" : "neutral");
             save.chapter = Mathf.Max(5, save.chapter);
             SaveSystem.Write(save);

@@ -56,7 +56,7 @@ shots=open_('CARAX')+[
  G(9,*near('arch',2.75,1.9,-.5,.55),40,.7,light='arch'),
  S(T,[.75,2.5,.3],[.35,2.3,.9],[spots['you'][0],1.62,spots['you'][1]],38,[P('zark',0,-1.9,0,pose='knees',hunch=16,pitch=18)]+ring+[P('@crew',0,0)],[L('arch',good[10][1],'Carax/EndGood_11',.9)],light='arch',acts=[A(0,0,'song',whom='LightEgg'),A(0,.1,'heart',seconds=.5)]),
  S(T,[-2.8,2.4,6.4],[-5.2,7.6,11.5],[0,1.0,.8],50,[fallen]+ring+[P('@crew',0,0)],seconds=5.2,light='arch'),
- S('void',[0,1,5],[0,1,5],[0,1,0],40,[],seconds=5.6,small='THE END OF CHAPTER IV',big='THE CATHARSIS FALLS',ink='#FFD88A'),
+ S('black',[0,1,5],[0,1,5],[0,1,0],40,[],seconds=5.6,small='THE END OF CHAPTER IV',big='THE CATHARSIS FALLS',ink='#FFD88A'),
 ]
 save('EndingGood',file(cast=[ZARK,YOU,dict(id='arch',who='ARCHAMUS',file='archamus')]+lead+sons,shots=shots))
 
@@ -92,7 +92,7 @@ shots+=N(5,[1.2,1.3,-.9],[.9,1.45,-1.35],[0,1.95,-3.3],38,low,.3,acts=[A(0,.05,'
 shots+=[S(T,[3.6,1.5,2.0],[2.9,1.7,.7],[0,1.9,-3.4],50,low+far,seconds=3.6,acts=[A(0,.5,'boom'),A(0,.9,'fire','zark'),A(0,1.9,'bow','arch'),A(0,.1,'hush')])]
 shots+=N(6,[-1.5,2.35,2.6],[-1.2,2.4,2.25],[0,2.7,.4],40,[P('arch',0,.4,0,pitch=8)]+[dict(p) for p in far],.7,light='arch')
 shots+=N(7,[1.5,2.3,3.4],[3.6,6.6,10.6],[0,2.2,.8],46,[P('arch',0,.4,0)]+far,1.4,light='arch',acts=[A(0,.1,'heart',seconds=.6),A(0,.1,'song',whom='Carax/Final')])
-shots+=[S('void',[0,1,5],[0,1,5],[0,1,0],40,[],seconds=5.6,small='THE END OF CHAPTER IV',big='THE WAR GOES ON',ink='#FF8A4A')]
+shots+=[S('black',[0,1,5],[0,1,5],[0,1,0],40,[],seconds=5.6,small='THE END OF CHAPTER IV',big='THE WAR GOES ON',ink='#FF8A4A')]
 save('EndingNeutral',file(cast=[zark,YOU,arch]+lead+sons,shots=shots))
 
 # ------------------------------------------------------------ bad: everybody, and then the wanderer
@@ -130,8 +130,6 @@ shots=open_('CARAX')+[
  O(13,[.5,1.95,4.6],[.4,1.95,4.8],[0,2.05,5.9],34,[has[0],P('you',0,6,180,pose='limp',bare=True)],acts=[H(.55),Dm(.76)]),
  O(14,[-1.3,1.6,5.86],[-1.0,1.64,5.78],[0,1.68,5.42],32,[has[0],P('you',0,6,180,pose='limp',bare=True)],.6,acts=[H(.38),Dm(.84)]),
  S(T,[3.5,1.3,6.5],[3.9,1.9,7.7],[0,1.2,5.7],48,[has[0],P('you',0,6,180,pose='limp',bare=True),D],seconds=3.8,acts=[A(0,.05,'stops'),A(0,.7,'pose','you'),A(0,.7,'pose','ori'),A(0,.75,'fall','you'),A(0,1.4,'dims',seconds=1)]),
- S('void',[0,1,5],[0,1,5],[0,1,0],40,[],seconds=6.0,small='NO ONE WILL REMEMBER YOU WERE EVER HERE',big='GAME OVER',ink='#C8141C',acts=[A(0,0,'dims',seconds=0)]),
- S('void',[0,1,5],[0,1,5],[0,1,0],40,[],seconds=4.6,small='THERE IS NO COMING BACK FROM THIS',big='YOUR SAVE HAS BEEN ERASED',ink='#C8141C',only='erased'),
 ]
 for s in shots: s.pop('loud',None)
 save('EndingBad',file(cast=[ZARK,YOU,ORI],shots=shots))
