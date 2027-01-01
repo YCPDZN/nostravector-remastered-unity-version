@@ -78,11 +78,13 @@ namespace Nostravector
             var next = Fact(stage == Claim.Stage.Sent ? "DECISION" : "NEXT PAYMENT");
             var total = stage == Claim.Stage.Paid ? Fact("PAID SO FAR") : null;
             var purse = stage == Claim.Stage.Paid ? Fact("YOUR CREDITS") : null;
+            string also = Income.Also(Whose);
+            if (stage == Claim.Stage.Paid && also != null) Fact("ALSO CLAIMING").text = also;
             if (Chapter() < 3) list.Add(Line("phone__note phone__note--left", "There is nothing here that costs credits. They wait for you until you have a ship."));
             if (stage == Claim.Stage.Paid) Wide("Stop the payments", () => { Claimed(Income.Stop(Whose)); Build(); }, "wide--calm wide--foot");
             refresh = () =>
             {
-                if (c.stage != stage) { Build(); return; }
+                if (c.stage != stage || Income.Also(Whose) != also) { Build(); return; }
                 bool barred = Income.Barred(Whose);
                 status.text = stage == Claim.Stage.Sent ? "Somebody is reading it" : barred ? "Stopped, because you are at war with them" : Income.Own(Whose) ? "Approved. You are paying it yourself" : "Approved";
                 next.text = barred && stage == Claim.Stage.Paid ? "When the war is over" : $"In {Income.Minutes(c.left)}";

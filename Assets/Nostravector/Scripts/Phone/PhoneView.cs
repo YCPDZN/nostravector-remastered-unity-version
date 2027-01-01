@@ -587,6 +587,8 @@ namespace Nostravector
                     last = t.at;
                     var bubble = Line("bubble", t.words);
                     bubble.AddToClassList(t.mine ? "bubble--mine" : "bubble--theirs");
+                    // More than one line: with a width of its own it is as tall as its words, and the last line stays inside
+                    if (t.words.Length > 36) bubble.AddToClassList("bubble--long");
                     // Two in a row stand closer together.
                     if (i > 0 && said[i - 1].mine == t.mine) bubble.AddToClassList("bubble--more");
                     list.Add(bubble);

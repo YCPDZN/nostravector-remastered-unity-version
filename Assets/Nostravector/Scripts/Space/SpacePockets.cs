@@ -605,9 +605,10 @@ namespace Nostravector
         /// <summary>The universal basic income (Phone/Income.cs).</summary>
         void Benefits(float dt)
         {
-            int came = Income.Tick(save, dt, out string letter);
+            int came = Income.Tick(save, dt, out string letter, out string ancin);
             if (letter != null) { contacts = null; Write(Income.Office(save), letter); }
             if (came > 0) folk.Gain($"Basic income  \u00b7  +{came:N0} credits");
+            if (ancin != null && Contacts().Find(c => c.id == "darius" && !c.gone) is Contact him) Write(him, ancin);
             if (came > 0 || letter != null) Snapshot();
         }
 
