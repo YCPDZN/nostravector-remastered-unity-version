@@ -32,6 +32,20 @@ namespace Nostravector
             return (all.Length, wrong + all.Count(story.chosenWell.Contains), wrong);
         }
 
+        /// <summary>
+        /// Where all of it leads, as in the browser game: "good" if James Brown, Croxian Mascar and Malia de Toro were spared and the outpost was not kept; "bad" if all three of them were
+        /// killed, Orion Mascar was left alive, Nyrexia never came along and the outpost was kept; and "neutral" for everything in between.
+        /// </summary>
+        public static string Road(StationProgress s)
+        {
+            if (s == null) return "neutral";
+            bool Well(string what) => s.chosenWell.Contains(what);
+            bool Badly(string what) => s.chosenBadly.Contains(what);
+            bool kept = Badly(Outpost) || s.outpost == 2;
+            if (Well(James) && Well(Croxian) && Well(Malia)) return kept ? "neutral" : "good";
+            return Badly(James) && Badly(Croxian) && Badly(Malia) && !Well(Orion) && !s.nyrexia && kept ? "bad" : "neutral";
+        }
+
         static readonly (string big, string below)[][] Lines =
         {
             new[]

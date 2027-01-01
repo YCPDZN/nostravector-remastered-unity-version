@@ -24,7 +24,7 @@ namespace Nostravector
             },
             Blackness = new Mood { key = Color.black, rim = Color.black, other = Color.black };
 
-        static Mood MoodOfLoss(string set) => set switch { BlackBridge => Plotting, Landfall => Setting, Void => Blackness, ZarkThrone => Damned, Needle => Devout, _ => MoodOfTamez(set) };
+        static Mood MoodOfLoss(string set) => set switch { BlackBridge => Plotting, Landfall => Setting, Void => Blackness, ZarkThrone => Damned, Needle => Devout, _ => MoodOfCarax(set) ?? MoodOfTamez(set) };
 
         static bool DrawLoss(Pen pen, string set)
         {
@@ -32,6 +32,7 @@ namespace Nostravector
             else if (set == Landfall) DrawLandfall(pen);
             else if (set == ZarkThrone) BastionHall.Draw(pen);
             else if (set == Needle) DrawNeedle(pen);
+            else if (DrawToCarax(pen, set)) return true;
             else if (set != Void) return DrawTamez(pen, set);
             return true;
         }
@@ -123,6 +124,7 @@ namespace Nostravector
             }
             if (set == ZarkThrone) { Reigns(root); return; }
             if (set == Needle) { Prays_there(root); return; }
+            if (set is CoreFlight_ or JewelBridge) { Heads_for(root, set); return; }
             Rims_(root, set);
             if (set != Landfall) return;
             Sky(root, (0f, 0x3A1E14), (0.5f, 0xF0924A), (0.515f, 0xE07E3E), (0.55f, 0xB45A34), (0.64f, 0x74402F), (0.80f, 0x3A2630), (1f, 0x1C1622));

@@ -33,8 +33,6 @@ namespace Nostravector
         bool warned_;
         /// <summary>The needle is theirs. Nothing is left to do in there but to walk back to the ship.</summary>
         bool homeward_;
-        /// <summary>Ulmira I has fallen, and the only course that is open leads to Carax.</summary>
-        bool ToCarax => Awake4 && save.station.ulmiraFallen && !save.station.caraxReached;
 
         /// <summary>Draven on his knees at the far end, for as long as it is not his turn.</summary>
         PrologueActor praying_;
@@ -56,6 +54,7 @@ namespace Nostravector
         {
             get
             {
+                if (Tower) return Carax_goal;
                 if (cave != null && cave.pinnacle)
                 {
                     if (homeward_) return "Return to your ship  \u00b7  by the door you came in";
@@ -73,6 +72,8 @@ namespace Nostravector
         /// <summary>The course leads to where nobody turns back. They are told once, and have to say it again. True if it is taken care of.</summary>
         bool Warned_to(StarSystem to)
         {
+            // There already, in a save from before there was a siege of it
+            if (to != null && to.id == Pinnacle.Next && ToCarax && heavens.system.id == Pinnacle.Next) { ui.Map(false); Reaches_Carax(); return true; }
             if (to == null || to.id != Pinnacle.System_ || !ToUlmira) return false;
             if (!warned_)
             {
@@ -159,6 +160,7 @@ namespace Nostravector
         /// <summary>The hall has been put up. Whatever they have done already stays done.</summary>
         void Mounts_needle()
         {
+            if (Tower) { Mounts_tower(); return; }
             Kindles();
             foreach (var c in curtain) if (c != null) Destroy(c.gameObject);
             curtain = null;
@@ -179,7 +181,7 @@ namespace Nostravector
             Nexts();
         }
 
-        void Leaves_needle() { brood?.Remove(); brood = null; praying_ = null; duelM = duelN = duelMe = null; duels_ = homeward_ = false; }
+        void Leaves_needle() { Leaves_tower(); brood?.Remove(); brood = null; praying_ = null; duelM = duelN = duelMe = null; duels_ = homeward_ = false; }
 
         /// <summary>Whose turn it is now.</summary>
         void Nexts()
@@ -212,6 +214,7 @@ namespace Nostravector
         /// <summary>Every frame while they walk about in there.</summary>
         void Towers(float dt)
         {
+            if (Tower) { Climbs_(dt); return; }
             if (praying_ != null) Prays_on(dt);
             if (brood != null)
             {
@@ -244,6 +247,7 @@ namespace Nostravector
         /// <summary>What he has to say before it begins.</summary>
         IEnumerator Opens_needle()
         {
+            if (Tower) { yield return Opens_tower(); yield break; }
             pont.actor.kneel = 0f;
             var lines = pont.who == Remains ? Pinnacle.Croxian : Pinnacle.Draven;
             for (int i = 0; i < lines.Length && !skipped_; i++) { yield return Growls(lines[i], Around_him(i == 0 ? 0 : 2)); if (pont == null) yield break; }
@@ -254,6 +258,7 @@ namespace Nostravector
         /// <summary>He goes down, says what he still has to say, and does not get up again.</summary>
         IEnumerator Lays_()
         {
+            if (Tower) { yield return Ends_tower(); yield break; }
             var who = pont.who;
             bool croxian = who == Remains;
             yield return Sinks(true);
@@ -520,30 +525,20 @@ namespace Nostravector
         IEnumerator Looks_on(float after)
         {
             if (!ToCarax) yield break;
-            if (heavens.system.id == Pinnacle.Next) { yield return Quiet_(after); if (!leaving) Reaches_Carax(); yield break; }
             yield return Quiet_(after);
             if (leaving || !ToCarax) yield break;
+            if (heavens.system.id == Pinnacle.Next && !save.station.caraxReached) { Reaches_Carax(); yield break; }
             Sound(ping, 0.5f, 0.6f);
-            Says_Carax();
+            if (heavens.system.id == Pinnacle.Next) ui.Notice("THE SIEGE OF CARAX", "LORD ZARK IS WAITING", 7f, Mobile.On ? "Open the map and tap this star to land" : "M opens the map. Choose this star to land"); else Says_Carax();
         }
 
         /// <summary>Every other course is closed until they have been there. True if it is taken care of.</summary>
         bool Only_Carax(StarSystem to)
         {
-            if (!ToCarax || to == null || to == heavens.system || to.id == Pinnacle.Next) return false;
+            if (!ToCarax || save.station.caraxReached || to == null || to == heavens.system || to.id == Pinnacle.Next) return false;
             ui.Info(to.name, "There is no way back. Lord Zark knows that Ulmira I has fallen, and he is waiting for you on Carax.", "Set the course for Sagittarius A*");
             Sound(thud, 0.5f, 0.6f);
             return true;
-        }
-
-        /// <summary>They are there. What happens on Carax is part 14: until that is built the sky is open to them again.</summary>
-        void Reaches_Carax()
-        {
-            save.station.caraxReached = true;
-            hangar.Open = "";
-            Sound(thud, 0.9f, 0.45f);
-            ui.Notice("SAGITTARIUS A*", "CARAX", 8f, "Lord Zark is down there  \u00b7  to be continued");
-            Snapshot();
         }
 
 #if UNITY_EDITOR || REHEARSAL
@@ -552,7 +547,7 @@ namespace Nostravector
         {
             var s = save.station;
             s.hakWar = s.noReturn = s.ulmiraSeen = true;
-            s.croxianLaid = part is "siegedraven" or "siegeduel" or "siegehome"; s.dravenBeaten = part is "siegeduel" or "siegehome"; s.duelDone = s.ulmiraFallen = s.caraxReached = false; s.duelDead = "";
+            s.croxianLaid = part is "siegedraven" or "siegeduel" or "siegehome"; s.dravenBeaten = part is "siegeduel" or "siegehome"; s.duelDone = s.ulmiraFallen = s.caraxReached = s.caraxSeen = s.zarkDown = false; s.duelDead = "";
             if (part is "siegecroxian" or "siegeduel") { s.orionGone = true; if (!s.chosenBadly.Contains(Fate.Croxian)) s.chosenBadly.Add(Fate.Croxian); s.company.Remove("croxian"); save.party.RemoveAll(c => c.id is "orion" or "croxian"); }
             foreach (string id in new[] { "nico", "malia" }) if (!s.company.Contains(id)) s.company.Add(id);
             Comes_up();

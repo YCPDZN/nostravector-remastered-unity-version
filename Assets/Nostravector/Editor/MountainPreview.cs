@@ -79,6 +79,20 @@ namespace Nostravector.EditorTools
         [UnityEditor.MenuItem(Path_ + "The Spawn that you made comes for you", false, 61)] static void PathSpawnHunt() => Watch("plansiegespawnhunt");
         [UnityEditor.MenuItem(Path_ + "A Sister that you made lands where you are", false, 62)] static void PathRisen() => Watch("plansiegerisen");
         [UnityEditor.MenuItem(Path_ + "A Pontifex who is a resident, and his guard", false, 63)] static void PathLord() => Watch("plansiegelord");
+        // Chapter IV, part 14: Carax (Scripts/Space/SpaceCarax.cs)
+        static void Road(string road) { UnityEditor.SessionState.SetString(NightmareDirector.PreviewRoad, road); SpacePreview.Roll(NightmareDirector.ToCarax); }
+        [UnityEditor.MenuItem(Path_ + "The cutscene before Carax, good road", false, 80)] static void CaraxGood() => Road("good");
+        [UnityEditor.MenuItem(Path_ + "The cutscene before Carax, neutral road", false, 81)] static void CaraxNeutral() => Road("neutral");
+        [UnityEditor.MenuItem(Path_ + "The cutscene before Carax, bad road", false, 82)] static void CaraxBad() => Road("bad");
+        [UnityEditor.MenuItem(Path_ + "Carax, the avenue", false, 100)] static void CaraxAvenue() => Watch("plansiegecarax0");
+        [UnityEditor.MenuItem(Path_ + "Carax, floor 1, your residents", false, 101)] static void CaraxOne() => Watch("plansiegecarax1");
+        [UnityEditor.MenuItem(Path_ + "Carax, floor 2, Taravesh", false, 102)] static void CaraxTwo() => Watch("plansiegecarax2");
+        [UnityEditor.MenuItem(Path_ + "Carax, floor 2, Taravesh and Malia", false, 102)] static void CaraxMalia() => Watch("plansiegecarax2malia");
+        [UnityEditor.MenuItem(Path_ + "Carax, floor 3, Tajiri Juko", false, 103)] static void CaraxThree() => Watch("plansiegecarax3");
+        [UnityEditor.MenuItem(Path_ + "Carax, floor 4, Thomas Hawthorne", false, 104)] static void CaraxFour() => Watch("plansiegecarax4");
+        [UnityEditor.MenuItem(Path_ + "Carax, floor 4, Orion Mascar", false, 105)] static void CaraxOrion() => Watch("plansiegecarax4orion");
+        [UnityEditor.MenuItem(Path_ + "Carax, floor 5, Lord Zark", false, 106)] static void CaraxFive() => Watch("plansiegecarax5");
+        [UnityEditor.MenuItem(Path_ + "Carax, when it is over", false, 107)] static void CaraxOver() => Watch("plansiegecarax6");
         static void Tries(int trial)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;

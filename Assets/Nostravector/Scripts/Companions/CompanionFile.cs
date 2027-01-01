@@ -80,6 +80,11 @@ namespace Nostravector
             "sevirrus" => Known(catalog, Species.Chompy, "Sevirrus"),
             // The three who fight beside them at the siege of Janira Prime
             "hak" => Known(catalog, Species.Chompy, "HakChompjak"),
+            // His cousin and his cousin's sons, at the siege of Carax. As they are in the film before Ulmira (Tools/Films/ulmira.py)
+            "arixal" => Known(catalog, Species.Chompy, "Arixal"),
+            "kiv" => Son(1, true, 0xD0202C, 0x5A0C12),
+            "zhar" => Son(4, false, 0x1FA24A, 0x0C4A22),
+            "ulma" => Son(6, true, 0x8A3AD8, 0x3A1260),
             "darius" => Known(catalog, Species.Human, "DariusAncin") ?? Dressed(catalog, Gender.Male, "Darius", "Swept"),
             "vishara" => Known(catalog, Species.Erisian, "Vishara"),
             // Those of Nox Imperia, who fight beside them in the war in Sol
@@ -125,6 +130,13 @@ namespace Nostravector
 
         /// <summary>In the black cape that Terra Imperia's commanders wear.</summary>
         static WandererLook Cloaked(WandererLook look) { look.cloak = WandererLook.Imperial; return look; }
+
+        /// <summary>A Chompy in black, each of them with a colour of his own.</summary>
+        WandererLook Son(int hair, bool beard, int edge, int cape)
+        {
+            static UnityEngine.Color C(int rgb) => new UnityEngine.Color32((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb, 0xFF);
+            return new WandererLook { callsign = name.ToUpperInvariant(), species = Species.Chompy, hair = hair, beard = beard, plate = C(0x0C0B0E), edge = C(edge), cloak = C(cape) };
+        }
 
         WandererLook Known(SpeciesCatalog catalog, Species species, string person) =>
             catalog.Person(person) != null ? new WandererLook { callsign = name.ToUpperInvariant(), species = species, person = person } : null;

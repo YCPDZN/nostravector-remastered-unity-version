@@ -288,6 +288,7 @@ namespace Nostravector
         string Anthem()
         {
             if (leaving) return null;
+            if (Tower && cave.tower == CaraxTower.Floors && Fights) return "Carax/Final";
             bool camped = cave != null && cave.camp;
             if (camped && pont != null && pont.fights && pont.who == Imperarch) return "War/Terra_Imperium";
             if (camped && pont != null && pont.fights && pont.who == Usurper) return "Nightmare/ChildOfEris";

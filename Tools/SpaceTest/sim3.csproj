@@ -5,7 +5,7 @@
     <Compile Include="Shim.cs;Math3.cs;Stubs3.cs;Run3.cs;Look3.cs;Keys3.cs;Ground3.cs;Homes3.cs;Guild3.cs;Carax3.cs;Hints3.cs;Storms3.cs;Climate3.cs;Lodge3.cs;New3.cs;Mountain3.cs;Decks3.cs;Far3.cs;James3.cs;Mascar3.cs;Cygnus3.cs;Diplo3.cs;Siege3.cs;War3.cs;Loss3.cs;Time3.cs"/>
     <Compile Include="$(R)Space/*.cs" Exclude="$(R)Space/SpaceView.cs;$(R)Space/SpaceGlass.cs;$(R)Space/DeckChart.cs"/>
     <Compile Include="$(R)Galaxy/Galaxy.cs;$(R)Crafting/Pen.cs;$(R)Crafting/Arms.cs;$(R)Crafting/Items.cs;$(R)Crafting/Shown.cs;$(R)Crafting/Finish.cs"/>
-    <Compile Include="$(R)Nightmare/NightmareMagic.cs;$(R)Nightmare/BastionHall.cs;$(R)Nightmare/NightmareLights.cs;$(R)Nightmare/NightmareFleet.cs;$(R)Nightmare/NightmareTrial.cs;$(R)Nightmare/NightmareUlmira.cs;$(R)Wildlife/Bodies.cs;$(R)Wildlife/Creature.cs;$(R)Wildlife/Flesh.cs;$(R)Wildlife/Gait.cs;$(R)Wildlife/Fauna.cs"/>
+    <Compile Include="$(R)Nightmare/NightmareMagic.cs;$(R)Nightmare/BastionHall.cs;$(R)Nightmare/NightmareLights.cs;$(R)Nightmare/NightmareFleet.cs;$(R)Nightmare/NightmareTrial.cs;$(R)Nightmare/NightmareUlmira.cs;$(R)Nightmare/NightmareCarax.cs;$(R)Wildlife/Bodies.cs;$(R)Wildlife/Creature.cs;$(R)Wildlife/Flesh.cs;$(R)Wildlife/Gait.cs;$(R)Wildlife/Fauna.cs"/>
     <!-- The people: who they are, what they say, how they move and how they fight -->
     <Compile Include="People3.cs;Folk3.cs"/>
     <Compile Include="$(R)Combat/*.cs" Exclude="$(R)Combat/BoutView.cs;$(R)Combat/BoutParts.cs"/>
@@ -14,7 +14,7 @@
     <Compile Include="$(R)Station/StationProgress.cs;$(R)Companions/Morals.cs;$(R)Companions/CompanionFile.cs;$(R)Companions/Reborn.cs;$(R)Phone/Handset.cs;$(R)Phone/Texting.cs;$(R)Phone/Tube.cs;$(R)Planet/WorldPlaces.cs"/>
     <Compile Include="$(R)Prologue/PrologueActor.cs;$(R)Characters/Calling.cs;$(R)Characters/Wielding.cs;$(R)Characters/Locomotion.cs;$(R)Characters/Fighting.cs;$(R)Characters/Round.cs;$(R)Characters/Drill.cs;$(R)Characters/Limbs.cs;$(R)Characters/WandererLook.cs;$(R)Characters/SpeciesCatalog.cs"/>
     <!-- The main menus of Chapters III and IV: Menus3.cs -->
-    <Compile Include="$(R)World/Mason.cs;$(R)World/Cities.cs;$(R)World/Solids.cs;$(R)World/Churchyard.cs;$(R)World/AdNostra.cs;$(R)World/Harbours.cs;$(R)World/Farmhouse.cs;$(R)World/Nursery.cs;$(R)Ferry/Graveside.cs;$(R)Ferry/Affairs.cs;Grave3.cs;Affairs3.cs;Malia3.cs;Plan3.cs;Commons3.cs;Hold3.cs;Rifle3.cs;Palace3.cs;Tamez3.cs;Xonexi3.cs;Ulmira3.cs;Spawn3.cs;Risen3.cs;Kin3.cs;$(R)Kin/Kin.cs;$(R)Kin/KinPart.cs;$(R)Kin/KinBody.cs;$(R)Kin/KinGait.cs;$(R)Kin/KinWork.cs;$(R)Kin/KinIdeas.cs;$(R)Kin/Uplifts.cs;Returns3.cs;$(R)Core/SkipKey.cs"/>
+    <Compile Include="$(R)World/Mason.cs;$(R)World/Cities.cs;$(R)World/Solids.cs;$(R)World/Churchyard.cs;$(R)World/AdNostra.cs;$(R)World/Harbours.cs;$(R)World/Farmhouse.cs;$(R)World/Nursery.cs;$(R)Ferry/Graveside.cs;$(R)Ferry/Affairs.cs;Grave3.cs;Affairs3.cs;Malia3.cs;Plan3.cs;Commons3.cs;Hold3.cs;Rifle3.cs;Palace3.cs;Tamez3.cs;Xonexi3.cs;Ulmira3.cs;Siege4.cs;Spawn3.cs;Risen3.cs;Kin3.cs;$(R)Kin/Kin.cs;$(R)Kin/KinPart.cs;$(R)Kin/KinBody.cs;$(R)Kin/KinGait.cs;$(R)Kin/KinWork.cs;$(R)Kin/KinIdeas.cs;$(R)Kin/Uplifts.cs;Returns3.cs;$(R)Core/SkipKey.cs"/>
     <Compile Include="Menus3.cs;$(R)Menu/HawthorneMenu.cs;$(R)Menu/HawthorneAlone.cs;$(R)Menu/HawthorneLines.cs;$(R)Menu/VillainBody.cs;$(R)Menu/VillainLines.cs;$(R)Menu/ZarkMenu.cs;$(R)Menu/ZarkLines.cs;$(R)Menu/WorldGrip.cs;$(R)Nostrapedia/Nostrapedia.cs"/>
   </ItemGroup>
 </Project>

@@ -26,7 +26,7 @@ namespace Nostravector
         /// <summary>The world below their feet, as "sol/mars". Empty for everywhere else.</summary>
         string Trodden => doing == Doing.Ashore && on != null && cave == null ? heavens.system.id + "/" + on.world.id : "";
         /// <summary>The story has other plans for them just now.</summary>
-        bool Spared_ => save.station.Kidnapped || save.station.Blockaded || save.station.nostraLost && !save.station.woken || save.station.noReturn && !save.station.ulmiraFallen || ToCarax;
+        bool Spared_ => save.station.Kidnapped || save.station.Blockaded || save.station.nostraLost && !save.station.woken || save.station.Campaign;
 
         /// <summary>Every frame: they move on, and come for the player where both of them are.</summary>
         void Tracks_(float dt)
@@ -384,7 +384,7 @@ namespace Nostravector
         IEnumerator Rehearses_risen(bool lord)
         {
             var s = save.station;
-            s.hakWar = s.noReturn = s.ulmiraSeen = s.croxianLaid = s.dravenBeaten = s.duelDone = s.ulmiraFallen = s.caraxReached = true;
+            s.hakWar = s.noReturn = s.ulmiraSeen = s.croxianLaid = s.dravenBeaten = s.duelDone = s.ulmiraFallen = s.caraxReached = s.caraxSeen = s.zarkDown = true;
             foreach (var r in s.risen.ToList()) Reborn.Ends(save, r);
             diplomacy.Takes(Pinnacle.Prize);
             // On foot, by the ship at the spaceport of Ulmira

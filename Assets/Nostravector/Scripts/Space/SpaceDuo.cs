@@ -129,7 +129,7 @@ namespace Nostravector
             {
                 var him = pair[0].p;
                 him.actor.headYaw = Mathf.Clamp(Mathf.DeltaAngle(him.yaw, Direction(Flat(feet) - Flat(him.at))), -50f, 50f);
-                if (feet.z > Cavern.HallLong + 6.5f) StartCoroutine(Meets_pair());
+                if (feet.z > Cavern.HallLong + 6.5f) StartCoroutine(Tower ? Meets_scorned() : Meets_pair());
             }
             foreach (var h in pair.ToArray())
             {
@@ -155,6 +155,7 @@ namespace Nostravector
         /// <summary>The heart behind them. One hears it everywhere in there.</summary>
         void Pulses(float dt)
         {
+            if (Tower) return;
             float since = (Fights ? 0.8f : 1.15f) - beatsOn;
             cavern?.Swells(1f + 0.045f * Mathf.Exp(-since * 7f) * Mathf.Clamp01(since * 14f));
             if (save.station.outpost > 0 || (beatsOn -= dt) > 0f) return;
@@ -271,7 +272,8 @@ namespace Nostravector
                 h.p.Set(Pont.Does.Stalks);
             }
             foreach (var a in allies) a.next = Random.Range(0.5f, 1.6f);
-            ui.Notice($"LEVEL {Outpost.Level}, BOTH OF THEM", "TARAVESH AND THE EXALTED ONE", 4.5f, "Taravesh prays for the other one: strike him and he stops");
+            if (Tower) ui.Notice($"LEVEL {CaraxTower.PriestLevel}, BOTH OF THEM", "TARAVESH AND MALIA DE TORO", 4.5f, "Taravesh prays for her: strike him and he stops");
+            else ui.Notice($"LEVEL {Outpost.Level}, BOTH OF THEM", "TARAVESH AND THE EXALTED ONE", 4.5f, "Taravesh prays for the other one: strike him and he stops");
         }
 
         // ------------------------------------------------------------ what Taravesh has to say while it goes on
@@ -285,6 +287,8 @@ namespace Nostravector
         void Preaches(Crypt.Line line, bool over = false)
         {
             var priest = pair?.Find(h => h.p.who == Priest);
+            // On Carax he may be alone
+            if (pair == null && pont?.who == Zealot_ && (over || Time.time >= heardTill && !voice_.isPlaying)) { Roars(line); sermonIn = Mathf.Max(sermonIn, 7f); return; }
             if (priest == null || !over && (Time.time < heardTill || voice_.isPlaying)) return;
             var had = held_;
             Takes(priest);
@@ -296,11 +300,13 @@ namespace Nostravector
         /// <summary>He cannot keep his mouth shut for long, and says nothing twice before he has said it all.</summary>
         void Preaching(float dt)
         {
-            var priest = pair.Find(h => h.p.who == Priest);
-            if (scripted || vigour <= 0f || !priest.Up || (sermonIn -= dt) > 0f || priest.p.does is Pont.Does.Howls or Pont.Does.Prays or Pont.Does.Blinks || Time.time < heardTill || voice_.isPlaying) return;
+            var p = pair != null ? pair.Find(h => h.p.who == Priest) is Duellist priest && priest.Up ? priest.p : null : pont?.who == Zealot_ && pont.fights ? pont : null;
+            if (p == null || scripted || vigour <= 0f || (sermonIn -= dt) > 0f || p.does is Pont.Does.Howls or Pont.Does.Prays or Pont.Does.Blinks || Time.time < heardTill || voice_.isPlaying) return;
             if (sermons.Count == 0) { sermons.AddRange(Enumerable.Range(0, Outpost.Sermons.Length)); for (int i = sermons.Count - 1; i > 0; i--) { int j = Random.Range(0, i + 1); (sermons[i], sermons[j]) = (sermons[j], sermons[i]); } }
             int n = sermons[sermons.Count - 1];
             sermons.RemoveAt(sermons.Count - 1);
+            // That one is for Javek
+            if (Outpost.Sermons[n].text.StartsWith("Thief") && party?.Mate("javek") == null) return;
             Preaches(Outpost.Sermons[n]);
             sermonIn = Random.Range(10f, 15f);
         }
@@ -346,7 +352,7 @@ namespace Nostravector
             k.actor.leftArm = (new Vector3(-150f, 0f, -14f), new Vector3(-14f, 0f, 0f), u);
             k.actor.headPitch = -24f * u; k.actor.hunch = -8f * u;
             var o = Other(held_);
-            if (!k.struck && k.time > 0.5f) { k.struck = true; Sound(warp, 0.6f, 0.45f); Preaches(Outpost.Prayers[prayers_++ % Outpost.Prayers.Length]); if (!save.growth.told.Contains("taravesh.prays")) { save.growth.told.Add("taravesh.prays"); ui.Notice("TARAVESH IS PRAYING", "STRIKE HIM", 3.4f, "Until he stops, almost nothing gets through to the other one"); } }
+            if (!k.struck && k.time > 0.5f) { k.struck = true; Sound(warp, 0.6f, 0.45f); Preaches(Tower ? Outpost.Prayers[2] : Outpost.Prayers[prayers_++ % Outpost.Prayers.Length]); if (!save.growth.told.Contains("taravesh.prays")) { save.growth.told.Add("taravesh.prays"); ui.Notice("TARAVESH IS PRAYING", "STRIKE HIM", 3.4f, "Until he stops, almost nothing gets through to the other one"); } }
             if (o != null && o.Up && k.time > 0.7f) o.p.health = Mathf.Min(o.p.most, o.p.health + o.p.most * 0.016f * dt);
             if (k.time < Long && o != null && o.Up) return;
             Lowers_(k);
@@ -364,7 +370,7 @@ namespace Nostravector
             foreach (var h in pair.Where(h => h.Up).OrderBy(h => (Flat(h.p.at) - Flat(from)).sqrMagnitude).ToArray())
             {
                 if (met.HasValue && sweep < 40f) break;
-                bool kept = h.p.who == Heir && Blessed_;
+                bool kept = h.p.who != Priest && Blessed_;
                 Takes(h);
                 float much = hurt * (kept ? 0.25f : 1f) * (met.HasValue ? 0.6f : 1f);
                 var at = StruckJames(from, heading, further, sweep, much);
@@ -398,16 +404,16 @@ namespace Nostravector
             p.Set(Pont.Does.Kneels);
             Sound(thud, 0.9f, 0.7f); jolted = Mathf.Max(jolted, 0.8f);
             var o = Other(h);
-            if (o == null || o.down) { StartCoroutine(Ends_pair()); return; }
+            if (o == null || o.down) { StartCoroutine(Tower ? Ends_scorned() : Ends_pair()); return; }
             Told_("pair.first", 300f);
-            ui.Notice(p.who.Caps + " IS ON HIS KNEES", o.p.who.Caps + " IS LEFT", 4f);
+            ui.Notice($"{p.who.Caps} IS ON {p.who.her.ToUpperInvariant()} KNEES", o.p.who.Caps + " IS LEFT", 4f);
             Takes(o);
             Stills();
             o.p.up = 0f; o.p.sudden = false; o.p.phase = Mathf.Max(2, o.p.phase); o.p.hard *= 1.10f;
             // Alone he does everything a little sooner, and the priest comes closer
             o.p.Set(Pont.Does.Howls);
-            Roars(o.p.who.alone);
-            if (p.who == Priest) Preaches(Outpost.PriestKneels, true);
+            Roars(Tower && o.p.who == Priest ? CaraxTower.PriestAlone : o.p.who.alone);
+            if (p.who == Priest && !Tower) Preaches(Outpost.PriestKneels, true);
             cavern.anger = Mathf.Max(cavern.anger, 0.6f); cavern.flash = 1.4f; jolted = 1f;
             Sound(blast, 0.7f, 0.5f);
             front = o; frontAt = Time.time;
@@ -440,7 +446,7 @@ namespace Nostravector
                 Stills();
                 h.down = false;
                 h.p.health = Mathf.Min(h.p.most, h.p.health + h.p.most * h.p.who.mends);
-                h.p.hard = 1f + 0.012f * (Outpost.Level - 18);
+                h.p.hard = 1f + 0.012f * (h.p.level - 18);
                 h.p.phase = 1; h.p.prayedAt = 0f;
                 h.p.actor.Calm();
             }
