@@ -2665,7 +2665,7 @@
           "height": 2.02,
           "modelHeight": 2.02,
           "lookRange": 0.7,
-          "wind": false
+          "wind": true
         },
         {
           "id": "thomas-young",
