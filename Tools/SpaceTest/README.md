@@ -46,3 +46,5 @@ In this folder, with .NET 8:
 `./decls.sh`: looks through every script of the game, also those the simulator leaves out, for names that are used twice. Run it before anything goes to Unity.
 
 `bastion course`, `old`, `road`, `sworn`, `malia`, `boss 2` to `boss 5`, `orion`, `home` or `preview`: the siege of Carax, from the map to the city. `look.py` draws it as `tower-<0 to 5>-<metres in>-<turn>-<tilt>`.
+
+`cozy <folder>`: a house out of today's pieces, each of them held against the rules in `Builder.cs`, and the same house with pieces that are only proposed (roofs, garden, furniture, a fountain, a gate): `Cozy3.cs`. Nothing of the second is in the game. `node cozy.js <folder> <three from npm> house-out cozy-out cozy-in cozy-garden cozy-side` draws them.
