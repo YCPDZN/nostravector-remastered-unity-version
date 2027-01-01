@@ -44,7 +44,7 @@ namespace Nostravector
         /// <summary>A line in the corner that nobody says: "+3 wood".</summary>
         public void Gain(string text, bool good = true)
         {
-            var line = new Label(text) { pickingMode = PickingMode.Ignore };
+            var line = new Label(Keymap.Words(text)) { pickingMode = PickingMode.Ignore };
             line.AddToClassList("log__line");
             line.AddToClassList(good ? "log__line--gain" : "log__line--fail");
             log.Add(line);

@@ -223,6 +223,55 @@
     color: var(--frost);
 }
 
+/* As large as the player wants them (Core/Keymap.cs). */
+.subs--0 .speech > .speech__who {
+    font-size: 16px;
+}
+
+.subs--0 .speech > .speech__line {
+    font-size: 27px;
+}
+
+.subs--0 .speech.speech--duel > .speech__who {
+    font-size: 13px;
+}
+
+.subs--0 .speech.speech--duel > .speech__line {
+    font-size: 21px;
+}
+
+.subs--2 .speech > .speech__who {
+    font-size: 23px;
+}
+
+.subs--2 .speech > .speech__line {
+    font-size: 41px;
+}
+
+.subs--2 .speech.speech--duel > .speech__who {
+    font-size: 18px;
+}
+
+.subs--2 .speech.speech--duel > .speech__line {
+    font-size: 31px;
+}
+
+.subs--3 .speech > .speech__who {
+    font-size: 28px;
+}
+
+.subs--3 .speech > .speech__line {
+    font-size: 50px;
+}
+
+.subs--3 .speech.speech--duel > .speech__who {
+    font-size: 22px;
+}
+
+.subs--3 .speech.speech--duel > .speech__line {
+    font-size: 38px;
+}
+
 /* The introduction: words in the middle of a black screen, and the year above them. */
 .page {
     position: absolute;

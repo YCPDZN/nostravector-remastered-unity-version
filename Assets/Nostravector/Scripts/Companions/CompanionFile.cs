@@ -154,6 +154,7 @@ namespace Nostravector
         {
             var file = Array.Find(All, c => c.id == id);
             if (file == null) return Reborn.File(Kept, id) ?? Uplifts.File(Kept, id);
+            if (id == "darius") { file.rank ??= file.title; file.title = Exiled ? "President in exile" : file.rank; }
             // Each of them has a name of their own, and another game has somebody else
             if (Anointed(id))
             {
@@ -163,6 +164,8 @@ namespace Nostravector
             }
             return file;
         }
+        /// <summary>The Terran Empire has taken Earth from Darius Ancin.</summary>
+        public static bool Exiled;
         /// <summary>One of those whom the player makes out of somebody they have beaten.</summary>
         public static bool Anointed(string id) => Reborn.Kind(id) != null;
         /// <summary>What they are called for as long as nobody has made one.</summary>
@@ -170,7 +173,7 @@ namespace Nostravector
         [NonSerialized] public int grade;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Forget() { all = null; Kept = null; }
+        static void Forget() { all = null; Kept = null; Exiled = false; }
     }
 
     /// <summary>Somebody from another game who was brought into this save.</summary>

@@ -88,7 +88,8 @@ namespace Nostravector
                 }
             chip.Add(new Glyph("phone", "ringing__glyph"));
             chip.Add(chipText);
-            var p = Line("hints__key", "P");
+            var p = Line("hints__key", Keymap.Cap("P"));
+            p.userData = "P";
             chip.Add(p);
             root.Add(chip);
 

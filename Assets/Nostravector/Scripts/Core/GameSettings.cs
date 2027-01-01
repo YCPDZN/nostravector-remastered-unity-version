@@ -37,6 +37,17 @@ namespace Nostravector
         public static float AutosaveEvery => autosaves[Autosave];
         public static bool Autosaves => Autosave > 0;
 
+        /// <summary>How far the view turns with the mouse, and which way it tips. In the middle it is what it was from the start.</summary>
+        public static float Mouse { get => F("mouse", 0.5f); set => Set("mouse", Mathf.Clamp01(value)); }
+        public static bool InvertY { get => I("invertY", 0) == 1; set => Set("invertY", value ? 1 : 0, false); }
+        public static Vector2 MouseTurn { get { float much = Mouse < 0.5f ? Mathf.Lerp(0.2f, 1f, Mouse * 2f) : Mathf.Lerp(1f, 3f, Mouse * 2f - 1f); return new Vector2(much, InvertY ? -much : much); } }
+
+        public static readonly string[] SubtitleSizes = { "Small", "Normal", "Large", "Very large" };
+        public static int Subtitles { get => Mathf.Clamp(I("subtitles", 1), 0, SubtitleSizes.Length - 1); set => Set("subtitles", value, false); }
+
+        /// <summary>Something has changed that is kept elsewhere (Keymap.cs).</summary>
+        internal static void Announce() => Changed?.Invoke();
+
         // First launch: pick a tier from video memory. The player's own choice wins afterwards.
         // A phone counts all of its memory as video memory, so there it says nothing.
         static int RecommendedQuality => Mobile.On ? 0 :
@@ -82,7 +93,7 @@ namespace Nostravector
 
         public static void ResetToDefaults()
         {
-            foreach (var key in new[] { "master", "music", "effects", "brightness", "window", "resolution", "vsync", "limit", "quality", "reducedMotion", "bloodRed", "autosave" })
+            foreach (var key in new[] { "master", "music", "effects", "brightness", "window", "resolution", "vsync", "limit", "quality", "reducedMotion", "bloodRed", "autosave", "mouse", "invertY", "subtitles" })
                 PlayerPrefs.DeleteKey(Prefix + key);
             ApplyDisplay();
             Changed?.Invoke();

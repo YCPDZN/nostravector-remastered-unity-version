@@ -63,6 +63,36 @@
     color: rgb(255, 191, 182);
 }
 
+.blood .page-name {
+    color: rgb(170, 72, 66);
+}
+
+.blood .page-name:hover {
+    color: rgb(252, 91, 79);
+}
+
+.blood .page-name.is-on {
+    color: rgb(255, 191, 182);
+}
+
+.blood .keycap {
+    border-color: rgba(170, 72, 66, 0.5);
+    color: rgb(252, 91, 79);
+}
+
+.blood .row--key.is-waiting .keycap {
+    border-color: rgb(255, 191, 182);
+    color: rgb(255, 191, 182);
+}
+
+.blood .settings__tells {
+    color: rgb(170, 72, 66);
+}
+
+.blood .subs-sample {
+    color: rgb(255, 191, 182);
+}
+
 .blood .creator__home {
     color: rgb(255, 191, 182);
 }
@@ -138,6 +168,10 @@
     color: rgb(170, 72, 66);
 }
 
+.blood .file-item__chapter--dead {
+    color: rgb(255, 59, 47);
+}
+
 .blood .file__name {
     color: rgb(255, 191, 182);
 }
@@ -147,6 +181,10 @@
 }
 
 .blood .file__notice {
+    color: rgb(255, 59, 47);
+}
+
+.blood .file__dead {
     color: rgb(255, 59, 47);
 }
 
@@ -285,6 +323,12 @@
 
 .blood .maker__figure {
     border-color: rgba(170, 72, 66, 0.22);
+}
+
+.blood .autosaving {
+    background-color: rgba(7, 1, 2, 0.62);
+    border-left-color: rgb(255, 59, 47);
+    color: rgb(255, 191, 182);
 }
 
 /* ---------- Prologue.uss */

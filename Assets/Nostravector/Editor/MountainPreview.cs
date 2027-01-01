@@ -186,6 +186,11 @@ namespace Nostravector.EditorTools
         [UnityEditor.MenuItem("Tools/Nostravector/The Cygnus/6 At her helm", false, 6)] static void CygnusHelm() => Watch("cygnushelm");
         [UnityEditor.MenuItem("Tools/Nostravector/The Cygnus/Whoever is on the bridge has nearly had enough", false, 20)] static void CygnusNearly() => Nearly();
         // Through Sagittarius A* (Scripts/Space/SpaceHorizon.cs)
+        const string Realms_ = "Tools/Nostravector/Empires/";
+        [UnityEditor.MenuItem(Realms_ + "Terra Imperia wins Earth, in a minute", false, 0)] static void Realms0_() => Watch("empires");
+        [UnityEditor.MenuItem(Realms_ + "The Emperor, in the House of Commons", false, 1)] static void Realms1_() => Watch("empiresthrone");
+        [UnityEditor.MenuItem(Realms_ + "A colony of yours under attack", false, 2)] static void Realms2_() => Watch("empiresraid");
+
         const string Far_ = "Tools/Nostravector/Other galaxies/";
         [UnityEditor.MenuItem(Far_ + "Sagittarius A*, before the event horizon", false, 0)] static void Galaxy0_() => Watch("horizon");
         [UnityEditor.MenuItem(Far_ + "Andromeda", false, 1)] static void Galaxy1_() => Watch("horizonm31");

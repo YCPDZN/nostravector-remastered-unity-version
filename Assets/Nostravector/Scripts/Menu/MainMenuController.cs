@@ -123,7 +123,8 @@ namespace Nostravector
 
             settings = new SettingsView(settingsPanel, Back);
             settings.Reach(5);
-            foreach (var line in settings.Lines) Watch(line);
+            foreach (var line in settings.All) Watch(line);
+            settings.Told = text => { if (view == settingsPanel) detail.text = text; };
             settings.Reach(Era.Chapter(save));
 
             creator = new CreatorView(creatorPanel, stage, OnDraftChanged, ConfirmCreator, Back);
@@ -405,7 +406,7 @@ namespace Nostravector
         {
             e.StopPropagation();
             screen.focusController.IgnoreEvent(e);
-            if (locked) return;
+            if (locked || KeyRow.Listening) return;
             if ((selected == creator.Callsign || selected == people.Words) && TypingLetters()) return;
 
             int vertical = e.direction == NavigationMoveEvent.Direction.Down ? 1 : e.direction == NavigationMoveEvent.Direction.Up ? -1 : 0;
@@ -451,7 +452,7 @@ namespace Nostravector
         void OnCancel(NavigationCancelEvent e)
         {
             e.StopPropagation();
-            if (locked) return;
+            if (locked || KeyRow.Listening) return;
             if (lines == dialogLines) CloseDialog(Cue.Back);
             else if (view != mainView) Back();
         }
@@ -512,6 +513,7 @@ namespace Nostravector
                 // Once Chapter IV is over: on the bad road there is nobody left, a villain holds the burning world, and everybody else stands on the ridge with their crew (RidgeCrew.cs)
                 if (EndingMenu.Of(save).Length > 0) return Backdrop.Ending;
                 if (save?.standing != null && save.standing.Side == Alignment.Villain) return Backdrop.Villain;
+                if (VillainMenu.Throne(save) != null) return Backdrop.Villain;
                 if (RegretMenu.Holds(save)) return Backdrop.Regret;
                 if (save != null && save.chapter >= 5) return Backdrop.Ridge;
                 if (ZarkMenu.Holds(save, stage.Catalog)) return Backdrop.Zark;
@@ -792,7 +794,8 @@ namespace Nostravector
         void ShowSavedWanderer()
         {
             Dress();
-            stage.Show(save?.look ?? new WandererLook(), Morals.Dusk(save?.standing?.at ?? 0f));
+            // Whoever holds the world behind the menu stands there instead
+            if (VillainMenu.Throne(save) is Resident emperor) stage.Show(emperor.look); else stage.Show(save?.look ?? new WandererLook(), Morals.Dusk(save?.standing?.at ?? 0f));
             stage.FaceHorizon();
             menuCamera.SubjectHeight = stage.Height;
         }

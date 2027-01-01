@@ -27,7 +27,8 @@ namespace Nostravector
         {
             diplomacy = new Diplomacy(save)
             {
-                Tell = (small, big, more) => { ui.Notice(small.ToUpperInvariant(), big, 5f, more); Sound(beep, 0.35f, 0.7f); },
+                Tell = (small, big, more) => Tells_(5f, () => { ui.Notice(small.ToUpperInvariant(), big, 5f, more); Sound(beep, 0.35f, 0.7f); }),
+                Exiled = Exiles_,
                 Say = (text, good) => { if (doing == Doing.Flies) ui.Gain(text); else folk.Gain(text, good); },
                 Teach = Teach
             };
@@ -42,6 +43,7 @@ namespace Nostravector
             if (Warned && !diplomacy.State.declared && free && foes.Count == 0 && (declareIn -= dt) <= 0f) { Sound(thud, 0.8f, 0.5f); diplomacy.Invaded(); Snapshot(); }
             if (free && diplomacy.Pay(dt)) Snapshot();
             if (free && diplomacy.March(dt)) Snapshot();
+            Worlds_(dt, free);
             Garrisons(dt, free);
         }
 
@@ -54,14 +56,22 @@ namespace Nostravector
         {
             if (doing != Doing.Ashore) { garrisoned = null; return; }
             if (on != garrisoned) { garrisoned = on; garrisonIn = 12f; announced = false; }
-            if (on == null || Storied || !(diplomacy.Enemy(heavens.system, on.world) is Faction f)) return;
+            bool raided = on != null && diplomacy.AttackedAt(heavens.system, on.world);
+            var f = on == null || Storied ? null : diplomacy.Enemy(heavens.system, on.world);
+            if (on == null || Storied || f == null && !raided) return;
             if (!free || ambush.On || !ambush.Calm()) return;
             garrisonIn -= dt;
+            if (raided)
+            {
+                if (!announced && garrisonIn < 9f) { announced = true; ui.Notice($"{on.world.name.ToUpperInvariant()}  \u00b7  YOUR WORLD", $"{diplomacy.Attackers.ToUpperInvariant()} {(diplomacy.Attacker == null ? "ARE" : "IS")} HERE", 5f, "Beat them, and it stands"); }
+                if (garrisonIn <= 0f) garrisonIn = ambush.Defend(Plunderers(on.world), diplomacy.Attackers, true) ? 60f : 3f;
+                return;
+            }
             string whose = diplomacy.NameOf(f);
             if (!announced && garrisonIn < 9f)
             {
                 announced = true;
-                ui.Notice($"{on.world.name.ToUpperInvariant()}  \u00b7  {whose.ToUpperInvariant()}", $"GOVERNOR {Governor(f, on.world).ToUpperInvariant()} IS COMING", 5f, "Defeat them, and the world is taken");
+                ui.Notice($"{on.world.name.ToUpperInvariant()}  \u00b7  {whose.ToUpperInvariant()}", $"{(f.empire != null && diplomacy.Capital(f) == Diplomacy.Key(heavens.system, on.world) ? f.head.ToUpperInvariant() : "GOVERNOR " + Governor(f, on.world).ToUpperInvariant())} IS COMING", 5f, "Defeat them, and the world is taken");
             }
             if (garrisonIn > 0f) return;
             // Whoever is beaten by them, or runs, has a while before they come again
@@ -69,11 +79,12 @@ namespace Nostravector
         }
         bool announced;
 
-        static string Governor(Faction f, StarWorld w) => f.governors[w.id == "venus" ? 1 : (int)(Residents.Hash(w.id + "|governor") * f.governors.Length) % f.governors.Length];
+        static string Governor(Faction f, StarWorld w) => f.empire != null && f.empire.capital.EndsWith("/" + w.id, StringComparison.Ordinal) ? f.empire.leader : f.governors.Length == 0 ? Loyalists.Somebody(w.seed % 2 == 0, Mathf.Abs(w.seed) % 97) : f.governors[w.id == "venus" ? 1 : (int)(Residents.Hash(w.id + "|governor") * f.governors.Length) % f.governors.Length];
 
         /// <summary>The governor first, and then the guards.</summary>
         List<Stranger> Garrison(Faction f, StarWorld w)
         {
+            if (f.empire != null) return Court_(f, w);
             bool seat = Diplomacy.Key(heavens.system, w) == diplomacy.Capital(f);
             int level = save.growth.Level;
             var those = new List<Stranger>();
@@ -98,6 +109,12 @@ namespace Nostravector
         {
             if (!won || on == null) return;
             var world = on.world;
+            if (ambush.Landed)
+            {
+                if (diplomacy.Mine(heavens.system, world) is Dominion d && diplomacy.AttackedAt(heavens.system, world)) diplomacy.Ends(d, true, true);
+                Snapshot();
+                return;
+            }
             hangar.Earn(400 + 200 * many);
             folk.Gain($"+{400 + 200 * many} credits");
             diplomacy.Occupy(heavens.system, world);
@@ -202,6 +219,7 @@ namespace Nostravector
         string Standing(Faction f)
         {
             string name = diplomacy.Realm;
+            if (diplomacy.War(f) == null && Bound(f) is string bound) return bound;
             return diplomacy.War(f) is Conflict w ? w.won ? "surrendered" : $"at war  {w.score:0}/100" : diplomacy.Of(f) switch
             {
                 Terms.Destroyed => "annihilated", Terms.Crushed => "resistance crushed", Terms.Subjugated => "resisting your rule", Terms.Vassal => "your puppet", Terms.Tributary => "pays you tribute", Terms.Restored => "restored", _ => "at peace"
@@ -213,6 +231,7 @@ namespace Nostravector
             var t = diplomacy.Treaty(f);
             var terms = diplomacy.Of(f);
             if (terms is Terms.Destroyed or Terms.Crushed) return "Gone. Their worlds are your colonies now.";
+            if (diplomacy.Ended(f)) return f.id == "sol" ? $"Gone. {Faction.Get(Diplomacy.Terran)?.head} took the Federation over, and it is the Terran Empire now. It stands again if that loses Earth." : $"Gone: {Bound(f)}.";
             string about = terms == Terms.Subjugated ? $"They fight on in their old space: their fighters jump you there, and your colonies there are restless. Your governors never complain." : $"Led by {diplomacy.Leader(f)}. {Counted(diplomacy.Holds(f).Count)}.{(diplomacy.Seat(f) is { Length: > 0 } seat ? $"\nCapital: {seat}." : "")}";
             if (terms == Terms.Tributary) about += $"\n\nThey pay you {diplomacy.Tribute(f):N0} credits every {Diplomacy.Tributes / 60} minutes of play. {t.paid:N0} so far.";
             var serving = diplomacy.State.envoys.Where(e => e.to == f.id && !e.rules).Select(e => CompanionFile.Get(e.who)?.name).Where(n => n != null).ToList();
@@ -226,6 +245,9 @@ namespace Nostravector
                 else if (w.beside.Length > 0) about += $"\n\nThey came when {diplomacy.NameOf(Faction.Get(w.beside))} called, and leave the war with them.";
             }
             else if (terms == Terms.None && diplomacy.Beside(f).ToList() is { Count: > 0 } allies) about += $"\n\n{string.Join(" and ", allies.Select(diplomacy.NameOf)).Replace(" The ", " the ")} would come to their side.";
+            if (f.empire != null && diplomacy.Court(f.empire) is { Length: > 0 } court) about += "\n\n" + court;
+            if (Bound(f) is string tie) about += $"\n\nThey are the {tie}.";
+            about += Feuding(f);
             return about;
         }
         static string Counted(int worlds) => worlds == 1 ? "1 world" : $"{worlds} worlds";
@@ -234,6 +256,7 @@ namespace Nostravector
         {
             p.rows.Add(Heading("THE REALMS"));
             foreach (var f in diplomacy.Realms.ToList()) { var one = f; p.rows.Add(new CraftRow { label = diplomacy.NameOf(f), note = Standing(f), about = Describe(f), dim = diplomacy.Of(f) is Terms.Destroyed or Terms.Crushed, chosen = () => ShowFaction(one, 0) }); }
+            Crowning(p);
             p.rows.Add(Heading("YOUR OWN"));
             p.rows.Add(new CraftRow { label = "Name", note = diplomacy.Realm, about = "What stands on the maps wherever your flag flies.", chosen = () => folk.Sheet.Write("YOUR REALM", "What is it called?", diplomacy.State.realm, 40, text => { diplomacy.Rename(text); Done(() => ShowMatter(0)); }) });
             p.rows.Add(new CraftRow { label = "Colour", note = diplomacy.Paint.name, about = "The colour of your realm on the maps. Choose it for the next one.", chosen = () => { diplomacy.Repaint(); Done(() => ShowMatter(0)); } });
@@ -241,8 +264,10 @@ namespace Nostravector
 
         void Wars(CraftPage p)
         {
-            p.empty = "You are at peace with everybody. A war is declared under Factions.";
+            p.empty = "You are at peace with everybody, and nobody else is at war. A war is declared under Factions.";
+            if (diplomacy.State.wars.Count > 0) p.rows.Add(Heading("YOURS"));
             foreach (var f in diplomacy.Realms.Where(f => diplomacy.War(f) != null).ToList()) { var one = f; p.rows.Add(new CraftRow { label = diplomacy.NameOf(f), note = Standing(f), about = Describe(f), chosen = () => ShowFaction(one, 1) }); }
+            Feuds_(p);
         }
 
         /// <summary>One of the realms, and everything that can be done about it.</summary>
@@ -264,14 +289,23 @@ namespace Nostravector
                 p.rows.Add(new CraftRow { label = "How it stands", note = $"{w.score:0}/100", about = Describe(f) });
                 if (!w.theirs) p.rows.Add(new CraftRow { label = "Make peace", about = "The worlds you have taken go back to them.", chosen = () => { diplomacy.Peace(f); Done(Again); } });
             }
-            else if (save.station.usurper && terms is Terms.Destroyed or Terms.Crushed) p.rows.Add(new CraftRow { label = "Nobody is left", about = $"Everything that was theirs is yours. {Diplomacy.Head_of(f)} died in the throne room of Carax." });
+            else if (diplomacy.Ended(f))
+            {
+                p.rows.Add(new CraftRow { label = "What became of them", about = Describe(f) });
+                if (f.id != "sol") p.rows.Add(new CraftRow
+                {
+                    label = "Restoration", note = $"{Diplomacy.Restoring:N0}", dim = space.credits < Diplomacy.Restoring, about = "Pay for their return. They rise again, and every world that was theirs is theirs once more.",
+                    chosen = () => { if (diplomacy.Revives(f)) Done(Again); else folk.Gain($"That takes {Diplomacy.Restoring:N0} credits", false); }
+                });
+            }
+            else if (save.station.usurper && terms is Terms.Destroyed or Terms.Crushed) { p.rows.Add(new CraftRow { label = "Nobody is left", about = $"Everything that was theirs is yours. {Diplomacy.Head_of(f)} died in the throne room of Carax." }); Frees(); }
             else if (terms is Terms.Destroyed or Terms.Crushed)
                 p.rows.Add(new CraftRow
                 {
                     label = "Restoration", note = $"{Diplomacy.Restoring:N0}", dim = space.credits < Diplomacy.Restoring, about = $"Pay for the {f.people} Restoration. They rise again, and take back the worlds you took from them.",
                     chosen = () => { if (diplomacy.Restore(f)) Done(Again); else folk.Gain($"That takes {Diplomacy.Restoring:N0} credits", false); }
                 });
-            else if (terms == Terms.Subjugated) Offer(WarAim.Crush, "War: crush the resistance");
+            else if (terms == Terms.Subjugated) { Offer(WarAim.Crush, "War: crush the resistance"); Frees(); }
             else
             {
                 p.rows.Add(new CraftRow { label = "Who they are", note = Counted(diplomacy.Holds(f).Count), about = Describe(f) });
@@ -285,18 +319,21 @@ namespace Nostravector
                 else
                 {
                     p.rows.Add(Heading("DECLARE WAR"));
+                    if (diplomacy.State.holdings.Exists(h => h.by == f.id && h.from.Length > 0)) Offer(WarAim.Liberation, Diplomacy.Called(WarAim.Liberation));
                     foreach (var aim in new[] { WarAim.Annihilation, WarAim.Subjugation, WarAim.Vassalisation, WarAim.Tribute })
-                        if (!(aim == WarAim.Vassalisation && terms == Terms.Vassal) && !(aim == WarAim.Tribute && terms == Terms.Tributary)) Offer(aim, Diplomacy.Called(aim));
+                        if (!(aim == WarAim.Subjugation && f.id == Diplomacy.Terran) && !(aim == WarAim.Vassalisation && terms == Terms.Vassal) && !(aim == WarAim.Tribute && terms == Terms.Tributary)) Offer(aim, Diplomacy.Called(aim));
                 }
             }
+            if (!diplomacy.Ended(f) && !diplomacy.Gone(f) && (w == null || f.empire?.kind == "terran")) { p.rows.Add(Heading("AND THE OTHERS")); Requests(p, f, from); }
             p.rows.Add(Back(() => ShowMatter(from)));
             Sheet(Page.State, p);
+            void Frees() => p.rows.Add(new CraftRow { label = "Set them free", note = Counted(diplomacy.State.worlds.Count(d => d.from == f.id)), about = $"Everything you took from them goes back, and {name} is independent.", chosen = () => { diplomacy.Freed(f); Done(Again); } });
         }
 
         void ShowWarning(Faction f, WarAim aim, int from)
         {
             string name = diplomacy.NameOf(f), what = Diplomacy.Called(aim);
-            string harm = save.chapter <= 4 ? $"Not recommended. {name} is part of the story of this chapter, and a war on them can break quests." : $"There is no war without somebody on the other side. {name} will look for you wherever it lives.";
+            string harm = f.empire == null && save.chapter <= 4 ? $"Not recommended. {name} is part of the story of this chapter, and a war on them can break quests." : $"There is no war without somebody on the other side. {name} will look for you wherever it lives.";
             var p = new CraftPage { title = "ARE YOU SURE?", foot = $"{name}  \u00b7  {what}" };
             p.rows.Add(new CraftRow { label = "Not now", about = harm, chosen = () => ShowFaction(f, from) });
             p.rows.Add(new CraftRow { label = aim == WarAim.Crush ? "Crush them anyway" : $"Declare {what} anyway", about = $"{harm}\n\n{Diplomacy.About(aim, f)}", chosen = () => { diplomacy.Declare(f, aim); Sound(thud, 0.7f, 0.5f); raidIn = Mathf.Min(raidIn, 45f); Done(() => ShowFaction(f, from)); } });
@@ -313,6 +350,7 @@ namespace Nostravector
         void Colonies(CraftPage p)
         {
             p.empty = "";
+            Treasury(p);
             var here_ = doing == Doing.Ashore && on != null ? on.world : null;
             if (here_ != null && diplomacy.Free(heavens.system, here_))
                 p.rows.Add(new CraftRow
@@ -346,8 +384,8 @@ namespace Nostravector
             string who = diplomacy.Governor(d);
             return new CraftRow
             {
-                label = world?.name ?? d.at, note = who ?? "no governor", chosen = () => ShowGovernors(d, back),
-                about = $"{system?.name}. {(who != null ? $"Governor {who}. Loyal, content, and never a word of complaint." : "No governor yet.")}"
+                label = world?.name ?? d.at, note = who ?? "no governor", chosen = () => ShowWorld(d, back),
+                about = $"{system?.name}. {diplomacy.Income(d):N0} credits every {Mathf.RoundToInt(Diplomacy.Payday / 60f)} minutes.{(d.hurt > 0 ? " It was robbed, and has nothing to give for a while." : "")} {(who != null ? $"Governor {who}. Loyal, content, and never a word of complaint." : "No governor yet.")}"
             };
         }
 
@@ -396,7 +434,7 @@ namespace Nostravector
         void ShowOffers(CompanionFile who)
         {
             var p = new CraftPage { title = $"OFFER {who.name.ToUpperInvariant()}", foot = "To whom?" };
-            foreach (var f in diplomacy.Realms.Where(f => !diplomacy.Gone(f) && diplomacy.War(f) == null).ToList())
+            foreach (var f in diplomacy.Realms.Where(f => !diplomacy.Gone(f) && !diplomacy.Ended(f) && diplomacy.War(f) == null).ToList())
             {
                 var one = f;
                 p.rows.Add(new CraftRow { label = diplomacy.NameOf(f), note = Standing(f), about = $"{who.name} leaves your crew to serve {diplomacy.NameOf(f)}, until you call them home.", chosen = () => { diplomacy.Lend(who.id, one); party?.Leaves(who.id); Done(() => ShowMatter(3)); } });

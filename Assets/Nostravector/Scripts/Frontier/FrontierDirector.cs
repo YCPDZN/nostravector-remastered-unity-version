@@ -614,7 +614,7 @@ namespace Nostravector
         Keys Read()
         {
             var k = new Keys();
-            var keys = Keyboard.current;
+            var keys = Keymap.Current;
             if (keys != null)
             {
                 k.move.x = (keys.dKey.isPressed || keys.rightArrowKey.isPressed ? 1f : 0f) - (keys.aKey.isPressed || keys.leftArrowKey.isPressed ? 1f : 0f);
@@ -660,7 +660,7 @@ namespace Nostravector
             var mouse = Mouse.current;
             if (mouse != null && locked)
             {
-                k.turn += mouse.delta.ReadValue() * MouseTurn;
+                k.turn += mouse.delta.ReadValue() * MouseTurn * GameSettings.MouseTurn;
                 k.attack |= mouse.leftButton.wasPressedThisFrame;
                 k.draw |= mouse.leftButton.isPressed;
                 k.guard |= mouse.rightButton.isPressed;

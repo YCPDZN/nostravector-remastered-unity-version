@@ -60,7 +60,7 @@ namespace Nostravector
         public void Prompt(string text)
         {
             Show(prompt, text != null);
-            if (text != null) promptText.text = text;
+            if (text != null) promptText.text = Keymap.Words(text);
         }
 
         public void Speak(string name, bool dreaming = false)

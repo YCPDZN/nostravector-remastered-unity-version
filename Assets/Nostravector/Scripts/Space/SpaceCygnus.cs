@@ -217,6 +217,13 @@ namespace Nostravector
                 // Of the Federation, in its blue and gold
                 bool she = number % 3 == 1;
                 string called = "House " + number;
+                if (throned)
+                {
+                    var theirs = Loyalists.Soldier(number, pont?.level ?? 40, catalog);
+                    var its = PrologueActor.Cast(called, theirs.look, catalog, inside);
+                    its.Wield(sort.arms);
+                    return (its, Speech.Name(theirs.look.callsign), theirs.look.gender == Gender.Female);
+                }
                 var one = PrologueActor.Cast(called, catalog.Soldier(called, SpeciesCatalog.Federation, number % 2 == 0, she ? Gender.Female : Gender.Male), catalog, inside);
                 one.Wield(sort.arms);
                 return (one, called, she);

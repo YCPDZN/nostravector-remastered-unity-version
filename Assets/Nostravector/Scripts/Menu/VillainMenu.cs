@@ -77,6 +77,7 @@ namespace Nostravector
                 var look = save?.look ?? new WandererLook();
                 lines = book.For(look.species, save?.chapter ?? 0, save != null && save.station.slept);
                 who = look.callsign;
+                if (Throne(save) is Resident emperor) { lines = VillainLines.Shuffled(save.station.usurper ? System.Array.FindAll(Reigns, l => !l.Contains("Ancin")) : Reigns); who = emperor.look.callsign; }
                 next = 0; saying = ""; pause = 1.6f;
             }
             if (on == On) return;
@@ -106,6 +107,21 @@ namespace Nostravector
                 if (stage != null) stage.Settle();
             }
         }
+
+        /// <summary>The Emperor of the Terran Empire, for whoever is at war with it and no villain: the world on the main menu is in those hands then.</summary>
+        public static Resident Throne(ExpeditionSave save)
+        {
+            var s = save?.space?.state;
+            if (s?.empires == null || s.wars == null || save.chapter < 5 || save.standing?.Side == Alignment.Villain || !s.wars.Exists(w => w.with == Diplomacy.Terran && !w.won)) return null;
+            return s.empires.Find(e => e.kind == "terran") is Empire t ? save.residents?.Find(r => r.id == t.ruler) : null;
+        }
+
+        static readonly string[] Reigns =
+        {
+            "New London is mine. Look how small it is from up here.", "Hawthorne held this in his dreams. I hold it in my hands.", "You are at war with the Earth, wanderer. Say that out loud, and listen to yourself.", "Ancin left the lights on when he ran. I thought that was considerate.",
+            "One Earth. One people. One throne. It is not a difficult song.", "You could have been a guest at the coronation.", "I was nobody. You walked past me for years.", "They will not ask who was right. They will ask whose flag it is.", "Come to the House. Bring whoever you like. It has six hundred and fifty seats.",
+            "Turn round. That light behind you was the last one that did not belong to me."
+        };
 
         /// <summary>The wanderer who is played now is no villain: their own music comes back too.</summary>
         public void Forget() => AudioDirector.Instance?.Unhaunt();

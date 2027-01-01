@@ -46,6 +46,7 @@ namespace Nostravector
         public Cause Side { get; private set; }
         /// <summary>The realm whose garrison came last, for a world of its own. Null for everybody else.</summary>
         public string Holds { get; private set; }
+        public bool Landed { get; private set; }
         /// <summary>It was soldiers on patrol, who belong to nobody's garrison and to no siege.</summary>
         public bool Patrol { get; private set; }
         /// <summary>Those who came have a reason of their own: somebody whom the player has made, or a resident and their guard. Null for everybody else.</summary>
@@ -108,10 +109,12 @@ namespace Nostravector
         }
 
         /// <summary>The governor of a world the player is at war with, and the guards after them. Not while somebody else is here.</summary>
-        public bool Defend(List<Stranger> garrison, string whose)
+        /// <param name="landed">They want to take it, and the world is the player's.</param>
+        public bool Defend(List<Stranger> garrison, string whose, bool landed = false)
         {
             if (mine || bout.On || called.Count > 0 || !Calm()) return false;
             Anew(Cause.None, whose);
+            Landed = landed;
             coming.Clear();
             coming.AddRange(garrison.Take(Limit));
             joined.Clear();
@@ -164,7 +167,7 @@ namespace Nostravector
             var before = new Dictionary<string, Alignment>();
             foreach (string mark in save.sworn)
             {
-                if (mark == Zark) continue;
+                if (mark == Zark || mark == Peace_) continue;
                 if (mark.StartsWith(Wars, StringComparison.Ordinal)) { if (mark.Length > Wars.Length + 2 && char.IsDigit(mark[Wars.Length])) before[mark.Substring(Wars.Length + 2)] = (Alignment)(mark[Wars.Length] - '0'); continue; }
                 var side = Array.Find(Sides, s => s != Cause.Imperia && mark.StartsWith(Prefix(s), StringComparison.Ordinal));
                 if (side == Cause.None) were[mark] = Cause.Imperia; else were[mark.Substring(Prefix(side).Length)] = side;
@@ -211,6 +214,15 @@ namespace Nostravector
             // Those who joined it earlier have done no harm so far
             var his = save.residents.Where(r => Loyalists.Of(r) == Cause.Catharsis).ToList();
             if (!Loyalists.Turned) save.sworn.Remove(Zark);
+            // Once Chapter IV is over nobody gives them orders, and they lay down their arms
+            if (!Loyalists.Over) save.sworn.Remove(Peace_);
+            else if (!save.sworn.Contains(Peace_))
+            {
+                save.sworn.Add(Peace_);
+                int many = save.residents.Count(r => Loyalists.Of(r) is Cause.Imperia or Cause.Catharsis);
+                if (many > 0) Tell("TERRA IMPERIA AND THE CATHARSIS ARE BEATEN", $"{many} OF YOUR RESIDENTS {(many == 1 ? "LAYS" : "LAY")} DOWN THEIR ARMS");
+            }
+            if (!Loyalists.Turned) { }
             else if (his.Count > 0 && !save.sworn.Contains(Zark))
             {
                 save.sworn.Add(Zark);
@@ -224,9 +236,9 @@ namespace Nostravector
             else if (went != null) Tell("THEY HAVE THOUGHT AGAIN", $"{(went.Count == 1 ? went[0] + " HAS" : went.Count + " HAVE")} LEFT {whom}");
         }
         /// <summary>Kept beside the names once the Catharsis has turned, and before whoever a war with their realm has turned, with what they were.</summary>
-        const string Zark = "zark calls", Wars = "war|";
-        static readonly Cause[] Sides = { Cause.Imperia, Cause.Catharsis, Cause.Sol, Cause.Grek, Cause.Chompy, Cause.Timpur, Cause.Erisian, Cause.Order };
-        static string Prefix(Cause side) => side switch { Cause.Catharsis => "catharsis|", Cause.Sol => "sol|", Cause.Grek => "grek|", Cause.Chompy => "chompy|", Cause.Timpur => "timpur|", Cause.Erisian => "erisian|", Cause.Order => "order|", _ => "" };
+        const string Zark = "zark calls", Peace_ = "peace after", Wars = "war|";
+        static readonly Cause[] Sides = { Cause.Imperia, Cause.Catharsis, Cause.Sol, Cause.Grek, Cause.Chompy, Cause.Timpur, Cause.Erisian, Cause.Order, Cause.Terran };
+        static string Prefix(Cause side) => side switch { Cause.Terran => "terran|", Cause.Catharsis => "catharsis|", Cause.Sol => "sol|", Cause.Grek => "grek|", Cause.Chompy => "chompy|", Cause.Timpur => "timpur|", Cause.Erisian => "erisian|", Cause.Order => "order|", _ => "" };
         static string Mark(string id, Cause side) => Prefix(side) + id;
         static string WarMark(Resident r, Alignment was) => $"{Wars}{(int)was}|{r.id}";
 
@@ -325,7 +337,7 @@ namespace Nostravector
             {
                 Begun();
                 bool soldier = who.who is Stranger;
-                bout.Begin(foe, Holds != null ? $"THEY HOLD THIS WORLD FOR {Holds.ToUpperInvariant()}" : soldier ? "TERRA IMPERIA HAS FOUND YOU" : "SWORN TO " + Loyalists.Called(Side).ToUpperInvariant(), $"{foe.name.ToUpperInvariant()} ATTACKS YOU", true);
+                bout.Begin(foe, Holds != null ? Landed ? $"{Holds.ToUpperInvariant()} CAME FOR THIS WORLD" : $"THEY HOLD THIS WORLD FOR {Holds.ToUpperInvariant()}" : soldier ? "TERRA IMPERIA HAS FOUND YOU" : "SWORN TO " + Loyalists.Called(Side).ToUpperInvariant(), $"{foe.name.ToUpperInvariant()} ATTACKS YOU", true);
                 crowd.Say(who, Loyalists.Shout(Side));
             }
             else if (bout.Join(foe)) crowd.Say(who, Loyalists.Come(Side));

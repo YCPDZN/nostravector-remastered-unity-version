@@ -256,7 +256,7 @@ namespace Nostravector
         Keys Read(float dt)
         {
             var k = new Keys();
-            var keys = Keyboard.current;
+            var keys = Keymap.Current;
             if (keys != null)
             {
                 bool Down(UnityEngine.InputSystem.Controls.KeyControl c) => c.isPressed;
@@ -288,7 +288,7 @@ namespace Nostravector
             var mouse = Mouse.current;
             if (mouse != null && locked)
             {
-                k.turn += mouse.delta.ReadValue() * 0.09f;
+                k.turn += mouse.delta.ReadValue() * 0.09f * GameSettings.MouseTurn;
                 k.fire |= mouse.leftButton.isPressed; k.fired |= mouse.leftButton.wasPressedThisFrame;
                 k.guard |= mouse.rightButton.isPressed;
                 k.rocket |= mouse.rightButton.wasPressedThisFrame; k.pick |= mouse.middleButton.wasPressedThisFrame;
@@ -419,7 +419,7 @@ namespace Nostravector
             else if (talks) keys = default;
             else if (bout.On)
             {
-                if (keys.start || Keyboard.current?.escapeKey.wasPressedThisFrame == true || touch?.Menu.Pressed == true) { pause.Show(); keys = default; }
+                if (keys.start || Keymap.Current?.escapeKey.wasPressedThisFrame == true || touch?.Menu.Pressed == true) { pause.Show(); keys = default; }
                 keys.use = false;
             }
             else if (keys.back && Building) { camping.Cancel(); keys = default; }
