@@ -158,6 +158,8 @@ namespace Nostravector
         public List<Friend> friends = new List<Friend>();
         public Channel channel = new Channel();
         public Journal journal = new Journal();
+        /// <summary>The universal basic income (Income.cs).</summary>
+        public Claim income = new Claim();
 
         public Thread With(string id)
         {

@@ -41,7 +41,7 @@ namespace Nostravector
             texting = new Texting(Resources.Load<TextAsset>("ResidentLines").text, Resources.Load<TextAsset>("PhoneLines").text, save.look.callsign);
             mobile = new PhoneView(root, save.phone, tube, ui.Refocus)
             {
-                People = Contacts, Send = Answer, Cast = () => InSight().ToList(), Spot = Filming, Posted = React, Sounded = Play, Changed = () => Snapshot(), Chapter = () => save.chapter < 3 ? save.chapter : Galaxy.Now
+                People = Contacts, Send = Answer, Cast = () => InSight().ToList(), Spot = Filming, Posted = React, Sounded = Play, Changed = () => Snapshot(), Whose = save, Claimed = back => { contacts = null; Write(Income.Office(save), back); Snapshot(); }, Chapter = () => save.chapter < 3 ? save.chapter : Galaxy.Now
             };
             mobile.Finder = Viewfinder.Begin(view, () => (player.actor.Head.position + new Vector3(0f, 0.1f, 0f), player.heading));
             FilmStage.Open(catalog, LookOf);
@@ -86,6 +86,7 @@ namespace Nostravector
             foreach (var r in save.residents)
                 contacts.Add(new Contact { kind = Contact.Kind.Resident, id = r.id, name = Speech.Name(r.look.callsign), about = lives.Words(r, now), colour = Residents.Colour(r.alignment), who = r, mind = lives.Mind(r) });
             contacts.Add(new Contact { kind = Contact.Kind.Service, id = Network, name = "Nostracom", about = "Your network. You can\u2019t leave.", colour = Palette.Signal });
+            if (Income.Known(save)) contacts.Add(Income.Office(save));
             return contacts;
         }
 
@@ -132,6 +133,7 @@ namespace Nostravector
             string about = Texting.Subject(words);
             switch (who.kind)
             {
+                case Contact.Kind.Service when who.id == Income.Id: Write(who, Income.Reply(save, words)); break;
                 case Contact.Kind.Service:
                     Write(who, texting.Line(Network, words.Trim().Equals("stop", StringComparison.OrdinalIgnoreCase) ? "stop" : about == "help" ? "help" : "other"));
                     break;
@@ -207,7 +209,7 @@ namespace Nostravector
         {
             long now = DateTime.UtcNow.Ticks;
             // Whoever gets no answer stops trying.
-            var people = Contacts().Where(c => !c.gone && !(c.who != null && (Helps(c.who) || Follows(c.who))) && save.phone.With(c.id).Unread(now) < 2).ToList();
+            var people = Contacts().Where(c => !c.gone && !(c.who != null && (Helps(c.who) || Follows(c.who))) && save.phone.With(c.id).Unread(now) < 2 && c.id != Income.Id).ToList();
             if (people.Count == 0) return;
             var mates = people.Where(c => c.kind == Contact.Kind.Companion).ToList();
             var others = people.Where(c => c.who != null).ToList();
@@ -275,11 +277,21 @@ namespace Nostravector
                 foreach (string line in texting.All("service.first")) Write(from, line);
                 tidings.Enqueue(("THERE IS A NOSTRAPHONE IN YOUR SUIT", Mobile.On ? "TAP PHONE" : "PRESS P"));
             }
+            if (peace || mobile.Open) Benefits(dt);
             if ((peace || mobile.Open) && !escape.Quiet && (writeIn -= dt) <= 0f) { writeIn = Random.Range(Seldom, Often); if (save.phone.begun) Unasked(); }
             if ((ringIn -= dt) > 0f) return;
             ringIn = 0.3f;
             Arrive();
             if ((prizeIn -= 0.3f) <= 0f) { prizeIn = 3f; Fame(); }
+        }
+
+        /// <summary>The universal basic income (Phone/Income.cs).</summary>
+        void Benefits(float dt)
+        {
+            int came = Income.Tick(save, dt, out string letter);
+            if (letter != null) { contacts = null; Write(Income.Office(save), letter); }
+            if (came > 0) ui.Gain($"Basic income  \u00b7  +{came:N0} credits");
+            if (came > 0 || letter != null) Snapshot();
         }
 
         /// <summary>Messages whose time has come.</summary>
@@ -295,7 +307,7 @@ namespace Nostravector
                     if (who == null || who.gone) { t.readAt = Math.Max(t.readAt, m.at); continue; }
                     rang = true;
                     if (mobile.Reading == t.id) continue;
-                    if (mobile.Open) mobile.Drop(who.name, m.words, who.colour, who.kind == Contact.Kind.Service ? "mast" : null, t.id);
+                    if (mobile.Open) mobile.Drop(who.name, m.words, who.colour, who.kind == Contact.Kind.Service ? PhoneView.Sign(who.id) : null, t.id);
                     else ui.Gain($"{who.name}: {(m.words.Length > 70 ? m.words.Substring(0, 68).TrimEnd() + "\u2026" : m.words).Replace("<", "")}");
                 }
             heard = now;

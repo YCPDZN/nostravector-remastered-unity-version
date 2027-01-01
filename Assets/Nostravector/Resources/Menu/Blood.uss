@@ -1333,6 +1333,19 @@
     border-color: rgb(190, 77, 69);
 }
 
+.blood .wide--calm {
+    color: rgb(252, 91, 79);
+    background-color: rgba(204, 46, 37, 0.16);
+}
+
+.blood .wide--calm:hover {
+    background-color: rgba(204, 46, 37, 0.28);
+}
+
+.blood .income__value {
+    color: rgb(255, 191, 182);
+}
+
 .blood .leaf__title {
     color: rgb(255, 191, 182);
 }

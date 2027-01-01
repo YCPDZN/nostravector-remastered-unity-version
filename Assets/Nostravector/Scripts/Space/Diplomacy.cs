@@ -244,7 +244,7 @@ namespace Nostravector
         bool Lives(Faction f) => f != null && f.Lives(Chapter, save.station);
 
         public string Realm => Named(save);
-        static string Named(ExpeditionSave save) => string.IsNullOrEmpty(save.space?.state?.realm) ? "The Wanderer\u2019s Dominion" : save.space.state.realm;
+        internal static string Named(ExpeditionSave save) => string.IsNullOrEmpty(save.space?.state?.realm) ? "The Wanderer\u2019s Dominion" : save.space.state.realm;
         /// <summary>A name that can stand in a flag.</summary>
         static string Clean(string name) => string.Join(" ", (name ?? "").Split(new[] { ' ', '\u00b7' }, StringSplitOptions.RemoveEmptyEntries));
         public void Rename(string realm) { State.realm = Clean(realm); Fly(save); }

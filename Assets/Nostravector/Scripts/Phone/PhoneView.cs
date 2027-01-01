@@ -15,7 +15,7 @@ namespace Nostravector
     /// </summary>
     public partial class PhoneView
     {
-        enum Page { Home, People, Chat, Pages, Entry, Album, Photo, Finder, Stars, Tube, Watch, Channel, Other, Create, Record }
+        enum Page { Home, People, Chat, Pages, Entry, Album, Photo, Finder, Stars, Income, Tube, Watch, Channel, Other, Create, Record }
 
         class Stop
         {
@@ -236,6 +236,7 @@ namespace Nostravector
                 case Page.Photo: OnePhoto(); break;
                 case Page.Finder: TakePicture(); break;
                 case Page.Stars: Stars(); break;
+                case Page.Income: Benefits(); break;
                 case Page.Create: Create(); break;
                 case Page.Record: Record(); break;
             }
@@ -382,12 +383,14 @@ namespace Nostravector
             App(apps, "camera", "Camera", "app--camera", () => Go(new Stop { page = Page.Create }));
             App(apps, "book", "Journal", "app--journal", () => Go(new Stop { page = Page.Pages }));
             App(apps, "spiral", "Star map", "app--stars", () => Go(new Stop { page = Page.Stars }));
+            var income = IncomeKey();
             // On a small screen four cards are more than fit, so there they scroll.
             VisualElement news = Mobile.On ? Scroll("home__news") : Box("home__news");
             if (!Mobile.On) page.Add(news);
             string before = null;
             refresh = () =>
             {
+                income();
                 var now = DateTime.Now;
                 big.text = now.ToString("HH:mm", CultureInfo.InvariantCulture);
                 day.text = now.ToString("dddd d MMMM", CultureInfo.InvariantCulture);
@@ -446,7 +449,9 @@ namespace Nostravector
 
         // ------------------------------------------------------------ messages
 
-        static VisualElement Face(Contact who, string style = "") => new Avatar(who.name, who.colour, style, who.kind == Contact.Kind.Service ? "mast" : null);
+        static VisualElement Face(Contact who, string style = "") => new Avatar(who.name, who.colour, style, who.kind == Contact.Kind.Service ? Sign(who.id) : null);
+        /// <summary>What a service has in the place of a face.</summary>
+        public static string Sign(string id) => id == Nostravector.Income.Id ? "coin" : "mast";
 
         void Contacts()
         {

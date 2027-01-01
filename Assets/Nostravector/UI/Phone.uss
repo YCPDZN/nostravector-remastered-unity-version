@@ -1382,6 +1382,39 @@
 .record__star.is-bad { background-color: rgb(200, 70, 62); border-color: rgb(200, 70, 62); }
 
 /* ---------- the journal */
+/* The universal basic income */
+.phone__page > .wide--income {
+    margin: 30px 24px 0 24px;
+}
+
+.phone__page > .wide--foot {
+    margin: 10px 18px 12px 18px;
+}
+
+.wide--income {
+    background-color: rgb(46, 118, 92);
+}
+
+.wide--income:hover {
+    background-color: rgb(62, 146, 104);
+}
+
+.wide--calm {
+    color: var(--silver);
+    background-color: rgba(127, 151, 200, 0.16);
+}
+
+.wide--calm:hover {
+    background-color: rgba(127, 151, 200, 0.28);
+}
+
+.income__value {
+    margin: 0 6px 4px 6px;
+    font-size: 20px;
+    white-space: normal;
+    color: var(--frost);
+}
+
 .wide--ink {
     background-color: rgb(150, 104, 66);
 }

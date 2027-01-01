@@ -125,6 +125,7 @@ namespace Nostravector
                     p.BeginPath(); p.Arc(At(12f, 8f), 5f * size, -45f, 45f); p.Stroke(); p.BeginPath(); p.Arc(At(12f, 8f), 5f * size, 135f, 225f); p.Stroke();
                     p.BeginPath(); p.Arc(At(12f, 8f), 8.6f * size, -40f, 40f); p.Stroke(); p.BeginPath(); p.Arc(At(12f, 8f), 8.6f * size, 140f, 220f); p.Stroke();
                     break;
+                case "coin": Ring(12f, 12f, 9f, false); Path(false, false, 9.2f, 15.6f, 9.2f, 8.4f, 14.8f, 15.6f, 14.8f, 8.4f); break;
                 case "phone": Round(6.5f, 2.5f, 11f, 19f, 2.5f, false); Path(false, false, 10.8f, 18.3f, 13.2f, 18.3f); break;
                 case "penguin":
                     // The prize: a small bird on a stand.
