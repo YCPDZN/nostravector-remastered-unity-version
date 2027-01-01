@@ -128,6 +128,8 @@ namespace Nostravector
         /// <summary>From the film, or a save: in the door of the hall, with everybody they have.</summary>
         void Comes_up()
         {
+            // Whatever they stood in before would stay standing in the middle of the needle
+            if (cave != null) Crumble(); else if (inside != null) Empty();
             space.ground = new Grounded();
             space.docked = false;
             Arrive(false);
