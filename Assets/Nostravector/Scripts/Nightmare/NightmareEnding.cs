@@ -251,17 +251,18 @@ namespace Nostravector
                 float tall = p.actor.Body.Height * p.actor.transform.localScale.y, beat_ = 0.85f + 0.15f * Mathf.Sin(Time.time * 6f + p.seed);
                 a.glow.Around(p.actor.ground + Vector3.up * (tall * 0.55f) - p.actor.transform.forward * 0.8f, tall * (p.role.shade ? 2.1f : 1.5f), (p.role.shade ? 1.1f : 0.34f) * beat_);
             }
-            if (night)
+            if (night && mood != null)
             {
                 strobe = Mathf.MoveTowards(strobe, UnityEngine.Random.value < 0.06f ? 0f : 1f, dt * 9f);
                 var red_ = new Color(1f, 0.07f, 0.05f);
-                key.color = Color.Lerp(key.color, red_, 0.9f); key.intensity *= 0.10f + 0.30f * strobe;
+                key.color = Color.Lerp(mood.key, red_, 0.9f); key.intensity = mood.power * (0.10f + 0.30f * strobe);
                 rim.color = other.color = red_;
                 fill.color = new Color(1f, 0.30f, 0.24f); fill.intensity *= (0.22f + 0.5f * strobe) * (0.8f + 0.2f * Calm);
                 grade.saturation.Override(-28f); grade.contrast.Override(38f);
                 edge.intensity.Override(Mathf.Min(1f, edge.intensity.value + 0.14f));
             }
-            else if (Ending_) { grade.saturation.Override(file.faded); grade.contrast.Override(24f); }
+            else if (showing == EndingDark && mood != null && magic == null) { key.color = mood.key; key.intensity = mood.power; rim.color = mood.rim; other.color = mood.other; }
+            if (!night && Ending_) { grade.saturation.Override(file.faded); grade.contrast.Override(24f); }
             dims = Mathf.MoveTowards(dims, dimsTo, dt * 0.16f);
             if (dims <= 0f) return;
             edge.intensity.Override(Mathf.Min(1f, edge.intensity.value + 0.6f * dims));

@@ -2,7 +2,7 @@
 
 Written on 27 December 2026, and kept up to date part by part.
 
-Every part is done, with the endings (15) as the last one. What is left are changes the user wants, and the recordings of the last words on the bad road. A second keyword, ORIONTAUGHTME, is for the rifle (`ORIONTAUGHTME.md`).
+Every part is done, with the endings (15) as the last one. The good ending has a version for a villain (`Space/SpaceCrown.cs`): the leaders die, the companions do not, and the player takes all their lands. The 44 last words on the bad road (`Falls_…` in `CaraxTower.cs`) are not recorded. What is left are changes the user wants, and the recordings of the last words on the bad road. A second keyword, ORIONTAUGHTME, is for the rifle (`ORIONTAUGHTME.md`).
 
 ## What the user has said
 
