@@ -745,7 +745,7 @@ namespace Nostravector
                 return;
             }
             if (draft == Draft.NewWanderer) save.Play(new Wanderer { id = Person.NewId(), look = creator.Finish() });
-            else save = new ExpeditionSave { look = creator.Finish(), difficulty = creator.Difficulty };
+            else { save = new ExpeditionSave { look = creator.Finish(), difficulty = creator.Difficulty }; SaveSystem.Inherits(save); }
             SaveSystem.Write(save);
             ReturnToRidge();
         }

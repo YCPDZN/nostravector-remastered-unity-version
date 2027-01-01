@@ -84,6 +84,7 @@ namespace Nostravector.EditorTools
         [UnityEditor.MenuItem(Path_ + "The cutscene before Carax, good road", false, 80)] static void CaraxGood() => Road("good");
         [UnityEditor.MenuItem(Path_ + "The cutscene before Carax, neutral road", false, 81)] static void CaraxNeutral() => Road("neutral");
         [UnityEditor.MenuItem(Path_ + "The cutscene before Carax, bad road", false, 82)] static void CaraxBad() => Road("bad");
+        [UnityEditor.MenuItem(Path_ + "The cutscene before Carax, with Orion beside Zark and Thomas", false, 83)] static void CaraxBeside() { UnityEditor.SessionState.SetBool(NightmareDirector.PreviewFallen, true); Road("neutral"); }
         [UnityEditor.MenuItem(Path_ + "Carax, the avenue", false, 100)] static void CaraxAvenue() => Watch("plansiegecarax0");
         [UnityEditor.MenuItem(Path_ + "Carax, floor 1, your residents", false, 101)] static void CaraxOne() => Watch("plansiegecarax1");
         [UnityEditor.MenuItem(Path_ + "Carax, floor 2, Taravesh", false, 102)] static void CaraxTwo() => Watch("plansiegecarax2");
@@ -93,6 +94,11 @@ namespace Nostravector.EditorTools
         [UnityEditor.MenuItem(Path_ + "Carax, floor 4, Hawthorne and Orion together", false, 105)] static void CaraxOrion() => Watch("plansiegecarax4orion");
         [UnityEditor.MenuItem(Path_ + "Carax, floor 5, Lord Zark", false, 106)] static void CaraxFive() => Watch("plansiegecarax5");
         [UnityEditor.MenuItem(Path_ + "Carax, when it is over", false, 107)] static void CaraxOver() => Watch("plansiegecarax6");
+        static void Ending(string film, bool evil = false) { UnityEditor.SessionState.SetBool(NightmareDirector.PreviewEvil, evil); SpacePreview.Roll(film); }
+        [UnityEditor.MenuItem(Path_ + "The good ending", false, 120)] static void EndsGood() => Ending(NightmareDirector.EndingGood);
+        [UnityEditor.MenuItem(Path_ + "The neutral ending", false, 121)] static void EndsNeutral() => Ending(NightmareDirector.EndingNeutral);
+        [UnityEditor.MenuItem(Path_ + "The neutral ending, for a villain", false, 122)] static void EndsNeutralEvil() => Ending(NightmareDirector.EndingNeutral, true);
+        [UnityEditor.MenuItem(Path_ + "The bad ending (erases nothing)", false, 123)] static void EndsBad() => Ending(NightmareDirector.EndingBad);
         [UnityEditor.MenuItem(Path_ + "Carax, the Bastion in the city, open", false, 108)] static void CaraxCity() => Watch("plansiegecarax7");
         static void Tries(int trial)
         {

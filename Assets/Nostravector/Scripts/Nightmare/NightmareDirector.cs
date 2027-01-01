@@ -210,7 +210,9 @@ namespace Nostravector
             if (file == null) { Leave(); return; }
             if (save.station?.nyrexia == true) file.Spares(Fate.Nyrexia);
             // What Orion Mascar says about Malia de Toro depends on whether she lives
-            file.Needs(id => showing == ToCarax ? id == "orion.taken" ? fallen : Along_(id, fallen) : id == "orion.taken" ? fallen : save.party?.Exists(c => c.id == id) == true || rehearsal || Cutscenes.On && save.station?.company.Contains(id) == true);
+            file.Needs(id => Ending_ ? Ends_(id) : showing == ToCarax ? id == "orion.taken" ? fallen : Along_(id, fallen) : id == "orion.taken" ? fallen : save.party?.Exists(c => c.id == id) == true || rehearsal || Cutscenes.On && save.station?.company.Contains(id) == true);
+            CompanionFile.Kept = save;
+            Gathers_crew();
             if (showing == Grief) file.Spares(save.station?.chosenBadly.Contains(Fate.Malia) == true ? "malia.dead" : "malia.lives");
             Tells_two_years();
 
@@ -247,7 +249,7 @@ namespace Nostravector
             blood = Blood.Begin(_ => 0f);
             green = Motes.Begin(transform, Fire, 420, "Green fire");
             crimson = Motes.Begin(transform, Falling, 260, "Red fire");
-            if (Array.Exists(file.shots, s => Array.Exists(s.acts, a => a.act == "bolt" || a.act == "beam" || a.act == "light" || a.then == "guard")))
+            if (Ending_ || Array.Exists(file.shots, s => Array.Exists(s.acts, a => a.act == "bolt" || a.act == "beam" || a.act == "light" || a.then == "guard")))
             {
                 gold = Motes.Begin(transform, NightmareMagic.Light_, 460, "Sparks of light");
                 violet = Motes.Begin(transform, NightmareMagic.Dark, 460, "Sparks of dark");
@@ -294,7 +296,16 @@ namespace Nostravector
         {
             if (role.voice) { heard[role.id] = role.who; if (role.mouth.Length > 0) mouths[role.id] = role.mouth; return; }
             PrologueActor actor;
-            if (role.brennan) actor = JamesMeeting.SilasBrennan(catalog, transform);
+            if (role.companion.Length > 0)
+            {
+                // Somebody without a body here is left out, and the rest goes on without them
+                var known = CompanionFile.Get(role.companion);
+                var look = known?.Look(catalog);
+                if (look == null) return;
+                actor = PrologueActor.Cast(known.name, look, catalog, transform);
+                if (string.IsNullOrEmpty(role.arms)) role.arms = known.arms ?? "";
+            }
+            else if (role.brennan) actor = JamesMeeting.SilasBrennan(catalog, transform);
             else if (role.self) actor = PrologueActor.Cast(role.id, save.look, catalog, transform);
             else if (role.model.Length > 0)
             {
@@ -454,6 +465,7 @@ namespace Nostravector
 
         void Finish()
         {
+            if (Ended()) return;
             if (!rehearsal)
             {
                 if (showing == Trial) save.station.tried = true;
@@ -1687,6 +1699,7 @@ namespace Nostravector
             split.intensity.Override(Mathf.Clamp01(0.08f + 0.18f * beat + jolt * 0.7f) * Calm);
             camera_?.Invoke(dt);
             Grasped(dt);
+            Dimming(dt);
         }
 
         void Glide(Vector3 from, Vector3 to, Vector3 at, float angle, float seconds, Vector3? atLast = null, Part along = null, bool rides = false)

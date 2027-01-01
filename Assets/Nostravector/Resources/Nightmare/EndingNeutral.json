@@ -1,0 +1,2387 @@
+{
+ "plain": true,
+ "gentle": true,
+ "ink": "#E0281C",
+ "flare": "#FF2A12",
+ "tint": "#FFE0CE",
+ "faded": 6,
+ "pulse": 0,
+ "haze": 0.3,
+ "song": "",
+ "lit": "#FFD27A",
+ "dim": "#FF3A22",
+ "cast": [
+  {
+   "id": "zark",
+   "who": "LORD ZARK",
+   "file": "zark",
+   "size": 1.35,
+   "arms": "weapon.sword.obsidian",
+   "edge": "#FF3A22",
+   "dark": true
+  },
+  {
+   "id": "you",
+   "self": true,
+   "arms": "weapon.sword.metal"
+  },
+  {
+   "id": "arch",
+   "who": "ARCHAMUS",
+   "file": "archamus",
+   "arms": "weapon.sword.gold",
+   "edge": "#FFD27A"
+  },
+  {
+   "id": "hak",
+   "who": "HAK CHOMPJAK V",
+   "file": "hak"
+  },
+  {
+   "id": "vis",
+   "who": "VISHARA ERISCONOS",
+   "file": "vishara"
+  },
+  {
+   "id": "dar",
+   "who": "DARIUS ANCIN",
+   "file": "darius"
+  },
+  {
+   "id": "amg",
+   "who": "AM-GREK",
+   "file": "am-grek"
+  },
+  {
+   "id": "tim",
+   "who": "TIMPUR IV",
+   "file": "timpur"
+  },
+  {
+   "id": "ari",
+   "companion": "arixal",
+   "who": "ARIXAL"
+  },
+  {
+   "id": "kiv",
+   "companion": "kiv",
+   "spare": true
+  },
+  {
+   "id": "zhar",
+   "companion": "zhar",
+   "spare": true
+  },
+  {
+   "id": "ulma",
+   "companion": "ulma",
+   "spare": true
+  }
+ ],
+ "shots": [
+  {
+   "set": "zarkthrone",
+   "from": [
+    0,
+    7.6,
+    15.5
+   ],
+   "to": [
+    0,
+    4.6,
+    11.5
+   ],
+   "at": [
+    0,
+    1.9,
+    -2
+   ],
+   "angle": 50,
+   "place": [
+    {
+     "id": "zark",
+     "x": 0,
+     "z": 0,
+     "yaw": 0,
+     "pose": "kneel",
+     "hunch": 6
+    },
+    {
+     "id": "you",
+     "x": 0,
+     "z": 6,
+     "yaw": 180
+    },
+    {
+     "id": "@crew",
+     "x": 0,
+     "z": 0,
+     "yaw": 0
+    }
+   ],
+   "seconds": 4.8,
+   "acts": [
+    {
+     "line": 0,
+     "at": 0,
+     "act": "song",
+     "whom": "Carax/Final"
+    },
+    {
+     "line": 0,
+     "at": 0.1,
+     "act": "heart",
+     "seconds": 0.8
+    }
+   ],
+   "small": "CARAX",
+   "big": "THE THRONE ROOM"
+  },
+  {
+   "set": "zarkthrone",
+   "from": [
+    4.4,
+    1.1,
+    5.2
+   ],
+   "to": [
+    3.0,
+    1.5,
+    4.2
+   ],
+   "at": [
+    0,
+    1.9,
+    0.3
+   ],
+   "angle": 44,
+   "place": [
+    {
+     "id": "zark",
+     "x": 0,
+     "z": 0,
+     "yaw": 0,
+     "pose": "kneel",
+     "hunch": 8,
+     "pitch": 8
+    }
+   ],
+   "seconds": 3.4,
+   "acts": [
+    {
+     "line": 0,
+     "at": 0.3,
+     "act": "gasp",
+     "seconds": 0.6
+    },
+    {
+     "line": 0,
+     "at": 0.1,
+     "act": "heart",
+     "seconds": 0.8
+    }
+   ]
+  },
+  {
+   "set": "zarkthrone",
+   "from": [
+    1.5,
+    1.2,
+    3.3
+   ],
+   "to": [
+    1.1,
+    1.35,
+    2.7
+   ],
+   "at": [
+    0,
+    2.0,
+    0.2
+   ],
+   "angle": 38,
+   "place": [
+    {
+     "id": "zark",
+     "x": 0,
+     "z": 0,
+     "yaw": 0,
+     "pose": "kneel",
+     "hunch": 4
+    }
+   ],
+   "lines": [
+    {
+     "who": "zark",
+     "text": "You think this is victory? You have broken a body, wanderer. Nothing more.",
+     "clip": "Carax/EndNeutral_1",
+     "pause": 0.5
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0.1,
+     "act": "laugh",
+     "who": "zark",
+     "seconds": 1.2,
+     "after": true
+    }
+   ],
+   "only": "fair"
+  },
+  {
+   "set": "zarkthrone",
+   "from": [
+    1.5,
+    1.2,
+    3.3
+   ],
+   "to": [
+    1.1,
+    1.35,
+    2.7
+   ],
+   "at": [
+    0,
+    2.0,
+    0.2
+   ],
+   "angle": 38,
+   "place": [
+    {
+     "id": "zark",
+     "x": 0,
+     "z": 0,
+     "yaw": 0,
+     "pose": "kneel",
+     "hunch": 4
+    }
+   ],
+   "lines": [
+    {
+     "who": "zark",
+     "text": "Look at you. You did not climb my tower to save anyone, wanderer. You came for my throne.",
+     "clip": "Carax/EndNeutralEvil_1",
+     "pause": 0.5
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0.1,
+     "act": "laugh",
+     "who": "zark",
+     "seconds": 1.2,
+     "after": true
+    }
+   ],
+   "only": "evil"
+  },
+  {
+   "set": "zarkthrone",
+   "from": [
+    4.6,
+    0.9,
+    10.6
+   ],
+   "to": [
+    3.6,
+    1.3,
+    9.2
+   ],
+   "at": [
+    0,
+    2.5,
+    3.0
+   ],
+   "angle": 54,
+   "place": [
+    {
+     "id": "zark",
+     "x": 0,
+     "z": -1.8,
+     "yaw": 0,
+     "pose": "kneel"
+    },
+    {
+     "id": "arch",
+     "x": 0,
+     "z": 3.2,
+     "yaw": 180,
+     "pose": "sky"
+    },
+    {
+     "id": "hak",
+     "x": 3.5,
+     "z": 6.2,
+     "yaw": -150.6
+    },
+    {
+     "id": "vis",
+     "x": -3.5,
+     "z": 6.2,
+     "yaw": 150.6
+    },
+    {
+     "id": "dar",
+     "x": 4.75,
+     "z": 5.5,
+     "yaw": -139.2
+    },
+    {
+     "id": "amg",
+     "x": -4.75,
+     "z": 5.5,
+     "yaw": 139.2
+    },
+    {
+     "id": "ari",
+     "x": 2.3,
+     "z": 7.0,
+     "yaw": -161.8
+    },
+    {
+     "id": "tim",
+     "x": -2.3,
+     "z": 7.0,
+     "yaw": 161.8
+    },
+    {
+     "id": "kiv",
+     "x": 5.9,
+     "z": 6.4,
+     "yaw": -137.3
+    },
+    {
+     "id": "zhar",
+     "x": -5.9,
+     "z": 6.4,
+     "yaw": 137.3
+    },
+    {
+     "id": "ulma",
+     "x": 6.9,
+     "z": 5.4,
+     "yaw": -128.0
+    },
+    {
+     "id": "you",
+     "x": 0,
+     "z": 7.0,
+     "yaw": 180
+    },
+    {
+     "id": "@crew",
+     "x": 0,
+     "z": 0,
+     "yaw": 0
+    }
+   ],
+   "seconds": 4.2,
+   "acts": [
+    {
+     "line": 0,
+     "at": 0.6,
+     "act": "land",
+     "who": "arch"
+    },
+    {
+     "line": 0,
+     "at": 1.0,
+     "act": "light",
+     "who": "arch"
+    }
+   ]
+  },
+  {
+   "set": "zarkthrone",
+   "from": [
+    1.3,
+    2.3,
+    0.7
+   ],
+   "to": [
+    1.05,
+    2.35,
+    1.0
+   ],
+   "at": [
+    0,
+    2.72,
+    3.2
+   ],
+   "angle": 40,
+   "place": [
+    {
+     "id": "zark",
+     "x": 0,
+     "z": -1.8,
+     "yaw": 0,
+     "pose": "kneel"
+    },
+    {
+     "id": "arch",
+     "x": 0,
+     "z": 3.2,
+     "yaw": 180,
+     "pitch": 10
+    },
+    {
+     "id": "hak",
+     "x": 3.5,
+     "z": 6.2,
+     "yaw": -150.6
+    },
+    {
+     "id": "vis",
+     "x": -3.5,
+     "z": 6.2,
+     "yaw": 150.6
+    },
+    {
+     "id": "dar",
+     "x": 4.75,
+     "z": 5.5,
+     "yaw": -139.2
+    },
+    {
+     "id": "amg",
+     "x": -4.75,
+     "z": 5.5,
+     "yaw": 139.2
+    },
+    {
+     "id": "ari",
+     "x": 2.3,
+     "z": 7.0,
+     "yaw": -161.8
+    },
+    {
+     "id": "tim",
+     "x": -2.3,
+     "z": 7.0,
+     "yaw": 161.8
+    },
+    {
+     "id": "kiv",
+     "x": 5.9,
+     "z": 6.4,
+     "yaw": -137.3
+    },
+    {
+     "id": "zhar",
+     "x": -5.9,
+     "z": 6.4,
+     "yaw": 137.3
+    },
+    {
+     "id": "ulma",
+     "x": 6.9,
+     "z": 5.4,
+     "yaw": -128.0
+    },
+    {
+     "id": "you",
+     "x": 0,
+     "z": 7.0,
+     "yaw": 180
+    },
+    {
+     "id": "@crew",
+     "x": 0,
+     "z": 0,
+     "yaw": 0
+    }
+   ],
+   "lines": [
+    {
+     "who": "arch",
+     "text": "Enough, Zark. It is over. Kneel, and let it end here.",
+     "clip": "Carax/EndNeutral_2",
+     "pause": 0.5
+    }
+   ],
+   "only": "fair",
+   "light": "arch"
+  },
+  {
+   "set": "zarkthrone",
+   "from": [
+    1.3,
+    2.3,
+    0.7
+   ],
+   "to": [
+    1.05,
+    2.35,
+    1.0
+   ],
+   "at": [
+    0,
+    2.72,
+    3.2
+   ],
+   "angle": 40,
+   "place": [
+    {
+     "id": "zark",
+     "x": 0,
+     "z": -1.8,
+     "yaw": 0,
+     "pose": "kneel"
+    },
+    {
+     "id": "arch",
+     "x": 0,
+     "z": 3.2,
+     "yaw": 180,
+     "pitch": 10
+    },
+    {
+     "id": "hak",
+     "x": 3.5,
+     "z": 6.2,
+     "yaw": -150.6
+    },
+    {
+     "id": "vis",
+     "x": -3.5,
+     "z": 6.2,
+     "yaw": 150.6
+    },
+    {
+     "id": "dar",
+     "x": 4.75,
+     "z": 5.5,
+     "yaw": -139.2
+    },
+    {
+     "id": "amg",
+     "x": -4.75,
+     "z": 5.5,
+     "yaw": 139.2
+    },
+    {
+     "id": "ari",
+     "x": 2.3,
+     "z": 7.0,
+     "yaw": -161.8
+    },
+    {
+     "id": "tim",
+     "x": -2.3,
+     "z": 7.0,
+     "yaw": 161.8
+    },
+    {
+     "id": "kiv",
+     "x": 5.9,
+     "z": 6.4,
+     "yaw": -137.3
+    },
+    {
+     "id": "zhar",
+     "x": -5.9,
+     "z": 6.4,
+     "yaw": 137.3
+    },
+    {
+     "id": "ulma",
+     "x": 6.9,
+     "z": 5.4,
+     "yaw": -128.0
+    },
+    {
+     "id": "you",
+     "x": 0,
+     "z": 7.0,
+     "yaw": 180
+    },
+    {
+     "id": "@crew",
+     "x": 0,
+     "z": 0,
+     "yaw": 0
+    }
+   ],
+   "lines": [
+    {
+     "who": "arch",
+     "text": "Step away from him, wanderer. Whatever you meant to do next, do not.",
+     "clip": "Carax/EndNeutralEvil_2",
+     "pause": 0.5
+    }
+   ],
+   "only": "evil",
+   "light": "arch"
+  },
+  {
+   "set": "zarkthrone",
+   "from": [
+    -3.4,
+    0.55,
+    2.6
+   ],
+   "to": [
+    -2.5,
+    0.8,
+    1.9
+   ],
+   "at": [
+    0,
+    2.3,
+    -1.8
+   ],
+   "angle": 50,
+   "place": [
+    {
+     "id": "zark",
+     "x": 0,
+     "z": -1.8,
+     "yaw": 0,
+     "pose": "kneel"
+    },
+    {
+     "id": "arch",
+     "x": 0,
+     "z": 3.2,
+     "yaw": 180
+    }
+   ],
+   "seconds": 3.0,
+   "acts": [
+    {
+     "line": 0,
+     "at": 0.35,
+     "act": "rise",
+     "who": "zark"
+    },
+    {
+     "line": 0,
+     "at": 1.5,
+     "act": "boom"
+    },
+    {
+     "line": 0,
+     "at": 1.55,
+     "act": "ready",
+     "who": "zark"
+    }
+   ]
+  },
+  {
+   "set": "zarkthrone",
+   "from": [
+    1.25,
+    2.4,
+    1.5
+   ],
+   "to": [
+    0.95,
+    2.5,
+    1.1
+   ],
+   "at": [
+    0,
+    2.95,
+    -1.6
+   ],
+   "angle": 38,
+   "place": [
+    {
+     "id": "zark",
+     "x": 0,
+     "z": -1.8,
+     "yaw": 0
+    },
+    {
+     "id": "arch",
+     "x": 0,
+     "z": 3.2,
+     "yaw": 180
+    }
+   ],
+   "lines": [
+    {
+     "who": "zark",
+     "text": "Archamus. I wondered how long you would hide in the sky and let them bleed for you.",
+     "clip": "Carax/EndNeutral_3",
+     "pause": 0.5
+    }
+   ],
+   "only": "fair"
+  },
+  {
+   "set": "zarkthrone",
+   "from": [
+    1.25,
+    2.4,
+    1.5
+   ],
+   "to": [
+    0.95,
+    2.5,
+    1.1
+   ],
+   "at": [
+    0,
+    2.95,
+    -1.6
+   ],
+   "angle": 38,
+   "place": [
+    {
+     "id": "zark",
+     "x": 0,
+     "z": -1.8,
+     "yaw": 0
+    },
+    {
+     "id": "arch",
+     "x": 0,
+     "z": 3.2,
+     "yaw": 180
+    }
+   ],
+   "lines": [
+    {
+     "who": "zark",
+     "text": "Archamus. You came down from your light to save me from your own champion? How the stars have turned.",
+     "clip": "Carax/EndNeutralEvil_3",
+     "pause": 0.5
+    }
+   ],
+   "only": "evil"
+  },
+  {
+   "set": "zarkthrone",
+   "from": [
+    -1.25,
+    2.35,
+    1.0
+   ],
+   "to": [
+    -1.0,
+    2.4,
+    1.25
+   ],
+   "at": [
+    0,
+    2.72,
+    3.2
+   ],
+   "angle": 38,
+   "place": [
+    {
+     "id": "zark",
+     "x": 0,
+     "z": -1.8,
+     "yaw": 0
+    },
+    {
+     "id": "arch",
+     "x": 0,
+     "z": 3.2,
+     "yaw": 180
+    },
+    {
+     "id": "hak",
+     "x": 3.5,
+     "z": 6.2,
+     "yaw": -150.6
+    },
+    {
+     "id": "vis",
+     "x": -3.5,
+     "z": 6.2,
+     "yaw": 150.6
+    },
+    {
+     "id": "dar",
+     "x": 4.75,
+     "z": 5.5,
+     "yaw": -139.2
+    },
+    {
+     "id": "amg",
+     "x": -4.75,
+     "z": 5.5,
+     "yaw": 139.2
+    },
+    {
+     "id": "ari",
+     "x": 2.3,
+     "z": 7.0,
+     "yaw": -161.8
+    },
+    {
+     "id": "tim",
+     "x": -2.3,
+     "z": 7.0,
+     "yaw": 161.8
+    },
+    {
+     "id": "kiv",
+     "x": 5.9,
+     "z": 6.4,
+     "yaw": -137.3
+    },
+    {
+     "id": "zhar",
+     "x": -5.9,
+     "z": 6.4,
+     "yaw": 137.3
+    },
+    {
+     "id": "ulma",
+     "x": 6.9,
+     "z": 5.4,
+     "yaw": -128.0
+    },
+    {
+     "id": "you",
+     "x": 0,
+     "z": 7.0,
+     "yaw": 180
+    },
+    {
+     "id": "@crew",
+     "x": 0,
+     "z": 0,
+     "yaw": 0
+    }
+   ],
+   "lines": [
+    {
+     "who": "arch",
+     "text": "I never hid. I waited for them to need me. They need me now.",
+     "clip": "Carax/EndNeutral_4",
+     "pause": 0.5
+    }
+   ],
+   "only": "fair"
+  },
+  {
+   "set": "zarkthrone",
+   "from": [
+    -1.25,
+    2.35,
+    1.0
+   ],
+   "to": [
+    -1.0,
+    2.4,
+    1.25
+   ],
+   "at": [
+    0,
+    2.72,
+    3.2
+   ],
+   "angle": 38,
+   "place": [
+    {
+     "id": "zark",
+     "x": 0,
+     "z": -1.8,
+     "yaw": 0
+    },
+    {
+     "id": "arch",
+     "x": 0,
+     "z": 3.2,
+     "yaw": 180
+    },
+    {
+     "id": "hak",
+     "x": 3.5,
+     "z": 6.2,
+     "yaw": -150.6
+    },
+    {
+     "id": "vis",
+     "x": -3.5,
+     "z": 6.2,
+     "yaw": 150.6
+    },
+    {
+     "id": "dar",
+     "x": 4.75,
+     "z": 5.5,
+     "yaw": -139.2
+    },
+    {
+     "id": "amg",
+     "x": -4.75,
+     "z": 5.5,
+     "yaw": 139.2
+    },
+    {
+     "id": "ari",
+     "x": 2.3,
+     "z": 7.0,
+     "yaw": -161.8
+    },
+    {
+     "id": "tim",
+     "x": -2.3,
+     "z": 7.0,
+     "yaw": 161.8
+    },
+    {
+     "id": "kiv",
+     "x": 5.9,
+     "z": 6.4,
+     "yaw": -137.3
+    },
+    {
+     "id": "zhar",
+     "x": -5.9,
+     "z": 6.4,
+     "yaw": 137.3
+    },
+    {
+     "id": "ulma",
+     "x": 6.9,
+     "z": 5.4,
+     "yaw": -128.0
+    },
+    {
+     "id": "you",
+     "x": 0,
+     "z": 7.0,
+     "yaw": 180
+    },
+    {
+     "id": "@crew",
+     "x": 0,
+     "z": 0,
+     "yaw": 0
+    }
+   ],
+   "lines": [
+    {
+     "who": "arch",
+     "text": "I came to finish you. What stands beside you, I will deal with after.",
+     "clip": "Carax/EndNeutralEvil_4",
+     "pause": 0.5
+    }
+   ],
+   "only": "evil"
+  },
+  {
+   "set": "zarkthrone",
+   "from": [
+    2.3,
+    1.6,
+    2.0
+   ],
+   "to": [
+    1.8,
+    1.9,
+    1.4
+   ],
+   "at": [
+    0,
+    2.75,
+    -1.7
+   ],
+   "angle": 44,
+   "place": [
+    {
+     "id": "zark",
+     "x": 0,
+     "z": -1.8,
+     "yaw": 0,
+     "pose": "point"
+    },
+    {
+     "id": "arch",
+     "x": 0,
+     "z": 3.2,
+     "yaw": 180
+    }
+   ],
+   "lines": [
+    {
+     "who": "zark",
+     "text": "Then come down from your light, and bleed with them.",
+     "clip": "Carax/EndNeutral_5",
+     "pause": 0.3
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0.05,
+     "act": "heart",
+     "seconds": 1.2
+    }
+   ],
+   "only": "fair"
+  },
+  {
+   "set": "zarkthrone",
+   "from": [
+    2.3,
+    1.6,
+    2.0
+   ],
+   "to": [
+    1.8,
+    1.9,
+    1.4
+   ],
+   "at": [
+    0,
+    2.75,
+    -1.7
+   ],
+   "angle": 44,
+   "place": [
+    {
+     "id": "zark",
+     "x": 0,
+     "z": -1.8,
+     "yaw": 0,
+     "pose": "point"
+    },
+    {
+     "id": "arch",
+     "x": 0,
+     "z": 3.2,
+     "yaw": 180
+    }
+   ],
+   "lines": [
+    {
+     "who": "zark",
+     "text": "Then come down and bleed. And watch your back while you do.",
+     "clip": "Carax/EndNeutralEvil_5",
+     "pause": 0.3
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0.05,
+     "act": "heart",
+     "seconds": 1.2
+    }
+   ],
+   "only": "evil"
+  },
+  {
+   "set": "zarkthrone",
+   "from": [
+    7.0,
+    1.2,
+    6.2
+   ],
+   "to": [
+    5.8,
+    1.3,
+    4.6
+   ],
+   "at": [
+    0,
+    1.9,
+    1.4
+   ],
+   "angle": 54,
+   "place": [
+    {
+     "id": "zark",
+     "x": 0,
+     "z": -3.2,
+     "yaw": 0
+    },
+    {
+     "id": "arch",
+     "x": 0,
+     "z": 6.2,
+     "yaw": 180
+    }
+   ],
+   "seconds": 3.2,
+   "acts": [
+    {
+     "line": 0,
+     "at": 0,
+     "act": "heart",
+     "seconds": 1.4
+    },
+    {
+     "line": 0,
+     "at": 0.7,
+     "act": "leap",
+     "who": "arch",
+     "whom": "zark",
+     "then": "guard"
+    },
+    {
+     "line": 0,
+     "at": 1.1,
+     "act": "slow",
+     "seconds": 0.55
+    }
+   ]
+  },
+  {
+   "set": "zarkthrone",
+   "from": [
+    -4.3,
+    1.3,
+    1.6
+   ],
+   "to": [
+    -3.6,
+    1.4,
+    1.2
+   ],
+   "at": [
+    0,
+    2.35,
+    0.1
+   ],
+   "angle": 46,
+   "place": [
+    {
+     "id": "zark",
+     "x": 0,
+     "z": -1.35,
+     "yaw": 0
+    },
+    {
+     "id": "arch",
+     "x": 0,
+     "z": 1.35,
+     "yaw": 180
+    },
+    {
+     "id": "hak",
+     "x": 3.5,
+     "z": 6.2,
+     "yaw": -150.6
+    },
+    {
+     "id": "vis",
+     "x": -3.5,
+     "z": 6.2,
+     "yaw": 150.6
+    },
+    {
+     "id": "dar",
+     "x": 4.75,
+     "z": 5.5,
+     "yaw": -139.2
+    },
+    {
+     "id": "amg",
+     "x": -4.75,
+     "z": 5.5,
+     "yaw": 139.2
+    },
+    {
+     "id": "ari",
+     "x": 2.3,
+     "z": 7.0,
+     "yaw": -161.8
+    },
+    {
+     "id": "tim",
+     "x": -2.3,
+     "z": 7.0,
+     "yaw": 161.8
+    },
+    {
+     "id": "kiv",
+     "x": 5.9,
+     "z": 6.4,
+     "yaw": -137.3
+    },
+    {
+     "id": "zhar",
+     "x": -5.9,
+     "z": 6.4,
+     "yaw": 137.3
+    },
+    {
+     "id": "ulma",
+     "x": 6.9,
+     "z": 5.4,
+     "yaw": -128.0
+    },
+    {
+     "id": "you",
+     "x": 0,
+     "z": 7.0,
+     "yaw": 180
+    },
+    {
+     "id": "@crew",
+     "x": 0,
+     "z": 0,
+     "yaw": 0
+    }
+   ],
+   "seconds": 4.4,
+   "acts": [
+    {
+     "line": 0,
+     "at": 0,
+     "act": "heart",
+     "seconds": 1.4
+    },
+    {
+     "line": 0,
+     "at": 0.1,
+     "act": "lock",
+     "who": "arch",
+     "whom": "zark",
+     "seconds": 3.0
+    },
+    {
+     "line": 0,
+     "at": 3.3,
+     "act": "strike",
+     "who": "zark",
+     "whom": "arch",
+     "then": "reel"
+    }
+   ]
+  },
+  {
+   "set": "zarkthrone",
+   "from": [
+    4.9,
+    1.6,
+    1.9
+   ],
+   "to": [
+    4.7,
+    1.4,
+    -0.6
+   ],
+   "at": [
+    0,
+    2.1,
+    0
+   ],
+   "angle": 50,
+   "place": [
+    {
+     "id": "zark",
+     "x": -0.1,
+     "z": -1.55,
+     "yaw": 4
+    },
+    {
+     "id": "arch",
+     "x": 0.1,
+     "z": 1.45,
+     "yaw": 184
+    }
+   ],
+   "seconds": 3.6,
+   "acts": [
+    {
+     "line": 0,
+     "at": 0,
+     "act": "heart",
+     "seconds": 1.4
+    },
+    {
+     "line": 0,
+     "at": 0.15,
+     "act": "strike",
+     "who": "arch",
+     "whom": "zark",
+     "then": "guard"
+    },
+    {
+     "line": 0,
+     "at": 0.75,
+     "act": "strike",
+     "who": "zark",
+     "whom": "arch",
+     "then": "guard"
+    },
+    {
+     "line": 0,
+     "at": 1.3,
+     "act": "strike",
+     "who": "zark",
+     "whom": "arch",
+     "then": "guard"
+    },
+    {
+     "line": 0,
+     "at": 1.85,
+     "act": "strike",
+     "who": "arch",
+     "whom": "zark",
+     "then": "guard"
+    },
+    {
+     "line": 0,
+     "at": 2.4,
+     "act": "strike",
+     "who": "zark",
+     "whom": "arch",
+     "then": "guard"
+    },
+    {
+     "line": 0,
+     "at": 2.95,
+     "act": "strike",
+     "who": "arch",
+     "whom": "zark",
+     "then": "parry"
+    }
+   ]
+  },
+  {
+   "set": "zarkthrone",
+   "from": [
+    -3.0,
+    0.7,
+    4.6
+   ],
+   "to": [
+    -2.5,
+    0.8,
+    4.2
+   ],
+   "at": [
+    0.3,
+    2.3,
+    0
+   ],
+   "angle": 58,
+   "place": [
+    {
+     "id": "zark",
+     "x": 0,
+     "z": -1.9,
+     "yaw": 0
+    },
+    {
+     "id": "arch",
+     "x": 0.2,
+     "z": 1.3,
+     "yaw": 182
+    }
+   ],
+   "seconds": 3.7,
+   "acts": [
+    {
+     "line": 0,
+     "at": 0,
+     "act": "heart",
+     "seconds": 1.4
+    },
+    {
+     "line": 0,
+     "at": 0.25,
+     "act": "slam",
+     "who": "zark",
+     "whom": "arch",
+     "then": "back"
+    },
+    {
+     "line": 0,
+     "at": 1.0,
+     "act": "slow",
+     "seconds": 0.7
+    }
+   ]
+  },
+  {
+   "set": "zarkthrone",
+   "from": [
+    2.5,
+    0.8,
+    1.7
+   ],
+   "to": [
+    2.1,
+    0.9,
+    2.0
+   ],
+   "at": [
+    0,
+    1.3,
+    5.0
+   ],
+   "angle": 58,
+   "place": [
+    {
+     "id": "arch",
+     "x": 0,
+     "z": 5.0,
+     "yaw": 180,
+     "pose": "back"
+    },
+    {
+     "id": "hak",
+     "x": 3.5,
+     "z": 6.2,
+     "yaw": -150.6
+    },
+    {
+     "id": "vis",
+     "x": -3.5,
+     "z": 6.2,
+     "yaw": 150.6
+    },
+    {
+     "id": "dar",
+     "x": 4.75,
+     "z": 5.5,
+     "yaw": -139.2
+    },
+    {
+     "id": "amg",
+     "x": -4.75,
+     "z": 5.5,
+     "yaw": 139.2
+    },
+    {
+     "id": "ari",
+     "x": 2.3,
+     "z": 7.0,
+     "yaw": -161.8
+    },
+    {
+     "id": "tim",
+     "x": -2.3,
+     "z": 7.0,
+     "yaw": 161.8
+    },
+    {
+     "id": "kiv",
+     "x": 5.9,
+     "z": 6.4,
+     "yaw": -137.3
+    },
+    {
+     "id": "zhar",
+     "x": -5.9,
+     "z": 6.4,
+     "yaw": 137.3
+    },
+    {
+     "id": "ulma",
+     "x": 6.9,
+     "z": 5.4,
+     "yaw": -128.0
+    },
+    {
+     "id": "you",
+     "x": 0,
+     "z": 7.0,
+     "yaw": 180
+    },
+    {
+     "id": "@crew",
+     "x": 0,
+     "z": 0,
+     "yaw": 0
+    }
+   ],
+   "seconds": 2.8,
+   "acts": [
+    {
+     "line": 0,
+     "at": 0,
+     "act": "heart",
+     "seconds": 1.4
+    },
+    {
+     "line": 0,
+     "at": 0.5,
+     "act": "rise",
+     "who": "arch"
+    }
+   ],
+   "light": "arch"
+  },
+  {
+   "set": "zarkthrone",
+   "from": [
+    6.4,
+    1.3,
+    2.0
+   ],
+   "to": [
+    5.6,
+    1.5,
+    1.6
+   ],
+   "at": [
+    0,
+    2.1,
+    1.0
+   ],
+   "angle": 58,
+   "place": [
+    {
+     "id": "zark",
+     "x": 0,
+     "z": -2.9,
+     "yaw": 0
+    },
+    {
+     "id": "arch",
+     "x": 0,
+     "z": 4.2,
+     "yaw": 180
+    },
+    {
+     "id": "hak",
+     "x": 3.5,
+     "z": 6.2,
+     "yaw": -150.6
+    },
+    {
+     "id": "vis",
+     "x": -3.5,
+     "z": 6.2,
+     "yaw": 150.6
+    },
+    {
+     "id": "dar",
+     "x": 4.75,
+     "z": 5.5,
+     "yaw": -139.2
+    },
+    {
+     "id": "amg",
+     "x": -4.75,
+     "z": 5.5,
+     "yaw": 139.2
+    },
+    {
+     "id": "ari",
+     "x": 2.3,
+     "z": 7.0,
+     "yaw": -161.8
+    },
+    {
+     "id": "tim",
+     "x": -2.3,
+     "z": 7.0,
+     "yaw": 161.8
+    },
+    {
+     "id": "kiv",
+     "x": 5.9,
+     "z": 6.4,
+     "yaw": -137.3
+    },
+    {
+     "id": "zhar",
+     "x": -5.9,
+     "z": 6.4,
+     "yaw": 137.3
+    },
+    {
+     "id": "ulma",
+     "x": 6.9,
+     "z": 5.4,
+     "yaw": -128.0
+    },
+    {
+     "id": "you",
+     "x": 0,
+     "z": 7.0,
+     "yaw": 180
+    },
+    {
+     "id": "@crew",
+     "x": 0,
+     "z": 0,
+     "yaw": 0
+    }
+   ],
+   "seconds": 6.6,
+   "acts": [
+    {
+     "line": 0,
+     "at": 0,
+     "act": "heart",
+     "seconds": 1.4
+    },
+    {
+     "line": 0,
+     "at": 0.35,
+     "act": "beam",
+     "who": "arch",
+     "whom": "zark",
+     "then": "back"
+    }
+   ]
+  },
+  {
+   "set": "zarkthrone",
+   "from": [
+    4.5,
+    1.2,
+    0.9
+   ],
+   "to": [
+    3.9,
+    1.3,
+    0.2
+   ],
+   "at": [
+    0,
+    2.0,
+    -1.7
+   ],
+   "angle": 52,
+   "place": [
+    {
+     "id": "zark",
+     "x": 0,
+     "z": -3.0,
+     "yaw": 0
+    },
+    {
+     "id": "arch",
+     "x": 0,
+     "z": -0.1,
+     "yaw": 180
+    }
+   ],
+   "seconds": 2.8,
+   "acts": [
+    {
+     "line": 0,
+     "at": 0,
+     "act": "heart",
+     "seconds": 1.4
+    },
+    {
+     "line": 0,
+     "at": 0.35,
+     "act": "strike",
+     "who": "arch",
+     "whom": "zark",
+     "then": "knees"
+    },
+    {
+     "line": 0,
+     "at": 0.55,
+     "act": "slow",
+     "seconds": 0.5
+    }
+   ]
+  },
+  {
+   "set": "zarkthrone",
+   "from": [
+    1.2,
+    1.3,
+    -0.9
+   ],
+   "to": [
+    0.9,
+    1.45,
+    -1.35
+   ],
+   "at": [
+    0,
+    1.95,
+    -3.3
+   ],
+   "angle": 38,
+   "place": [
+    {
+     "id": "zark",
+     "x": 0,
+     "z": -3.4,
+     "yaw": 0,
+     "pose": "knees",
+     "hunch": 4
+    },
+    {
+     "id": "arch",
+     "x": 0,
+     "z": 0,
+     "yaw": 180,
+     "pitch": 12
+    }
+   ],
+   "lines": [
+    {
+     "who": "zark",
+     "text": "Strike me down, and the dark only grows. This is not the end of me, Archamus. It is the beginning of the end of you all.",
+     "clip": "Carax/EndNeutral_6",
+     "pause": 0.3
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0.05,
+     "act": "laugh",
+     "who": "zark",
+     "seconds": 1.0,
+     "after": true
+    }
+   ],
+   "only": "fair"
+  },
+  {
+   "set": "zarkthrone",
+   "from": [
+    1.2,
+    1.3,
+    -0.9
+   ],
+   "to": [
+    0.9,
+    1.45,
+    -1.35
+   ],
+   "at": [
+    0,
+    1.95,
+    -3.3
+   ],
+   "angle": 38,
+   "place": [
+    {
+     "id": "zark",
+     "x": 0,
+     "z": -3.4,
+     "yaw": 0,
+     "pose": "knees",
+     "hunch": 4
+    },
+    {
+     "id": "arch",
+     "x": 0,
+     "z": 0,
+     "yaw": 180,
+     "pitch": 12
+    }
+   ],
+   "lines": [
+    {
+     "who": "zark",
+     "text": "Strike me down if you like. Your wanderer has already learned everything I had to teach. The dark has a new heir, Archamus.",
+     "clip": "Carax/EndNeutralEvil_6",
+     "pause": 0.3
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0.05,
+     "act": "laugh",
+     "who": "zark",
+     "seconds": 1.0,
+     "after": true
+    }
+   ],
+   "only": "evil"
+  },
+  {
+   "set": "zarkthrone",
+   "from": [
+    3.6,
+    1.5,
+    2.0
+   ],
+   "to": [
+    2.9,
+    1.7,
+    0.7
+   ],
+   "at": [
+    0,
+    1.9,
+    -3.4
+   ],
+   "angle": 50,
+   "place": [
+    {
+     "id": "zark",
+     "x": 0,
+     "z": -3.4,
+     "yaw": 0,
+     "pose": "knees",
+     "hunch": 4
+    },
+    {
+     "id": "arch",
+     "x": 0,
+     "z": 0,
+     "yaw": 180,
+     "pitch": 12
+    },
+    {
+     "id": "hak",
+     "x": 3.5,
+     "z": 6.2,
+     "yaw": -150.6
+    },
+    {
+     "id": "vis",
+     "x": -3.5,
+     "z": 6.2,
+     "yaw": 150.6
+    },
+    {
+     "id": "dar",
+     "x": 4.75,
+     "z": 5.5,
+     "yaw": -139.2
+    },
+    {
+     "id": "amg",
+     "x": -4.75,
+     "z": 5.5,
+     "yaw": 139.2
+    },
+    {
+     "id": "ari",
+     "x": 2.3,
+     "z": 7.0,
+     "yaw": -161.8
+    },
+    {
+     "id": "tim",
+     "x": -2.3,
+     "z": 7.0,
+     "yaw": 161.8
+    },
+    {
+     "id": "kiv",
+     "x": 5.9,
+     "z": 6.4,
+     "yaw": -137.3
+    },
+    {
+     "id": "zhar",
+     "x": -5.9,
+     "z": 6.4,
+     "yaw": 137.3
+    },
+    {
+     "id": "ulma",
+     "x": 6.9,
+     "z": 5.4,
+     "yaw": -128.0
+    },
+    {
+     "id": "you",
+     "x": 0,
+     "z": 7.0,
+     "yaw": 180
+    },
+    {
+     "id": "@crew",
+     "x": 0,
+     "z": 0,
+     "yaw": 0
+    }
+   ],
+   "seconds": 3.6,
+   "acts": [
+    {
+     "line": 0,
+     "at": 0.5,
+     "act": "boom"
+    },
+    {
+     "line": 0,
+     "at": 0.9,
+     "act": "fire",
+     "who": "zark"
+    },
+    {
+     "line": 0,
+     "at": 1.9,
+     "act": "bow",
+     "who": "arch"
+    },
+    {
+     "line": 0,
+     "at": 0.1,
+     "act": "hush"
+    }
+   ]
+  },
+  {
+   "set": "zarkthrone",
+   "from": [
+    -1.5,
+    2.35,
+    2.6
+   ],
+   "to": [
+    -1.2,
+    2.4,
+    2.25
+   ],
+   "at": [
+    0,
+    2.7,
+    0.4
+   ],
+   "angle": 40,
+   "place": [
+    {
+     "id": "arch",
+     "x": 0,
+     "z": 0.4,
+     "yaw": 0,
+     "pitch": 8
+    },
+    {
+     "id": "hak",
+     "x": 3.5,
+     "z": 6.2,
+     "yaw": -150.6
+    },
+    {
+     "id": "vis",
+     "x": -3.5,
+     "z": 6.2,
+     "yaw": 150.6
+    },
+    {
+     "id": "dar",
+     "x": 4.75,
+     "z": 5.5,
+     "yaw": -139.2
+    },
+    {
+     "id": "amg",
+     "x": -4.75,
+     "z": 5.5,
+     "yaw": 139.2
+    },
+    {
+     "id": "ari",
+     "x": 2.3,
+     "z": 7.0,
+     "yaw": -161.8
+    },
+    {
+     "id": "tim",
+     "x": -2.3,
+     "z": 7.0,
+     "yaw": 161.8
+    },
+    {
+     "id": "kiv",
+     "x": 5.9,
+     "z": 6.4,
+     "yaw": -137.3
+    },
+    {
+     "id": "zhar",
+     "x": -5.9,
+     "z": 6.4,
+     "yaw": 137.3
+    },
+    {
+     "id": "ulma",
+     "x": 6.9,
+     "z": 5.4,
+     "yaw": -128.0
+    },
+    {
+     "id": "you",
+     "x": 0,
+     "z": 7.0,
+     "yaw": 180
+    },
+    {
+     "id": "@crew",
+     "x": 0,
+     "z": 0,
+     "yaw": 0
+    }
+   ],
+   "lines": [
+    {
+     "who": "arch",
+     "text": "He is gone. Some who should be standing beside you tonight are not, and Carax is burning. The damage has been done.",
+     "clip": "Carax/EndNeutral_7",
+     "pause": 0.7
+    }
+   ],
+   "only": "fair",
+   "light": "arch"
+  },
+  {
+   "set": "zarkthrone",
+   "from": [
+    -1.5,
+    2.35,
+    2.6
+   ],
+   "to": [
+    -1.2,
+    2.4,
+    2.25
+   ],
+   "at": [
+    0,
+    2.7,
+    0.4
+   ],
+   "angle": 40,
+   "place": [
+    {
+     "id": "arch",
+     "x": 0,
+     "z": 0.4,
+     "yaw": 0,
+     "pitch": 8
+    },
+    {
+     "id": "hak",
+     "x": 3.5,
+     "z": 6.2,
+     "yaw": -150.6
+    },
+    {
+     "id": "vis",
+     "x": -3.5,
+     "z": 6.2,
+     "yaw": 150.6
+    },
+    {
+     "id": "dar",
+     "x": 4.75,
+     "z": 5.5,
+     "yaw": -139.2
+    },
+    {
+     "id": "amg",
+     "x": -4.75,
+     "z": 5.5,
+     "yaw": 139.2
+    },
+    {
+     "id": "ari",
+     "x": 2.3,
+     "z": 7.0,
+     "yaw": -161.8
+    },
+    {
+     "id": "tim",
+     "x": -2.3,
+     "z": 7.0,
+     "yaw": 161.8
+    },
+    {
+     "id": "kiv",
+     "x": 5.9,
+     "z": 6.4,
+     "yaw": -137.3
+    },
+    {
+     "id": "zhar",
+     "x": -5.9,
+     "z": 6.4,
+     "yaw": 137.3
+    },
+    {
+     "id": "ulma",
+     "x": 6.9,
+     "z": 5.4,
+     "yaw": -128.0
+    },
+    {
+     "id": "you",
+     "x": 0,
+     "z": 7.0,
+     "yaw": 180
+    },
+    {
+     "id": "@crew",
+     "x": 0,
+     "z": 0,
+     "yaw": 0
+    }
+   ],
+   "lines": [
+    {
+     "who": "arch",
+     "text": "He is gone. And you, wanderer. I watched what you did to get here. Too many are not standing here tonight because of you.",
+     "clip": "Carax/EndNeutralEvil_7",
+     "pause": 0.7
+    }
+   ],
+   "only": "evil",
+   "light": "arch"
+  },
+  {
+   "set": "zarkthrone",
+   "from": [
+    1.5,
+    2.3,
+    3.4
+   ],
+   "to": [
+    3.6,
+    6.6,
+    10.6
+   ],
+   "at": [
+    0,
+    2.2,
+    0.8
+   ],
+   "angle": 46,
+   "place": [
+    {
+     "id": "arch",
+     "x": 0,
+     "z": 0.4,
+     "yaw": 0
+    },
+    {
+     "id": "hak",
+     "x": 3.5,
+     "z": 6.2,
+     "yaw": -150.6
+    },
+    {
+     "id": "vis",
+     "x": -3.5,
+     "z": 6.2,
+     "yaw": 150.6
+    },
+    {
+     "id": "dar",
+     "x": 4.75,
+     "z": 5.5,
+     "yaw": -139.2
+    },
+    {
+     "id": "amg",
+     "x": -4.75,
+     "z": 5.5,
+     "yaw": 139.2
+    },
+    {
+     "id": "ari",
+     "x": 2.3,
+     "z": 7.0,
+     "yaw": -161.8
+    },
+    {
+     "id": "tim",
+     "x": -2.3,
+     "z": 7.0,
+     "yaw": 161.8
+    },
+    {
+     "id": "kiv",
+     "x": 5.9,
+     "z": 6.4,
+     "yaw": -137.3
+    },
+    {
+     "id": "zhar",
+     "x": -5.9,
+     "z": 6.4,
+     "yaw": 137.3
+    },
+    {
+     "id": "ulma",
+     "x": 6.9,
+     "z": 5.4,
+     "yaw": -128.0
+    },
+    {
+     "id": "you",
+     "x": 0,
+     "z": 7.0,
+     "yaw": 180
+    },
+    {
+     "id": "@crew",
+     "x": 0,
+     "z": 0,
+     "yaw": 0
+    }
+   ],
+   "lines": [
+    {
+     "who": "arch",
+     "text": "But we cannot stop now. Wherever he crawls, we follow him there. We need to keep going.",
+     "clip": "Carax/EndNeutral_8",
+     "pause": 1.4
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0.1,
+     "act": "heart",
+     "seconds": 0.6
+    },
+    {
+     "line": 0,
+     "at": 0.1,
+     "act": "song",
+     "whom": "Carax/Final"
+    }
+   ],
+   "only": "fair",
+   "light": "arch"
+  },
+  {
+   "set": "zarkthrone",
+   "from": [
+    1.5,
+    2.3,
+    3.4
+   ],
+   "to": [
+    3.6,
+    6.6,
+    10.6
+   ],
+   "at": [
+    0,
+    2.2,
+    0.8
+   ],
+   "angle": 46,
+   "place": [
+    {
+     "id": "arch",
+     "x": 0,
+     "z": 0.4,
+     "yaw": 0
+    },
+    {
+     "id": "hak",
+     "x": 3.5,
+     "z": 6.2,
+     "yaw": -150.6
+    },
+    {
+     "id": "vis",
+     "x": -3.5,
+     "z": 6.2,
+     "yaw": 150.6
+    },
+    {
+     "id": "dar",
+     "x": 4.75,
+     "z": 5.5,
+     "yaw": -139.2
+    },
+    {
+     "id": "amg",
+     "x": -4.75,
+     "z": 5.5,
+     "yaw": 139.2
+    },
+    {
+     "id": "ari",
+     "x": 2.3,
+     "z": 7.0,
+     "yaw": -161.8
+    },
+    {
+     "id": "tim",
+     "x": -2.3,
+     "z": 7.0,
+     "yaw": 161.8
+    },
+    {
+     "id": "kiv",
+     "x": 5.9,
+     "z": 6.4,
+     "yaw": -137.3
+    },
+    {
+     "id": "zhar",
+     "x": -5.9,
+     "z": 6.4,
+     "yaw": 137.3
+    },
+    {
+     "id": "ulma",
+     "x": 6.9,
+     "z": 5.4,
+     "yaw": -128.0
+    },
+    {
+     "id": "you",
+     "x": 0,
+     "z": 7.0,
+     "yaw": 180
+    },
+    {
+     "id": "@crew",
+     "x": 0,
+     "z": 0,
+     "yaw": 0
+    }
+   ],
+   "lines": [
+    {
+     "who": "arch",
+     "text": "We cannot stop now. Wherever he crawls, we follow. But hear me: become what he was, and I will come for you next.",
+     "clip": "Carax/EndNeutralEvil_8",
+     "pause": 1.4
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0.1,
+     "act": "heart",
+     "seconds": 0.6
+    },
+    {
+     "line": 0,
+     "at": 0.1,
+     "act": "song",
+     "whom": "Carax/Final"
+    }
+   ],
+   "only": "evil",
+   "light": "arch"
+  },
+  {
+   "set": "void",
+   "from": [
+    0,
+    1,
+    5
+   ],
+   "to": [
+    0,
+    1,
+    5
+   ],
+   "at": [
+    0,
+    1,
+    0
+   ],
+   "angle": 40,
+   "place": [],
+   "seconds": 5.6,
+   "small": "THE END OF CHAPTER IV",
+   "big": "THE WAR GOES ON",
+   "ink": "#FF8A4A"
+  }
+ ]
+}

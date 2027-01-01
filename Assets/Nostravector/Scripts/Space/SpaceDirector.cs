@@ -163,6 +163,8 @@ namespace Nostravector
             if (toured.Length > 0) { ShowsDecks(toured); return; }
 #endif
             if (Far_ && (real || visiting)) { Comes_far(); return; }
+            if (save.station.walkOut && (real || visiting)) { Begins_five(); return; }
+            if (Owed_()) return;
             if (Climbing && (real || visiting)) { Lands_carax(); return; }
             if (Besieging && (real || visiting)) { if (save.station.ulmiraSeen) Comes_up(); else { Arrive(false); StartCoroutine(Opens_siege()); } return; }
             if (InHouse) { InHouse = false; if (real || visiting) { ComesIn(); return; } }

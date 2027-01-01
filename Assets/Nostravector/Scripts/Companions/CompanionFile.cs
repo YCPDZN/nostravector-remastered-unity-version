@@ -82,6 +82,9 @@ namespace Nostravector
             "hak" => Known(catalog, Species.Chompy, "HakChompjak"),
             // His cousin and his cousin's sons, at the siege of Carax. As they are in the film before Ulmira (Tools/Films/ulmira.py)
             "arixal" => Known(catalog, Species.Chompy, "Arixal"),
+            "archamus" => Known(catalog, Species.Grek, "Archamus"),
+            "am-grek" => Known(catalog, Species.Grek, "AmGrek"),
+            "timpur" => Known(catalog, Species.Taredesiban, "TimpurIV"),
             "kiv" => Son(1, true, 0xD0202C, 0x5A0C12),
             "zhar" => Son(4, false, 0x1FA24A, 0x0C4A22),
             "ulma" => Son(6, true, 0x8A3AD8, 0x3A1260),

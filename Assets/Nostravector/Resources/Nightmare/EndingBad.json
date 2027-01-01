@@ -1,0 +1,1487 @@
+{
+ "plain": true,
+ "gentle": true,
+ "ink": "#E0281C",
+ "flare": "#FF2A12",
+ "tint": "#FFE0CE",
+ "faded": 6,
+ "pulse": 0,
+ "haze": 0.3,
+ "song": "",
+ "lit": "#FFD27A",
+ "dim": "#FF3A22",
+ "cast": [
+  {
+   "id": "zark",
+   "who": "LORD ZARK",
+   "file": "zark",
+   "size": 1.35
+  },
+  {
+   "id": "you",
+   "self": true,
+   "arms": "weapon.sword.metal"
+  },
+  {
+   "id": "ori",
+   "who": "ORION MASCAR",
+   "file": "orion-vengeful",
+   "armour": "#14151A",
+   "trim": "#B8142A",
+   "arms": "weapon.sword.thermal"
+  }
+ ],
+ "shots": [
+  {
+   "set": "zarkthrone",
+   "from": [
+    0,
+    7.6,
+    15.5
+   ],
+   "to": [
+    0,
+    4.6,
+    11.5
+   ],
+   "at": [
+    0,
+    1.9,
+    -2
+   ],
+   "angle": 50,
+   "place": [
+    {
+     "id": "zark",
+     "x": 0,
+     "z": 0,
+     "yaw": 0,
+     "pose": "kneel",
+     "hunch": 6
+    },
+    {
+     "id": "you",
+     "x": 0,
+     "z": 6,
+     "yaw": 180
+    },
+    {
+     "id": "@crew",
+     "x": 0,
+     "z": 0,
+     "yaw": 0
+    }
+   ],
+   "seconds": 4.8,
+   "acts": [
+    {
+     "line": 0,
+     "at": 0,
+     "act": "song",
+     "whom": "Carax/Final"
+    },
+    {
+     "line": 0,
+     "at": 0.1,
+     "act": "heart",
+     "seconds": 0.8
+    }
+   ],
+   "small": "CARAX",
+   "big": "THE THRONE ROOM"
+  },
+  {
+   "set": "zarkthrone",
+   "from": [
+    4.4,
+    1.1,
+    5.2
+   ],
+   "to": [
+    3.0,
+    1.5,
+    4.2
+   ],
+   "at": [
+    0,
+    1.9,
+    0.3
+   ],
+   "angle": 44,
+   "place": [
+    {
+     "id": "zark",
+     "x": 0,
+     "z": 0,
+     "yaw": 0,
+     "pose": "kneel",
+     "hunch": 8,
+     "pitch": 8
+    }
+   ],
+   "seconds": 3.4,
+   "acts": [
+    {
+     "line": 0,
+     "at": 0.3,
+     "act": "gasp",
+     "seconds": 0.6
+    },
+    {
+     "line": 0,
+     "at": 0.1,
+     "act": "heart",
+     "seconds": 0.8
+    }
+   ]
+  },
+  {
+   "set": "zarkthrone",
+   "from": [
+    1.5,
+    1.2,
+    3.3
+   ],
+   "to": [
+    1.0,
+    1.4,
+    2.6
+   ],
+   "at": [
+    0,
+    2.0,
+    0.2
+   ],
+   "angle": 38,
+   "place": [
+    {
+     "id": "zark",
+     "x": 0,
+     "z": 0,
+     "yaw": 0,
+     "pose": "kneel",
+     "hunch": 4
+    }
+   ],
+   "lines": [
+    {
+     "who": "zark",
+     "text": "You think you have won? I made Sevirrus. I made the dark between the stars. Strike, little thing, and see what crawls into the space I leave behind.",
+     "clip": "Carax/EndBad_1",
+     "pause": 0.45
+    }
+   ]
+  },
+  {
+   "set": "zarkthrone",
+   "from": [
+    -6.2,
+    1.2,
+    4.9
+   ],
+   "to": [
+    -5.5,
+    1.2,
+    3.6
+   ],
+   "at": [
+    0,
+    1.6,
+    3.6
+   ],
+   "angle": 58,
+   "place": [
+    {
+     "id": "zark",
+     "x": 0,
+     "z": 0,
+     "yaw": 0,
+     "pose": "kneel"
+    },
+    {
+     "id": "you",
+     "x": 0,
+     "z": 7.4,
+     "yaw": 180,
+     "toX": 0,
+     "toZ": 3.6,
+     "speed": 4.6
+    }
+   ],
+   "seconds": 1.2,
+   "acts": [
+    {
+     "line": 0,
+     "at": 0.02,
+     "act": "heart",
+     "seconds": 1.5
+    }
+   ]
+  },
+  {
+   "set": "zarkthrone",
+   "from": [
+    5.3,
+    0.7,
+    3.7
+   ],
+   "to": [
+    4.4,
+    0.9,
+    3.0
+   ],
+   "at": [
+    0,
+    2.1,
+    1.6
+   ],
+   "angle": 56,
+   "place": [
+    {
+     "id": "zark",
+     "x": 0,
+     "z": 0,
+     "yaw": 0,
+     "pose": "kneel"
+    },
+    {
+     "id": "you",
+     "x": 0,
+     "z": 4.4,
+     "yaw": 180
+    }
+   ],
+   "seconds": 3.0,
+   "acts": [
+    {
+     "line": 0,
+     "at": 0.1,
+     "act": "leap",
+     "who": "you",
+     "whom": "zark",
+     "then": "knees"
+    },
+    {
+     "line": 0,
+     "at": 0.5,
+     "act": "slow",
+     "seconds": 0.9
+    }
+   ]
+  },
+  {
+   "set": "zarkthrone",
+   "from": [
+    0.5,
+    1.1,
+    6.6
+   ],
+   "to": [
+    0.3,
+    1.4,
+    5.2
+   ],
+   "at": [
+    0,
+    2.0,
+    0.2
+   ],
+   "angle": 44,
+   "place": [
+    {
+     "id": "zark",
+     "x": 0,
+     "z": 0,
+     "yaw": 0,
+     "pose": "knees",
+     "hunch": -6,
+     "pitch": -14
+    },
+    {
+     "id": "you",
+     "x": 0,
+     "z": 2.2,
+     "yaw": 180
+    }
+   ],
+   "seconds": 4.4,
+   "acts": [
+    {
+     "line": 0,
+     "at": 0.6,
+     "act": "boom"
+    },
+    {
+     "line": 0,
+     "at": 1.5,
+     "act": "light",
+     "who": "zark"
+    },
+    {
+     "line": 0,
+     "at": 2.1,
+     "act": "boom"
+    },
+    {
+     "line": 0,
+     "at": 3.0,
+     "act": "fire",
+     "who": "zark"
+    },
+    {
+     "line": 0,
+     "at": 3.0,
+     "act": "boom"
+    },
+    {
+     "line": 0,
+     "at": 3.1,
+     "act": "hush"
+    }
+   ],
+   "light": "zark"
+  },
+  {
+   "set": "zarkthrone",
+   "from": [
+    2.4,
+    1.3,
+    9.4
+   ],
+   "to": [
+    1.7,
+    1.35,
+    8.2
+   ],
+   "at": [
+    0,
+    1.1,
+    6
+   ],
+   "angle": 42,
+   "place": [
+    {
+     "id": "you",
+     "x": 0,
+     "z": 6,
+     "yaw": 180
+    },
+    {
+     "id": "@crew",
+     "x": 0,
+     "z": 0,
+     "yaw": 0
+    }
+   ],
+   "seconds": 4.2,
+   "acts": [
+    {
+     "line": 0,
+     "at": 0.5,
+     "act": "bow",
+     "who": "you"
+    },
+    {
+     "line": 0,
+     "at": 1.2,
+     "act": "gasp",
+     "seconds": 0.7
+    }
+   ]
+  },
+  {
+   "set": "zarkthrone",
+   "from": [
+    1.5,
+    1.55,
+    10.2
+   ],
+   "to": [
+    1.1,
+    1.5,
+    9.0
+   ],
+   "at": [
+    0,
+    1.6,
+    -4
+   ],
+   "angle": 44,
+   "place": [
+    {
+     "id": "you",
+     "x": 0,
+     "z": 6,
+     "yaw": 180,
+     "pose": "kneel",
+     "hunch": 9
+    },
+    {
+     "id": "@crew",
+     "x": 0,
+     "z": 0,
+     "yaw": 0
+    },
+    {
+     "id": "ori",
+     "x": 0,
+     "z": -7.0,
+     "yaw": 0,
+     "toX": 0,
+     "toZ": -0.4,
+     "speed": 1.25
+    }
+   ],
+   "seconds": 5.2,
+   "acts": [
+    {
+     "line": 0,
+     "at": 0.02,
+     "act": "heart",
+     "seconds": 0.8
+    }
+   ]
+  },
+  {
+   "set": "zarkthrone",
+   "from": [
+    0.9,
+    1.3,
+    1.9
+   ],
+   "to": [
+    0.6,
+    1.5,
+    1.3
+   ],
+   "at": [
+    0,
+    1.66,
+    -0.6
+   ],
+   "angle": 36,
+   "place": [
+    {
+     "id": "ori",
+     "x": 0,
+     "z": -1.8,
+     "yaw": 0,
+     "toX": 0,
+     "toZ": -0.6,
+     "speed": 0.8
+    }
+   ],
+   "seconds": 2.4,
+   "acts": [
+    {
+     "line": 0,
+     "at": 0.02,
+     "act": "heart",
+     "seconds": 0.9
+    },
+    {
+     "line": 0,
+     "at": 1.5,
+     "act": "ready",
+     "who": "ori"
+    }
+   ]
+  },
+  {
+   "set": "@slain"
+  },
+  {
+   "set": "zarkthrone",
+   "from": [
+    0,
+    9.2,
+    10.5
+   ],
+   "to": [
+    0,
+    6.6,
+    9.4
+   ],
+   "at": [
+    0,
+    0.4,
+    3.9
+   ],
+   "angle": 56,
+   "place": [
+    {
+     "id": "you",
+     "x": 0,
+     "z": 6,
+     "yaw": 180,
+     "pose": "kneel",
+     "hunch": 9
+    },
+    {
+     "id": "@dead",
+     "x": 0,
+     "z": 0,
+     "yaw": 0
+    },
+    {
+     "id": "ori",
+     "x": 0,
+     "z": 0,
+     "yaw": 0,
+     "bare": true,
+     "toX": 0,
+     "toZ": 2.9,
+     "speed": 0.9
+    }
+   ],
+   "seconds": 5.4,
+   "acts": [
+    {
+     "line": 0,
+     "at": 0.02,
+     "act": "heart",
+     "seconds": 0.7
+    }
+   ]
+  },
+  {
+   "set": "zarkthrone",
+   "from": [
+    -1.2,
+    1.4,
+    5.0
+   ],
+   "to": [
+    -0.9,
+    1.5,
+    4.6
+   ],
+   "at": [
+    0,
+    1.62,
+    2.9
+   ],
+   "angle": 36,
+   "place": [
+    {
+     "id": "ori",
+     "x": 0,
+     "z": 2.9,
+     "yaw": 0,
+     "bare": true
+    },
+    {
+     "id": "@dead",
+     "x": 0,
+     "z": 0,
+     "yaw": 0
+    }
+   ],
+   "lines": [
+    {
+     "who": "ori",
+     "text": "You killed the devil. Congratulations. Do you know what that makes you? The only monster left in this room.",
+     "clip": "Carax/EndBad_2",
+     "pause": 0.45
+    }
+   ]
+  },
+  {
+   "set": "zarkthrone",
+   "from": [
+    0.6,
+    1.55,
+    4.4
+   ],
+   "to": [
+    0.4,
+    1.58,
+    4.0
+   ],
+   "at": [
+    0,
+    1.64,
+    2.9
+   ],
+   "angle": 30,
+   "place": [
+    {
+     "id": "ori",
+     "x": 0,
+     "z": 2.9,
+     "yaw": 0,
+     "bare": true,
+     "pitch": 6
+    }
+   ],
+   "lines": [
+    {
+     "who": "ori",
+     "text": "Croxian. My boy. I wasn’t there when you put him down, and I still see it every night. You, standing over him, wiping him off your hands like he was nothing.",
+     "clip": "Carax/EndBad_3",
+     "pause": 0.45
+    }
+   ]
+  },
+  {
+   "set": "zarkthrone",
+   "from": [
+    2.9,
+    1.35,
+    5.6
+   ],
+   "to": [
+    2.4,
+    1.4,
+    5.4
+   ],
+   "at": [
+    0,
+    1.45,
+    5.2
+   ],
+   "angle": 44,
+   "place": [
+    {
+     "id": "ori",
+     "x": 0,
+     "z": 4.7,
+     "yaw": 0,
+     "bare": true,
+     "pitch": 14,
+     "hunch": 5
+    },
+    {
+     "id": "you",
+     "x": 0,
+     "z": 6,
+     "yaw": 180,
+     "pose": "kneel",
+     "hunch": 9
+    },
+    {
+     "id": "@dead",
+     "x": 0,
+     "z": 0,
+     "yaw": 0
+    }
+   ],
+   "lines": [
+    {
+     "who": "ori",
+     "text": "I buried what you left of him. I had to gather him up in pieces, wanderer. A father should never have to learn how much his son weighs in a box.",
+     "clip": "Carax/EndBad_4",
+     "pause": 0.45
+    }
+   ]
+  },
+  {
+   "set": "zarkthrone",
+   "from": [
+    -0.95,
+    1.3,
+    6.5
+   ],
+   "to": [
+    -0.7,
+    1.35,
+    6.2
+   ],
+   "at": [
+    0,
+    1.62,
+    4.7
+   ],
+   "angle": 38,
+   "place": [
+    {
+     "id": "ori",
+     "x": 0,
+     "z": 4.7,
+     "yaw": 0,
+     "bare": true,
+     "pitch": 14,
+     "hunch": 5
+    },
+    {
+     "id": "@dead",
+     "x": 0,
+     "z": 0,
+     "yaw": 0
+    }
+   ],
+   "lines": [
+    {
+     "who": "ori",
+     "text": "Hah… haha… HAHAHAHA! Look at you. LOOK at you! The great wanderer, saviour of the stars! You’re nothing but a mongrel that wandered in out of the snow!",
+     "clip": "Carax/EndBad_5",
+     "pause": 0.45
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0.1,
+     "act": "laugh",
+     "who": "ori",
+     "seconds": 2.6
+    }
+   ]
+  },
+  {
+   "set": "zarkthrone",
+   "from": [
+    0.9,
+    1.2,
+    6.5
+   ],
+   "to": [
+    0.65,
+    1.3,
+    6.1
+   ],
+   "at": [
+    0,
+    1.62,
+    4.7
+   ],
+   "angle": 34,
+   "place": [
+    {
+     "id": "ori",
+     "x": 0,
+     "z": 4.7,
+     "yaw": 0,
+     "bare": true,
+     "pitch": 14,
+     "hunch": 5
+    }
+   ],
+   "lines": [
+    {
+     "who": "ori",
+     "text": "I fought in the Third World War. I watched cities go white. I killed men with my bare hands, and every one of them looked me in the eye. You are not like the people I fought in World War Three. They had honour. You’re VERMIN.",
+     "clip": "Carax/EndBad_6",
+     "pause": 0.45
+    }
+   ]
+  },
+  {
+   "set": "zarkthrone",
+   "from": [
+    -2.9,
+    1.3,
+    5.5
+   ],
+   "to": [
+    -2.3,
+    1.45,
+    5.4
+   ],
+   "at": [
+    0,
+    1.7,
+    5.65
+   ],
+   "angle": 42,
+   "place": [
+    {
+     "id": "ori",
+     "x": 0,
+     "z": 5.36,
+     "yaw": 0,
+     "pose": "grip",
+     "bare": true
+    },
+    {
+     "id": "you",
+     "x": 0,
+     "z": 6,
+     "yaw": 180,
+     "pose": "held",
+     "bare": true
+    },
+    {
+     "id": "@dead",
+     "x": 0,
+     "z": 0,
+     "yaw": 0
+    }
+   ],
+   "lines": [
+    {
+     "who": "ori",
+     "text": "No. Don’t reach for that weapon. Look at me. LOOK at me.",
+     "clip": "Carax/EndBad_7",
+     "pause": 0.45
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0.02,
+     "act": "heart",
+     "seconds": 1.5
+    },
+    {
+     "line": 0,
+     "at": 0.1,
+     "act": "gasp",
+     "seconds": 0.9
+    }
+   ]
+  },
+  {
+   "set": "zarkthrone",
+   "from": [
+    1.7,
+    1.95,
+    4.5
+   ],
+   "to": [
+    1.4,
+    2.0,
+    4.65
+   ],
+   "at": [
+    0,
+    2.0,
+    5.9
+   ],
+   "angle": 36,
+   "place": [
+    {
+     "id": "ori",
+     "x": 0,
+     "z": 5.36,
+     "yaw": 0,
+     "pose": "grip",
+     "bare": true
+    },
+    {
+     "id": "you",
+     "x": 0,
+     "z": 6,
+     "yaw": 180,
+     "pose": "held",
+     "bare": true
+    }
+   ],
+   "lines": [
+    {
+     "who": "ori",
+     "text": "Feel that? That’s your windpipe folding. The cartilage goes first, like stepping through ice. Then the little vessels in your eyes. You’ll taste copper soon. That’s normal.",
+     "clip": "Carax/EndBad_8",
+     "pause": 0.45
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0.02,
+     "act": "heart",
+     "seconds": 1.5
+    },
+    {
+     "line": 0,
+     "at": 0.1,
+     "act": "dims",
+     "seconds": 0.14
+    }
+   ]
+  },
+  {
+   "set": "zarkthrone",
+   "from": [
+    -1.45,
+    1.72,
+    6.4
+   ],
+   "to": [
+    -1.2,
+    1.72,
+    6.28
+   ],
+   "at": [
+    0,
+    1.68,
+    5.4
+   ],
+   "angle": 38,
+   "place": [
+    {
+     "id": "ori",
+     "x": 0,
+     "z": 5.36,
+     "yaw": 0,
+     "pose": "grip",
+     "bare": true
+    },
+    {
+     "id": "you",
+     "x": 0,
+     "z": 6,
+     "yaw": 180,
+     "pose": "held",
+     "bare": true
+    }
+   ],
+   "lines": [
+    {
+     "who": "ori",
+     "text": "Hahaha… HAHAHAHA! Listen to you! That little whistle! That’s the sound vermin make, did you know that? Rats make that exact sound in the traps!",
+     "clip": "Carax/EndBad_9",
+     "pause": 0.45
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0.02,
+     "act": "heart",
+     "seconds": 1.35
+    },
+    {
+     "line": 0,
+     "at": 0.1,
+     "act": "dims",
+     "seconds": 0.24
+    },
+    {
+     "line": 0,
+     "at": 0.1,
+     "act": "laugh",
+     "who": "ori",
+     "seconds": 2.4
+    }
+   ]
+  },
+  {
+   "set": "zarkthrone",
+   "from": [
+    -2.5,
+    0.7,
+    5.8
+   ],
+   "to": [
+    -2.1,
+    0.8,
+    5.65
+   ],
+   "at": [
+    0,
+    1.55,
+    5.65
+   ],
+   "angle": 50,
+   "place": [
+    {
+     "id": "ori",
+     "x": 0,
+     "z": 5.36,
+     "yaw": 0,
+     "pose": "grip",
+     "bare": true
+    },
+    {
+     "id": "you",
+     "x": 0,
+     "z": 6,
+     "yaw": 180,
+     "pose": "held",
+     "bare": true
+    },
+    {
+     "id": "@dead",
+     "x": 0,
+     "z": 0,
+     "yaw": 0
+    }
+   ],
+   "lines": [
+    {
+     "who": "ori",
+     "text": "Kick. Claw at my hands. Every second you fight is another second you get to feel this, and I want you to feel all of it.",
+     "clip": "Carax/EndBad_10",
+     "pause": 0.45
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0.02,
+     "act": "heart",
+     "seconds": 1.2
+    },
+    {
+     "line": 0,
+     "at": 0.1,
+     "act": "dims",
+     "seconds": 0.34
+    }
+   ]
+  },
+  {
+   "set": "zarkthrone",
+   "from": [
+    1.4,
+    1.6,
+    6.4
+   ],
+   "to": [
+    1.18,
+    1.66,
+    6.28
+   ],
+   "at": [
+    0,
+    1.68,
+    5.4
+   ],
+   "angle": 36,
+   "place": [
+    {
+     "id": "ori",
+     "x": 0,
+     "z": 5.36,
+     "yaw": 0,
+     "pose": "grip",
+     "bare": true
+    },
+    {
+     "id": "you",
+     "x": 0,
+     "z": 6,
+     "yaw": 180,
+     "pose": "held",
+     "bare": true
+    }
+   ],
+   "lines": [
+    {
+     "who": "ori",
+     "text": "Don’t look at me like that! DON’T! Hahaha… You put my boy in a box, you filthy little mongrel, and now you want PITY?",
+     "clip": "Carax/EndBad_11",
+     "pause": 0.45
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0.02,
+     "act": "heart",
+     "seconds": 1.05
+    },
+    {
+     "line": 0,
+     "at": 0.1,
+     "act": "dims",
+     "seconds": 0.44
+    },
+    {
+     "line": 0,
+     "at": 3.0,
+     "act": "laugh",
+     "who": "ori",
+     "seconds": 1.4
+    }
+   ]
+  },
+  {
+   "set": "zarkthrone",
+   "from": [
+    -1.35,
+    1.8,
+    6.35
+   ],
+   "to": [
+    -1.1,
+    1.76,
+    6.22
+   ],
+   "at": [
+    0,
+    1.7,
+    5.4
+   ],
+   "angle": 34,
+   "place": [
+    {
+     "id": "ori",
+     "x": 0,
+     "z": 5.36,
+     "yaw": 0,
+     "pose": "grip",
+     "bare": true
+    },
+    {
+     "id": "you",
+     "x": 0,
+     "z": 6,
+     "yaw": 180,
+     "pose": "held",
+     "bare": true
+    }
+   ],
+   "lines": [
+    {
+     "who": "ori",
+     "text": "Heh… heheh… I dreamed about this. Every night since Croxian. And it’s better. It’s SO much better. HAHAHAHAHA!",
+     "clip": "Carax/EndBad_12",
+     "pause": 0.45
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0.02,
+     "act": "heart",
+     "seconds": 0.9
+    },
+    {
+     "line": 0,
+     "at": 0.1,
+     "act": "dims",
+     "seconds": 0.54
+    },
+    {
+     "line": 0,
+     "at": 0.1,
+     "act": "laugh",
+     "who": "ori",
+     "seconds": 2.0
+    },
+    {
+     "line": 0,
+     "at": -2.4,
+     "act": "laugh",
+     "who": "ori",
+     "seconds": 2.2,
+     "after": true
+    }
+   ]
+  },
+  {
+   "set": "zarkthrone",
+   "from": [
+    2.4,
+    1.7,
+    5.7
+   ],
+   "to": [
+    2.1,
+    1.75,
+    5.65
+   ],
+   "at": [
+    0,
+    1.75,
+    5.65
+   ],
+   "angle": 40,
+   "place": [
+    {
+     "id": "ori",
+     "x": 0,
+     "z": 5.36,
+     "yaw": 0,
+     "pose": "grip",
+     "bare": true
+    },
+    {
+     "id": "you",
+     "x": 0,
+     "z": 6,
+     "yaw": 180,
+     "pose": "held",
+     "bare": true
+    },
+    {
+     "id": "@dead",
+     "x": 0,
+     "z": 0,
+     "yaw": 0
+    }
+   ],
+   "lines": [
+    {
+     "who": "ori",
+     "text": "Croxian, can you see? Can you SEE, my boy? HAHAHA! Papa caught the vermin! Papa caught it!",
+     "clip": "Carax/EndBad_13",
+     "pause": 0.45
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0.02,
+     "act": "heart",
+     "seconds": 0.72
+    },
+    {
+     "line": 0,
+     "at": 0.1,
+     "act": "dims",
+     "seconds": 0.64
+    },
+    {
+     "line": 0,
+     "at": 3.4,
+     "act": "pose",
+     "who": "you",
+     "whom": "limp"
+    }
+   ]
+  },
+  {
+   "set": "zarkthrone",
+   "from": [
+    0.5,
+    1.95,
+    4.6
+   ],
+   "to": [
+    0.4,
+    1.95,
+    4.8
+   ],
+   "at": [
+    0,
+    2.05,
+    5.9
+   ],
+   "angle": 34,
+   "place": [
+    {
+     "id": "ori",
+     "x": 0,
+     "z": 5.36,
+     "yaw": 0,
+     "pose": "grip",
+     "bare": true
+    },
+    {
+     "id": "you",
+     "x": 0,
+     "z": 6,
+     "yaw": 180,
+     "pose": "limp",
+     "bare": true
+    }
+   ],
+   "lines": [
+    {
+     "who": "ori",
+     "text": "Shhh. Almost over. The edges are going black, aren’t they? That’s the last thing you’ll ever see. Not the stars. Not your crew. Me.",
+     "clip": "Carax/EndBad_14",
+     "pause": 0.45
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0.02,
+     "act": "heart",
+     "seconds": 0.55
+    },
+    {
+     "line": 0,
+     "at": 0.1,
+     "act": "dims",
+     "seconds": 0.76
+    }
+   ]
+  },
+  {
+   "set": "zarkthrone",
+   "from": [
+    1.25,
+    1.74,
+    6.4
+   ],
+   "to": [
+    1.0,
+    1.72,
+    6.25
+   ],
+   "at": [
+    0,
+    1.7,
+    5.4
+   ],
+   "angle": 32,
+   "place": [
+    {
+     "id": "ori",
+     "x": 0,
+     "z": 5.36,
+     "yaw": 0,
+     "pose": "grip",
+     "bare": true
+    },
+    {
+     "id": "you",
+     "x": 0,
+     "z": 6,
+     "yaw": 180,
+     "pose": "limp",
+     "bare": true
+    }
+   ],
+   "lines": [
+    {
+     "who": "ori",
+     "text": "Terra Imperia is mine now. Every world you saved, I’ll take. And no one will remember you were ever here.",
+     "clip": "Carax/EndBad_15",
+     "pause": 0.6
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0.02,
+     "act": "heart",
+     "seconds": 0.38
+    },
+    {
+     "line": 0,
+     "at": 0.1,
+     "act": "dims",
+     "seconds": 0.84
+    }
+   ]
+  },
+  {
+   "set": "zarkthrone",
+   "from": [
+    3.5,
+    1.3,
+    6.5
+   ],
+   "to": [
+    3.9,
+    1.9,
+    7.7
+   ],
+   "at": [
+    0,
+    1.2,
+    5.7
+   ],
+   "angle": 48,
+   "place": [
+    {
+     "id": "ori",
+     "x": 0,
+     "z": 5.36,
+     "yaw": 0,
+     "pose": "grip",
+     "bare": true
+    },
+    {
+     "id": "you",
+     "x": 0,
+     "z": 6,
+     "yaw": 180,
+     "pose": "limp",
+     "bare": true
+    },
+    {
+     "id": "@dead",
+     "x": 0,
+     "z": 0,
+     "yaw": 0
+    }
+   ],
+   "seconds": 3.8,
+   "acts": [
+    {
+     "line": 0,
+     "at": 0.05,
+     "act": "stops"
+    },
+    {
+     "line": 0,
+     "at": 0.7,
+     "act": "pose",
+     "who": "you"
+    },
+    {
+     "line": 0,
+     "at": 0.7,
+     "act": "pose",
+     "who": "ori"
+    },
+    {
+     "line": 0,
+     "at": 0.75,
+     "act": "fall",
+     "who": "you"
+    },
+    {
+     "line": 0,
+     "at": 1.4,
+     "act": "dims",
+     "seconds": 1
+    }
+   ]
+  },
+  {
+   "set": "void",
+   "from": [
+    0,
+    1,
+    5
+   ],
+   "to": [
+    0,
+    1,
+    5
+   ],
+   "at": [
+    0,
+    1,
+    0
+   ],
+   "angle": 40,
+   "place": [],
+   "seconds": 6.0,
+   "acts": [
+    {
+     "line": 0,
+     "at": 0,
+     "act": "dims",
+     "seconds": 0
+    }
+   ],
+   "small": "NO ONE WILL REMEMBER YOU WERE EVER HERE",
+   "big": "GAME OVER",
+   "ink": "#C8141C"
+  },
+  {
+   "set": "void",
+   "from": [
+    0,
+    1,
+    5
+   ],
+   "to": [
+    0,
+    1,
+    5
+   ],
+   "at": [
+    0,
+    1,
+    0
+   ],
+   "angle": 40,
+   "place": [],
+   "seconds": 4.6,
+   "small": "THERE IS NO COMING BACK FROM THIS",
+   "big": "YOUR SAVE HAS BEEN ERASED",
+   "ink": "#C8141C",
+   "only": "erased"
+  }
+ ]
+}

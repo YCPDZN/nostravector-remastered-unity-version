@@ -221,6 +221,10 @@ namespace Nostravector
         /// </summary>
         public bool caraxSeen, zarkDown;
         public int towerFloor;
+        /// <summary>How Chapter IV ended: "good" or "neutral", and empty before that. After the bad ending there is no save to say so. And the wanderer has yet to walk out of the Bastion.</summary>
+        public string ending = "";
+        public bool walkOut;
+        public void Ends(string how) { ending = how; zarkDown = walkOut = true; towerFloor = 6; }
         /// <summary>Malia de Toro killed Nico on Ulmira I, and could not live with it: she was gone when they landed on Carax, and has knelt to Lord Zark. She lives through it, and is not with them any more.</summary>
         public bool maliaTurned;
         /// <summary>From the jump to Ulmira I until Lord Zark is down. Nobody jumps on them meanwhile. A save that was on Carax before there was a siege of it is free until it goes back there.</summary>
@@ -230,7 +234,7 @@ namespace Nostravector
         /// <summary>They are on their way to do that, and the council waits for it.</summary>
         public bool Hunts => taroBack && !hakWar && hakWarned && OrionEmbittered;
         public bool LeadersWait => taroBack && !hakWar && !Hunts;
-        public const string NextUp = "The siege of Ulmira I  \u00b7  set a course for Ulmira Hollow. There is no way back", ToCarax = "Ulmira I has fallen. Warp to Carax", OnCarax = "The siege of Carax  \u00b7  climb the Bastion. Lord Zark is at the top", Onward = "Lord Zark has fallen  \u00b7  to be continued", HuntFirst = "Stop Orion Mascar. Then Hak Chompjak is waiting in Alphinos";
+        public const string NextUp = "The siege of Ulmira I  \u00b7  set a course for Ulmira Hollow. There is no way back", ToCarax = "Ulmira I has fallen. Warp to Carax", OnCarax = "The siege of Carax  \u00b7  climb the Bastion. Lord Zark is at the top", Onward = "Chapter V  \u00b7  explore the galaxy", HuntFirst = "Stop Orion Mascar. Then Hak Chompjak is waiting in Alphinos";
         /// <summary>They are a galaxy away from everybody, and only Javek is with them.</summary>
         public bool Kidnapped => taken && !xoHome;
         public bool TamezCalls => hakPalace && uplifted >= Uplifts.Goal && !taroCall;

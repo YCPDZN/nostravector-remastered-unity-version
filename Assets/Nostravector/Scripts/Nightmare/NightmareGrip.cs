@@ -8,7 +8,7 @@ namespace Nostravector
     // through, and Sevirrus, who looks out of the Emperor's eyes for as long as it takes. See NightmareFile.cs for how a film asks for it.
     public partial class NightmareDirector
     {
-        static readonly string[] Holds = { "plead", "cower", "grip", "held", "stab", "impaled", "steeple" };
+        static readonly string[] Holds = { "plead", "cower", "grip", "held", "stab", "impaled", "steeple", "limp" };
         Bunker bunker;
         /// <summary>The blade between two of them, for as long as one holds it and the other is on it.</summary>
         Transform steel;
@@ -20,7 +20,7 @@ namespace Nostravector
         {
             int which = Array.IndexOf(Holds, p.place.pose);
             var a = p.actor;
-            float up = which == 3 ? 0.52f : which == 5 ? 0.24f : 0f;
+            float up = which is 3 or 7 ? 0.52f : which == 5 ? 0.24f : 0f;
             if (which < 0 && p.lift <= 0f) return false;
             p.lift = Mathf.MoveTowards(p.lift, up, dt * 2.6f);
             a.ground.y = p.place.y + p.lift;
@@ -62,6 +62,13 @@ namespace Nostravector
                     a.leftArm = (new Vector3(-74f, 0f, 16f), new Vector3(-30f, 0f, 0f), k);
                     a.hunch += 12f * k;
                     a.headPitch += 2f * k;
+                    break;
+                case 7:     // Still held, and there is nothing left in those arms
+                    a.leftArm = (new Vector3(-7f + 2f * Mathf.Sin(t * 0.9f), 0f, -5f), new Vector3(-10f, 0f, 0f), k);
+                    a.rightArm = (new Vector3(-4f - 2f * Mathf.Sin(t * 0.8f), 0f, 5f), new Vector3(-8f, 0f, 0f), k);
+                    a.headPitch += 24f * k;
+                    a.sway = Mathf.Sin(t * 0.7f) * 2f;
+                    a.climb = -0.5f;
                     break;
                 case 6:     // The tips of his fingers together, before his chest
                     a.leftArm = (new Vector3(-27f + 1.2f * Mathf.Sin(t * 0.9f), 12f, 0f), new Vector3(-84f, 33f, 0f), k);
@@ -197,7 +204,7 @@ namespace Nostravector
                 case "gasp": Sound(gasp, act.seconds > 0f ? act.seconds : 0.7f); return true;
                 case "heart": heartRate = act.seconds; return true;
             }
-            if (Fades_(act)) return true;
+            if (Fades_(act) || Dims_(act)) return true;
             if (!parts.TryGetValue(act.who, out var one)) return false;
             if (Stands_up(act, one)) return true;
             parts.TryGetValue(act.whom, out var two);
