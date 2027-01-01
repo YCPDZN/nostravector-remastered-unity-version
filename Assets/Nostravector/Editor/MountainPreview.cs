@@ -93,6 +93,7 @@ namespace Nostravector.EditorTools
         [UnityEditor.MenuItem(Path_ + "Carax, floor 4, Orion Mascar", false, 105)] static void CaraxOrion() => Watch("plansiegecarax4orion");
         [UnityEditor.MenuItem(Path_ + "Carax, floor 5, Lord Zark", false, 106)] static void CaraxFive() => Watch("plansiegecarax5");
         [UnityEditor.MenuItem(Path_ + "Carax, when it is over", false, 107)] static void CaraxOver() => Watch("plansiegecarax6");
+        [UnityEditor.MenuItem(Path_ + "Carax, the Bastion in the city, open", false, 108)] static void CaraxCity() => Watch("plansiegecarax7");
         static void Tries(int trial)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;

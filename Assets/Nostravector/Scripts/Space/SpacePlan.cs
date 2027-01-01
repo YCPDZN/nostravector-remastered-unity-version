@@ -415,7 +415,7 @@ namespace Nostravector
                 var to = Tamez.At(Tamez.Pad);
                 if (part == "tamez") space.ground = new Grounded { world = Tamez.World, x = to.x, y = to.y, z = to.z, yaw = 180f };
             }
-            else if (part.StartsWith("siege")) space.system = Pinnacle.System_;
+            else if (part.StartsWith("siege")) space.system = part.StartsWith("siegecarax") ? Pinnacle.Next : Pinnacle.System_;
             else if (!aboard) { space.system = "malana"; space.docked = true; space.port = ""; }
             Arrive(space.docked);
             bool sieging = part.StartsWith("siege"), leaders = part.StartsWith("council") || sieging, far_ = part.StartsWith("xo") || leaders;

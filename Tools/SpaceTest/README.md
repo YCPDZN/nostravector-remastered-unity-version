@@ -44,3 +44,5 @@ In this folder, with .NET 8:
 `lines`: one press shows all the words of a line and leaves the voice alone, the second goes on, and a scene is skipped by pressing Esc twice.
 
 `./decls.sh`: looks through every script of the game, also those the simulator leaves out, for names that are used twice. Run it before anything goes to Unity.
+
+`bastion course`, `old`, `road`, `sworn`, `malia`, `boss 2` to `boss 5`, `orion`, `home` or `preview`: the siege of Carax, from the map to the city. `look.py` draws it as `tower-<0 to 5>-<metres in>-<turn>-<tilt>`.

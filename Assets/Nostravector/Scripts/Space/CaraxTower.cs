@@ -176,40 +176,26 @@ namespace Nostravector
                 if (pen.Next() < 0.4f) pen.Paint(Metal).Crystal(new Vector3(pen.Next(-2f, 2f), t - 1f, 0f), new Vector3(pen.Next(-0.3f, 0.3f), 1f, 0f), 0.7f, pen.Next(4f, 11f));
             }
             pen.At(Vector3.zero);
-            // The tower: five floors, a ledge at each, spikes at its corners and a spire on top that burns
-            const float W = 40f, H = 15f;
-            float back = Door.z + 0.6f + W * 0.5f;
-            for (int f = 0; f < 5; f++)
+            // The Bastion of the city, as it stands on its plaza (Metropolis.cs), with a few things grown over it
+            pen.At(Door + new Vector3(0f, -Metropolis.KeepSill, Metropolis.KeepDoor), 180f);
+            Metropolis.Keep(pen);
+            pen.At(Vector3.zero);
+            foreach (int s in new[] { -1, 1 })
             {
-                float w = W - f * 3.4f, y = f * H;
-                pen.Paint(Pen.Shade(Metal, 1.15f - 0.05f * f)).Box(new Vector3(0f, y + H * 0.5f, back), new Vector3(w, H, w), 0.94f);
-                pen.Paint(Plate).Box(new Vector3(0f, y + H, back), new Vector3(w + 1.6f, 1.0f, w + 1.6f));
-                for (int i = -3; i <= 3; i++)
-                {
-                    if (f == 0 && Mathf.Abs(i) < 1) continue;
-                    pen.Shine(Pen.Shade(Red, 1.1f - 0.12f * Mathf.Abs(i))).Box(new Vector3(i * w * 0.13f, y + H * 0.5f, back - w * 0.5f + 0.15f), new Vector3(0.55f, H * 0.56f, 0.5f));
-                }
-                foreach (int s in new[] { -1, 1 })
-                {
-                    pen.Shine(Pen.Shade(Red, 0.7f)).Box(new Vector3(s * (w * 0.5f - 0.1f), y + H * 0.5f, back - w * 0.2f), new Vector3(0.4f, H * 0.5f, 0.6f));
-                    pen.Paint(Metal).Crystal(new Vector3(s * (w * 0.5f + 0.4f), y + H, back - w * 0.5f), new Vector3(s * 0.35f, 1f, -0.35f), 0.9f, 7.5f);
-                }
+                pen.Paint(Metal).Crystal(Door + new Vector3(s * 7.5f, -0.2f, -0.6f), new Vector3(s * 0.12f, 1f, -0.14f), 1.1f, 11f).Crystal(Door + new Vector3(s * 9.6f, -0.2f, -1.2f), new Vector3(s * 0.3f, 1f, -0.3f), 0.8f, 7f);
+                pen.Paint(Metal).Crystal(Door + new Vector3(s * 17.5f, -0.2f, -0.8f), new Vector3(s * 0.2f, 1f, -0.2f), 1.6f, 15f);
             }
-            pen.Paint(Metal).Crystal(new Vector3(0f, 5f * H, back), Vector3.up, 5f, 44f);
-            pen.Shine(Red).Dome(new Vector3(0f, 5f * H + 44f, back), new Vector3(1.6f, 2.6f, 1.6f), -1f, 1f, 12, 8);
-            // Its door, with steps before it
-            for (int i = 0; i < 3; i++) pen.Paint(Pen.Shade(Bone, 1.2f - 0.1f * i)).Box(Door + new Vector3(0f, -0.02f + 0.10f * i, -2.4f + 0.7f * i), new Vector3(9f - i, 0.18f, 2.4f));
-            pen.Paint(new Color(0.02f, 0.012f, 0.012f)).Box(Door + new Vector3(0f, 2.8f, 0.5f), new Vector3(4.6f, 5.8f, 0.5f));
-            foreach (int s in new[] { -1, 1 }) pen.Paint(Bone).Tube(Door + new Vector3(s * 2.9f, 0f, 0f), Door + new Vector3(s * 2.5f, 7.2f, 0.2f), 0.8f, 0.4f, 7).Shine(Red).Box(Door + new Vector3(s * 2.25f, 2.9f, 0.20f), new Vector3(0.10f, 5.4f, 0.10f));
-            pen.Paint(Bone).Crystal(Door + new Vector3(0f, 5.8f, 0.2f), Vector3.up, 1.3f, 4.6f);
+            for (int i = 0; i < 3; i++) pen.Paint(Pen.Shade(Bone, 1.2f - 0.1f * i)).Box(Door + new Vector3(0f, -0.02f + 0.10f * i, -2.4f + 0.7f * i), new Vector3(11f - i, 0.18f, 2.4f));
         }
 
-        /// <summary>What closes the door of the tower, or the light that comes out of it once it is open.</summary>
-        public static void Gate(Pen pen, bool free)
+        /// <summary>What closes the door of the Bastion, or the light that comes out of it once it is open: on the avenue of the siege, and in the city itself. It looks to the pen's +z.</summary>
+        public static void Gate(Pen pen, bool free, bool grek = false)
         {
-            if (free) { for (int i = 0; i < 7; i++) { float u = i / 6f; pen.Shine(Pen.Shade(new Color(1f, 0.44f, 0.20f), 0.10f + 0.34f * u)).Box(Door + new Vector3(0f, 0.9f + i * 0.78f, 0.22f), new Vector3(4.3f, 0.76f, 0.02f)); } return; }
-            for (int i = 0; i < 8; i++) pen.Shine(Red).Box(Door + new Vector3(-1.96f + i * 0.56f, 2.9f, 0.16f), new Vector3(0.07f, 5.5f, 0.07f));
-            pen.Shine(Red).Box(Door + new Vector3(0f, 2.9f, 0.14f), new Vector3(4.3f, 0.08f, 0.08f));
+            if (free) { for (int i = 0; i < 8; i++) { float u = i / 7f; pen.Shine(Pen.Shade(new Color(1f, 0.44f, 0.20f), 0.10f + 0.30f * u)).Box(0f, 0.5f + i, 0.06f, 7f, 0.98f, 0.02f); } return; }
+            // Bronze and gold, for as long as the Grek keep it
+            var bar = grek ? C(0xD8B060) : Red;
+            for (int i = 0; i < 11; i++) pen.Shine(bar).Box(-3.25f + i * 0.65f, 4f, 0.14f, 0.08f, 8f, 0.08f);
+            for (int i = 0; i < 2; i++) pen.Shine(bar).Box(0f, 2.6f + i * 2.8f, 0.12f, 7f, 0.09f, 0.08f);
         }
 
         /// <param name="n">1 to 5.</param>

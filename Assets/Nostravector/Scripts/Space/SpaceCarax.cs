@@ -73,7 +73,8 @@ namespace Nostravector
             get
             {
                 int n = cave.tower;
-                if (homeward_) return "Return to your ship  \u00b7  by the door you came in";
+                if (homeward_) return "Walk out of the Bastion  \u00b7  by the door you came in";
+                if (Open_) return "Look around the Bastion";
                 if (save.station.towerFloor > n) return n == 0 ? "Enter the Bastion, at the end of the avenue" : "Climb on  \u00b7  the stairs are at the far side of the hall";
                 if (n == 0) return packs_.Exists(p => p.up && !p.Gone) ? $"Fight up the avenue  \u00b7  {brood.Left} of them left" : "Fight up the avenue to the Bastion";
                 if (n == 1) { int left = sworn2_.Count(o => o.does != MarsBeasts.Does.Kneels && o.does != MarsBeasts.Does.Falls); return faced2_ ? $"Beat those who swore themselves to him  \u00b7  {left} left" : "Somebody is standing in the hall"; }
@@ -138,7 +139,7 @@ namespace Nostravector
         }
 
         /// <summary>In by the door, or up the stairs.</summary>
-        IEnumerator Climbs_on(int n)
+        IEnumerator Climbs_on(int n, bool above = false)
         {
             doing = Doing.Delves;
             party?.Hush(true);
@@ -149,7 +150,7 @@ namespace Nostravector
             Crumble();
             yield return null;
             vigour = MostVigour;
-            Delves(CaraxTower.Avenue + n, false);
+            Delves(CaraxTower.Avenue + n, above);
             Snapshot();
             Names_floor();
             yield return null;
@@ -174,14 +175,14 @@ namespace Nostravector
             bool done = save.station.towerFloor > n;
             cavern.Opens(done);
             // Hak Chompjak and his cousin all the way up, and the sons as far as the door
-            if (party != null)
+            if (party != null && !Open_)
             {
                 int i = 0;
                 foreach (string id in new[] { "hak", "arixal" }.Concat(n == 0 ? Sons_ : Array.Empty<string>()))
                     if (party.Mate(id) == null) party.Visit(id, cave.Inside(feet + new Vector3((i++ % 2 == 0 ? -1.4f : 1.4f) * (1 + i / 2), 0f, -0.9f), 0.4f), facing);
                 Allies();
             }
-            if (done) { if (n == CaraxTower.Floors) homeward_ = save.station.zarkDown; return; }
+            if (done) return;
             if (n == 0) Mans_avenue();
             else if (n == 1) Musters_sworn();
             else if (n == 2 && Scorned) Forges_scorned();
@@ -502,8 +503,10 @@ namespace Nostravector
         void Tower_(ref string offer, ref Action does, Func<Vector3, float> off, bool awake)
         {
             int n = cave.tower;
-            if (homeward_) { if (off(cave.down) < 3.2f) { offer = "Return to your ship"; does = () => StartCoroutine(Flies_off()); return; } }
-            else if (n < CaraxTower.Floors && off(cave.up + cave.upWay) < 2.9f)
+            if (homeward_ && off(cave.down) < 3.2f) { offer = "Walk out into the city"; does = () => StartCoroutine(Leaves_keep()); return; }
+            // Once it is over the Bastion is a part of the city like any other, and the stairs lead both ways
+            if (!homeward_ && Open_ && off(cave.down + cave.downWay) < 2.6f) { offer = n == 1 ? "Walk out into the city" : $"Down to {CaraxTower.Look(cave.floor - 1).name.Replace("The ", "the ")}"; does = () => StartCoroutine(n == 1 ? Leaves_keep() : Climbs_on(n - 1, true)); return; }
+            if (!homeward_ && n < CaraxTower.Floors && off(cave.up + cave.upWay) < 2.9f)
             {
                 if (save.station.towerFloor > n) { offer = n == 0 ? "Enter the Bastion" : $"Climb on  \u00b7  {CaraxTower.Look(cave.floor + 1).name}"; does = () => StartCoroutine(Climbs_on(n + 1)); }
                 else if (!Fights) { offer = n == 0 ? "The door is barred" : "The stairs are barred"; does = () => ui.Notice(n == 0 ? "THE DOOR IS BARRED" : "THE STAIRS ARE BARRED", (n == 0 ? "THE CATHARSIS" : cave.look.warden).ToUpperInvariant(), 3f, n == 0 ? "Nobody goes in while they hold the avenue" : "Nobody goes up before that is settled"); }
@@ -589,7 +592,7 @@ namespace Nostravector
             if (more) { cavern.Opens(false); Told_("carax.hawthorne", 2600f); Snapshot(); }
             else Clears_(zark ? 6000f : 2600f);
             string name = who.Caps, says = who == Zealot_ ? "HE DIED SMILING" : who == Exalted_ ? "HE IS FALLING AGAIN" : who == Hollow_ ? "HE IS DEAD, AND THIS TIME HE STAYS IT" : who == Ashen_ ? "IT IS QUIET" : "HAS FALLEN";
-            ui.Notice(name, says, zark ? 7f : 5f, zark ? "Return to your ship, by the door you came in" : more ? "Somebody else is getting up" : "The stairs are open");
+            ui.Notice(name, says, zark ? 7f : 5f, zark ? "Walk out of the Bastion, by the door you came in" : more ? "Somebody else is getting up" : "The stairs are open");
             if (zark) { homeward_ = true; yield break; }
             if (!more) yield break;
             for (float t = 0f; t < 3.2f; t += Time.deltaTime) { yield return null; if (cave == null) yield break; }
@@ -599,32 +602,115 @@ namespace Nostravector
 
         // ------------------------------------------------------------ and out again
 
-        /// <summary>Lord Zark is down. Out by the door and up to the ship; what comes of it is part 15.</summary>
-        IEnumerator Flies_off()
+        /// <summary>Lord Zark is down, and the Bastion stands open in the city of Carax.</summary>
+        bool Open_ => save.station.zarkDown && !homeward_;
+        static Metropolis Carax_ => Metropolis.All.First(m => m.id == CaraxTower.World);
+        /// <summary>Metres north of the middle of the city: before its door.</summary>
+        const float BeforeKeep = 24.6f;
+        Transform keep_;
+        bool keepOpen_;
+
+        /// <summary>The door of the Bastion on the plaza of Carax: barred until Lord Zark is down.</summary>
+        void Opens_keep()
         {
+            if (metroRoot == null || metro?.id != CaraxTower.World) { keep_ = null; return; }
+            if (keep_ != null && keepOpen_ == save.station.zarkDown) return;
+            if (keep_ != null) Destroy(keep_.gameObject);
+            keepOpen_ = save.station.zarkDown;
+            keep_ = new GameObject("The door of the Bastion").transform;
+            keep_.SetParent(metroRoot, false);
+            keep_.localPosition = new Vector3(0f, Metropolis.KeepSill, Metropolis.KeepDoor);
+            var pen = new Pen();
+            CaraxTower.Gate(pen, keepOpen_, !metroFallen);
+            Shown.Under(keep_, pen, "Door");
+            if (keepOpen_) Glows(keep_, new Vector3(0f, 2.6f, 2f), new Color(1f, 0.46f, 0.22f), 11f, 12f);
+        }
+
+        bool Keep_(ref string offer, ref Action does)
+        {
+            if (keep_ == null || airborne || Flat(metroRoot.TransformPoint(new Vector3(0f, 0f, BeforeKeep)) - feet).magnitude > 4f) return false;
+            if (save.station.zarkDown) { offer = "Enter the Bastion"; does = () => StartCoroutine(Visits_keep()); return true; }
+            offer = "The doors of the Bastion";
+            does = () => { Sound(thud, 0.5f, 0.6f); ui.Notice("THE BASTION OF CARAX", "THE DOORS ARE SHUT", 4f, metroFallen ? "Lord Zark is at home. Nobody goes in before Ulmira I has fallen" : "Five floors, and nobody has been past the first of them in three hundred years"); };
+            return true;
+        }
+
+        /// <summary>On the glass, for somebody in the city.</summary>
+        void KeepMark(Vector3 from)
+        {
+            if (keep_ == null || !save.station.zarkDown) return;
+            var at = keep_.position + keep_.up * 9.4f;
+            float far = (at - from).magnitude;
+            if (far > 14f && far < 900f) ui.Mark(view, at, "THE BASTION", Metres(far), Gold);
+        }
+
+        /// <summary>In from the plaza, with whoever is with them.</summary>
+        IEnumerator Visits_keep()
+        {
+            doing = Doing.Delves;
+            party?.Hush(true);
+            ui.Prompt(null);
+            ui.MarksBegin(); ui.MarksEnd();
+            Sound(thud, 0.4f, 0.55f);
+            for (; black < 1f; black = Mathf.MoveTowards(black, 1f, Time.deltaTime / 0.6f)) { ui.Black = black; yield return null; }
+            Unmeet();
+            Destroy(walker.gameObject);
+            walker = null; pack = null;
+            vigour = MostVigour;
+            yield return null;
+            // The city round it would stand in the middle of it. It is drawn again when they come out
+            if (metroRoot != null) Destroy(metroRoot.gameObject);
+            metro = null; metroRoot = null; metroDrawn = null; metroOn = null; metroBeam = null; keep_ = null;
+            metroCars.Clear();
+            Delves(CaraxTower.Avenue + 1, false);
+            Snapshot();
+            Names_floor();
+            yield return null;
+            doing = Doing.Walks;
+        }
+
+        /// <summary>Out by the door onto the plaza of Carax. The first time that is the end of the siege; what comes of it is part 15.</summary>
+        IEnumerator Leaves_keep()
+        {
+            bool over = homeward_;
             homeward_ = false;
             doing = Doing.Delves;
             scripted = true;
             party?.Hush(true);
             ui.Prompt(null);
             Sound(thud, 0.4f, 0.6f);
-            for (float b = black; b < 1f; b += Time.deltaTime / 0.7f) { black = b; ui.Black = b; yield return null; }
-            black = 1f; ui.Black = 1f; shade_ = null;
-            space.system = Pinnacle.Next;
-            space.docked = false; space.ground = new Grounded(); space.stood = null;
+            for (; black < 1f; black = Mathf.MoveTowards(black, 1f, Time.deltaTime / 0.6f)) { ui.Black = black; yield return null; }
+            shade_ = null;
             scripted = staged = parley = false;
             ui.Letterbox(false);
-            Crumble();
-            Arrive(false);
-            StartCoroutine(Shades_in());
             hangar.Open = "";
-            ui.Notice("LORD ZARK HAS FALLEN", "CARAX IS QUIET", 8f, "To be continued  \u00b7  every course is open again");
-            if (real) save.place = new Place { scene = Here };
+            yield return Stands_before();
+            if (over) ui.Notice("LORD ZARK HAS FALLEN", "CARAX IS QUIET", 8f, "To be continued  \u00b7  your ship is at the spaceport, and every course is open again");
             Snapshot();
         }
 
+        /// <summary>On the plaza, in front of the Bastion, with the ship at the spaceport of the city.</summary>
+        IEnumerator Stands_before()
+        {
+            if (cave != null) Crumble();
+            if (impacts != null) Destroy(impacts.gameObject);
+            impacts = null;
+            key.intensity = Sunlight;
+            key.color = heavens.light;
+            heavens.Lit();
+            if (ship != null) ship.gameObject.SetActive(true);
+            space.system = Pinnacle.Next;
+            space.docked = false; space.stood = null;
+            var b = heavens.bodies.Find(q => q.world.id == CaraxTower.World);
+            if (b == null) { space.ground = new Grounded(); yield return To(Here); yield break; }
+            if (!space.ground.Any || space.ground.world != CaraxTower.World) { var pad = Carax_.At(Carax_.Pad); space.ground = new Grounded { world = CaraxTower.World, x = pad.x, y = pad.y, z = pad.z, yaw = 180f }; }
+            doorstep = Carax_.At(BeforeKeep + 2f);
+            if (real) save.place = new Place { scene = Here };
+            yield return WakeAshore(b);
+        }
+
 #if UNITY_EDITOR || REHEARSAL
-        /// <summary>Tools > Nostravector > Path of No Return: "siegecarax0" for the avenue, 1 to 5 for the floors, "siegecarax4orion" with what is left of Orion Mascar, and 6 when it is all over.</summary>
+        /// <summary>Tools > Nostravector > Path of No Return: "siegecarax0" for the avenue, 1 to 5 for the floors, "siegecarax4orion" with what is left of Orion Mascar, 6 when it is all over, and 7 for the city with the Bastion open.</summary>
         void Rehearses_tower(string part)
         {
             var s = save.station;
@@ -633,9 +719,10 @@ namespace Nostravector
             s.towerFloor = Mathf.Min(n, CaraxTower.Floors); s.zarkDown = false; s.hawthorneLaid = false;
             if (part.EndsWith("orion")) { s.hawthorneLaid = true; s.company.Remove("orion"); save.party.RemoveAll(c => c.id == "orion"); if (!s.chosenBadly.Contains(Fate.Croxian)) s.chosenBadly.Add(Fate.Croxian); if (!s.chosenWell.Contains(Fate.Orion)) s.chosenWell.Add(Fate.Orion); }
             if (part.EndsWith("malia")) s.duelDead = "nico";
-            if (n > CaraxTower.Floors) { s.towerFloor = CaraxTower.Floors + 1; s.zarkDown = true; }
             space.system = Pinnacle.Next;
+            if (n == 7) { s.towerFloor = CaraxTower.Floors + 1; s.zarkDown = true; StopAllCoroutines(); black = 1f; ui.Black = 1f; StartCoroutine(Stands_before()); return; }
             Lands_carax();
+            if (n == 6) { Destroy(pont.actor.gameObject); pont = null; s.towerFloor = CaraxTower.Floors + 1; s.zarkDown = homeward_ = true; }
         }
 #endif
     }

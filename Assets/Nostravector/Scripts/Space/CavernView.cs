@@ -380,7 +380,7 @@ namespace Nostravector
             foreach (bool free in new[] { false, true })
             {
                 var arch = new Pen();
-                if (cave.tower == 0) CaraxTower.Gate(arch, free);
+                if (cave.tower == 0) { arch.At(CaraxTower.Door, 180f); CaraxTower.Gate(arch, free); }
                 else if (cave.camp || cave.Bare || cave.pinnacle && cave.tower is < 1 or CaraxTower.Floors || cave.nest && cave.throne) { } else if (!cave.aboard) Arch(arch, cave.up, cave.upWay, free ? new Color(1f, 0.74f, 0.28f) : new Color(1f, 0.10f, 0.06f), free);
                 else if (!cave.throne) Lift(arch, cave.up, cave.upWay, free ? new Color(0.36f, 1f, 0.62f) : new Color(1f, 0.10f, 0.06f), free);
                 var t = new GameObject(free ? "Way on" : "Closed").transform;
