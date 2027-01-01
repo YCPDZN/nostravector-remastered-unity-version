@@ -212,7 +212,7 @@ namespace Nostravector
 
         void OnApplicationPause(bool away) { if (away && ui != null && !leaving) Snapshot(); }
         /// <summary>The window is closed, or Play is stopped: up to the last moment, and not to the last time it was written by itself.</summary>
-        void OnApplicationQuit() => OnApplicationPause(true);
+        void OnApplicationQuit() => OnApplicationPause(GameSettings.Autosaves);
         void OnDisable() { Time.timeScale = 1f; Hold(false); Closes(); }
 
         IEnumerator Quit()
@@ -459,7 +459,7 @@ namespace Nostravector
             Frames();
 #endif
             if (!leaving) Notes_(Time.unscaledTime);
-            if (real && !leaving && Time.time - savedAt > 90f && doing is Doing.Flies or Doing.Walks or Doing.Ashore) Snapshot();
+            if (real && !leaving && Time.time - savedAt > GameSettings.AutosaveEvery && doing is Doing.Flies or Doing.Walks or Doing.Ashore) Snapshot();
         }
 
         /// <summary>What the buttons on the glass of a phone say: in flight one thing, in a fight another.</summary>

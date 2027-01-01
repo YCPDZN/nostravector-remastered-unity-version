@@ -60,7 +60,7 @@ namespace Nostravector
         ResidentAgent talkingTo;
         Transform hut, beacon;
         Vector3 windOffset, eye, focusAt;
-        float orbit = -14f, tilt = 9f, fade = 1f, reach = 4.6f, signAt, autosaveAt = 90f, shake;
+        float orbit = -14f, tilt = 9f, fade = 1f, reach = 4.6f, signAt, autosaved, shake;
         bool leaving, jumping, placed, real, left, locked;
         /// <summary>How loud the music is now: behind a scene, a voice or the pause menu it steps back.</summary>
         const float Open = 0.7f, Behind = 0.42f;
@@ -205,7 +205,7 @@ namespace Nostravector
         /// <summary>A phone may close the game for good any time after it leaves the screen.</summary>
         void OnApplicationPause(bool away) { if (away && player != null && !leaving) Snapshot(); }
         /// <summary>The window is closed, or Play is stopped: up to the last moment, and not to the last time it was written by itself.</summary>
-        void OnApplicationQuit() => OnApplicationPause(true);
+        void OnApplicationQuit() => OnApplicationPause(GameSettings.Autosaves);
 
         void OnDisable()
         {
@@ -972,7 +972,7 @@ namespace Nostravector
                 Gather(false);
             }
             // Hours of walking are worth keeping even when the power goes out.
-            if (!player.airborne && !player.swimming && talkingTo == null && !story.Holds && (autosaveAt -= dt) <= 0f) { autosaveAt = 90f; Snapshot(); }
+            if (!player.airborne && !player.swimming && talkingTo == null && !story.Holds && (autosaved += dt) > GameSettings.AutosaveEvery) { autosaved = 0f; Snapshot(); }
         }
 
         void ToggleMap()

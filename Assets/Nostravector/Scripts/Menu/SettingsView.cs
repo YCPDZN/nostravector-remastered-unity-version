@@ -162,6 +162,9 @@ namespace Nostravector
             Row(red);
             Reach(0);
 
+            Group("Game");
+            Row(new ChoiceRow("Autosave", "Keeps your place while you play, and when you close the game. Off: only when you save, go back to the menu or get on in the story.", () => GameSettings.AutosaveNames, () => GameSettings.Autosave, v => GameSettings.Autosave = v));
+
             Group("Accessibility");
             Row(new ChoiceRow("Reduced motion", "Shorter camera moves, no drift or pointer parallax.", () => OffOn, () => GameSettings.ReducedMotion ? 1 : 0, v => GameSettings.ReducedMotion = v == 1));
 
