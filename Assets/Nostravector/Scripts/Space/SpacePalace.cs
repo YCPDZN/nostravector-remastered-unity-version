@@ -89,6 +89,7 @@ namespace Nostravector
         {
             get
             {
+                if (ToUlmira) return Ulmira_goal;
                 if (!ToPalace) return save.station.uplifted >= Uplifts.Goal ? Rim_ : save.station.UpliftsLeft;
                 if (heavens.system.id != Alphinos.System_) return $"Jump to Steca Prime: {(ToLeaders ? "go back to" : "meet")} Hak Chompjak in Alphinos, on Aridaxx";
                 if (on == null || on.world.id != Alphinos.World) return "Land in Alphinos, on Aridaxx";
@@ -233,7 +234,7 @@ namespace Nostravector
             s.hakWar = true;
             Told_("hakWar", 600f);
             Sound(ping, 0.5f, 0.7f);
-            ui.Notice("MAIN QUEST COMPLETE", "THE GALAXY STANDS WITH YOU", 6.5f, "Ulmira I comes next, and there is no way back from it  \u00b7  To be continued");
+            ui.Notice("MAIN QUEST COMPLETE", "THE GALAXY STANDS WITH YOU", 6.5f, "Set a course for Ulmira Hollow when you are ready. There is no way back from it");
             Snapshot();
         }
 

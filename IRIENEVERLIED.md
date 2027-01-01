@@ -2,7 +2,7 @@
 
 Written on 27 December 2026, and kept up to date part by part.
 
-What comes next is part 13, the siege of Ulmira I. Parts 9 to 12, the return to Hak, the five species, Tamez and Xonexi, are done. A second keyword, ORIONTAUGHTME, is for the rifle (`ORIONTAUGHTME.md`).
+What comes next is part 14, Carax. Parts 9 to 13, from the return to Hak to the siege of Ulmira I, are done. A second keyword, ORIONTAUGHTME, is for the rifle (`ORIONTAUGHTME.md`).
 
 ## What the user has said
 
@@ -49,7 +49,8 @@ The names are the user's. "Browser" is `index.html` in `YCPDZN/nostravector-rema
 
 Ask the user before building the part in question, not all at once:
 
-- 13: who holds Ulmira I (Draven, level 36, was suggested), and who comes along (everybody was suggested)? Decided on 1 January: **they speak to Hak first**, as the browser game does before Carax, and the warning and the lock of the browser's path of no return (`sgraDue`, `sgraLock`, 25665; `fateFinal`, 19864) move from Sagittarius A* to Ulmira. **The council is done** (`Leaders_` in `Space/SpacePalace.cs`, `station.hakWar`, `hakWarned`; recordings `Hak/Ready_1-9` and `Hak/Ulmira_1-2`, the user's two new lines in place of `CH4HAKPONR10`). The leaders stand beside him and say a sentence each, without recordings. With Orion Mascar alive they choose: hunt him first and come back, or leave him. The warning and the lock come with the siege. Every preview from the council on goes under **Tools > Nostravector > Path of No Return** (the user's wish). Decided on 31 December: **what is left of Croxian Mascar** (`Cast/CatharsisCroxian`, the user's model, rigged here like Orion's) is there for whoever killed him on Janira Prime, and not for whoever spared him (`Era.CroxianTaken`). Level 33 was suggested, and whether he speaks is still open. He is on the menu already, Darius Ancin's and Lord Zark's, whenever his father is. His file is in the Nostrapedia under the Catharsis (`croxian-catharsis`), open from Chapter IV on; it does not say whether he speaks.
+- 13 is **done** (1 January), on the user's plot. The film `Ulmira.json` (`Tools/Films/ulmira.py` writes it; 36 lines, `Resources/Ulmira/Film_1-36`, none recorded yet): Draven and Sevirrus in Alphinos in 1792, Draven on the same knee in 2127, Darius Ancin in the House of Commons, and Arixal Chompjak, missing since 1826, with Kiv (red), Zhar (green) and Ulma (purple). Then the needle (`Space/Pinnacle.cs` has every line, `Space/SpaceUlmira.cs` what happens): five of the Catharsis, what is left of Croxian Mascar (level 33, only if he was killed), Draven (36), and **Nico against Malia de Toro to the death**, only if Malia was spared and Croxian killed; the player is Nico. Whoever loses is dead for good (`station.duelDead`, `StationProgress.Ahead`). From the jump to Ulmira Hollow on (`station.noReturn`) a save always begins in the needle. Until part 14 is there they come out over Ulmira I afterwards (`ulmiraFallen`) and are free to go; part 14 has to begin in `Falls_needle`. Every preview from the council on goes under **Tools > Nostravector > Path of No Return**.
+- 14: what happens on Carax beyond the browser game, and where Hak, Arixal and his sons are in it?
 
 ## Where the story stands
 

@@ -417,7 +417,7 @@ namespace Nostravector
             }
             else if (!aboard) { space.system = "malana"; space.docked = true; space.port = ""; }
             Arrive(space.docked);
-            bool leaders = part.StartsWith("council"), far_ = part.StartsWith("xo") || leaders;
+            bool sieging = part.StartsWith("siege"), leaders = part.StartsWith("council") || sieging, far_ = part.StartsWith("xo") || leaders;
             if (far_ || part is "ship" or "zark" or "zarkorion" or "lesson" or "hak" or "tamez")
             {
                 story.tigrisTold = story.silasTold = story.ancinBeaten = story.ancinFake = story.houseWar = story.holdMet = story.shellBreaker = story.holdCleared = story.ancinFreed = true;
@@ -446,6 +446,8 @@ namespace Nostravector
                 foreach (string what in new[] { "xonexi.back", "taroBack" }) if (!save.growth.told.Contains(what)) save.growth.told.Add(what);
                 if (!save.party.Exists(c => c.id == Tamez.Him)) save.party.Add(new Comrade { id = Tamez.Him });
                 if (part == "councilorion") { story.orionGone = true; story.chosenBadly.Add(Fate.Croxian); story.company.Remove("croxian"); save.party.RemoveAll(c => c.id is "orion" or "croxian"); }
+                if (sieging) { Rehearses_siege(part); return; }
+                story.noReturn = story.ulmiraSeen = story.croxianLaid = story.dravenBeaten = story.duelDone = story.ulmiraFallen = false; story.duelDead = "";
                 return;
             }
             if (far_) { Rehearses_far(part); return; }

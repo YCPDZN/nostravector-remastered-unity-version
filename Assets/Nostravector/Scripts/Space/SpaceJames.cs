@@ -174,7 +174,7 @@ namespace Nostravector
             {
                 pont.actor.hunch = 8f;
                 pont.actor.headPitch = 14f;
-                if (feet.z > Cavern.HallLong + 6.5f) StartCoroutine(Turns_round());
+                if (feet.z > (pont.who == Disciple ? 55f : Cavern.HallLong + 6.5f)) StartCoroutine(Turns_round());
             }
             Stood_(dt);
         }
@@ -283,6 +283,7 @@ namespace Nostravector
                 float dt = Mathf.Min(Time.deltaTime, 0.05f), k = Mathf.Clamp01((t - 1.1f) / 3.2f);
                 if (Skips_()) skipped_ = true;
                 pont.yaw = Mathf.MoveTowardsAngle(pont.yaw, 180f, (t > 0.5f ? 190f : 0f) * dt);
+                if (pont.who == Disciple) pont.actor.kneel = 1f - Mathf.SmoothStep(0f, 1f, (t - 0.2f) / 1.0f);
                 pont.actor.hunch = Mathf.Lerp(8f, 2f, k); pont.actor.headPitch = Mathf.Lerp(14f, 0f, k);
                 var was = pont.at;
                 pont.at = Vector3.Lerp(from, goal, Mathf.SmoothStep(0f, 1f, k));
@@ -299,6 +300,7 @@ namespace Nostravector
             regards = pont.at;
             folk.Skip(true);
             if (pont.who == Double) yield return Debates();
+            else if (cave.pinnacle) { if (!skipped_ && !hisSaid) yield return Opens_needle(); }
             else if (!skipped_ && !hisSaid) yield return Growls(pont.who.begins, Around_him(0));
             if (pont == null) yield break;
             hisSaid = true;
@@ -738,7 +740,7 @@ namespace Nostravector
             impacts.Hit(k.Chest, new Vector3(gap.x, 0f, gap.y).normalized, Blood_, Mathf.Clamp01(hurt / 70f));
             if (k.wound > k.most * 0.075f && k.who.frail == 0 && Time.time > stilled && k.does is Pont.Does.Stalks or Pont.Does.Rests) { k.wound = 0f; k.actor.Flinch(0f, 0.8f); Rest_(0.7f); }
             if (k.health <= 0f && pair != null) { Vector3 chest = k.Chest; Fells_(held_); return chest; }
-            if (k.health <= 0f) { k.health = 0f; if (k.who == Reaper) { Vector3 chest = k.Chest; Bends("croxian"); return chest; } if (k.who == Usurper || k.who == Imperarch) { Vector3 chest = k.Chest; Submits(); return chest; } StartCoroutine(k.who == President ? Adjourns() : k.who == Double ? Unmasked() : Falls_()); }
+            if (k.health <= 0f) { k.health = 0f; if (k.who == Reaper) { Vector3 chest = k.Chest; Bends("croxian"); return chest; } if (k.who == Usurper || k.who == Imperarch) { Vector3 chest = k.Chest; Submits(); return chest; } StartCoroutine(k.who == Remains || k.who == Disciple ? Lays_() : k.who == President ? Adjourns() : k.who == Double ? Unmasked() : Falls_()); }
             else if (k.phase == 1 && k.health < k.most * 0.64f) Grows(2);
             else if (k.phase == 2 && k.health < k.most * 0.32f) Grows(3);
             return k.Chest;

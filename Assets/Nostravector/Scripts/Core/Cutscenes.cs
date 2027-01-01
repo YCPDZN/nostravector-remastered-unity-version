@@ -46,7 +46,8 @@ namespace Nostravector
             new Cut { id = "slept", chapter = "Chapter IV", name = "WHILE YOU SLEPT", about = "The galaxy  \u00b7  Two years, and the Catharsis", scene = "Nightmare", film = "Slept", reached = s => s.station.timeSkip },
             new Cut { id = "zark", chapter = "Chapter IV", name = "THE PRIME EVIL", about = "Carax  \u00b7  Lord Zark dreams of you", scene = "Nightmare", film = "Zark", reached = s => s.station.zarkDream },
             new Cut { id = "taro", chapter = "Chapter IV", name = "A CALL FROM THE RIM", about = "Tamez Prime  \u00b7  Tyrotaronus has something to tell you", scene = "Nightmare", film = "Tamez", reached = s => s.station.taroCall },
-            new Cut { id = "taken", chapter = "Chapter IV", name = "THE MIDDLE OF THE NIGHT", about = "Tamez Prime  \u00b7  Somebody comes into the house", scene = "Nightmare", film = "Taken", reached = s => s.station.taken }
+            new Cut { id = "taken", chapter = "Chapter IV", name = "THE MIDDLE OF THE NIGHT", about = "Tamez Prime  \u00b7  Somebody comes into the house", scene = "Nightmare", film = "Taken", reached = s => s.station.taken },
+            new Cut { id = "ulmira", chapter = "Chapter IV", name = "THE PATH OF NO RETURN", about = "Alphinos, Ulmira I and Earth  \u00b7  Before the siege", scene = "Nightmare", film = "Ulmira", reached = s => s.station.ulmiraSeen }
         };
 
         /// <summary>The one that is on, from the moment its scene is loaded until the menu is back. Null while the game is only a game.</summary>

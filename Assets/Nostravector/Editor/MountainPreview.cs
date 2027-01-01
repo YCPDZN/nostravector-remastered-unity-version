@@ -69,6 +69,11 @@ namespace Nostravector.EditorTools
         const string Path_ = "Tools/Nostravector/Path of No Return/";
         [UnityEditor.MenuItem(Path_ + "Hak and the leaders, before Ulmira", false, 1)] static void PlanCouncil() => Watch("plancouncil");
         [UnityEditor.MenuItem(Path_ + "Hak and the leaders, with Orion at large", false, 2)] static void PlanCouncilOrion() => Watch("plancouncilorion");
+        [UnityEditor.MenuItem(Path_ + "The cutscene before Ulmira", false, 20)] static void PathFilm() => SpacePreview.Roll(NightmareDirector.Ulmira);
+        [UnityEditor.MenuItem(Path_ + "The siege of Ulmira, from the door", false, 40)] static void PathSiege() => Watch("plansiege");
+        [UnityEditor.MenuItem(Path_ + "The siege, with what is left of Croxian", false, 41)] static void PathCroxian() => Watch("plansiegecroxian");
+        [UnityEditor.MenuItem(Path_ + "The siege, before Draven", false, 42)] static void PathDraven() => Watch("plansiegedraven");
+        [UnityEditor.MenuItem(Path_ + "Nico against Malia, to the death", false, 43)] static void PathDuel() => Watch("plansiegeduel");
         static void Tries(int trial)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;

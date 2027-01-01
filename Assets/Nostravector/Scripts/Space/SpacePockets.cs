@@ -490,7 +490,7 @@ namespace Nostravector
 
         (string place, string spot) Filming()
         {
-            string name = cave != null ? cave.nest ? Outpost.Name : cave.camp ? cave.bastion.name : cave.aboard ? "The " + Cygnus.Name : cave.deep ? Crypt.Name : cave.house ? Commons.Name : cave.hold ? Gaol.Name : Olympus.Name : decks != null ? "The " + Ship.name : inside != null ? heavens.station.name : on != null ? on.world.name : heavens.system.name;
+            string name = cave != null ? cave.nest ? Outpost.Name : cave.camp ? cave.bastion.name : cave.aboard ? "The " + Cygnus.Name : cave.deep ? Crypt.Name : cave.house ? Commons.Name : cave.hold ? Gaol.Name : cave.pinnacle ? Pinnacle.Name : Olympus.Name : decks != null ? "The " + Ship.name : inside != null ? heavens.station.name : on != null ? on.world.name : heavens.system.name;
             return (name.StartsWith("The ") ? "the " + name.Substring(4) : name, name);
         }
 

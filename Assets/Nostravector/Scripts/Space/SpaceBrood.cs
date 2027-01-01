@@ -239,7 +239,7 @@ namespace Nostravector
         /// </summary>
         bool Theirs_()
         {
-            bool now = !leaving && (cave != null && (cave.house || cave.nest) && Fights || ambush.On && ambush.Side == Cause.Catharsis);
+            bool now = !leaving && (cave != null && (cave.house || cave.nest || cave.pinnacle) && Fights || ambush.On && ambush.Side == Cause.Catharsis);
             AudioDirector.Instance?.Catharsis(now);
             return now;
         }

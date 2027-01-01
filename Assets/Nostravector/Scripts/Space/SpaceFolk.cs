@@ -66,7 +66,7 @@ namespace Nostravector
             // Over the picture and under the black
             if (guest.parent != null) guest.PlaceBehind(guest.parent.Q("fader"));
 
-            bout = new Bout((_, to) => Bars(to), me, folk, save.belongings, save.growth, () => quarrel != null ? null : save.belongings.InHand, (clip, loud) => Sound(clip, loud));
+            bout = new Bout((_, to) => Bars(to), me, folk, save.belongings, save.growth, () => quarrel != null ? null : duels_ ? CompanionFile.Get("nico").arms : save.belongings.InHand, (clip, loud) => Sound(clip, loud));
             crowd = new GameObject("People").AddComponent<ResidentCrowd>();
             crowd.scattered = true;
             crowd.digs = false;
@@ -154,7 +154,7 @@ namespace Nostravector
             me.actor = walker;
             walker.Body.Darken(Morals.Dusk(save.standing.at));
             going = Vector2.zero;
-            if (cave != null) words.place = own.place = cave.nest ? Outpost.Name : cave.camp ? "the base" : cave.aboard ? "the " + Cygnus.Name : cave.deep ? "the research station" : cave.house ? "the House of Commons" : cave.hold ? "the hold" : Olympus.Name;
+            if (cave != null) words.place = own.place = cave.nest ? Outpost.Name : cave.camp ? "the base" : cave.aboard ? "the " + Cygnus.Name : cave.deep ? "the research station" : cave.house ? "the House of Commons" : cave.hold ? "the hold" : cave.pinnacle ? "the needle" : Olympus.Name;
             else if (decks != null) words.place = own.place = "the " + Ship.name;
             else if (inside != null) { words.place = own.place = heavens.station.name; words.where = heavens.station.kind == SpaceStation.Kind.Den ? "at.den" : "at.station"; Aboard(); }
             else { words.place = own.place = on.world.name; words.where = Populace.Talk(Populace.Realm(on.world)); }

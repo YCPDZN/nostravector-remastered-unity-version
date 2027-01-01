@@ -423,13 +423,16 @@ namespace Nostravector
             readonly Player_ her, nico;
             readonly Func<Vector3, Vector3> clear;
             readonly Func<bool> here;
-            public FoeMalia(Player_ her, Player_ nico, int level, Func<Vector3, Vector3> clear, Func<bool> here)
+            public FoeMalia(Player_ her, Player_ nico, int level, Func<Vector3, Vector3> clear, Func<bool> here, string armed = null)
             {
                 this.her = her; this.nico = nico; this.clear = clear; this.here = here; this.level = level;
                 name = CompanionFile.Get("malia").name;
                 fists = 1.15f;
                 fire = 0.12f; wit = 0.10f;
-                her.actor.Wield(null);
+                // With her sword it is no longer about a bruise (SpaceUlmira.cs)
+                weapon = armed;
+                if (armed != null) fire = 0.20f;
+                her.actor.Wield(armed);
             }
             public override PrologueActor Body => her.actor;
             public override bool Here => here();

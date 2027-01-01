@@ -1,0 +1,2569 @@
+{
+ "plain": true,
+ "gentle": true,
+ "ink": "#D9B27A",
+ "flare": "#FFD9A0",
+ "tint": "#FFEEDC",
+ "faded": -4,
+ "pulse": 0,
+ "haze": 0.26,
+ "song": "",
+ "cast": [
+  {
+   "id": "draven",
+   "who": "DRAVEN",
+   "file": "draven"
+  },
+  {
+   "id": "dra2",
+   "who": "DRAVEN",
+   "file": "draven"
+  },
+  {
+   "id": "sev",
+   "who": "LORD SEVIRRUS",
+   "file": "sevirrus",
+   "arms": "weapon.sword.usurper"
+  },
+  {
+   "id": "darius",
+   "who": "DARIUS ANCIN",
+   "file": "darius"
+  },
+  {
+   "id": "hak",
+   "who": "HAK CHOMPJAK V",
+   "file": "hak"
+  },
+  {
+   "id": "hood",
+   "who": "A VOICE IN THE DARK",
+   "file": "arixal",
+   "shade": true
+  },
+  {
+   "id": "ari",
+   "who": "ARIXAL CHOMPJAK",
+   "file": "arixal",
+   "arms": "weapon.sword.obsidian"
+  },
+  {
+   "id": "kiv",
+   "who": "KIV CHOMPJAK",
+   "species": "Chompy",
+   "armour": "#0C0B0E",
+   "trim": "#D0202C",
+   "cape": "#5A0C12",
+   "hair": 1,
+   "beard": true,
+   "arms": "weapon.spear.iron"
+  },
+  {
+   "id": "zhar",
+   "who": "ZHAR CHOMPJAK",
+   "species": "Chompy",
+   "armour": "#0C0B0E",
+   "trim": "#1FA24A",
+   "cape": "#0C4A22",
+   "hair": 4,
+   "beard": false,
+   "arms": "weapon.spear.iron"
+  },
+  {
+   "id": "ulma",
+   "who": "ULMA CHOMPJAK",
+   "species": "Chompy",
+   "armour": "#0C0B0E",
+   "trim": "#8A3AD8",
+   "cape": "#3A1260",
+   "hair": 6,
+   "beard": true,
+   "arms": "weapon.spear.iron"
+  },
+  {
+   "id": "m0",
+   "species": "Human",
+   "armour": "#2B2F36",
+   "trim": "#8A1C2B",
+   "skin": 1,
+   "hair": 0,
+   "outfit": "James",
+   "face": "Darius",
+   "style": "Swept",
+   "beard": true
+  },
+  {
+   "id": "m1",
+   "species": "Human",
+   "armour": "#3A3F4A",
+   "trim": "#D8A63A",
+   "skin": 3,
+   "hair": 1,
+   "female": true,
+   "outfit": "Inés",
+   "face": "Talina",
+   "style": "Long"
+  },
+  {
+   "id": "m2",
+   "species": "Human",
+   "armour": "#24314A",
+   "trim": "#CFD6E6",
+   "skin": 5,
+   "hair": 2,
+   "outfit": "Thomas",
+   "face": "Thomas",
+   "style": "Buzzed",
+   "beard": false
+  },
+  {
+   "id": "m3",
+   "species": "Human",
+   "armour": "#4A3A2A",
+   "trim": "#2B2F36",
+   "skin": 1,
+   "hair": 3,
+   "outfit": "James",
+   "face": "Young Orion",
+   "style": "Short",
+   "beard": false
+  },
+  {
+   "id": "m4",
+   "species": "Human",
+   "armour": "#1F2A22",
+   "trim": "#9A8A6A",
+   "skin": 3,
+   "hair": 0,
+   "female": true,
+   "outfit": "Inés",
+   "face": "Inés",
+   "style": "Long"
+  },
+  {
+   "id": "m5",
+   "species": "Human",
+   "armour": "#3A2440",
+   "trim": "#2B2F36",
+   "skin": 5,
+   "hair": 1,
+   "outfit": "Young Orion",
+   "face": "James",
+   "style": "Short",
+   "beard": false
+  },
+  {
+   "id": "m6",
+   "species": "Human",
+   "armour": "#2B2F36",
+   "trim": "#8A1C2B",
+   "skin": 1,
+   "hair": 2,
+   "outfit": "Thomas",
+   "face": "Thomas",
+   "style": "Buzzed",
+   "beard": false,
+   "spare": true
+  },
+  {
+   "id": "m7",
+   "species": "Human",
+   "armour": "#3A3F4A",
+   "trim": "#D8A63A",
+   "skin": 3,
+   "hair": 3,
+   "female": true,
+   "outfit": "Inés",
+   "face": "Talina",
+   "style": "Braid",
+   "spare": true
+  },
+  {
+   "id": "m8",
+   "species": "Human",
+   "armour": "#24314A",
+   "trim": "#CFD6E6",
+   "skin": 5,
+   "hair": 0,
+   "outfit": "James",
+   "face": "Darius",
+   "style": "Swept",
+   "beard": true,
+   "spare": true
+  },
+  {
+   "id": "m9",
+   "species": "Human",
+   "armour": "#4A3A2A",
+   "trim": "#2B2F36",
+   "skin": 1,
+   "hair": 1,
+   "outfit": "Young Orion",
+   "face": "James",
+   "style": "Short",
+   "beard": false,
+   "spare": true
+  }
+ ],
+ "shots": [
+  {
+   "set": "alphinos",
+   "from": [
+    0,
+    2.7,
+    6.5
+   ],
+   "to": [
+    0,
+    2.1,
+    -1.5
+   ],
+   "at": [
+    0,
+    1.7,
+    -15
+   ],
+   "angle": 46,
+   "place": [
+    {
+     "id": "draven",
+     "x": 0,
+     "z": -9.6,
+     "yaw": 180,
+     "pose": "kneel",
+     "hunch": 10,
+     "pitch": 16
+    }
+   ],
+   "seconds": 7.4,
+   "acts": [
+    {
+     "line": 0,
+     "at": 0,
+     "act": "song",
+     "whom": "Laniakea"
+    }
+   ],
+   "small": "ALPHINOS, ON ARIDAXX",
+   "big": "1792 AD"
+  },
+  {
+   "set": "alphinos",
+   "from": [
+    1.5,
+    0.95,
+    -11.3
+   ],
+   "to": [
+    1.15,
+    1.0,
+    -11.1
+   ],
+   "at": [
+    0,
+    1.12,
+    -9.6
+   ],
+   "angle": 36,
+   "place": [
+    {
+     "id": "draven",
+     "x": 0,
+     "z": -9.6,
+     "yaw": 180,
+     "pose": "kneel",
+     "hunch": 10,
+     "pitch": 16
+    }
+   ],
+   "lines": [
+    {
+     "who": "draven",
+     "text": "My prince. I have no gods left to pray to. So I pray to you.",
+     "clip": "Ulmira/Film_1",
+     "pause": 0.9
+    }
+   ]
+  },
+  {
+   "set": "alphinos",
+   "from": [
+    -2.9,
+    1.1,
+    -6.9
+   ],
+   "to": [
+    -2.3,
+    1.15,
+    -7.5
+   ],
+   "at": [
+    0.1,
+    1.45,
+    -11.8
+   ],
+   "angle": 44,
+   "place": [
+    {
+     "id": "draven",
+     "x": 0,
+     "z": -9.6,
+     "yaw": 180,
+     "pose": "kneel",
+     "hunch": 10,
+     "pitch": 16
+    },
+    {
+     "id": "sev",
+     "x": 1.6,
+     "z": -14.0,
+     "yaw": -20,
+     "toX": 0,
+     "toZ": -11.5,
+     "speed": 0.9
+    }
+   ],
+   "lines": [
+    {
+     "who": "sev",
+     "text": "Get up, Draven. Gods get people killed. I prefer to do it myself.",
+     "clip": "Ulmira/Film_2",
+     "pause": 0.6
+    }
+   ]
+  },
+  {
+   "set": "alphinos",
+   "from": [
+    0.95,
+    1.5,
+    -11.7
+   ],
+   "to": [
+    0.8,
+    1.5,
+    -11.5
+   ],
+   "at": [
+    0,
+    1.15,
+    -9.6
+   ],
+   "angle": 36,
+   "place": [
+    {
+     "id": "draven",
+     "x": 0,
+     "z": -9.6,
+     "yaw": 180,
+     "pose": "kneel",
+     "hunch": 4,
+     "pitch": -10
+    },
+    {
+     "id": "sev",
+     "x": 0,
+     "z": -11.5,
+     "yaw": 0
+    }
+   ],
+   "lines": [
+    {
+     "who": "draven",
+     "text": "They whisper in the barracks. That Arixal is gathering the south again. That you are afraid of him.",
+     "clip": "Ulmira/Film_3",
+     "pause": 0.5
+    }
+   ]
+  },
+  {
+   "set": "alphinos",
+   "from": [
+    -0.75,
+    1.25,
+    -9.2
+   ],
+   "to": [
+    -0.6,
+    1.3,
+    -9.5
+   ],
+   "at": [
+    0,
+    1.72,
+    -11.5
+   ],
+   "angle": 34,
+   "place": [
+    {
+     "id": "draven",
+     "x": 0,
+     "z": -9.6,
+     "yaw": 180,
+     "pose": "kneel"
+    },
+    {
+     "id": "sev",
+     "x": 0,
+     "z": -11.5,
+     "yaw": 6,
+     "pitch": 8
+    }
+   ],
+   "lines": [
+    {
+     "who": "sev",
+     "text": "Afraid? I cut down my own father in this palace. What would you like me to be afraid of?",
+     "clip": "Ulmira/Film_4",
+     "pause": 0.7
+    }
+   ]
+  },
+  {
+   "set": "alphinos",
+   "from": [
+    3.4,
+    1.5,
+    -9.9
+   ],
+   "to": [
+    2.9,
+    1.5,
+    -10.2
+   ],
+   "at": [
+    0,
+    1.35,
+    -10.6
+   ],
+   "angle": 42,
+   "place": [
+    {
+     "id": "draven",
+     "x": 0,
+     "z": -9.6,
+     "yaw": 180,
+     "pose": "kneel",
+     "pitch": -10
+    },
+    {
+     "id": "sev",
+     "x": 0,
+     "z": -11.5,
+     "yaw": 0,
+     "pitch": 10
+    }
+   ],
+   "lines": [
+    {
+     "who": "sev",
+     "text": "Everyone else kneels because they fear me. You knelt before I asked. Why?",
+     "clip": "Ulmira/Film_5",
+     "pause": 0.5
+    },
+    {
+     "who": "draven",
+     "text": "Because you are the only one who never lied to us about what we are.",
+     "clip": "Ulmira/Film_6",
+     "pause": 0.8
+    }
+   ]
+  },
+  {
+   "set": "alphinos",
+   "from": [
+    0.5,
+    1.35,
+    -9.5
+   ],
+   "to": [
+    0.36,
+    1.42,
+    -9.9
+   ],
+   "at": [
+    0,
+    1.74,
+    -11.5
+   ],
+   "angle": 31,
+   "place": [
+    {
+     "id": "draven",
+     "x": 0,
+     "z": -9.6,
+     "yaw": 180,
+     "pose": "kneel"
+    },
+    {
+     "id": "sev",
+     "x": 0,
+     "z": -11.5,
+     "yaw": 4,
+     "pitch": 12
+    }
+   ],
+   "lines": [
+    {
+     "who": "sev",
+     "text": "Then hear me, and remember it. One day they will tell you that I have changed. That I am sorry. That I wept.",
+     "clip": "Ulmira/Film_7",
+     "pause": 0.6
+    }
+   ]
+  },
+  {
+   "set": "alphinos",
+   "from": [
+    -0.95,
+    1.45,
+    -11.9
+   ],
+   "to": [
+    -0.8,
+    1.42,
+    -11.6
+   ],
+   "at": [
+    0,
+    1.2,
+    -9.6
+   ],
+   "angle": 33,
+   "place": [
+    {
+     "id": "draven",
+     "x": 0,
+     "z": -9.6,
+     "yaw": 180,
+     "pose": "kneel",
+     "pitch": -12
+    },
+    {
+     "id": "sev",
+     "x": 0,
+     "z": -11.5,
+     "yaw": 0
+    }
+   ],
+   "lines": [
+    {
+     "who": "draven",
+     "text": "And if it is you who tells me, my prince?",
+     "clip": "Ulmira/Film_8",
+     "pause": 0.9
+    }
+   ]
+  },
+  {
+   "set": "alphinos",
+   "from": [
+    0.16,
+    1.66,
+    -10.2
+   ],
+   "to": [
+    0.1,
+    1.7,
+    -10.45
+   ],
+   "at": [
+    0,
+    1.76,
+    -11.5
+   ],
+   "angle": 28,
+   "place": [
+    {
+     "id": "draven",
+     "x": 0,
+     "z": -9.6,
+     "yaw": 180,
+     "pose": "kneel"
+    },
+    {
+     "id": "sev",
+     "x": 0,
+     "z": -11.5,
+     "yaw": 2,
+     "pitch": 10
+    }
+   ],
+   "lines": [
+    {
+     "who": "sev",
+     "text": "Then kill whoever is wearing my face.",
+     "clip": "Ulmira/Film_9",
+     "pause": 1.2
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0.1,
+     "act": "heart",
+     "seconds": 0.9
+    }
+   ]
+  },
+  {
+   "set": "alphinos",
+   "from": [
+    1.15,
+    0.95,
+    -11.35
+   ],
+   "to": [
+    0.95,
+    0.98,
+    -11.2
+   ],
+   "at": [
+    0,
+    1.1,
+    -9.6
+   ],
+   "angle": 34,
+   "place": [
+    {
+     "id": "draven",
+     "x": 0,
+     "z": -9.6,
+     "yaw": 180,
+     "pose": "kneel",
+     "hunch": 10,
+     "pitch": 16
+    }
+   ],
+   "lines": [
+    {
+     "who": "draven",
+     "text": "I swear it.",
+     "clip": "Ulmira/Film_10",
+     "pause": 0.9
+    }
+   ]
+  },
+  {
+   "set": "needle",
+   "from": [
+    0.95,
+    0.98,
+    -11.2
+   ],
+   "to": [
+    1.5,
+    1.05,
+    -11.7
+   ],
+   "at": [
+    0,
+    1.1,
+    -9.6
+   ],
+   "angle": 36,
+   "place": [
+    {
+     "id": "dra2",
+     "x": 0,
+     "z": -9.6,
+     "yaw": 180,
+     "pose": "kneel",
+     "hunch": 10,
+     "pitch": 16
+    }
+   ],
+   "lines": [
+    {
+     "who": "dra2",
+     "text": "Three hundred and thirty-five years, my prince. I have kept every word.",
+     "clip": "Ulmira/Film_11",
+     "pause": 0.7
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0,
+     "act": "heart",
+     "seconds": 0.9
+    }
+   ],
+   "small": "ULMIRA I",
+   "big": "2127 AD",
+   "ink": "#FF4A34",
+   "flare": "#FF2A16"
+  },
+  {
+   "set": "needle",
+   "from": [
+    -3.3,
+    1.2,
+    -3.6
+   ],
+   "to": [
+    -2.4,
+    1.5,
+    -4.9
+   ],
+   "at": [
+    0.1,
+    1.75,
+    -11.5
+   ],
+   "angle": 46,
+   "place": [
+    {
+     "id": "dra2",
+     "x": 0,
+     "z": -9.6,
+     "yaw": 180,
+     "pose": "kneel",
+     "hunch": 10,
+     "pitch": 16
+    }
+   ],
+   "lines": [
+    {
+     "who": "dra2",
+     "text": "The one who wears your face is coming here tonight. And I am going to take it off him.",
+     "clip": "Ulmira/Film_12",
+     "pause": 1.3
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 3.2,
+     "act": "rise",
+     "who": "dra2"
+    }
+   ],
+   "look": [
+    0,
+    1.5,
+    -9.6
+   ]
+  },
+  {
+   "set": "commons",
+   "from": [
+    0,
+    3.6,
+    9.5
+   ],
+   "to": [
+    0,
+    2.9,
+    3.0
+   ],
+   "at": [
+    0,
+    2.1,
+    -13
+   ],
+   "angle": 46,
+   "place": [
+    {
+     "id": "darius",
+     "x": 0,
+     "z": -13.1,
+     "yaw": 0,
+     "y": 0.6
+    },
+    {
+     "id": "m0",
+     "x": -3.27,
+     "z": -10.4,
+     "yaw": 90,
+     "y": 0
+    },
+    {
+     "id": "m1",
+     "x": 4.43,
+     "z": -9.2,
+     "yaw": -90,
+     "y": 0.46
+    },
+    {
+     "id": "m2",
+     "x": -5.59,
+     "z": -7.4,
+     "yaw": 90,
+     "y": 0.92
+    },
+    {
+     "id": "m3",
+     "x": 4.43,
+     "z": -6.0,
+     "yaw": -90,
+     "y": 0.46
+    },
+    {
+     "id": "m4",
+     "x": -4.43,
+     "z": -4.6,
+     "yaw": 90,
+     "y": 0.46
+    },
+    {
+     "id": "m5",
+     "x": 5.59,
+     "z": -3.3,
+     "yaw": -90,
+     "y": 0.92
+    },
+    {
+     "id": "m6",
+     "x": -5.59,
+     "z": -1.8,
+     "yaw": 90,
+     "y": 0.92
+    },
+    {
+     "id": "m7",
+     "x": 5.59,
+     "z": -0.6,
+     "yaw": -90,
+     "y": 0.92
+    },
+    {
+     "id": "m8",
+     "x": -4.43,
+     "z": 1.0,
+     "yaw": 90,
+     "y": 0.46
+    },
+    {
+     "id": "m9",
+     "x": 4.43,
+     "z": 2.2,
+     "yaw": -90,
+     "y": 0.46
+    }
+   ],
+   "seconds": 5.6,
+   "acts": [
+    {
+     "line": 0,
+     "at": 0,
+     "act": "song",
+     "whom": "War/Siege_of_Mercury"
+    }
+   ],
+   "small": "THE HOUSE OF COMMONS, LONDON",
+   "big": "EARTH",
+   "ink": "#DCE8F4",
+   "flare": "#FFFFFF"
+  },
+  {
+   "set": "commons",
+   "from": [
+    1.2,
+    2.0,
+    -9.6
+   ],
+   "to": [
+    0.9,
+    2.1,
+    -10.2
+   ],
+   "at": [
+    0,
+    2.25,
+    -13.1
+   ],
+   "angle": 32,
+   "place": [
+    {
+     "id": "darius",
+     "x": 0,
+     "z": -13.1,
+     "yaw": 0,
+     "pitch": 2,
+     "y": 0.6
+    },
+    {
+     "id": "m0",
+     "x": -3.27,
+     "z": -10.4,
+     "yaw": 90,
+     "y": 0
+    },
+    {
+     "id": "m1",
+     "x": 4.43,
+     "z": -9.2,
+     "yaw": -90,
+     "y": 0.46
+    },
+    {
+     "id": "m2",
+     "x": -5.59,
+     "z": -7.4,
+     "yaw": 90,
+     "y": 0.92
+    },
+    {
+     "id": "m3",
+     "x": 4.43,
+     "z": -6.0,
+     "yaw": -90,
+     "y": 0.46
+    },
+    {
+     "id": "m4",
+     "x": -4.43,
+     "z": -4.6,
+     "yaw": 90,
+     "y": 0.46
+    },
+    {
+     "id": "m5",
+     "x": 5.59,
+     "z": -3.3,
+     "yaw": -90,
+     "y": 0.92
+    },
+    {
+     "id": "m6",
+     "x": -5.59,
+     "z": -1.8,
+     "yaw": 90,
+     "y": 0.92
+    },
+    {
+     "id": "m7",
+     "x": 5.59,
+     "z": -0.6,
+     "yaw": -90,
+     "y": 0.92
+    },
+    {
+     "id": "m8",
+     "x": -4.43,
+     "z": 1.0,
+     "yaw": 90,
+     "y": 0.46
+    },
+    {
+     "id": "m9",
+     "x": 4.43,
+     "z": 2.2,
+     "yaw": -90,
+     "y": 0.46
+    }
+   ],
+   "lines": [
+    {
+     "who": "darius",
+     "text": "People of Earth! Look at me. Look at this face, because you have seen it lie to you.",
+     "clip": "Ulmira/Film_13",
+     "pause": 0.5,
+     "loud": true
+    }
+   ]
+  },
+  {
+   "set": "commons",
+   "from": [
+    -3.1,
+    2.3,
+    -9.2
+   ],
+   "to": [
+    -2.6,
+    2.3,
+    -9.8
+   ],
+   "at": [
+    0,
+    2.1,
+    -13.1
+   ],
+   "angle": 38,
+   "place": [
+    {
+     "id": "darius",
+     "x": 0,
+     "z": -13.1,
+     "yaw": 0,
+     "pose": "point",
+     "y": 0.6
+    },
+    {
+     "id": "m0",
+     "x": -3.27,
+     "z": -10.4,
+     "yaw": 90,
+     "y": 0
+    },
+    {
+     "id": "m1",
+     "x": 4.43,
+     "z": -9.2,
+     "yaw": -90,
+     "y": 0.46
+    },
+    {
+     "id": "m2",
+     "x": -5.59,
+     "z": -7.4,
+     "yaw": 90,
+     "y": 0.92
+    },
+    {
+     "id": "m3",
+     "x": 4.43,
+     "z": -6.0,
+     "yaw": -90,
+     "y": 0.46
+    },
+    {
+     "id": "m4",
+     "x": -4.43,
+     "z": -4.6,
+     "yaw": 90,
+     "y": 0.46
+    },
+    {
+     "id": "m5",
+     "x": 5.59,
+     "z": -3.3,
+     "yaw": -90,
+     "y": 0.92
+    },
+    {
+     "id": "m6",
+     "x": -5.59,
+     "z": -1.8,
+     "yaw": 90,
+     "y": 0.92
+    },
+    {
+     "id": "m7",
+     "x": 5.59,
+     "z": -0.6,
+     "yaw": -90,
+     "y": 0.92
+    },
+    {
+     "id": "m8",
+     "x": -4.43,
+     "z": 1.0,
+     "yaw": 90,
+     "y": 0.46
+    },
+    {
+     "id": "m9",
+     "x": 4.43,
+     "z": 2.2,
+     "yaw": -90,
+     "y": 0.46
+    }
+   ],
+   "lines": [
+    {
+     "who": "darius",
+     "text": "For two years something else stood in this chamber. It wore my face. It signed my name. And every word it told you was a LIE!",
+     "clip": "Ulmira/Film_14",
+     "pause": 0.5,
+     "loud": true
+    }
+   ]
+  },
+  {
+   "set": "commons",
+   "from": [
+    0.35,
+    2.1,
+    -10.9
+   ],
+   "to": [
+    0.25,
+    2.18,
+    -11.4
+   ],
+   "at": [
+    0,
+    2.3,
+    -13.1
+   ],
+   "angle": 30,
+   "place": [
+    {
+     "id": "darius",
+     "x": 0,
+     "z": -13.1,
+     "yaw": 0,
+     "pose": "rage",
+     "y": 0.6
+    },
+    {
+     "id": "m0",
+     "x": -3.27,
+     "z": -10.4,
+     "yaw": 90,
+     "y": 0
+    },
+    {
+     "id": "m1",
+     "x": 4.43,
+     "z": -9.2,
+     "yaw": -90,
+     "y": 0.46
+    },
+    {
+     "id": "m2",
+     "x": -5.59,
+     "z": -7.4,
+     "yaw": 90,
+     "y": 0.92
+    },
+    {
+     "id": "m3",
+     "x": 4.43,
+     "z": -6.0,
+     "yaw": -90,
+     "y": 0.46
+    },
+    {
+     "id": "m4",
+     "x": -4.43,
+     "z": -4.6,
+     "yaw": 90,
+     "y": 0.46
+    },
+    {
+     "id": "m5",
+     "x": 5.59,
+     "z": -3.3,
+     "yaw": -90,
+     "y": 0.92
+    },
+    {
+     "id": "m6",
+     "x": -5.59,
+     "z": -1.8,
+     "yaw": 90,
+     "y": 0.92
+    },
+    {
+     "id": "m7",
+     "x": 5.59,
+     "z": -0.6,
+     "yaw": -90,
+     "y": 0.92
+    },
+    {
+     "id": "m8",
+     "x": -4.43,
+     "z": 1.0,
+     "yaw": 90,
+     "y": 0.46
+    },
+    {
+     "id": "m9",
+     "x": 4.43,
+     "z": 2.2,
+     "yaw": -90,
+     "y": 0.46
+    }
+   ],
+   "lines": [
+    {
+     "who": "darius",
+     "text": "You were lied to by an IMPOSTOR! A puppet of the Catharsis, who tried to tear down our democracy from the inside, and called it order!",
+     "clip": "Ulmira/Film_15",
+     "pause": 0.5,
+     "loud": true
+    }
+   ]
+  },
+  {
+   "set": "commons",
+   "from": [
+    3.5,
+    2.6,
+    -15.6
+   ],
+   "to": [
+    3.0,
+    2.5,
+    -15.2
+   ],
+   "at": [
+    -1.4,
+    1.5,
+    -5
+   ],
+   "angle": 50,
+   "place": [
+    {
+     "id": "darius",
+     "x": 0,
+     "z": -13.1,
+     "yaw": 0,
+     "pose": "offer",
+     "y": 0.6
+    },
+    {
+     "id": "m0",
+     "x": -3.27,
+     "z": -10.4,
+     "yaw": 90,
+     "y": 0
+    },
+    {
+     "id": "m1",
+     "x": 4.43,
+     "z": -9.2,
+     "yaw": -90,
+     "y": 0.46
+    },
+    {
+     "id": "m2",
+     "x": -5.59,
+     "z": -7.4,
+     "yaw": 90,
+     "y": 0.92
+    },
+    {
+     "id": "m3",
+     "x": 4.43,
+     "z": -6.0,
+     "yaw": -90,
+     "y": 0.46
+    },
+    {
+     "id": "m4",
+     "x": -4.43,
+     "z": -4.6,
+     "yaw": 90,
+     "y": 0.46
+    },
+    {
+     "id": "m5",
+     "x": 5.59,
+     "z": -3.3,
+     "yaw": -90,
+     "y": 0.92
+    },
+    {
+     "id": "m6",
+     "x": -5.59,
+     "z": -1.8,
+     "yaw": 90,
+     "y": 0.92
+    },
+    {
+     "id": "m7",
+     "x": 5.59,
+     "z": -0.6,
+     "yaw": -90,
+     "y": 0.92
+    },
+    {
+     "id": "m8",
+     "x": -4.43,
+     "z": 1.0,
+     "yaw": 90,
+     "y": 0.46
+    },
+    {
+     "id": "m9",
+     "x": 4.43,
+     "z": 2.2,
+     "yaw": -90,
+     "y": 0.46
+    }
+   ],
+   "lines": [
+    {
+     "who": "darius",
+     "text": "It told you to be quiet. It told you to be afraid of each other. I sat in a cell for two years and I was quiet. I WILL NOT BE QUIET TONIGHT!",
+     "clip": "Ulmira/Film_16",
+     "pause": 0.5,
+     "loud": true
+    }
+   ]
+  },
+  {
+   "set": "commons",
+   "from": [
+    -1.1,
+    1.9,
+    -10.3
+   ],
+   "to": [
+    -0.8,
+    2.0,
+    -10.9
+   ],
+   "at": [
+    0,
+    2.28,
+    -13.1
+   ],
+   "angle": 31,
+   "place": [
+    {
+     "id": "darius",
+     "x": 0,
+     "z": -13.1,
+     "yaw": 0,
+     "pitch": -2,
+     "y": 0.6
+    },
+    {
+     "id": "m0",
+     "x": -3.27,
+     "z": -10.4,
+     "yaw": 90,
+     "y": 0
+    },
+    {
+     "id": "m1",
+     "x": 4.43,
+     "z": -9.2,
+     "yaw": -90,
+     "y": 0.46
+    },
+    {
+     "id": "m2",
+     "x": -5.59,
+     "z": -7.4,
+     "yaw": 90,
+     "y": 0.92
+    },
+    {
+     "id": "m3",
+     "x": 4.43,
+     "z": -6.0,
+     "yaw": -90,
+     "y": 0.46
+    },
+    {
+     "id": "m4",
+     "x": -4.43,
+     "z": -4.6,
+     "yaw": 90,
+     "y": 0.46
+    },
+    {
+     "id": "m5",
+     "x": 5.59,
+     "z": -3.3,
+     "yaw": -90,
+     "y": 0.92
+    },
+    {
+     "id": "m6",
+     "x": -5.59,
+     "z": -1.8,
+     "yaw": 90,
+     "y": 0.92
+    },
+    {
+     "id": "m7",
+     "x": 5.59,
+     "z": -0.6,
+     "yaw": -90,
+     "y": 0.92
+    },
+    {
+     "id": "m8",
+     "x": -4.43,
+     "z": 1.0,
+     "yaw": 90,
+     "y": 0.46
+    },
+    {
+     "id": "m9",
+     "x": 4.43,
+     "z": 2.2,
+     "yaw": -90,
+     "y": 0.46
+    }
+   ],
+   "lines": [
+    {
+     "who": "darius",
+     "text": "They are not afraid of our ships. They are not afraid of our guns. They are afraid of a people that can still say NO!",
+     "clip": "Ulmira/Film_17",
+     "pause": 0.5,
+     "loud": true
+    }
+   ]
+  },
+  {
+   "set": "commons",
+   "from": [
+    2.3,
+    1.7,
+    -5.5
+   ],
+   "to": [
+    1.6,
+    1.8,
+    -7.4
+   ],
+   "at": [
+    0,
+    2.1,
+    -13.1
+   ],
+   "angle": 40,
+   "place": [
+    {
+     "id": "darius",
+     "x": 0,
+     "z": -13.1,
+     "yaw": 0,
+     "pose": "spread",
+     "y": 0.6
+    },
+    {
+     "id": "m0",
+     "x": -3.27,
+     "z": -10.4,
+     "yaw": 90,
+     "y": 0
+    },
+    {
+     "id": "m1",
+     "x": 4.43,
+     "z": -9.2,
+     "yaw": -90,
+     "y": 0.46
+    },
+    {
+     "id": "m2",
+     "x": -5.59,
+     "z": -7.4,
+     "yaw": 90,
+     "y": 0.92
+    },
+    {
+     "id": "m3",
+     "x": 4.43,
+     "z": -6.0,
+     "yaw": -90,
+     "y": 0.46
+    },
+    {
+     "id": "m4",
+     "x": -4.43,
+     "z": -4.6,
+     "yaw": 90,
+     "y": 0.46
+    },
+    {
+     "id": "m5",
+     "x": 5.59,
+     "z": -3.3,
+     "yaw": -90,
+     "y": 0.92
+    },
+    {
+     "id": "m6",
+     "x": -5.59,
+     "z": -1.8,
+     "yaw": 90,
+     "y": 0.92
+    },
+    {
+     "id": "m7",
+     "x": 5.59,
+     "z": -0.6,
+     "yaw": -90,
+     "y": 0.92
+    },
+    {
+     "id": "m8",
+     "x": -4.43,
+     "z": 1.0,
+     "yaw": 90,
+     "y": 0.46
+    },
+    {
+     "id": "m9",
+     "x": 4.43,
+     "z": 2.2,
+     "yaw": -90,
+     "y": 0.46
+    }
+   ],
+   "lines": [
+    {
+     "who": "darius",
+     "text": "So say it! In London! In Lagos! In Nairobi! On Mars! Say it so loud that they can hear you on Ulmira!",
+     "clip": "Ulmira/Film_18",
+     "pause": 0.5,
+     "loud": true
+    }
+   ]
+  },
+  {
+   "set": "commons",
+   "from": [
+    0,
+    1.3,
+    -4.0
+   ],
+   "to": [
+    0,
+    1.9,
+    -8.6
+   ],
+   "at": [
+    0,
+    2.5,
+    -13.1
+   ],
+   "angle": 44,
+   "place": [
+    {
+     "id": "darius",
+     "x": 0,
+     "z": -13.1,
+     "yaw": 0,
+     "pose": "rage",
+     "pitch": -4,
+     "y": 0.6
+    },
+    {
+     "id": "m0",
+     "x": -3.27,
+     "z": -10.4,
+     "yaw": 90,
+     "y": 0
+    },
+    {
+     "id": "m1",
+     "x": 4.43,
+     "z": -9.2,
+     "yaw": -90,
+     "y": 0.46
+    },
+    {
+     "id": "m2",
+     "x": -5.59,
+     "z": -7.4,
+     "yaw": 90,
+     "y": 0.92
+    },
+    {
+     "id": "m3",
+     "x": 4.43,
+     "z": -6.0,
+     "yaw": -90,
+     "y": 0.46
+    },
+    {
+     "id": "m4",
+     "x": -4.43,
+     "z": -4.6,
+     "yaw": 90,
+     "y": 0.46
+    },
+    {
+     "id": "m5",
+     "x": 5.59,
+     "z": -3.3,
+     "yaw": -90,
+     "y": 0.92
+    },
+    {
+     "id": "m6",
+     "x": -5.59,
+     "z": -1.8,
+     "yaw": 90,
+     "y": 0.92
+    },
+    {
+     "id": "m7",
+     "x": 5.59,
+     "z": -0.6,
+     "yaw": -90,
+     "y": 0.92
+    },
+    {
+     "id": "m8",
+     "x": -4.43,
+     "z": 1.0,
+     "yaw": 90,
+     "y": 0.46
+    },
+    {
+     "id": "m9",
+     "x": 4.43,
+     "z": 2.2,
+     "yaw": -90,
+     "y": 0.46
+    }
+   ],
+   "lines": [
+    {
+     "who": "darius",
+     "text": "Tonight this Federation hides behind nobody! Tonight humanity stands up! FOR EARTH!",
+     "clip": "Ulmira/Film_19",
+     "pause": 1.9,
+     "loud": true
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": -0.4,
+     "act": "fists",
+     "whom": "m",
+     "after": true
+    },
+    {
+     "line": 0,
+     "at": -0.4,
+     "act": "fists",
+     "whom": "darius",
+     "after": true
+    }
+   ]
+  },
+  {
+   "set": "alphinos",
+   "from": [
+    2.2,
+    2.4,
+    3.5
+   ],
+   "to": [
+    1.3,
+    2.0,
+    -3.0
+   ],
+   "at": [
+    0,
+    1.6,
+    -15
+   ],
+   "angle": 46,
+   "place": [
+    {
+     "id": "hak",
+     "x": 0,
+     "z": -9.4,
+     "yaw": 180
+    }
+   ],
+   "lines": [
+    {
+     "who": "hak",
+     "text": "Go ahead to the ships. I will follow. I only came to say goodbye to this room.",
+     "clip": "Ulmira/Film_20",
+     "pause": 0.8
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0.3,
+     "act": "hush"
+    }
+   ],
+   "small": "ALPHINOS, ON ARIDAXX",
+   "big": "2127 AD",
+   "ink": "#E9C27A",
+   "flare": "#FFE2B0"
+  },
+  {
+   "set": "alphinos",
+   "from": [
+    -0.9,
+    1.62,
+    -11.0
+   ],
+   "to": [
+    -0.8,
+    1.62,
+    -10.9
+   ],
+   "at": [
+    0.5,
+    1.6,
+    -4.0
+   ],
+   "angle": 40,
+   "place": [
+    {
+     "id": "hak",
+     "x": 0,
+     "z": -9.4,
+     "yaw": 180,
+     "pitch": 6
+    },
+    {
+     "id": "hood",
+     "x": 0.9,
+     "z": 1.2,
+     "yaw": 180,
+     "toX": 0.5,
+     "toZ": -3.4,
+     "speed": 0.62
+    }
+   ],
+   "lines": [
+    {
+     "who": "hood",
+     "text": "You always did talk to this room more than to your family.",
+     "clip": "Ulmira/Film_21",
+     "pause": 1.1
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0.1,
+     "act": "heart",
+     "seconds": 0.8
+    }
+   ]
+  },
+  {
+   "set": "alphinos",
+   "from": [
+    0.55,
+    1.62,
+    -11.1
+   ],
+   "to": [
+    0.42,
+    1.62,
+    -10.8
+   ],
+   "at": [
+    0,
+    1.71,
+    -9.4
+   ],
+   "angle": 32,
+   "place": [
+    {
+     "id": "hak",
+     "x": 0,
+     "z": -9.4,
+     "yaw": 180,
+     "pitch": 4
+    }
+   ],
+   "lines": [
+    {
+     "who": "hak",
+     "text": "…I know that voice. No. That voice is dead.",
+     "clip": "Ulmira/Film_22",
+     "pause": 0.7
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 2.4,
+     "act": "turn",
+     "who": "hak",
+     "whom": "hood"
+    }
+   ]
+  },
+  {
+   "set": "alphinos",
+   "from": [
+    1.3,
+    1.6,
+    -10.9
+   ],
+   "to": [
+    1.05,
+    1.6,
+    -10.6
+   ],
+   "at": [
+    0.1,
+    1.6,
+    -5.2
+   ],
+   "angle": 40,
+   "place": [
+    {
+     "id": "hak",
+     "x": 0,
+     "z": -9.4,
+     "yaw": 0
+    },
+    {
+     "id": "hood",
+     "x": 0,
+     "z": -5.6,
+     "yaw": 180
+    }
+   ],
+   "lines": [
+    {
+     "who": "hak",
+     "text": "My cousin walked into the dark under Carax in 1826, and he never walked out. I buried an empty coffin. I wept over it for a hundred years.",
+     "clip": "Ulmira/Film_23",
+     "pause": 0.6
+    }
+   ]
+  },
+  {
+   "set": "alphinos",
+   "from": [
+    -0.5,
+    1.5,
+    -8.5
+   ],
+   "to": [
+    -0.34,
+    1.55,
+    -8.0
+   ],
+   "at": [
+    0,
+    1.72,
+    -6.2
+   ],
+   "angle": 34,
+   "place": [
+    {
+     "id": "hak",
+     "x": 0,
+     "z": -9.4,
+     "yaw": 0
+    },
+    {
+     "id": "hood",
+     "x": 0,
+     "z": -6.5,
+     "yaw": 180,
+     "toX": 0,
+     "toZ": -6.7,
+     "speed": 0.3
+    }
+   ],
+   "lines": [
+    {
+     "who": "hood",
+     "text": "Then you wept well, Hak. I needed the whole galaxy to believe it.",
+     "clip": "Ulmira/Film_24",
+     "pause": 1.0
+    }
+   ]
+  },
+  {
+   "set": "alphinos",
+   "from": [
+    0.34,
+    1.6,
+    -8.35
+   ],
+   "to": [
+    0.16,
+    1.68,
+    -8.0
+   ],
+   "at": [
+    0,
+    1.8,
+    -6.7
+   ],
+   "angle": 31,
+   "place": [
+    {
+     "id": "hak",
+     "x": 0,
+     "z": -9.4,
+     "yaw": 0
+    },
+    {
+     "id": "ari",
+     "x": 0,
+     "z": -6.7,
+     "yaw": 180,
+     "pitch": 3
+    }
+   ],
+   "seconds": 5.2,
+   "acts": [
+    {
+     "line": 0,
+     "at": 0,
+     "act": "thunder",
+     "whom": "white"
+    },
+    {
+     "line": 0,
+     "at": 0.1,
+     "act": "song",
+     "whom": "LightEgg"
+    }
+   ],
+   "small": "LOST SINCE 1826 AD",
+   "big": "ARIXAL CHOMPJAK"
+  },
+  {
+   "set": "alphinos",
+   "from": [
+    0.5,
+    1.62,
+    -7.9
+   ],
+   "to": [
+    0.36,
+    1.62,
+    -8.1
+   ],
+   "at": [
+    0,
+    1.7,
+    -9.4
+   ],
+   "angle": 33,
+   "place": [
+    {
+     "id": "hak",
+     "x": 0,
+     "z": -9.4,
+     "yaw": 0
+    },
+    {
+     "id": "ari",
+     "x": 0,
+     "z": -6.7,
+     "yaw": 180
+    }
+   ],
+   "lines": [
+    {
+     "who": "hak",
+     "text": "ARIXAL?!",
+     "clip": "Ulmira/Film_25",
+     "pause": 1.0,
+     "loud": true
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0.9,
+     "act": "fall",
+     "who": "hak"
+    }
+   ]
+  },
+  {
+   "set": "alphinos",
+   "from": [
+    2.9,
+    1.1,
+    -8.6
+   ],
+   "to": [
+    2.4,
+    1.2,
+    -8.5
+   ],
+   "at": [
+    0,
+    1.25,
+    -8.0
+   ],
+   "angle": 44,
+   "place": [
+    {
+     "id": "hak",
+     "x": 0,
+     "z": -9.4,
+     "yaw": 0,
+     "pose": "knees",
+     "pitch": -12
+    },
+    {
+     "id": "ari",
+     "x": 0,
+     "z": -6.7,
+     "yaw": 180,
+     "pitch": 14
+    }
+   ],
+   "lines": [
+    {
+     "who": "hak",
+     "text": "Three hundred years! Three hundred years, Arixal! Where WERE you?!",
+     "clip": "Ulmira/Film_26",
+     "pause": 0.7,
+     "loud": true
+    }
+   ]
+  },
+  {
+   "set": "alphinos",
+   "from": [
+    -0.5,
+    1.15,
+    -9.0
+   ],
+   "to": [
+    -0.4,
+    1.25,
+    -8.7
+   ],
+   "at": [
+    0,
+    1.8,
+    -6.7
+   ],
+   "angle": 32,
+   "place": [
+    {
+     "id": "hak",
+     "x": 0,
+     "z": -9.4,
+     "yaw": 0,
+     "pose": "knees"
+    },
+    {
+     "id": "ari",
+     "x": 0,
+     "z": -6.7,
+     "yaw": 180,
+     "pitch": 12
+    }
+   ],
+   "lines": [
+    {
+     "who": "ari",
+     "text": "You broke the Cult, and you went home to be forgiven. I stayed. Somebody had to go down there and see whether the thing they prayed to was dead.",
+     "clip": "Ulmira/Film_27",
+     "pause": 0.7
+    }
+   ]
+  },
+  {
+   "set": "alphinos",
+   "from": [
+    0.3,
+    1.3,
+    -8.6
+   ],
+   "to": [
+    0.2,
+    1.4,
+    -8.3
+   ],
+   "at": [
+    0,
+    1.82,
+    -6.7
+   ],
+   "angle": 28,
+   "place": [
+    {
+     "id": "hak",
+     "x": 0,
+     "z": -9.4,
+     "yaw": 0,
+     "pose": "knees"
+    },
+    {
+     "id": "ari",
+     "x": 0,
+     "z": -6.7,
+     "yaw": 180,
+     "pitch": 8
+    }
+   ],
+   "lines": [
+    {
+     "who": "ari",
+     "text": "It was not. So I followed it. Three centuries in the dark, one step behind Lord Zark. I know every door he has, cousin. Ulmira is the first.",
+     "clip": "Ulmira/Film_28",
+     "pause": 0.7
+    }
+   ]
+  },
+  {
+   "set": "alphinos",
+   "from": [
+    0.9,
+    1.25,
+    -7.6
+   ],
+   "to": [
+    0.7,
+    1.3,
+    -7.8
+   ],
+   "at": [
+    0,
+    1.56,
+    -9.4
+   ],
+   "angle": 34,
+   "place": [
+    {
+     "id": "hak",
+     "x": 0,
+     "z": -9.4,
+     "yaw": 0,
+     "hunch": 6,
+     "pitch": -6
+    },
+    {
+     "id": "ari",
+     "x": 0,
+     "z": -6.7,
+     "yaw": 180
+    }
+   ],
+   "lines": [
+    {
+     "who": "hak",
+     "text": "You had sons! Three boys, and you left them at my gate! I told them that their father was a hero, and that he was gone!",
+     "clip": "Ulmira/Film_29",
+     "pause": 0.6,
+     "loud": true
+    }
+   ]
+  },
+  {
+   "set": "alphinos",
+   "from": [
+    1.9,
+    1.7,
+    -9.9
+   ],
+   "to": [
+    1.4,
+    1.7,
+    -9.5
+   ],
+   "at": [
+    -0.2,
+    1.6,
+    -5.2
+   ],
+   "angle": 44,
+   "place": [
+    {
+     "id": "hak",
+     "x": -0.9,
+     "z": -9.3,
+     "yaw": 10
+    },
+    {
+     "id": "ari",
+     "x": 0.9,
+     "z": -7.0,
+     "yaw": 200
+    },
+    {
+     "id": "kiv",
+     "x": -1.7,
+     "z": 1.5,
+     "yaw": 180,
+     "toX": -1.7,
+     "toZ": -4.9,
+     "speed": 1.25
+    },
+    {
+     "id": "zhar",
+     "x": 1.7,
+     "z": 2.0,
+     "yaw": 180,
+     "toX": 1.7,
+     "toZ": -4.9,
+     "speed": 1.3
+    },
+    {
+     "id": "ulma",
+     "x": 0,
+     "z": 3.2,
+     "yaw": 180,
+     "toX": 0,
+     "toZ": -3.9,
+     "speed": 1.35
+    }
+   ],
+   "lines": [
+    {
+     "who": "ari",
+     "text": "They knew, Hak. I made them swear. Be angry with me, and not with them.",
+     "clip": "Ulmira/Film_30",
+     "pause": 2.2
+    }
+   ]
+  },
+  {
+   "set": "alphinos",
+   "from": [
+    -0.9,
+    1.55,
+    -6.9
+   ],
+   "to": [
+    -1.0,
+    1.58,
+    -6.7
+   ],
+   "at": [
+    -1.7,
+    1.72,
+    -4.9
+   ],
+   "angle": 31,
+   "place": [
+    {
+     "id": "hak",
+     "x": -0.9,
+     "z": -9.3,
+     "yaw": 10
+    },
+    {
+     "id": "kiv",
+     "x": -1.7,
+     "z": -4.9,
+     "yaw": 176
+    },
+    {
+     "id": "zhar",
+     "x": 1.7,
+     "z": -4.9,
+     "yaw": 184
+    },
+    {
+     "id": "ulma",
+     "x": 0,
+     "z": -3.7,
+     "yaw": 180
+    }
+   ],
+   "lines": [
+    {
+     "who": "kiv",
+     "text": "Three centuries we have guarded your door, Majesty. Every single day, we wanted to tell you.",
+     "clip": "Ulmira/Film_31",
+     "pause": 0.5
+    }
+   ]
+  },
+  {
+   "set": "alphinos",
+   "from": [
+    2.4,
+    1.55,
+    -6.8
+   ],
+   "to": [
+    2.3,
+    1.58,
+    -6.6
+   ],
+   "at": [
+    1.7,
+    1.72,
+    -4.9
+   ],
+   "angle": 31,
+   "place": [
+    {
+     "id": "hak",
+     "x": -0.9,
+     "z": -9.3,
+     "yaw": 10
+    },
+    {
+     "id": "kiv",
+     "x": -1.7,
+     "z": -4.9,
+     "yaw": 176
+    },
+    {
+     "id": "zhar",
+     "x": 1.7,
+     "z": -4.9,
+     "yaw": 184
+    },
+    {
+     "id": "ulma",
+     "x": 0,
+     "z": -3.7,
+     "yaw": 180
+    }
+   ],
+   "lines": [
+    {
+     "who": "zhar",
+     "text": "Kiv wanted to tell you. I had to sit on him. Twice.",
+     "clip": "Ulmira/Film_32",
+     "pause": 0.5
+    }
+   ]
+  },
+  {
+   "set": "alphinos",
+   "from": [
+    0.5,
+    1.5,
+    -5.9
+   ],
+   "to": [
+    0.4,
+    1.55,
+    -5.6
+   ],
+   "at": [
+    0,
+    1.74,
+    -3.7
+   ],
+   "angle": 30,
+   "place": [
+    {
+     "id": "hak",
+     "x": -0.9,
+     "z": -9.3,
+     "yaw": 10
+    },
+    {
+     "id": "kiv",
+     "x": -1.7,
+     "z": -4.9,
+     "yaw": 176
+    },
+    {
+     "id": "zhar",
+     "x": 1.7,
+     "z": -4.9,
+     "yaw": 184
+    },
+    {
+     "id": "ulma",
+     "x": 0,
+     "z": -3.7,
+     "yaw": 180
+    }
+   ],
+   "lines": [
+    {
+     "who": "ulma",
+     "text": "Tonight we are not your guards. Tonight we are Chompjaks.",
+     "clip": "Ulmira/Film_33",
+     "pause": 0.8
+    }
+   ]
+  },
+  {
+   "set": "alphinos",
+   "from": [
+    -1.8,
+    1.6,
+    -7.5
+   ],
+   "to": [
+    -1.5,
+    1.6,
+    -7.8
+   ],
+   "at": [
+    -0.9,
+    1.62,
+    -9.3
+   ],
+   "angle": 32,
+   "place": [
+    {
+     "id": "hak",
+     "x": -0.9,
+     "z": -9.3,
+     "yaw": 20
+    },
+    {
+     "id": "ari",
+     "x": 0.9,
+     "z": -7.0,
+     "yaw": 200
+    }
+   ],
+   "lines": [
+    {
+     "who": "hak",
+     "text": "…Kiv. Zhar. Ulma. All this time, I had a family standing outside my door.",
+     "clip": "Ulmira/Film_34",
+     "pause": 0.7
+    }
+   ]
+  },
+  {
+   "set": "alphinos",
+   "from": [
+    1.1,
+    1.5,
+    -8.9
+   ],
+   "to": [
+    0.95,
+    1.55,
+    -8.6
+   ],
+   "at": [
+    0.9,
+    1.8,
+    -7.0
+   ],
+   "angle": 31,
+   "place": [
+    {
+     "id": "hak",
+     "x": -0.9,
+     "z": -9.3,
+     "yaw": 20
+    },
+    {
+     "id": "ari",
+     "x": 0.9,
+     "z": -7.0,
+     "yaw": 200,
+     "pitch": 3
+    }
+   ],
+   "lines": [
+    {
+     "who": "ari",
+     "text": "I took this city from you once, cousin. Tonight I would rather take one with you.",
+     "clip": "Ulmira/Film_35",
+     "pause": 0.6
+    }
+   ]
+  },
+  {
+   "set": "alphinos",
+   "from": [
+    0,
+    1.25,
+    -13.6
+   ],
+   "to": [
+    0,
+    1.5,
+    -12.6
+   ],
+   "at": [
+    0,
+    1.6,
+    -5
+   ],
+   "angle": 46,
+   "place": [
+    {
+     "id": "hak",
+     "x": -0.95,
+     "z": -8.3,
+     "yaw": 8
+    },
+    {
+     "id": "ari",
+     "x": 0.95,
+     "z": -7.6,
+     "yaw": 176
+    },
+    {
+     "id": "kiv",
+     "x": -2.9,
+     "z": -4.9,
+     "yaw": 176
+    },
+    {
+     "id": "zhar",
+     "x": 2.9,
+     "z": -4.9,
+     "yaw": 184
+    },
+    {
+     "id": "ulma",
+     "x": 0,
+     "z": -3.7,
+     "yaw": 180
+    }
+   ],
+   "lines": [
+    {
+     "who": "hak",
+     "text": "Then draw your sword, Arixal. We have kept Lord Zark waiting long enough.",
+     "clip": "Ulmira/Film_36",
+     "pause": 1.0
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": -0.9,
+     "act": "ready",
+     "who": "ari",
+     "after": true
+    },
+    {
+     "line": 0,
+     "at": -0.7,
+     "act": "ready",
+     "who": "kiv",
+     "after": true
+    },
+    {
+     "line": 0,
+     "at": -0.6,
+     "act": "ready",
+     "who": "zhar",
+     "after": true
+    },
+    {
+     "line": 0,
+     "at": -0.5,
+     "act": "ready",
+     "who": "ulma",
+     "after": true
+    }
+   ]
+  },
+  {
+   "set": "void",
+   "from": [
+    0,
+    1,
+    5
+   ],
+   "to": [
+    0,
+    1,
+    5
+   ],
+   "at": [
+    0,
+    1,
+    0
+   ],
+   "angle": 40,
+   "place": [],
+   "seconds": 4.6,
+   "acts": [
+    {
+     "line": 0,
+     "at": 0.1,
+     "act": "heart",
+     "seconds": 0.7
+    }
+   ],
+   "small": "THE PATH OF NO RETURN",
+   "big": "THE SIEGE OF ULMIRA I",
+   "ink": "#FF4A34"
+  }
+ ]
+}
