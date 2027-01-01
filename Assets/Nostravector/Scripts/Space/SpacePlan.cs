@@ -448,7 +448,7 @@ namespace Nostravector
                 if (!save.party.Exists(c => c.id == Tamez.Him)) save.party.Add(new Comrade { id = Tamez.Him });
                 if (part == "councilorion") { story.orionGone = true; story.chosenBadly.Add(Fate.Croxian); story.company.Remove("croxian"); save.party.RemoveAll(c => c.id is "orion" or "croxian"); }
                 if (sieging) { Rehearses_siege(part); return; }
-                story.noReturn = story.ulmiraSeen = story.croxianLaid = story.dravenBeaten = story.duelDone = story.ulmiraFallen = false; story.duelDead = "";
+                story.noReturn = story.ulmiraSeen = story.croxianLaid = story.dravenBeaten = story.duelDone = story.ulmiraFallen = story.caraxReached = false; story.duelDead = "";
                 return;
             }
             if (far_) { Rehearses_far(part); return; }

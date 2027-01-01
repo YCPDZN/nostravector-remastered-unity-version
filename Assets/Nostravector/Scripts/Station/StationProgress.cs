@@ -205,17 +205,19 @@ namespace Nostravector
         /// Mascar is beaten, if they killed him once; so is Draven; Malia de Toro and Nico have had it out, if there was anything to have out; and they have gone on to Carax.
         /// </summary>
         public bool noReturn, ulmiraSeen, croxianLaid, dravenBeaten, duelDone, ulmiraFallen;
+        /// <summary>They have gone back to the ship after it and have jumped to Carax, which is the only way that is open to them then.</summary>
+        public bool caraxReached;
         /// <summary>Which of the two did not live through that: "nico" or "malia".</summary>
         public string duelDead = "";
         /// <summary>They are on their way to do that, and the council waits for it.</summary>
         public bool Hunts => taroBack && !hakWar && hakWarned && OrionEmbittered;
         public bool LeadersWait => taroBack && !hakWar && !Hunts;
-        public const string NextUp = "The siege of Ulmira I  \u00b7  set a course for Ulmira Hollow. There is no way back", Onward = "Ulmira I has fallen. Carax is next  \u00b7  to be continued", HuntFirst = "Stop Orion Mascar. Then Hak Chompjak is waiting in Alphinos";
+        public const string NextUp = "The siege of Ulmira I  \u00b7  set a course for Ulmira Hollow. There is no way back", ToCarax = "Ulmira I has fallen. Warp to Carax", Onward = "You have reached Carax  \u00b7  to be continued", HuntFirst = "Stop Orion Mascar. Then Hak Chompjak is waiting in Alphinos";
         /// <summary>They are a galaxy away from everybody, and only Javek is with them.</summary>
         public bool Kidnapped => taken && !xoHome;
         public bool TamezCalls => hakPalace && uplifted >= Uplifts.Goal && !taroCall;
         /// <summary>What is left of that, for whoever is not out there.</summary>
-        public string TamezLeft => taken ? !xoHome ? "Somebody carried you away in the night. Go back to space" : taroBack ? ulmiraFallen ? Onward : hakWar ? NextUp : Hunts ? HuntFirst : "Go back to Hak Chompjak in Alphinos  \u00b7  the leaders are with him" : "Tyrotaronus is wondering where you went  \u00b7  his house on Tamez Prime" : taroMet ? "Go back to Tyrotaronus\u2019s house on Tamez Prime, and sleep" : taroCall ? "Meet Tyrotaronus on Tamez Prime  \u00b7  in Tamez, out on the rim" : "Go back to space. Somebody is calling your ship from the rim";
+        public string TamezLeft => taken ? !xoHome ? "Somebody carried you away in the night. Go back to space" : taroBack ? ulmiraFallen ? caraxReached ? Onward : ToCarax : hakWar ? NextUp : Hunts ? HuntFirst : "Go back to Hak Chompjak in Alphinos  \u00b7  the leaders are with him" : "Tyrotaronus is wondering where you went  \u00b7  his house on Tamez Prime" : taroMet ? "Go back to Tyrotaronus\u2019s house on Tamez Prime, and sleep" : taroCall ? "Meet Tyrotaronus on Tamez Prime  \u00b7  in Tamez, out on the rim" : "Go back to space. Somebody is calling your ship from the rim";
         /// <summary>Orion Mascar has shown them how he fights with a rifle (Space/SpaceLesson.cs).</summary>
         public bool orionTaught;
         public int broodDecks;

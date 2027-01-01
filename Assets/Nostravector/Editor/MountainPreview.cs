@@ -74,6 +74,7 @@ namespace Nostravector.EditorTools
         [UnityEditor.MenuItem(Path_ + "The siege, with what is left of Croxian", false, 41)] static void PathCroxian() => Watch("plansiegecroxian");
         [UnityEditor.MenuItem(Path_ + "The siege, before Draven", false, 42)] static void PathDraven() => Watch("plansiegedraven");
         [UnityEditor.MenuItem(Path_ + "Nico against Malia, to the death", false, 43)] static void PathDuel() => Watch("plansiegeduel");
+        [UnityEditor.MenuItem(Path_ + "After the siege, back to the ship and on to Carax", false, 44)] static void Siege_home() => Watch("plansiegehome");
         static void Tries(int trial)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;

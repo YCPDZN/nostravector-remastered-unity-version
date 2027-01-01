@@ -497,8 +497,9 @@ namespace Nostravector
         {
             ui.Map(true, heavens.system);
             warned_ = false;
+            hangar.Open = ToCarax ? Pinnacle.Next : "";
             ui.Conquest(Mascar_.InSpace ? Mascar_.fallen : null, Mascar_.InSpace ? Mascar_.system : "", Taunts.LevelFor(save, 3));
-            Points(ToHold && heavens.system.id != Gaol.System_ && Galaxy.Get(Gaol.System_) is StarSystem core ? core : ToPalace && heavens.system.id != Alphinos.System_ && Galaxy.Get(Alphinos.System_) is StarSystem steca ? steca : ToUlmira && Galaxy.Get(Pinnacle.System_) is StarSystem needle ? needle : ToManor && heavens.system.id != Tamez.System_ && Galaxy.Get(Tamez.System_) is StarSystem rim_ ? rim_ : ToInformant && heavens.system.id != "malana" && (!ToSilas || heavens.system.id == "sol") ? Galaxy.Get("malana") : ToSilas && Hollow == null ? Galaxy.Sol : space.parcel.Any && Galaxy.Get(space.parcel.to) is StarSystem to ? to : heavens.system);
+            Points(ToCarax && heavens.system.id != Pinnacle.Next && Galaxy.Get(Pinnacle.Next) is StarSystem hole ? hole : ToHold && heavens.system.id != Gaol.System_ && Galaxy.Get(Gaol.System_) is StarSystem core ? core : ToPalace && heavens.system.id != Alphinos.System_ && Galaxy.Get(Alphinos.System_) is StarSystem steca ? steca : ToUlmira && Galaxy.Get(Pinnacle.System_) is StarSystem needle ? needle : ToManor && heavens.system.id != Tamez.System_ && Galaxy.Get(Tamez.System_) is StarSystem rim_ ? rim_ : ToInformant && heavens.system.id != "malana" && (!ToSilas || heavens.system.id == "sol") ? Galaxy.Get("malana") : ToSilas && Hollow == null ? Galaxy.Sol : space.parcel.Any && Galaxy.Get(space.parcel.to) is StarSystem to ? to : heavens.system);
             if (pointed != heavens.system) ui.Choose(pointed);
             Sound(beep, 0.25f);
         }
@@ -545,6 +546,7 @@ namespace Nostravector
         {
             if (pointed == null || !(doing == Doing.Flies || Adrift) || leaving) return;
             if (!(pointed != heavens.system && hangar.Jumps(pointed) != null) && Warned_to(pointed)) return;
+            if (Only_Carax(pointed)) return;
             if (hangar.Jumps(pointed) is string no) { ui.Info(pointed.name, no, "Choose another star"); Sound(thud, 0.4f); return; }
             ui.Map(false);
             StartCoroutine(Adrift ? Unboards(true, pointed) : Jump(pointed));

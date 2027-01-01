@@ -184,7 +184,8 @@ namespace Nostravector
         /// <summary>
         /// Where a realm is ruled from now, as "system/world", in the user's words: the Grek from Carax and then from Archiostal; the Federation from Earth,
         /// from Mars once Hawthorne has taken the Earth, from nowhere during the War of Restoration, and from Earth again when he is dead; Terra Imperia from
-        /// Mercury, and under Orion Mascar from wherever he is; Nox Imperia from Venus, and then from Mercury. The rest never move.
+        /// Mercury, and under Orion Mascar from wherever he is; Nox Imperia from Venus, and then from Mercury; the Catharsis
+        /// from Ulmira I, and from Carax once that has fallen. The rest never move.
         /// </summary>
         public string Capital(Faction f)
         {
@@ -193,6 +194,7 @@ namespace Nostravector
             return f.id switch
             {
                 "grek" => Chapter >= 4 ? "malana/archiostal" : f.capital,
+                "catharsis" => s?.ulmiraFallen == true ? "sgra/carax" : f.capital,
                 "sol" => dead || Chapter >= 4 || s == null ? f.capital : s.warCalled ? "" : s.imperarch ? "sol/mars" : f.capital,
                 Faction.Imperia => dead ? "" : f.capital,
                 Faction.Nox => dead ? "sol/mercury" : f.capital,
@@ -632,6 +634,7 @@ namespace Nostravector
             var colours = new Dictionary<string, Color32>();
             Galaxy.Fly(flags, colours);
             Galaxy.Now = save == null || save.chapter < 3 ? 3 : ChapterOf(save);
+            Galaxy.UlmiraFallen = save?.station?.ulmiraFallen == true && Galaxy.Now == 4;
             Faction.Knows(save?.space?.state?.founded);
             if (save == null || save.chapter < 3) return;
             int chapter = ChapterOf(save);
@@ -644,6 +647,7 @@ namespace Nostravector
                 foreach (var (_, w) in Silas_(save)) flags[w] = w.id == "mercury" || !story.hawthorneBeaten ? "Nox Imperia \u00b7 their capital, held by Silas Brennan" : "Nox Imperia \u00b7 held by Silas Brennan";
                 colours["Nox Imperia"] = Faction.Get(Faction.Nox).colour;
             }
+            if (Galaxy.UlmiraFallen && Galaxy.Get("sgra")?.worlds.FirstOrDefault(w => w.id == "carax") is StarWorld carax) flags[carax] = "The Catharsis \u00b7 their capital since Ulmira I fell";
             var home_ = Lands(Faction.Get("sol"), chapter);
             if (story != null && chapter == 3 && story.imperarch && !story.hawthorneBeaten)
             {

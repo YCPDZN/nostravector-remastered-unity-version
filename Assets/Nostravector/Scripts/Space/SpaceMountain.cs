@@ -555,7 +555,7 @@ namespace Nostravector
             Action does = null;
             float Off(Vector3 at) => new Vector2(at.x - feet.x, at.z - feet.z).magnitude;
             bool awake = beasts.Nearest(feet, 14f) != null || Fights;
-            if (cave.pinnacle) { if (!Fights && !duels_ && (brood == null || brood.Left == 0)) Offers(ref offer, ref does, true); }
+            if (cave.pinnacle) { if (homeward_ && Off(cave.down) < 3.2f) { offer = "Return to your ship"; does = () => StartCoroutine(Falls_needle()); } else if (!Fights && !duels_ && (brood == null || brood.Left == 0)) Offers(ref offer, ref does, true); }
             else if (cave.nest) Nest_(ref offer, ref does, Off, awake);
             else if (cave.camp)
             {

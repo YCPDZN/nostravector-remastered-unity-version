@@ -31,6 +31,10 @@ namespace Nostravector
         /// <summary>They have jumped. Until it is over there is nothing else for them.</summary>
         bool Besieging => ToUlmira && save.station.noReturn;
         bool warned_;
+        /// <summary>The needle is theirs. Nothing is left to do in there but to walk back to the ship.</summary>
+        bool homeward_;
+        /// <summary>Ulmira I has fallen, and the only course that is open leads to Carax.</summary>
+        bool ToCarax => Awake4 && save.station.ulmiraFallen && !save.station.caraxReached;
 
         /// <summary>Draven on his knees at the far end, for as long as it is not his turn.</summary>
         PrologueActor praying_;
@@ -54,6 +58,7 @@ namespace Nostravector
             {
                 if (cave != null && cave.pinnacle)
                 {
+                    if (homeward_) return "Return to your ship  \u00b7  by the door you came in";
                     if (duels_) return "You are Nico. Beat Malia de Toro, or die";
                     if (brood != null && brood.Left > 0) return $"Break through the Catharsis  \u00b7  {brood.Left} of them";
                     if (pont != null) return Fights ? "Beat " + pont.who.name : pont.who == Remains ? "Somebody is standing in the hall" : "Draven is praying at the far end of the hall";
@@ -158,7 +163,7 @@ namespace Nostravector
             foreach (var c in curtain) if (c != null) Destroy(c.gameObject);
             curtain = null;
             hisSaid = false;
-            brood = null; praying_ = null; duelM = duelN = duelMe = null; duels_ = false;
+            brood = null; praying_ = null; duelM = duelN = duelMe = null; duels_ = homeward_ = false;
             var s = save.station;
             if (!s.dravenBeaten && !s.croxianLaid)
             {
@@ -174,7 +179,7 @@ namespace Nostravector
             Nexts();
         }
 
-        void Leaves_needle() { brood?.Remove(); brood = null; praying_ = null; duelM = duelN = duelMe = null; duels_ = false; }
+        void Leaves_needle() { brood?.Remove(); brood = null; praying_ = null; duelM = duelN = duelMe = null; duels_ = homeward_ = false; }
 
         /// <summary>Whose turn it is now.</summary>
         void Nexts()
@@ -191,7 +196,7 @@ namespace Nostravector
                 return;
             }
             if (!s.dravenBeaten) { if (praying_ != null) Destroy(praying_.gameObject); praying_ = null; Places(Disciple, Pinnacle.Level, 9000f); pont.at = Cavern.Seat + new Vector3(0f, 0f, -5.4f); return; }
-            StartCoroutine(DuelDue ? Crosses_blades() : Falls_needle());
+            if (DuelDue) StartCoroutine(Crosses_blades()); else Turns_home();
         }
 
         void Places(Rival who, int level, float most)
@@ -220,6 +225,7 @@ namespace Nostravector
                 return;
             }
             if (duels_) { Duelling(dt); return; }
+            if (homeward_) { foreach (var p in new[] { duelM, duelN }) if (p?.actor != null) Poses_duellist(p, dt); return; }
             if (pont != null && pont.does == Pont.Does.Waits && !pont.fights && !scripted) Kneels_on();
             Lurks(dt);
         }
@@ -438,6 +444,7 @@ namespace Nostravector
             save.station.duelDead = gone;
             save.station.company.Remove(gone);
             save.party.RemoveAll(c => c.id == gone);
+            party?.Steps(gone);
             ui.Notice(CompanionFile.Get(gone).name.ToUpperInvariant(), "IS DEAD", 6f, nicoWon ? "Nico won, and will never talk about it" : "Her son is waiting for her at home");
             Snapshot();
             for (float t = 0f; t < 6.2f; t += Time.deltaTime)
@@ -449,62 +456,101 @@ namespace Nostravector
                 if (cave == null) yield break;
             }
             shade_ = 1f;
-            yield return Falls_needle();
+            // The dead one stays where she fell, and the other one walks beside the player again
+            Destroy(lives_.actor.gameObject);
+            if (lives_ == duelM) duelM = null; else duelN = null;
+            dead.down = 2f;
+            Stirs();
+            AudioDirector.Instance?.FadeMusic(0.45f, 2f);
+            cavern.hush = 0f;
+            if (party != null) party.Absent = false;
+            yield return null;
+            if (cave == null) yield break;
+            Allies();
+            StartCoroutine(Shade_off());
+            Turns_home();
         }
 
-        // ------------------------------------------------------------ and straight on
+        // ------------------------------------------------------------ back to the ship, and straight on
 
-        /// <summary>
-        /// Ulmira I has fallen. From here it goes straight on to Carax, which is part 14: until that is there they come out over the world that they have taken, and are free to go.
-        /// </summary>
+        /// <summary>Nobody is left who wants anything from them in there. In the user's words: return to the ship, and warp to Carax.</summary>
+        void Turns_home()
+        {
+            homeward_ = true;
+            Sound(ping, 0.45f, 0.7f);
+            ui.Notice("THE NEEDLE IS YOURS", "RETURN TO YOUR SHIP", 6f, "By the door you came in. Then warp to Carax");
+            Snapshot();
+        }
+
+        /// <summary>Out by the door and up to the ship, over the world that they have taken. Nothing is loaded for it. From there it goes straight on to Carax, which is part 14.</summary>
         IEnumerator Falls_needle()
         {
-            if (shade_ == null) { for (float t = 0f; t < 2.2f; t += Time.deltaTime) { yield return null; if (cave == null) yield break; } }
+            homeward_ = false;
             doing = Doing.Delves;
             scripted = true;
             party?.Hush(true);
             ui.Prompt(null);
-            for (float b = black; b < 1f; b += Time.deltaTime / 1.1f) { black = b; ui.Black = b; yield return null; }
+            Sound(thud, 0.4f, 0.6f);
+            for (float b = black; b < 1f; b += Time.deltaTime / 0.7f) { black = b; ui.Black = b; yield return null; }
             black = 1f; ui.Black = 1f; shade_ = null;
             save.station.ulmiraFallen = true;
             Told_("ulmira", 3000f);
             space.system = Pinnacle.System_;
             space.docked = false; space.ground = new Grounded(); space.stood = null;
             scripted = staged = parley = false;
-            if (!real)
-            {
-                // Nothing is loaded for somebody who only looks: they come out over Ulmira all the same
-                ui.Letterbox(false);
-                Crumble();
-                if (party != null) party.Absent = false;
-                Arrive(false);
-                StartCoroutine(Shades_in());
-                ui.Notice("ULMIRA I HAS FALLEN", "CARAX IS NEXT", 8f, "To be continued");
-                yield break;
-            }
+            ui.Letterbox(false);
+            Crumble();
+            if (party != null) party.Absent = false;
+            Arrive(false);
+            StartCoroutine(Shades_in());
+            if (!save.growth.told.Contains("ulmira.after")) save.growth.told.Add("ulmira.after");
+            Says_Carax();
+            // With Ulmira I gone the Catharsis is ruled from Carax: the star map and Diplomacy say so from here on
+            Diplomacy.Fly(save);
+            folk.Gain("Carax is the capital of the Catharsis now");
+            if (real) save.place = new Place { scene = Here };
             Snapshot();
-            yield return To(Here);
         }
 
-        /// <summary>The first time that they are in space again.</summary>
+        void Says_Carax() => ui.Notice("ULMIRA I HAS FALLEN", "WARP TO CARAX", 7f, Mobile.On ? "Open the map and tap Carax\u2019s star twice. It costs no warp cells" : "M opens the map. Carax is marked, and it costs no warp cells");
+
+        /// <summary>A save that begins out there, with Carax still before them.</summary>
         IEnumerator Looks_on(float after)
         {
-            if (!save.station.ulmiraFallen || save.growth.told.Contains("ulmira.after")) yield break;
+            if (!ToCarax) yield break;
+            if (heavens.system.id == Pinnacle.Next) { yield return Quiet_(after); if (!leaving) Reaches_Carax(); yield break; }
             yield return Quiet_(after);
-            if (leaving) yield break;
-            save.growth.told.Add("ulmira.after");
+            if (leaving || !ToCarax) yield break;
             Sound(ping, 0.5f, 0.6f);
-            ui.Notice("ULMIRA I HAS FALLEN", "CARAX IS NEXT", 7f, "To be continued");
+            Says_Carax();
+        }
+
+        /// <summary>Every other course is closed until they have been there. True if it is taken care of.</summary>
+        bool Only_Carax(StarSystem to)
+        {
+            if (!ToCarax || to == null || to == heavens.system || to.id == Pinnacle.Next) return false;
+            ui.Info(to.name, "There is no way back. Lord Zark knows that Ulmira I has fallen, and he is waiting for you on Carax.", "Set the course for Sagittarius A*");
+            Sound(thud, 0.5f, 0.6f);
+            return true;
+        }
+
+        /// <summary>They are there. What happens on Carax is part 14: until that is built the sky is open to them again.</summary>
+        void Reaches_Carax()
+        {
+            save.station.caraxReached = true;
+            hangar.Open = "";
+            Sound(thud, 0.9f, 0.45f);
+            ui.Notice("SAGITTARIUS A*", "CARAX", 8f, "Lord Zark is down there  \u00b7  to be continued");
             Snapshot();
         }
 
 #if UNITY_EDITOR || REHEARSAL
-        /// <summary>Tools > Nostravector > Path of No Return: "siege" from the door, "siegecroxian" with what is left of him, "siegedraven" before Draven, "siegeduel" with only the two of them left.</summary>
+        /// <summary>Tools > Nostravector > Path of No Return: "siege" from the door, "siegecroxian" with what is left of him, "siegedraven" before Draven, "siegeduel" with only the two of them left, "siegehome" when it is all over.</summary>
         void Rehearses_siege(string part)
         {
             var s = save.station;
             s.hakWar = s.noReturn = s.ulmiraSeen = true;
-            s.croxianLaid = part is "siegedraven" or "siegeduel"; s.dravenBeaten = part == "siegeduel"; s.duelDone = s.ulmiraFallen = false; s.duelDead = "";
+            s.croxianLaid = part is "siegedraven" or "siegeduel" or "siegehome"; s.dravenBeaten = part is "siegeduel" or "siegehome"; s.duelDone = s.ulmiraFallen = s.caraxReached = false; s.duelDead = "";
             if (part is "siegecroxian" or "siegeduel") { s.orionGone = true; if (!s.chosenBadly.Contains(Fate.Croxian)) s.chosenBadly.Add(Fate.Croxian); s.company.Remove("croxian"); save.party.RemoveAll(c => c.id is "orion" or "croxian"); }
             foreach (string id in new[] { "nico", "malia" }) if (!s.company.Contains(id)) s.company.Add(id);
             Comes_up();

@@ -74,7 +74,11 @@ namespace Nostravector
         /// <summary>The flag that flies there now. Native is the one of the story, whatever the player has done since.</summary>
         public string Flag(int chapter) => Galaxy.Flown(this) ?? Native(chapter);
         public string Native(int chapter) => Galaxy.Era(chapter, faction, faction4, faction5);
-        public string About(int chapter) => Galaxy.Era(chapter, about, about4, about5);
+        public string About(int chapter)
+        {
+            string text = Galaxy.Era(chapter, about, about4, about5);
+            return Galaxy.UlmiraFallen ? text.Replace("They rule from Ulmira I.", "They rule from here since Ulmira I has fallen.") : text;
+        }
     }
 
     /// <summary>
@@ -126,10 +130,12 @@ namespace Nostravector
         public static void Fly(Dictionary<object, string> flags, Dictionary<string, Color32> colours) { flown = flags; dyed = colours; }
         /// <summary>By which chapter the flags go for whoever is played: 3 until the two years are over, whatever chapter it says (Diplomacy.cs).</summary>
         public static int Now = 3;
+        /// <summary>Ulmira I has fallen, and the Catharsis is ruled from Carax.</summary>
+        public static bool UlmiraFallen;
         internal static string Flown(object at) => flown.TryGetValue(at, out string flag) ? flag : null;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { flown = new Dictionary<object, string>(); dyed = new Dictionary<string, Color32>(); Now = 3; }
+        static void ResetStatics() { flown = new Dictionary<object, string>(); dyed = new Dictionary<string, Color32>(); Now = 3; UlmiraFallen = false; }
 
         /// <summary>The name of the realm alone, without what is said about it.</summary>
         public static string Realm(string flag) { int end = flag.IndexOf(" \u00b7 ", StringComparison.Ordinal); return end < 0 ? flag : flag.Substring(0, end); }

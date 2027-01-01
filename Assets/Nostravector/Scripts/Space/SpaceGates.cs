@@ -154,6 +154,7 @@ namespace Nostravector
         {
             if (leaving || dozes || bout.On || !(doing is Doing.Walks or Doing.Ashore)) return;
             bool here_ = !g.hall && on != null && g.system == heavens.system.id && g.world == on.world.id;
+            if (!here_ && ToCarax) { Sound(thud, 0.4f); folk.Gain("There is no way back. Carax is next", false); return; }
             if (!here_ && !real) { folk.Gain("In the preview they only lead around this world", false); return; }
             Beam.Flash(walker.ground);
             Sound(warp, 0.45f);

@@ -90,6 +90,7 @@ namespace Nostravector
             get
             {
                 if (ToUlmira) return Ulmira_goal;
+                if (ToCarax) return heavens.system.id == Pinnacle.Next ? StationProgress.Onward : Mobile.On ? "Warp to Carax  \u00b7  open the map" : "Warp to Carax  \u00b7  M opens the map";
                 if (!ToPalace) return save.station.uplifted >= Uplifts.Goal ? Rim_ : save.station.UpliftsLeft;
                 if (heavens.system.id != Alphinos.System_) return $"Jump to Steca Prime: {(ToLeaders ? "go back to" : "meet")} Hak Chompjak in Alphinos, on Aridaxx";
                 if (on == null || on.world.id != Alphinos.World) return "Land in Alphinos, on Aridaxx";
