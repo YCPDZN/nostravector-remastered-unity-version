@@ -33,6 +33,20 @@ namespace Nostravector
         }
 
         /// <summary>
+        /// The road to the bad ending, in the user's words: who dies on which floor of the Bastion of Carax, in this order. Those in one row die together (Space/SpaceFallen.cs). Tigris is dead
+        /// by then, since the Cygnus. Whoever is not in here and still with them dies at the very end (Nightmare/NightmareEnding.cs).
+        /// </summary>
+        public static readonly string[][][] Doomed =
+        {
+            new string[0][],
+            new[] { new[] { "timpur" }, new[] { "nico" } },
+            new[] { new[] { "am-grek" }, new[] { "javek" }, new[] { "charon" }, new[] { "vishara" } },
+            new[] { new[] { "pbc-kevin", "sevirrus" }, new[] { "khazglar" }, new[] { "kizna" }, new[] { "pbc-gareth", "josiah2" }, new[] { "hak" } },
+            new[] { new[] { "silas", "irie" }, new[] { "darius" }, new[] { "orion-thomas" } },
+            new[] { new[] { "tyrotaronus" }, new[] { "pbc-josiah" }, new[] { "kiv", "zhar", "ulma", "arixal" }, new[] { "archamus" } }
+        };
+
+        /// <summary>
         /// Where all of it leads, as in the browser game: "good" if James Brown, Croxian Mascar and Malia de Toro were spared and the outpost was not kept; "bad" if all three of them were
         /// killed, Orion Mascar was left alive, Nyrexia never came along and the outpost was kept; and "neutral" for everything in between.
         /// </summary>

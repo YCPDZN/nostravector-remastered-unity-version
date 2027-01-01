@@ -137,10 +137,14 @@ namespace Nostravector
         /// <summary>Somebody is off for a while, with everything they carry.</summary>
         public void Steps(string id) => Goes(id, false);
 
-        void Goes(string id, bool parts)
+        /// <summary>Somebody is dead. What they had been lent goes back into the bag.</summary>
+        public void Falls(string id) => Goes(id, true, true);
+
+        void Goes(string id, bool parts, bool dead = false)
         {
             if (!(Mate(id) is Companion who) || !imported.Remove(who)) return;
-            Beam.Flash(who.who.at);
+            if (!dead) Beam.Flash(who.who.at);
+            if (Staying == who) Staying = null;
             UnityEngine.Object.Destroy(lamps[who].gameObject);
             lamps.Remove(who);
             if (chosen == who) chosen = null;

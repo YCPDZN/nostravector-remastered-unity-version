@@ -7,8 +7,8 @@ namespace Nostravector
 {
     /// <summary>
     /// How Chapter IV ends, once Lord Zark is beaten, as in the browser game: on the good road he is taken in chains, on the neutral one Archamus fights him and he gets away, and on the bad
-    /// one Orion Mascar is waiting. The films are written by Tools/Films/ending.py. What the user decided: on the good and the neutral road nobody dies, good or evil; on the bad one Orion
-    /// kills every companion the wanderer has, in front of them and without a word from anybody, and then the wanderer. Then it is over, and the save is gone. Residents live.
+    /// one Orion Mascar is waiting. The films are written by Tools/Films/ending.py. What the user decided: on the good and the neutral road nobody dies, good or evil; on the bad one everybody
+    /// dies who went up there with the wanderer, most of them on the way (Space/SpaceFallen.cs). Whoever is left dies in front of them by Orion's hand, and then the wanderer does. Then it is over, and the save is gone. Residents live.
     /// </summary>
     public partial class NightmareDirector
     {
@@ -20,7 +20,7 @@ namespace Nostravector
 
         /// <summary>In the file: where the companions stand in a picture, where those lie who are dead by then, and the place of the pictures in which they die.</summary>
         const string Crew_ = "@crew", Dead_ = "@dead", Slain_ = "@slain";
-        static readonly string[] Leaders_ = { "kiv", "zhar", "ulma", "arixal", "timpur", "darius", "vishara", "am-grek", "hak", "archamus" };
+        static readonly string[] Leaders_ = { "kiv", "zhar", "ulma", "timpur", "darius", "vishara", "am-grek", "arixal", "hak", "archamus" };
         bool? evil_;
 
         /// <summary>"evil" and "fair" for what is said to whom, and "erased" for what only happens to somebody who really plays.</summary>
@@ -48,7 +48,7 @@ namespace Nostravector
             }
             if (save.party != null) foreach (var c in save.party) Add(c.id);
             if (s?.company != null) foreach (string id in s.company) Add(id);
-            if (all.Count == 0 && (rehearsal || Cutscenes.On)) foreach (string id in new[] { "nico", "khazglar", "irie", "javek", "kizna", "tyrotaronus" }) Add(id);
+            if (all.Count == 0 && (rehearsal || Cutscenes.On) && showing != EndingBad) foreach (string id in new[] { "nico", "khazglar", "irie", "javek", "kizna", "tyrotaronus" }) Add(id);
             return all;
         }
 
@@ -58,17 +58,21 @@ namespace Nostravector
             if (!Ending_) return;
             var crew = Company_();
             bool few = PhoneGraphics.Sparing, bad = showing == EndingBad;
-            var die = crew.Concat(Leaders_).Where(id => CompanionFile.Get(id) != null).ToList();
+            // Hardly anybody is left by then: they have died on the way up (Space/SpaceFallen.cs), and those of the last floor still lie where they fell
+            bool shown = rehearsal || Cutscenes.On;
+            var past = Fate.Doomed.SelectMany(f => f).SelectMany(d => d).ToList();
+            var lie = bad ? Fate.Doomed[Fate.Doomed.Length - 1].SelectMany(d => d).Where(id => shown || save.station.fallen.Contains(id)).ToList() : new List<string>();
+            var die = bad ? crew.Concat(Leaders_).Where(id => CompanionFile.Get(id) != null && !(shown ? past.Contains(id) : save.station.Ahead(id))).ToList() : new List<string>();
             var cast = file.cast.ToList();
             // With what they really fight with
             string held = save.belongings?.InHand;
             if (held != null && held.StartsWith("weapon.")) foreach (var role in cast) if (role.self) role.arms = held;
-            foreach (string id in bad ? die : crew.Take(few ? 4 : 8).ToList()) cast.Add(new NightmareFile.Role { id = "c_" + id, companion = id, who = CompanionFile.Get(id).name.ToUpperInvariant() });
+            foreach (string id in bad ? die.Concat(lie).ToList() : crew.Take(few ? 4 : 8).ToList()) cast.Add(new NightmareFile.Role { id = "c_" + id, companion = id, who = CompanionFile.Get(id).name.ToUpperInvariant() });
             file.cast = cast.ToArray();
             var shots = new List<NightmareFile.Shot>();
             foreach (var shot in file.shots)
             {
-                if (shot.set == Slain_) { shots.AddRange(Slaughter(die, few)); continue; }
+                if (shot.set == Slain_) { shots.AddRange(Slaughter(die, lie, few)); continue; }
                 var places = new List<NightmareFile.Place>();
                 foreach (var p in shot.place)
                 {
@@ -82,8 +86,9 @@ namespace Nostravector
                             var at = Spot_(i);
                             places.Add(new NightmareFile.Place { id = "c_" + who[i], x = at.x, z = at.y, yaw = 180f });
                         }
+                        for (int i = 0; i < lie.Count; i++) places.Add(Lies_at("c_" + lie[i], die.Count + i));
                     }
-                    else if (p.id == Dead_) for (int i = 0; i < die.Count; i++) { if (!few || i >= die.Count - 6) places.Add(Lies_at("c_" + die[i], i)); }
+                    else if (p.id == Dead_) { int i = 0; foreach (string id in die.Concat(lie)) places.Add(Lies_at("c_" + id, i++)); }
                     else places.Add(p);
                 }
                 shot.place = places.ToArray();
@@ -112,11 +117,11 @@ namespace Nostravector
         static NightmareFile.Place Lies_at(string id, int i) { var at = Spot_(i); return new NightmareFile.Place { id = id, x = at.x, z = at.y, yaw = i * 67f % 360f, pose = "down" }; }
 
         /// <summary>One after the other, and the wanderer on one knee in the middle of it. Those of whom there are many go quickly; Hak Chompjak and Archamus are last.</summary>
-        List<NightmareFile.Shot> Slaughter(List<string> die, bool few)
+        List<NightmareFile.Shot> Slaughter(List<string> die, List<string> lie, bool few)
         {
             var shots = new List<NightmareFile.Shot>();
             // Whoever is along, and the leaders, take longer than those who waited aboard and the three brothers
-            int along = Mathf.Min(6, save.party?.Count(c => die.Contains(c.id)) is int n && n > 0 ? n : die.Count - Leaders_.Length);
+            int along = Mathf.Min(6, die.Count(id => !Leaders_.Contains(id)));
             for (int i = 0; i < die.Count; i++)
             {
                 bool slow = i < along || Array.IndexOf(Leaders_, die[i]) >= 3, last = i == die.Count - 1, huge = die[i] is "tyrotaronus" or "archamus";
@@ -132,6 +137,7 @@ namespace Nostravector
                 float his = Mathf.Atan2(way.x, way.y) * Mathf.Rad2Deg;
                 var look = new Vector3(Mathf.Lerp(spot.x, near.x, 0.5f), tall * 0.74f, Mathf.Lerp(spot.y, near.y, 0.5f));
                 var eye = look + new Vector3(i % 2 == 0 ? 1.9f : -1.5f, 0.18f + 0.35f * (i % 3), -(huge ? 3.9f : 2.9f));
+                if (!few) for (int k = 0; k < lie.Count; k++) places.Add(Lies_at("c_" + lie[k], die.Count + k));
                 // Those before them stay where they fell, and those after them stand, unless they are in the way
                 for (int k = 0; k < die.Count; k++)
                 {

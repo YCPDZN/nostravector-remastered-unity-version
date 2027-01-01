@@ -231,6 +231,8 @@ namespace Nostravector
         public bool Campaign => noReturn && !zarkDown && (caraxSeen || !caraxReached);
         /// <summary>Which of the two did not live through that: "nico" or "malia".</summary>
         public string duelDead = "";
+        /// <summary>Who died in the Bastion of Carax, on the road to the bad ending (Space/SpaceFallen.cs), in that order.</summary>
+        public List<string> fallen = new List<string>();
         /// <summary>They are on their way to do that, and the council waits for it.</summary>
         public bool Hunts => taroBack && !hakWar && hakWarned && OrionEmbittered;
         public bool LeadersWait => taroBack && !hakWar && !Hunts;
@@ -257,7 +259,7 @@ namespace Nostravector
         /// <summary>Croxian Mascar was spared at the siege of Janira Prime, and lives.</summary>
         public bool CroxianSpared => company.Contains("croxian") && !chosenBadly.Contains(Fate.Croxian) && !orionGone;
         /// <summary>This one has gone ahead to Daniel Brown’s farmhouse, and is not with the wanderer until things are settled there.</summary>
-        public bool Ahead(string who) => risen != null && risen.Exists(r => r.rests && r.id == who) || duelDead == who && who.Length > 0 || maliaTurned && who == "malia" || Kidnapped && who != "javek" || irieCalled && !danielDone && (who == "nico" ? company.Contains("nico") : (who == "croxian" || who == "orion" && joined) && CroxianSpared);
+        public bool Ahead(string who) => fallen.Contains(who) || risen != null && risen.Exists(r => r.rests && r.id == who) || duelDead == who && who.Length > 0 || maliaTurned && who == "malia" || Kidnapped && who != "javek" || irieCalled && !danielDone && (who == "nico" ? company.Contains("nico") : (who == "croxian" || who == "orion" && joined) && CroxianSpared);
         /// <summary>They know of the churchyard in New London.</summary>
         public bool KnowsChurchyard => timeSkip && jewelGiven || seen.Contains(FrontierDirector.Been + Churchyard.Id);
         /// <summary>The siege of Sol: Silas Brennan has broken with Hawthorne, and Venus is Nox Imperia's. NightmareDirector.cs sets it.</summary>

@@ -1,5 +1,5 @@
 using System;using System.Linq;using System.Collections;using System.Collections.Generic;using UnityEngine;using UnityEngine.InputSystem;using Unity.Mathematics;
-// sim3.dll bastion [course|old|road|sworn|boss N|orion|ending|home|preview]: the siege of Carax (Space/SpaceCarax.cs), from the map to the way home.
+// sim3.dll bastion [course|old|road|sworn|boss N|orion|ending|fallen [skip]|home|preview]: the siege of Carax (Space/SpaceCarax.cs), from the map to the way home.
 namespace Nostravector{
 public static partial class Run3{
  static List<Resident> Sworn4_(int n){var l=new List<Resident>();for(int i=0;i<n;i++)l.Add(new Resident{id="sw"+i,look=new WandererLook{callsign="SWORN "+(char)('A'+i),species=i%2==0?Species.Human:Species.Grek},personality=i%2==0?"Loves Thomas Hawthorne.":"Serves Lord Zark.",sentAtUtcTicks=DateTime.UtcNow.AddDays(-20).Ticks});l.Add(new Resident{id="calm",look=new WandererLook{callsign="CALM",species=Species.Human},personality="A quiet gardener.",sentAtUtcTicks=DateTime.UtcNow.AddDays(-20).Ticks});return l;}
@@ -12,6 +12,9 @@ public static partial class Run3{
    if(Cave.tower==1&&Bs.all.Any(o=>MarsBeasts.Awake(o))){Bot(Cavern.Centre,skill,r);return;}
    if(Pont_==null){Free();Set("orbit",Ang(Cavern.Centre-Ft));k.wKey.isPressed=Cave.tower==1&&Ft.z<60;return;}
    if(!Fighting_){Free();var p=Of__<Vector3>(Pont_,"at");Set("orbit",Ang(p-Ft));k.wKey.isPressed=true;return;}BotJames(skill,r);},until);Free();return Time.time-t0;}
+ static float Go5_(Func<bool> until,float most,bool skip){var r=new System.Random(4);var k=Keyboard.current;bool was=false;falls4=0;float t0=Time.time;Secs(most,()=>{bool dn=Vig<=0;if(dn&&!was)falls4++;was=dn;if(Get<bool>("scripted")){Free();if(skip&&Time.frameCount%50==0&&!dn)Press(k.escapeKey);return;}
+   if(Cave.tower==1&&Bs.all.Any(o=>MarsBeasts.Awake(o))){Bot(Cavern.Centre,.6f,r);return;}if(Pont_==null){Free();Set("orbit",Ang(Cavern.Centre-Ft));k.wKey.isPressed=Cave.tower==1&&Ft.z<60&&!Get<bool>("cleared_");return;}
+   if(!Fighting_){Free();var p=Of__<Vector3>(Pont_,"at");Set("orbit",Ang(p-Ft));k.wKey.isPressed=true;return;}BotJames(.6f,r);},until);Free();return Time.time-t0;}
  static float Go4b_(Func<bool> until,float most){var r=new System.Random(4);var k=Keyboard.current;bool was=false;falls4=0;float t0=Time.time;Secs(most,()=>{bool dn=Vig<=0;if(dn&&!was)falls4++;was=dn;if(Get<bool>("scripted")){Free();if(Time.frameCount%40==0&&!dn)Press(k.enterKey);return;}if(!Fighting_){Free();Set("orbit",Ang(Cavern.Centre-Ft));k.wKey.isPressed=Ft.z<60;return;}Bot_pair(.6f,r,false);},until);Free();return Time.time-t0;}
  static void Walks4_(Vector3 to,float near=1.6f){var k=Keyboard.current;Secs(40,()=>{Set("orbit",Ang(Cave.Toward(Ft,to)-Ft));k.wKey.isPressed=true;},()=>(Ft-to).magnitude<near);Free();Secs(.3f);}
  static void Bastion_(string[] a){string part=a.Length>1?a[1]:"";bool all=part=="";var k=Keyboard.current;string Scene_()=>UnityEngine.SceneManagement.SceneManager.loaded;Application.Streams=NightmareFile.Written=true;
@@ -43,8 +46,22 @@ public static partial class Run3{
    var o=Tower4_(6,false,q=>{q.station.zarkDown=true;Road4_(q,"neutral");});Secs(3);Must(Scene_()==NightmareDirector.Here&&o.station.ending!=""&&o.station.walkOut,$"an older save gets its ending: {Scene_()}, {o.station.ending}");
    o=Tower4_(6,false,q=>{q.station.zarkDown=true;Road4_(q,"bad");});Secs(3);Must(Scene_()==null&&Cave?.tower==5&&!o.station.zarkDown,$"and on the bad road he stands there again: {Cave?.look.name}, {Goal_}");
   }
+  if(all||part=="fallen"){bool skip=a.Length>2;string[] imports={"pbc-kevin","sevirrus","pbc-gareth","orion-thomas","pbc-josiah","javek"},crew={"nico","charon","kizna","khazglar","josiah2","tyrotaronus","irie","silas"};
+   var s=Tower4_(1,false,q=>{Road4_(q,"bad");q.station.company.Clear();q.station.company.AddRange(crew);q.party.Clear();foreach(var i in imports)q.party.Add(new Comrade{id=i});q.residents=Sworn4_(3);});
+   Console.WriteLine("   with "+Along3_);
+   for(int n=1;n<=5;n++){heard4.Clear();Hear4_();var due=Fate.Doomed[n].SelectMany(x=>x).Where(x=>Along3_.Split(' ').Contains(x)).ToList();var before=s.station.fallen.ToList();int notice=Ui.noticed.Count;UnityEngine.SceneManagement.SceneManager.loaded=null;bool was=false;
+    float t=Go5_(()=>n==5?Scene_()!=null:s.station.towerFloor>n,900,skip);var got=s.station.fallen.Except(before).ToList();
+    foreach(var x in heard4)Console.WriteLine("      "+x);
+    Must(due.SequenceEqual(got)&&due.Count>0,$"floor {n}, {t:0} s, {falls4} falls: {string.Join(", ",got)} (due {string.Join(", ",due)})");Must(!due.Any(x=>Along3_.Split(' ').Contains(x)),"and nobody of them walks along any more: "+Along3_);
+    foreach(var x in Ui.noticed.Skip(notice))Console.WriteLine("      # "+x);
+    if(n==5){Must(Scene_()==NightmareDirector.Here&&NightmareDirector.Showing==NightmareDirector.EndingBad,"and then the end: "+NightmareDirector.Showing);break;}
+    Secs(3);Must(!Get<bool>("scripted")&&Get<float>("black")<.01f&&Doing=="Walks","they go on: "+Goal_);
+    var b=JsonUtility.FromJson<ExpeditionSave>(JsonUtility.ToJson(s));if(n==2){s=b;Begin(s);Secs(3);Must(!got.Any(x=>Along3_.Split(' ').Contains(x)),"loaded again, they are still dead");}
+    else{Walks4_(Cave.up+Cave.upWay*1.2f);Press(k.eKey);Secs(4);}Must(Cave?.tower==n+1,$"up: {Cave?.look.name}, with {Along3_}");}
+   s=Tower4_(2,false,q=>Road4_(q,"neutral"));var c=s.station.fallen.Count;Go4_(()=>s.station.towerFloor>2,600);Must(s.station.fallen.Count==0,"on another road nobody dies");Ui.spoken=null;
+  }
   if(all||part=="home"){var s=Tower4_(6,false,q=>{q.station.zarkDown=false;q.station.towerFloor=5;});Secs(1);Set("pont",null);s.station.towerFloor=6;s.station.zarkDown=true;Set("homeward_",true);Out4_(s);}
-  if(all||part=="preview")foreach(var at in new[]{"siegecarax0","siegecarax1","siegecarax2","siegecarax2malia","siegecarax3","siegecarax4","siegecarax4orion","siegecarax5","siegecarax6","siegecarax7"}){Begin(new ExpeditionSave());Secs(1);Call("Rehearses_plan",at);Secs(at.EndsWith("7")?12:3);Must((at.EndsWith("7")?Cave==null&&Doing=="Ashore":Cave?.tower>=0&&Doing=="Walks")&&Get<float>("black")<.01f,$"{at}: {Doing} {Cave?.look.name}, {Who__}, {Goal_}, with {Along3_}");}
+  if(all||part=="preview")foreach(var at in new[]{"siegecarax0","siegecarax1","siegecarax2","siegecarax2malia","siegecarax3","siegecarax4","siegecarax4orion","siegecarax5","siegecarax6","siegecarax7","siegecarax1dark","siegecarax5dark","siegecarax2darkvishara","siegecarax3darkjosiah2"}){Begin(new ExpeditionSave());Secs(1);Call("Rehearses_plan",at);if(at.Length>18){var l=(ExpeditionSave)typeof(SpaceDirector).GetField("save",B).GetValue(d);int had=l.station.fallen.Count;Secs(90,null,()=>l.station.fallen.Count>had);Secs(2);}else Secs(at.EndsWith("7")?12:3);Must((at.EndsWith("7")?Cave==null&&Doing=="Ashore":Cave?.tower>=0&&Doing=="Walks")&&Get<float>("black")<.01f,$"{at}: {Doing} {Cave?.look.name}, {Who__}, {Goal_}, with {Along3_}");}
  }
  static void Road4_(ExpeditionSave q,string road){var t=q.station;t.chosenWell.Clear();t.chosenBadly.Clear();t.nyrexia=false;t.outpost=road=="bad"?2:1;if(road!="neutral")(road=="good"?t.chosenWell:t.chosenBadly).AddRange(new[]{Fate.James,Fate.Croxian,Fate.Malia});else t.chosenWell.Add(Fate.James);}
  static object Call4_(string m,params object[] a)=>typeof(SpaceDirector).GetMethod(m,B).Invoke(d,a);

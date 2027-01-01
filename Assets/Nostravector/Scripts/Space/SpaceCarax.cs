@@ -172,7 +172,7 @@ namespace Nostravector
             curtain = null;
             hisSaid = faced2_ = cleared_ = false;
             brood = null; praying_ = null; duelM = duelN = duelMe = null; duels_ = homeward_ = false;
-            packs_.Clear(); sworn2_.Clear();
+            packs_.Clear(); sworn2_.Clear(); lying_.Clear(); tracer_ = null; traced_ = 0f;
             own_ = steps_ = 0; rest_ = 0f;
             int n = cave.tower;
             bool done = save.station.towerFloor > n;
@@ -181,7 +181,7 @@ namespace Nostravector
             if (party != null && !Open_)
             {
                 int i = 0;
-                foreach (string id in Allied_.Take(PhoneGraphics.Sparing ? 2 : Allied_.Length).Concat(n == 0 ? Sons_ : Array.Empty<string>()))
+                foreach (string id in Allied_.Take(PhoneGraphics.Sparing ? 2 : Allied_.Length).Concat(n == 0 || Dark_ && n == CaraxTower.Floors ? Sons_ : Array.Empty<string>()).Concat(Dark_ ? Fate.Doomed[n].SelectMany(d => d).Where(Allied_.Contains) : Array.Empty<string>()).Distinct().ToArray())
                     if (party.Mate(id) == null) party.Visit(id, cave.Inside(feet + new Vector3((i++ % 2 == 0 ? -1.4f : 1.4f) * (1 + i / 2), 0f, -0.9f), 0.4f), facing);
                 Allies();
             }
@@ -193,7 +193,7 @@ namespace Nostravector
             else Seats_(n);
         }
 
-        void Leaves_tower() { packs_.Clear(); sworn2_.Clear(); }
+        void Leaves_tower() { packs_.Clear(); sworn2_.Clear(); lying_.Clear(); tracer_ = null; }
 
         /// <summary>One of those with a name, with his back to the stairs.</summary>
         void Seats_(int n)
@@ -329,6 +329,7 @@ namespace Nostravector
             if (left > 0) { rest_ = 0f; return; }
             if ((rest_ += dt) < 1.2f) return;
             cleared_ = true;
+            if (Owed_here() != null) { ui.Notice("THEY LAY DOWN THEIR WEAPONS", "NOBODY DIED", 3f, ""); StartCoroutine(Falls_sworn()); return; }
             Clears_(1200f);
             ui.Notice("THEY LAY DOWN THEIR WEAPONS", "NOBODY DIED", 5f, own_ == 0 ? "The stairs are open" : "They will find their own way home. The stairs are open");
         }
@@ -348,7 +349,10 @@ namespace Nostravector
 
         void Climbs_(float dt)
         {
+            if (lying_.Count > 0) Lies_(dt);
             if (cave.tower == 0) { Fights_avenue(dt); return; }
+            Falls_due();
+            if (scripted) return;
             if (cave.tower == 1) { Faces_sworn(dt); return; }
             if (pair != null) { Duos(dt); return; }
             Lurks(dt);
@@ -865,9 +869,12 @@ namespace Nostravector
             s.towerFloor = Mathf.Min(n, CaraxTower.Floors); s.zarkDown = false;
             if (part.EndsWith("orion")) { s.company.Remove("orion"); save.party.RemoveAll(c => c.id == "orion"); if (!s.chosenBadly.Contains(Fate.Croxian)) s.chosenBadly.Add(Fate.Croxian); if (!s.chosenWell.Contains(Fate.Orion)) s.chosenWell.Add(Fate.Orion); }
             if (part.EndsWith("malia")) s.duelDead = "nico";
+            int dark = part.IndexOf("dark");
+            if (dark > 0) Dooms_(part.Substring(dark + 4));
             space.system = Pinnacle.Next;
             if (n == 7) { s.towerFloor = CaraxTower.Floors + 1; s.zarkDown = true; StopAllCoroutines(); black = 1f; ui.Black = 1f; StartCoroutine(Stands_before()); return; }
             Lands_carax();
+            if (dark > 0 && part.Length > dark + 4) StartCoroutine(Shows_fall(part.Substring(dark + 4)));
             if (n == 6) { Destroy(pont.actor.gameObject); pont = null; s.towerFloor = CaraxTower.Floors + 1; s.zarkDown = homeward_ = true; }
         }
 #endif
