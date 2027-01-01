@@ -15,6 +15,11 @@ namespace Nostravector
         readonly Action resumed;
         VisualElement remembered;
         bool inSlots;
+        readonly SettingsView settings;
+        readonly VisualElement settingsRoot = new VisualElement { pickingMode = PickingMode.Ignore };
+        readonly Func<ExpeditionSave> reached;
+        bool inSettings;
+        readonly VisualElement page;
         /// <summary>Everything about residents. Null where nobody can be sent into the world.</summary>
         readonly ResidentMaker maker;
         /// <summary>Its page was opened by its own key, so going back leads into the game.</summary>
@@ -45,12 +50,15 @@ namespace Nostravector
             ResidentDesk desk = null, Action diplomacy = null, Func<ExpeditionSave> species = null, Action<Kin> raised = null)
         {
             this.resumed = resumed;
+            page = root;
             // The style sheets may sit on the screen beside this rather than on the root above it.
             foreach (var other in root.Children())
                 for (int i = 0; i < other.styleSheets.count; i++) cover.styleSheets.Add(other.styleSheets[i]);
             cover.AddToClassList("pause");
             list.AddToClassList("pause__column");
             slotsRoot.AddToClassList("pause__column");
+            settingsRoot.AddToClassList("pause__column");
+            settingsRoot.style.display = DisplayStyle.None;
             title = new Label("PAUSED") { pickingMode = PickingMode.Ignore };
             title.AddToClassList("view__title");
             list.Add(title);
@@ -67,6 +75,7 @@ namespace Nostravector
             saves = (MenuItem)lines[lines.Count - 1];
             Add("LOAD GAME", () => ShowSlots(SlotMode.Load));
             Add("DELETE A SAVE", () => ShowSlots(SlotMode.Delete));
+            Add("SETTINGS", ShowSettings);
             Add("MAIN MENU", () => { Close(); leave(); });
             slots = new SlotsView(slotsRoot, current, _ =>
             {
@@ -76,6 +85,9 @@ namespace Nostravector
             }, ShowList);
             cover.Add(list);
             cover.Add(slotsRoot);
+            settings = new SettingsView(settingsRoot, ShowList, true);
+            cover.Add(settingsRoot);
+            reached = desk != null ? desk.save : species;
             if (desk != null) maker = new ResidentMaker(cover, desk, FocusSoon, () => { AudioDirector.Instance?.Play(Cue.Launch); Close(); }, () => { if (direct) Close(); else ShowList(); });
             if (desk != null || species != null)
                 kins = new KinView(cover, new KinDesk
@@ -93,6 +105,12 @@ namespace Nostravector
                 int step = e.direction == NavigationMoveEvent.Direction.Down || e.direction == NavigationMoveEvent.Direction.Next ? 1
                     : e.direction == NavigationMoveEvent.Direction.Up || e.direction == NavigationMoveEvent.Direction.Previous ? -1 : 0;
                 var at = cover.focusController.focusedElement as VisualElement;
+                if (KeyRow.Listening) return;
+                if (inSettings && at is SettingRow option && e.direction is NavigationMoveEvent.Direction.Right or NavigationMoveEvent.Direction.Left)
+                {
+                    option.Step(e.direction == NavigationMoveEvent.Direction.Right ? 1 : -1);
+                    return;
+                }
                 if (Creating && (kins.Making || at is TextField && Typing_)) return;
                 if (Making)
                 {
@@ -110,8 +128,8 @@ namespace Nostravector
             cover.RegisterCallback<NavigationCancelEvent>(e =>
             {
                 e.StopPropagation();
-                if (JustChanged) return;
-                if (Creating) kins.Back(); else if (Making) maker.Back(); else if (inSlots) ShowList(); else Close();
+                if (JustChanged || KeyRow.Listening) return;
+                if (Creating) kins.Back(); else if (Making) maker.Back(); else if (inSlots || inSettings) ShowList(); else Close();
             }, TrickleDown.TrickleDown);
             cover.RegisterCallback<FocusInEvent>(e => remembered = Making ? maker.Line(e.target as VisualElement) ?? remembered : e.target as VisualElement);
         }
@@ -119,7 +137,7 @@ namespace Nostravector
         /// <summary>A letter that also walks belongs into the name.</summary>
         static bool Typing_ => UnityEngine.InputSystem.Keyboard.current is var k && k != null && (k.wKey.isPressed || k.aKey.isPressed || k.sKey.isPressed || k.dKey.isPressed);
 
-        List<VisualElement> Lines => Creating ? kins.Lines : Making ? maker.Lines : inSlots ? slots.Lines : lines;
+        List<VisualElement> Lines => Creating ? kins.Lines : Making ? maker.Lines : inSettings ? settings.Lines : inSlots ? slots.Lines : lines;
 
         void Add(string text, Action chosen)
         {
@@ -189,6 +207,8 @@ namespace Nostravector
             Open = false;
             if (Creating) kins.Close();
             if (Making) maker.Close();
+            if (inSettings) Leave_settings();
+            settingsRoot.style.display = DisplayStyle.None;
             changedAt = Time.frameCount;
             Time.timeScale = 1f;
             (cover.focusController?.focusedElement as VisualElement)?.Blur();
@@ -206,11 +226,31 @@ namespace Nostravector
 
         void ShowList()
         {
-            var from = inSlots ? remembered : null;
+            var from = inSettings ? lines.Find(l => l is MenuItem { label: "SETTINGS" }) : inSlots ? remembered : null;
+            if (inSettings) Leave_settings();
             inSlots = false;
+            settingsRoot.style.display = DisplayStyle.None;
             list.style.display = DisplayStyle.Flex;
             slotsRoot.style.display = DisplayStyle.None;
             FocusSoon(from != null && lines.Contains(from) ? from : lines[0]);
+        }
+
+        /// <summary>White or blood red: it has been chosen while the game goes on.</summary>
+        void Leave_settings()
+        {
+            inSettings = false;
+            GameSettings.Save();
+            if (reached?.Invoke() is ExpeditionSave s && Era.Chapter(s) >= 5) Era.Dress(page, s);
+        }
+
+        void ShowSettings()
+        {
+            inSettings = true;
+            settings.Reach(Era.Chapter(reached?.Invoke()));
+            settings.Refresh();
+            list.style.display = slotsRoot.style.display = DisplayStyle.None;
+            settingsRoot.style.display = DisplayStyle.Flex;
+            FocusSoon(settings.Lines[0]);
         }
 
         void ShowKins()

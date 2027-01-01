@@ -25,6 +25,7 @@ namespace Nostravector
         /// <param name="awake">The display may not dim: scenes play for minutes without a touch.</param>
         public static void Fit(UIDocument document, bool awake = false)
         {
+            Keymap.Fit(document.rootVisualElement);
             var panel = document.panelSettings;
             if (!On)
             {

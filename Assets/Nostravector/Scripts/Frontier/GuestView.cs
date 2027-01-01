@@ -69,7 +69,7 @@ namespace Nostravector
                 noticeNote.style.whiteSpace = WhiteSpace.Normal;
                 notice.Add(noticeNote);
             }
-            noticeNote.text = below;
+            noticeNote.text = Keymap.Words(below);
             noticeNote.style.display = string.IsNullOrEmpty(below) ? DisplayStyle.None : DisplayStyle.Flex;
         }
 

@@ -123,7 +123,8 @@ namespace Nostravector
 
             settings = new SettingsView(settingsPanel, Back);
             settings.Reach(5);
-            foreach (var line in settings.Lines) Watch(line);
+            foreach (var line in settings.All) Watch(line);
+            settings.Told = text => { if (view == settingsPanel) detail.text = text; };
             settings.Reach(Era.Chapter(save));
 
             creator = new CreatorView(creatorPanel, stage, OnDraftChanged, ConfirmCreator, Back);
@@ -405,7 +406,7 @@ namespace Nostravector
         {
             e.StopPropagation();
             screen.focusController.IgnoreEvent(e);
-            if (locked) return;
+            if (locked || KeyRow.Listening) return;
             if ((selected == creator.Callsign || selected == people.Words) && TypingLetters()) return;
 
             int vertical = e.direction == NavigationMoveEvent.Direction.Down ? 1 : e.direction == NavigationMoveEvent.Direction.Up ? -1 : 0;
@@ -451,7 +452,7 @@ namespace Nostravector
         void OnCancel(NavigationCancelEvent e)
         {
             e.StopPropagation();
-            if (locked) return;
+            if (locked || KeyRow.Listening) return;
             if (lines == dialogLines) CloseDialog(Cue.Back);
             else if (view != mainView) Back();
         }

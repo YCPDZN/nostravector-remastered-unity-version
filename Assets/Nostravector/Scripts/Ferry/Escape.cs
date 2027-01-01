@@ -407,7 +407,7 @@ namespace Nostravector
 
         static bool Onward()
         {
-            var keys = Keyboard.current; var mouse = Mouse.current; var pad = Gamepad.current;
+            var keys = Keymap.Current; var mouse = Mouse.current; var pad = Gamepad.current;
             return keys != null && (keys.eKey.wasPressedThisFrame || keys.spaceKey.wasPressedThisFrame || keys.enterKey.wasPressedThisFrame)
                 || mouse != null && mouse.leftButton.wasPressedThisFrame || pad != null && pad.buttonSouth.wasPressedThisFrame || Mobile.Tapped;
         }
@@ -415,7 +415,7 @@ namespace Nostravector
         bool Skipping()
         {
             if (whole) return false;
-            var keys = Keyboard.current; var pad = Gamepad.current;
+            var keys = Keymap.Current; var pad = Gamepad.current;
             if ((keys != null && keys.escapeKey.wasPressedThisFrame || pad != null && pad.buttonEast.wasPressedThisFrame) && SkipKey.Pressed() || ui.SkipTapped) skipped = stopped = true;
             return skipped;
         }

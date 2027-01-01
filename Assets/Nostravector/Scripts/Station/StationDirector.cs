@@ -608,14 +608,14 @@ namespace Nostravector
 
         static bool Onward()
         {
-            var keys = Keyboard.current; var mouse = Mouse.current; var pad = Gamepad.current;
+            var keys = Keymap.Current; var mouse = Mouse.current; var pad = Gamepad.current;
             return keys != null && (keys.eKey.wasPressedThisFrame || keys.spaceKey.wasPressedThisFrame || keys.enterKey.wasPressedThisFrame || keys.numpadEnterKey.wasPressedThisFrame)
                 || mouse != null && mouse.leftButton.wasPressedThisFrame || pad != null && pad.buttonSouth.wasPressedThisFrame || Mobile.Tapped;
         }
 
         static bool Cancelled()
         {
-            var keys = Keyboard.current; var pad = Gamepad.current;
+            var keys = Keymap.Current; var pad = Gamepad.current;
             return keys != null && keys.escapeKey.wasPressedThisFrame || pad != null && (pad.buttonEast.wasPressedThisFrame || pad.startButton.wasPressedThisFrame);
         }
 
@@ -691,7 +691,7 @@ namespace Nostravector
         {
             move = Vector2.zero;
             run = use = false;
-            var keys = Keyboard.current;
+            var keys = Keymap.Current;
             if (keys != null)
             {
                 move.x = (keys.dKey.isPressed || keys.rightArrowKey.isPressed ? 1f : 0f) - (keys.aKey.isPressed || keys.leftArrowKey.isPressed ? 1f : 0f);
@@ -702,7 +702,7 @@ namespace Nostravector
             var mouse = Mouse.current;
             if (mouse != null && (mouse.leftButton.isPressed || mouse.rightButton.isPressed))
             {
-                var drag = mouse.delta.ReadValue();
+                var drag = mouse.delta.ReadValue() * GameSettings.MouseTurn;
                 orbit += drag.x * 0.20f;
                 tilt = Mathf.Clamp(tilt - drag.y * 0.12f, -12f, 42f);
             }

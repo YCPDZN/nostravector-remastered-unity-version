@@ -298,7 +298,7 @@ namespace Nostravector
         Fists ReadFists()
         {
             var f = Thumbs?.Invoke() ?? default;
-            var k = Keyboard.current;
+            var k = Keymap.Current;
             if (k != null)
             {
                 f.move += new Vector2((k.dKey.isPressed || k.rightArrowKey.isPressed ? 1f : 0f) - (k.aKey.isPressed || k.leftArrowKey.isPressed ? 1f : 0f), (k.wKey.isPressed || k.upArrowKey.isPressed ? 1f : 0f) - (k.sKey.isPressed || k.downArrowKey.isPressed ? 1f : 0f));

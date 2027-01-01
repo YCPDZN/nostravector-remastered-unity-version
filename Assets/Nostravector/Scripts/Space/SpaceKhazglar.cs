@@ -189,10 +189,10 @@ namespace Nostravector
 
         bool Onward_()
         {
-            var k = Keyboard.current; var m = Mouse.current; var p = Gamepad.current;
+            var k = Keymap.Current; var m = Mouse.current; var p = Gamepad.current;
             return k != null && (k.spaceKey.wasPressedThisFrame || k.enterKey.wasPressedThisFrame || k.eKey.wasPressedThisFrame) || m != null && m.leftButton.wasPressedThisFrame || p != null && p.buttonSouth.wasPressedThisFrame || Mobile.On && Mobile.Tapped;
         }
-        bool Skips_() => (Keyboard.current?.escapeKey.wasPressedThisFrame == true || Gamepad.current?.buttonEast.wasPressedThisFrame == true) && SkipKey.Pressed() || folk.SkipTapped;
+        bool Skips_() => (Keymap.Current?.escapeKey.wasPressedThisFrame == true || Gamepad.current?.buttonEast.wasPressedThisFrame == true) && SkipKey.Pressed() || folk.SkipTapped;
 
         /// <summary>Everybody holds still and breathes. The camera is where a scene wants it.</summary>
         void Holds(float dt)

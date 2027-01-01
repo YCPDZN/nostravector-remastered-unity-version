@@ -174,7 +174,7 @@ namespace Nostravector
             foreach (var (key, what) in now)
             {
                 var pair = Box(keys, "space__key");
-                Text(pair, "hints__key", key); Text(pair, "hints__text", what);
+                Text(pair, "hints__key", Keymap.Cap(key)).userData = key; Text(pair, "hints__text", what);
             }
         }
         public void Dash(float metres, string how, float push, float whole, float guard, int rockets, string high)

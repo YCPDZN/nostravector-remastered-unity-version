@@ -243,6 +243,91 @@
     -unity-text-align: middle-center;
 }
 
+/* One page at a time, and what they are called above them. */
+.row--pages {
+    height: 58px;
+    margin-bottom: 14px;
+}
+
+.row--pages > .row__label {
+    display: none;
+}
+
+.row--pages > .row__control {
+    width: 100%;
+    height: 58px;
+    justify-content: flex-start;
+}
+
+.page-name {
+    height: 58px;
+    margin-right: 34px;
+    -unity-text-align: middle-left;
+    font-size: 18px;
+    letter-spacing: 12px;
+    color: var(--slate);
+    transition-duration: 0.15s;
+}
+
+.page-name:hover {
+    color: var(--silver);
+}
+
+.page-name.is-on {
+    color: var(--frost);
+}
+
+.settings__page {
+    min-height: 312px;
+}
+
+.settings__page--keys {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+}
+
+.row--key {
+    width: 48%;
+    height: 38px;
+    font-size: 19px;
+}
+
+.row--key > .row__control {
+    width: auto;
+    height: 38px;
+}
+
+.keycap {
+    min-width: 44px;
+    height: 28px;
+    padding: 0 10px;
+    font-size: 15px;
+    letter-spacing: 2px;
+    -unity-text-align: middle-center;
+    border-width: 1px;
+    border-color: rgba(127, 137, 156, 0.5);
+    color: var(--silver);
+}
+
+.row--key.is-waiting .keycap {
+    border-color: var(--frost);
+    color: var(--frost);
+}
+
+.settings__tells {
+    margin-top: 14px;
+    min-height: 26px;
+    font-size: 18px;
+    color: var(--slate);
+    white-space: normal;
+}
+
+.subs-sample {
+    margin-top: 26px;
+    color: var(--frost);
+}
+
 .settings__actions {
     margin-top: 16px;
 }

@@ -62,7 +62,7 @@ namespace Nostravector
         public void Goal(string text)
         {
             goal.style.display = text == null ? DisplayStyle.None : DisplayStyle.Flex;
-            if (text != null) goalText.text = text;
+            if (text != null) goalText.text = Keymap.Words(text);
         }
 
         /// <param name="north">Where true north lies, in the camera's own degrees.</param>
