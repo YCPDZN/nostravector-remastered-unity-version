@@ -21,6 +21,8 @@ namespace Nostravector
         /// <summary>In the file: where the companions stand in a picture, where those lie who are dead by then, and the place of the pictures in which they die.</summary>
         const string Crew_ = "@crew", Dead_ = "@dead", Slain_ = "@slain";
         static readonly string[] Leaders_ = { "kiv", "zhar", "ulma", "timpur", "darius", "vishara", "am-grek", "arixal", "hak", "archamus" };
+        /// <summary>That road only exists because three of these were killed and the fourth never came along (Fate.Road).</summary>
+        static readonly string[] Never_ = { "james", "james-ti", "croxian", "malia", "nyrexia" };
         bool? evil_;
 
         /// <summary>"evil" and "fair" for what is said to whom, and "erased" for what only happens to somebody who really plays.</summary>
@@ -40,15 +42,17 @@ namespace Nostravector
         List<string> Company_()
         {
             var s = save.station;
+            // To look at it, the people of whatever save there is do not matter: on that road nobody is left
+            if (showing == EndingBad && (rehearsal || Cutscenes.On)) return new List<string>();
             var all = new List<string>();
             void Add(string id)
             {
-                if (all.Contains(id) || Leaders_.Contains(id) || CompanionFile.Get(id) == null || s != null && (s.Ahead(id) || id == "orion" && showing == EndingBad)) return;
+                if (all.Contains(id) || Leaders_.Contains(id) || showing == EndingBad && Never_.Contains(id) || CompanionFile.Get(id) == null || s != null && (s.Ahead(id) || id == "orion" && showing == EndingBad)) return;
                 all.Add(id);
             }
             if (save.party != null) foreach (var c in save.party) Add(c.id);
             if (s?.company != null) foreach (string id in s.company) Add(id);
-            if (all.Count == 0 && (rehearsal || Cutscenes.On) && showing != EndingBad) foreach (string id in new[] { "nico", "khazglar", "irie", "javek", "kizna", "tyrotaronus" }) Add(id);
+            if (all.Count == 0 && (rehearsal || Cutscenes.On)) foreach (string id in new[] { "nico", "khazglar", "irie", "javek", "kizna", "tyrotaronus" }) Add(id);
             return all;
         }
 
