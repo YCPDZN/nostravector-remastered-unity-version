@@ -41,7 +41,7 @@ namespace Nostravector
             }
             if (heir_ == null)
             {
-                heir_ = Crown.Of(save.look.species).key;
+                heir_ = Nostravector.Crown.Of(save.look.species).key;
 #if UNITY_EDITOR
                 string shown = UnityEditor.SessionState.GetString(PreviewCrown, "");
                 if (rehearsal && shown.Length > 0) heir_ = shown;
@@ -300,9 +300,9 @@ namespace Nostravector
             if (showing is EndingDark or EndingRises)
             {
                 // It goes on up there: the last of them is waiting
-                var heir = Crown.Of(save.look.species);
+                var heir = Nostravector.Crown.Of(save.look.species);
                 save.station.crown = showing == EndingDark ? 1 : 2;
-                foreach (var l in Crown.All) if (l != heir && !save.station.slain.Contains(l.id)) save.station.slain.Add(l.id);
+                foreach (var l in Nostravector.Crown.All) if (l != heir && !save.station.slain.Contains(l.id)) save.station.slain.Add(l.id);
                 SaveSystem.Write(save);
                 Leave();
                 return true;
