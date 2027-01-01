@@ -65,6 +65,13 @@ namespace Nostravector
             },
             new Metropolis
             {
+                id = "obra", name = "Obra-Spira", system = Galaxies.Spira, world = "obra-spira", note = "The fortress of Cyrannus, first city of the Oilkoumene", people = "Obra-Spira", style = Style.Catharsis, species = Species.Oilkoumene,
+                reach = 210f, plaza = 54f, grid = 30f, avenue = 24f, tall = 260f, spire = 330f, radius = 7800f, seed = 138, latitude = 22, longitude = 40, gate = new Vector2(18f, 232f), plate = C(0xA8B4BC), edge = C(0x6FFFB8),
+                says = new[] { "An emperor sat at the foot of the great spire once. The chair is still warm, some say. I have never dared to touch it.", "Five galaxies, and you flew it in that? Then you are either very brave or very lost.", "It has not stormed here since before your world had water.", "The gardens hang from the spires because there is no ground left. All of it is city.", "We do not say the Obsidian One’s name. The glass remembers it well enough.", "Tyrotaronus never took a side. He did take the best view." },
+                trades = new[] { "a keeper of the hanging gardens", "a glass singer", "a silversmith", "a reader of old thrones" }
+            },
+            new Metropolis
+            {
                 id = "karribassa", name = "Karribassa", system = "janira", world = "janira", note = "The capital of Janira Prime", people = "The Chompy Empire", style = Style.Garden, species = Species.Chompy, own = false,
                 reach = 146f, radius = 7200f, level = Karribassa.Level, latitude = Karribassa.Latitude, longitude = Karribassa.Longitude, gate = new Vector2(16f, 66f), plate = C(0x1F5A5A), edge = C(0x7FFFE0),
                 says = new[] { "Mind the canal. It is deeper than it looks, and the fish are government fish.", "The Hall of Oaths remembers everything that was ever sworn in it. So watch what you say.", "Alphinos has the gold. We have the trees.", "The Emperor was born two streets from here. Everybody says so, about every street." }, trades = new[] { "a gardener", "a boat builder", "a florist" }
@@ -212,6 +219,8 @@ namespace Nostravector
             Style.Imperial => new Look { wall = C(0x83769C), slab = C(0x4A3E60), trim = C(0xE0A848), accent = C(0x69E0FF), tip = C(0xFF6AD8), stone = C(0x8E84A0), floor = C(0x5A5068), block = C(0x6C6280), lamp = C(0xFFC35A), windows = new[] { C(0xFFD68C), C(0xFFE9C0), C(0xC8A0FF), C(0x8FE0FF) } },
             Style.Grek => new Look { wall = C(0x7E8472), slab = C(0x3E4A3A), trim = C(0xC89E50), accent = C(0x9FFF8A), tip = C(0xFFF0B0), stone = C(0x868C78), floor = C(0x565E4E), block = C(0x687060), lamp = C(0xD8B060), windows = new[] { C(0xD8F0A0), C(0xFFF0B8), C(0x9FE8A0), C(0xFFE28A) } },
             Style.Consul => new Look { wall = C(0x868CAE), slab = C(0x40466E), trim = C(0xC89E50), accent = C(0x58D8C0), tip = C(0x9FF8F0), stone = C(0x9094B0), floor = C(0x585E7C), block = C(0x6A7090), lamp = C(0x58D8C0), windows = new[] { C(0x7FF0E0), C(0xB8C8FF), C(0x58D8C0), C(0xFFE8B0) } },
+            // Black glass, hanging gardens and the green light of the Oilkoumene
+            _ when id == "obra" => new Look { wall = C(0x201E2E), slab = C(0x14121E), trim = C(0x2FBF86), accent = C(0x6FFFB8), tip = C(0xC8FFE6), stone = C(0x8C9CA2), floor = C(0x3E4A50), block = C(0x2F6A48), lamp = C(0x9FFFE0), windows = new[] { C(0x6FFFB8), C(0xC8FFF0), C(0x9FE8FF), C(0xB8A8FF) } },
             _ => new Look { wall = C(0x2A2026), slab = C(0x140C10), trim = C(0x7A1420), accent = C(0xE3242F), tip = C(0xFF3A2A), stone = C(0x5C4A4A), floor = C(0x443838), block = C(0x524444), lamp = C(0xFF5A3A), windows = new[] { C(0xE3242F), C(0xFF7A4A), C(0xA01424) } }
         };
 

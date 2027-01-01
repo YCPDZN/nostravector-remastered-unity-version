@@ -34,7 +34,7 @@ namespace Nostravector
         (string, string)[] keysNow;
         readonly Label speed, mode, arms, title, sub, foot, infoName, infoText, infoFoot;
         readonly List<(VisualElement box, VisualElement dot, Label text)> marks = new List<(VisualElement, VisualElement, Label)>();
-        readonly StarMap stars;
+        StarMap stars;
         float speechUntil;
         int marked;
 
@@ -109,10 +109,7 @@ namespace Nostravector
 
             map = Box(over, "space__map");
             map.pickingMode = PickingMode.Position;
-            stars = new StarMap(Galaxy.Now);
-            stars.style.position = Position.Absolute;
-            stars.style.left = stars.style.top = stars.style.right = stars.style.bottom = 0f;
-            stars.Picked += s => Picked?.Invoke(s);
+            stars = Chart("");
             map.Add(stars);
             info = Box(map, "space__mapinfo");
             infoName = Text(info, "sheet__title"); infoText = Text(info, "sheet__abouttext"); infoFoot = Text(info, "sheet__foot");
@@ -311,8 +308,23 @@ namespace Nostravector
         // ------------------------------------------------------------ the galaxy
 
         public bool MapOpen { get; private set; }
+        StarMap Chart(string galaxy)
+        {
+            var chart = new StarMap(Galaxy.Now, galaxy);
+            chart.style.position = Position.Absolute;
+            chart.style.left = chart.style.top = chart.style.right = chart.style.bottom = 0f;
+            chart.Picked += s => Picked?.Invoke(s);
+            return chart;
+        }
         public void Map(bool on, StarSystem here = null)
         {
+            // Another galaxy has a map of its own
+            if (on && here != null && here.galaxy != stars.Place_)
+            {
+                int at = map.IndexOf(stars);
+                stars.RemoveFromHierarchy();
+                map.Insert(at, stars = Chart(here.galaxy));
+            }
             MapOpen = on;
             Show(map, on);
             if (!on) return;

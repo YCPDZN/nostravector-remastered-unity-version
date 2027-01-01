@@ -124,7 +124,7 @@ namespace Nostravector
             void Group(string heading, IEnumerable<Gate> gates)
             {
                 bool any = false;
-                foreach (var g in gates.Where(g => !g.Same(self)).OrderBy(g => g.system != heavens.system.id).ThenBy(g => Galaxy.Get(g.system) is StarSystem s ? Galaxy.Distance(heavens.system, s) : int.MaxValue).ThenBy(g => g.world != self.world).ToList())
+                foreach (var g in gates.Where(g => !g.Same(self) && Galaxies.Of(g.system)?.id == Galaxies.Of(heavens.system.id)?.id).OrderBy(g => g.system != heavens.system.id).ThenBy(g => Galaxy.Get(g.system) is StarSystem s ? Galaxy.Distance(heavens.system, s) : int.MaxValue).ThenBy(g => g.world != self.world).ToList())
                 {
                     if (!(Galaxy.Get(g.system) is StarSystem system)) continue;
                     if (!any) p.rows.Add(new CraftRow { heading = true, label = heading });

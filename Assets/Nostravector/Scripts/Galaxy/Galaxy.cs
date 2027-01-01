@@ -66,6 +66,10 @@ namespace Nostravector
         public string faction = "", faction4 = "", faction5 = "";
         public string about = "", about4 = "", about5 = "";
         public string star = "", starType = "", colour = "", light = "";
+        /// <summary>The fire around a black hole, where it is not the one of Sagittarius A*.</summary>
+        public string disc = "";
+        /// <summary>The galaxy that it is in (Galaxies.cs), and empty for the Milky Way.</summary>
+        [NonSerialized] public string galaxy = "";
         public bool hole;
         public float starRadius;
         public StarWorld[] worlds = Array.Empty<StarWorld>();
@@ -96,21 +100,41 @@ namespace Nostravector
         static StarSystem[] all;
         static Dictionary<string, StarSystem> byId;
 
-        /// <summary>Read when somebody first asks.</summary>
-        public static StarSystem[] Systems => all ??= JsonUtility.FromJson<File>(Resources.Load<TextAsset>("Galaxy/MilkyWay").text).systems;
+        /// <summary>The Milky Way, read when somebody first asks.</summary>
+        public static StarSystem[] Systems => all ??= Read("MilkyWay", "");
+        static StarSystem[] Read(string file, string galaxy)
+        {
+            var systems = JsonUtility.FromJson<File>(Resources.Load<TextAsset>("Galaxy/" + file).text).systems;
+            foreach (var s in systems) s.galaxy = galaxy;
+            return systems;
+        }
+
+        static readonly Dictionary<string, (StarSystem[] all, Dictionary<string, StarSystem> byId)> beyond = new Dictionary<string, (StarSystem[], Dictionary<string, StarSystem>)>();
+        static (StarSystem[] all, Dictionary<string, StarSystem> byId) Beyond(Galaxies.Far far)
+        {
+            if (beyond.TryGetValue(far.id, out var known)) return known;
+            var systems = Read(far.file, far.id);
+            return beyond[far.id] = (systems, systems.ToDictionary(s => s.id));
+        }
+        /// <summary>All systems of one galaxy.</summary>
+        public static StarSystem[] In(string galaxy) => Galaxies.Get(galaxy) is Galaxies.Far far ? Beyond(far).all : Systems;
+        /// <summary>The how many-th of its galaxy it is.</summary>
+        public static int Number(StarSystem s) => Mathf.Max(0, Array.IndexOf(In(s.galaxy), s));
 
         public static StarSystem Get(string id)
         {
             byId ??= Systems.ToDictionary(s => s.id);
-            return id != null && byId.TryGetValue(id, out var found) ? found : null;
+            if (id == null) return null;
+            if (byId.TryGetValue(id, out var found)) return found;
+            return Galaxies.Of(id) is Galaxies.Far far && Beyond(far).byId.TryGetValue(id, out found) ? found : null;
         }
 
         public static StarSystem Sol => Get("sol");
 
-        /// <summary>In light-years.</summary>
-        public static int Distance(StarSystem a, StarSystem b) => Mathf.RoundToInt((a.At - b.At).magnitude * Radius);
+        /// <summary>In light-years. Between two galaxies it is further than any ship goes.</summary>
+        public static int Distance(StarSystem a, StarSystem b) => a.galaxy != b.galaxy ? 2500000 : Mathf.RoundToInt((a.At - b.At).magnitude * Radius);
 
-        public static IEnumerable<StarSystem> Near(StarSystem s, int count) => Systems.Where(o => o != s).OrderBy(o => (o.At - s.At).sqrMagnitude).Take(count);
+        public static IEnumerable<StarSystem> Near(StarSystem s, int count) => In(s.galaxy).Where(o => o != s).OrderBy(o => (o.At - s.At).sqrMagnitude).Take(count);
 
         /// <summary>The flags change in Chapter IV and once more in Chapter V. Empty means that nothing did.</summary>
         internal static string Era(int chapter, string three, string four, string five) => chapter >= 5 && !string.IsNullOrEmpty(five) ? five : chapter >= 4 && !string.IsNullOrEmpty(four) ? four : three;
@@ -122,7 +146,7 @@ namespace Nostravector
             ["The Chompy Empire"] = new Color32(154, 92, 255, 255), ["The Republic of Timpur"] = new Color32(46, 230, 255, 255), ["The Grek Empire"] = new Color32(63, 212, 94, 255), ["The Grek"] = new Color32(63, 212, 94, 255),
             ["The Catharsis"] = new Color32(227, 36, 47, 255), ["Former Catharsis space"] = new Color32(122, 74, 82, 255), ["The Order of Archamus"] = new Color32(255, 211, 106, 255),
             ["Human Federation of Sol"] = new Color32(63, 134, 255, 255), ["Terra Imperia"] = new Color32(31, 196, 160, 255), ["The Erisian Empire"] = new Color32(255, 111, 196, 255),
-            ["Oilkoumene exiles"] = new Color32(184, 168, 255, 255), ["The Xonexi\u2013Milky Way Gateway"] = new Color32(143, 227, 255, 255)
+            ["Obra-Spira"] = new Color32(111, 255, 184, 255), ["Oilkoumene exiles"] = new Color32(184, 168, 255, 255), ["The Xonexi\u2013Milky Way Gateway"] = new Color32(143, 227, 255, 255)
         };
 
         static Dictionary<object, string> flown = new Dictionary<object, string>();

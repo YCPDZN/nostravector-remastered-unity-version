@@ -87,9 +87,15 @@ namespace Nostravector
             }
         }
 
-        public StarMap(int chapter)
+        /// <summary>The galaxy that is on it, empty for the Milky Way, and how far it reaches.</summary>
+        public readonly string Place_;
+        readonly float size = 1f;
+
+        public StarMap(int chapter, string galaxy = "")
         {
-            stars = Galaxy.Systems.Select(s => new Star { system = s, at = Seen(s.At), colour = Galaxy.Colour(s.colour, Color.white), banner = Galaxy.Banner(s.Flag(chapter)) }).ToList();
+            Place_ = galaxy ?? "";
+            size = Galaxies.Get(Place_)?.size ?? 1f;
+            stars = Galaxy.In(Place_).Select(s => new Star { system = s, at = Seen(s.At / size), colour = Galaxy.Colour(s.colour, Color.white), banner = Galaxy.Banner(s.Flag(chapter)) }).ToList();
             style.overflow = Overflow.Hidden;
             style.backgroundColor = (Color)Deep;
             sky.style.position = Position.Absolute;
@@ -271,7 +277,7 @@ namespace Nostravector
         void Draw(MeshGenerationContext context)
         {
             if (contentRect.width < 2f || contentRect.height < 2f) return;
-            var disc = context.Allocate(4, 6, Disc);
+            var disc = context.Allocate(4, 6, Place_.Length == 0 ? Disc : Beyond(Place_));
             foreach (var c in new[] { new Vector2(-1f, -1f), new Vector2(1f, -1f), new Vector2(1f, 1f), new Vector2(-1f, 1f) })
             {
                 var p = Place(Seen(c));
@@ -291,15 +297,15 @@ namespace Nostravector
                 float r = s.system.charted ? 26f + 14f * zoom : 16f + 8f * zoom;
                 if (InView(p, r)) Spot(p, r, Fade(b, 48), Fade(b, 0), 12);
             }
-            if (chosen != null && Here != null && chosen.system != Here) Way(Place(Seen(Here.At)), Place(chosen.at));
+            if (chosen != null && Here != null && chosen.system != Here) Way(Place(Seen(Here.At / size)), Place(chosen.at));
             foreach (var s in stars)
             {
                 var p = Place(s.at);
                 if (!InView(p, 20f)) continue;
                 bool known = s.system.charted;
-                if (known || zoom >= Glowing || s == chosen) Spot(p, known ? 16f : 10f, s.system.hole ? new Color32(255, 190, 120, 230) : s.colour, Fade(s.colour, 0), 12);
+                if (known || zoom >= Glowing || s == chosen) Spot(p, known ? 16f : 10f, s.system.hole ? (Color32)Galaxy.Colour(s.system.disc, new Color32(255, 190, 120, 230)) : s.colour, Fade(s.colour, 0), 12);
                 Spot(p, s.system.hole ? 4.5f : known ? 3.6f : zoom < 1.6f ? 1.5f : 2.4f, s.system.hole ? new Color32(0, 0, 0, 255) : s.colour, s.system.hole ? new Color32(0, 0, 0, 255) : s.colour, 9);
-                if (s.system.hole) Ring(p, 9f, 3.4f, -0.2f, 1.2f, Ember);
+                if (s.system.hole) Ring(p, 9f, 3.4f, -0.2f, 1.2f, (Color32)Galaxy.Colour(s.system.disc, Ember));
                 if (s.system == Here) Ring(p, 9f, 9f, 0f, 1.4f, Home);
                 if (fallen.Count > 0 && fallen.Contains(s.system.id)) Ring(p, 7f, 7f, 0f, 1.4f, Crimson);
                 if (s.system.id == him)
@@ -339,6 +345,54 @@ namespace Nostravector
         static Texture2D disc;
         /// <summary>The spiral, painted once, dot for dot as in the browser game.</summary>
         static Texture2D Disc => disc != null ? disc : disc = Paint();
+
+        static readonly Dictionary<string, Texture2D> discs = new Dictionary<string, Texture2D>();
+        /// <summary>A galaxy beyond Sagittarius A*. Its light lies where its stars are: a cloud of smaller ones around each, old and yellow near the heart and young further out.</summary>
+        static Texture2D Beyond(string galaxy)
+        {
+            if (discs.TryGetValue(galaxy, out var known) && known != null) return known;
+            var far = Galaxies.Get(galaxy);
+            const int N = 1024;
+            const float C = N / 2f;
+            long seed = 77;
+            double Next() => (seed = seed * 16807 % 2147483647) / 2147483647.0;
+            double Bell() => (Next() + Next() + Next() - 1.5) / 1.5;
+            var light = new Vector3[N * N];
+            void Dot(double left, double top, float wide, Color c, float alpha)
+            {
+                float x0 = (float)left, y0 = (float)top;
+                for (int y = Mathf.Max(0, Mathf.FloorToInt(y0)); y < Mathf.Min(N, y0 + wide); y++)
+                    for (int x = Mathf.Max(0, Mathf.FloorToInt(x0)); x < Mathf.Min(N, x0 + wide); x++)
+                        light[y * N + x] += new Vector3(c.r, c.g, c.b) * (alpha * (Mathf.Min(x + 1, x0 + wide) - Mathf.Max(x, x0)) * (Mathf.Min(y + 1, y0 + wide) - Mathf.Max(y, y0)));
+            }
+            var all = Galaxy.In(galaxy);
+            int each = Mathf.Clamp(60000 / all.Length, 26, 300);
+            // Where there are few of them their light runs together, or one would see a cloud around each
+            double loose = Mathf.Clamp(Mathf.Sqrt(600f / all.Length), 1f, 2.1f);
+            foreach (var s in all)
+            {
+                float x = C + s.x / far.size * C, y = C + s.y / far.size * C, out_ = Mathf.Clamp01(s.At.magnitude / far.size * 1.5f);
+                for (int i = 0; i < each; i++)
+                {
+                    double wide = (i % 3 == 0 ? 54 : 22) * loose;
+                    Dot(x + Bell() * wide, y + Bell() * wide, Next() < 0.03 ? 2.4f : 1.3f, Color.Lerp(far.old, i % 7 == 0 ? far.colour : far.young, out_ * 0.8f + 0.2f * (float)Next()), (0.24f + 0.46f * (float)Next()) * (1f - 0.35f * out_));
+                }
+                // Here and there gas that young stars have lit
+                if (Next() < 0.05) for (int i = 0; i < 130; i++) Dot(x + Bell() * 15, y + Bell() * 15, 2.2f, far.colour, 0.10f);
+            }
+            var dots = new Color32[N * N];
+            for (int y = 0; y < N; y++)
+                for (int x = 0; x < N; x++)
+                {
+                    float d = Mathf.Sqrt((x + 0.5f - C) * (x + 0.5f - C) + (y + 0.5f - C) * (y + 0.5f - C)) / C, heart = 0.85f * Mathf.Exp(-d * d * 240f) + 0.30f * Mathf.Exp(-d * d * 26f), haze = 0.07f * Mathf.Exp(-d * d * 4f);
+                    var l = light[y * N + x];
+                    dots[y * N + x] = new Color32((byte)Mathf.Min(255f, Deep.r + 255f * (l.x + far.old.r * heart + far.colour.r * haze)), (byte)Mathf.Min(255f, Deep.g + 255f * (l.y + far.old.g * heart + far.colour.g * haze)), (byte)Mathf.Min(255f, Deep.b + 255f * (l.z + far.old.b * heart + far.colour.b * haze)), 255);
+                }
+            var picture = new Texture2D(N, N, TextureFormat.RGBA32, true) { name = far.name, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, hideFlags = HideFlags.DontSave };
+            picture.SetPixels32(dots);
+            picture.Apply(true, true);
+            return discs[galaxy] = picture;
+        }
 
         static Texture2D Paint()
         {

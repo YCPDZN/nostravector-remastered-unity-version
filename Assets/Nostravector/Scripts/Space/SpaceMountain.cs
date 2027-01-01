@@ -75,6 +75,7 @@ namespace Nostravector
             if (at.StartsWith("earth")) { save.station.khazglar = save.station.imperarch = save.station.charon = save.station.charonMet = true; Rehearses_home(at.Substring(5)); return; }
             if (at.StartsWith("war")) { Rehearses_war(at.Substring(3)); return; }
             if (at == "mascar") { Rehearses_revenge(); return; }
+            if (at.StartsWith("horizon")) { Rehearses_horizon(at.Substring(7)); return; }
             if (at.StartsWith("plan")) { Rehearses_plan(at.Substring(4)); return; }
             if (at.StartsWith("loss")) { Rehearses_loss(at.Substring(4)); return; }
             if (at is "charon" or "citadel" or "james" or "return" or "hak" || at.StartsWith("cygnus") || at.StartsWith("siege"))

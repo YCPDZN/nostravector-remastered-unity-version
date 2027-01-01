@@ -99,11 +99,17 @@ namespace Nostravector
             var luck = new System.Random(SpaceStation.Of(system).seed);
             float Next(float from, float to) => from + (to - from) * (float)luck.NextDouble();
             light = Galaxy.Colour(system.light, new Color(1f, 0.95f, 0.88f));
-            Color colour = Galaxy.Colour(system.colour, light);
+            Color colour = system.hole && system.disc.Length > 0 ? Galaxy.Colour(system.disc, light) : Galaxy.Colour(system.colour, light);
 
             sky = new Material(Resources.Load<Material>("Space/DeepSky"));
             float hue = Next(0f, 1f), other = Mathf.Repeat(hue + Next(0.22f, 0.48f), 1f);
             if (system.id == "sol") { hue = 0.56f; other = 0.92f; }
+            // Each galaxy has a sky of its own colours
+            if (Galaxies.Get(system.galaxy) is Galaxies.Far far_)
+            {
+                Color.RGBToHSV(far_.colour, out float h1, out _, out _); Color.RGBToHSV(far_.other, out float h2, out _, out _);
+                hue = Mathf.Repeat(h1 + (hue - 0.5f) * 0.10f, 1f); other = Mathf.Repeat(h2 + (other - 0.5f) * 0.12f, 1f);
+            }
             Color a = Color.HSVToRGB(hue, 0.84f, 0.16f), b = Color.HSVToRGB(other, 0.78f, 0.15f);
             sky.SetVector("_GasA", a);
             sky.SetVector("_GasB", b);
@@ -119,7 +125,7 @@ namespace Nostravector
             {
                 var pen = new Pen();
                 pen.Paint(Color.black).Dome(Vector3.zero, Vector3.one, -1f, 1f, 40, 20);
-                pen.Shine(new Color(1f, 0.70f, 0.36f)).Ring(Vector3.zero, 1.35f, 2.6f, 0.01f, 64);
+                pen.Shine(Galaxy.Colour(system.disc, new Color(1f, 0.70f, 0.36f))).Ring(Vector3.zero, 1.35f, 2.6f, 0.01f, 64);
                 Shown.Under(star, pen, "Star", false);
             }
             else

@@ -739,6 +739,7 @@ namespace Nostravector
                 if (real) save.chapter = Mathf.Max(5, save.chapter);
                 if (save.station.usurper) { ui.Notice("THE CATHARSIS FALLS", "NO ONE IS LEFT TO STOP YOU", 6f, "Every world of theirs is yours"); yield return new WaitForSeconds(6.4f); }
                 ui.Notice("CHAPTER V", "EXPLORE THE GALAXY", 7f, save.station.usurper ? "All their lands are yours. You will find them under Diplomacy, Colonies" : save.station.ending == "good" ? "The Catharsis has fallen. Your ship is at the spaceport" : "Lord Zark got away, and the war goes on. Your ship is at the spaceport");
+                StartCoroutine(Opens_up());
                 Snapshot();
             }
         }

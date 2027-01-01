@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Takes the Milky Way out of the browser game, so that both games have the same stars: node Tools/galaxy.js <folder of the browser game>
+// Takes the Milky Way and five galaxies behind the event horizon of Sagittarius A* out of the browser game, so that both games have the same stars: node Tools/galaxy.js <folder of the browser game>
 // It runs the browser game's own code for its systems, weather and temperatures, and writes down what comes out. Run it again whenever
 // the galaxy over there changes.
 'use strict';
@@ -21,7 +21,7 @@ const world = vm.createContext({ THREE: { Color }, wanderer: null });
 vm.runInContext([
   cut('const clamp =', 'const ').split('\n').slice(0, 2).join('\n'),
   'const EARTH_GS = 14;',
-  cut('const SOL = [', '// ---- the Andromeda Galaxy'),
+  cut('const SOL = [', 'const ALL_BODIES ='),
   cut('const STORMS = {', 'const wxTag'),
   cut('const TEMP_SOL = {', 'const fmtTemp'),
   'globalThis.out = { SYSTEMS, planetWx, planetTemp };'
@@ -56,15 +56,18 @@ function planet(P) {
     bands: P.bands && P.bands.map(hex), rings: P.rings || undefined, spot: P.spot || undefined, squash: P.squash ? P.squash.map(v => +v.toFixed(2)) : undefined
   };
 }
-const systems = SYSTEMS.filter(S => !S.galaxy).map(S => {
+// C is where a galaxy lies on the map of the browser game: here each has a map of its own, with its heart in the middle
+const written = (from, C) => from.map(S => {
   const three = S.desc3 || S.desc, four = S.desc4 || three, five = S.desc5 || four;
   return {
-    id: S.id, name: S.name, charted: S.gen ? undefined : true, x: S.map.x, y: S.map.y, home: S.home, ...flags(S),
+    id: S.id, name: S.name, charted: S.gen ? undefined : true, x: +(S.map.x - C.x).toFixed(3), y: +(S.map.y - C.y).toFixed(3), home: S.home, ...flags(S),
     about: three, about4: four !== three ? four : undefined, about5: five !== four ? five : undefined,
     star: S.star.name, starType: S.star.type, hole: S.star.kind === 'hole' || undefined, starRadius: S.star.r, colour: hex(S.star.col), light: hex(S.star.light),
+    disc: S.galaxy && S.star.kind === 'hole' ? '#' + /(\d+),(\d+),(\d+)/.exec(S.star.glow[1]).slice(1).map(v => (+v).toString(16).padStart(2, '0')).join('') : undefined,
     worlds: S.bodies.map(planet)
   };
 });
+const systems = written(SYSTEMS.filter(S => !S.galaxy), { x: 0, y: 0 });
 
 // Where this game differs, in the user's words: the Catharsis rule from Ulmira I, and the Grek from Archiostal once Carax is lost
 const at = (s, w) => systems.find(S => S.id === s).worlds.find(W => W.id === w);
@@ -76,4 +79,7 @@ at('malana', 'archiostal').faction4 = 'The Grek Empire · the capital, led by Ar
 
 fs.mkdirSync(path.dirname(to), { recursive: true });
 fs.writeFileSync(to, '{"systems":[\n' + systems.map(S => JSON.stringify(S)).join(',\n') + '\n]}\n');
+const save = (name, all) => { fs.writeFileSync(path.join(path.dirname(to), name + '.json'), '{"systems":[\n' + all.map(S => JSON.stringify(S)).join(',\n') + '\n]}\n'); console.log(`${name}: ${all.length} systems, ${all.reduce((n, S) => n + S.worlds.length, 0)} worlds and moons, ${Math.max(...all.map(S => Math.hypot(S.x, S.y))).toFixed(2)} across`); };
+for (const [name, galaxy, core] of [['Andromeda', 'Andromeda Galaxy', 'm31'], ['LargeCloud', 'Large Magellanic Cloud', 'lmc'], ['SmallCloud', 'Small Magellanic Cloud', 'smc'], ['Triangulum', 'Triangulum Galaxy', 'tri'], ['Cyrannus', 'Cyrannus Galaxy', 'cyr']])
+  save(name, written(SYSTEMS.filter(S => S.galaxy === galaxy), SYSTEMS.find(S => S.id === core).map));
 console.log(`${systems.length} systems, ${systems.reduce((n, S) => n + S.worlds.length, 0)} worlds and moons -> ${path.relative(process.cwd(), to)}`);

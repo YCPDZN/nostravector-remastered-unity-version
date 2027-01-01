@@ -76,7 +76,7 @@ namespace Nostravector
                         names[y.id + "/" + w.id] = (name, number++);
                     }
             }
-            return names.TryGetValue(system.id + "/" + world.id, out var n) ? n : (world.name + " Station", 0);
+            return names.TryGetValue(system.id + "/" + world.id, out var n) ? n : system.galaxy.Length > 0 ? ($"{world.name} {Small[world.seed % Small.Length]}", world.seed % names.Count) : (world.name + " Station", 0);
         }
         /// <summary>The world that outpost hangs over, and how many before it hang over another one of the same name.</summary>
         public static (string name, int before) WorldOf(int outpost)
@@ -114,7 +114,7 @@ namespace Nostravector
             if (kind == Kind.Den)
             {
                 // A walk through all pairs of words that comes back to none before it has been to every one.
-                int pair = (Array.IndexOf(Galaxy.Systems, system) * 139 + 11) % (Foul.Length * Lairs.Length);
+                int pair = (Galaxy.Number(system) * 139 + 11) % (Foul.Length * Lairs.Length);
                 name = $"The {Foul[pair % Foul.Length]} {Lairs[pair / Foul.Length]}";
                 realm = "Pirates"; trade = "Black market"; mood = "Lawless";
                 wealth = 1 + luck.Next(3);
