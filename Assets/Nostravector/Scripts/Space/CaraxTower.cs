@@ -101,23 +101,6 @@ namespace Nostravector
             ZarkThird = L("Zark_3", "I BLINDED ONE GOD. I WILL BLIND ANOTHER."),
             ZarkFalls = L("Zark_4", "This\u2026 changes\u2026 nothing\u2026");
 
-        /// <summary>Everything that has no recording yet, in the order in which it is heard.</summary>
-        public static IEnumerable<(string who, Crypt.Line line)> New()
-        {
-            yield return ("HAK CHOMPJAK V", HakArrives); yield return ("ARIXAL CHOMPJAK", ArixalArrives);
-            yield return ("KIV CHOMPJAK", KivStays); yield return ("ZHAR CHOMPJAK", ZharStays); yield return ("ULMA CHOMPJAK", UlmaStays);
-            yield return ("HAK CHOMPJAK V", HakKnows);
-            foreach (var l in Priest) yield return ("TARAVESH", l);
-            yield return ("TARAVESH", PriestFalls);
-            foreach (var l in Heir) yield return ("TAJIRI JUKO", l);
-            yield return ("TAJIRI JUKO", HeirSecond); yield return ("TAJIRI JUKO", HeirThird); yield return ("TAJIRI JUKO", HeirFalls);
-            yield return ("HAK CHOMPJAK V", HakMisses); yield return ("TARAVESH", PriestGuest);
-            foreach (var l in Malia) yield return ("MALIA DE TORO", l);
-            yield return ("MALIA DE TORO", MaliaSecond); yield return ("MALIA DE TORO", MaliaThird); yield return ("MALIA DE TORO", MaliaAlone); yield return ("TARAVESH", PriestAlone);
-            yield return ("MALIA DE TORO", MaliaFalls); yield return ("HAK CHOMPJAK V", HakCarries);
-            yield return ("HAK CHOMPJAK V", HakSees); yield return ("ARIXAL CHOMPJAK", ArixalTurns);
-        }
-
         // ------------------------------------------------------------ what it looks like
 
         static readonly Color Metal = C(0x1A1518), Plate = C(0x2A2226), Bone = C(0x3A3032), Red = new Color(1f, 0.16f, 0.08f);

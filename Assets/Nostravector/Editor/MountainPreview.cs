@@ -89,8 +89,8 @@ namespace Nostravector.EditorTools
         [UnityEditor.MenuItem(Path_ + "Carax, floor 2, Taravesh", false, 102)] static void CaraxTwo() => Watch("plansiegecarax2");
         [UnityEditor.MenuItem(Path_ + "Carax, floor 2, Taravesh and Malia", false, 102)] static void CaraxMalia() => Watch("plansiegecarax2malia");
         [UnityEditor.MenuItem(Path_ + "Carax, floor 3, Tajiri Juko", false, 103)] static void CaraxThree() => Watch("plansiegecarax3");
-        [UnityEditor.MenuItem(Path_ + "Carax, floor 4, Thomas Hawthorne", false, 104)] static void CaraxFour() => Watch("plansiegecarax4");
-        [UnityEditor.MenuItem(Path_ + "Carax, floor 4, Orion Mascar", false, 105)] static void CaraxOrion() => Watch("plansiegecarax4orion");
+        [UnityEditor.MenuItem(Path_ + "Carax, floor 4, Hawthorne alone (Orion lives)", false, 104)] static void CaraxFour() => Watch("plansiegecarax4");
+        [UnityEditor.MenuItem(Path_ + "Carax, floor 4, Hawthorne and Orion together", false, 105)] static void CaraxOrion() => Watch("plansiegecarax4orion");
         [UnityEditor.MenuItem(Path_ + "Carax, floor 5, Lord Zark", false, 106)] static void CaraxFive() => Watch("plansiegecarax5");
         [UnityEditor.MenuItem(Path_ + "Carax, when it is over", false, 107)] static void CaraxOver() => Watch("plansiegecarax6");
         [UnityEditor.MenuItem(Path_ + "Carax, the Bastion in the city, open", false, 108)] static void CaraxCity() => Watch("plansiegecarax7");

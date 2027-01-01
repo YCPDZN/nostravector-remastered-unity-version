@@ -217,9 +217,9 @@ namespace Nostravector
         public bool caraxReached;
         /// <summary>
         /// The siege of Carax (Space/SpaceCarax.cs): the film has been seen, and there is no way back from then on; how much of it is behind them, 1 for the avenue and 2 to 6 for the
-        /// five floors of the Bastion; what is left of Thomas Hawthorne is beaten, in case somebody else is waiting after him; and Lord Zark is down.
+        /// five floors of the Bastion; and Lord Zark is down.
         /// </summary>
-        public bool caraxSeen, hawthorneLaid, zarkDown;
+        public bool caraxSeen, zarkDown;
         public int towerFloor;
         /// <summary>Malia de Toro killed Nico on Ulmira I, and could not live with it: she was gone when they landed on Carax, and has knelt to Lord Zark. She lives through it, and is not with them any more.</summary>
         public bool maliaTurned;

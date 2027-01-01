@@ -114,6 +114,9 @@ namespace Nostravector
                 h.p.actor.Body.gameObject.SetActive(true);
                 h.p.actor.poised = false;
                 h.p.actor.kneel = priest ? 1f : 0f;
+                // On Carax: Malia looks at the altar as well, and the two dead stand side by side
+                if (Tower && !priest) h.p.yaw = 0f;
+                if (Tower && cave.tower == 4) h.p.at = Cavern.Centre + new Vector3(h == pair[0] ? -2.3f : 2.3f, 0f, 9f);
             }
             front = pair[0];
             Takes(front);
@@ -129,7 +132,7 @@ namespace Nostravector
             {
                 var him = pair[0].p;
                 him.actor.headYaw = Mathf.Clamp(Mathf.DeltaAngle(him.yaw, Direction(Flat(feet) - Flat(him.at))), -50f, 50f);
-                if (feet.z > Cavern.HallLong + 6.5f) StartCoroutine(Tower ? Meets_scorned() : Meets_pair());
+                if (feet.z > Cavern.HallLong + 6.5f) StartCoroutine(!Tower ? Meets_pair() : cave.tower == 4 ? Meets_dead() : Meets_scorned());
             }
             foreach (var h in pair.ToArray())
             {
@@ -272,7 +275,8 @@ namespace Nostravector
                 h.p.Set(Pont.Does.Stalks);
             }
             foreach (var a in allies) a.next = Random.Range(0.5f, 1.6f);
-            if (Tower) ui.Notice($"LEVEL {CaraxTower.PriestLevel}, BOTH OF THEM", "TARAVESH AND MALIA DE TORO", 4.5f, "Taravesh prays for her: strike him and he stops");
+            if (Tower && cave.tower == 4) ui.Notice($"LEVEL {CaraxTower.HawthorneLevel} AND {CaraxTower.OrionLevel}", "THOMAS HAWTHORNE AND ORION MASCAR", 4.5f, "Do not let them get you between them");
+            else if (Tower) ui.Notice($"LEVEL {CaraxTower.PriestLevel}, BOTH OF THEM", "TARAVESH AND MALIA DE TORO", 4.5f, "Taravesh prays for her: strike him and he stops");
             else ui.Notice($"LEVEL {Outpost.Level}, BOTH OF THEM", "TARAVESH AND THE EXALTED ONE", 4.5f, "Taravesh prays for the other one: strike him and he stops");
         }
 
@@ -404,12 +408,12 @@ namespace Nostravector
             p.Set(Pont.Does.Kneels);
             Sound(thud, 0.9f, 0.7f); jolted = Mathf.Max(jolted, 0.8f);
             var o = Other(h);
-            if (o == null || o.down) { StartCoroutine(Tower ? Ends_scorned() : Ends_pair()); return; }
+            if (o == null || o.down) { StartCoroutine(!Tower ? Ends_pair() : cave.tower == 4 ? Ends_dead() : Ends_scorned()); return; }
             Told_("pair.first", 300f);
             ui.Notice($"{p.who.Caps} IS ON {p.who.her.ToUpperInvariant()} KNEES", o.p.who.Caps + " IS LEFT", 4f);
             Takes(o);
             Stills();
-            o.p.up = 0f; o.p.sudden = false; o.p.phase = Mathf.Max(2, o.p.phase); o.p.hard *= 1.10f;
+            o.p.up = 0f; o.p.sudden = false; o.p.phase = Mathf.Max(Tower && cave.tower == 4 ? 3 : 2, o.p.phase); o.p.hard *= 1.10f;
             // Alone he does everything a little sooner, and the priest comes closer
             o.p.Set(Pont.Does.Howls);
             Roars(Tower && o.p.who == Priest ? CaraxTower.PriestAlone : o.p.who.alone);
