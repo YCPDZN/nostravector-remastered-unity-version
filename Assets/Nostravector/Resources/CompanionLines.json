@@ -884,6 +884,130 @@
       "villain": []
     },
     {
+      "id": "arixal",
+      "name": "Arixal Chompjak",
+      "game": "",
+      "here": true,
+      "imported": false,
+      "title": "Cousin of the Emperor",
+      "home": "Alphinos, Aridaxx",
+      "born": "",
+      "nature": "Lawful Good",
+      "voice": "Arixal",
+      "arms": "weapon.sword.obsidian",
+      "level": 36,
+      "about": "He stayed on Carax in 1826 when everybody else went home, and followed Lord Zark into the dark for three centuries. He knows every door that Zark has.",
+      "orders": [
+        "Digging. My father would laugh.",
+        "I will see what is ahead.",
+        "I will hold it. I have held worse for longer.",
+        "A walk. It has been three hundred years.",
+        "Behind you, wanderer.",
+        "I will build it. It will stand."
+      ],
+      "hero": [
+        "For the south!",
+        "Down. Next.",
+        "It is nothing. Keep going.",
+        "On your feet, wanderer. Not here.",
+        "Quiet. Good."
+      ],
+      "villain": []
+    },
+    {
+      "id": "kiv",
+      "name": "Kiv Chompjak",
+      "game": "",
+      "here": true,
+      "imported": false,
+      "title": "Arixal’s eldest",
+      "home": "Alphinos, Aridaxx",
+      "born": "",
+      "nature": "Lawful Good",
+      "voice": "Kiv",
+      "arms": "weapon.spear.iron",
+      "level": 33,
+      "about": "The eldest of Arixal’s three sons. He has guarded the Emperor’s door for three centuries without saying a word about it.",
+      "orders": [
+        "Digging, then.",
+        "Going ahead.",
+        "Nobody gets past me.",
+        "I will look around.",
+        "With you.",
+        "I will put it up."
+      ],
+      "hero": [
+        "For my father!",
+        "One less.",
+        "Only a scratch!",
+        "Get up! We have you!",
+        "The road is clear."
+      ],
+      "villain": []
+    },
+    {
+      "id": "zhar",
+      "name": "Zhar Chompjak",
+      "game": "",
+      "here": true,
+      "imported": false,
+      "title": "Arixal’s second son",
+      "home": "Alphinos, Aridaxx",
+      "born": "",
+      "nature": "Chaotic Good",
+      "voice": "Zhar",
+      "arms": "weapon.spear.iron",
+      "level": 33,
+      "about": "The second of Arixal’s sons. He is the one who talks.",
+      "orders": [
+        "Digging? Kiv digs. Fine, I dig.",
+        "If I am not back, it was something big.",
+        "I will stand here and look dangerous.",
+        "Finally, some air.",
+        "Lead on. I brag better from the front, but lead on.",
+        "One house. With a balcony."
+      ],
+      "hero": [
+        "Mine! That one is mine!",
+        "Did everybody see that?",
+        "Ow. Rude.",
+        "Wanderer! Up! I am not telling this story alone!",
+        "That is all of them? Pity."
+      ],
+      "villain": []
+    },
+    {
+      "id": "ulma",
+      "name": "Ulma Chompjak",
+      "game": "",
+      "here": true,
+      "imported": false,
+      "title": "Arixal’s youngest",
+      "home": "Alphinos, Aridaxx",
+      "born": "",
+      "nature": "Neutral Good",
+      "voice": "Ulma",
+      "arms": "weapon.spear.iron",
+      "level": 32,
+      "about": "The youngest of Arixal’s sons, and the quietest. He never believed that his father was dead.",
+      "orders": [
+        "I will dig.",
+        "I will be careful.",
+        "I am staying here.",
+        "I will not go far.",
+        "I am here.",
+        "I can build that."
+      ],
+      "hero": [
+        "Stay behind me!",
+        "It is down.",
+        "I am all right.",
+        "Please get up!",
+        "Is it over?"
+      ],
+      "villain": []
+    },
+    {
       "id": "darius",
       "name": "Darius Ancin",
       "game": "",

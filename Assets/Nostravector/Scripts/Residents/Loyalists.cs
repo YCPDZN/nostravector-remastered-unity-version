@@ -233,14 +233,14 @@ namespace Nostravector
         };
 
         /// <summary>A resident who has joined Terra Imperia, for the previews in the editor: nobody's in particular, in clothes and colours of their own.</summary>
-        public static Resident Follower(int number, int level, SpeciesCatalog catalog)
+        public static Resident Follower(int number, int level, SpeciesCatalog catalog, bool dark = false)
         {
             bool woman = number % 2 == 1;
             var names = woman ? Women : Men;
             string id = $"follower.{number}";
             var look = Stranger.Made(id, Species.Human, false, _ => names, catalog, woman ? 1 : 0).look;
             look.callsign = names[number / 2 * 7 % names.Length].ToUpperInvariant();
-            return new Resident { id = id, look = look, alignment = Alignment.Villain, personality = "Loves Thomas Hawthorne.", level = level, sentAtUtcTicks = System.DateTime.UtcNow.Ticks };
+            return new Resident { id = id, look = look, alignment = Alignment.Villain, personality = dark ? "Serves Lord Zark." : "Loves Thomas Hawthorne.", level = level, sentAtUtcTicks = System.DateTime.UtcNow.Ticks };
         }
 
         /// <summary>A name that a soldier could have.</summary>

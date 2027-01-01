@@ -377,7 +377,9 @@ namespace Nostravector.EditorTools
             // Archiostal
             "Archamus", "AmGrek",
             // With the leaders in Alphinos
-            "TimpurIV" };
+            "TimpurIV",
+            // At the siege of Carax
+            "Arixal" };
 
         static SpeciesEntry BuildEntry(SpeciesData d)
         {

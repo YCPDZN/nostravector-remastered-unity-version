@@ -204,7 +204,7 @@ namespace Nostravector
         void Rehearses_spawn(bool made)
         {
             var s = save.station;
-            s.hakWar = s.noReturn = s.ulmiraSeen = s.croxianLaid = s.dravenBeaten = s.ulmiraFallen = s.caraxReached = true;
+            s.hakWar = s.noReturn = s.ulmiraSeen = s.croxianLaid = s.dravenBeaten = s.ulmiraFallen = s.caraxReached = s.caraxSeen = s.zarkDown = true;
             foreach (var r in s.risen.Where(r => r.Kind == Hatchery.Id).ToList()) Reborn.Ends(save, r);
             if (made) Reborn.Makes(save, Hatchery.Id, Hatchery.Christens(), Reborn.Hold);
             diplomacy.Takes(Pinnacle.Prize);

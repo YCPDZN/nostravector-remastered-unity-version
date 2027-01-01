@@ -136,7 +136,7 @@ namespace Nostravector
             if (cave != null && cave.pinnacle) Attends_needle(dt);
             if (corpse != null) corpse.Pose(dt);
             if (ghost_ != null) ghost_.Pose(dt);
-            if (cave != null && cave.nest) { if (cave.throne) Stands_pair(dt); return; }
+            if (cave != null && cave.nest || Tower && pair != null) { if (cave.throne) Stands_pair(dt); return; }
             if (pont != null) { Burns(dt); Stood_(dt); return; }
             if (khaz == null) return;
             var a = khaz.actor;

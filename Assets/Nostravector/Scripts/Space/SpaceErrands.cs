@@ -251,6 +251,7 @@ namespace Nostravector
             CityMark(from);
             BunkerMark(from);
             HoldMark(from);
+            KeepMark(from);
             PalaceMark(from);
             ManorMark(from);
             FortMark(from);

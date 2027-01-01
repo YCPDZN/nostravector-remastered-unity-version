@@ -172,7 +172,7 @@ namespace Nostravector
         public const float HoleSize = 11f;
 
         static void Hole(Transform root) => Hole(root, HoleAt, HoleSize, 14f);
-        static void Hole(Transform root, Vector3 at, float size, float tilt)
+        internal static void Hole(Transform root, Vector3 at, float size, float tilt)
         {
             var sheet = new Mesh { name = "Hole" };
             sheet.vertices = new[] { new Vector3(-5f, -5f, 0f), new Vector3(-5f, 5f, 0f), new Vector3(5f, 5f, 0f), new Vector3(5f, -5f, 0f) };

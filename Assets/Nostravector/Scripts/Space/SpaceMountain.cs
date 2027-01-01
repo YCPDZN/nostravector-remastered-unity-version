@@ -348,7 +348,7 @@ namespace Nostravector
             here = heavens.stationAt;
             heavens.Strips();
             engine.volume = 0f;
-            inside = new GameObject(Bastion.Of(floor) is Bastion post_ ? post_.name : floor == Commons.Floor ? Commons.Name : floor == Gaol.Floor ? Gaol.Name : floor == Pinnacle.Floor ? Pinnacle.Name : floor > Crypt.Floor ? Cygnus.Name : "Olympus Mons").transform;
+            inside = new GameObject(Bastion.Of(floor) is Bastion post_ ? post_.name : floor == Commons.Floor ? Commons.Name : floor == Gaol.Floor ? Gaol.Name : CaraxTower.Of(floor) >= 0 ? CaraxTower.Name : floor == Pinnacle.Floor ? Pinnacle.Name : floor > Crypt.Floor ? Cygnus.Name : "Olympus Mons").transform;
             inside.SetParent(transform, false);
             cave = new Cavern(floor);
             cavern = new CavernView(cave, inside);
@@ -556,7 +556,8 @@ namespace Nostravector
             Action does = null;
             float Off(Vector3 at) => new Vector2(at.x - feet.x, at.z - feet.z).magnitude;
             bool awake = beasts.Nearest(feet, 14f) != null || Fights;
-            if (cave.pinnacle) { if (homeward_ && Off(cave.down) < 3.2f) { offer = "Return to your ship"; does = () => StartCoroutine(Falls_needle()); } else if (!Fights && !duels_ && (brood == null || brood.Left == 0)) Offers(ref offer, ref does, true); }
+            if (Tower) Tower_(ref offer, ref does, Off, awake);
+            else if (cave.pinnacle) { if (homeward_ && Off(cave.down) < 3.2f) { offer = "Return to your ship"; does = () => StartCoroutine(Falls_needle()); } else if (!Fights && !duels_ && (brood == null || brood.Left == 0)) Offers(ref offer, ref does, true); }
             else if (cave.nest) Nest_(ref offer, ref does, Off, awake);
             else if (cave.camp)
             {
@@ -753,6 +754,7 @@ namespace Nostravector
             {
                 beasts.Calm();
                 brood?.Forget(0);
+                if (Tower) Again_tower();
                 feet = cave.Inside(cave.down + cave.downWay * 2.4f, 0.4f);
                 facing = orbit = Direction(new Vector2(cave.downWay.x, cave.downWay.z));
             }
@@ -849,11 +851,12 @@ namespace Nostravector
             var body = a.Body;
             var at = a.At;
             Vector3? aim = null;
-            bool him = false;
+            bool him = false, shell = false;
             if (vigour > 0f && !scripted)
             {
                 var one = beasts.Nearest(at, 13f);
                 if (one != null && cave.Walked(one.body.at, feet) < 17f) aim = one.body.at;
+                else if (Shell_near(at, 14f) is Brood.One shelled) { aim = shelled.at; shell = true; }
                 else if (Fights) { aim = pair != null ? Left_over()?.p.at ?? feet : pont != null ? pont.at : khaz.at; him = true; }
             }
             if (!(aim is Vector3 foe)) return null;
@@ -865,7 +868,7 @@ namespace Nostravector
                 // The Spawn has claws, and needs nothing else
                 float hurt = (6f + 0.48f * (grip == Grip.None && Reborn.Kind(a.who?.file.id) == Hatchery.Id ? 46f : Arms.Bite(grip, matter))) * (body.Combo == 2 ? 1.35f : 1f) * a.Might;
                 striker = a.who;
-                var hit = him ? StruckHim(at, a.Heading, reach, 60f, hurt * (a.guest != null ? 1f : 1.6f)) : beasts.Struck(at, a.Heading, reach, 45f, hurt, false);
+                var hit = shell ? Chips_(at, a.Heading, reach) : him ? StruckHim(at, a.Heading, reach, 60f, hurt * (a.guest != null ? 1f : 1.6f)) : beasts.Struck(at, a.Heading, reach, 45f, hurt, false);
                 striker = null;
                 if (hit.HasValue) Sound(smash, 0.35f, 1.3f);
             }

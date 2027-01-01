@@ -430,8 +430,19 @@ namespace Nostravector
         /// <summary>The Carax Bastion: a tower of five floors with light in its slits, on a stepped hill of green stone, and the Light Egg over it.</summary>
         void Bastion_(Pen pen, Look k, bool fallen)
         {
-            Color stone = fallen ? C(0x1C1618) : C(0xD8D2BC), dark = fallen ? C(0x120E10) : C(0xA89E84), egg = fallen ? C(0xFF2A1C) : C(0xFFE08A);
             pen.Paint(k.stone).Box(0f, 0.4f, 0f, 62f, 0.8f, 62f).Box(0f, 1.1f, 0f, 52f, 0.8f, 52f).Paint(k.trim).Box(0f, 1.52f, 0f, 52.6f, 0.2f, 52.6f);
+            Keep_(pen, k, fallen);
+            for (int i = 0; i < 12; i++) { float t = i / 12f * 6.2832f + 0.26f; if (Mathf.Sin(t) > 0.9f) continue; var f = new Vector3(Mathf.Cos(t) * (plaza - 3f), 0f, Mathf.Sin(t) * (plaza - 3f)); pen.Paint(k.stone).Box(f + new Vector3(0f, 8f, 0f), new Vector3(2.6f, 16f, 2.6f), 0.6f).Paint(k.trim).Tube(f + new Vector3(0f, 16f, 0f), f + new Vector3(0f, 19f, 0f), 1.1f, 0f, 4); }
+            Gate_(pen, k, 30f, 5f, 26f);
+        }
+        /// <summary>The same tower at the end of the avenue of the siege (CaraxTower.cs), in red and without its steps. Its door looks to where the pen's +z does.</summary>
+        public static void Keep(Pen pen) { var m = Array.Find(All, c => c.id == "carax"); m.Keep_(pen, m.Of(true), true); }
+        /// <summary>The door of it: so many metres north of the middle of the city, and how high its sill is.</summary>
+        public const float KeepDoor = 20.6f, KeepSill = 1.4f;
+
+        void Keep_(Pen pen, Look k, bool fallen)
+        {
+            Color stone = fallen ? C(0x1C1618) : C(0xD8D2BC), dark = fallen ? C(0x120E10) : C(0xA89E84), egg = fallen ? C(0xFF2A1C) : C(0xFFE08A);
             for (int i = 0; i < 5; i++)
             {
                 float w = 40f - i * 2.2f, y = 1.6f + i * 14f;
@@ -441,8 +452,6 @@ namespace Nostravector
             foreach (float a in new[] { -1f, 1f }) foreach (float b in new[] { -1f, 1f }) pen.Paint(dark).Tube(new Vector3(a * 20f, 0f, b * 20f), new Vector3(a * 18f, 84f, b * 18f), 4.6f, 3.2f, 8, false).Paint(k.trim).Tube(new Vector3(a * 18f, 84f, b * 18f), new Vector3(a * 18f, 100f, b * 18f), 4f, 0f, 8);
             pen.Paint(k.trim).Tube(new Vector3(0f, 71f, 0f), new Vector3(0f, spire - 20f, 0f), 5f, 2f, 8).Shine(egg).Dome(new Vector3(0f, spire, 0f), new Vector3(9f, 12f, 9f), -1f, 1f, 20, 12);
             pen.Paint(C(0x2A2620)).Box(0f, 5.4f, 20.2f, 7f, 8f, 0.8f).Shine(egg).Box(0f, 9.8f, 20.5f, 8f, 0.4f, 0.5f).Box(4f, 5.4f, 20.5f, 0.4f, 8.6f, 0.5f).Box(-4f, 5.4f, 20.5f, 0.4f, 8.6f, 0.5f);
-            for (int i = 0; i < 12; i++) { float t = i / 12f * 6.2832f + 0.26f; if (Mathf.Sin(t) > 0.9f) continue; var f = new Vector3(Mathf.Cos(t) * (plaza - 3f), 0f, Mathf.Sin(t) * (plaza - 3f)); pen.Paint(k.stone).Box(f + new Vector3(0f, 8f, 0f), new Vector3(2.6f, 16f, 2.6f), 0.6f).Paint(k.trim).Tube(f + new Vector3(0f, 16f, 0f), f + new Vector3(0f, 19f, 0f), 1.1f, 0f, 4); }
-            Gate_(pen, k, 30f, 5f, 26f);
         }
 
         /// <summary>The Senate: a rotunda in a ring of columns under a dome, with the old crown of the kings of Timpur on top, where nobody can put it on.</summary>

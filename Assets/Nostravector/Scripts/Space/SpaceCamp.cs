@@ -528,6 +528,15 @@ namespace Nostravector
             return one;
         }
 
+        /// <summary>A resident who stands there with their back to nobody, until it is their turn. They kneel when they have had enough, and live.</summary>
+        public One Stands(Vector3 at, PrologueActor body, string name, bool woman, int level)
+        {
+            var one = Defends(at, body, name, woman, level);
+            one.held = true; one.body.heading = 180f;
+            Set(one, Does.Rests);
+            return one;
+        }
+
         public void Rouses(One o) { o.held = false; Set(o, Does.Hunts); }
         /// <summary>Back to where they wait, with some of their strength.</summary>
         public void Rests_(One o, float mends)

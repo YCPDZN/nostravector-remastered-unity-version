@@ -63,11 +63,12 @@ namespace Nostravector
             camp = bastion != null;
             house = floor == Commons.Floor;
             hold = floor == Gaol.Floor;
-            nest = floor >= Outpost.Dock;
-            pinnacle = floor == Pinnacle.Floor;
+            tower = CaraxTower.Of(floor);
+            nest = floor >= Outpost.Dock && tower < 0;
+            pinnacle = floor == Pinnacle.Floor || tower >= 0;
             dock = floor == Outpost.Dock;
             aboard = floor > Crypt.Floor && !camp && !house && !hold && !nest && !pinnacle;
-            look = nest ? Outpost.Of(floor) : camp ? bastion.look : house ? Commons.Look : hold ? Gaol.Look : pinnacle ? Pinnacle.Look : aboard ? Cygnus.Of(floor) : deep ? Crypt.Look : Olympus.Of(floor);
+            look = tower >= 0 ? CaraxTower.Look(floor) : nest ? Outpost.Of(floor) : camp ? bastion.look : house ? Commons.Look : hold ? Gaol.Look : pinnacle ? Pinnacle.Look : aboard ? Cygnus.Of(floor) : deep ? Crypt.Look : Olympus.Of(floor);
             throne = camp || house || hold || dock || pinnacle || floor == Outpost.Heart || floor is Olympus.Floors or Crypt.Floor or Cygnus.Bridge;
             var luck = new System.Random(9100 + floor * 7919);
             if (house) Sits(); else if (hold) Hides(); else if (dock) Moors(); else if (throne) Chamber(); else if (aboard) Berths(luck); else Maze(luck);
@@ -77,8 +78,10 @@ namespace Nostravector
         public readonly bool nest, dock;
         /// <summary>The hall at the top of the needle of Ulmira (Pinnacle.cs).</summary>
         public readonly bool pinnacle;
+        /// <summary>On Carax: 0 for the avenue, 1 to 5 for the floors of the Bastion (CaraxTower.cs), and -1 for everywhere else. They count as the hall of the needle as well.</summary>
+        public readonly int tower;
         /// <summary>Not cut out of rock, but drawn by whoever knows the place.</summary>
-        public bool Bare => house || hold || dock;
+        public bool Bare => house || hold || dock || tower == 0;
         void Moors()
         {
             down = Outpost.Pallet; downWay = Vector3.back;
@@ -290,9 +293,11 @@ namespace Nostravector
             down = new Vector3(0f, 0f, 0.4f); downWay = Vector3.forward;
             up = Seat + new Vector3(-13.5f, 0f, -9.5f); upWay = (Centre - up).normalized;
             // There is only one way in, and it is the way out
-            if (deep || aboard || camp || nest || pinnacle) { up = down; upWay = downWay; }
+            if (deep || aboard || camp || nest || pinnacle && tower < 0 || tower == CaraxTower.Floors) { up = down; upWay = downWay; }
+            else if (tower == 0) { up = CaraxTower.Door; upWay = Vector3.back; }
+            else if (tower > 0) { upWay = Quaternion.Euler(0f, -37.5f, 0f) * Vector3.back; up = Centre - upWay * 25f; }
             for (int i = 0; i < 3; i++)
-                foreach (float s in new[] { -1f, 1f }) Torch(new Vector3(s * (HallWide - 0.35f), 0f, 5f + i * 9f), new Vector3(-s, 0f, 0f));
+                foreach (float s in new[] { -1f, 1f }) Torch(new Vector3(s * (tower == 0 ? HallWide + 0.6f : HallWide - 0.35f), 0f, 5f + i * 9f), new Vector3(-s, 0f, 0f));
             // Braziers around the ring, with the throne between two of them
             for (int i = 0; i < 10; i++)
             {
@@ -309,7 +314,7 @@ namespace Nostravector
                 if (Mathf.Abs(Mathf.DeltaAngle(a * Mathf.Rad2Deg, 180f)) < 20f) continue;
                 glows.Add(new Glow { at = Centre + new Vector3(Mathf.Sin(a) * 26f, 0.6f, Mathf.Cos(a) * 26f), colour = look.vein, bright = 3.6f, reach = 17f });
             }
-            Put(Seat + new Vector3(0f, 0f, 1.6f), 2.6f, Pillar);
+            if (tower != 0) Put(Seat + new Vector3(0f, 0f, 1.6f), 2.6f, Pillar);
         }
 
         // ------------------------------------------------------------ where one can go
@@ -415,7 +420,7 @@ namespace Nostravector
         public const float Brow = 4.6f;
         public float Roof(float x, float z)
         {
-            if (camp) return 60f;
+            if (camp || tower == 0) return 60f;
             if (house) return Commons.High;
             if (hold) return Gaol.High;
             if (dock) return Outpost.Roof(x, z);

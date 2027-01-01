@@ -1,0 +1,3919 @@
+{
+ "plain": true,
+ "gentle": true,
+ "ink": "#E0281C",
+ "flare": "#FF2A12",
+ "tint": "#FFE0CE",
+ "faded": 6,
+ "pulse": 0,
+ "haze": 0.3,
+ "song": "",
+ "cast": [
+  {
+   "id": "zark",
+   "who": "LORD ZARK",
+   "file": "zark",
+   "size": 1.35
+  },
+  {
+   "id": "haw",
+   "who": "THOMAS HAWTHORNE",
+   "file": "hawthorne-catharsis"
+  },
+  {
+   "id": "orion",
+   "who": "ORION MASCAR",
+   "file": "orion-catharsis",
+   "only": "orion.taken"
+  },
+  {
+   "id": "omas",
+   "who": "ORION MASCAR",
+   "file": "orion-vengeful",
+   "armour": "#14151A",
+   "trim": "#B8142A",
+   "only": "sealed"
+  },
+  {
+   "id": "og1",
+   "species": "Human",
+   "army": "Terra Imperia",
+   "only": "sealed"
+  },
+  {
+   "id": "og2",
+   "species": "Human",
+   "army": "Terra Imperia",
+   "female": true,
+   "only": "sealed"
+  },
+  {
+   "id": "c_james",
+   "who": "JAMES BROWN",
+   "file": "james-left"
+  },
+  {
+   "id": "c_orion",
+   "who": "ORION MASCAR",
+   "file": "orion"
+  },
+  {
+   "id": "c_nico",
+   "who": "NICO",
+   "file": "nico"
+  },
+  {
+   "id": "c_khazglar",
+   "who": "KHAZGLAR",
+   "file": "khazglar"
+  },
+  {
+   "id": "c_charon",
+   "who": "CHARON",
+   "file": "charon"
+  },
+  {
+   "id": "c_kizna",
+   "who": "KIZNA",
+   "file": "kizna"
+  },
+  {
+   "id": "c_nyrexia",
+   "who": "NYREXIA ERISCONOS",
+   "file": "nyrexia"
+  },
+  {
+   "id": "c_croxian",
+   "who": "CROXIAN MASCAR",
+   "file": "croxian-left"
+  },
+  {
+   "id": "c_malia",
+   "who": "MALIA DE TORO",
+   "file": "malia-left"
+  },
+  {
+   "id": "c_josiah2",
+   "who": "JOSIAH WILLIAMS II",
+   "file": "josiah2"
+  },
+  {
+   "id": "c_javek",
+   "who": "JAVEK",
+   "file": "javek"
+  },
+  {
+   "id": "c_tyrotaronus",
+   "who": "TYROTARONUS",
+   "file": "tyrotaronus"
+  },
+  {
+   "id": "c_fin:hak",
+   "who": "HAK CHOMPJAK V",
+   "file": "hak"
+  },
+  {
+   "id": "c_fin:darius",
+   "who": "DARIUS ANCIN",
+   "file": "darius"
+  },
+  {
+   "id": "c_fin:vishara",
+   "who": "VISHARA ERISCONOS",
+   "file": "vishara"
+  }
+ ],
+ "shots": [
+  {
+   "set": "coreflight",
+   "from": [
+    0,
+    2.6,
+    -24
+   ],
+   "to": [
+    0,
+    3.2,
+    -15
+   ],
+   "at": [
+    0,
+    10,
+    -150
+   ],
+   "angle": 60,
+   "place": [
+    {
+     "id": "zark",
+     "x": 0,
+     "z": -1.4,
+     "yaw": 0,
+     "y": 0.9,
+     "pose": "soars",
+     "pitch": -46
+    },
+    {
+     "id": "haw",
+     "x": -3.6,
+     "z": -0.6,
+     "yaw": 0,
+     "y": 0.7,
+     "pose": "soars",
+     "pitch": -46
+    },
+    {
+     "id": "orion",
+     "x": 3.6,
+     "z": -0.6,
+     "yaw": 0,
+     "y": 0.7,
+     "only": "orion.taken",
+     "pose": "soars",
+     "pitch": -46
+    }
+   ],
+   "seconds": 5.2,
+   "acts": [
+    {
+     "line": 0,
+     "at": 0,
+     "act": "song",
+     "whom": "Carax/Final"
+    },
+    {
+     "line": 0,
+     "at": 0.1,
+     "act": "heart",
+     "seconds": 0.9
+    }
+   ],
+   "small": "THROUGH THE EYES OF THE PRIME EVIL",
+   "big": "SAGITTARIUS A*"
+  },
+  {
+   "set": "coreflight",
+   "from": [
+    0,
+    3.4,
+    -13
+   ],
+   "to": [
+    0,
+    3.0,
+    -9
+   ],
+   "at": [
+    0,
+    4.2,
+    40
+   ],
+   "angle": 58,
+   "place": [
+    {
+     "id": "zark",
+     "x": 0,
+     "z": -1.4,
+     "yaw": 0,
+     "y": 0.9,
+     "pose": "soars",
+     "pitch": -46
+    },
+    {
+     "id": "haw",
+     "x": -3.6,
+     "z": -0.6,
+     "yaw": 0,
+     "y": 0.7,
+     "pose": "soars",
+     "pitch": -46
+    },
+    {
+     "id": "orion",
+     "x": 3.6,
+     "z": -0.6,
+     "yaw": 0,
+     "y": 0.7,
+     "only": "orion.taken",
+     "pose": "soars",
+     "pitch": -46
+    }
+   ],
+   "lines": [
+    {
+     "who": "zark",
+     "text": "Ahh. You came. Do you hear that, little wanderer? That is the sound of your galaxy holding its breath.",
+     "clip": "Carax/Flight_1",
+     "pause": 0.5,
+     "loud": false
+    }
+   ]
+  },
+  {
+   "set": "coreflight",
+   "from": [
+    2.3,
+    1.5,
+    5.2
+   ],
+   "to": [
+    1.5,
+    1.6,
+    4.5
+   ],
+   "at": [
+    0,
+    2.0,
+    1.1
+   ],
+   "angle": 40,
+   "place": [
+    {
+     "id": "zark",
+     "x": 0,
+     "z": -1.4,
+     "yaw": 0,
+     "y": 0.9,
+     "pose": "soars",
+     "pitch": -46
+    },
+    {
+     "id": "haw",
+     "x": -3.6,
+     "z": -0.6,
+     "yaw": 0,
+     "y": 0.7,
+     "pose": "soars",
+     "pitch": -46
+    },
+    {
+     "id": "orion",
+     "x": 3.6,
+     "z": -0.6,
+     "yaw": 0,
+     "y": 0.7,
+     "only": "orion.taken",
+     "pose": "soars",
+     "pitch": -46
+    }
+   ],
+   "lines": [
+    {
+     "who": "zark",
+     "text": "I have waited in the dark at the heart of everything, and the dark taught me patience. It did not teach me mercy.",
+     "clip": "Carax/Flight_2",
+     "pause": 0.5,
+     "loud": false
+    }
+   ]
+  },
+  {
+   "set": "coreflight",
+   "from": [
+    -5.9,
+    1.6,
+    4.2
+   ],
+   "to": [
+    -5.2,
+    1.6,
+    3.6
+   ],
+   "at": [
+    -3.5,
+    1.7,
+    1.2
+   ],
+   "angle": 38,
+   "place": [
+    {
+     "id": "zark",
+     "x": 0,
+     "z": -1.4,
+     "yaw": 0,
+     "y": 0.9,
+     "pose": "soars",
+     "pitch": -46
+    },
+    {
+     "id": "haw",
+     "x": -3.6,
+     "z": -0.6,
+     "yaw": 0,
+     "y": 0.7,
+     "pose": "soars",
+     "pitch": -46
+    },
+    {
+     "id": "orion",
+     "x": 3.6,
+     "z": -0.6,
+     "yaw": 0,
+     "y": 0.7,
+     "only": "orion.taken",
+     "pose": "soars",
+     "pitch": -46
+    }
+   ],
+   "lines": [
+    {
+     "who": "haw",
+     "text": "Look at them scatter, my lord. Ships like candles. I used to command fleets like these.",
+     "clip": "Carax/Flight_3",
+     "pause": 0.5,
+     "loud": false
+    }
+   ]
+  },
+  {
+   "set": "coreflight",
+   "from": [
+    0,
+    2.75,
+    2.6
+   ],
+   "to": [
+    0,
+    2.7,
+    2.9
+   ],
+   "at": [
+    0,
+    1.2,
+    60
+   ],
+   "angle": 64,
+   "place": [
+    {
+     "id": "haw",
+     "x": -3.6,
+     "z": -0.6,
+     "yaw": 0,
+     "y": 0.7,
+     "pose": "soars",
+     "pitch": -46
+    },
+    {
+     "id": "orion",
+     "x": 3.6,
+     "z": -0.6,
+     "yaw": 0,
+     "y": 0.7,
+     "only": "orion.taken",
+     "pose": "soars",
+     "pitch": -46
+    }
+   ],
+   "lines": [
+    {
+     "who": "zark",
+     "text": "Your friends gather at my door. Hak. Darius. Vishara. The old light that calls itself Archamus. How sweet. How breakable.",
+     "clip": "Carax/Flight_4",
+     "pause": 0.5,
+     "loud": false
+    }
+   ]
+  },
+  {
+   "set": "coreflight",
+   "from": [
+    5.8,
+    1.7,
+    4.0
+   ],
+   "to": [
+    5.2,
+    1.7,
+    3.5
+   ],
+   "at": [
+    3.6,
+    1.8,
+    1.4
+   ],
+   "angle": 38,
+   "place": [
+    {
+     "id": "zark",
+     "x": 0,
+     "z": -1.4,
+     "yaw": 0,
+     "y": 0.9,
+     "pose": "soars",
+     "pitch": -46
+    },
+    {
+     "id": "haw",
+     "x": -3.6,
+     "z": -0.6,
+     "yaw": 0,
+     "y": 0.7,
+     "pose": "soars",
+     "pitch": -46
+    },
+    {
+     "id": "orion",
+     "x": 3.6,
+     "z": -0.6,
+     "yaw": 0,
+     "y": 0.7,
+     "only": "orion.taken",
+     "pose": "soars",
+     "pitch": -46
+    }
+   ],
+   "lines": [
+    {
+     "who": "orion",
+     "text": "You left me to the Catharsis, wanderer. They gave me back. Better.",
+     "clip": "Carax/Flight_5",
+     "pause": 0.5,
+     "loud": false
+    }
+   ],
+   "only": "orion.taken"
+  },
+  {
+   "set": "coreflight",
+   "from": [
+    -1.5,
+    1.1,
+    5.0
+   ],
+   "to": [
+    -1.0,
+    1.2,
+    4.3
+   ],
+   "at": [
+    0,
+    2.1,
+    1.1
+   ],
+   "angle": 36,
+   "place": [
+    {
+     "id": "zark",
+     "x": 0,
+     "z": -1.4,
+     "yaw": 0,
+     "y": 0.9,
+     "pose": "soars",
+     "pitch": -46
+    },
+    {
+     "id": "haw",
+     "x": -3.6,
+     "z": -0.6,
+     "yaw": 0,
+     "y": 0.7,
+     "pose": "soars",
+     "pitch": -46
+    },
+    {
+     "id": "orion",
+     "x": 3.6,
+     "z": -0.6,
+     "yaw": 0,
+     "y": 0.7,
+     "only": "orion.taken",
+     "pose": "soars",
+     "pitch": -46
+    }
+   ],
+   "lines": [
+    {
+     "who": "zark",
+     "text": "Sevirrus thought pain was a lesson. He was wrong. Pain is a gift, and I am so very generous.",
+     "clip": "Carax/Flight_6",
+     "pause": 0.5,
+     "loud": false
+    }
+   ]
+  },
+  {
+   "set": "coreflight",
+   "from": [
+    -6.6,
+    2.6,
+    -3.4
+   ],
+   "to": [
+    -5.8,
+    2.5,
+    -2.6
+   ],
+   "at": [
+    -2.4,
+    1.7,
+    8
+   ],
+   "angle": 52,
+   "place": [
+    {
+     "id": "zark",
+     "x": 0,
+     "z": -1.4,
+     "yaw": 0,
+     "y": 0.9,
+     "pose": "soars",
+     "pitch": -46
+    },
+    {
+     "id": "haw",
+     "x": -3.6,
+     "z": -0.6,
+     "yaw": 0,
+     "y": 0.7,
+     "pose": "soars",
+     "pitch": -46
+    },
+    {
+     "id": "orion",
+     "x": 3.6,
+     "z": -0.6,
+     "yaw": 0,
+     "y": 0.7,
+     "only": "orion.taken",
+     "pose": "soars",
+     "pitch": -46
+    }
+   ],
+   "lines": [
+    {
+     "who": "haw",
+     "text": "Terra Imperia promised humanity order. The Catharsis promises silence. Silence is so much more honest.",
+     "clip": "Carax/Flight_7",
+     "pause": 0.5,
+     "loud": false
+    }
+   ]
+  },
+  {
+   "set": "coreflight",
+   "from": [
+    0,
+    1.2,
+    6.4
+   ],
+   "to": [
+    0,
+    1.5,
+    4.6
+   ],
+   "at": [
+    0,
+    2.15,
+    1.0
+   ],
+   "angle": 38,
+   "place": [
+    {
+     "id": "zark",
+     "x": 0,
+     "z": -1.4,
+     "yaw": 0,
+     "y": 0.9,
+     "pose": "soars",
+     "pitch": -46
+    },
+    {
+     "id": "haw",
+     "x": -3.6,
+     "z": -0.6,
+     "yaw": 0,
+     "y": 0.7,
+     "pose": "soars",
+     "pitch": -46
+    },
+    {
+     "id": "orion",
+     "x": 3.6,
+     "z": -0.6,
+     "yaw": 0,
+     "y": 0.7,
+     "only": "orion.taken",
+     "pose": "soars",
+     "pitch": -46
+    }
+   ],
+   "lines": [
+    {
+     "who": "zark",
+     "text": "I blinded that blue fool, and I will do it all over again. To all of you. Slowly. One eye at a time.",
+     "clip": "Carax/Flight_8",
+     "pause": 0.5,
+     "loud": false
+    }
+   ]
+  },
+  {
+   "set": "coreflight",
+   "from": [
+    6.6,
+    2.6,
+    -3.4
+   ],
+   "to": [
+    5.8,
+    2.5,
+    -2.6
+   ],
+   "at": [
+    2.4,
+    1.7,
+    8
+   ],
+   "angle": 52,
+   "place": [
+    {
+     "id": "zark",
+     "x": 0,
+     "z": -1.4,
+     "yaw": 0,
+     "y": 0.9,
+     "pose": "soars",
+     "pitch": -46
+    },
+    {
+     "id": "haw",
+     "x": -3.6,
+     "z": -0.6,
+     "yaw": 0,
+     "y": 0.7,
+     "pose": "soars",
+     "pitch": -46
+    },
+    {
+     "id": "orion",
+     "x": 3.6,
+     "z": -0.6,
+     "yaw": 0,
+     "y": 0.7,
+     "only": "orion.taken",
+     "pose": "soars",
+     "pitch": -46
+    }
+   ],
+   "lines": [
+    {
+     "who": "orion",
+     "text": "I wanted the stars once. Now I just want them empty.",
+     "clip": "Carax/Flight_9",
+     "pause": 0.5,
+     "loud": true
+    }
+   ],
+   "only": "orion.taken"
+  },
+  {
+   "set": "coreflight",
+   "from": [
+    0,
+    2.75,
+    2.6
+   ],
+   "to": [
+    0,
+    2.7,
+    2.9
+   ],
+   "at": [
+    0,
+    1.2,
+    60
+   ],
+   "angle": 64,
+   "place": [
+    {
+     "id": "haw",
+     "x": -3.6,
+     "z": -0.6,
+     "yaw": 0,
+     "y": 0.7,
+     "pose": "soars",
+     "pitch": -46
+    },
+    {
+     "id": "orion",
+     "x": 3.6,
+     "z": -0.6,
+     "yaw": 0,
+     "y": 0.7,
+     "only": "orion.taken",
+     "pose": "soars",
+     "pitch": -46
+    }
+   ],
+   "lines": [
+    {
+     "who": "zark",
+     "text": "Every world you saved, I will unmake. Every name you spared, I will teach to scream yours.",
+     "clip": "Carax/Flight_10",
+     "pause": 0.5,
+     "loud": false
+    }
+   ]
+  },
+  {
+   "set": "coreflight",
+   "from": [
+    -2.3,
+    2.5,
+    3.9
+   ],
+   "to": [
+    -2.6,
+    2.4,
+    3.5
+   ],
+   "at": [
+    -3.6,
+    1.8,
+    1.3
+   ],
+   "angle": 36,
+   "place": [
+    {
+     "id": "zark",
+     "x": 0,
+     "z": -1.4,
+     "yaw": 0,
+     "y": 0.9,
+     "pose": "soars",
+     "pitch": -46
+    },
+    {
+     "id": "haw",
+     "x": -3.6,
+     "z": -0.6,
+     "yaw": 0,
+     "y": 0.7,
+     "pose": "soars",
+     "pitch": -46
+    },
+    {
+     "id": "orion",
+     "x": 3.6,
+     "z": -0.6,
+     "yaw": 0,
+     "y": 0.7,
+     "only": "orion.taken",
+     "pose": "soars",
+     "pitch": -46
+    }
+   ],
+   "lines": [
+    {
+     "who": "haw",
+     "text": "Every world that breathes is a world that resists. So we stop the breathing.",
+     "clip": "Carax/Flight_11",
+     "pause": 0.5,
+     "loud": false
+    }
+   ]
+  },
+  {
+   "set": "coreflight",
+   "from": [
+    1.1,
+    2.5,
+    4.6
+   ],
+   "to": [
+    0.8,
+    2.45,
+    4.0
+   ],
+   "at": [
+    0,
+    2.2,
+    1.1
+   ],
+   "angle": 34,
+   "place": [
+    {
+     "id": "zark",
+     "x": 0,
+     "z": -1.4,
+     "yaw": 0,
+     "y": 0.9,
+     "pose": "soars",
+     "pitch": -46
+    },
+    {
+     "id": "haw",
+     "x": -3.6,
+     "z": -0.6,
+     "yaw": 0,
+     "y": 0.7,
+     "pose": "soars",
+     "pitch": -46
+    },
+    {
+     "id": "orion",
+     "x": 3.6,
+     "z": -0.6,
+     "yaw": 0,
+     "y": 0.7,
+     "only": "orion.taken",
+     "pose": "soars",
+     "pitch": -46
+    }
+   ],
+   "lines": [
+    {
+     "who": "zark",
+     "text": "Do you know what I love most about heroes? They always come. Right to me. Every single time.",
+     "clip": "Carax/Flight_12",
+     "pause": 0.5,
+     "loud": false
+    }
+   ]
+  },
+  {
+   "set": "coreflight",
+   "from": [
+    2.2,
+    2.5,
+    3.9
+   ],
+   "to": [
+    2.5,
+    2.4,
+    3.5
+   ],
+   "at": [
+    3.6,
+    1.9,
+    1.5
+   ],
+   "angle": 36,
+   "place": [
+    {
+     "id": "zark",
+     "x": 0,
+     "z": -1.4,
+     "yaw": 0,
+     "y": 0.9,
+     "pose": "soars",
+     "pitch": -46
+    },
+    {
+     "id": "haw",
+     "x": -3.6,
+     "z": -0.6,
+     "yaw": 0,
+     "y": 0.7,
+     "pose": "soars",
+     "pitch": -46
+    },
+    {
+     "id": "orion",
+     "x": 3.6,
+     "z": -0.6,
+     "yaw": 0,
+     "y": 0.7,
+     "only": "orion.taken",
+     "pose": "soars",
+     "pitch": -46
+    }
+   ],
+   "lines": [
+    {
+     "who": "orion",
+     "text": "No more Terra Imperia. No more resistance. No more anything. Just us, and the dark.",
+     "clip": "Carax/Flight_13",
+     "pause": 0.5,
+     "loud": false
+    }
+   ],
+   "only": "orion.taken"
+  },
+  {
+   "set": "coreflight",
+   "from": [
+    0,
+    5.4,
+    -9
+   ],
+   "to": [
+    0,
+    4.2,
+    -6.5
+   ],
+   "at": [
+    0,
+    -1.5,
+    60
+   ],
+   "angle": 46,
+   "place": [
+    {
+     "id": "zark",
+     "x": 0,
+     "z": -1.4,
+     "yaw": 0,
+     "y": 0.9,
+     "pose": "soars",
+     "pitch": -46
+    },
+    {
+     "id": "haw",
+     "x": -3.6,
+     "z": -0.6,
+     "yaw": 0,
+     "y": 0.7,
+     "pose": "soars",
+     "pitch": -46
+    },
+    {
+     "id": "orion",
+     "x": 3.6,
+     "z": -0.6,
+     "yaw": 0,
+     "y": 0.7,
+     "only": "orion.taken",
+     "pose": "soars",
+     "pitch": -46
+    }
+   ],
+   "lines": [
+    {
+     "who": "zark",
+     "text": "Look at Carax. Look at what I made of it. This is what your galaxy will look like when I am bored of it.",
+     "clip": "Carax/Flight_14",
+     "pause": 0.5,
+     "loud": true
+    }
+   ]
+  },
+  {
+   "set": "coreflight",
+   "from": [
+    -5.6,
+    1.2,
+    4.4
+   ],
+   "to": [
+    -5.0,
+    1.3,
+    3.8
+   ],
+   "at": [
+    -3.5,
+    1.75,
+    1.2
+   ],
+   "angle": 36,
+   "place": [
+    {
+     "id": "zark",
+     "x": 0,
+     "z": -1.4,
+     "yaw": 0,
+     "y": 0.9,
+     "pose": "soars",
+     "pitch": -46
+    },
+    {
+     "id": "haw",
+     "x": -3.6,
+     "z": -0.6,
+     "yaw": 0,
+     "y": 0.7,
+     "pose": "soars",
+     "pitch": -46
+    },
+    {
+     "id": "orion",
+     "x": 3.6,
+     "z": -0.6,
+     "yaw": 0,
+     "y": 0.7,
+     "only": "orion.taken",
+     "pose": "soars",
+     "pitch": -46
+    }
+   ],
+   "lines": [
+    {
+     "who": "haw",
+     "text": "Let them watch, wanderer. Let them watch everything they love go dark.",
+     "clip": "Carax/Flight_15",
+     "pause": 0.5,
+     "loud": false
+    }
+   ]
+  },
+  {
+   "set": "coreflight",
+   "from": [
+    5.6,
+    1.2,
+    4.6
+   ],
+   "to": [
+    5.0,
+    1.3,
+    4.0
+   ],
+   "at": [
+    3.6,
+    1.85,
+    1.4
+   ],
+   "angle": 36,
+   "place": [
+    {
+     "id": "zark",
+     "x": 0,
+     "z": -1.4,
+     "yaw": 0,
+     "y": 0.9,
+     "pose": "soars",
+     "pitch": -46
+    },
+    {
+     "id": "haw",
+     "x": -3.6,
+     "z": -0.6,
+     "yaw": 0,
+     "y": 0.7,
+     "pose": "soars",
+     "pitch": -46
+    },
+    {
+     "id": "orion",
+     "x": 3.6,
+     "z": -0.6,
+     "yaw": 0,
+     "y": 0.7,
+     "only": "orion.taken",
+     "pose": "soars",
+     "pitch": -46
+    }
+   ],
+   "lines": [
+    {
+     "who": "orion",
+     "text": "Every life in this galaxy ends today. Yours last, so you can watch.",
+     "clip": "Carax/Flight_16",
+     "pause": 0.5,
+     "loud": true
+    }
+   ],
+   "only": "orion.taken"
+  },
+  {
+   "set": "zarkthrone",
+   "from": [
+    0,
+    1.1,
+    2.6
+   ],
+   "to": [
+    0,
+    1.3,
+    0.4
+   ],
+   "at": [
+    0,
+    2.6,
+    -5.0
+   ],
+   "angle": 50,
+   "place": [
+    {
+     "id": "zark",
+     "x": 0,
+     "z": -4.6,
+     "yaw": 0
+    },
+    {
+     "id": "haw",
+     "x": -3.5,
+     "z": -6.1,
+     "yaw": 18
+    },
+    {
+     "id": "orion",
+     "x": 3.5,
+     "z": -6.1,
+     "yaw": -18,
+     "only": "orion.taken"
+    }
+   ],
+   "lines": [
+    {
+     "who": "zark",
+     "text": "Bring your crew. Bring your fleets. Bring your little choices. I will break them all in front of you.",
+     "clip": "Carax/Flight_17",
+     "pause": 0.5
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0.05,
+     "act": "land",
+     "who": "zark"
+    }
+   ]
+  },
+  {
+   "set": "zarkthrone",
+   "from": [
+    -1.7,
+    1.9,
+    -4.0
+   ],
+   "to": [
+    -1.2,
+    2.3,
+    -4.9
+   ],
+   "at": [
+    0,
+    3.15,
+    -8.1
+   ],
+   "angle": 36,
+   "place": [
+    {
+     "id": "zark",
+     "x": 0,
+     "z": -8.1,
+     "yaw": 0,
+     "pose": "throne",
+     "y": 0.9
+    },
+    {
+     "id": "haw",
+     "x": -3.5,
+     "z": -6.1,
+     "yaw": 18
+    },
+    {
+     "id": "orion",
+     "x": 3.5,
+     "z": -6.1,
+     "yaw": -18,
+     "only": "orion.taken"
+    }
+   ],
+   "lines": [
+    {
+     "who": "zark",
+     "text": "Come to the throne, wanderer. I will be waiting. And I will be smiling.",
+     "clip": "Carax/Flight_18",
+     "pause": 1.6
+    }
+   ]
+  },
+  {
+   "set": "command",
+   "from": [
+    0,
+    2.1,
+    6.4
+   ],
+   "to": [
+    0,
+    1.7,
+    3.4
+   ],
+   "at": [
+    0,
+    1.9,
+    -4
+   ],
+   "angle": 50,
+   "place": [
+    {
+     "id": "omas",
+     "x": 0,
+     "z": -2.2,
+     "yaw": 0
+    },
+    {
+     "id": "og1",
+     "x": -2.6,
+     "z": -3.6,
+     "yaw": 20
+    },
+    {
+     "id": "og2",
+     "x": 2.6,
+     "z": -3.6,
+     "yaw": -20
+    }
+   ],
+   "lines": [
+    {
+     "who": "omas",
+     "text": "Hello again, wanderer. Did you really think I would miss this?",
+     "clip": "Carax/Sealed_1",
+     "pause": 0.5
+    }
+   ],
+   "small": "SOMEBODY IS CALLING",
+   "big": "ORION MASCAR",
+   "only": "sealed"
+  },
+  {
+   "set": "command",
+   "from": [
+    0.95,
+    1.55,
+    -0.4
+   ],
+   "to": [
+    0.7,
+    1.6,
+    -0.7
+   ],
+   "at": [
+    0,
+    1.64,
+    -2.2
+   ],
+   "angle": 34,
+   "place": [
+    {
+     "id": "omas",
+     "x": 0,
+     "z": -2.2,
+     "yaw": 12
+    },
+    {
+     "id": "og1",
+     "x": -2.6,
+     "z": -3.6,
+     "yaw": 20
+    },
+    {
+     "id": "og2",
+     "x": 2.6,
+     "z": -3.6,
+     "yaw": -20
+    }
+   ],
+   "lines": [
+    {
+     "who": "omas",
+     "text": "James. Croxian. Malia. You cut them all down, and you left me standing. That was your mistake.",
+     "clip": "Carax/Sealed_2",
+     "pause": 0.5
+    }
+   ],
+   "only": "sealed"
+  },
+  {
+   "set": "command",
+   "from": [
+    -1.9,
+    1.2,
+    -0.2
+   ],
+   "to": [
+    -1.5,
+    1.3,
+    -0.6
+   ],
+   "at": [
+    0,
+    1.55,
+    -2.2
+   ],
+   "angle": 42,
+   "place": [
+    {
+     "id": "omas",
+     "x": 0,
+     "z": -2.2,
+     "yaw": -20,
+     "pose": "spread"
+    },
+    {
+     "id": "og1",
+     "x": -2.6,
+     "z": -3.6,
+     "yaw": 20
+    },
+    {
+     "id": "og2",
+     "x": 2.6,
+     "z": -3.6,
+     "yaw": -20
+    }
+   ],
+   "lines": [
+    {
+     "who": "omas",
+     "text": "While you played the hero, I took the stars one by one. They are mine now, and Zark is welcome to whatever is left.",
+     "clip": "Carax/Sealed_3",
+     "pause": 0.5
+    }
+   ],
+   "only": "sealed"
+  },
+  {
+   "set": "command",
+   "from": [
+    0.3,
+    1.6,
+    -0.7
+   ],
+   "to": [
+    0.2,
+    1.64,
+    -1.0
+   ],
+   "at": [
+    0,
+    1.68,
+    -2.2
+   ],
+   "angle": 30,
+   "place": [
+    {
+     "id": "omas",
+     "x": 0,
+     "z": -2.2,
+     "yaw": 4,
+     "pitch": 4
+    },
+    {
+     "id": "og1",
+     "x": -2.6,
+     "z": -3.6,
+     "yaw": 20
+    },
+    {
+     "id": "og2",
+     "x": 2.6,
+     "z": -3.6,
+     "yaw": -20
+    }
+   ],
+   "lines": [
+    {
+     "who": "omas",
+     "text": "Go on, then. Land on Carax. Kneel before him. It will not change a thing.",
+     "clip": "Carax/Sealed_4",
+     "pause": 0.5
+    }
+   ],
+   "only": "sealed"
+  },
+  {
+   "set": "command",
+   "from": [
+    0,
+    1.5,
+    -0.2
+   ],
+   "to": [
+    0,
+    1.62,
+    -1.05
+   ],
+   "at": [
+    0,
+    1.68,
+    -2.2
+   ],
+   "angle": 28,
+   "place": [
+    {
+     "id": "omas",
+     "x": 0,
+     "z": -2.2,
+     "yaw": 0,
+     "pitch": 6
+    }
+   ],
+   "lines": [
+    {
+     "who": "omas",
+     "text": "Your fate is sealed, wanderer. It was sealed the moment you let me walk away.",
+     "clip": "Carax/Sealed_5",
+     "pause": 1.8
+    }
+   ],
+   "acts": [
+    {
+     "line": 0,
+     "at": 0.1,
+     "act": "heart",
+     "seconds": 0.7
+    }
+   ],
+   "only": "sealed"
+  },
+  {
+   "set": "jewelbridge",
+   "from": [
+    0,
+    2.3,
+    4.7
+   ],
+   "to": [
+    0,
+    1.9,
+    3.4
+   ],
+   "at": [
+    0,
+    1.7,
+    -3
+   ],
+   "angle": 56,
+   "place": [
+    {
+     "id": "c_james",
+     "x": -4.2,
+     "z": -2.9,
+     "yaw": 0,
+     "only": "good:james-ti"
+    },
+    {
+     "id": "c_orion",
+     "x": -2.1,
+     "z": -2.9,
+     "yaw": 0,
+     "only": "good:orion"
+    },
+    {
+     "id": "c_nico",
+     "x": 0.0,
+     "z": -2.9,
+     "yaw": 0,
+     "only": "good:nico"
+    },
+    {
+     "id": "c_khazglar",
+     "x": 2.1,
+     "z": -2.9,
+     "yaw": 0,
+     "only": "good:khazglar"
+    },
+    {
+     "id": "c_charon",
+     "x": 4.2,
+     "z": -2.9,
+     "yaw": 0,
+     "only": "good:charon"
+    },
+    {
+     "id": "c_kizna",
+     "x": -4.2,
+     "z": -1.4,
+     "yaw": 0,
+     "only": "good:kizna"
+    },
+    {
+     "id": "c_nyrexia",
+     "x": -2.1,
+     "z": -1.4,
+     "yaw": 0,
+     "only": "good:nyrexia"
+    },
+    {
+     "id": "c_croxian",
+     "x": 0.0,
+     "z": -1.4,
+     "yaw": 0,
+     "only": "good:croxian"
+    },
+    {
+     "id": "c_malia",
+     "x": 2.1,
+     "z": -1.4,
+     "yaw": 0,
+     "only": "good:malia"
+    },
+    {
+     "id": "c_josiah2",
+     "x": 4.2,
+     "z": -1.4,
+     "yaw": 0,
+     "only": "good:josiah2"
+    },
+    {
+     "id": "c_javek",
+     "x": -4.2,
+     "z": 0.1,
+     "yaw": 0,
+     "only": "good:javek"
+    },
+    {
+     "id": "c_tyrotaronus",
+     "x": -2.1,
+     "z": 0.1,
+     "yaw": 0,
+     "only": "good:tyrotaronus"
+    },
+    {
+     "id": "c_fin:hak",
+     "x": 0.0,
+     "z": 0.1,
+     "yaw": 0,
+     "only": "good:hak"
+    },
+    {
+     "id": "c_fin:darius",
+     "x": 2.1,
+     "z": 0.1,
+     "yaw": 0,
+     "only": "good:darius"
+    },
+    {
+     "id": "c_fin:vishara",
+     "x": 4.2,
+     "z": 0.1,
+     "yaw": 0,
+     "only": "good:vishara"
+    }
+   ],
+   "seconds": 4.6,
+   "small": "ABOARD THE JEWEL OF ARCHAMUS",
+   "big": "CARAX",
+   "only": "good:hak"
+  },
+  {
+   "set": "jewelbridge",
+   "from": [
+    -0.95,
+    1.82,
+    0.35
+   ],
+   "to": [
+    -0.72,
+    1.83,
+    0.05
+   ],
+   "at": [
+    0,
+    1.76,
+    -1.7
+   ],
+   "angle": 33,
+   "place": [
+    {
+     "id": "c_james",
+     "x": 0,
+     "z": -1.7,
+     "yaw": -12
+    },
+    {
+     "id": "c_khazglar",
+     "x": -1.9,
+     "z": -3.5,
+     "yaw": 11.399999999999999,
+     "only": "good:khazglar"
+    },
+    {
+     "id": "c_croxian",
+     "x": 1.9,
+     "z": -3.5,
+     "yaw": -11.399999999999999,
+     "only": "good:croxian"
+    }
+   ],
+   "lines": [
+    {
+     "who": "c_james",
+     "text": "We came all this way from the ice, you and me. One more fight. Let’s finish it.",
+     "clip": "Carax/Good_1",
+     "pause": 0.45
+    }
+   ],
+   "only": "good:james-ti"
+  },
+  {
+   "set": "jewelbridge",
+   "from": [
+    0.95,
+    1.72,
+    0.35
+   ],
+   "to": [
+    0.72,
+    1.73,
+    0.05
+   ],
+   "at": [
+    0,
+    1.66,
+    -1.7
+   ],
+   "angle": 33,
+   "place": [
+    {
+     "id": "c_orion",
+     "x": 0,
+     "z": -1.7,
+     "yaw": 12
+    },
+    {
+     "id": "c_charon",
+     "x": -1.9,
+     "z": -3.5,
+     "yaw": 11.399999999999999,
+     "only": "good:charon"
+    },
+    {
+     "id": "c_malia",
+     "x": 1.9,
+     "z": -3.5,
+     "yaw": -11.399999999999999,
+     "only": "good:malia"
+    }
+   ],
+   "lines": [
+    {
+     "who": "c_orion",
+     "text": "Zark thinks he’s seen every trick I’ve got. He hasn’t. Let’s show him.",
+     "clip": "Carax/Good_2",
+     "pause": 0.45
+    }
+   ],
+   "only": "good:orion"
+  },
+  {
+   "set": "jewelbridge",
+   "from": [
+    -0.95,
+    1.58,
+    0.35
+   ],
+   "to": [
+    -0.72,
+    1.59,
+    0.05
+   ],
+   "at": [
+    0,
+    1.52,
+    -1.7
+   ],
+   "angle": 33,
+   "place": [
+    {
+     "id": "c_nico",
+     "x": 0,
+     "z": -1.7,
+     "yaw": -12
+    },
+    {
+     "id": "c_kizna",
+     "x": -1.9,
+     "z": -3.5,
+     "yaw": 11.399999999999999,
+     "only": "good:kizna"
+    },
+    {
+     "id": "c_josiah2",
+     "x": 1.9,
+     "z": -3.5,
+     "yaw": -11.399999999999999,
+     "only": "good:josiah2"
+    }
+   ],
+   "lines": [
+    {
+     "who": "c_nico",
+     "text": "Pistols loaded, head clear. I’ve never felt more ready for anything.",
+     "clip": "Carax/Good_3",
+     "pause": 0.45
+    }
+   ],
+   "only": "good:nico"
+  },
+  {
+   "set": "jewelbridge",
+   "from": [
+    0.95,
+    2.0,
+    0.35
+   ],
+   "to": [
+    0.72,
+    2.01,
+    0.05
+   ],
+   "at": [
+    0,
+    1.94,
+    -1.7
+   ],
+   "angle": 33,
+   "place": [
+    {
+     "id": "c_khazglar",
+     "x": 0,
+     "z": -1.7,
+     "yaw": 12
+    },
+    {
+     "id": "c_nyrexia",
+     "x": -1.9,
+     "z": -3.5,
+     "yaw": 11.399999999999999,
+     "only": "good:nyrexia"
+    },
+    {
+     "id": "c_javek",
+     "x": 1.9,
+     "z": -3.5,
+     "yaw": -11.399999999999999,
+     "only": "good:javek"
+    }
+   ],
+   "lines": [
+    {
+     "who": "c_khazglar",
+     "text": "Ha! A throne room full of things to hit. Best day of my life.",
+     "clip": "Carax/Good_4",
+     "pause": 0.45
+    }
+   ],
+   "only": "good:khazglar"
+  },
+  {
+   "set": "jewelbridge",
+   "from": [
+    -0.95,
+    2.1,
+    0.35
+   ],
+   "to": [
+    -0.72,
+    2.11,
+    0.05
+   ],
+   "at": [
+    0,
+    2.04,
+    -1.7
+   ],
+   "angle": 33,
+   "place": [
+    {
+     "id": "c_charon",
+     "x": 0,
+     "z": -1.7,
+     "yaw": -12
+    },
+    {
+     "id": "c_croxian",
+     "x": -1.9,
+     "z": -3.5,
+     "yaw": 11.399999999999999,
+     "only": "good:croxian"
+    },
+    {
+     "id": "c_tyrotaronus",
+     "x": 1.9,
+     "z": -3.5,
+     "yaw": -11.399999999999999,
+     "only": "good:tyrotaronus"
+    }
+   ],
+   "lines": [
+    {
+     "who": "c_charon",
+     "text": "The ferryman has carried many souls across. Today, none of ours.",
+     "clip": "Carax/Good_5",
+     "pause": 0.45
+    }
+   ],
+   "only": "good:charon"
+  },
+  {
+   "set": "jewelbridge",
+   "from": [
+    0.95,
+    1.96,
+    0.35
+   ],
+   "to": [
+    0.72,
+    1.97,
+    0.05
+   ],
+   "at": [
+    0,
+    1.9,
+    -1.7
+   ],
+   "angle": 33,
+   "place": [
+    {
+     "id": "c_kizna",
+     "x": 0,
+     "z": -1.7,
+     "yaw": 12
+    },
+    {
+     "id": "c_malia",
+     "x": -1.9,
+     "z": -3.5,
+     "yaw": 11.399999999999999,
+     "only": "good:malia"
+    },
+    {
+     "id": "c_fin:hak",
+     "x": 1.9,
+     "z": -3.5,
+     "yaw": -11.399999999999999,
+     "only": "good:hak"
+    }
+   ],
+   "lines": [
+    {
+     "who": "c_kizna",
+     "text": "All systems green. Morale excellent. Probability of victory: I’m rounding up!",
+     "clip": "Carax/Good_6",
+     "pause": 0.45
+    }
+   ],
+   "only": "good:kizna"
+  },
+  {
+   "set": "jewelbridge",
+   "from": [
+    -0.95,
+    1.82,
+    0.35
+   ],
+   "to": [
+    -0.72,
+    1.83,
+    0.05
+   ],
+   "at": [
+    0,
+    1.76,
+    -1.7
+   ],
+   "angle": 33,
+   "place": [
+    {
+     "id": "c_nyrexia",
+     "x": 0,
+     "z": -1.7,
+     "yaw": -12
+    },
+    {
+     "id": "c_josiah2",
+     "x": -1.9,
+     "z": -3.5,
+     "yaw": 11.399999999999999,
+     "only": "good:josiah2"
+    },
+    {
+     "id": "c_fin:darius",
+     "x": 1.9,
+     "z": -3.5,
+     "yaw": -11.399999999999999,
+     "only": "good:darius"
+    }
+   ],
+   "lines": [
+    {
+     "who": "c_nyrexia",
+     "text": "My sister is out there with her fleet. Eris will not fall today, and neither will we.",
+     "clip": "Carax/Good_7",
+     "pause": 0.45
+    }
+   ],
+   "only": "good:nyrexia"
+  },
+  {
+   "set": "jewelbridge",
+   "from": [
+    0.95,
+    1.72,
+    0.35
+   ],
+   "to": [
+    0.72,
+    1.73,
+    0.05
+   ],
+   "at": [
+    0,
+    1.66,
+    -1.7
+   ],
+   "angle": 33,
+   "place": [
+    {
+     "id": "c_croxian",
+     "x": 0,
+     "z": -1.7,
+     "yaw": 12
+    },
+    {
+     "id": "c_javek",
+     "x": -1.9,
+     "z": -3.5,
+     "yaw": 11.399999999999999,
+     "only": "good:javek"
+    },
+    {
+     "id": "c_fin:vishara",
+     "x": 1.9,
+     "z": -3.5,
+     "yaw": -11.399999999999999,
+     "only": "good:vishara"
+    }
+   ],
+   "lines": [
+    {
+     "who": "c_croxian",
+     "text": "I ran from Zark’s shadow my whole life. Today I walk into it, and I’m not afraid.",
+     "clip": "Carax/Good_8",
+     "pause": 0.45
+    }
+   ],
+   "only": "good:croxian"
+  },
+  {
+   "set": "jewelbridge",
+   "from": [
+    -0.95,
+    1.62,
+    0.35
+   ],
+   "to": [
+    -0.72,
+    1.6300000000000001,
+    0.05
+   ],
+   "at": [
+    0,
+    1.56,
+    -1.7
+   ],
+   "angle": 33,
+   "place": [
+    {
+     "id": "c_malia",
+     "x": 0,
+     "z": -1.7,
+     "yaw": -12
+    },
+    {
+     "id": "c_tyrotaronus",
+     "x": -1.9,
+     "z": -3.5,
+     "yaw": 11.399999999999999,
+     "only": "good:tyrotaronus"
+    },
+    {
+     "id": "c_james",
+     "x": 1.9,
+     "z": -3.5,
+     "yaw": -11.399999999999999,
+     "only": "good:james-ti"
+    }
+   ],
+   "lines": [
+    {
+     "who": "c_malia",
+     "text": "Whatever happens in there, we did this together. That’s already a victory.",
+     "clip": "Carax/Good_9",
+     "pause": 0.45
+    }
+   ],
+   "only": "good:malia"
+  },
+  {
+   "set": "jewelbridge",
+   "from": [
+    0.95,
+    1.76,
+    0.35
+   ],
+   "to": [
+    0.72,
+    1.77,
+    0.05
+   ],
+   "at": [
+    0,
+    1.7,
+    -1.7
+   ],
+   "angle": 33,
+   "place": [
+    {
+     "id": "c_josiah2",
+     "x": 0,
+     "z": -1.7,
+     "yaw": 12
+    },
+    {
+     "id": "c_fin:hak",
+     "x": -1.9,
+     "z": -3.5,
+     "yaw": 11.399999999999999,
+     "only": "good:hak"
+    },
+    {
+     "id": "c_orion",
+     "x": 1.9,
+     "z": -3.5,
+     "yaw": -11.399999999999999,
+     "only": "good:orion"
+    }
+   ],
+   "lines": [
+    {
+     "who": "c_josiah2",
+     "text": "My father would have been proud to stand here. I’ll make sure of it.",
+     "clip": "Carax/Good_10",
+     "pause": 0.45
+    }
+   ],
+   "only": "good:josiah2"
+  },
+  {
+   "set": "jewelbridge",
+   "from": [
+    -0.95,
+    1.78,
+    0.35
+   ],
+   "to": [
+    -0.72,
+    1.79,
+    0.05
+   ],
+   "at": [
+    0,
+    1.72,
+    -1.7
+   ],
+   "angle": 33,
+   "place": [
+    {
+     "id": "c_javek",
+     "x": 0,
+     "z": -1.7,
+     "yaw": -12
+    },
+    {
+     "id": "c_fin:darius",
+     "x": -1.9,
+     "z": -3.5,
+     "yaw": 11.399999999999999,
+     "only": "good:darius"
+    },
+    {
+     "id": "c_nico",
+     "x": 1.9,
+     "z": -3.5,
+     "yaw": -11.399999999999999,
+     "only": "good:nico"
+    }
+   ],
+   "lines": [
+    {
+     "who": "c_javek",
+     "text": "Seven billion years, and I have never had a better reason to fight. How unexpected.",
+     "clip": "Carax/Good_11",
+     "pause": 0.45
+    }
+   ],
+   "only": "good:javek"
+  },
+  {
+   "set": "jewelbridge",
+   "from": [
+    0.95,
+    2.64,
+    0.35
+   ],
+   "to": [
+    0.72,
+    2.65,
+    0.05
+   ],
+   "at": [
+    0,
+    2.58,
+    -1.7
+   ],
+   "angle": 33,
+   "place": [
+    {
+     "id": "c_tyrotaronus",
+     "x": 0,
+     "z": -1.7,
+     "yaw": 12
+    },
+    {
+     "id": "c_fin:vishara",
+     "x": -1.9,
+     "z": -3.5,
+     "yaw": 11.399999999999999,
+     "only": "good:vishara"
+    },
+    {
+     "id": "c_khazglar",
+     "x": 1.9,
+     "z": -3.5,
+     "yaw": -11.399999999999999,
+     "only": "good:khazglar"
+    }
+   ],
+   "lines": [
+    {
+     "who": "c_tyrotaronus",
+     "text": "I keep no side. But if I did, it would be this one. Go, wanderer.",
+     "clip": "Carax/Good_12",
+     "pause": 0.45
+    }
+   ],
+   "only": "good:tyrotaronus"
+  },
+  {
+   "set": "jewelbridge",
+   "from": [
+    -0.95,
+    1.8,
+    0.35
+   ],
+   "to": [
+    -0.72,
+    1.81,
+    0.05
+   ],
+   "at": [
+    0,
+    1.74,
+    -1.7
+   ],
+   "angle": 33,
+   "place": [
+    {
+     "id": "c_fin:hak",
+     "x": 0,
+     "z": -1.7,
+     "yaw": -12
+    },
+    {
+     "id": "c_james",
+     "x": -1.9,
+     "z": -3.5,
+     "yaw": 11.399999999999999,
+     "only": "good:james-ti"
+    },
+    {
+     "id": "c_charon",
+     "x": 1.9,
+     "z": -3.5,
+     "yaw": -11.399999999999999,
+     "only": "good:charon"
+    }
+   ],
+   "lines": [
+    {
+     "who": "c_fin:hak",
+     "text": "The Chompy Empire rides with you! Zark will remember this day, briefly.",
+     "clip": "Carax/Good_13",
+     "pause": 0.45
+    }
+   ],
+   "only": "good:hak"
+  },
+  {
+   "set": "jewelbridge",
+   "from": [
+    0.95,
+    1.72,
+    0.35
+   ],
+   "to": [
+    0.72,
+    1.73,
+    0.05
+   ],
+   "at": [
+    0,
+    1.66,
+    -1.7
+   ],
+   "angle": 33,
+   "place": [
+    {
+     "id": "c_fin:darius",
+     "x": 0,
+     "z": -1.7,
+     "yaw": 12
+    },
+    {
+     "id": "c_orion",
+     "x": -1.9,
+     "z": -3.5,
+     "yaw": 11.399999999999999,
+     "only": "good:orion"
+    },
+    {
+     "id": "c_kizna",
+     "x": 1.9,
+     "z": -3.5,
+     "yaw": -11.399999999999999,
+     "only": "good:kizna"
+    }
+   ],
+   "lines": [
+    {
+     "who": "c_fin:darius",
+     "text": "Earth is behind us, every last one of them. We finish it here.",
+     "clip": "Carax/Good_14",
+     "pause": 0.45
+    }
+   ],
+   "only": "good:darius"
+  },
+  {
+   "set": "jewelbridge",
+   "from": [
+    -0.95,
+    1.82,
+    0.35
+   ],
+   "to": [
+    -0.72,
+    1.83,
+    0.05
+   ],
+   "at": [
+    0,
+    1.76,
+    -1.7
+   ],
+   "angle": 33,
+   "place": [
+    {
+     "id": "c_fin:vishara",
+     "x": 0,
+     "z": -1.7,
+     "yaw": -12
+    },
+    {
+     "id": "c_nico",
+     "x": -1.9,
+     "z": -3.5,
+     "yaw": 11.399999999999999,
+     "only": "good:nico"
+    },
+    {
+     "id": "c_nyrexia",
+     "x": 1.9,
+     "z": -3.5,
+     "yaw": -11.399999999999999,
+     "only": "good:nyrexia"
+    }
+   ],
+   "lines": [
+    {
+     "who": "c_fin:vishara",
+     "text": "For Eris, and for my sister. The ice does not break.",
+     "clip": "Carax/Good_15",
+     "pause": 0.45
+    }
+   ],
+   "only": "good:vishara"
+  },
+  {
+   "set": "jewelbridge",
+   "from": [
+    0,
+    2.3,
+    4.7
+   ],
+   "to": [
+    0,
+    1.9,
+    3.4
+   ],
+   "at": [
+    0,
+    1.7,
+    -3
+   ],
+   "angle": 56,
+   "place": [
+    {
+     "id": "c_james",
+     "x": -4.2,
+     "z": -2.9,
+     "yaw": 0,
+     "only": "neutral:james-ti",
+     "pitch": 6
+    },
+    {
+     "id": "c_orion",
+     "x": -2.1,
+     "z": -2.9,
+     "yaw": 0,
+     "only": "neutral:orion",
+     "pitch": 6
+    },
+    {
+     "id": "c_nico",
+     "x": 0.0,
+     "z": -2.9,
+     "yaw": 0,
+     "only": "neutral:nico",
+     "pitch": 6
+    },
+    {
+     "id": "c_khazglar",
+     "x": 2.1,
+     "z": -2.9,
+     "yaw": 0,
+     "only": "neutral:khazglar",
+     "pitch": 6
+    },
+    {
+     "id": "c_charon",
+     "x": 4.2,
+     "z": -2.9,
+     "yaw": 0,
+     "only": "neutral:charon",
+     "pitch": 6
+    },
+    {
+     "id": "c_kizna",
+     "x": -4.2,
+     "z": -1.4,
+     "yaw": 0,
+     "only": "neutral:kizna",
+     "pitch": 6
+    },
+    {
+     "id": "c_nyrexia",
+     "x": -2.1,
+     "z": -1.4,
+     "yaw": 0,
+     "only": "neutral:nyrexia",
+     "pitch": 6
+    },
+    {
+     "id": "c_croxian",
+     "x": 0.0,
+     "z": -1.4,
+     "yaw": 0,
+     "only": "neutral:croxian",
+     "pitch": 6
+    },
+    {
+     "id": "c_malia",
+     "x": 2.1,
+     "z": -1.4,
+     "yaw": 0,
+     "only": "neutral:malia",
+     "pitch": 6
+    },
+    {
+     "id": "c_josiah2",
+     "x": 4.2,
+     "z": -1.4,
+     "yaw": 0,
+     "only": "neutral:josiah2",
+     "pitch": 6
+    },
+    {
+     "id": "c_javek",
+     "x": -4.2,
+     "z": 0.1,
+     "yaw": 0,
+     "only": "neutral:javek",
+     "pitch": 6
+    },
+    {
+     "id": "c_tyrotaronus",
+     "x": -2.1,
+     "z": 0.1,
+     "yaw": 0,
+     "only": "neutral:tyrotaronus",
+     "pitch": 6
+    },
+    {
+     "id": "c_fin:hak",
+     "x": 0.0,
+     "z": 0.1,
+     "yaw": 0,
+     "only": "neutral:hak",
+     "pitch": 6
+    },
+    {
+     "id": "c_fin:darius",
+     "x": 2.1,
+     "z": 0.1,
+     "yaw": 0,
+     "only": "neutral:darius",
+     "pitch": 6
+    },
+    {
+     "id": "c_fin:vishara",
+     "x": 4.2,
+     "z": 0.1,
+     "yaw": 0,
+     "only": "neutral:vishara",
+     "pitch": 6
+    }
+   ],
+   "seconds": 4.6,
+   "small": "ABOARD THE JEWEL OF ARCHAMUS",
+   "big": "CARAX",
+   "only": "neutral:hak"
+  },
+  {
+   "set": "jewelbridge",
+   "from": [
+    -0.95,
+    1.82,
+    0.35
+   ],
+   "to": [
+    -0.72,
+    1.83,
+    0.05
+   ],
+   "at": [
+    0,
+    1.76,
+    -1.7
+   ],
+   "angle": 33,
+   "place": [
+    {
+     "id": "c_james",
+     "x": 0,
+     "z": -1.7,
+     "yaw": -12,
+     "pitch": 6
+    },
+    {
+     "id": "c_khazglar",
+     "x": -1.9,
+     "z": -3.5,
+     "yaw": 11.399999999999999,
+     "only": "neutral:khazglar",
+     "pitch": 6
+    },
+    {
+     "id": "c_croxian",
+     "x": 1.9,
+     "z": -3.5,
+     "yaw": -11.399999999999999,
+     "only": "neutral:croxian",
+     "pitch": 6
+    }
+   ],
+   "lines": [
+    {
+     "who": "c_james",
+     "text": "I’ll be honest with you. I don’t know if we’re walking out of there. But I’m walking in with you.",
+     "clip": "Carax/Neutral_1",
+     "pause": 0.45
+    }
+   ],
+   "only": "neutral:james-ti"
+  },
+  {
+   "set": "jewelbridge",
+   "from": [
+    0.95,
+    1.72,
+    0.35
+   ],
+   "to": [
+    0.72,
+    1.73,
+    0.05
+   ],
+   "at": [
+    0,
+    1.66,
+    -1.7
+   ],
+   "angle": 33,
+   "place": [
+    {
+     "id": "c_orion",
+     "x": 0,
+     "z": -1.7,
+     "yaw": 12,
+     "pitch": 6
+    },
+    {
+     "id": "c_charon",
+     "x": -1.9,
+     "z": -3.5,
+     "yaw": 11.399999999999999,
+     "only": "neutral:charon",
+     "pitch": 6
+    },
+    {
+     "id": "c_malia",
+     "x": 1.9,
+     "z": -3.5,
+     "yaw": -11.399999999999999,
+     "only": "neutral:malia",
+     "pitch": 6
+    }
+   ],
+   "lines": [
+    {
+     "who": "c_orion",
+     "text": "The odds aren’t great. They never are. I’ve won with worse. I think.",
+     "clip": "Carax/Neutral_2",
+     "pause": 0.45
+    }
+   ],
+   "only": "neutral:orion"
+  },
+  {
+   "set": "jewelbridge",
+   "from": [
+    -0.95,
+    1.58,
+    0.35
+   ],
+   "to": [
+    -0.72,
+    1.59,
+    0.05
+   ],
+   "at": [
+    0,
+    1.52,
+    -1.7
+   ],
+   "angle": 33,
+   "place": [
+    {
+     "id": "c_nico",
+     "x": 0,
+     "z": -1.7,
+     "yaw": -12,
+     "pitch": 6
+    },
+    {
+     "id": "c_kizna",
+     "x": -1.9,
+     "z": -3.5,
+     "yaw": 11.399999999999999,
+     "only": "neutral:kizna",
+     "pitch": 6
+    },
+    {
+     "id": "c_josiah2",
+     "x": 1.9,
+     "z": -3.5,
+     "yaw": -11.399999999999999,
+     "only": "neutral:josiah2",
+     "pitch": 6
+    }
+   ],
+   "lines": [
+    {
+     "who": "c_nico",
+     "text": "Everyone keeps saying it’ll be fine. Nobody believes it. Me neither, honestly.",
+     "clip": "Carax/Neutral_3",
+     "pause": 0.45
+    }
+   ],
+   "only": "neutral:nico"
+  },
+  {
+   "set": "jewelbridge",
+   "from": [
+    0.95,
+    2.0,
+    0.35
+   ],
+   "to": [
+    0.72,
+    2.01,
+    0.05
+   ],
+   "at": [
+    0,
+    1.94,
+    -1.7
+   ],
+   "angle": 33,
+   "place": [
+    {
+     "id": "c_khazglar",
+     "x": 0,
+     "z": -1.7,
+     "yaw": 12,
+     "pitch": 6
+    },
+    {
+     "id": "c_nyrexia",
+     "x": -1.9,
+     "z": -3.5,
+     "yaw": 11.399999999999999,
+     "only": "neutral:nyrexia",
+     "pitch": 6
+    },
+    {
+     "id": "c_javek",
+     "x": 1.9,
+     "z": -3.5,
+     "yaw": -11.399999999999999,
+     "only": "neutral:javek",
+     "pitch": 6
+    }
+   ],
+   "lines": [
+    {
+     "who": "c_khazglar",
+     "text": "Big hammer, bigger enemy. Someone’s going home in pieces. Let’s hope it’s him.",
+     "clip": "Carax/Neutral_4",
+     "pause": 0.45
+    }
+   ],
+   "only": "neutral:khazglar"
+  },
+  {
+   "set": "jewelbridge",
+   "from": [
+    -0.95,
+    2.1,
+    0.35
+   ],
+   "to": [
+    -0.72,
+    2.11,
+    0.05
+   ],
+   "at": [
+    0,
+    2.04,
+    -1.7
+   ],
+   "angle": 33,
+   "place": [
+    {
+     "id": "c_charon",
+     "x": 0,
+     "z": -1.7,
+     "yaw": -12,
+     "pitch": 6
+    },
+    {
+     "id": "c_croxian",
+     "x": -1.9,
+     "z": -3.5,
+     "yaw": 11.399999999999999,
+     "only": "neutral:croxian",
+     "pitch": 6
+    },
+    {
+     "id": "c_tyrotaronus",
+     "x": 1.9,
+     "z": -3.5,
+     "yaw": -11.399999999999999,
+     "only": "neutral:tyrotaronus",
+     "pitch": 6
+    }
+   ],
+   "lines": [
+    {
+     "who": "c_charon",
+     "text": "I have rowed this river a long time. I do not like how still it is tonight.",
+     "clip": "Carax/Neutral_5",
+     "pause": 0.45
+    }
+   ],
+   "only": "neutral:charon"
+  },
+  {
+   "set": "jewelbridge",
+   "from": [
+    0.95,
+    1.96,
+    0.35
+   ],
+   "to": [
+    0.72,
+    1.97,
+    0.05
+   ],
+   "at": [
+    0,
+    1.9,
+    -1.7
+   ],
+   "angle": 33,
+   "place": [
+    {
+     "id": "c_kizna",
+     "x": 0,
+     "z": -1.7,
+     "yaw": 12,
+     "pitch": 6
+    },
+    {
+     "id": "c_malia",
+     "x": -1.9,
+     "z": -3.5,
+     "yaw": 11.399999999999999,
+     "only": "neutral:malia",
+     "pitch": 6
+    },
+    {
+     "id": "c_fin:hak",
+     "x": 1.9,
+     "z": -3.5,
+     "yaw": -11.399999999999999,
+     "only": "neutral:hak",
+     "pitch": 6
+    }
+   ],
+   "lines": [
+    {
+     "who": "c_kizna",
+     "text": "The probability of success is… let’s not talk about the probability.",
+     "clip": "Carax/Neutral_6",
+     "pause": 0.45
+    }
+   ],
+   "only": "neutral:kizna"
+  },
+  {
+   "set": "jewelbridge",
+   "from": [
+    -0.95,
+    1.82,
+    0.35
+   ],
+   "to": [
+    -0.72,
+    1.83,
+    0.05
+   ],
+   "at": [
+    0,
+    1.76,
+    -1.7
+   ],
+   "angle": 33,
+   "place": [
+    {
+     "id": "c_nyrexia",
+     "x": 0,
+     "z": -1.7,
+     "yaw": -12,
+     "pitch": 6
+    },
+    {
+     "id": "c_josiah2",
+     "x": -1.9,
+     "z": -3.5,
+     "yaw": 11.399999999999999,
+     "only": "neutral:josiah2",
+     "pitch": 6
+    },
+    {
+     "id": "c_fin:darius",
+     "x": 1.9,
+     "z": -3.5,
+     "yaw": -11.399999999999999,
+     "only": "neutral:darius",
+     "pitch": 6
+    }
+   ],
+   "lines": [
+    {
+     "who": "c_nyrexia",
+     "text": "The ice in me says hold fast. The rest of me is not so sure.",
+     "clip": "Carax/Neutral_7",
+     "pause": 0.45
+    }
+   ],
+   "only": "neutral:nyrexia"
+  },
+  {
+   "set": "jewelbridge",
+   "from": [
+    0.95,
+    1.72,
+    0.35
+   ],
+   "to": [
+    0.72,
+    1.73,
+    0.05
+   ],
+   "at": [
+    0,
+    1.66,
+    -1.7
+   ],
+   "angle": 33,
+   "place": [
+    {
+     "id": "c_croxian",
+     "x": 0,
+     "z": -1.7,
+     "yaw": 12,
+     "pitch": 6
+    },
+    {
+     "id": "c_javek",
+     "x": -1.9,
+     "z": -3.5,
+     "yaw": 11.399999999999999,
+     "only": "neutral:javek",
+     "pitch": 6
+    },
+    {
+     "id": "c_fin:vishara",
+     "x": 1.9,
+     "z": -3.5,
+     "yaw": -11.399999999999999,
+     "only": "neutral:vishara",
+     "pitch": 6
+    }
+   ],
+   "lines": [
+    {
+     "who": "c_croxian",
+     "text": "He knows me. He knows how I think. That frightens me more than I’ll ever say.",
+     "clip": "Carax/Neutral_8",
+     "pause": 0.45
+    }
+   ],
+   "only": "neutral:croxian"
+  },
+  {
+   "set": "jewelbridge",
+   "from": [
+    -0.95,
+    1.62,
+    0.35
+   ],
+   "to": [
+    -0.72,
+    1.6300000000000001,
+    0.05
+   ],
+   "at": [
+    0,
+    1.56,
+    -1.7
+   ],
+   "angle": 33,
+   "place": [
+    {
+     "id": "c_malia",
+     "x": 0,
+     "z": -1.7,
+     "yaw": -12,
+     "pitch": 6
+    },
+    {
+     "id": "c_tyrotaronus",
+     "x": -1.9,
+     "z": -3.5,
+     "yaw": 11.399999999999999,
+     "only": "neutral:tyrotaronus",
+     "pitch": 6
+    },
+    {
+     "id": "c_james",
+     "x": 1.9,
+     "z": -3.5,
+     "yaw": -11.399999999999999,
+     "only": "neutral:james-ti",
+     "pitch": 6
+    }
+   ],
+   "lines": [
+    {
+     "who": "c_malia",
+     "text": "I want to believe we win this. I’m trying really hard to.",
+     "clip": "Carax/Neutral_9",
+     "pause": 0.45
+    }
+   ],
+   "only": "neutral:malia"
+  },
+  {
+   "set": "jewelbridge",
+   "from": [
+    0.95,
+    1.76,
+    0.35
+   ],
+   "to": [
+    0.72,
+    1.77,
+    0.05
+   ],
+   "at": [
+    0,
+    1.7,
+    -1.7
+   ],
+   "angle": 33,
+   "place": [
+    {
+     "id": "c_josiah2",
+     "x": 0,
+     "z": -1.7,
+     "yaw": 12,
+     "pitch": 6
+    },
+    {
+     "id": "c_fin:hak",
+     "x": -1.9,
+     "z": -3.5,
+     "yaw": 11.399999999999999,
+     "only": "neutral:hak",
+     "pitch": 6
+    },
+    {
+     "id": "c_orion",
+     "x": 1.9,
+     "z": -3.5,
+     "yaw": -11.399999999999999,
+     "only": "neutral:orion",
+     "pitch": 6
+    }
+   ],
+   "lines": [
+    {
+     "who": "c_josiah2",
+     "text": "I came back into the light for this. I hope it was worth it.",
+     "clip": "Carax/Neutral_10",
+     "pause": 0.45
+    }
+   ],
+   "only": "neutral:josiah2"
+  },
+  {
+   "set": "jewelbridge",
+   "from": [
+    -0.95,
+    1.78,
+    0.35
+   ],
+   "to": [
+    -0.72,
+    1.79,
+    0.05
+   ],
+   "at": [
+    0,
+    1.72,
+    -1.7
+   ],
+   "angle": 33,
+   "place": [
+    {
+     "id": "c_javek",
+     "x": 0,
+     "z": -1.7,
+     "yaw": -12,
+     "pitch": 6
+    },
+    {
+     "id": "c_fin:darius",
+     "x": -1.9,
+     "z": -3.5,
+     "yaw": 11.399999999999999,
+     "only": "neutral:darius",
+     "pitch": 6
+    },
+    {
+     "id": "c_nico",
+     "x": 1.9,
+     "z": -3.5,
+     "yaw": -11.399999999999999,
+     "only": "neutral:nico",
+     "pitch": 6
+    }
+   ],
+   "lines": [
+    {
+     "who": "c_javek",
+     "text": "I have backed losing sides before. I do hope this is not another one.",
+     "clip": "Carax/Neutral_11",
+     "pause": 0.45
+    }
+   ],
+   "only": "neutral:javek"
+  },
+  {
+   "set": "jewelbridge",
+   "from": [
+    0.95,
+    2.64,
+    0.35
+   ],
+   "to": [
+    0.72,
+    2.65,
+    0.05
+   ],
+   "at": [
+    0,
+    2.58,
+    -1.7
+   ],
+   "angle": 33,
+   "place": [
+    {
+     "id": "c_tyrotaronus",
+     "x": 0,
+     "z": -1.7,
+     "yaw": 12,
+     "pitch": 6
+    },
+    {
+     "id": "c_fin:vishara",
+     "x": -1.9,
+     "z": -3.5,
+     "yaw": 11.399999999999999,
+     "only": "neutral:vishara",
+     "pitch": 6
+    },
+    {
+     "id": "c_khazglar",
+     "x": 1.9,
+     "z": -3.5,
+     "yaw": -11.399999999999999,
+     "only": "neutral:khazglar",
+     "pitch": 6
+    }
+   ],
+   "lines": [
+    {
+     "who": "c_tyrotaronus",
+     "text": "Balance may not favour us today. Then we will have to tip it ourselves.",
+     "clip": "Carax/Neutral_12",
+     "pause": 0.45
+    }
+   ],
+   "only": "neutral:tyrotaronus"
+  },
+  {
+   "set": "jewelbridge",
+   "from": [
+    -0.95,
+    1.8,
+    0.35
+   ],
+   "to": [
+    -0.72,
+    1.81,
+    0.05
+   ],
+   "at": [
+    0,
+    1.74,
+    -1.7
+   ],
+   "angle": 33,
+   "place": [
+    {
+     "id": "c_fin:hak",
+     "x": 0,
+     "z": -1.7,
+     "yaw": -12,
+     "pitch": 6
+    },
+    {
+     "id": "c_james",
+     "x": -1.9,
+     "z": -3.5,
+     "yaw": 11.399999999999999,
+     "only": "neutral:james-ti",
+     "pitch": 6
+    },
+    {
+     "id": "c_charon",
+     "x": 1.9,
+     "z": -3.5,
+     "yaw": -11.399999999999999,
+     "only": "neutral:charon",
+     "pitch": 6
+    }
+   ],
+   "lines": [
+    {
+     "who": "c_fin:hak",
+     "text": "Shakhak would have charged in laughing. I am not laughing.",
+     "clip": "Carax/Neutral_13",
+     "pause": 0.45
+    }
+   ],
+   "only": "neutral:hak"
+  },
+  {
+   "set": "jewelbridge",
+   "from": [
+    0.95,
+    1.72,
+    0.35
+   ],
+   "to": [
+    0.72,
+    1.73,
+    0.05
+   ],
+   "at": [
+    0,
+    1.66,
+    -1.7
+   ],
+   "angle": 33,
+   "place": [
+    {
+     "id": "c_fin:darius",
+     "x": 0,
+     "z": -1.7,
+     "yaw": 12,
+     "pitch": 6
+    },
+    {
+     "id": "c_orion",
+     "x": -1.9,
+     "z": -3.5,
+     "yaw": 11.399999999999999,
+     "only": "neutral:orion",
+     "pitch": 6
+    },
+    {
+     "id": "c_kizna",
+     "x": 1.9,
+     "z": -3.5,
+     "yaw": -11.399999999999999,
+     "only": "neutral:kizna",
+     "pitch": 6
+    }
+   ],
+   "lines": [
+    {
+     "who": "c_fin:darius",
+     "text": "I’ve given a lot of speeches about hope. I’m struggling to find one for today.",
+     "clip": "Carax/Neutral_14",
+     "pause": 0.45
+    }
+   ],
+   "only": "neutral:darius"
+  },
+  {
+   "set": "jewelbridge",
+   "from": [
+    -0.95,
+    1.82,
+    0.35
+   ],
+   "to": [
+    -0.72,
+    1.83,
+    0.05
+   ],
+   "at": [
+    0,
+    1.76,
+    -1.7
+   ],
+   "angle": 33,
+   "place": [
+    {
+     "id": "c_fin:vishara",
+     "x": 0,
+     "z": -1.7,
+     "yaw": -12,
+     "pitch": 6
+    },
+    {
+     "id": "c_nico",
+     "x": -1.9,
+     "z": -3.5,
+     "yaw": 11.399999999999999,
+     "only": "neutral:nico",
+     "pitch": 6
+    },
+    {
+     "id": "c_nyrexia",
+     "x": 1.9,
+     "z": -3.5,
+     "yaw": -11.399999999999999,
+     "only": "neutral:nyrexia",
+     "pitch": 6
+    }
+   ],
+   "lines": [
+    {
+     "who": "c_fin:vishara",
+     "text": "We have lost so much already. I won’t pretend to know what is left to lose.",
+     "clip": "Carax/Neutral_15",
+     "pause": 0.45
+    }
+   ],
+   "only": "neutral:vishara"
+  },
+  {
+   "set": "jewelbridge",
+   "from": [
+    0,
+    2.3,
+    4.7
+   ],
+   "to": [
+    0,
+    1.9,
+    3.4
+   ],
+   "at": [
+    0,
+    1.7,
+    -3
+   ],
+   "angle": 56,
+   "place": [
+    {
+     "id": "c_nico",
+     "x": 0.0,
+     "z": -2.9,
+     "yaw": 0,
+     "only": "bad:nico",
+     "pitch": 17,
+     "hunch": 10
+    },
+    {
+     "id": "c_khazglar",
+     "x": 2.1,
+     "z": -2.9,
+     "yaw": 0,
+     "only": "bad:khazglar",
+     "pitch": 17,
+     "hunch": 10
+    },
+    {
+     "id": "c_charon",
+     "x": 4.2,
+     "z": -2.9,
+     "yaw": 0,
+     "only": "bad:charon",
+     "pitch": 17,
+     "hunch": 10
+    },
+    {
+     "id": "c_kizna",
+     "x": -4.2,
+     "z": -1.4,
+     "yaw": 0,
+     "only": "bad:kizna",
+     "pitch": 17,
+     "hunch": 10
+    },
+    {
+     "id": "c_josiah2",
+     "x": 4.2,
+     "z": -1.4,
+     "yaw": 0,
+     "only": "bad:josiah2",
+     "pitch": 17,
+     "hunch": 10
+    },
+    {
+     "id": "c_javek",
+     "x": -4.2,
+     "z": 0.1,
+     "yaw": 0,
+     "only": "bad:javek",
+     "pitch": 17,
+     "hunch": 10
+    },
+    {
+     "id": "c_tyrotaronus",
+     "x": -2.1,
+     "z": 0.1,
+     "yaw": 0,
+     "only": "bad:tyrotaronus",
+     "pitch": 17,
+     "hunch": 10
+    },
+    {
+     "id": "c_fin:hak",
+     "x": 0.0,
+     "z": 0.1,
+     "yaw": 0,
+     "only": "bad:hak",
+     "pitch": 17,
+     "hunch": 10
+    },
+    {
+     "id": "c_fin:darius",
+     "x": 2.1,
+     "z": 0.1,
+     "yaw": 0,
+     "only": "bad:darius",
+     "pitch": 17,
+     "hunch": 10
+    },
+    {
+     "id": "c_fin:vishara",
+     "x": 4.2,
+     "z": 0.1,
+     "yaw": 0,
+     "only": "bad:vishara",
+     "pitch": 17,
+     "hunch": 10
+    }
+   ],
+   "seconds": 4.6,
+   "small": "ABOARD THE JEWEL OF ARCHAMUS",
+   "big": "CARAX",
+   "only": "bad:hak"
+  },
+  {
+   "set": "jewelbridge",
+   "from": [
+    -0.95,
+    1.58,
+    0.35
+   ],
+   "to": [
+    -0.72,
+    1.59,
+    0.05
+   ],
+   "at": [
+    0,
+    1.52,
+    -1.7
+   ],
+   "angle": 33,
+   "place": [
+    {
+     "id": "c_nico",
+     "x": 0,
+     "z": -1.7,
+     "yaw": -12,
+     "pitch": 17,
+     "hunch": 10
+    },
+    {
+     "id": "c_kizna",
+     "x": -1.9,
+     "z": -3.5,
+     "yaw": 11.399999999999999,
+     "only": "bad:kizna",
+     "pitch": 17,
+     "hunch": 10
+    },
+    {
+     "id": "c_josiah2",
+     "x": 1.9,
+     "z": -3.5,
+     "yaw": -11.399999999999999,
+     "only": "bad:josiah2",
+     "pitch": 17,
+     "hunch": 10
+    }
+   ],
+   "lines": [
+    {
+     "who": "c_nico",
+     "text": "I keep checking my pistols like it’ll matter. It won’t, will it?",
+     "clip": "Carax/Bad_1",
+     "pause": 0.45
+    }
+   ],
+   "only": "bad:nico"
+  },
+  {
+   "set": "jewelbridge",
+   "from": [
+    0.95,
+    2.0,
+    0.35
+   ],
+   "to": [
+    0.72,
+    2.01,
+    0.05
+   ],
+   "at": [
+    0,
+    1.94,
+    -1.7
+   ],
+   "angle": 33,
+   "place": [
+    {
+     "id": "c_khazglar",
+     "x": 0,
+     "z": -1.7,
+     "yaw": 12,
+     "pitch": 17,
+     "hunch": 10
+    },
+    {
+     "id": "c_javek",
+     "x": 1.9,
+     "z": -3.5,
+     "yaw": -11.399999999999999,
+     "only": "bad:javek",
+     "pitch": 17,
+     "hunch": 10
+    }
+   ],
+   "lines": [
+    {
+     "who": "c_khazglar",
+     "text": "Even my hammer feels heavy today. Never thought I’d say that.",
+     "clip": "Carax/Bad_2",
+     "pause": 0.45
+    }
+   ],
+   "only": "bad:khazglar"
+  },
+  {
+   "set": "jewelbridge",
+   "from": [
+    -0.95,
+    2.1,
+    0.35
+   ],
+   "to": [
+    -0.72,
+    2.11,
+    0.05
+   ],
+   "at": [
+    0,
+    2.04,
+    -1.7
+   ],
+   "angle": 33,
+   "place": [
+    {
+     "id": "c_charon",
+     "x": 0,
+     "z": -1.7,
+     "yaw": -12,
+     "pitch": 17,
+     "hunch": 10
+    },
+    {
+     "id": "c_tyrotaronus",
+     "x": 1.9,
+     "z": -3.5,
+     "yaw": -11.399999999999999,
+     "only": "bad:tyrotaronus",
+     "pitch": 17,
+     "hunch": 10
+    }
+   ],
+   "lines": [
+    {
+     "who": "c_charon",
+     "text": "I already know whose souls I will be ferrying after this. I am sorry.",
+     "clip": "Carax/Bad_3",
+     "pause": 0.45
+    }
+   ],
+   "only": "bad:charon"
+  },
+  {
+   "set": "jewelbridge",
+   "from": [
+    0.95,
+    1.96,
+    0.35
+   ],
+   "to": [
+    0.72,
+    1.97,
+    0.05
+   ],
+   "at": [
+    0,
+    1.9,
+    -1.7
+   ],
+   "angle": 33,
+   "place": [
+    {
+     "id": "c_kizna",
+     "x": 0,
+     "z": -1.7,
+     "yaw": 12,
+     "pitch": 17,
+     "hunch": 10
+    },
+    {
+     "id": "c_fin:hak",
+     "x": 1.9,
+     "z": -3.5,
+     "yaw": -11.399999999999999,
+     "only": "bad:hak",
+     "pitch": 17,
+     "hunch": 10
+    }
+   ],
+   "lines": [
+    {
+     "who": "c_kizna",
+     "text": "I’ve run the numbers forty times. They don’t change. We lose.",
+     "clip": "Carax/Bad_4",
+     "pause": 0.45
+    }
+   ],
+   "only": "bad:kizna"
+  },
+  {
+   "set": "jewelbridge",
+   "from": [
+    0.95,
+    1.76,
+    0.35
+   ],
+   "to": [
+    0.72,
+    1.77,
+    0.05
+   ],
+   "at": [
+    0,
+    1.7,
+    -1.7
+   ],
+   "angle": 33,
+   "place": [
+    {
+     "id": "c_josiah2",
+     "x": 0,
+     "z": -1.7,
+     "yaw": 12,
+     "pitch": 17,
+     "hunch": 10
+    },
+    {
+     "id": "c_fin:hak",
+     "x": -1.9,
+     "z": -3.5,
+     "yaw": 11.399999999999999,
+     "only": "bad:hak",
+     "pitch": 17,
+     "hunch": 10
+    }
+   ],
+   "lines": [
+    {
+     "who": "c_josiah2",
+     "text": "I should have stayed in the dark. At least it was quiet there.",
+     "clip": "Carax/Bad_5",
+     "pause": 0.45
+    }
+   ],
+   "only": "bad:josiah2"
+  },
+  {
+   "set": "jewelbridge",
+   "from": [
+    -0.95,
+    1.78,
+    0.35
+   ],
+   "to": [
+    -0.72,
+    1.79,
+    0.05
+   ],
+   "at": [
+    0,
+    1.72,
+    -1.7
+   ],
+   "angle": 33,
+   "place": [
+    {
+     "id": "c_javek",
+     "x": 0,
+     "z": -1.7,
+     "yaw": -12,
+     "pitch": 17,
+     "hunch": 10
+    },
+    {
+     "id": "c_fin:darius",
+     "x": -1.9,
+     "z": -3.5,
+     "yaw": 11.399999999999999,
+     "only": "bad:darius",
+     "pitch": 17,
+     "hunch": 10
+    },
+    {
+     "id": "c_nico",
+     "x": 1.9,
+     "z": -3.5,
+     "yaw": -11.399999999999999,
+     "only": "bad:nico",
+     "pitch": 17,
+     "hunch": 10
+    }
+   ],
+   "lines": [
+    {
+     "who": "c_javek",
+     "text": "I have lost a collective, a kingdom and a war. I know defeat when I see it. This is it.",
+     "clip": "Carax/Bad_6",
+     "pause": 0.45
+    }
+   ],
+   "only": "bad:javek"
+  },
+  {
+   "set": "jewelbridge",
+   "from": [
+    0.95,
+    2.64,
+    0.35
+   ],
+   "to": [
+    0.72,
+    2.65,
+    0.05
+   ],
+   "at": [
+    0,
+    2.58,
+    -1.7
+   ],
+   "angle": 33,
+   "place": [
+    {
+     "id": "c_tyrotaronus",
+     "x": 0,
+     "z": -1.7,
+     "yaw": 12,
+     "pitch": 17,
+     "hunch": 10
+    },
+    {
+     "id": "c_fin:vishara",
+     "x": -1.9,
+     "z": -3.5,
+     "yaw": 11.399999999999999,
+     "only": "bad:vishara",
+     "pitch": 17,
+     "hunch": 10
+    },
+    {
+     "id": "c_khazglar",
+     "x": 1.9,
+     "z": -3.5,
+     "yaw": -11.399999999999999,
+     "only": "bad:khazglar",
+     "pitch": 17,
+     "hunch": 10
+    }
+   ],
+   "lines": [
+    {
+     "who": "c_tyrotaronus",
+     "text": "I came to see how it ends. I am sorry, wanderer. I think I already know.",
+     "clip": "Carax/Bad_7",
+     "pause": 0.45
+    }
+   ],
+   "only": "bad:tyrotaronus"
+  },
+  {
+   "set": "jewelbridge",
+   "from": [
+    -0.95,
+    1.8,
+    0.35
+   ],
+   "to": [
+    -0.72,
+    1.81,
+    0.05
+   ],
+   "at": [
+    0,
+    1.74,
+    -1.7
+   ],
+   "angle": 33,
+   "place": [
+    {
+     "id": "c_fin:hak",
+     "x": 0,
+     "z": -1.7,
+     "yaw": -12,
+     "pitch": 17,
+     "hunch": 10
+    },
+    {
+     "id": "c_charon",
+     "x": 1.9,
+     "z": -3.5,
+     "yaw": -11.399999999999999,
+     "only": "bad:charon",
+     "pitch": 17,
+     "hunch": 10
+    }
+   ],
+   "lines": [
+    {
+     "who": "c_fin:hak",
+     "text": "My fleets are scattered and my worlds are burning. What is an emperor with nothing left?",
+     "clip": "Carax/Bad_8",
+     "pause": 0.45
+    }
+   ],
+   "only": "bad:hak"
+  },
+  {
+   "set": "jewelbridge",
+   "from": [
+    0.95,
+    1.72,
+    0.35
+   ],
+   "to": [
+    0.72,
+    1.73,
+    0.05
+   ],
+   "at": [
+    0,
+    1.66,
+    -1.7
+   ],
+   "angle": 33,
+   "place": [
+    {
+     "id": "c_fin:darius",
+     "x": 0,
+     "z": -1.7,
+     "yaw": 12,
+     "pitch": 17,
+     "hunch": 10
+    },
+    {
+     "id": "c_kizna",
+     "x": 1.9,
+     "z": -3.5,
+     "yaw": -11.399999999999999,
+     "only": "bad:kizna",
+     "pitch": 17,
+     "hunch": 10
+    }
+   ],
+   "lines": [
+    {
+     "who": "c_fin:darius",
+     "text": "I’ll give the order. I just don’t think there’s anyone left to hear it.",
+     "clip": "Carax/Bad_9",
+     "pause": 0.45
+    }
+   ],
+   "only": "bad:darius"
+  },
+  {
+   "set": "jewelbridge",
+   "from": [
+    -0.95,
+    1.82,
+    0.35
+   ],
+   "to": [
+    -0.72,
+    1.83,
+    0.05
+   ],
+   "at": [
+    0,
+    1.76,
+    -1.7
+   ],
+   "angle": 33,
+   "place": [
+    {
+     "id": "c_fin:vishara",
+     "x": 0,
+     "z": -1.7,
+     "yaw": -12,
+     "pitch": 17,
+     "hunch": 10
+    },
+    {
+     "id": "c_nico",
+     "x": -1.9,
+     "z": -3.5,
+     "yaw": 11.399999999999999,
+     "only": "bad:nico",
+     "pitch": 17,
+     "hunch": 10
+    }
+   ],
+   "lines": [
+    {
+     "who": "c_fin:vishara",
+     "text": "Eris is gone. I am only here because there is nowhere else left to stand.",
+     "clip": "Carax/Bad_10",
+     "pause": 0.45
+    }
+   ],
+   "only": "bad:vishara"
+  },
+  {
+   "set": "void",
+   "from": [
+    0,
+    1,
+    5
+   ],
+   "to": [
+    0,
+    1,
+    5
+   ],
+   "at": [
+    0,
+    1,
+    0
+   ],
+   "angle": 40,
+   "place": [],
+   "seconds": 4.4,
+   "acts": [
+    {
+     "line": 0,
+     "at": 0.1,
+     "act": "heart",
+     "seconds": 0.7
+    }
+   ],
+   "small": "THERE IS NO WAY BACK",
+   "big": "THE SIEGE OF CARAX",
+   "ink": "#FF4A34"
+  }
+ ]
+}

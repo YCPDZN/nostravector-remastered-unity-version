@@ -163,6 +163,7 @@ namespace Nostravector
             if (toured.Length > 0) { ShowsDecks(toured); return; }
 #endif
             if (Far_ && (real || visiting)) { Comes_far(); return; }
+            if (Climbing && (real || visiting)) { Lands_carax(); return; }
             if (Besieging && (real || visiting)) { if (save.station.ulmiraSeen) Comes_up(); else { Arrive(false); StartCoroutine(Opens_siege()); } return; }
             if (InHouse) { InHouse = false; if (real || visiting) { ComesIn(); return; } }
             if (Below) { Below = false; if (real) { ComesDown(); return; } }
@@ -198,7 +199,7 @@ namespace Nostravector
         ExpeditionSave Snapshot()
         {
             if (!real || pause?.Loading == true || doing == Doing.Gone) return null;
-            save.location = cave != null ? cave.nest ? Outpost.Name : cave.camp ? heavens.bodies.Find(q => q.world.id == cave.bastion.world)?.world.name ?? cave.bastion.name : cave.aboard ? Cygnus.Name : cave.deep ? "Research station" : cave.house ? "New London" : cave.hold || cave.pinnacle ? "Ulmira I" : "Olympus Mons, Mars" : decks != null ? $"Aboard the {Ship.name}" : doing == Doing.Walks || space.docked ? heavens.station.name : space.ground.Any && on != null ? on.world.name : heavens.system.name;
+            save.location = cave != null ? cave.nest ? Outpost.Name : cave.camp ? heavens.bodies.Find(q => q.world.id == cave.bastion.world)?.world.name ?? cave.bastion.name : cave.aboard ? Cygnus.Name : cave.deep ? "Research station" : cave.house ? "New London" : Tower ? "Carax" : cave.hold || cave.pinnacle ? "Ulmira I" : "Olympus Mons, Mars" : decks != null ? $"Aboard the {Ship.name}" : doing == Doing.Walks || space.docked ? heavens.station.name : space.ground.Any && on != null ? on.world.name : heavens.system.name;
             Notes_();
             SaveSystem.Write(save);
             savedAt = Time.time;

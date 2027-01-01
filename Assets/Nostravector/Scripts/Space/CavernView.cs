@@ -43,7 +43,7 @@ namespace Nostravector
             foreach (var g in cave.glows) if (g.fire) fires.Add(g);
             flames = new Streak[fires.Count * 2];
             for (int i = 0; i < flames.Length; i++) flames[i] = Streak.Begin(root, i % 2 == 0 ? cave.look.lamp : Color.Lerp(cave.look.lamp, Color.white, 0.55f), Streak.Kind.Ball, "Flame");
-            embers = new Streak[cave.aboard || cave.Bare ? 0 : PhoneGraphics.Sparing ? 14 : 34];
+            embers = new Streak[cave.aboard || cave.Bare && cave.tower < 0 ? 0 : PhoneGraphics.Sparing ? 14 : 34];
             motes = new Vector3[embers.Length]; lives = new float[embers.Length];
             bool ash = cave.floor == 2;
             for (int i = 0; i < embers.Length; i++) embers[i] = Streak.Begin(root, ash && i % 3 > 0 ? new Color(0.42f, 0.38f, 0.35f) : cave.look.vein, Streak.Kind.Ball, "Ember");
@@ -143,6 +143,7 @@ namespace Nostravector
         {
             // Out in the open there is always the evening sky
             if (cave.camp) return cave.bastion.rest;
+            if (cave.tower == 0) return CaraxTower.Rest;
             if (cave.house) return Commons.Rest;
             if (cave.hold) return Gaol.Rest;
             if (cave.dock) return new Vector3(0.62f, 0.54f, 0.60f);
@@ -370,7 +371,7 @@ namespace Nostravector
                     if ((p - cave.down).magnitude < 3.4f || (p - cave.up).magnitude < 3.4f || Mathf.Abs(p.x - r.Middle.x) < 3.2f || Mathf.Abs(p.z - r.Middle.z) < 3.2f) continue;
                     pen.Paint(Pen.Shade(l.rock, pen.Next(0.7f, 1f))).Boulder(p, new Vector3(1f, 0.7f, 0.9f) * pen.Next(0.35f, 1.3f), 0.25f);
                 }
-            if (cave.deep) Forge(made); else if (cave.pinnacle) Pinnacle.Draw(made); else if (cave.nest && !cave.dock && cave.throne) Hearts(); else if (cave.throne && !cave.aboard && !cave.camp && !cave.Bare) Throne(made, pen);
+            if (cave.deep) Forge(made); else if (cave.tower >= 0) { CaraxTower.Draw(made, cave.tower); if (cave.tower == 0) CaraxTower.Sky(root); } else if (cave.pinnacle) Pinnacle.Draw(made); else if (cave.nest && !cave.dock && cave.throne) Hearts(); else if (cave.throne && !cave.aboard && !cave.camp && !cave.Bare) Throne(made, pen);
             if (!cave.deep && !cave.aboard && !cave.camp && !cave.Bare) Arch(made, cave.down, cave.downWay, new Color(0.80f, 0.62f, 0.46f), null);
             Baked(root, pen, "Stones", l.heat * 0.35f);
             Baked(root, made, "Works", 0f, true);
@@ -379,7 +380,8 @@ namespace Nostravector
             foreach (bool free in new[] { false, true })
             {
                 var arch = new Pen();
-                if (cave.camp || cave.Bare || cave.pinnacle || cave.nest && cave.throne) { } else if (!cave.aboard) Arch(arch, cave.up, cave.upWay, free ? new Color(1f, 0.74f, 0.28f) : new Color(1f, 0.10f, 0.06f), free);
+                if (cave.tower == 0) { arch.At(CaraxTower.Door, 180f); CaraxTower.Gate(arch, free); }
+                else if (cave.camp || cave.Bare || cave.pinnacle && cave.tower is < 1 or CaraxTower.Floors || cave.nest && cave.throne) { } else if (!cave.aboard) Arch(arch, cave.up, cave.upWay, free ? new Color(1f, 0.74f, 0.28f) : new Color(1f, 0.10f, 0.06f), free);
                 else if (!cave.throne) Lift(arch, cave.up, cave.upWay, free ? new Color(0.36f, 1f, 0.62f) : new Color(1f, 0.10f, 0.06f), free);
                 var t = new GameObject(free ? "Way on" : "Closed").transform;
                 t.SetParent(root, false);
@@ -576,7 +578,8 @@ namespace Nostravector
                 key.color = near4[0].colour;
                 key.intensity = (0.9f + 1.4f * flash) * up;
                 // Out in the open the last of the sun is on everybody, from over the wall
-                if (cave.camp)
+                if (cave.tower == 0) { key.transform.rotation = Quaternion.Euler(CaraxTower.From); key.color = CaraxTower.Light; key.intensity = 1.1f; }
+                else if (cave.camp)
                 {
                     key.transform.rotation = Quaternion.Euler(cave.bastion.from);
                     key.color = cave.bastion.light;

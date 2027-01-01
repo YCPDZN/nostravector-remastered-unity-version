@@ -210,7 +210,7 @@ namespace Nostravector
             if (file == null) { Leave(); return; }
             if (save.station?.nyrexia == true) file.Spares(Fate.Nyrexia);
             // What Orion Mascar says about Malia de Toro depends on whether she lives
-            file.Needs(id => id == "orion.taken" ? fallen : save.party?.Exists(c => c.id == id) == true || rehearsal || Cutscenes.On && save.station?.company.Contains(id) == true);
+            file.Needs(id => showing == ToCarax ? id == "orion.taken" ? fallen : Along_(id, fallen) : id == "orion.taken" ? fallen : save.party?.Exists(c => c.id == id) == true || rehearsal || Cutscenes.On && save.station?.company.Contains(id) == true);
             if (showing == Grief) file.Spares(save.station?.chosenBadly.Contains(Fate.Malia) == true ? "malia.dead" : "malia.lives");
             Tells_two_years();
 
@@ -471,6 +471,7 @@ namespace Nostravector
                 else if (showing == Zark) { save.station.zarkDream = true; save.station.Meets("zark"); }
                 else if (showing == TaroCall) save.station.taroCall = true;
                 else if (showing == Taken_) save.station.taken = true;
+                else if (showing == ToCarax) { save.station.caraxSeen = save.station.caraxReached = true; }
                 else if (showing == Ulmira) { save.station.ulmiraSeen = true; save.station.Meets("draven"); }
                 else save.station.nightmare = true;
                 SaveSystem.Write(save);
@@ -905,7 +906,7 @@ namespace Nostravector
                     crimson.Burst(a.ground + new Vector3(0f, 0.15f, 0f), 130, 9f, 1.3f, 0.06f, 0.5f);
                 }
             }
-            if (magic != null && a.Winged && !a.HasLegs && p.thrown < 0f && p.leaping < 0f && a.supine <= 0f) Lord(p, dt); else { revival?.Ready(p.role.id, a, dt); a.Pose(dt); revival?.Settle(p.role.id, a); }
+            if (magic != null && a.Winged && !a.HasLegs && p.thrown < 0f && p.leaping < 0f && a.supine <= 0f) Lord(p, dt); else { revival?.Ready(p.role.id, a, dt); a.Pose(dt); Soars(p); revival?.Settle(p.role.id, a); }
             Carry(p);
             if (p.falling && !p.unhurt) a.Body.Bleed(a.Bone("Chest").position, 0.24f);
             p.sweep?.Follow(a.Palm, a.Fist, p.whom != null || a.Attacking || p.leaping >= 0f, dt);

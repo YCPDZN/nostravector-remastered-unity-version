@@ -85,7 +85,7 @@ namespace Nostravector
             ambush = new Ambush(bout, save, catalog, own, Footing)
             {
                 Player = () => feet,
-                Calm = () => cave == null && decks == null && doing is Doing.Walks or Doing.Ashore && talkingTo == null && !attends && !leaving && !pause.Open && !ui.SheetOpen && !ui.MapOpen && !Pocketed && !airborne && !swims && black < 0.01f && Time.time - metAt > 25f,
+                Calm = () => cave == null && decks == null && !save.station.Campaign && doing is Doing.Walks or Doing.Ashore && talkingTo == null && !attends && !leaving && !pause.Open && !ui.SheetOpen && !ui.MapOpen && !Pocketed && !airborne && !swims && black < 0.01f && Time.time - metAt > 25f,
                 Busy = r => talkingTo?.who == r || lives.Follows(r),
                 Find = r => crowd.Around.Find(a => a.who == r && (a.at - crowd.Player).magnitude < 60f) is ResidentAgent a ? (crowd, a) : band.Around.Find(a => a.who == r) is ResidentAgent b ? (band, b) : ((ResidentCrowd, ResidentAgent)?)null,
                 // Hawthorne's people go where Humans are
@@ -154,7 +154,7 @@ namespace Nostravector
             me.actor = walker;
             walker.Body.Darken(Morals.Dusk(save.standing.at));
             going = Vector2.zero;
-            if (cave != null) words.place = own.place = cave.nest ? Outpost.Name : cave.camp ? "the base" : cave.aboard ? "the " + Cygnus.Name : cave.deep ? "the research station" : cave.house ? "the House of Commons" : cave.hold ? "the hold" : cave.pinnacle ? "the needle" : Olympus.Name;
+            if (cave != null) words.place = own.place = cave.nest ? Outpost.Name : cave.camp ? "the base" : cave.aboard ? "the " + Cygnus.Name : cave.deep ? "the research station" : cave.house ? "the House of Commons" : cave.hold ? "the hold" : Tower ? "the Bastion of Carax" : cave.pinnacle ? "the needle" : Olympus.Name;
             else if (decks != null) words.place = own.place = "the " + Ship.name;
             else if (inside != null) { words.place = own.place = heavens.station.name; words.where = heavens.station.kind == SpaceStation.Kind.Den ? "at.den" : "at.station"; Aboard(); }
             else { words.place = own.place = on.world.name; words.where = Populace.Talk(Populace.Realm(on.world)); }
