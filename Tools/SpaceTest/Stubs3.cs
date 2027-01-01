@@ -39,7 +39,7 @@ public class SpaceView{public int conquered;public string him="";public void Con
 public class CraftRow{public string item,label,note="",about="";public bool heading,dim;public Action chosen;}
 public class CraftPage{public string title="",foot="",empty="";public string[] tabs=Array.Empty<string>();public int tab;public Action<int> turn;public List<CraftRow> rows=new();}
 public class CraftSheet{public CraftPage page;public bool Open=>page!=null;public bool Writing;public void Show(CraftPage p){page=p;Writing=false;}public void Close(){page=null;Writing=false;}Action<string> done;public void Write(string h,string q,string b,int m,Action<string> t){Show(new CraftPage{title=h});Writing=true;done=t;}public void Finish(string t){Close();done(t);}}
-public class Charted{public string id="",name="",title="";public float at,influence;public bool unread,you;public Func<Transform,PrologueActor> dress;}
+public class Charted{public CompanionFile file;public string id="",name="",title="";public float at,influence;public bool unread,you;public Func<Transform,PrologueActor> dress;}
 public class AlignmentView{public List<Charted> people;int at=-10;public bool Open;public bool JustChanged=>Time.frameCount-at<3;public AlignmentView(VisualElement r,Action c){}public void Show(List<Charted> p){people=p;Open=true;at=Time.frameCount;}public void Close(){Open=false;at=Time.frameCount;}public void Tick(float dt){}}
 public class Viewfinder{public static Viewfinder Begin(Camera c,Func<(Vector3 head,float heading)> f)=>new();}
 public static class FilmStage{public static void Open(SpeciesCatalog c,Func<string,WandererLook> l){}}

@@ -381,8 +381,8 @@ namespace Nostravector
 
         string Moral(Companion who)
         {
-            var bond = save.standing.Known(who.file.id) ?? new Bond();
-            string rank = who.file.unread ? "unknown" : $"{Morals.Rank(bond.at).ToLowerInvariant()} ({Morals.Number(bond.at)})";
+            var bond = save.standing.Known(who.file.id);
+            string rank = who.file.unread ? "unknown" : $"{Morals.Named(who.file, bond.at)} ({Morals.Number(bond.at)})";
             return $"Alignment: {rank}.   Influence: {bond.influence:0}.";
         }
 

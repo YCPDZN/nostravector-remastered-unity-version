@@ -25,7 +25,7 @@ namespace Nostravector
         /// <summary>What they have become beside whoever is played now. Null before they have seen anything.</summary>
         public Func<Bond> bond;
         public Alignment Nature => file.unread ? Alignment.Neutral : Morals.Of(bond?.Invoke()?.at ?? 0f);
-        public float Dusk => file.unread ? 0f : Morals.Dusk(bond?.Invoke()?.at ?? 0f);
+        public float Dusk => Morals.Dusk(bond?.Invoke()?.at ?? 0f, file);
         /// <summary>1 walks on the player's right, -1 on the left, further out for whoever comes later.</summary>
         public float side = 1f;
         /// <summary>In the rover beside the player.</summary>

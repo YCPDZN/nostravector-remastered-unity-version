@@ -534,7 +534,7 @@
             },
             {
               "label": "Alignment",
-              "value": "True Neutral (formerly Lawful Evil)"
+              "value": "Neutral Good (formerly Lawful Evil)"
             }
           ],
           "text": [
@@ -893,7 +893,7 @@
             },
             {
               "label": "Alignment",
-              "value": "Chaotic Neutral"
+              "value": "Lawful Neutral"
             }
           ],
           "text": [
@@ -1231,7 +1231,7 @@
             },
             {
               "label": "Alignment",
-              "value": "Chaotic Evil"
+              "value": "Lawful Evil (formerly Chaotic Evil)"
             }
           ],
           "text": [
@@ -2120,7 +2120,7 @@
             },
             {
               "label": "Alignment",
-              "value": "Lawful Evil, to begin with"
+              "value": "Neutral Evil, to begin with"
             }
           ],
           "text": [

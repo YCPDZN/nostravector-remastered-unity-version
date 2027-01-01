@@ -51,10 +51,10 @@ namespace Nostravector
             foreach (var c in party.All)
             {
                 var file = c.file;
-                var bond = save.standing.Known(file.id) ?? new Bond();
+                var bond = save.standing.Known(file.id);
                 people.Add(new Charted
                 {
-                    id = file.id, name = file.name.ToUpperInvariant(), title = file.title, at = bond.at, influence = bond.influence, unread = file.unread,
+                    id = file.id, file = file, name = file.name.ToUpperInvariant(), title = file.title, at = bond.at, influence = bond.influence, unread = file.unread,
                     dress = parent =>
                     {
                         var a = PrologueActor.Cast(file.name, file.Look(catalog) ?? PrologueDirector.JamesLook(catalog), catalog, parent);

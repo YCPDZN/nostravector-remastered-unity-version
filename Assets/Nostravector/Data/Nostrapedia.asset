@@ -327,7 +327,7 @@ MonoBehaviour:
       - label: Status
         value: Fugitive
       - label: Alignment
-        value: True Neutral (formerly Lawful Evil)
+        value: Neutral Good (formerly Lawful Evil)
       text:
       - Javek was born seven billion years before our era, the son of Marissa and of Jaximus, the Destroyer of Haeca, and the grandson of Roximus, who had built it. Both men served the Xyperion Communist Grob Republic, and both were killed by the kings of the house of Maragroxis. As a child he befriended a prince of that house, Maraxos II. He grew up to be his royal chancellor, the one adviser the king trusted above all others. Then he overthrew him.
       - 'He rose to lead the Grob Robotic Collective, the machines that had cast down their own maker, Obsidnia. Under him the Collective held worlds from Steca to Eris, and through a Hamadalian named Jacobus it held Mars as well. Javek ran it the way a machine runs: every part in its place, and every part replaceable.'
@@ -540,7 +540,7 @@ MonoBehaviour:
       - label: Answers to
         value: Nobody, he says. You, in practice
       - label: Alignment
-        value: Chaotic Neutral
+        value: Lawful Neutral
       text:
       - James Brown pulled you out of the snow, led you to a pier and drowned there. Thomas Hawthorne had him taken out of the sea, put a furnace where his heart had been and made him Pontifex Maximus of Terra Imperia.
       - You beat him below his own research station, and you let him live. He would not have done the same, and he told you so. Then he got up and came along.
@@ -734,7 +734,7 @@ MonoBehaviour:
       - label: Formerly
         value: Your companion
       - label: Alignment
-        value: Chaotic Evil
+        value: Lawful Evil (formerly Chaotic Evil)
       text:
       - For two years the galaxy believed that the wanderer was dead. Orion Mascar never did. He held what was left of Terra Imperia together with his bare hands, for the day you came back.
       - "The Catharsis did not have to conquer it. Lord Zark offered him the one thing nobody else would: all the time and all the ships he needed. The Grand Imperarch stands at his side now, still human, and that may be the worst of it."
@@ -1235,7 +1235,7 @@ MonoBehaviour:
       - label: Carries
         value: Two short scythes
       - label: Alignment
-        value: Lawful Evil, to begin with
+        value: Neutral Evil, to begin with
       text:
       - 'What a Pontifex Maximus is among the men of Terra Imperia, a Sister of Hawthorne is among the women: the same armour, cut slimmer and lit in cyan, and the same reactor where a heart should be.'
       - She rises to hunt the one who anointed her. Beaten a second time, she kneels, and keeps her name, and stays.

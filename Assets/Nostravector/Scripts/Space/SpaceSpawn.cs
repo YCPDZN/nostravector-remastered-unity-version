@@ -17,10 +17,14 @@ namespace Nostravector
         public const float Shell = 5f, Made = 15f, Grows = 0.25f;
         public static int Level(int beaten) => 30 + 2 * beaten;
 
-        public const string Waits = "It does not beg. It looks up at you, and waits to be told what it is.",
-            Comes = "Orun naal. Orun vesh.  [You gave me a name. Now bleed for it.]",
-            Stronger = "Vekh orun-naal.  [I have tasted you. I know you now.]",
-            Kneels = "\u2026Naal khar. Orun-thar naal.  [Enough. I am Orun-thar, and I am yours.]";
+        public const string Waits = "It does not beg. It looks up at you, and waits to be told what it is.";
+        /// <summary>It speaks with the words and the voice of the Pontifex, as in the browser game: when it comes, when it comes back stronger, at two points of the fight, and on its knees.</summary>
+        public static (string text, string at) Comes => Dark(0);
+        public static (string text, string at) Stronger => Dark(4);
+        public static (string text, string at) Second => Dark(2);
+        public static (string text, string at) Third => Dark(1);
+        public static (string text, string at) Kneels => (CompanionFile.Get(Id).hero[0], $"Companions/{CompanionFile.Get(Id).voice}_Hero_1");
+        static (string, string) Dark(int i) => (CompanionFile.Get(Id).villain[i], $"Companions/{CompanionFile.Get(Id).voice}_Villain_{i + 1}");
     }
 
     /// <summary>
@@ -35,6 +39,12 @@ namespace Nostravector
         bool Hatching => cave != null && cave.hold && save.station.ulmiraFallen;
         bool SpawnServes => save.station.company.Contains(Hatchery.Id) || party?.Mate(Hatchery.Id) != null;
         float creeps_;
+        int spoke_;
+        void Spawn_says((string text, string at) line, PrologueActor body)
+        {
+            if (voice_ == null) { voice_ = gameObject.AddComponent<AudioSource>(); voice_.playOnAwake = false; }
+            Shouts(Hatchery.Name.ToUpperInvariant(), line.text, line.at, body);
+        }
         Brood.One Mine_ => brood?.all.Find(o => o.hunter && o.does != Brood.Does.Falls);
 
         string Hatching_goal => Mine_ is Brood.One it ? it.Up ? $"{it.Name} has come for you" : $"Decide what becomes of {it.Name}"
@@ -61,6 +71,12 @@ namespace Nostravector
         void Creeps_up(float dt)
         {
             int won = save.station.spawnHunts - 1;
+            if (Mine_ is Brood.One it && it.Up && (voice_ == null || !voice_.isPlaying))
+            {
+                float left = it.health / it.most;
+                if (spoke_ == 0 && left < 0.62f) { spoke_ = 1; Spawn_says(Hatchery.Second, it.actor); }
+                else if (spoke_ == 1 && left < 0.30f) { spoke_ = 2; Spawn_says(Hatchery.Third, it.actor); }
+            }
             if (won < 0 || Mine_ != null || (creeps_ -= dt) > 0f) return;
             if (vigour < MostVigour * 0.5f || brood.all.Exists(o => o.Up && o.does is Brood.Does.Hunts or Brood.Does.Claws) || brood.Beaten(feet, 6f) != null) { creeps_ = 4f; return; }
             creeps_ = 60f;
@@ -77,7 +93,8 @@ namespace Nostravector
             Sound(warp, 0.6f, 0.4f); Sound(Sounds.Roar(0), 0.7f, 0.5f);
             jolted = Mathf.Max(jolted, 0.5f);
             ui.Notice("SOMETHING YOU MADE", $"{Hatchery.Name.ToUpperInvariant()}  \u00b7  LV {one.level}", 4.4f, won > 0 ? "Stronger than the last time" : "It has come for you");
-            ui.Speak(Hatchery.Name.ToUpperInvariant(), won > 0 ? Hatchery.Stronger : Hatchery.Comes, 5f);
+            spoke_ = 0;
+            Spawn_says(won > 0 ? Hatchery.Stronger : Hatchery.Comes, one.actor);
         }
 
         /// <summary>The player has gone down in there. If it was there, it takes something from that.</summary>
@@ -107,7 +124,8 @@ namespace Nostravector
             int chosen = -1;
             if (mine)
             {
-                folk.Ask("Decide its fate", Hatchery.Light, $"{one.Name}  \u00b7  Level {one.level}", Hatchery.Kneels, ("Rise, and come with me.", () => chosen = 0), ("Kill it.", () => chosen = 1), ("Let it go.", () => chosen = 2));
+                Spawn_says(Hatchery.Kneels, one.actor);
+                folk.Ask("Decide its fate", Hatchery.Light, $"{one.Name}  \u00b7  Level {one.level}", Hatchery.Kneels.text, ("Rise, and come with me.", () => chosen = 0), ("Kill it.", () => chosen = 1), ("Let it go.", () => chosen = 2));
             }
             else if (can) folk.Ask("Decide what becomes of it", Hatchery.Light, "Catharsis Spawn", Hatchery.Waits, ("Anoint it.", () => chosen = 0), ("Finish it.", () => chosen = 1), ("Leave it there.", () => chosen = 2));
             else folk.Ask("Decide what becomes of it", Hatchery.Light, "Catharsis Spawn", $"{Hatchery.Waits} ({(SpawnServes ? $"{Hatchery.Name} serves you already" : $"{Hatchery.Name} is still after you")}.)", ("Finish it.", () => chosen = 1), ("Leave it there.", () => chosen = 2));
