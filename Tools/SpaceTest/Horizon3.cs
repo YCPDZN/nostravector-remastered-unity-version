@@ -20,6 +20,6 @@ public static partial class Run3{
     Must(Galaxy.Systems.All(s=>Galaxies.Of(s.id)==null),"and none of ours is thought to be far away");}
   if(all||part=="spira"){var s=Five_("neutral");var m=Array.Find(Metropolis.All,q=>q.id=="obra");var stands=m.At(m.Pad);s.space.system=m.system;s.space.docked=false;s.space.ground=new Grounded{world=m.world,x=stands.x,y=stands.y,z=stands.z,yaw=180};Begin(s);Secs(60,()=>System.Threading.Thread.Sleep(2),()=>Doing=="Ashore"&&Get<object>("metroDrawn")==null&&Get<Transform>("metroRoot")!=null);Secs(4,()=>System.Threading.Thread.Sleep(2));
    Must(Doing=="Ashore"&&H.system.id==Galaxies.Spira,$"on Obra-Spira: {Doing}, {H.system.name}, {Get<Metropolis>("metro")?.name}, {string.Join(" / ",Ui.noticed.TakeLast(2))}");var dip=Get<Diplomacy>("diplomacy");Must(H.bodies[0].world.Flag(5).StartsWith("Obra"),H.bodies[0].world.Flag(5));}
-  if(all||part=="preview")foreach(string id in new[]{"","m31","lmc","smc","tri","cyr","an5"}){Begin(new ExpeditionSave());Secs(1);Call("Rehearses_horizon",id);Secs(2);Must(Doing=="Flies",$"preview \"{id}\": {H.system.name}, {Ui.prompt}");}
+  if(all||part=="preview")foreach(string id in new[]{"","m31","lmc","smc","tri","chi","cyr","an5"}){Begin(new ExpeditionSave());Secs(1);Call("Rehearses_horizon",id);Secs(2);Must(Doing=="Flies",$"preview \"{id}\": {H.system.name}, {Ui.prompt}");}
  }
 }}

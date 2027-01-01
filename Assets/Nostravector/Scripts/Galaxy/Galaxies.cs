@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Nostravector
 {
     /// <summary>
-    /// The galaxies on the other side of Sagittarius A*, with the systems and the numbers of the browser game: Andromeda, the two Magellanic Clouds, Triangulum and Cyrannus. No warp and no
+    /// The galaxies on the other side of Sagittarius A*, with the systems and the numbers of the browser game: Andromeda, the two Magellanic Clouds, Triangulum, Chimaera and Cyrannus. No warp and no
     /// teleporter reaches them. The way there is its event horizon, in Chapter V after the good or the neutral ending (Space/SpaceHorizon.cs), and the black hole at the heart of each leads home.
     /// The id of a galaxy is the id of that black hole, and the Milky Way is the empty one.
     /// </summary>
@@ -28,6 +28,7 @@ namespace Nostravector
             new Far { id = "lmc", file = "LargeCloud", prefix = "lm", name = "Large Magellanic Cloud", full = "the Large Magellanic Cloud", away = "160,000 light-years", from = "160,000 light-years from home", colour = C(0xFF9CCC), other = C(0x9A8CFF), size = 0.46f, old = C(0xFFE6D8), young = C(0xFF9CCC) },
             new Far { id = "smc", file = "SmallCloud", prefix = "sm", name = "Small Magellanic Cloud", full = "the Small Magellanic Cloud", away = "200,000 light-years", from = "200,000 light-years from home", colour = C(0x8AFFD0), other = C(0xFFF08A), size = 0.43f, old = C(0xF0FFE8), young = C(0x8AE8D0) },
             new Far { id = "tri", file = "Triangulum", prefix = "tr", name = "Triangulum", full = "the Triangulum Galaxy", away = "2,700,000 light-years", from = "2.7 million light-years from home", colour = C(0x9AD0FF), other = C(0x9AFFB0), size = 0.80f, old = C(0xFFE4C4), young = C(0xA5C8FF) },
+            new Far { id = "chi", file = "Chimaera", prefix = "ch", name = "Chimaera", full = "the Chimaera Galaxy", away = "9,000,000 light-years", from = "9 million light-years from home", colour = C(0xFFCC80), other = C(0xC8A0FF), size = 1.85f, old = C(0xFFD6A0), young = C(0xC8BEFF) },
             new Far { id = "cyr", file = "Cyrannus", prefix = "cy", name = "Cyrannus", full = "the Cyrannus Galaxy", away = "Five galaxies", from = "Five galaxies from home", colour = C(0x6FFFB8), other = C(0xB48CFF), size = 2.10f, old = C(0xFFF0DC), young = C(0xAAFFD2) }
         };
 

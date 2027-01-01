@@ -192,6 +192,7 @@ namespace Nostravector.EditorTools
         [UnityEditor.MenuItem(Far_ + "The Large Magellanic Cloud", false, 2)] static void Galaxy2_() => Watch("horizonlmc");
         [UnityEditor.MenuItem(Far_ + "The Small Magellanic Cloud", false, 3)] static void Galaxy3_() => Watch("horizonsmc");
         [UnityEditor.MenuItem(Far_ + "Triangulum", false, 4)] static void Galaxy4_() => Watch("horizontri");
+        [UnityEditor.MenuItem(Far_ + "Chimaera", false, 5)] static void Galaxy7_() => Watch("horizonchi");
         [UnityEditor.MenuItem(Far_ + "Cyrannus", false, 5)] static void Galaxy5_() => Watch("horizoncyr");
         [UnityEditor.MenuItem(Far_ + "Obra-Spira, in Cyrannus", false, 6)] static void Galaxy6_() => Watch("horizonobraspira");
         // The siege of Janira Prime, once the Cygnus is taken (Scripts/Space/SpaceSiege.cs and SpaceCamp.cs)

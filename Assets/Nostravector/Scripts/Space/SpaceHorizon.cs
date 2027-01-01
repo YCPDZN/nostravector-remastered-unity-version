@@ -7,7 +7,7 @@ using UnityEngine;
 namespace Nostravector
 {
     /// <summary>
-    /// Through the event horizon of Sagittarius A*, as in the browser game: to Andromeda, the Magellanic Clouds, Triangulum and Cyrannus (Galaxy/Galaxies.cs). In the user's words the only way there,
+    /// Through the event horizon of Sagittarius A*, as in the browser game: to Andromeda, the Magellanic Clouds, Triangulum, Chimaera and Cyrannus (Galaxy/Galaxies.cs). In the user's words the only way there,
     /// and only for somebody who came into Chapter V by the good or the neutral ending. Close to it they choose where it leads, and then they fly in. The black hole at the heart of each
     /// of the others leads back to Sagittarius A*.
     /// </summary>

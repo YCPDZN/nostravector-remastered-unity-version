@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Takes the Milky Way and five galaxies behind the event horizon of Sagittarius A* out of the browser game, so that both games have the same stars: node Tools/galaxy.js <folder of the browser game>
+// Takes the Milky Way and six galaxies behind the event horizon of Sagittarius A* out of the browser game, so that both games have the same stars: node Tools/galaxy.js <folder of the browser game>
 // It runs the browser game's own code for its systems, weather and temperatures, and writes down what comes out. Run it again whenever
 // the galaxy over there changes.
 'use strict';
@@ -80,6 +80,6 @@ at('malana', 'archiostal').faction4 = 'The Grek Empire · the capital, led by Ar
 fs.mkdirSync(path.dirname(to), { recursive: true });
 fs.writeFileSync(to, '{"systems":[\n' + systems.map(S => JSON.stringify(S)).join(',\n') + '\n]}\n');
 const save = (name, all) => { fs.writeFileSync(path.join(path.dirname(to), name + '.json'), '{"systems":[\n' + all.map(S => JSON.stringify(S)).join(',\n') + '\n]}\n'); console.log(`${name}: ${all.length} systems, ${all.reduce((n, S) => n + S.worlds.length, 0)} worlds and moons, ${Math.max(...all.map(S => Math.hypot(S.x, S.y))).toFixed(2)} across`); };
-for (const [name, galaxy, core] of [['Andromeda', 'Andromeda Galaxy', 'm31'], ['LargeCloud', 'Large Magellanic Cloud', 'lmc'], ['SmallCloud', 'Small Magellanic Cloud', 'smc'], ['Triangulum', 'Triangulum Galaxy', 'tri'], ['Cyrannus', 'Cyrannus Galaxy', 'cyr']])
+for (const [name, galaxy, core] of [['Andromeda', 'Andromeda Galaxy', 'm31'], ['LargeCloud', 'Large Magellanic Cloud', 'lmc'], ['SmallCloud', 'Small Magellanic Cloud', 'smc'], ['Triangulum', 'Triangulum Galaxy', 'tri'], ['Chimaera', 'Chimaera Galaxy', 'chi'], ['Cyrannus', 'Cyrannus Galaxy', 'cyr']])
   save(name, written(SYSTEMS.filter(S => S.galaxy === galaxy), SYSTEMS.find(S => S.id === core).map));
 console.log(`${systems.length} systems, ${systems.reduce((n, S) => n + S.worlds.length, 0)} worlds and moons -> ${path.relative(process.cwd(), to)}`);
