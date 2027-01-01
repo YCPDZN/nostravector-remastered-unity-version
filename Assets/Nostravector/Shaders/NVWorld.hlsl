@@ -1,6 +1,7 @@
 #ifndef NV_WORLD_INCLUDED
 #define NV_WORLD_INCLUDED
 // Light and air on the planet's surface. PlanetSky.cs pushes the globals.
+#include "NVLamps.hlsl"
 #ifndef NV_WORLD_SKY
 float4 _NVDay;        // x: daylight 0..1, y: the sun's height (sine), z: how strong the aurora is, w: cloud cover
 #endif
@@ -15,7 +16,7 @@ half3 NVOutdoors(half3 albedo, float3 N, float3 ws, half shadow, half wrap)
     half ndl = saturate((dot(N, sun.direction) + wrap) / (1.0 + wrap));
     half3 light = sun.color * ndl * shadow + SampleSH(N);
     light += half3(0.010, 0.046, 0.032) * _NVDay.z * saturate(N.y) * (0.7 + 0.3 * sin(_Time.y * 0.35));
-    return albedo * (light + NVLampLight(ws, N, 0.3));
+    return albedo * (light + NVLampLight(ws, N, 0.3) + NVBuiltLamps(ws, N, 0.12));
 }
 
 half NVShadow(float3 ws)

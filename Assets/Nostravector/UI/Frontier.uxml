@@ -74,12 +74,18 @@
                 <ui:Label class="hints__text" text="Place" picking-mode="Ignore" />
                 <ui:Label class="hints__key" text="WHEEL" picking-mode="Ignore" />
                 <ui:Label class="hints__text" text="Piece" picking-mode="Ignore" />
+                <ui:Label class="hints__key" text="Q" picking-mode="Ignore" />
+                <ui:Label class="hints__text" text="Group" picking-mode="Ignore" />
                 <ui:Label class="hints__key" text="T" picking-mode="Ignore" />
-                <ui:Label class="hints__text" text="Material" picking-mode="Ignore" />
+                <ui:Label class="hints__text" text="Look" picking-mode="Ignore" />
                 <ui:Label class="hints__key" text="R" picking-mode="Ignore" />
                 <ui:Label class="hints__text" text="Turn" picking-mode="Ignore" />
                 <ui:Label class="hints__key" text="X" picking-mode="Ignore" />
                 <ui:Label class="hints__text" text="Take down" picking-mode="Ignore" />
+                <ui:Label class="hints__key" text="MIDDLE" picking-mode="Ignore" />
+                <ui:Label class="hints__text" text="Copy" picking-mode="Ignore" />
+                <ui:Label class="hints__key" text="Z" picking-mode="Ignore" />
+                <ui:Label class="hints__text" text="Undo" picking-mode="Ignore" />
                 <ui:Label class="hints__key" text="B" picking-mode="Ignore" />
                 <ui:Label class="hints__text" text="Done" picking-mode="Ignore" />
             </ui:VisualElement>

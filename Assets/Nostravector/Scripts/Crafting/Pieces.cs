@@ -19,6 +19,40 @@ namespace Nostravector
         public bool Building => cost > 0;
         /// <summary>Closes the side of a cell it stands on.</summary>
         public bool closes;
+
+        /// <summary>Under which heading it comes while building.</summary>
+        public string group = Cozy.House;
+        /// <summary>What it is built from on the spot, without a table. Null for whatever comes out of the bag in one piece.</summary>
+        public (string item, int count)[] needs;
+        /// <summary>For something large that goes up step by step, in place of needs.</summary>
+        public BuildStage[] stages;
+        public bool Bagged => cost == 0 && needs == null && stages == null;
+        /// <summary>The colours it comes in. The name of the one it has is kept where the others keep their material.</summary>
+        public Tint[] tints;
+        /// <summary>Hangs on a wall, under a roof or sits on top of one.</summary>
+        public Hang hang;
+        /// <summary>Two pieces on the same edge do not mind each other when these differ.</summary>
+        public int layer;
+        /// <summary>A roof that slopes. And one made of glass.</summary>
+        public bool pitched, glass;
+        /// <summary>Turns by quarters only.</summary>
+        public bool square;
+        /// <summary>Goes with its back to a wall when there is one.</summary>
+        public bool against;
+        /// <summary>Turns to a fire when there is one.</summary>
+        public bool faces;
+        /// <summary>Lies flat: furniture can stand on it, and everybody walks over it.</summary>
+        public bool flat;
+        /// <summary>Sits on uneven ground without showing what is under it.</summary>
+        public bool raised;
+        /// <summary>Spans whatever is under it.</summary>
+        public bool over;
+        /// <summary>How long it is when the next one joins on to its end. 0 when it does not.</summary>
+        public float joins;
+        /// <summary>A fire, a lamp, and something that grows.</summary>
+        public bool burns, lamp, grows;
+        /// <summary>Where somebody can sit, how high, in the frame of the piece. They look where its front is.</summary>
+        public Vector3[] seats;
     }
 
     /// <summary>Something solid, in the frame of its site. A ramp rises along one of the four ways.</summary>
@@ -43,7 +77,7 @@ namespace Nostravector
         public const float Cell = 3f, Storey = 3f;
         const float Thick = 0.2f, Under = 2.8f, Half = Cell * 0.5f;
 
-        public static readonly PieceKind[] All =
+        static readonly PieceKind[] First =
         {
             new PieceKind { id = "floor", name = "Floor", cost = 3, snap = Snap.Cell, about = "Start with one. Everything else lines up with it." },
             new PieceKind { id = "wall", name = "Wall", cost = 3, snap = Snap.Edge, closes = true, about = "Stands on the edge of a floor." },
@@ -54,18 +88,37 @@ namespace Nostravector
             new PieceKind { id = "stairs", name = "Stairs", cost = 4, snap = Snap.Cell, about = "Up one storey, away from you." },
             new PieceKind { id = "pillar", name = "Pillar", cost = 1, snap = Snap.Corner, about = "Holds up a corner." },
             new PieceKind { id = "railing", name = "Railing", cost = 1, snap = Snap.Edge, about = "For balconies and bridges." },
-            new PieceKind { id = "table", name = "Crafting table", snap = Snap.Free, room = new Vector2(0.75f, 0.45f), high = 0.95f },
-            new PieceKind { id = "furnace", name = "Furnace", snap = Snap.Free, room = new Vector2(0.55f, 0.5f), high = 1.3f },
-            new PieceKind { id = "bed", name = "Bed", snap = Snap.Free, room = new Vector2(0.55f, 1.1f), high = 0.55f },
-            new PieceKind { id = "chest", name = "Chest", snap = Snap.Free, room = new Vector2(0.5f, 0.32f), high = 0.65f },
-            new PieceKind { id = "mannequin", name = "Mannequin", snap = Snap.Free, room = new Vector2(0.34f, 0.3f), high = 1.8f },
-            new PieceKind { id = "sign", name = "Sign", snap = Snap.Free, room = new Vector2(0.7f, 0.1f), high = 1.7f },
-            new PieceKind { id = "lantern", name = "Lantern", snap = Snap.Free, room = new Vector2(0.14f, 0.14f), high = 0.45f },
-            new PieceKind { id = "teleporter", name = "Teleporter", snap = Snap.Free, room = new Vector2(1.25f, 1.25f), high = 0.16f },
-            new PieceKind { id = "rover", name = "Rover", snap = Snap.Free, room = new Vector2(1.3f, 2.2f), high = 2f }
+            new PieceKind { id = "table", name = "Crafting table", group = Cozy.Yours, snap = Snap.Free, against = true, room = new Vector2(0.75f, 0.45f), high = 0.95f },
+            new PieceKind { id = "furnace", name = "Furnace", group = Cozy.Yours, snap = Snap.Free, against = true, room = new Vector2(0.55f, 0.5f), high = 1.3f },
+            new PieceKind { id = "bed", name = "Bed", group = Cozy.Yours, snap = Snap.Free, against = true, room = new Vector2(0.55f, 1.1f), high = 0.55f },
+            new PieceKind { id = "chest", name = "Chest", group = Cozy.Yours, snap = Snap.Free, against = true, room = new Vector2(0.5f, 0.32f), high = 0.65f },
+            new PieceKind { id = "mannequin", name = "Mannequin", group = Cozy.Yours, snap = Snap.Free, room = new Vector2(0.34f, 0.3f), high = 1.8f },
+            new PieceKind { id = "sign", name = "Sign", group = Cozy.Yours, snap = Snap.Free, room = new Vector2(0.7f, 0.1f), high = 1.7f },
+            new PieceKind { id = "lantern", name = "Lantern", group = Cozy.Yours, snap = Snap.Free, room = new Vector2(0.14f, 0.14f), high = 0.45f },
+            new PieceKind { id = "teleporter", name = "Teleporter", group = Cozy.Yours, snap = Snap.Free, room = new Vector2(1.25f, 1.25f), high = 0.16f },
+            new PieceKind { id = "rover", name = "Rover", group = Cozy.Yours, snap = Snap.Free, room = new Vector2(1.3f, 2.2f), high = 2f }
         };
 
-        public static PieceKind Get(string id) => Array.Find(All, k => k.id == id);
+        /// <summary>All of them, one heading after the other.</summary>
+        public static readonly PieceKind[] All = Sorted();
+
+        static PieceKind[] Sorted()
+        {
+            var all = new List<PieceKind>();
+            foreach (string group in Cozy.Groups)
+            {
+                foreach (var k in First) if (k.group == group) all.Add(k);
+                foreach (var k in Cozy.Kinds) if (k.group == group) all.Add(k);
+            }
+            return all.ToArray();
+        }
+
+        static Dictionary<string, PieceKind> known;
+        public static PieceKind Get(string id)
+        {
+            if (known == null) { known = new Dictionary<string, PieceKind>(); foreach (var k in All) known[k.id] = k; }
+            return id != null && known.TryGetValue(id, out var kind) ? kind : null;
+        }
 
         // ------------------------------------------------------------ how solid they are
 
@@ -87,6 +140,17 @@ namespace Nostravector
             }
             var kind = Get(p.kind);
             if (kind == null) return;
+            // Two posts at the ends of something, whichever way it stands.
+            void Row(float half, float at)
+            {
+                float r = p.turn * Mathf.Deg2Rad;
+                foreach (float s in new[] { -at, at })
+                {
+                    float x = p.x + Mathf.Cos(r) * s, z = p.z - Mathf.Sin(r) * s;
+                    into.Add(new Block { x0 = x - half, x1 = x + half, y0 = p.y - 0.5f, y1 = p.y + kind.high, z0 = z - half, z1 = z + half });
+                }
+            }
+            if (Cozy.Blocks(p, kind, Add, Row)) return;
             const float t = Thick * 0.5f;
             switch (p.kind)
             {
@@ -103,9 +167,15 @@ namespace Nostravector
                 case "teleporter": Add(-1.05f, 1.05f, 0f, 0.14f, -1.05f, 1.05f); break;
                 case "lantern": case "rover": break;
                 default:
-                    // Furniture stands at any angle; its block is as large as the turned shape.
-                    float a = p.turn * Mathf.Deg2Rad, c = Mathf.Abs(Mathf.Cos(a)), s = Mathf.Abs(Mathf.Sin(a)), w = kind.room.x * c + kind.room.y * s, d = kind.room.x * s + kind.room.y * c;
-                    into.Add(new Block { x0 = p.x - w, x1 = p.x + w, y0 = p.y, y1 = p.y + kind.high, z0 = p.z - d, z1 = p.z + d });
+                    // Furniture stands at any angle; its block is as large as the turned shape. Something long gets several along its length.
+                    float a = p.turn * Mathf.Deg2Rad, c = Mathf.Abs(Mathf.Cos(a)), s = Mathf.Abs(Mathf.Sin(a)), low = p.y - (kind.raised || kind.joins > 0f ? 0.5f : 0f);
+                    int parts = Mathf.Min(c, s) < 0.05f || kind.room.x < kind.room.y * 1.9f ? 1 : Mathf.Min(8, Mathf.CeilToInt(kind.room.x / kind.room.y));
+                    float half = kind.room.x / parts, w = half * c + kind.room.y * s, d = half * s + kind.room.y * c;
+                    for (int i = 0; i < parts; i++)
+                    {
+                        float u = (2 * i + 1 - parts) * half, x = p.x + Mathf.Cos(a) * u, z = p.z - Mathf.Sin(a) * u;
+                        into.Add(new Block { x0 = x - w, x1 = x + w, y0 = low, y1 = p.y + kind.high, z0 = z - d, z1 = z + d });
+                    }
                     break;
             }
         }
@@ -164,11 +234,13 @@ namespace Nostravector
         }
 
         /// <summary>Draws a piece where it stands in its site. A door's leaf and what a mannequin wears are left to others.</summary>
-        public static void Draw(Pen pen, Placed p)
+        /// <param name="whole">With whatever moves or grows, which the world draws by itself.</param>
+        public static void Draw(Pen pen, Placed p, bool whole = false)
         {
             var m = Items.Wall(p.matter);
             pen.At(new Vector3(p.x, p.y, p.z), p.turn).Seed(Mathf.RoundToInt(p.x * 7f) * 73 + Mathf.RoundToInt(p.z * 7f) * 1999 + Mathf.RoundToInt(p.y * 3f) * 31 + p.kind.Length);
             var frame = pen.Frame;
+            if (CozyShapes.Draw(pen, p, whole)) return;
             const float w = Half - 0.004f;
             switch (p.kind)
             {
@@ -279,7 +351,7 @@ namespace Nostravector
                         }
                     pen.Paint(Items.Hex(0x3E434C)).Box(0f, 1.16f, 0f, 1.08f, 0.1f, 1f).Tube(new Vector3(0f, 1.2f, 0.18f), new Vector3(0f, 1.75f, 0.18f), 0.17f, 0.14f, 10);
                     pen.Paint(Black).Box(0f, 0.55f, 0f, 0.7f, 0.96f, 0.6f);
-                    pen.Shine(Warm).Box(0f, 0.42f, -0.31f, 0.36f, 0.14f, 0.02f);
+                    (p.off ? pen.Paint(Dark) : pen.Shine(Warm)).Box(0f, 0.42f, -0.31f, 0.36f, 0.14f, 0.02f);
                     pen.Paint(Iron);
                     for (int i = 0; i < 4; i++) pen.Box(-0.135f + i * 0.09f, 0.56f, -0.44f, 0.022f, 0.52f, 0.022f);
                     break;
@@ -325,7 +397,7 @@ namespace Nostravector
                 case "lantern":
                     pen.Paint(Black).Tube(new Vector3(0f, 0f, 0f), new Vector3(0f, 0.05f, 0f), 0.12f, 0.12f, 10).Tube(new Vector3(0f, 0.30f, 0f), new Vector3(0f, 0.40f, 0f), 0.13f, 0.05f, 10);
                     for (int i = 0; i < 4; i++) { float a = i * Mathf.PI * 0.5f + 0.785f; pen.Box(Mathf.Cos(a) * 0.1f, 0.17f, Mathf.Sin(a) * 0.1f, 0.018f, 0.28f, 0.018f); }
-                    pen.Shine(Warm).Tube(new Vector3(0f, 0.06f, 0f), new Vector3(0f, 0.28f, 0f), 0.065f, 0.05f, 8);
+                    (p.off ? pen.Paint(Steel) : pen.Shine(Warm)).Tube(new Vector3(0f, 0.06f, 0f), new Vector3(0f, 0.28f, 0f), 0.065f, 0.05f, 8);
                     break;
                 case "teleporter":
                     Pad(pen);

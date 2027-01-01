@@ -36,6 +36,8 @@ namespace Nostravector.EditorTools
         [UnityEditor.MenuItem(Mascar_ + "2 The Mascar Frame", false, 1)] static void MascarFrame_() => Tries(FrontierDirector.Armoured);
         [UnityEditor.MenuItem(Mascar_ + "3 The orbital rampage", false, 2)] static void MascarOrbit() => Watch("mascar");
         [UnityEditor.MenuItem(Mascar_ + "At his house, in Chapter III", false, 20)] static void MascarEarly() => Tries(FrontierDirector.Early);
+        // A finished home with everything that can be built, in the evening (Scripts/Crafting/ShowHome.cs)
+        [UnityEditor.MenuItem("Tools/Nostravector/Preview a cozy home")] static void Home() => Tries(FrontierDirector.Homely);
         // Josiah Williams II at his father's grave (Scripts/Ferry/Graveside.cs)
         [UnityEditor.MenuItem("Tools/Nostravector/Josiah at the grave")] static void Mourner() => Tries(FrontierDirector.Graveside);
         // MC Irie and Daniel Brown (Scripts/Ferry/Affairs.cs)

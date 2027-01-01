@@ -9,7 +9,7 @@ namespace Nostravector
     /// <summary>One resident who is around right now: their body, what they are doing and what they last said.</summary>
     public class ResidentAgent
     {
-        public enum Doing { Idle, Wander, Mine, Greet, Cheer, Dance, Visit, Follow, Together, Listen, Bout, Leave, Work }
+        public enum Doing { Idle, Wander, Mine, Greet, Cheer, Dance, Visit, Follow, Together, Listen, Bout, Leave, Work, Sit }
 
         public class Task
         {
@@ -19,7 +19,10 @@ namespace Nostravector
             public bool run;
             public ResidentAgent with;
             public string kind;                     // for Together: chat, spar, dance, race, walk, argue
-            public Vector2? face;                   // for Work: what they work on
+            public Vector2? face;                   // for Work: what they work on, and for Sit: the fire
+            public (Vector3 at, float yaw)? seat;   // for Sit: in the scene. Null for somebody who stands by the fire
+            public Vector2 leg;                     // where to walk first, when a wall is in the way
+            public float legAt;
         }
 
         public Resident who;
@@ -33,6 +36,9 @@ namespace Nostravector
         public int level;
         /// <summary>They have said why they are here.</summary>
         public bool greeted;
+        /// <summary>How far they have sat down, 0 to 1, and where.</summary>
+        public float sat;
+        public (Vector3 at, float yaw) chair;
         /// <summary>What they stay around, and how far they stray from it.</summary>
         public Vector2 centre;
         public float roam;
@@ -85,6 +91,10 @@ namespace Nostravector
         public Func<ResidentAgent, float, bool> Led;
         /// <summary>Where to walk first on the way from one place to another, for where walls are between them. In the scene.</summary>
         public Func<Vector3, Vector3, Vector3> Way;
+        /// <summary>A lit fire near somebody's own patch, and where one can sit round it. In the scene. Null for none.</summary>
+        public Func<Vector3, (Vector3 fire, List<(Vector3 at, float yaw)> seats)?> Fire;
+        /// <summary>The same as Way for those who go to the fire and home again.</summary>
+        public Func<Vector3, Vector3, Vector3> Route;
         /// <summary>A piece of work is done, and one blow of it.</summary>
         public Action<ResidentAgent> Worked, Hammered;
         /// <summary>They come and go in a beam of light rather than on foot. True for coming.</summary>
@@ -144,6 +154,9 @@ namespace Nostravector
                 a.centre = Over(a.centre);
                 if (a.task?.to != null) a.task.to = Over(a.task.to.Value);
                 if (a.task?.face != null) a.task.face = Over(a.task.face.Value);
+                if (a.task?.seat != null) a.task = null;
+                a.sat = 0f;
+                a.actor.seated = 0f;
                 a.actor.ground = Stand(a.at);
                 if (a == Listener || Fights(a) || a.at.magnitude < farthest) continue;
                 Part(a);
@@ -426,6 +439,7 @@ namespace Nostravector
             var mind = a.mind;
             bool villain = a.who.alignment == Alignment.Villain, near = !Ring.HasValue && (a.at - Player).magnitude < 20f
                 && Around.All(o => o.task == null || (o.task.doing != ResidentAgent.Doing.Visit && o.task.doing != ResidentAgent.Doing.Follow)); // one at a time
+            var fire = a.who is Stranger ? null : Fire?.Invoke(Stand(a.centre));
             float friendly = mind.Is("shy") ? 0.35f : mind.Is("kind") || mind.Is("charming") || mind.Is("loyal") ? 1.7f : 1f;
             var options = new (ResidentAgent.Doing doing, float weight)[]
             {
@@ -434,7 +448,8 @@ namespace Nostravector
                 (ResidentAgent.Doing.Mine, !digs ? 0f : mind.Loves("mining") ? 4f : 1.6f),
                 (ResidentAgent.Doing.Greet, 0.5f), (ResidentAgent.Doing.Cheer, 0.4f), (ResidentAgent.Doing.Dance, (mind.Loves("dancing") ? 1.6f : 0.5f) * (scattered ? 0.35f : 1f)),
                 (ResidentAgent.Doing.Visit, near ? friendly * (villain ? 1.6f : 1.2f) * (scattered ? 0.3f : 1f) : 0f),
-                (ResidentAgent.Doing.Follow, near && !villain ? friendly * (scattered ? 0.15f : 0.5f) : 0f)
+                (ResidentAgent.Doing.Follow, near && !villain ? friendly * (scattered ? 0.15f : 0.5f) : 0f),
+                (ResidentAgent.Doing.Sit, fire == null ? 0f : mind.Is("lazy") || mind.Is("calm") || mind.Is("kind") || mind.Is("charming") ? 9f : mind.Is("shy") ? 3f : 6f)
             };
             float r = Random.value * options.Sum(o => o.weight);
             var pick = options[0].doing;
@@ -453,6 +468,9 @@ namespace Nostravector
                 case ResidentAgent.Doing.Visit:
                     Go(a, pick, 4.5f, null);
                     break;
+                case ResidentAgent.Doing.Sit:
+                    ByTheFire(a, fire.Value.fire, fire.Value.seats);
+                    break;
                 case ResidentAgent.Doing.Follow:
                     Go(a, pick, Random.Range(12f, 20f), null);
                     Speak(a, speech.Say("follow", a.who, mind));
@@ -463,6 +481,50 @@ namespace Nostravector
                     break;
             }
         }
+
+        /// <summary>To a free seat by the fire, or to a free spot round it when all are taken.</summary>
+        void ByTheFire(ResidentAgent a, Vector3 fire, List<(Vector3 at, float yaw)> seats)
+        {
+            var middle = new Vector2(fire.x, fire.z) - Origin;
+            bool Taken(Vector2 p, float room) => (Player - p).magnitude < room || Around.Exists(o => o != a && ((o.at - p).magnitude < room || o.task?.seat is (Vector3 q, _) && (new Vector2(q.x, q.z) - Origin - p).magnitude < room || o.task?.doing == ResidentAgent.Doing.Sit && (o.task.to.Value - p).magnitude < room));
+            (Vector3 at, float yaw)? best = null;
+            float nearest = float.PositiveInfinity;
+            foreach (var seat in seats)
+            {
+                var p = new Vector2(seat.at.x, seat.at.z) - Origin;
+                float d = (p - a.at).magnitude;
+                if (d < nearest && !Taken(p, 0.45f)) { nearest = d; best = seat; }
+            }
+            Vector2 to = middle;
+            if (best is (Vector3 at, float yaw))
+            {
+                // They stop in front of it and sit down from there.
+                float r = yaw * Mathf.Deg2Rad;
+                to = new Vector2(at.x, at.z) - Origin + new Vector2(Mathf.Sin(r), Mathf.Cos(r)) * 0.72f;
+            }
+            else
+            {
+                float start = Random.Range(0f, Mathf.PI * 2f);
+                for (int i = 0; i < 9; i++)
+                {
+                    float r = start + i * 0.7f;
+                    to = middle + new Vector2(Mathf.Cos(r), Mathf.Sin(r)) * 1.9f;
+                    if (!Taken(to, 0.9f)) break;
+                }
+            }
+            var task = Go(a, ResidentAgent.Doing.Sit, best != null ? Random.Range(35f, 80f) : Random.Range(12f, 25f), to);
+            task.seat = best;
+            task.face = middle;
+            // Somebody who has come for company says something, and whoever sits there already answers.
+            var other = Around.Find(o => o != a && o.sat > 0.9f);
+            if (other == null || !Quiet || Random.value > 0.5f) return;
+            var (first, second) = speech.Exchanged("chat", a.who, a.mind, other.who, other.mind);
+            replies.Add((clock + 4f, a, first));
+            replies.Add((clock + 7f, other, second));
+        }
+
+        /// <summary>They are on their seat, or on the way down to it.</summary>
+        static bool Sits(ResidentAgent a) => a.task?.doing == ResidentAgent.Doing.Sit && a.task.seat != null && a.task.waited > 0f;
 
         ResidentAgent.Task Go(ResidentAgent a, ResidentAgent.Doing doing, float length, Vector2? to) =>
             a.task = new ResidentAgent.Task { doing = doing, length = length, to = to };
@@ -581,6 +643,19 @@ namespace Nostravector
             foreach (var a in Around)
             {
                 var stand = Stand(a.at);
+                bool sits = Sits(a);
+                if (sits) a.chair = a.task.seat.Value;
+                if (sits || a.sat > 0f)
+                {
+                    a.sat = Mathf.MoveTowards(a.sat, sits ? 1f : 0f, dt / 0.55f);
+                    float down = Mathf.SmoothStep(0f, 1f, a.sat);
+                    a.actor.seated = down;
+                    if (sits) a.yaw = Mathf.MoveTowardsAngle(a.yaw, a.chair.yaw, 260f * dt);
+                    a.actor.ground = Vector3.Lerp(stand, a.chair.at - new Vector3(0f, Explorer.SeatHigh, 0f), down);
+                    a.actor.yaw = a.yaw;
+                    a.actor.Pose(dt);
+                    continue;
+                }
                 a.actor.ground = new Vector3(stand.x, Mathf.Lerp(a.actor.ground.y, stand.y, Mathf.Min(1f, dt * 14f)), stand.z);
                 a.actor.yaw = a.yaw;
                 a.actor.Pose(dt);
@@ -615,6 +690,8 @@ namespace Nostravector
             float speed = going ? (run ? RunSpeed : a.mind.Is("lazy") ? WalkSpeed * 0.8f : WalkSpeed) : 0f;
             // An escort is as fast as the player, and a little faster while it has some way to make up.
             if (escort && going && task.doing == ResidentAgent.Doing.Follow) speed = Mathf.Clamp(Mathf.Max(hurry, left > stop + 2.5f ? RunSpeed : WalkSpeed) * (left > stop + 1.5f ? 1.3f : 1f), WalkSpeed, Swiftest);
+            // Nobody walks off before they have got up.
+            if (a.sat > 0f) speed = a.pace = 0f;
             a.pace = Mathf.MoveTowards(a.pace, speed, dt * (escort ? 14f : 5f));
 
             if (going)
@@ -625,6 +702,12 @@ namespace Nostravector
                     var next = Way(Stand(a.at), Stand(to.Value));
                     var leg = new Vector2(next.x, next.z) - Origin - a.at;
                     if (leg.sqrMagnitude > 0.0025f) way = leg.normalized;
+                }
+                if (Route != null && !toPlayer && a.who is not Stranger)
+                {
+                    if (task.time >= task.legAt) { task.legAt = task.time + 0.35f; var next = Route(Stand(a.at), Stand(to.Value)); task.leg = new Vector2(next.x, next.z) - Origin; }
+                    var leg = task.leg - a.at;
+                    if (leg.sqrMagnitude > 0.01f) way = leg.normalized;
                 }
                 Face(a, way, dt, 220f);
                 a.at += way * Mathf.Min(left, a.pace * dt);
@@ -637,14 +720,15 @@ namespace Nostravector
                 if (toPlayer || task.doing == ResidentAgent.Doing.Listen || task.doing == ResidentAgent.Doing.Greet) Face(a, Player - a.at, dt, 240f);
                 else if (Ring.HasValue && task.doing == ResidentAgent.Doing.Idle) Face(a, Ring.Value - Origin - a.at, dt, 160f);
                 else if (task.with != null) Face(a, task.with.at - a.at, dt, 240f);
-                else if (task.face.HasValue) Face(a, task.face.Value - a.at, dt, 300f);
+                else if (task.face.HasValue && !Sits(a)) Face(a, task.face.Value - a.at, dt, 300f);
+                if (task.doing == ResidentAgent.Doing.Sit && a.sayingFor <= 0f && Random.value < dt / 14f) Mutter(a);
             }
             Gesture(a, going, dt);
 
             bool gone = task.doing == ResidentAgent.Doing.Leave && (!going && (Beamed == null || task.waited > Wave) || task.time > LongGone && (a.at - Player).magnitude > OutOfReach);
             float spent = task.doing == ResidentAgent.Doing.Follow ? task.time : task.waited;
             if (gone) { Beamed?.Invoke(a, false); return false; }
-            if (spent > task.length || (task.time > 45f && task.doing != ResidentAgent.Doing.Listen && task.doing != ResidentAgent.Doing.Leave))
+            if (spent > task.length || (task.time > 45f && task.doing != ResidentAgent.Doing.Listen && task.doing != ResidentAgent.Doing.Leave && !(task.doing == ResidentAgent.Doing.Sit && task.waited > 0f)))
             {
                 if (task.with != null) Part(a, true);
                 else a.task = null;
@@ -701,8 +785,10 @@ namespace Nostravector
         {
             for (int i = 0; i < Around.Count; i++)
             {
+                if (Around[i].sat > 0f || Sits(Around[i])) continue;
                 for (int j = i + 1; j < Around.Count; j++)
                 {
+                    if (Around[j].sat > 0f || Sits(Around[j])) continue;
                     var push = Push(Around[i].at - Around[j].at);
                     Around[i].at += push * 0.5f;
                     Around[j].at -= push * 0.5f;

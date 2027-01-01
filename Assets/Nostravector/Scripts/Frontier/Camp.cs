@@ -54,6 +54,9 @@ namespace Nostravector
         /// <summary>When something may be put down. The press that opened building is not the one that places.</summary>
         float placeable;
 
+        /// <summary>Where the player sits: which seat of which piece, and where they stood before, in the frame of its site.</summary>
+        (SiteView site, Placed piece, int which, Vector3 from)? sits;
+
         Belongings Bag => save.belongings;
         public bool SheetOpen => ui.Sheet.Open;
         public bool Building => builder.On;
@@ -66,7 +69,14 @@ namespace Nostravector
             builder = new Builder(planet, life, town, ore, save.belongings);
             player.town = town;
             player.ore = ore;
+            Ready_();
+        }
+
+        void Ready_()
+        {
             builder.Built += Built;
+            player.seat = () => Seat;
+            player.rises = Rise;
         }
 
         public Camp(Planet planet, PlanetLife life, Explorer player, FrontierView ui, ExpeditionSave save)
@@ -89,7 +99,41 @@ namespace Nostravector
                 public_.pieces.Add(new Placed { kind = "teleporter", text = s.name });
                 town.Adopt(public_);
             }
-            builder.Built += Built;
+            Ready_();
+        }
+
+        // ------------------------------------------------------------ sitting down
+
+        /// <summary>The middle of the seat the player sits on, and which way they look. Null while they stand.</summary>
+        public (Vector3 at, float yaw)? Seat
+        {
+            get
+            {
+                if (!(sits is (SiteView v, Placed p, int which, _))) return null;
+                if (!town.Sites.Contains(v) || !v.site.pieces.Contains(p)) { sits = null; return null; }
+                int i = 0;
+                foreach (var seat in Settlement.Seats(v, p)) if (i++ == which) return seat;
+                return null;
+            }
+        }
+
+        /// <summary>Where they have just got up to, for whoever moves the player. In the scene.</summary>
+        public Vector3? Stood;
+
+        /// <summary>Gets up. Where the player stands after that, in the scene.</summary>
+        public Vector3 Rise()
+        {
+            var back = sits is (SiteView v, _, _, Vector3 from) ? v.Scene(from) : player.at;
+            sits = null;
+            Stood = back;
+            return back;
+        }
+
+        void SitDown(SiteView v, Placed p)
+        {
+            if (!(town.FreeSeat(v, p, player.at) is (Vector3 at, _))) { ui.Gain("Somebody sits there already", false); return; }
+            int i = 0;
+            foreach (var seat in Settlement.Seats(v, p)) { if ((seat.at - at).sqrMagnitude < 1e-4f) { sits = (v, p, i, v.Local(player.at)); return; } i++; }
         }
 
         void Built(Placed piece, SiteView site, bool up)
@@ -134,6 +178,20 @@ namespace Nostravector
             get
             {
                 if (Driving) return Mathf.Abs(Rover.speed) < 1.2f ? "Leave the rover" : null;
+                if (Seat != null) return "Get up";
+                if (near.piece is Placed p && Pieces.Get(p.kind) is PieceKind kind)
+                {
+                    if (kind.seats != null) return "Sit down";
+                    if (Cozy.Next(p) is BuildStage next) return $"Build {next.name}: {Items.List(next.needs)}";
+                    if (p.kind == "vegetables")
+                    {
+                        bool glass = near.site.UnderGlass(p);
+                        string crop = Cozy.TintOf(p).name;
+                        return Cozy.Grown(p, DateTime.UtcNow, glass) >= 1f ? $"Pick the {crop}" : $"{char.ToUpperInvariant(crop[0])}{crop.Substring(1)}: ready in {Cozy.MinutesLeft(p, DateTime.UtcNow, glass)} min";
+                    }
+                    if (p.kind == "kitchen" || p.kind == "campfire" && !p.off) return "Cook";
+                    if (p.kind != "furnace" && Cozy.Switches(kind)) return kind.burns ? p.off ? "Light the fire" : "Put out the fire" : p.off ? "Switch on the light" : "Switch off the light";
+                }
                 if (near.piece != null)
                     return near.piece.kind switch
                     {
@@ -147,10 +205,18 @@ namespace Nostravector
         public void Use()
         {
             if (Driving) { Leave(); return; }
+            if (Seat != null) { player.Put(Rise(), player.heading); return; }
             if (near.piece == null) { if (beside != null) Enter(beside); else if (unset) SetUp(Pieces.Get("table")); return; }
             var (site, piece) = near;
+            var kind = Pieces.Get(piece.kind);
+            if (kind.seats != null) { SitDown(site, piece); return; }
+            if (Cozy.Next(piece) != null) { Further(site, piece); return; }
             switch (piece.kind)
             {
+                case "vegetables": Pick(site, piece); break;
+                case "kitchen": Cook(site, piece); break;
+                case "campfire" when !piece.off: Cook(site, piece); break;
+                case "campfire": case "hearth": case "lantern": case "streetlamp": case "strings": case "festoon": case "hanging": Switch(site, piece); break;
                 case "table": case "furnace": tab = 1; ShowTab(tab); break;
                 case "bed": Sleep?.Invoke(site, piece); break;
                 case "chest": Chest(piece); break;
@@ -158,6 +224,78 @@ namespace Nostravector
                 case "sign": Name(site, piece); break;
                 case "teleporter": Pads(piece); break;
             }
+        }
+
+        /// <summary>A lamp or a fire. A whole row of string lights goes on and off together.</summary>
+        void Switch(SiteView site, Placed piece)
+        {
+            piece.off = !piece.off;
+            if (piece.kind == "strings" || piece.kind == "festoon")
+                foreach (var p in site.site.pieces) if (p.kind == piece.kind && Mathf.Abs(p.y - piece.y) < 1f && new Vector2(p.x - piece.x, p.z - piece.z).magnitude < 16f) p.off = piece.off;
+            town.Refresh(site);
+            Sounded?.Invoke(built, 0.2f);
+            Changed?.Invoke();
+        }
+
+        /// <summary>Takes what has grown, and plants the same again.</summary>
+        void Pick(SiteView site, Placed bed)
+        {
+            var now = DateTime.UtcNow;
+            bool glass = site.UnderGlass(bed);
+            if (Cozy.Grown(bed, now, glass) < 1f) { ui.Gain($"Not ready yet: {Cozy.MinutesLeft(bed, now, glass)} more minutes{(glass ? "" : ". Under a glass roof it takes half as long")}", false); return; }
+            // All beds of the garden that are ready, so that nobody walks from one to the next
+            int beds = 0;
+            foreach (var p in site.site.pieces)
+            {
+                if (p.kind != "vegetables" || new Vector2(p.x - bed.x, p.z - bed.z).magnitude > 9f || Mathf.Abs(p.y - bed.y) > 1.5f || Cozy.Grown(p, now, site.UnderGlass(p)) < 1f) continue;
+                var (item, count) = Cozy.Crop(p);
+                Bag.Add(item, count);
+                ui.Gain($"+{count} {Items.Called(item)}  \u00b7  {Bag.Count(item)}");
+                p.since = now.Ticks;
+                beds++;
+            }
+            site.Ripen();
+            Earned?.Invoke(Levels.Craft * beds);
+            Sounded?.Invoke(built, 0.35f);
+            Changed?.Invoke();
+        }
+
+        /// <summary>The next stage of something large.</summary>
+        void Further(SiteView site, Placed piece)
+        {
+            var next = Cozy.Next(piece);
+            builder.Stores.Look(player.at);
+            if (!builder.Stores.Pay(next.needs)) { ui.Gain(builder.Stores.Lacks(next.needs), false); return; }
+            piece.stage++;
+            town.Redraw(site);
+            Sounded?.Invoke(built, 0.9f);
+            Earned?.Invoke(Levels.Gear);
+            bool whole = Cozy.Next(piece) == null;
+            string name = Pieces.Get(piece.kind).name;
+            if (whole) ui.Notice("IT IS FINISHED", name.ToUpperInvariant(), 5f);
+            else ui.Gain($"{name}: {next.name} is done. Next comes {Cozy.Next(piece).name}".Replace("s is done", "s are done"));
+            Made?.Invoke(piece.kind);
+            Changed?.Invoke();
+        }
+
+        void Cook(SiteView site, Placed piece)
+        {
+            builder.Stores.Look(player.at);
+            var page = new CraftPage { title = piece.kind == "kitchen" ? "KITCHEN" : "CAMPFIRE", foot = "Vegetables come out of the beds you plant. Eating warms your suit: choose it in the bag." };
+            if (piece.kind == "campfire") page.rows.Add(new CraftRow { label = "Put out the fire", note = "", about = "You can light it again at any time.", chosen = () => { ui.CloseSheet(); Switch(site, piece); } });
+            page.rows.Add(new CraftRow { heading = true, label = Items.Kitchen.ToUpperInvariant() });
+            foreach (var r in Items.Recipes)
+            {
+                if (r.bench != Bench.Kitchen) continue;
+                bool paid = builder.Stores.Has(r.needs);
+                page.rows.Add(new CraftRow
+                {
+                    item = r.makes, label = Items.Name(r.makes), note = Items.List(r.needs), dim = !paid,
+                    about = $"{Items.Get(r.makes).about}\n\nGives your suit back {Items.Warms(r.makes):0}%.\n\n{(paid ? "Choose it to cook it." : "Missing: " + builder.Stores.Missing(r.needs) + ".")}\n\nIn your bag: {Bag.Count(r.makes)}",
+                    chosen = () => { Make(r); Cook(site, piece); }
+                });
+            }
+            ui.Sheet.Show(page);
         }
 
         public void Tick(float dt, bool free, IEnumerable<Vector3> people)
@@ -168,7 +306,9 @@ namespace Nostravector
             town.Tick(player.at, dt);
             ore.Tick(player.at, dt);
             foreach (var r in town.Rovers) if (r != Rover && r.gameObject.activeSelf && Mathf.Abs(r.speed) > 0.01f) r.Tick(Vector2.zero, false, dt);
-            bool can = free && !Driving && !Building && !player.airborne && !player.swimming;
+            // A fire warms whoever is near, and holds its own against most storms.
+            if (!Driving && Bag.heat < Belongings.FullHeat && town.Hearth(player.at, 3.6f) != null) Bag.heat = Mathf.Min(Belongings.FullHeat, Bag.heat + 2.5f * dt);
+            bool can = free && !Driving && !Building && !player.airborne && !player.swimming && Seat == null;
             near = can ? town.Usable(player.at, player.heading) : default;
             beside = can && near.piece == null ? town.NearestRover(player.at, 3.1f) : null;
             unset = can && Waiting;
@@ -301,6 +441,7 @@ namespace Nostravector
             if (Building && kind == null) { builder.Close(); return; }
             if (Driving) return;
             if (planet.Closed is string no) { ui.Gain(no, false); return; }
+            if (Seat != null) player.Put(Rise(), player.heading);
             ui.CloseSheet();
             placeable = Time.unscaledTime + 0.3f;
             builder.Open(kind ?? (Waiting ? Pieces.Get("table") : null));
@@ -319,6 +460,8 @@ namespace Nostravector
         bool Waiting => Bag.Count("table") > 0 && !town.Works.sites.Exists(s => s.pieces.Exists(p => p.kind == "table"));
 
         public void Place() { if (Time.unscaledTime >= placeable && !builder.Place()) ui.PlanSays(builder.Why); }
+        public void Undo() { string why = builder.Undo(); if (why != null) ui.PlanSays(why); else Sounded?.Invoke(built, 0.3f); }
+        public void Copy() { string why = builder.Copy(); if (why != null) ui.PlanSays(why); }
         public void Dismantle() { string why = builder.Dismantle(); if (why != null) ui.PlanSays(why); }
 
         // ------------------------------------------------------------ the sheet
@@ -356,7 +499,8 @@ namespace Nostravector
         /// <summary>The bag, open at one of its pages.</summary>
         public void Opens(int which) { tab = which; ShowTab(which); }
 
-        bool At(Bench bench) => bench == Bench.Hands || Beside?.Invoke() == true || town.Usable(player.at, player.heading).piece?.kind == (bench == Bench.Table ? "table" : "furnace") || Reach(bench == Bench.Table ? "table" : "furnace");
+        bool At(Bench bench) => bench == Bench.Hands || bench == Bench.Kitchen && (Reach("kitchen") || town.Hearth(player.at, 4.5f)?.piece.kind == "campfire") || Beside?.Invoke() == true || bench != Bench.Kitchen && Worked(bench);
+        bool Worked(Bench bench) => town.Usable(player.at, player.heading).piece?.kind == (bench == Bench.Table ? "table" : "furnace") || Reach(bench == Bench.Table ? "table" : "furnace");
 
         /// <summary>One stands within a few steps, whichever way they face.</summary>
         bool Reach(string kind)
@@ -385,6 +529,11 @@ namespace Nostravector
                 {
                     row.about += "\n\nChoose it to use it.";
                     row.chosen = () => { bool did = Bag.Recharge(); ui.Gain(did ? $"Suit protection at {Bag.heat:0}%" : "Your suit is full", did); if (did) { Sounded?.Invoke(built, 0.35f); Changed?.Invoke(); } ShowTab(0); };
+                }
+                else if (Items.Warms(s.id) > 0f)
+                {
+                    row.about += $"\n\nChoose it to eat it. It gives your suit back {Items.Warms(s.id):0}%.";
+                    row.chosen = () => { bool did = Bag.Eat(s.id); ui.Gain(did ? $"That was good. Suit protection at {Bag.heat:0}%" : "Your suit is full. Keep it for later", did); if (did) { Sounded?.Invoke(built, 0.25f); Changed?.Invoke(); } ShowTab(0); };
                 }
                 else if (kind != null)
                 {
@@ -439,15 +588,16 @@ namespace Nostravector
         void FillRecipes(CraftPage page, Sort sort)
         {
             bool table = At(Bench.Table), furnace = At(Bench.Furnace);
+            builder.Stores.Look(player.at);
             if (sort == Sort.Things) page.foot = table ? "The crafting table is in reach." : "Most things need a crafting table within a few steps. The table itself can be made anywhere.";
             string group = null;
             foreach (var r in Items.Recipes)
             {
                 if (SortOf(r.makes) != sort) continue;
                 if (group != r.group) page.rows.Add(new CraftRow { heading = true, label = (group = r.group).ToUpperInvariant() });
-                bool bench = r.bench == Bench.Hands || (r.bench == Bench.Table ? table : furnace), paid = Bag.Has(r.needs);
+                bool bench = r.bench == Bench.Hands || (r.bench == Bench.Table ? table : r.bench == Bench.Furnace ? furnace : At(Bench.Kitchen)), paid = builder.Stores.Has(r.needs);
                 var item = Items.Get(r.makes);
-                string missing = r.elsewhere && !paid ? "Carax ore is only found on Carax." : !paid ? "Missing: " + Bag.Missing(r.needs) + "." : !bench ? r.bench == Bench.Table ? "Stand by a crafting table." : "Stand by a furnace." : "Choose it to make it.";
+                string missing = r.elsewhere && !paid ? "Carax ore is only found on Carax." : !paid ? "Missing: " + builder.Stores.Missing(r.needs) + "." : !bench ? $"Stand by {Items.Place(r.bench)}." : "Choose it to make it.";
                 page.rows.Add(new CraftRow
                 {
                     item = r.makes, label = r.count > 1 ? $"{item.name} \u00d7 {r.count}" : item.name, note = Items.List(r.needs), dim = !paid || !bench,
@@ -459,8 +609,8 @@ namespace Nostravector
 
         void Make(Recipe r)
         {
-            if (!At(r.bench)) { ui.Gain(r.bench == Bench.Table ? "You need a crafting table beside you" : "You need a furnace beside you", false); return; }
-            if (!Bag.Pay(r.needs)) { ui.Gain(r.elsewhere ? "Carax ore is only found on Carax" : "Missing: " + Bag.Missing(r.needs), false); return; }
+            if (!At(r.bench)) { ui.Gain($"You need {Items.Place(r.bench)} beside you", false); return; }
+            if (!builder.Stores.Pay(r.needs)) { ui.Gain(r.elsewhere ? "Carax ore is only found on Carax" : "Missing: " + builder.Stores.Missing(r.needs), false); return; }
             Bag.Add(r.makes, r.count);
             Sounded?.Invoke(built, 0.55f);
             ui.Gain($"+{r.count} {Items.Called(r.makes)}");
@@ -503,21 +653,29 @@ namespace Nostravector
 
         void FillPieces(CraftPage page)
         {
-            page.foot = "Everything lines up with the first floor. Taking a piece down gives all of it back.";
-            page.rows.Add(new CraftRow { heading = true, label = "BUILDING" });
+            page.foot = "Taking a piece down gives all of it back. What lies in your chests within thirty metres counts as well.";
+            var stores = builder.Stores;
+            stores.Look(player.at);
+            string group = null;
             foreach (var k in Pieces.All)
             {
-                if (!k.Building) continue;
-                page.rows.Add(new CraftRow { label = k.name, note = $"{k.cost} of any wall material", about = k.about + "\n\nMaterials: " + string.Join(", ", Items.Walls.Select(m => $"{m.name.ToLowerInvariant()} ({Bag.Count(m.item)} {Items.Called(m.item)})")) + ".", chosen = () => ToggleBuilding(k) });
+                if (k.Bagged && Bag.Count(k.id) == 0) continue;
+                if (group != k.group) page.rows.Add(new CraftRow { heading = true, label = (group = k.group).ToUpperInvariant() });
+                if (k.Bagged) { page.rows.Add(new CraftRow { item = k.id, label = k.name, note = "\u00d7 " + Bag.Count(k.id), about = Items.Get(k.id).about, chosen = () => ToggleBuilding(k) }); continue; }
+                if (k.Building)
+                {
+                    page.rows.Add(new CraftRow { label = k.name, note = $"{k.cost} of any wall material", about = k.about + "\n\nMaterials: " + string.Join(", ", Items.Walls.Select(m => $"{m.name.ToLowerInvariant()} ({stores.Count(m.item)} {Items.Called(m.item)})")) + ".", chosen = () => ToggleBuilding(k) });
+                    continue;
+                }
+                var first = k.stages != null ? k.stages[0].needs : k.needs;
+                string about = k.about;
+                if (k.stages != null) about += "\n\n" + string.Join("\n", k.stages.Select((s, i) => $"{i + 1}. {char.ToUpperInvariant(s.name[0])}{s.name.Substring(1)}: {Items.List(s.needs)}"));
+                if (k.tints != null) about += $"\n\nComes in {string.Join(", ", k.tints.Select(t => t.name))}.";
+                about += stores.Has(first) ? "\n\nYou have: " + string.Join(", ", first.Select(n => $"{stores.Count(n.item)} {Items.Called(n.item)}")) + "." : $"\n\n{stores.Lacks(first)}.";
+                page.rows.Add(new CraftRow { label = k.name, note = Items.List(first), dim = !stores.Has(first), about = about, chosen = () => ToggleBuilding(k) });
             }
-            bool any = false;
-            foreach (var k in Pieces.All)
-            {
-                if (k.Building || Bag.Count(k.id) == 0) continue;
-                if (!any) page.rows.Add(new CraftRow { heading = true, label = "IN YOUR BAG" });
-                any = true;
-                page.rows.Add(new CraftRow { item = k.id, label = k.name, note = "\u00d7 " + Bag.Count(k.id), about = Items.Get(k.id).about, chosen = () => ToggleBuilding(k) });
-            }
+            page.rows.Add(new CraftRow { heading = true, label = "CHANGED YOUR MIND?" });
+            page.rows.Add(new CraftRow { label = "Take back the last piece", note = "", about = "Takes down whatever you put up last, and then the one before it. Everything goes back into your bag.", chosen = () => { string why = builder.Undo(); ui.Gain(why ?? "Taken back", why == null); ShowTab(tab); } });
             Hands?.Invoke(page);
         }
 

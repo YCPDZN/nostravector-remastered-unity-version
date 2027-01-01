@@ -14,6 +14,7 @@ namespace Nostravector
         public static void Under(Transform parent, Pen pen, string name, bool shadows = true)
         {
             if (!pen.solid.Empty) Mesh(parent, pen.solid.Make(name), Resources.Load<Material>("Planet/Gear"), name, shadows);
+            if (!pen.glass.Empty) Mesh(parent, pen.glass.Make(name + " glass"), Resources.Load<Material>("Crafting/Glass"), name + " glass", false);
             foreach (var pair in pen.glows) if (!pair.Value.Empty) Mesh(parent, pair.Value.Make(name + " light"), Lamp(pair.Key), name + " light", false);
         }
 

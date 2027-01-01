@@ -16,6 +16,14 @@ namespace Nostravector
         public List<Stack> holds = new List<Stack>();
         /// <summary>What a mannequin wears.</summary>
         public List<string> worn = new List<string>();
+        /// <summary>How far something large has come. 0 for its first stage.</summary>
+        public int stage;
+        /// <summary>When something that grows was planted, by the real clock.</summary>
+        public long since;
+        /// <summary>A lamp or a fire that somebody has put out.</summary>
+        public bool off;
+        /// <summary>For a sloping roof and what belongs to it: where it sits in its row. Worked out again every time.</summary>
+        [NonSerialized] public Pitch pitch;
     }
 
     /// <summary>A place somebody builds on: a grid of three metres laid flat on the planet.</summary>

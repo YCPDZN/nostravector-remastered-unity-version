@@ -47,4 +47,4 @@ In this folder, with .NET 8:
 
 `bastion course`, `old`, `road`, `sworn`, `malia`, `boss 2` to `boss 5`, `orion`, `home` or `preview`: the siege of Carax, from the map to the city. `look.py` draws it as `tower-<0 to 5>-<metres in>-<turn>-<tilt>`.
 
-`cozy <folder>`: a house out of today's pieces, each of them held against the rules in `Builder.cs`, and the same house with pieces that are only proposed (roofs, garden, furniture, a fountain, a gate): `Cozy3.cs`. Nothing of the second is in the game. `node cozy.js <folder> <three from npm> house-out cozy-out cozy-in cozy-garden cozy-side` draws them.
+`cozy <folder>`: a plain house and the home of `ShowHome.cs`, each piece of them held against the rules in `Builder.cs`: `Cozy3.cs`. `node cozy.js <folder> <three from npm> house-out cozy-out cozy-in cozy-garden cozy-side cozy-room` draws them, with three.js and not with Unity. `garden`: what one can do with a home, with the keys: groups, copying and taking back, sitting, picking, cooking, lamps, chests that pay, stages, and residents by the fire (`Garden3.cs`).

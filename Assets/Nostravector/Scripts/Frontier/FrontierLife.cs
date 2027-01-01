@@ -88,6 +88,8 @@ namespace Nostravector
 
             crowd.Present = Present;
             crowd.Solid = p => camp.town.Around(p);
+            crowd.Fire = p => tale.Storm > 0.3f ? null : camp.town.Evening(p, 24f);
+            crowd.Route = camp.town.Through;
             crowd.PlayerInScene = Flat(player.at);
             crowd.Begin(catalog, (x, z) => { float h = planet.Height(x, z); return Mathf.Max(h, camp.town.Top(x, z, h + 0.6f)); }, speech, rich ? 6 : 3);
             folk = new Folk(planet, camp.town, catalog, crowd, (x, z) => { float h = planet.Height(x, z); return Mathf.Max(h, camp.town.Top(x, z, h + 0.6f)); });
@@ -145,9 +147,12 @@ namespace Nostravector
             if (keys.piece != 0) camp.builder.Turn(keys.piece);
             if (keys.matter != 0) camp.builder.TurnMatter(keys.matter);
             if (keys.rotate) camp.builder.Rotate();
+            if (keys.tune) camp.builder.TurnGroup();
+            if (keys.look) camp.Copy();
             camp.builder.Tick(view.transform.position, view.transform.forward, player.at, orbit);
             if (keys.attack || keys.use) camp.Place();
             else if (keys.remove) camp.Dismantle();
+            else if (keys.arms) camp.Undo();
         }
 
         void Drive(Keys keys, float dt)

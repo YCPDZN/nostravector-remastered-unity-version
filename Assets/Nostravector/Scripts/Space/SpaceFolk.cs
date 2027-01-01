@@ -76,6 +76,8 @@ namespace Nostravector
             crowd.Post = a => decks != null && HandOf(a.who) is Hand h ? h.does == Hand.Does.Stays ? h.place.spots[h.spot].face : a.yaw : Known(a)?.post;
             crowd.Led = Strolls;
             crowd.Solid = p => Clear(p, true);
+            crowd.Fire = p => haunt?.town == null || Braving || doing != Doing.Ashore ? null : haunt.town.Evening(p, 24f);
+            crowd.Route = (from, to) => haunt?.town == null || doing != Doing.Ashore ? to : haunt.town.Through(from, to);
             crowd.Open = p => (Clear(p, true) - p).sqrMagnitude < 0.01f;
             crowd.Beamed = (a, here) => { if (decks == null && Time.time - metAt > 6f) Beam.Flash(a.actor.ground); };
             crowd.Dressed = a => { if (Known(a)?.cape == true) a.actor.Body.WearCape(true); };

@@ -31,11 +31,13 @@ namespace Nostravector
         public readonly Layer solid = new Layer();
         /// <summary>By the colour they shine in.</summary>
         public readonly Dictionary<Color32, Layer> glows = new Dictionary<Color32, Layer>();
+        /// <summary>Panes that can be seen through, from both sides.</summary>
+        public readonly Layer glass = new Layer();
 
         /// <summary>Lets go of everything drawn so far.</summary>
         public void Clear()
         {
-            foreach (var l in new List<Layer>(glows.Values) { solid }) { l.points.Clear(); l.points.TrimExcess(); l.normals.Clear(); l.normals.TrimExcess(); l.colours.Clear(); l.colours.TrimExcess(); l.triangles.Clear(); l.triangles.TrimExcess(); }
+            foreach (var l in new List<Layer>(glows.Values) { solid, glass }) { l.points.Clear(); l.points.TrimExcess(); l.normals.Clear(); l.normals.TrimExcess(); l.colours.Clear(); l.colours.TrimExcess(); l.triangles.Clear(); l.triangles.TrimExcess(); }
             glows.Clear();
         }
 
@@ -93,6 +95,13 @@ namespace Nostravector
             var key = new Color32((byte)(Mathf.Clamp01(c.r) * 255f), (byte)(Mathf.Clamp01(c.g) * 255f), (byte)(Mathf.Clamp01(c.b) * 255f), 255);
             if (!glows.TryGetValue(key, out into)) glows[key] = into = new Layer();
             colour = key;
+            return this;
+        }
+
+        public Pen Glass()
+        {
+            into = glass;
+            colour = new Color32(255, 255, 255, 255);
             return this;
         }
 

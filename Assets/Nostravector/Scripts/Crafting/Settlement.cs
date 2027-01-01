@@ -9,6 +9,10 @@ namespace Nostravector
     public class SiteView
     {
         class Swinging { public Placed piece; public Transform leaf; public float open; }
+        /// <summary>Twelve metres of it, drawn as one. Only those in which something changed are drawn again.</summary>
+        class Part { public Transform root; public ulong sign; public readonly List<Placed> pieces = new List<Placed>(); }
+        class Turning { public Transform part; public Vector3 axis; public float speed; }
+        class Bed { public Placed piece; public Transform crop; public int stage; }
 
         public readonly Site site;
         public readonly Transform root;
@@ -19,9 +23,16 @@ namespace Nostravector
         public bool Drawn { get; private set; }
 
         readonly List<Block> blocks = new List<Block>();
+        /// <summary>Whose block it is, one for one.</summary>
+        readonly List<Placed> owners = new List<Placed>();
         readonly Dictionary<(int, int), List<int>> buckets = new Dictionary<(int, int), List<int>>();
         readonly HashSet<(int, int, int)> floors = new HashSet<(int, int, int)>(), covers = new HashSet<(int, int, int)>(), sides = new HashSet<(int, int, int)>();
+        /// <summary>The sloping roofs, by the cell and storey they lie on.</summary>
+        readonly Dictionary<(int, int, int), Placed> slopes = new Dictionary<(int, int, int), Placed>();
         readonly List<Swinging> doors = new List<Swinging>();
+        readonly Dictionary<(int, int), Part> parts = new Dictionary<(int, int), Part>();
+        readonly List<Turning> wheels = new List<Turning>();
+        readonly List<Bed> beds = new List<Bed>();
         Vector3 right, forward, up = Vector3.up;
         double size = Terra.Radius;
         bool stale = true, leans;
@@ -84,12 +95,27 @@ namespace Nostravector
 
         void Count()
         {
-            blocks.Clear(); buckets.Clear(); floors.Clear(); covers.Clear(); sides.Clear();
+            blocks.Clear(); owners.Clear(); buckets.Clear(); floors.Clear(); covers.Clear(); sides.Clear(); slopes.Clear();
             reach = 2f;
+            foreach (var p in site.pieces)
+            {
+                var kind = Pieces.Get(p.kind);
+                if (kind == null) continue;
+                int level = Near(p.y, Pieces.Storey);
+                if (kind.snap == Snap.Cell && p.kind != "stairs")
+                {
+                    var cell = (Near(p.x, Pieces.Cell), Near(p.z, Pieces.Cell), level);
+                    if (kind.pitched) slopes[cell] = p; else floors.Add(cell);
+                    covers.Add((cell.Item1, cell.Item2, level - 1));
+                }
+                else if (kind.closes) sides.Add((Near(p.x, 1.5f), Near(p.z, 1.5f), level));
+            }
+            foreach (var p in site.pieces) Fit(p);
             foreach (var p in site.pieces)
             {
                 int first = blocks.Count;
                 Pieces.Blocks(p, blocks);
+                while (owners.Count < blocks.Count) owners.Add(p);
                 for (int i = first; i < blocks.Count; i++)
                 {
                     var b = blocks[i];
@@ -100,18 +126,51 @@ namespace Nostravector
                             list.Add(i);
                         }
                 }
-                reach = Mathf.Max(reach, new Vector2(p.x, p.z).magnitude + 3f);
-                var kind = Pieces.Get(p.kind);
-                if (kind == null) continue;
-                int level = Near(p.y, Pieces.Storey);
-                if (kind.snap == Snap.Cell && p.kind != "stairs")
-                {
-                    var cell = (Near(p.x, Pieces.Cell), Near(p.z, Pieces.Cell), level);
-                    floors.Add(cell);
-                    covers.Add((cell.Item1, cell.Item2, level - 1));
-                }
-                else if (kind.closes) sides.Add((Near(p.x, 1.5f), Near(p.z, 1.5f), level));
+                reach = Mathf.Max(reach, new Vector2(p.x, p.z).magnitude + 4f);
             }
+        }
+
+        /// <summary>Works out where a sloping roof sits in its row, how high a chimney has to go and how long the cord of a lamp is. Also for one that does not stand here yet.</summary>
+        public void Fit(Placed p)
+        {
+            var kind = Pieces.Get(p.kind);
+            if (kind == null || !kind.pitched && kind.hang != Hang.Roof && kind.hang != Hang.Ceiling) return;
+            int x = Near(p.x, Pieces.Cell), z = Near(p.z, Pieces.Cell), level = kind.hang == Hang.Ceiling ? Near(p.y + 0.2f, Pieces.Storey) : Near(p.y, Pieces.Storey);
+            if (kind.pitched) { p.pitch = Pitch.Of(p, x, z, (i, k) => SlopeAt(i, k, level), (i, k) => HasFloor(i, k, level)); return; }
+            var slope = SlopeAt(x, z, level);
+            p.pitch = default;
+            if (slope == null) { p.pitch.top = kind.hang == Hang.Roof ? 1.4f : 0f; return; }
+            // It may be asked for before the roof has been fitted itself.
+            var row = Pitch.Of(slope, x, z, (i, k) => SlopeAt(i, k, level), (i, k) => HasFloor(i, k, level));
+            float dx = p.x - x * Pieces.Cell, dz = p.z - z * Pieces.Cell, surface = row.High(row.Along((Pieces.Quarter(slope.turn) & 1) == 1 ? dx : dz));
+            if (kind.hang == Hang.Roof) p.pitch.top = Mathf.Max(0.9f, Mathf.Min(row.Ridge + 0.55f, surface + 4.5f));
+            else if (!HasFloor(x, z, level)) p.pitch.top = Mathf.Max(0f, surface + 0.06f);
+        }
+
+        public Placed SlopeAt(int x, int z, int level) => slopes.TryGetValue((x, z, level), out var p) ? p : null;
+        /// <summary>Whether there is any floor to line up with.</summary>
+        public bool Gridded => floors.Count > 0;
+
+        /// <summary>The floor under somebody that is not above the limit, in the scene. Minus infinity for none.</summary>
+        public float FloorUnder(Vector3 scene, float limit)
+        {
+            var p = Local(scene);
+            int x = Near(p.x, Pieces.Cell), z = Near(p.z, Pieces.Cell);
+            for (int level = Mathf.FloorToInt((limit - at.y) / Pieces.Storey + 0.01f); level >= 0; level--)
+                if (floors.Contains((x, z, level))) return Scene(new Vector3(p.x, level * Pieces.Storey, p.z)).y;
+            return float.NegativeInfinity;
+        }
+
+        /// <summary>Under glass, where things grow twice as fast.</summary>
+        public bool UnderGlass(Placed p)
+        {
+            int x = Near(p.x, Pieces.Cell), z = Near(p.z, Pieces.Cell);
+            for (int level = Level(p.y) + 1; level < 6; level++)
+            {
+                if (HasFloor(x, z, level)) return false;
+                if (SlopeAt(x, z, level) is Placed roof) return Pieces.Get(roof.kind).glass;
+            }
+            return false;
         }
 
         // ------------------------------------------------------------ solid
@@ -192,7 +251,8 @@ namespace Nostravector
             return best;
         }
 
-        public bool Holds(Vector3 scene, float room)
+        /// <param name="but">Pieces that do not count.</param>
+        public bool Holds(Vector3 scene, float room, Predicate<Placed> but = null)
         {
             var p = Local(scene);
             var near = Bucket(p);
@@ -200,6 +260,7 @@ namespace Nostravector
             foreach (int i in near)
             {
                 var b = blocks[i];
+                if (but != null && but(owners[i])) continue;
                 if (p.x > b.x0 - room && p.x < b.x1 + room && p.z > b.z0 - room && p.z < b.z1 + room && p.y > b.y0 - room && p.y < b.TopAt(p.x, p.z) + room) return true;
             }
             return false;
@@ -214,16 +275,18 @@ namespace Nostravector
             var own = new List<Block>();
             foreach (var piece in site.pieces)
             {
-                if (Mathf.Abs(piece.x - p.x) > 3f || Mathf.Abs(piece.z - p.z) > 3f) continue;
+                if (Mathf.Abs(piece.x - p.x) > 4f || Mathf.Abs(piece.z - p.z) > 4f) continue;
+                var kind = Pieces.Get(piece.kind);
+                if (kind == null) continue;
                 own.Clear();
                 Pieces.Blocks(piece, own);
-                if (own.Count == 0) own.Add(new Block { x0 = piece.x - 0.15f, x1 = piece.x + 0.15f, y0 = piece.y, y1 = piece.y + 0.45f, z0 = piece.z - 0.15f, z1 = piece.z + 0.15f });
-                bool flat = Pieces.Get(piece.kind)?.snap == Snap.Cell && piece.kind != "stairs";
+                if (own.Count == 0) own.Add(Cozy.Outline(piece, kind));
+                float last = kind.snap == Snap.Cell && piece.kind != "stairs" ? 1f : kind.flat ? 0.5f : 0f;
                 foreach (var b in own)
                 {
                     float off = Mathf.Max(Mathf.Max(b.x0 - p.x, p.x - b.x1), Mathf.Max(Mathf.Max(b.y0 - p.y, p.y - b.TopAt(p.x, p.z)), Mathf.Max(b.z0 - p.z, p.z - b.z1)));
                     if (off > room) continue;
-                    off += flat ? 1f : 0f;
+                    off += last;
                     if (off < closest) { closest = off; best = piece; }
                 }
             }
@@ -239,6 +302,9 @@ namespace Nostravector
             {
                 float dx = piece.x - p.x, dz = piece.z - p.z, room = piece.kind == "teleporter" ? 1.9f : 0.9f;
                 if (dx * dx + dz * dz < room * room && Mathf.Abs(piece.y - p.y) < 2f) return true;
+                if (dx * dx + dz * dz > 20f || !(Pieces.Get(piece.kind) is PieceKind kind) || kind.snap != Snap.Free || kind.hang != Hang.No || Mathf.Abs(piece.y - p.y) > 2f) continue;
+                float a = piece.turn * Mathf.Deg2Rad, along = dx * Mathf.Cos(a) - dz * Mathf.Sin(a), aside = dx * Mathf.Sin(a) + dz * Mathf.Cos(a);
+                if (Mathf.Abs(along) < kind.room.x + 0.25f && Mathf.Abs(aside) < kind.room.y + 0.25f) return true;
             }
             return false;
         }
@@ -300,14 +366,42 @@ namespace Nostravector
             root.gameObject.SetActive(on);
             if (!on || !stale) return;
             stale = false;
-            Shown.Strip(root);
-            foreach (var d in doors) UnityEngine.Object.Destroy(d.leaf.gameObject);
-            doors.Clear();
-            var pen = new Pen();
+            foreach (var part in parts.Values) part.pieces.Clear();
             foreach (var p in site.pieces)
             {
-                Pieces.Draw(pen, p);
-                if (p.kind == "mannequin") Armoury.OnFigure(pen, p);
+                var where = (Mathf.FloorToInt(p.x / 12f + 0.5f), Mathf.FloorToInt(p.z / 12f + 0.5f));
+                if (!parts.TryGetValue(where, out var part)) parts[where] = part = new Part();
+                part.pieces.Add(p);
+            }
+            foreach (var part in parts.Values)
+            {
+                ulong sign = Sign(part.pieces);
+                if (part.root != null && part.sign == sign) continue;
+                part.sign = sign;
+                if (part.root == null) { part.root = new GameObject("Part").transform; part.root.gameObject.layer = root.gameObject.layer; part.root.SetParent(root, false); }
+                Shown.Strip(part.root);
+                if (part.pieces.Count == 0) continue;
+                var pen = new Pen();
+                foreach (var p in part.pieces) { Pieces.Draw(pen, p); if (p.kind == "mannequin") Armoury.OnFigure(pen, p); }
+                Shown.Under(part.root, pen, "Site");
+            }
+            foreach (var d in doors) UnityEngine.Object.Destroy(d.leaf.gameObject);
+            foreach (var w in wheels) UnityEngine.Object.Destroy(w.part.gameObject);
+            foreach (var b in beds) UnityEngine.Object.Destroy(b.crop.gameObject);
+            doors.Clear(); wheels.Clear(); beds.Clear();
+            foreach (var p in site.pieces)
+            {
+                if (p.kind == "vegetables") beds.Add(new Bed { piece = p, crop = Holder("Crop", p), stage = -1 });
+                if (p.kind == "spheres")
+                    foreach (var t in CozyShapes.Turning(p))
+                    {
+                        var own_ = new Pen();
+                        t.draw(own_);
+                        var hub = Holder("Ring", p);
+                        hub.localPosition += hub.localRotation * t.at;
+                        Shown.Under(hub, own_, "Ring");
+                        wheels.Add(new Turning { part = hub, axis = t.axis, speed = t.speed });
+                    }
                 if (p.kind != "door") continue;
                 var leaf = new GameObject("Door").transform;
                 leaf.SetParent(root, false);
@@ -319,8 +413,56 @@ namespace Nostravector
                 Shown.Under(leaf, own, "Leaf");
                 doors.Add(new Swinging { piece = p, leaf = leaf });
             }
-            Shown.Under(root, pen, "Site");
+            Ripen();
         }
+
+        Transform Holder(string name, Placed p)
+        {
+            var t = new GameObject(name).transform;
+            t.gameObject.layer = root.gameObject.layer;
+            t.SetParent(root, false);
+            t.localPosition = new Vector3(p.x, p.y, p.z);
+            t.localRotation = Quaternion.Euler(0f, p.turn, 0f);
+            return t;
+        }
+
+        /// <summary>A number that is another one when anything about these pieces looks different.</summary>
+        static ulong Sign(List<Placed> pieces)
+        {
+            ulong h = 14695981039346656037UL;
+            void One(int v) { h = unchecked((h ^ (uint)v) * 1099511628211UL); }
+            void Word(string s) { if (s != null) foreach (char c in s) One(c); One(-1); }
+            void Size(float v) => One(Mathf.RoundToInt(v * 1000f));
+            foreach (var p in pieces)
+            {
+                Word(p.kind); Word(p.matter); Word(p.text); Size(p.x); Size(p.y); Size(p.z); Size(p.turn); One(p.stage); One(p.off ? 1 : 0);
+                foreach (string w in p.worn) Word(w);
+                var t = p.pitch;
+                One(t.at); One(t.of); Size(t.top);
+                One((t.openLow ? 1 : 0) | (t.openHigh ? 2 : 0) | (t.openLeft ? 4 : 0) | (t.openRight ? 8 : 0) | (t.gableLeft ? 16 : 0) | (t.gableRight ? 32 : 0));
+            }
+            return h;
+        }
+
+        /// <summary>Draws again what has grown since.</summary>
+        public void Ripen()
+        {
+            if (beds.Count == 0) return;
+            var now = DateTime.UtcNow;
+            foreach (var b in beds)
+            {
+                int stage = Mathf.FloorToInt(Cozy.Grown(b.piece, now, UnderGlass(b.piece)) * Cozy.Ripe + 0.0001f);
+                if (stage == b.stage) continue;
+                b.stage = stage;
+                Shown.Strip(b.crop);
+                var pen = new Pen();
+                CozyShapes.Crop(pen, Cozy.TintOf(b.piece).id, stage);
+                Shown.Under(b.crop, pen, "Crop");
+            }
+        }
+
+        /// <summary>Whatever never stands still.</summary>
+        public void Spin(float dt) { foreach (var w in wheels) w.part.localRotation *= Quaternion.AngleAxis(w.speed * dt, w.axis); }
 
         /// <summary>Doors open to whoever comes near.</summary>
         public void Swing(List<Vector3> people, float dt)
@@ -360,10 +502,18 @@ namespace Nostravector
         Planet planet;
         PlanetLife life;
         readonly List<SiteView> near = new List<SiteView>();
-        readonly Light[] lamps = new Light[4];
-        readonly List<(Vector3 at, bool fire, float far, Color colour)> fires = new List<(Vector3, bool, float, Color)>();
+        struct Fire { public Vector3 at; public Color colour; public float power, range, far; public bool flickers; }
+        /// <summary>People are lit by lamps of the engine, which allows only a few of them. Houses and the ground get theirs from NVWorld.hlsl, where there is room for more.</summary>
+        readonly Light[] lamps = new Light[6];
+        const int Most = 12;
+        static readonly int LampsAt = Shader.PropertyToID("_NVLights"), LampsColour = Shader.PropertyToID("_NVLightColours"), LampsCount = Shader.PropertyToID("_NVLightCount");
+        readonly Vector4[] lampsAt = new Vector4[Most], lampsColour = new Vector4[Most];
+        readonly List<Fire> fires = new List<Fire>();
         readonly List<(Vector3 at, Color colour, float far)> lit = new List<(Vector3, Color, float)>();
-        float lookAgain;
+        float lookAgain, edge = Shines;
+        /// <summary>Lamps further away than this are only bright spots.</summary>
+        const float Shines = 70f;
+        static int Lamps => Application.isMobilePlatform ? 5 : Most;
 
         public static Settlement Begin(Planet planet, PlanetLife life, Works works) => Begin(planet, life, works, true);
         /// <summary>On another world. There are no cities, no wonders and no ferry there.</summary>
@@ -464,48 +614,173 @@ namespace Nostravector
                     v.Show(close);
                     if (close) near.Add(v);
                 }
+                foreach (var v in near) v.Ripen();
                 foreach (var r in Rovers) r.gameObject.SetActive((r.at - player).sqrMagnitude < 700f * 700f);
                 Kindle(player);
             }
-            foreach (var v in near) if ((v.at - player).sqrMagnitude < 6400f + v.reach * v.reach) v.Swing(People, dt);
-            for (int i = 0; i < lamps.Length; i++)
-                if (lamps[i].enabled) lamps[i].intensity = (i < fires.Count && fires[i].fire ? 2.6f : 2.1f) * (1f + 0.06f * Mathf.Sin(Time.time * 11f + i * 2f) + 0.04f * Mathf.Sin(Time.time * 23f + i));
+            foreach (var v in near) if ((v.at - player).sqrMagnitude < 6400f + v.reach * v.reach) { v.Swing(People, dt); v.Spin(dt); }
+            Burn(player);
         }
+
+        /// <summary>A glow changes a little all the time, and fades towards the distance from which on there are too many of them.</summary>
+        void Burn(Vector3 player)
+        {
+            int count = Mathf.Min(fires.Count, Lamps);
+            for (int i = 0; i < Mathf.Max(count, lamps.Length); i++)
+            {
+                if (i >= count) { if (i < lamps.Length) lamps[i].enabled = false; continue; }
+                var f = fires[i];
+                float fade = Mathf.Clamp01((edge - (f.at - player).magnitude) / (edge * 0.25f));
+                float power = f.power * fade * (f.flickers ? 1f + 0.06f * Mathf.Sin(Time.time * 11f + f.at.x * 2f) + 0.04f * Mathf.Sin(Time.time * 23f + f.at.z) : 1f);
+                var c = f.colour.linear * power;
+                lampsAt[i] = new Vector4(f.at.x, f.at.y, f.at.z, f.range);
+                lampsColour[i] = new Vector4(c.r, c.g, c.b, 0f);
+                if (i >= lamps.Length) continue;
+                lamps[i].enabled = fade > 0f;
+                lamps[i].transform.position = f.at;
+                lamps[i].color = f.colour;
+                lamps[i].range = f.range;
+                lamps[i].intensity = power;
+            }
+            Shader.SetGlobalFloat(LampsCount, count);
+            if (count == 0) return;
+            Shader.SetGlobalVectorArray(LampsAt, lampsAt);
+            Shader.SetGlobalVectorArray(LampsColour, lampsColour);
+        }
+
+        void OnDisable() => Shader.SetGlobalFloat(LampsCount, 0f);
 
         /// <summary>Redraws a site at once, so building feels immediate.</summary>
         public void Redraw(SiteView v)
+        {
+            Refresh(v);
+            life.Mow();
+        }
+
+        /// <summary>The same when nothing takes up more or less room than before.</summary>
+        public void Refresh(SiteView v)
         {
             v.Changed();
             v.Show(true);
             if (!near.Contains(v)) near.Add(v);
             lookAgain = 0f;
-            life.Mow();
         }
 
-        /// <summary>The four nearest lanterns and fires really shine.</summary>
+        /// <summary>Finds the nearest lamps and fires. They really shine.</summary>
         void Kindle(Vector3 player)
         {
             fires.Clear();
             foreach (var v in near)
                 foreach (var p in v.site.pieces)
                 {
-                    if (p.kind != "lantern" && p.kind != "furnace") continue;
-                    float a = p.turn * Mathf.Deg2Rad;
-                    bool fire = p.kind == "furnace";
-                    var at = v.Scene(new Vector3(p.x - (fire ? Mathf.Sin(a) * 0.7f : 0f), p.y + (fire ? 0.6f : 0.35f), p.z - (fire ? Mathf.Cos(a) * 0.7f : 0f)));
-                    fires.Add((at, fire, (at - player).sqrMagnitude, fire ? new Color(1f, 0.50f, 0.20f) : new Color(1f, 0.66f, 0.34f)));
+                    if (!(Cozy.Shines(p) is Glow g)) continue;
+                    var at = v.Scene(g.at);
+                    float far = (at - player).sqrMagnitude;
+                    if (far < Shines * Shines) fires.Add(new Fire { at = at, colour = g.colour, power = g.power, range = g.range, flickers = g.flickers, far = far });
                 }
             lit.Clear();
             if (Sights != null) Sights.Lamps(player, 40f, lit);
-            foreach (var (at, colour, far) in lit) fires.Add((at, false, far, colour));
+            foreach (var (at, colour, far) in lit) if (far < Shines * Shines) fires.Add(new Fire { at = at, colour = colour, power = 2.1f, range = 9f, flickers = true, far = far });
             fires.Sort((a, b) => a.far.CompareTo(b.far));
-            for (int i = 0; i < lamps.Length; i++)
+            edge = fires.Count > Lamps ? Mathf.Max(Mathf.Sqrt(fires[Lamps].far), 4f) : Shines;
+        }
+
+        // ------------------------------------------------------------ sitting, warmth and what the garden gives
+
+        /// <summary>The nearest fire that is lit and not inside somebody's house. Null for none.</summary>
+        public (SiteView site, Placed piece)? Hearth(Vector3 p, float within, string kind = null)
+        {
+            (SiteView, Placed)? best = null;
+            foreach (var v in near)
             {
-                lamps[i].enabled = i < fires.Count && fires[i].far < 70f * 70f;
-                if (!lamps[i].enabled) continue;
-                lamps[i].transform.position = fires[i].at;
-                lamps[i].color = fires[i].colour;
+                if (v.site.owner.Length > 0 || Far(v, p.x, p.z, within)) continue;
+                foreach (var piece in v.site.pieces)
+                {
+                    if (!Cozy.Warm(piece) || kind != null && piece.kind != kind) continue;
+                    var gap = v.Scene(piece) - p;
+                    if (Mathf.Abs(gap.y) > 1.8f || gap.magnitude > within) continue;
+                    within = gap.magnitude;
+                    best = (v, piece);
+                }
             }
+            return best;
+        }
+
+        /// <summary>Every place to sit on a piece: where the middle of somebody is who sits there, and which way they look.</summary>
+        public static IEnumerable<(Vector3 at, float yaw)> Seats(SiteView v, Placed p)
+        {
+            var kind = Pieces.Get(p.kind);
+            if (kind?.seats == null) yield break;
+            float a = p.turn * Mathf.Deg2Rad, s = Mathf.Sin(a), c = Mathf.Cos(a);
+            foreach (var q in kind.seats) yield return (v.Scene(new Vector3(p.x + c * q.x + s * q.z, p.y + q.y, p.z - s * q.x + c * q.z)), v.turn + p.turn + 180f);
+        }
+
+        /// <summary>The nearest free place to sit on that piece, or null.</summary>
+        /// <param name="me">Somebody who does not take it from themselves.</param>
+        public (Vector3 at, float yaw)? FreeSeat(SiteView v, Placed p, Vector3 me)
+        {
+            (Vector3, float)? best = null;
+            float nearest = float.PositiveInfinity;
+            foreach (var seat in Seats(v, p))
+            {
+                bool free = true;
+                foreach (var q in People) { var gap = q - seat.at; free &= gap.x * gap.x + gap.z * gap.z > 0.16f || Mathf.Abs(gap.y) > 1f || (q - me).sqrMagnitude < 0.01f; }
+                float d = (seat.at - me).sqrMagnitude;
+                if (free && d < nearest) { nearest = d; best = seat; }
+            }
+            return best;
+        }
+
+        /// <summary>A place to spend the evening for somebody who lives at that spot: the campfire outside more often than not, or the nearest fire, and the seats round it.</summary>
+        public (Vector3 fire, List<(Vector3 at, float yaw)> seats)? Evening(Vector3 home, float within)
+        {
+            var outside = UnityEngine.Random.value < 0.65f ? Hearth(home, within, "campfire") : null;
+            if (!((outside ?? Hearth(home, within)) is (SiteView v, Placed p))) return null;
+            var at = v.Scene(p);
+            return (at, SeatsAround(at, 4.6f));
+        }
+
+        /// <summary>Where to walk first on the way from one place to another, when one of them is in a house: to its door, and through it.</summary>
+        public Vector3 Through(Vector3 from, Vector3 to)
+        {
+            SiteView In(Vector3 p) { foreach (var v in near) if (v.site.owner.Length == 0 && !Far(v, p.x, p.z, 0f) && v.Shelters(p)) return v; return null; }
+            SiteView a = In(from + new Vector3(0f, 0.1f, 0f)), b = In(to + new Vector3(0f, 0.1f, 0f)), house = a ?? b;
+            if (house == null || a == b && Mathf.Abs(from.y - to.y) < 1.5f) return to;
+            Placed door = null;
+            var me = house.Local(from);
+            float best = float.PositiveInfinity;
+            foreach (var p in house.site.pieces)
+            {
+                if (p.kind != "door" && p.kind != "doorway" || Mathf.Abs(p.y - me.y) > 1.5f) continue;
+                float d = new Vector2(p.x - me.x, p.z - me.z).magnitude;
+                if (d < best) { best = d; door = p; }
+            }
+            if (door == null) return to;
+            float r = door.turn * Mathf.Deg2Rad;
+            var back = new Vector3(Mathf.Sin(r), 0f, Mathf.Cos(r));
+            var off = me - new Vector3(door.x, door.y, door.z);
+            float side = Vector3.Dot(off, back) < 0f ? -1f : 1f, aside = (off - back * Vector3.Dot(off, back)).magnitude;
+            var middle = new Vector3(door.x, door.y, door.z);
+            // First in front of it, then through to the other side
+            return house.Scene(aside > 0.35f ? middle + back * (side * 0.9f) : middle - back * (side * 1.1f));
+        }
+
+        /// <summary>All free places to sit within so many metres of a fire, from which one can see it.</summary>
+        public List<(Vector3 at, float yaw)> SeatsAround(Vector3 fire, float within)
+        {
+            var found = new List<(Vector3, float)>();
+            foreach (var v in near)
+            {
+                if (v.site.owner.Length > 0 || Far(v, fire.x, fire.z, within)) continue;
+                foreach (var p in v.site.pieces)
+                    foreach (var seat in Seats(v, p))
+                    {
+                        var gap = fire - seat.at;
+                        if (new Vector2(gap.x, gap.z).magnitude > within || Mathf.Abs(gap.y) > 1.5f || Mathf.Abs(Mathf.DeltaAngle(seat.yaw, Mathf.Atan2(gap.x, gap.z) * Mathf.Rad2Deg)) > 75f) continue;
+                        found.Add(seat);
+                    }
+            }
+            return found;
         }
 
         // ------------------------------------------------------------ solid
@@ -585,12 +860,13 @@ namespace Nostravector
         }
 
         /// <summary>The site a new piece here would join.</summary>
-        public SiteView Joining(Vector3 p, float within)
+        /// <param name="grid">Only one that has a floor to line up with.</param>
+        public SiteView Joining(Vector3 p, float within, bool grid = false)
         {
             SiteView best = null;
             foreach (var v in near)
             {
-                if (v.site.owner.Length > 0 || Far(v, p.x, p.z, within)) continue;
+                if (v.site.owner.Length > 0 || grid && !v.Gridded || Far(v, p.x, p.z, within)) continue;
                 foreach (var piece in v.site.pieces)
                 {
                     var gap = v.Scene(piece) - p;
@@ -612,10 +888,24 @@ namespace Nostravector
         /// <summary>The owner of the house in which the player rents a room. The bed there is the player's too, and nothing else is.</summary>
         public string rented = "";
 
+        /// <summary>How readily somebody uses a piece: what only has a switch comes after everything else. 0 for not at all.</summary>
+        static int Use(Placed p)
+        {
+            switch (p.kind)
+            {
+                case "table": case "furnace": case "bed": case "chest": case "mannequin": case "sign": case "teleporter": case "kitchen": case "vegetables": return 2;
+                case "spheres": case "moongate": return Cozy.Next(p) != null ? 2 : 0;
+                case "lantern": case "streetlamp": case "strings": case "festoon": case "hanging": case "hearth": return 1;
+                case "campfire": return 2;
+            }
+            return Pieces.Get(p.kind)?.seats != null ? 2 : 0;
+        }
+
         /// <summary>The nearest piece of furniture somebody could use.</summary>
         public (SiteView site, Placed piece) Usable(Vector3 p, float heading)
         {
             (SiteView, Placed) best = default;
+            int first = 0;
             float a = heading * Mathf.Deg2Rad, nearest = 2.3f;
             var ahead = p + new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * 0.6f;
             foreach (var v in near)
@@ -626,11 +916,17 @@ namespace Nostravector
                 foreach (var piece in v.site.pieces)
                 {
                     if (lodger && piece.kind != "bed") continue;
-                    if (piece.kind != "table" && piece.kind != "furnace" && piece.kind != "bed" && piece.kind != "chest" && piece.kind != "mannequin" && piece.kind != "sign" && piece.kind != "teleporter") continue;
+                    int use = Use(piece);
+                    if (use == 0 || use < first) continue;
+                    var kind = Pieces.Get(piece.kind);
+                    // Lamps hang overhead, and large things are reached at their edge.
+                    float within = Mathf.Max(0f, kind.snap == Snap.Free ? Mathf.Min(kind.room.x, 2.8f) - 1.2f : 0f), high = kind.hang == Hang.Ceiling ? 3f : 1.4f;
                     var gap = v.Scene(piece) - p;
-                    if (Mathf.Abs(gap.y) > 1.4f || new Vector2(gap.x, gap.z).magnitude > 2.3f) continue;
+                    if (Mathf.Abs(gap.y) > high || new Vector2(gap.x, gap.z).magnitude > 2.3f + within) continue;
                     gap = v.Scene(piece) - ahead;
-                    float d = new Vector2(gap.x, gap.z).magnitude;
+                    float d = Mathf.Max(0f, new Vector2(gap.x, gap.z).magnitude - within);
+                    if (use == 1 && d > 1.5f) continue;
+                    if (use > first) { first = use; nearest = 2.3f; }
                     if (d < nearest) { nearest = d; best = (v, piece); }
                 }
             }

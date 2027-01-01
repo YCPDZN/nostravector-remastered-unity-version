@@ -284,6 +284,7 @@ namespace Nostravector
                 return;
             }
             Works_(ref keys);
+            var rest = Rests(ref keys, dt);
             Turns(keys, dt);
             float stood = height;
             Leaps(keys, 260f, dt);
@@ -318,7 +319,7 @@ namespace Nostravector
             }
             floats = Mathf.MoveTowards(floats, swims ? 1f : 0f, dt / 0.45f);
             // Swimmers hang from the surface, waders stand on the bottom
-            Poses(swims ? Mathf.Lerp(sea - Wade, sea, floats) : airborne ? height + (sea > Wade ? sea : 0f) : Mathf.Lerp(0f, sea, floats), dt);
+            Poses(swims ? Mathf.Lerp(sea - Wade, sea, floats) : airborne ? height + (sea > Wade ? sea : 0f) : rest is Vector3 chair ? (chair.y - Explorer.SeatHigh - ground.y) * Mathf.SmoothStep(0f, 1f, sunk) : Mathf.Lerp(0f, sea, floats), dt);
             if (walker.Stepped && !airborne && !swims) Sound(thud, 0.05f, 1.7f);
             Around_(dt);
             People(dt);

@@ -49,6 +49,7 @@ namespace Nostravector
         partial void Borrow()
         {
             if (trying == Rainy) { Downpour(); return; }
+            if (trying == Homely) { Downpour(); save.works.clock = PlanetSky.DaySeconds * (1.0 + 19.2 / 24.0); foreach (var (item, count) in new[] { ("wood", 200), ("stone", 200), ("cloth", 80), ("scrap", 60), ("coal", 40), ("plate", 40), ("crystal", 20), ("obsidian", 10) }) save.belongings.Add(item, count); return; }
             if (trying == Doorway) { Occupied(); return; }
             if (trying == Moored) { Beside_her(); return; }
             if (trying == Lantern) { Before_the_lantern(); return; }
@@ -104,6 +105,51 @@ namespace Nostravector
         public const int Graveside = 13;
         /// <summary>And of the three of Ferry/Affairs.cs: MC Irie rings; in front of the farmhouse with Croxian and Orion Mascar; and there with Nico alone.</summary>
         public const int Ringing_ = 14, Browns = 15, Brown = 16;
+        /// <summary>And of the one with a finished home and people who sit by its fire (Crafting/ShowHome.cs).</summary>
+        public const int Homely = 17;
+        bool housed;
+
+        /// <summary>Puts the home where the ground nearby is the most level, and the player before its gate.</summary>
+        void Houses()
+        {
+            housed = true;
+            Vector3 spot = player.at;
+            float best = float.PositiveInfinity;
+            for (int i = 0; i < 90; i++)
+            {
+                float r = i * 2.4f, far = 12f + i * 0.9f, low = float.PositiveInfinity, high = float.NegativeInfinity;
+                var at = player.at + new Vector3(Mathf.Sin(r), 0f, Mathf.Cos(r)) * far;
+                for (int x = -3; x <= 5; x++)
+                    for (int z = -5; z <= 2; z++)
+                    {
+                        float h = planet.Height(at.x + x * 3.6f, at.z + z * 4f);
+                        low = Mathf.Min(low, h < planet.Sea(at.x, at.z) ? h - 50f : h); high = Mathf.Max(high, h);
+                    }
+                if (high - low < best) { best = high - low; spot = at; }
+            }
+            float top = float.NegativeInfinity;
+            for (int x = -1; x <= 11; x++) for (int z = -3; z <= 5; z++) top = Mathf.Max(top, planet.Height(spot.x + x * 1.5f, spot.z + z * 1.5f));
+            var v = camp.town.Found(spot, top + 0.1f, 0f);
+            global::Nostravector.ShowHome.Build(p =>
+            {
+                // The garden follows the ground, and the bridge its pond
+                var kind = Pieces.Get(p.kind);
+                if (p.y < 0.1f && kind.snap == Snap.Free && (p.z < -4.5f || p.x < -1.5f || p.x > 16.5f)) { var q = v.Scene(p); p.y = planet.Height(q.x, q.z) - v.at.y; }
+                v.site.pieces.Add(p);
+            });
+            camp.town.Redraw(v);
+            var gate = v.Scene(new Vector3(3f, 0f, -24f));
+            player.Put(new Vector3(gate.x, planet.Height(gate.x, gate.z), gate.z), v.turn);
+            orbit = v.turn;
+            // Whoever lives with the player, or somebody who might
+            var own = SaveSystem.Load()?.residents;
+            var people = new System.Collections.Generic.List<Resident>();
+            for (int i = 0; i < 5; i++)
+                people.Add(own != null && i < own.Count ? own[i] : new Resident { id = "guest" + i, personality = "Kind. Loves gardens.", level = 5, sentAtUtcTicks = System.DateTime.UtcNow.AddDays(-3).Ticks, look = new WandererLook { callsign = new[] { "Maren", "Teo", "Ilka", "Bram", "Suri" }[i], species = Folk[i * 2 % Folk.Length], gender = i % 2 == 0 ? Gender.Female : Gender.Male } });
+            var fire = v.Scene(new Vector3(-4f, 0f, -9f));
+            crowd.Present = _ => people.ConvertAll(r => (r, new Vector2(fire.x, fire.z) - crowd.Origin, 4f));
+        }
+
         public const string TrialAt = Trial + "At";
 
         void Beside_her()
@@ -224,6 +270,7 @@ namespace Nostravector
                 if (!brewed && rain != null && planet.Ready) { brewed = true; rain.left = rain.kind.warns + 2f; }
                 return;
             }
+            if (trying == Homely) { if (!housed && planet.Ready) Houses(); return; }
             if (trying is Doorway or Moored or Lantern or Reaper or Vengeful or Armoured or Early or Graveside or Ringing_ or Browns or Brown) return;
             if (trying > 2) { if (planet.Ready && fade <= 0.2f) Jumped(ref keys, dt); return; }
             if (trying == 0 || !planet.Ready || fade > 0.2f) return;

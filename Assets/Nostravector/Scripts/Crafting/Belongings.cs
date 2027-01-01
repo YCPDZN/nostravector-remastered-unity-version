@@ -44,6 +44,15 @@ namespace Nostravector
             return true;
         }
 
+        /// <summary>Something warm to eat does the suit good too. Not while it is full.</summary>
+        public bool Eat(string id)
+        {
+            float warmth = Items.Warms(id);
+            if (warmth <= 0f || heat > FullHeat - 1f || !Take(id, 1)) return false;
+            heat = Math.Min(FullHeat, heat + warmth);
+            return true;
+        }
+
         public int Count(string id) => Count(bag, id);
         public void Add(string id, int count) => Add(bag, id, count);
         public bool Take(string id, int count) => Take(bag, id, count);

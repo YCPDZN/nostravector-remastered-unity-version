@@ -39,7 +39,7 @@ namespace Nostravector
         static bool Same(Placed a, Placed b)
         {
             var (one, other) = (Pieces.Get(a.kind), Pieces.Get(b.kind));
-            return one != null && other != null && one.snap == other.snap && a.kind == "stairs" == (b.kind == "stairs")
+            return one != null && other != null && one.snap == other.snap && one.layer == other.layer && a.kind == "stairs" == (b.kind == "stairs")
                 && Mathf.Abs(a.x - b.x) < 0.3f && Mathf.Abs(a.y - b.y) < 0.5f && Mathf.Abs(a.z - b.z) < 0.3f;
         }
 
@@ -51,13 +51,16 @@ namespace Nostravector
         {
             var floors = new HashSet<(int x, int z, int level)>();
             var stairs = new HashSet<(int x, int z, int level)>();
+            // A sloping roof covers a room as well as a flat one, but nobody lives on top of it.
+            var pitched = new HashSet<(int x, int z, int level)>();
             var edges = new Dictionary<(int x, int z, int level), string>();
             foreach (var p in site.pieces)
             {
                 var kind = Pieces.Get(p.kind);
                 if (kind == null) continue;
-                if (kind.snap == Snap.Cell) (p.kind == "stairs" ? stairs : floors).Add((Near(p.x, Pieces.Cell), Near(p.z, Pieces.Cell), LevelOf(p)));
-                else if (kind.snap == Snap.Edge) edges[(Near(p.x, Half), Near(p.z, Half), LevelOf(p))] = p.kind;
+                if (kind.pitched) pitched.Add((Near(p.x, Pieces.Cell), Near(p.z, Pieces.Cell), LevelOf(p)));
+                else if (kind.snap == Snap.Cell && kind.layer == 0) (p.kind == "stairs" ? stairs : floors).Add((Near(p.x, Pieces.Cell), Near(p.z, Pieces.Cell), LevelOf(p)));
+                else if (kind.snap == Snap.Edge && kind.layer == 0) edges[(Near(p.x, Half), Near(p.z, Half), LevelOf(p))] = p.kind;
             }
             var rooms = Rooms(floors, stairs, edges);
             // A bare floor is the beginning of a house, unless there is a house beside it. Then it is a terrace, until it gets a wall of its own.
@@ -66,7 +69,7 @@ namespace Nostravector
             foreach (var r in rooms.OrderBy(r => r.level))
             {
                 if (r.railed || r.cells.Count > Largest || (r.level == 0 ? r.outer == 0 && housed : r.sides < r.open.Count)) continue;
-                if (r.open.Count > 0) Walls(r, matter, front, begun, chores); else Roof(r, matter, floors, stairs, edges, chores);
+                if (r.open.Count > 0) Walls(r, matter, front, begun, chores); else Roof(r, matter, floors, stairs, pitched, edges, chores);
             }
             chores.RemoveAll(c => begun.Any(b => Same(b, c.piece)));
             return chores;
@@ -142,11 +145,13 @@ namespace Nostravector
             }
         }
 
-        static void Roof(Room r, string matter, HashSet<(int x, int z, int level)> floors, HashSet<(int x, int z, int level)> stairs, Dictionary<(int x, int z, int level), string> edges, List<Chore> chores)
+        static void Roof(Room r, string matter, HashSet<(int x, int z, int level)> floors, HashSet<(int x, int z, int level)> stairs, HashSet<(int x, int z, int level)> pitched, Dictionary<(int x, int z, int level), string> edges, List<Chore> chores)
         {
+            // Whoever has begun a sloping roof wants to decide how it goes on.
+            if (r.cells.Exists(c => pitched.Contains((c.x, c.z, r.level + 1)))) return;
             foreach (var (x, z) in r.cells)
             {
-                if (floors.Contains((x, z, r.level + 1)) || stairs.Contains((x, z, r.level))) continue;
+                if (floors.Contains((x, z, r.level + 1)) || pitched.Contains((x, z, r.level + 1)) || stairs.Contains((x, z, r.level))) continue;
                 // A wall under it holds it up, or another roof beside it.
                 if (!Ways.Any(w => edges.ContainsKey((x * 2 + w.x, z * 2 + w.z, r.level)) || floors.Contains((x + w.x, z + w.z, r.level + 1)))) continue;
                 var spot = new Vector2(x, z) * Pieces.Cell;

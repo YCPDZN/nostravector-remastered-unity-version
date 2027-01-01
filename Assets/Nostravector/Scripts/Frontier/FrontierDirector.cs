@@ -144,8 +144,8 @@ namespace Nostravector
                 shield = touch.Add("GUARD", "pad__guard");
                 command = touch.Add("ORDERS", "pad__orders");
                 ringer = touch.Add("PHONE", "pad__phone");
-                planning = new[] { touch.Add("PIECE", "pad__plan"), touch.Add("MATERIAL", "pad__plan"), touch.Add("TURN", "pad__plan"), touch.Add("REMOVE", "pad__plan") };
-                foreach (var (button, style) in planning.Zip(new[] { "piece", "matter", "turn", "away" }, (b, n) => (b, n))) button.element.AddToClassList("pad__plan--" + style);
+                planning = new[] { touch.Add("PIECE", "pad__plan"), touch.Add("MATERIAL", "pad__plan"), touch.Add("TURN", "pad__plan"), touch.Add("REMOVE", "pad__plan"), touch.Add("GROUP", "pad__plan") };
+                foreach (var (button, style) in planning.Zip(new[] { "piece", "matter", "turn", "away", "group" }, (b, n) => (b, n))) button.element.AddToClassList("pad__plan--" + style);
             }
             crowd.Said += (agent, text) => ui.Log(agent, text);
             story = JamesMeeting.Begin(planet, life, catalog, ui, save.station, player);
@@ -479,7 +479,9 @@ namespace Nostravector
             bool building = camp.Building;
             if (free) Build(keys);
             // The press that puts the last piece up does nothing else, although the building may be over by now.
-            if (building || camp.Building) keys.attack = keys.use = false;
+            if (building || camp.Building) keys.attack = keys.use = keys.arms = keys.look = keys.draw = false;
+            // Nobody swings a sword from an armchair.
+            if (camp.Seat != null) keys.attack = keys.draw = keys.guard = keys.dodge = keys.arms = false;
             var before = player.at;
             if (escape.Mine) { }
             else if (camp.Driving) Drive(keys, dt);
@@ -693,6 +695,7 @@ namespace Nostravector
                     k.rotate |= pad.leftShoulder.wasPressedThisFrame;
                     k.remove |= pad.leftTrigger.wasPressedThisFrame;
                     k.build |= pad.dpad.left.wasPressedThisFrame;
+                    if (pad.buttonNorth.wasPressedThisFrame) { k.tune = true; k.use = false; }
                 }
                 else if (!camp.SheetOpen && !ui.MapOpen && talkingTo == null)
                 {
@@ -728,6 +731,7 @@ namespace Nostravector
                 if (planning[1].Pressed) k.matter = 1;
                 k.rotate |= planning[2].Pressed;
                 k.remove |= planning[3].Pressed;
+                k.tune |= planning[4].Pressed;
             }
             // Without a keyboard: the guard, and the button to use something
             if (k.guard && k.use && !camp.Building && !camp.Driving && player.actor.drilled) { k.arms = true; k.use = false; }

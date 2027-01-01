@@ -219,6 +219,33 @@ namespace Nostravector
                     fill(new Color(.10f, .16f, .24f), .48f, .30f, .73f, .30f, .82f, .46f, .42f, .46f);
                     foreach (float x in new[] { .12f, .40f, .68f }) fill(new Color(.55f, .58f, .64f), x + .05f, .58f, x + .15f, .58f, x + .20f, .68f, x + .15f, .80f, x + .05f, .80f, x, .68f);
                     break;
+                case "lettuce":
+                    fill(dark, .50f, .12f, .78f, .24f, .90f, .50f, .78f, .78f, .50f, .88f, .22f, .78f, .10f, .50f, .22f, .24f);
+                    fill(body, .50f, .20f, .72f, .30f, .80f, .52f, .68f, .74f, .46f, .80f, .26f, .68f, .20f, .46f, .30f, .28f);
+                    fill(light, .48f, .32f, .64f, .40f, .66f, .58f, .52f, .68f, .36f, .60f, .34f, .42f);
+                    break;
+                case "tomato":
+                    fill(body, .34f, .26f, .66f, .26f, .86f, .44f, .86f, .66f, .68f, .86f, .32f, .86f, .14f, .66f, .14f, .44f);
+                    fill(light, .30f, .36f, .44f, .34f, .36f, .50f, .24f, .54f);
+                    fill(new Color(.35f, .58f, .25f), .50f, .30f, .28f, .34f, .42f, .24f, .46f, .10f, .54f, .10f, .58f, .24f, .72f, .34f);
+                    break;
+                case "pumpkin":
+                    fill(dark, .28f, .30f, .72f, .30f, .92f, .48f, .90f, .70f, .72f, .86f, .28f, .86f, .10f, .70f, .08f, .48f);
+                    fill(body, .36f, .28f, .64f, .28f, .72f, .58f, .64f, .88f, .36f, .88f, .28f, .58f);
+                    fill(light, .44f, .30f, .54f, .30f, .57f, .58f, .54f, .84f, .44f, .84f, .41f, .58f);
+                    fill(new Color(.35f, .50f, .22f), .46f, .30f, .48f, .12f, .60f, .10f, .55f, .30f);
+                    break;
+                case "salad": case "soup":
+                    fill(light, .12f, .46f, .30f, .36f, .70f, .36f, .88f, .46f, .70f, .54f, .30f, .54f);
+                    fill(body, .20f, .46f, .32f, .30f, .48f, .36f, .62f, .26f, .80f, .46f, .68f, .52f, .32f, .52f);
+                    fill(new Color(.86f, .84f, .78f), .10f, .48f, .90f, .48f, .80f, .74f, .62f, .86f, .38f, .86f, .20f, .74f);
+                    fill(new Color(.62f, .60f, .56f), .34f, .84f, .66f, .84f, .64f, .91f, .36f, .91f);
+                    break;
+                case "pie":
+                    fill(light, .08f, .44f, .30f, .28f, .70f, .28f, .92f, .44f, .70f, .58f, .30f, .58f);
+                    fill(body, .18f, .44f, .34f, .34f, .66f, .34f, .82f, .44f, .66f, .52f, .34f, .52f);
+                    fill(dark, .08f, .46f, .30f, .60f, .70f, .60f, .92f, .46f, .80f, .74f, .20f, .74f);
+                    break;
                 default: fill(body, .2f, .2f, .8f, .2f, .8f, .8f, .2f, .8f); break;
             }
         }

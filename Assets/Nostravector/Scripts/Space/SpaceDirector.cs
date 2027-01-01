@@ -134,8 +134,8 @@ namespace Nostravector
                 sack = touch.Add("BAG", "pad__bag");
                 builds = touch.Add("BUILD", "pad__build");
                 command = touch.Add("ORDERS", "pad__orders");
-                planning = new[] { touch.Add("PIECE", "pad__plan"), touch.Add("MATERIAL", "pad__plan"), touch.Add("TURN", "pad__plan"), touch.Add("REMOVE", "pad__plan") };
-                foreach (var (button, style) in planning.Zip(new[] { "piece", "matter", "turn", "away" }, (b, n) => (b, n))) button.element.AddToClassList("pad__plan--" + style);
+                planning = new[] { touch.Add("PIECE", "pad__plan"), touch.Add("MATERIAL", "pad__plan"), touch.Add("TURN", "pad__plan"), touch.Add("REMOVE", "pad__plan"), touch.Add("GROUP", "pad__plan") };
+                foreach (var (button, style) in planning.Zip(new[] { "piece", "matter", "turn", "away", "group" }, (b, n) => (b, n))) button.element.AddToClassList("pad__plan--" + style);
             }
             ui.Picked = Points;
             ui.Shut = () => { if (ui.MapOpen) CloseMap(); else ui.Back(); };
@@ -250,7 +250,7 @@ namespace Nostravector
             public int order, deed, swap;
             /// <summary>While something is built: the next piece or the one before, the next material, turning it, and taking down what they look at.</summary>
             public int piece, matter;
-            public bool rotate, remove;
+            public bool rotate, remove, copy;
         }
 
         Keys Read(float dt)
@@ -291,7 +291,7 @@ namespace Nostravector
                 k.turn += mouse.delta.ReadValue() * 0.09f * GameSettings.MouseTurn;
                 k.fire |= mouse.leftButton.isPressed; k.fired |= mouse.leftButton.wasPressedThisFrame;
                 k.guard |= mouse.rightButton.isPressed;
-                k.rocket |= mouse.rightButton.wasPressedThisFrame; k.pick |= mouse.middleButton.wasPressedThisFrame;
+                k.rocket |= mouse.rightButton.wasPressedThisFrame; k.pick |= mouse.middleButton.wasPressedThisFrame; k.copy |= mouse.middleButton.wasPressedThisFrame;
                 float wheel = mouse.scroll.ReadValue().y;
                 if (Mathf.Abs(wheel) > 0.01f) k.swap = k.piece = wheel < 0f ? 1 : -1;
             }
@@ -320,6 +320,8 @@ namespace Nostravector
                     if (pad.dpad.right.wasPressedThisFrame) k.matter = 1;
                     k.rotate |= pad.leftShoulder.wasPressedThisFrame; k.remove |= pad.leftTrigger.wasPressedThisFrame;
                     k.build |= pad.dpad.left.wasPressedThisFrame; k.fired |= pad.rightTrigger.wasPressedThisFrame;
+                    k.copy |= pad.rightStickButton.wasPressedThisFrame;
+                    if (pad.buttonNorth.wasPressedThisFrame) { k.tune = true; k.use = false; }
                 }
                 else if (!bout.On)
                 {
@@ -349,7 +351,7 @@ namespace Nostravector
                 k.craft |= sack.Pressed; k.build |= builds.Pressed; k.orders |= command.Pressed;
                 if (planning[0].Pressed) k.piece = 1;
                 if (planning[1].Pressed) k.matter = 1;
-                k.rotate |= planning[2].Pressed; k.remove |= planning[3].Pressed;
+                k.rotate |= planning[2].Pressed; k.remove |= planning[3].Pressed; k.tune |= planning[4].Pressed;
             }
             // Without a keyboard: the guard, and the button to use something
             if (walker != null && walker.drilled && doing != Doing.Flies && !Building && !Driving)

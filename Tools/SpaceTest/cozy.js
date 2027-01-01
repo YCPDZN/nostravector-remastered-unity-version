@@ -31,9 +31,8 @@ async function draw({ view, W, H }) {
         const g = new T.BufferGeometry(); let at = p.at; g.setAttribute('position', new T.BufferAttribute(new Float32Array(B, at, p.n * 3), 3)); at += p.n * 12; g.setAttribute('normal', new T.BufferAttribute(new Float32Array(B, at, p.n * 3), 3)); at += p.n * 12;
         const c = new Uint8Array(B, at, p.n * 4), f = new Float32Array(p.n * 3); for (let i = 0; i < p.n; i++) for (let k = 0; k < 3; k++) f[i * 3 + k] = Math.pow(c[i * 4 + k] / 255, 2.2); g.setAttribute('color', new T.BufferAttribute(f, 3)); at += p.n * 4; g.setIndex(new T.BufferAttribute(new Uint32Array(B, at, p.t), 1));
         const m = p.glow ? new T.MeshBasicMaterial({ color: new T.Color(...p.glow.map(x => Math.pow(x / 255, 2.2) * 2.6)), toneMapped: true }) : speck(new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, side: T.DoubleSide }));
-        const mesh = new T.Mesh(g, m); mesh.castShadow = mesh.receiveShadow = !p.glow; scene.add(mesh);
+        const mesh = new T.Mesh(g, p.clear ? new T.MeshStandardMaterial({ color: 0xbfe3e6, transparent: true, opacity: 0.16, roughness: 0.05, metalness: 0.1, side: T.DoubleSide, depthWrite: false }) : m); mesh.castShadow = mesh.receiveShadow = !p.glow && !p.clear; scene.add(mesh);
     }
-    for (const q of S.glass) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(q), 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.computeVertexNormals(); scene.add(new T.Mesh(g, new T.MeshStandardMaterial({ color: 0xbfe0e6, transparent: true, opacity: 0.16, roughness: 0.08, side: T.DoubleSide, depthWrite: false }))); }
     // Ground, with blades of grass where nobody walks
     const high = (x, z) => { z = -z; const d = Math.max(0, -13 - x, x - 25, -24 - z, z - 11), s = Math.min(1, d / 30); return -0.1 + s * s * (3 - 2 * s) * (5 + 4 * Math.sin(x * .05 + 1) + 3 * Math.cos(z * .06)); };
     const land = new T.PlaneGeometry(420, 420, 260, 260).rotateX(-Math.PI / 2), P = land.attributes.position, C = new Float32Array(P.count * 3); let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;

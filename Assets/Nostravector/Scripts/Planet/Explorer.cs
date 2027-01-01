@@ -52,6 +52,14 @@ namespace Nostravector
 
         float aloft, afloat, shownY, power, sinceGround, was = float.NegativeInfinity;
 
+        /// <summary>Where they sit and which way they look there, or null while they are on their feet. The point is the middle of the seat.</summary>
+        public System.Func<(Vector3 at, float yaw)?> seat;
+        /// <summary>They get up. Says where they stand then.</summary>
+        public System.Func<Vector3> rises;
+        float sat;
+        /// <summary>A body sits this far above its own ground.</summary>
+        public const float SeatHigh = 0.5f;
+
         public Explorer(PrologueActor actor, Planet planet, PlanetLife life)
         {
             this.actor = actor;
@@ -100,9 +108,38 @@ namespace Nostravector
             actor.ground = move(actor.ground);
         }
 
+        /// <summary>Sits, until whoever decides wants to go somewhere.</summary>
+        bool Rests(Wish wish, float dt)
+        {
+            if (seat?.Invoke() is (Vector3 place, float yaw))
+            {
+                if (wish.jump || wish.dashing || wish.face.HasValue || wish.way.sqrMagnitude > 0.09f) Put(rises(), yaw);
+                else
+                {
+                    sat = Mathf.MoveTowards(sat, 1f, dt / 0.45f);
+                    at = place - new Vector3(0f, SeatHigh, 0f);
+                    shownY = at.y;
+                    heading = yaw;
+                    speed = Vector2.zero;
+                    climb = 0f;
+                    airborne = swimming = false;
+                    actor.ground = Vector3.Lerp(actor.ground, at, Mathf.Max(sat, dt * 9f));
+                    actor.yaw = Mathf.MoveTowardsAngle(actor.yaw, yaw, 540f * dt);
+                    actor.pace = actor.stray = actor.thrust = actor.climb = 0f;
+                    actor.airborne = actor.swimming = false;
+                    actor.seated = Mathf.SmoothStep(0f, 1f, sat);
+                    actor.Pose(dt);
+                    return true;
+                }
+            }
+            if (sat > 0f) actor.seated = Mathf.SmoothStep(0f, 1f, sat = Mathf.MoveTowards(sat, 0f, dt / 0.3f));
+            return false;
+        }
+
         public void Tick(Wish wish, float dt)
         {
             Landed = Splashed = Jumped = false;
+            if (Rests(wish, dt)) return;
             was = at.y;                     // nobody falls through a floor between two frames
             float sea = planet.Sea(at.x, at.z), floor = Floor(at.x, at.z);
 

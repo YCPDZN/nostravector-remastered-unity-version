@@ -1047,6 +1047,12 @@
     width: 90px;
 }
 
+.pad__plan--group {
+    top: 78px;
+    right: 226px;
+    width: 90px;
+}
+
 .touch .prompt {
     left: auto;
     right: 30px;

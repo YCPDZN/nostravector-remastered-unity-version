@@ -174,9 +174,9 @@ namespace Nostravector
         /// <summary>Something new stands in the camp.</summary>
         void PutUp(string kind)
         {
-            if (kind != "lantern" && kind != "teleporter" || save.standing.lights >= 10) return;
+            if (kind != "lantern" && kind != "streetlamp" && kind != "campfire" && kind != "teleporter" || save.standing.lights >= 10) return;
             save.standing.lights++;
-            Deed(1, kind == "lantern" ? "Left a light for anyone passing" : "Marked the way for others");
+            Deed(1, kind != "teleporter" ? "Left a light for anyone passing" : "Marked the way for others");
         }
     }
 }

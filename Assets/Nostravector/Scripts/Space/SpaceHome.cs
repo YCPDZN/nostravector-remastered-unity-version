@@ -174,7 +174,7 @@ namespace Nostravector
                     foreach (var p in s.pieces)
                     {
                         var (latitude, longitude) = SiteView.PlaceOf(s, p, b.radius);
-                        Spot_((Vector3)(float3)Terra.Direction(latitude, longitude), p.kind == "floor" || p.kind == "roof" ? 2.3f : p.kind == "teleporter" ? 1.8f : 0.9f);
+                        Spot_((Vector3)(float3)Terra.Direction(latitude, longitude), p.kind == "floor" || p.kind == "roof" ? 2.3f : p.kind == "teleporter" ? 1.8f : Mathf.Max(0.9f, Pieces.Get(p.kind) is PieceKind k && k.snap == Snap.Free && k.hang == Hang.No ? Mathf.Max(k.room.y, k.room.x * 0.7f) + 0.3f : 0f));
                     }
             // The guild has put its houses up there
             if (haunt != null && haunt.on == b && haunt.town != null)
@@ -280,6 +280,8 @@ namespace Nostravector
             party.Close();
             party = null;
             camping = null;
+            if (sunk > 0f && walker != null) walker.seated = 0f;
+            sunk = 0f;
             body = null;
             leaning = null;
             if (haunt?.on == null) Fall();
@@ -340,12 +342,45 @@ namespace Nostravector
             if (keys.piece != 0) camping.builder.Turn(keys.piece);
             if (keys.matter != 0) camping.builder.TurnMatter(keys.matter);
             if (keys.rotate) camping.builder.Rotate();
+            if (keys.tune) camping.builder.TurnGroup();
+            if (keys.copy) camping.Copy();
             camping.builder.Tick(view.transform.position, view.transform.forward, body.at, orbit);
             if (keys.fired || keys.use) camping.Place();
             else if (keys.remove) camping.Dismantle();
+            else if (keys.arms) camping.Undo();
             // The press that puts the last piece up does nothing else, although the building may be over by now.
-            keys.fired = keys.fire = keys.use = keys.guard = keys.pick = false;
+            keys.fired = keys.fire = keys.use = keys.guard = keys.pick = keys.tune = keys.arms = false;
             keys.swap = 0;
+        }
+
+        /// <summary>How far the player has sat down, 0 to 1.</summary>
+        float sunk;
+
+        /// <summary>On a seat that somebody built: the middle of it, or null while they stand. A step or a jump gets them up.</summary>
+        Vector3? Rests(ref Keys keys, float dt)
+        {
+            if (camping?.Seat is (Vector3 at, float yaw) && !airborne && !swims)
+            {
+                // Something has taken them somewhere else meanwhile
+                bool gone = sunk > 0f && (at - feet).magnitude > 2.5f;
+                if (gone) { camping.Rise(); camping.Stood = null; }
+                else if (bout.On || keys.jump || keys.dodge || keys.move.sqrMagnitude > 0.09f) camping.Rise();
+                else
+                {
+                    sunk = Mathf.MoveTowards(sunk, 1f, dt / 0.45f);
+                    walker.seated = Mathf.SmoothStep(0f, 1f, sunk);
+                    feet = Vector3.Lerp(feet, new Vector3(at.x, feet.y, at.z), Mathf.Max(sunk, dt * 9f));
+                    facing = Mathf.MoveTowardsAngle(facing, yaw, 540f * dt);
+                    going = Vector2.zero;
+                    keys.move = Vector2.zero;
+                    keys.fired = keys.fire = keys.guard = keys.arms = keys.jump = keys.hold = keys.dodge = false;
+                    return at;
+                }
+            }
+            // Back to where they stood before, whoever got them up
+            if (camping?.Stood is Vector3 back) { if (sunk > 0f) feet = new Vector3(back.x, feet.y, back.z); camping.Stood = null; }
+            if (sunk > 0f) walker.seated = Mathf.SmoothStep(0f, 1f, sunk = Mathf.MoveTowards(sunk, 0f, dt / 0.3f));
+            return null;
         }
 
         /// <summary>After they have moved: everybody and everything around them.</summary>

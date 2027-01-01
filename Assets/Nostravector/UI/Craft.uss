@@ -225,8 +225,8 @@
     position: absolute;
     left: 50%;
     bottom: 48px;
-    width: 980px;
-    margin-left: -490px;
+    width: 1240px;
+    margin-left: -620px;
     padding: 12px 0 4px 0;
     align-items: center;
     background-color: rgba(4, 5, 10, 0.62);

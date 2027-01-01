@@ -11,9 +11,9 @@ static bool Land(string sys,Heavens.Body b,int seed=3,float up=.5f){Vector3 way=
  // Its ground is worked out beside the game
  for(int i=0;i<200&&(b.land==null||!b.land.Ready||b.land.Tiles<60);i++){Set("doing",Enum.Parse(typeof(SpaceDirector).GetField("doing",B).FieldType,"Lands"));Frame();System.Threading.Thread.Sleep(4);}
  Call("Ashore",b,false,null);Secs(.3f);Calm_();return true;}
-static ExpeditionSave Rich(){var s=new ExpeditionSave();s.space=new SpaceSave{credits=60000,cells=9,rockets=6,taught=true};foreach(var m in Items.Walls)s.belongings.Add(m.item,300);foreach(var k in Pieces.All)if(!k.Building)s.belongings.Add(k.id,4);s.belongings.Add("pick.iron",1);return s;}
+static ExpeditionSave Rich(){var s=new ExpeditionSave();s.space=new SpaceSave{credits=60000,cells=9,rockets=6,taught=true};foreach(var m in Items.Walls)s.belongings.Add(m.item,300);foreach(var k in Pieces.All)if(k.Bagged)s.belongings.Add(k.id,4);s.belongings.Add("pick.iron",1);return s;}
 static float Drift(){float w=0;foreach(var c in Pt.Imported)if(c.Shown&&!c.who.airborne&&!c.who.swimming){float g=Mathf.Max(Fw.Height(c.who.at.x,c.who.at.z),Tn.Top(c.who.at.x,c.who.at.z,c.who.at.y+.56f));w=Math.Max(w,Math.Abs(c.who.at.y-g));}return w;}
-static bool Put_(string kind,Matter of=null){var k=Keyboard.current;if(!Cp.Building){Press(k.bKey);Frame();}for(int i=0;i<30&&Cp.builder.Kind.id!=kind;i++){Press(k.digit2Key);Frame();}Frame();return Cp.builder.Kind.id==kind;}
+static bool Put_(string kind,Matter of=null){var k=Keyboard.current;if(!Cp.Building){Press(k.bKey);Frame();}string group=Pieces.Get(kind).group;for(int i=0;i<9&&Cp.builder.Kind.group!=group;i++){Press(k.qKey);Frame();}for(int i=0;i<30&&Cp.builder.Kind.id!=kind;i++){Press(k.digit2Key);Frame();}Frame();return Cp.builder.Kind.id==kind;}
 static void Look_(float yaw,float pitch){Set("orbit",yaw);Set("tilt",pitch);Secs(.5f);}
 static void Homes(){Fair=true;SpaceView.Loud=FrontierView.Loud=Environment.GetEnvironmentVariable("LOUD")!=null;var k=Keyboard.current;var m=Mouse.current;
  // ---- everybody who can travel along, on every kind of world

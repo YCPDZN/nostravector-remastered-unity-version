@@ -240,6 +240,7 @@ namespace Nostravector
                 var row = new CraftRow { item = id, label = Items.Name(id), note = "\u00d7 " + s.count, about = Items.Get(id).about };
                 if (Items.ArmourOf(id).matter != null) { row.about += "\n\nChoose it to put it on."; row.chosen = () => { bag.Wear(id); Dressed(); ShowBag(0); }; }
                 else if (id == "thermal") { row.about += "\n\nChoose it to use it."; row.chosen = () => { bool did = bag.Recharge(); folk.Gain(did ? $"Suit protection at {bag.heat:0}%" : "Your suit is full", did); if (did) { Sound(ping, 0.4f, 0.8f); Snapshot(); } ShowBag(0); }; }
+                else if (Items.Warms(id) > 0f) { row.about += $"\n\nChoose it to eat it. It gives your suit back {Items.Warms(id):0}%."; row.chosen = () => { bool did = bag.Eat(id); folk.Gain(did ? $"That was good. Suit protection at {bag.heat:0}%" : "Your suit is full. Keep it for later", did); if (did) { Sound(ping, 0.3f, 0.7f); Snapshot(); } ShowBag(0); }; }
                 else if (Pieces.Get(id) != null) row.about += "\n\nYou can set it up on any world you land on.";
                 else if (Arms.Of(id).matter != null)
                 {
@@ -307,7 +308,7 @@ namespace Nostravector
                 p.rows.Add(new CraftRow
                 {
                     item = r.makes, label = r.count > 1 ? $"{item.name} \u00d7 {r.count}" : item.name, note = Items.List(r.needs), dim = !paid || !hands,
-                    about = $"{item.about}\n\n{(!paid ? "Missing: " + bag.Missing(r.needs) + "." : !hands ? r.bench == Bench.Table ? "This takes a crafting table, on the ground." : "This takes a furnace, on the ground." : "Choose it to make it.")}\n\nIn your bag: {bag.Count(r.makes)}",
+                    about = $"{item.about}\n\n{(!paid ? "Missing: " + bag.Missing(r.needs) + "." : !hands ? $"This takes {Items.Place(r.bench)}, on the ground." : "Choose it to make it.")}\n\nIn your bag: {bag.Count(r.makes)}",
                     chosen = () => Make(recipe)
                 });
             }
@@ -316,7 +317,7 @@ namespace Nostravector
         void Make(Recipe r)
         {
             var bag = save.belongings;
-            if (r.bench != Bench.Hands) { folk.Gain(r.bench == Bench.Table ? "You need a crafting table beside you" : "You need a furnace beside you", false); return; }
+            if (r.bench != Bench.Hands) { folk.Gain($"You need {Items.Place(r.bench)} beside you", false); return; }
             if (!bag.Pay(r.needs)) { folk.Gain("Missing: " + bag.Missing(r.needs), false); return; }
             bag.Add(r.makes, r.count);
             if (Arms.IsWeapon(r.makes)) bag.Hold(r.makes);

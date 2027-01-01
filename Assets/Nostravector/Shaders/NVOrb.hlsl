@@ -86,11 +86,12 @@ float2 NVMeet(float3 o, float3 d, float r)
     return float2(-b - h, -b + h);
 }
 
+#include "NVLamps.hlsl"
 float3 NVTorchLight(float3 ws, float3 n)
 {
     float3 l = _NVTorch.xyz - ws;
     float d2 = dot(l, l) + 0.6, reach = saturate(1.0 - d2 / max(_NVTorch.w * _NVTorch.w, 0.01));
-    return _NVTorchColour.rgb * (saturate(dot(n, l) / sqrt(d2) + 0.25) * reach * reach / d2);
+    return _NVTorchColour.rgb * (saturate(dot(n, l) / sqrt(d2) + 0.25) * reach * reach / d2) + NVBuiltLamps(ws, n, 0.12);
 }
 
 // The light at one place. up: away from the middle; mu: how high the star stands; shade: clouds and shadows.

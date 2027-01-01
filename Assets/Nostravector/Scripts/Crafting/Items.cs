@@ -31,7 +31,7 @@ namespace Nostravector
         public int guard;
     }
 
-    public enum Bench { Hands, Table, Furnace }
+    public enum Bench { Hands, Table, Furnace, Kitchen }
 
     public class Recipe
     {
@@ -140,6 +140,13 @@ namespace Nostravector
             Add("thermal", "Thermal cell", 0x7FF0E0, Shape.Gem, "Gives your suit back half of its protection, in a storm, in the heat and in the cold.");
             Add("rover", "Rover", 0xD9A13A, Shape.Goods, "Six wheels and a warm cabin with room for two.");
 
+            Add("lettuce", "Lettuce", 0x6FA03C, Shape.Goods, "From the garden. Better in a salad.");
+            Add("tomato", "Tomato", 0xD23A2C, Shape.Goods, "From the garden, still warm from the sun.");
+            Add("pumpkin", "Pumpkin", 0xDE7A22, Shape.Goods, "From the garden. Nobody eats it like that, but it makes a pie.");
+            Add("salad", "Garden salad", 0x8CBF4A, Shape.Goods, "Fresh from your own garden.");
+            Add("soup", "Tomato soup", 0xC8402A, Shape.Goods, "Hot, and with a second helping in the pot.");
+            Add("pie", "Pumpkin pie", 0xD98A3A, Shape.Goods, "Somebody you know would walk a long way for this.");
+
             Make("plate", "Materials", Bench.Table, ("scrap", 3));
             Recipes.Add(new Recipe { makes = "plate", count = 2, group = "Materials", bench = Bench.Furnace, needs = new[] { ("iron", 1), ("coal", 1) } });
             Make("pick.stone", "Tools", Bench.Hands, ("wood", 2), ("stone", 3));
@@ -157,6 +164,9 @@ namespace Nostravector
             Make("sign", "For the camp", Bench.Hands, ("wood", 2));
             Make("lantern", "For the camp", Bench.Hands, ("wood", 1), ("scrap", 1), ("coal", 1));
             Make("thermal", "For the suit", Bench.Hands, ("crystal", 3));
+            Make("salad", Kitchen, Bench.Kitchen, ("lettuce", 2), ("tomato", 1));
+            Make("soup", Kitchen, Bench.Kitchen, ("tomato", 3));
+            Make("pie", Kitchen, Bench.Kitchen, ("pumpkin", 1));
             foreach (var (grip, shape, name, group, wood, cost, about) in Weapons)
                 foreach (var m in Blades)
                 {
@@ -182,6 +192,12 @@ namespace Nostravector
                     Make(id, m.name + " armour", Bench.Table, (m.item, SlotCosts[s]));
                 }
         }
+
+        /// <summary>What is cooked, and how much of a suit's hundred percent each thing gives back to whoever eats it.</summary>
+        public const string Kitchen = "From the kitchen";
+        public static float Warms(string id) => id switch { "lettuce" => 4f, "tomato" => 6f, "salad" => 25f, "soup" => 40f, "pie" => 70f, _ => 0f };
+        /// <summary>What a recipe has to be made at, after "you need".</summary>
+        public static string Place(Bench bench) => bench == Bench.Table ? "a crafting table" : bench == Bench.Furnace ? "a furnace" : "a kitchen or a lit campfire";
 
         public static IEnumerable<Item> All => all.Values;
         public static Item Get(string id) => id != null && all.TryGetValue(id, out var item) ? item : new Item { id = id, name = "Unknown thing", about = "", colour = Color.grey };
