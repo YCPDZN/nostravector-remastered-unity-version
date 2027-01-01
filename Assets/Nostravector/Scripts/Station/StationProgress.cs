@@ -79,6 +79,8 @@ namespace Nostravector
         public int cygnusDecks;
         /// <summary>The soldiers they have anointed, who are after them now: 0 for nobody, and otherwise 1 and how often that one has beaten them.</summary>
         public int pontifexHunts, sisterHunts;
+        /// <summary>The same for a Spawn of the Catharsis, under Ulmira I (Space/SpaceSpawn.cs).</summary>
+        public int spawnHunts;
         /// <summary>The choices that will be remembered, by the names in Core/Fate.cs.</summary>
         public List<string> chosenWell = new List<string>(), chosenBadly = new List<string>();
         /// <summary>

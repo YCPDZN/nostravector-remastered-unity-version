@@ -316,6 +316,8 @@ namespace Nostravector
         {
             string theirs = WeaponOf(who);
             ui.CloseSheet();
+            // It has claws, and nothing that it could give back
+            if (who.file.arms.Length == 0) { ui.Gain($"{who.file.First} fights with its claws", false); return; }
             if (!who.Close || !save.belongings.Trade(who.file.id, who.file.arms, given)) { ui.Gain("Not now", false); return; }
             showing = who;
             showUntil = Time.time + 6f;

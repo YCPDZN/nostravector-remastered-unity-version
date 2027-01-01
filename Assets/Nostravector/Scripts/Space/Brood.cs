@@ -12,7 +12,7 @@ namespace Nostravector
     /// </summary>
     public class Brood
     {
-        public enum Does { Walks, Looks, Hunts, Claws, Reels, Falls }
+        public enum Does { Walks, Looks, Hunts, Claws, Reels, Falls, Kneels }
 
         public class One
         {
@@ -31,8 +31,13 @@ namespace Nostravector
             public float bound;
             public Streak sight, eye;
             public readonly Dictionary<string, (Transform bone, Quaternion rest)> tail = new Dictionary<string, (Transform, Quaternion)>();
-            public bool Up => does != Does.Falls;
-            public string Name => commander ? "The Catharsis Commander" : "Catharsis";
+            public bool Up => does != Does.Falls && does != Does.Kneels;
+            /// <summary>The one that the player has made, its name and its level; how much harder it strikes; and one that somebody has decided to leave alone.</summary>
+            public bool hunter, left;
+            public string called = "";
+            public int level;
+            public float fierce = 1f;
+            public string Name => called.Length > 0 ? called : commander ? "The Catharsis Commander" : "Catharsis";
         }
 
         /// <summary>Metres that they see, degrees to either side, and metres in which they hear somebody run. As in the browser game.</summary>
@@ -50,6 +55,16 @@ namespace Nostravector
         public Action<One> Spots;
         public Action<One> Breaks;
         public Action<AudioClip, float, float> Sound;
+        /// <summary>Whoever is beaten goes down on its knees and waits for what becomes of it. After a while it crumbles all the same.</summary>
+        public bool Yields;
+        const float Waits = 45f;
+
+        /// <summary>Whoever is on its knees within reach.</summary>
+        public One Beaten(Vector3 from, float within = 3.2f) => all.Find(o => o.does == Does.Kneels && !o.left && Flat(o.at - from).magnitude < within);
+        /// <summary>The end of one that was kneeling.</summary>
+        public void Finish(One o) { o.does = Does.Falls; o.time = 0f; impacts?.Break(under.TransformPoint(o.at + new Vector3(0f, 1.2f, 0f))); Sound(crack ??= Sounds.Smash(), 0.9f, 0.7f); }
+        /// <summary>Gone, as if it had never been there.</summary>
+        public void Vanish(One o) { Drop(o); all.Remove(o); }
 
         readonly Transform under;
         readonly Impacts impacts;
@@ -193,8 +208,15 @@ namespace Nostravector
                         wants = Way(to);
                         if (o.time > (o.commander ? 0.22f : 0.55f)) { o.does = Does.Hunts; o.time = o.wakes; }
                         break;
+                    case Does.Kneels:
+                        o.actor.kneel = Mathf.MoveTowards(o.actor.kneel, 1f, dt * 2.2f);
+                        o.actor.hunch = 7f + 12f * o.actor.kneel; o.actor.headPitch = 16f * o.actor.kneel;
+                        wants = Way(to);
+                        if (o.time > (o.left ? 5f : Waits) && !o.hunter) Finish(o);
+                        break;
                     case Does.Falls:
                     {
+                        o.actor.kneel = Mathf.MoveTowards(o.actor.kneel, 0f, dt * 1.6f);
                         float u = Mathf.Clamp01(o.time / 0.9f);
                         o.actor.collapse = u;
                         o.actor.Body.Darken(Mathf.Clamp01(o.time / 1.6f));
@@ -355,7 +377,7 @@ namespace Nostravector
             if (o.does is Does.Walks or Does.Looks) Hunts(o);
             if (o.health <= 0.01f)
             {
-                o.health = 0f; o.does = Does.Falls; o.time = 0f;
+                o.health = 0f; o.does = Yields && !o.commander ? Does.Kneels : Does.Falls; o.time = 0f; o.bound = 0f;
                 o.actor.Calm();
                 o.sight?.Hide(); o.eye?.Hide();
                 impacts?.Break(under.TransformPoint(at));

@@ -88,6 +88,7 @@ namespace Nostravector
             "nox-2" => Night(catalog.Soldier("NOX II", "Terra Imperia", false, Gender.Female), false),
             "josiah2" => Known(catalog, Species.Human, "JosiahWilliams"),
             "pontifex" => Known(catalog, Species.Human, "PontifexMaximus"),
+            Hatchery.Id => Known(catalog, Species.Minotaurus, "CatharsisSpawn"),
             "sister" => Known(catalog, Species.Human, "SisterOfHawthorne"),
             "pbc-josiah" => Known(catalog, Species.Human, "JosiahRichards"),
             "pbc-peter" => Known(catalog, Species.Human, "PeterChambers"),

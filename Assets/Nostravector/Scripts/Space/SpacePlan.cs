@@ -447,6 +447,7 @@ namespace Nostravector
                 foreach (string what in new[] { "xonexi.back", "taroBack" }) if (!save.growth.told.Contains(what)) save.growth.told.Add(what);
                 if (!save.party.Exists(c => c.id == Tamez.Him)) save.party.Add(new Comrade { id = Tamez.Him });
                 if (part == "councilorion") { story.orionGone = true; story.chosenBadly.Add(Fate.Croxian); story.company.Remove("croxian"); save.party.RemoveAll(c => c.id is "orion" or "croxian"); }
+                if (part.StartsWith("siegespawn")) { Rehearses_spawn(part == "siegespawnhunt"); return; }
                 if (sieging) { Rehearses_siege(part); return; }
                 story.noReturn = story.ulmiraSeen = story.croxianLaid = story.dravenBeaten = story.duelDone = story.ulmiraFallen = story.caraxReached = false; story.duelDead = "";
                 return;

@@ -75,6 +75,8 @@ namespace Nostravector.EditorTools
         [UnityEditor.MenuItem(Path_ + "The siege, before Draven", false, 42)] static void PathDraven() => Watch("plansiegedraven");
         [UnityEditor.MenuItem(Path_ + "Nico against Malia, to the death", false, 43)] static void PathDuel() => Watch("plansiegeduel");
         [UnityEditor.MenuItem(Path_ + "After the siege, back to the ship and on to Carax", false, 44)] static void Siege_home() => Watch("plansiegehome");
+        [UnityEditor.MenuItem(Path_ + "The Spawn under Ulmira, to anoint one", false, 60)] static void PathSpawn() => Watch("plansiegespawn");
+        [UnityEditor.MenuItem(Path_ + "The Spawn that you made comes for you", false, 61)] static void PathSpawnHunt() => Watch("plansiegespawnhunt");
         static void Tries(int trial)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;

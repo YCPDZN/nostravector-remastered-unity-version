@@ -27,6 +27,7 @@ namespace Nostravector
             get
             {
                 var s = save.station;
+                if (Hatching) return Hatching_goal;
                 if (s.jewelRetaken) return s.zarkDream ? Palace_ : decks != null ? $"The {Ship.name} is yours  \u00b7  catch your breath" : $"Catch your breath aboard the {Ship.name}";
                 if (cave != null && cave.hold) return Holding;
                 if (Overrun) return decks != null ? brood != null && brood.Left > 0 ? $"Clear the Catharsis from the {Ship.name}  \u00b7  {brood.Left} on this deck" : "Take the lift to the next deck" : $"Get back aboard the {Ship.name}: the Catharsis are inside";
@@ -40,6 +41,7 @@ namespace Nostravector
             get
             {
                 var s = save.station;
+                if (Hatching) return Hatching_goal;
                 if (s.holdCleared) return s.ancinFreed ? "Get out, with Darius Ancin" : "Break the lock of his cell";
                 if (s.shellBreaker) return brood != null && brood.Left > 0 ? $"Shoot your way out  \u00b7  {brood.Left} of them" : "Shoot your way out";
                 return s.holdMet ? "Take the rifle from its stand. Stay out of their sight" : "Sneak in. Find Darius Ancin, and the weapon";
@@ -64,12 +66,13 @@ namespace Nostravector
             Gaol.Mouth(pen);
             Shown.Under(mouth, pen, "Mouth");
             Glows(mouth, new Vector3(0f, 2.4f, 1.6f), new Color(1f, 0.16f, 0.12f), 12f, 16f);
+            if (Beneath_ && !SpawnServes && Once("spawn.below")) { Sound(ping, 0.4f, 0.7f); ui.Notice("SIDE QUEST  \u00b7  OPTIONAL", "SOMETHING STILL LIVES UNDER ULMIRA", 6f, "By the open door at the foot of the needle. Beat one of the Spawn, and anoint it"); }
         }
 
         bool Mouth_(ref string offer, ref Action does)
         {
-            if (mouth == null || !ToHold || airborne || Flat(metroRoot.TransformPoint(BeforeMouth) - feet).magnitude > 3.4f) return false;
-            offer = save.station.shellBreaker ? "Go back in for Darius Ancin" : "Go in by the open door";
+            if (mouth == null || !ToHold && !Beneath_ || airborne || Flat(metroRoot.TransformPoint(BeforeMouth) - feet).magnitude > 3.4f) return false;
+            offer = Beneath_ ? "Go down to the Spawn" : save.station.shellBreaker ? "Go back in for Darius Ancin" : "Go in by the open door";
             does = () => StartCoroutine(Sneaks_in());
             return true;
         }
@@ -84,10 +87,10 @@ namespace Nostravector
                 if (to > 12f) ui.Mark(view, ship_ + transform.rotation * on_way * 5f, Ship.name.ToUpperInvariant(), $"The Catharsis are aboard  \u00b7  {Metres(to)}", Gold);
                 return;
             }
-            if (!ToHold || mouth == null) return;
+            if (mouth == null || !ToHold && !(Beneath_ && !SpawnServes)) return;
             var at = mouth.position + mouth.up * 7.6f;
             float far = (at - from).magnitude;
-            if (far > 9f) ui.Mark(view, at, "A DOOR WAS LEFT OPEN", Metres(far), Gold);
+            if (far > 9f) ui.Mark(view, at, Beneath_ ? "THE SPAWN UNDER ULMIRA" : "A DOOR WAS LEFT OPEN", Metres(far), Gold);
         }
         Vector3 on_way => on == null ? Vector3.up : (Vector3)(float3)math.normalize(here - on.at);
 
@@ -117,7 +120,8 @@ namespace Nostravector
             yield return null;
             Goes_down();
             Snapshot();
-            ui.Notice("UNDER ULMIRA", "THE HOLD", 4.6f, "Your companions wait outside. This only works if nobody sees you");
+            if (Hatching) Says_below();
+            else ui.Notice("UNDER ULMIRA", "THE HOLD", 4.6f, "Your companions wait outside. This only works if nobody sees you");
             yield return null;
             doing = Doing.Walks;
         }
@@ -189,6 +193,7 @@ namespace Nostravector
                 Inside = (p, wide) => Gaol.Inside(p, wide, false), Toward = Gaol.Toward, Ray = Gaol.Ray, Mauls = Claws_, Spots = Spotted_, Breaks = Broken_, Sound = (clip, loud, pitch) => Sound(clip, loud, pitch)
             };
             if (!s.holdCleared) for (int i = 0; i < Gaol.Rounds.Length; i++) { var r = Gaol.Rounds[i]; var at = r[4]; at.y = 0f; brood.Add(at, i == 0 ? -90f : 200f, 4.2f, false, r, 5); }
+            if (Hatching) Hatches();
             waves = s.holdCleared ? More : 0; comesIn = 2.2f; shuts = opens_ = 0f; caught_ = told_ = false;
             Pen pen;
             if (!s.shellBreaker)
@@ -248,6 +253,7 @@ namespace Nostravector
                 if (waves == More) { Sound(smash, 0.8f, 0.5f); shake = Mathf.Max(shake, 0.4f); }
             }
             if (Alarmed && waves >= More && brood.Left == 0) Clears_hold();
+            if (Hatching) Creeps_up(dt);
             Bars_brood();
         }
 
@@ -308,6 +314,12 @@ namespace Nostravector
             var s = save.station;
             if (brood == null || caught_) return;
             float Off(Vector3 at) => (Flat(at) - Flat(feet)).magnitude;
+            if (Hatching)
+            {
+                if (brood.Beaten(feet) is Brood.One it) { offer = it.hunter ? $"Decide what becomes of {it.Name}" : "Decide what becomes of it"; does = () => StartCoroutine(Judges_spawn(it)); }
+                else if (Off(Gaol.Gate) < 3f) { offer = "Go back out to Ulmira"; does = () => StartCoroutine(Slips_out()); }
+                return;
+            }
             if (!s.shellBreaker && Off(Gaol.Stand) < 2.3f) { offer = "Take the rifle"; does = () => StartCoroutine(Lifts_it()); }
             else if (s.holdCleared && !s.ancinFreed && Off(Gaol.DoorAt) < 3.2f) { offer = "Break the lock"; does = () => StartCoroutine(Frees_him()); }
             else if (!s.ancinFreed && !Alarmed && Off(Gaol.DoorAt) < 3.2f && feet.x > Gaol.DoorAt.x) { offer = "Talk to Darius Ancin"; does = () => StartCoroutine(Finds_him()); }
@@ -354,7 +366,7 @@ namespace Nostravector
             if (walker.Untouchable) { folk.Word("DODGED", 0.7f, null); return; }
             clawed = 0.35f; unhurt = 0f;
             bool held = walker.Guarded;
-            float armour = Mathf.Clamp01(save.belongings.Guard / 100f), taken = Difficulties.DamageTaken(MostVigour * Random.Range(0.10f, 0.135f) * (by.commander ? 1.4f : 1f) * (1f - 0.40f * armour)) * (held ? 0.35f : 1f);
+            float armour = Mathf.Clamp01(save.belongings.Guard / 100f), taken = Difficulties.DamageTaken(MostVigour * Random.Range(0.10f, 0.135f) * (by.commander ? 1.4f : by.fierce) * (1f - 0.40f * armour)) * (held ? 0.35f : 1f);
             vigour = Mathf.Max(0f, vigour - taken);
             jolted = Mathf.Max(jolted, held ? 0.5f : 1f);
             var chest = walker.ground + new Vector3(0f, 1.15f, 0f);
@@ -398,6 +410,7 @@ namespace Nostravector
         /// <summary>They were too many. Whoever is down stays down, and the others wait at the far end.</summary>
         void Drops_back()
         {
+            if (Hatching) { Outgrown(); brood.Forget(4); feet = Gaol.In; facing = orbit = 0f; return; }
             foreach (var o in brood.all) { if (!o.Up) continue; o.at = Gaol.Inside(new Vector3(Random.Range(-9f, 9f), 0f, Random.Range(36f, 58f)), 0.6f, false); o.does = Brood.Does.Hunts; o.time = -2.4f; o.actor.Calm(); }
             feet = Gaol.In; facing = orbit = 0f;
         }
