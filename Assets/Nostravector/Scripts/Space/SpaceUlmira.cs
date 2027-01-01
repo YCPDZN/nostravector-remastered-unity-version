@@ -473,7 +473,12 @@ namespace Nostravector
             scripted = staged = parley = false;
             if (!real)
             {
+                // Nothing is loaded for somebody who only looks: they come out over Ulmira all the same
                 ui.Letterbox(false);
+                Crumble();
+                if (party != null) party.Absent = false;
+                Arrive(false);
+                StartCoroutine(Shades_in());
                 ui.Notice("ULMIRA I HAS FALLEN", "CARAX IS NEXT", 8f, "To be continued");
                 yield break;
             }
