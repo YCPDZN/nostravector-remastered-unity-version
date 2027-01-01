@@ -41,6 +41,12 @@ namespace Nostravector
             return Array.Find(All, g => system == g.id || system.Length > 2 && system.StartsWith(g.prefix, StringComparison.Ordinal) && char.IsDigit(system[2]));
         }
         public const string Spira = "obraspira";
-        public static string Name(string galaxy) => Get(galaxy)?.name ?? "Milky Way";
+        /// <summary>What the Terran Empire calls them, for as long as it holds Carax and Alt-Zerry (Space/Empires.cs).</summary>
+        public static bool Rim, Dranvamus;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => Rim = Dranvamus = false;
+        public static string Name(string galaxy) => Get(galaxy) is Far far ? far.id == "m31" && Dranvamus ? "Dranvamus" : far.name : Rim ? "Plazith Rim" : "Milky Way";
+        /// <summary>The same inside a sentence.</summary>
+        public static string Full(string galaxy) => Get(galaxy) is Far far ? far.id == "m31" && Dranvamus ? "the Dranvamus Galaxy" : far.full : Rim ? "the Plazith Rim" : "the Milky Way";
     }
 }

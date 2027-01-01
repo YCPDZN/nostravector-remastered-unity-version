@@ -26,7 +26,7 @@ namespace Nostravector
         bool Leads(ref string offer, ref System.Action does)
         {
             if (!Horizon_ || Away_far || pulsing || math.length(here) > heavens.starRadius * (double)Choosing_) return false;
-            offer = $"It leads to {Bound_.full}  \u00b7  Choose another";
+            offer = $"It leads to {Galaxies.Full(Bound_.id)}  \u00b7  Choose another";
             does = () =>
             {
                 int at = System.Array.IndexOf(Galaxies.All, Bound_);
@@ -48,8 +48,8 @@ namespace Nostravector
             if (horizoned_ <= 0f)
             {
                 horizoned_ = 1f;
-                ui.Notice(Away_far ? $"THE EVENT HORIZON OF {heavens.system.name.ToUpperInvariant()}" : "THE EVENT HORIZON OF SAGITTARIUS A*", Away_far ? "FLY IN, AND IT TAKES YOU HOME" : $"FLY IN, AND IT TAKES YOU TO {Bound_.name.ToUpperInvariant()}", 5f,
-                    Away_far ? "The Milky Way" : Bound_.away);
+                ui.Notice(Away_far ? $"THE EVENT HORIZON OF {heavens.system.name.ToUpperInvariant()}" : "THE EVENT HORIZON OF SAGITTARIUS A*", Away_far ? "FLY IN, AND IT TAKES YOU HOME" : $"FLY IN, AND IT TAKES YOU TO {Galaxies.Name(Bound_.id).ToUpperInvariant()}", 5f,
+                    Away_far ? Galaxies.Rim ? "The Plazith Rim" : "The Milky Way" : Bound_.away);
             }
             if (far < r * Pulls)
             {
@@ -174,8 +174,8 @@ namespace Nostravector
             AudioDirector.Instance?.FadeMusic(0.72f, 2f);
             doing = Doing.Flies;
             ui.Flying(true);
-            if (home) ui.Notice("HOME", "THE MILKY WAY", 6f, "Sagittarius A*");
-            else ui.Notice(first ? "FOR THE FIRST TIME" : "YOU HAVE COME TO", far.name.ToUpperInvariant(), 6.5f, $"{far.from}  \u00b7  {Galaxy.In(far.id).Length:N0} star systems");
+            if (home) ui.Notice("HOME", $"THE {Galaxies.Name("").ToUpperInvariant()}", 6f, "Sagittarius A*");
+            else ui.Notice(first ? "FOR THE FIRST TIME" : "YOU HAVE COME TO", Galaxies.Name(far.id).ToUpperInvariant(), 6.5f, $"{far.from}  \u00b7  {Galaxy.In(far.id).Length:N0} star systems");
             Snapshot();
         }
 

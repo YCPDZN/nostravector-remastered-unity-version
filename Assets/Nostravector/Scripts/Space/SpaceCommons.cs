@@ -17,7 +17,7 @@ namespace Nostravector
         /// <summary>New London loads this scene to take them in to him. It sets this first, and it is asked once.</summary>
         public static bool InHouse;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void NotInHouse() => InHouse = false;
+        static void NotInHouse() => InHouse = InThrone = false;
 
         static readonly Rival President = new Rival
         {
@@ -40,13 +40,14 @@ namespace Nostravector
         float sworeAt;
         int came_;
 
-        string Sitting => save.station.ancinFake ? "The real Darius Ancin is in Ulmira I" : Fights ? beasts != null && beasts.Left > 0 ? $"Beat Darius Ancin  \u00b7  {beasts.Left} on his side" : "Beat Darius Ancin" : addressed ? "Face Darius Ancin" : "Go in to Darius Ancin";
+        string Sitting => throned ? pont == null ? "The chair is empty" : Fights ? beasts != null && beasts.Left > 0 ? $"Beat {emperor.name}  \u00b7  {beasts.Left} on {emperor.her} side" : $"Beat {emperor.name}" : $"Face {emperor.name}" : save.station.ancinFake ? "The real Darius Ancin is in Ulmira I" : Fights ? beasts != null && beasts.Left > 0 ? $"Beat Darius Ancin  \u00b7  {beasts.Left} on his side" : "Beat Darius Ancin" : addressed ? "Face Darius Ancin" : "Go in to Darius Ancin";
 
         // ------------------------------------------------------------ in
 
         /// <summary>From the door in New London. The save still says that they stand before it.</summary>
         void ComesIn()
         {
+            throned = InThrone; InThrone = false;
             space.system = "sol";
             space.ground = new Grounded();
             space.docked = false;
@@ -58,7 +59,7 @@ namespace Nostravector
             Delves(Commons.Floor, false);
             doing = Doing.Walks;
             AudioDirector.Instance?.FadeMusic(0f, 1f);
-            ui.Notice("A DOOR WAS LEFT OPEN", "THE HOUSE OF COMMONS", 5.5f, "The garrison has been called away. For now");
+            if (throned) ui.Notice("THE TERRAN EMPIRE", "THE HOUSE OF COMMONS", 5.5f, "New London, Earth"); else ui.Notice("A DOOR WAS LEFT OPEN", "THE HOUSE OF COMMONS", 5.5f, "The garrison has been called away. For now");
         }
 
         /// <summary>The House has been put up, and he sits in the chair of it.</summary>
@@ -68,6 +69,7 @@ namespace Nostravector
             // Nothing burns between them here
             foreach (var c in curtain) if (c != null) Destroy(c.gameObject);
             curtain = null;
+            if (throned) { Sits_emperor(); return; }
             if (save.station.ancinFake) return;
             var file = CompanionFile.Get("darius");
             pont = new Pont { who = President, level = Commons.Level, hard = 1f + 0.012f * (Commons.Level - 18), most = 6600f * Levels.Might(Commons.Level - 15) * (1f + (Friends < 3 ? 0.10f : 0.08f) * Mathf.Clamp(Friends - 3, -3, 7)) };
@@ -114,7 +116,8 @@ namespace Nostravector
             else if (pont.does == Pont.Does.Waits && !scripted)
             {
                 pont.actor.headYaw = Mathf.Clamp(Mathf.DeltaAngle(pont.yaw, Direction(Flat(feet) - Flat(pont.at))), -50f, 50f);
-                if (save.station.ancinBeaten) { if (feet.z > 50f) StartCoroutine(Adjourns()); }
+                if (throned) { if (!addressed && feet.z > 48.5f) StartCoroutine(Receives_(true)); }
+                else if (save.station.ancinBeaten) { if (feet.z > 50f) StartCoroutine(Adjourns()); }
                 else if (!addressed && feet.z > 48.5f) StartCoroutine(Rises_());
             }
             Stood_(dt);
@@ -132,7 +135,7 @@ namespace Nostravector
             called_ = by;
             holds_ = Mathf.Max(holds_, 6f);
             // The other two times he has said so already, and stands there shouting. Not when they have come back for more
-            if (by == 1 || by == resumed) { Stills(); Roars(by == 1 ? Commons.Calls : by == 2 ? Commons.Second : Commons.Third); pont.sudden = false; pont.Set(Pont.Does.Howls); }
+            if (by == 1 || by == resumed) { Stills(); Roars(throned ? by == 1 ? Calls_throne : by == 2 ? Second_throne : Third_throne : by == 1 ? Commons.Calls : by == 2 ? Commons.Second : Commons.Third); pont.sudden = false; pont.Set(Pont.Does.Howls); }
             resumed = 0;
             sworeAt = 3.4f;
             StartCoroutine(Answers(Guard_[by - 1], by));
@@ -156,10 +159,10 @@ namespace Nostravector
             body.Wield(string.IsNullOrEmpty(arms) ? "weapon.sword.service" : arms);
             beasts.Defends(new Vector3((came_ % 2 == 0 ? -1f : 1f) * 0.75f, 0f, Commons.Lobby + 0.8f), body, name, r.look.gender == Gender.Female, level);
             Sound(thud, 0.4f, 0.8f);
-            if (came_ == 0) ui.Notice("SWORN TO THE HFOS", $"{name.ToUpperInvariant()} DEFENDS ANCIN", 3.4f, sworn_.Count == 0 ? "" : sworn_.Count == 1 ? "And one more of your residents is on the way" : $"And {sworn_.Count} more of your residents are on the way");
-            else folk.Gain($"{name} defends Darius Ancin", false);
+            if (came_ == 0) ui.Notice(throned ? "SWORN TO THE EMPIRE" : "SWORN TO THE HFOS", $"{name.ToUpperInvariant()} DEFENDS {(throned ? "THE THRONE" : "ANCIN")}", 3.4f, sworn_.Count == 0 ? "" : sworn_.Count == 1 ? "And one more of your residents is on the way" : $"And {sworn_.Count} more of your residents are on the way");
+            else folk.Gain($"{name} defends {(throned ? emperor.name : "Darius Ancin")}", false);
             // Not over him
-            if (!voice_.isPlaying && gloating <= 0f) { party?.Hush(); ui.Speak(name.ToUpperInvariant(), Loyalists.Defends(came_)); }
+            if (!voice_.isPlaying && gloating <= 0f) { party?.Hush(); ui.Speak(name.ToUpperInvariant(), throned ? Loyalists.Shout(Cause.Terran) : Loyalists.Defends(came_)); }
             came_++;
         }
 
@@ -201,6 +204,7 @@ namespace Nostravector
             if (called_ < 1 || resumed > 0 || gloating > 0f || voice_.isPlaying) return;
             holds_ -= dt;
             if (holds_ > 0f || pont.does is not (Pont.Does.Stalks or Pont.Does.Rests)) return;
+            if (throned) { Roars(Boasts[vowed_++ % (Boasts.Length - (save.station.usurper ? 1 : 0))]); gloating = 4f; holds_ = Random.Range(9f, 14f); return; }
             if (unsaid.Count == 0)
             {
                 for (int i = gloated ? 0 : 2; i < Commons.Gloats.Length; i++) unsaid.Add(i);
@@ -225,7 +229,7 @@ namespace Nostravector
             cave.ajar = true;
             cavern.portal.Open();
             Sound(smash, 0.5f, 0.6f); Sound(thud, 0.8f, 0.6f); Sound(Sounds.Alarm(), 0.22f, 0.9f);
-            ui.Notice("DARIUS ANCIN CALLS THE GUARD", "FEDERATION SOLDIERS", 3.4f, time == 1 ? "Not all of them were called away" : time == 2 ? "More of them" : "Every one that is left");
+            ui.Notice(throned ? $"{emperor.Caps} CALLS THE GUARD" : "DARIUS ANCIN CALLS THE GUARD", throned ? "SOLDIERS OF THE EMPIRE" : "FEDERATION SOLDIERS", 3.4f, time == 1 ? "Not all of them were called away" : time == 2 ? "More of them" : "Every one that is left");
             for (int i = 0; i < many; i++)
             {
                 if (cave != house || pont == null || !pont.fights) yield break;
@@ -366,8 +370,8 @@ namespace Nostravector
         void Offers_house(ref string offer, ref Action does)
         {
             if (Fights) return;
-            if (pont != null && addressed && Flat(pont.at - feet).magnitude < 6.4f) { offer = "Face Darius Ancin"; does = () => StartCoroutine(Divides(false)); }
-            else if (Flat(cave.down - feet).magnitude < 2.6f) { offer = "Go back out to New London"; does = () => StartCoroutine(Goes_out()); }
+            if (pont != null && addressed && Flat(pont.at - feet).magnitude < 6.4f) { offer = throned ? $"Face {emperor.name}" : "Face Darius Ancin"; does = () => StartCoroutine(throned ? Receives_(false) : Divides(false)); }
+            else if (Flat(cave.down - feet).magnitude < 2.6f) { offer = throned ? "Go back to your ship" : "Go back out to New London"; does = () => StartCoroutine(Goes_out()); }
         }
 
         /// <summary>Out by the door they came in by, where the save says that they are.</summary>
@@ -382,7 +386,7 @@ namespace Nostravector
 #if UNITY_EDITOR
             if (!real) { ui.Notice("THE PREVIEW", "ENDS HERE", 5f, "In the game this door leads back out to New London"); doing = Doing.Walks; yield break; }
 #endif
-            yield return To("Antarctica");
+            yield return To(throned ? "Space" : "Antarctica");
         }
 
         // ------------------------------------------------------------ and what becomes of him

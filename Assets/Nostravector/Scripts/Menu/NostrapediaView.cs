@@ -211,7 +211,8 @@ namespace Nostravector
             bool open = files.IsOpen(entry, save);
             // Whoever has gone dark beside this wanderer looks it here as well
             var moved = open ? Nostrapedia.Moved(entry, save) : null;
-            if (entry.body != null) stage.ShowFigure(entry.body, !open, moved.HasValue ? Morals.Dusk(moved.Value.at, moved.Value.file) : 0f);
+            if (entry.look != null) stage.Show(entry.look);
+            else if (entry.body != null) stage.ShowFigure(entry.body, !open, moved.HasValue ? Morals.Dusk(moved.Value.at, moved.Value.file) : 0f);
             Write(entry, open);
             changed();
         }

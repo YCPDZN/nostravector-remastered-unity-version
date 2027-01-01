@@ -6,7 +6,7 @@ using UnityEngine;
 namespace Nostravector
 {
     /// <summary>What a war is fought for.</summary>
-    public enum WarAim { Annihilation, Subjugation, Vassalisation, Tribute, Crush }
+    public enum WarAim { Annihilation, Subjugation, Vassalisation, Tribute, Crush, Conquest, Liberation }
 
     /// <summary>What became of a realm that lost.</summary>
     public enum Terms { None, Destroyed, Crushed, Subjugated, Vassal, Tributary, Restored }
@@ -51,6 +51,9 @@ namespace Nostravector
         public string governor = "";
         /// <summary>The realm it was taken from. Empty for one that belonged to nobody.</summary>
         public string from = "";
+        /// <summary>What its people do, and how many paydays it will take them to get over the last raid (Colonies.cs).</summary>
+        public Toil toil;
+        public int hurt;
     }
 
     /// <summary>A companion who serves another realm.</summary>
@@ -77,6 +80,23 @@ namespace Nostravector
         /// <summary>Realms of species that the player has made.</summary>
         public List<Born> founded = new List<Born>();
 
+        /// <summary>The realms of residents, the wars of others, and whose worlds and whose puppets that has made (Empires.cs).</summary>
+        public List<Empire> empires = new List<Empire>();
+        public List<Feud> feuds = new List<Feud>();
+        public List<Holding> holdings = new List<Holding>();
+        public List<Tie> bonds = new List<Tie>();
+        /// <summary>What has become of them, the latest first.</summary>
+        public List<string> news = new List<string>();
+        /// <summary>Residents may found empires and go to war on their own.</summary>
+        public bool rulers;
+        /// <summary>The Terran Empire has renamed the Milky Way, and Andromeda.</summary>
+        public bool rim, dranvamus;
+        public float ambition;
+        /// <summary>Seconds since the worlds last paid, and until somebody comes for one of them; what lies in the stores; and who is on the way (Colonies.cs).</summary>
+        public float paid, calm;
+        public List<Stack> stores = new List<Stack>();
+        public Assault assault = new Assault();
+
         public bool Away(string companion) => envoys.Exists(e => e.who == companion);
     }
 
@@ -100,9 +120,14 @@ namespace Nostravector
         /// <summary>All of them, with those of this game.</summary>
         public static Faction[] All { get; private set; }
         static Faction() => All = Known;
-        public static void Knows(List<Born> born) => All = born == null || born.Count == 0 ? Known : Known.Concat(born.Select(b => new Faction
+        /// <summary>The empire behind it, for those of residents.</summary>
+        public Empire empire;
+        public static void Knows(Statecraft state) => All = state == null || (state.founded?.Count ?? 0) + (state.empires?.Count ?? 0) == 0 ? Known : Known.Concat((state.founded ?? new List<Born>()).Select(b => new Faction
         {
             id = b.id, name = b.name, flag = b.name, people = b.people, fleet = b.name, capital = b.at, species = Species.Human, colour = b.colour, head = b.leader
+        })).Concat((state.empires ?? new List<Empire>()).Select(e => new Faction
+        {
+            id = e.id, name = e.name, flag = e.name, people = e.people, fleet = e.name, capital = e.capital, species = e.species, colour = e.colour, head = Diplomacy.Crowned_(e), empire = e
         })).ToArray();
 
         static readonly Faction[] Known =
@@ -122,7 +147,7 @@ namespace Nostravector
         public const string Imperia = "imperia", Nox = "nox", Exiles = "erisres", Humans = "humres";
         public static Faction Get(string id) => Array.Find(All, f => f.id == id);
         /// <summary>Whose flag that is, or null for nobody's.</summary>
-        public static Faction Of(string flag, int chapter) => Array.Find(All, f => chapter >= f.from && chapter <= f.until && flag != null && flag.StartsWith(f.flag, StringComparison.Ordinal));
+        public static Faction Of(string flag, int chapter) => Array.Find(Known, f => chapter >= f.from && chapter <= f.until && flag != null && flag.StartsWith(f.flag, StringComparison.Ordinal));
     }
 
     /// <summary>
@@ -131,7 +156,7 @@ namespace Nostravector
     /// in the world is in SpaceDiplomacy.cs. A war is won at a score of 100: each of their ships shot down where they live counts 6, each of
     /// their worlds taken 15, and their capital 25.
     /// </summary>
-    public class Diplomacy
+    public partial class Diplomacy
     {
         public const int PerShip = 6, PerWorld = 15, PerCapital = 25, Tributes = 300;
         /// <summary>In credits. The browser game counts in units, and a Unity ship costs a good deal more of these than of those.</summary>
@@ -145,10 +170,12 @@ namespace Nostravector
             ("Subjugation", "Like Annihilation, every world they held becomes your colony, but a {0} Resistance rises from the ashes and fights you in their old space until you crush it."),
             ("Vassalisation", "Make them your puppet. Afterwards you choose their leader, one of your companions or their own, and can rename them."),
             ("Tribute", "Like Vassalisation, but they keep their own leader and name, and pay you tribute for as long as the arrangement stands."),
-            ("Crush the resistance", "War on a resistance: shoot down its fighters in its old space until it breaks.")
+            ("Crush the resistance", "War on a resistance: shoot down its fighters in its old space until it breaks."),
+            ("Conquest", "For one world, and no more than that."),
+            ("Liberation", "Every world they have taken goes back to whoever it was taken from.")
         };
         public static string Called(WarAim aim) => Aims[(int)aim].name;
-        public static string About(WarAim aim, Faction f) => string.Format(Aims[(int)aim].about, f.people);
+        public static string About(WarAim aim, Faction f) => f.id == Terran && aim is WarAim.Annihilation or WarAim.Liberation ? aim == WarAim.Liberation ? "An end to the Terran Empire. The Federation has its worlds back, and everything else they took goes back as well." : "An end to the Terran Empire. The Federation has its worlds back, and everything else they hold is yours." : string.Format(Aims[(int)aim].about, f.people);
 
         public static readonly (string name, Color32 colour)[] Colours =
         {
@@ -169,7 +196,8 @@ namespace Nostravector
             this.save = save;
             var s = State;
             s.wars ??= new List<Conflict>(); s.treaties ??= new List<Treaty>(); s.worlds ??= new List<Dominion>(); s.envoys ??= new List<Envoy>(); s.founded ??= new List<Born>();
-            Faction.Knows(s.founded);
+            Tidies();
+            Faction.Knows(s);
             // Whoever went out of the story while somebody was at war with them, or served them
             s.wars.RemoveAll(w => !Lives(Faction.Get(w.with)) || w.with == Faction.Imperia && save.station?.hawthorneBeaten == true);
             s.envoys.RemoveAll(e => !Lives(Faction.Get(e.to)));
@@ -239,6 +267,8 @@ namespace Nostravector
         /// <summary>Their own leader, whoever rules them now.</summary>
         public string Head(Faction f) => f.head ?? f.id switch
         {
+            // Whoever led them died in the throne room of Carax
+            "chompy" or "timpur" or "grek" or "sol" or "erisian" when Chapter >= 5 && save.station?.usurper == true => "a council of their own",
             "chompy" => "Emperor Hak Chompjak V", "timpur" => "Timpur IV, First Consul, answering to Aridaxx", "grek" => Chapter >= 4 ? "Archamus and Am-Grek, co-leaders" : "Am-Grek, High Hierarch", "catharsis" => "Lord Zark",
             "sol" => Strung(save) ? "President Darius Ancin, answering to Lord Zark" : "President Darius Ancin", "erisian" => Usurped(save) ? "Alexia Erisconos, usurper" : "Vishara Erisconos, Matriarch", Faction.Imperia => save.station?.hawthorneBeaten == true ? "Orion Mascar, Grand Imperarch" : "Thomas Hawthorne, Grand Imperarch", Faction.Nox => "Silas Brennan", Faction.Exiles => "Vishara Erisconos, Matriarch in exile", Faction.Humans => "Darius Ancin, President in exile", _ => "Archamus"
         };
@@ -255,6 +285,9 @@ namespace Nostravector
         {
             var bloc = new List<string> { "chompy", "timpur" };
             if (!Usurped(save)) bloc.Add("erisian");
+            // A puppet calls whoever pulls its strings, and the other way round
+            var bound = State.bonds.Where(b => b.terms == Terms.Vassal && (b.who == f.id || b.under == f.id)).Select(b => b.who == f.id ? b.under : b.who).ToList();
+            if (bound.Count > 0) return bound.Concat(bloc.Contains(f.id) ? bloc : new List<string>()).Distinct().Where(id => id != f.id).Select(Faction.Get).Where(o => o != null && Lives(o) && !Ended(o) && Of(o) == Terms.None && War(o) == null);
             return bloc.Contains(f.id) ? bloc.Where(id => id != f.id).Select(Faction.Get).Where(o => Lives(o) && Of(o) == Terms.None && War(o) == null) : Enumerable.Empty<Faction>();
         }
 
@@ -273,6 +306,7 @@ namespace Nostravector
         /// <summary>All that is theirs in the story, stations too. Nobody holds a gas giant.</summary>
         static List<(StarSystem system, StarWorld world)> Lands(Faction f, int chapter)
         {
+            if (f.empire != null) return new List<(StarSystem, StarWorld)>();
             if (f.head != null) return At(f.capital) is var home && home.world != null ? new List<(StarSystem, StarWorld)> { home } : new List<(StarSystem, StarWorld)>();
             if (lands.TryGetValue((f.id, chapter), out var known)) return known;
             return lands[(f.id, chapter)] = Galaxy.Systems.SelectMany(s => s.worlds.Where(w => w.kind != "gas" && Faction.Of(w.Native(chapter), chapter) == f).Select(w => (s, w))).ToList();
@@ -289,7 +323,10 @@ namespace Nostravector
             if (f.id == "sol" && Capital(f).Length == 0) return new List<(StarSystem, StarWorld)>();
             if (f.id == Faction.Nox) return Silas_(save).Where(l => !lost.Contains(Key(l.system, l.world))).ToList();
             if (f.id == Faction.Imperia && save.station?.hawthorneBeaten == true) return new List<(StarSystem, StarWorld)>();
-            return Lands(f, Chapter).Where(l => !lost.Contains(Key(l.system, l.world))).ToList();
+            foreach (var h in State.holdings) if (h.by != f.id) lost.Add(h.at);
+            var those = Lands(f, Chapter).Where(l => !lost.Contains(Key(l.system, l.world))).ToList();
+            foreach (var h in State.holdings) if (h.by == f.id && !lost.Contains(h.at) && At(h.at) is var l && l.world != null && !those.Contains(l)) those.Add(l);
+            return those;
         }
 
         public Dominion Mine(StarSystem s, StarWorld w) => s == null || w == null ? null : State.worlds.Find(d => d.at == Key(s, w));
@@ -297,8 +334,8 @@ namespace Nostravector
         /// <summary>The realm that holds a world against the player: they are at war, and it has not been taken yet.</summary>
         public Faction Enemy(StarSystem s, StarWorld w)
         {
-            if (s == null || w == null || w.kind == "gas" || Mine(s, w) != null) return null;
-            var f = Faction.Of(w.Native(Chapter), Chapter);
+            if (s == null || w == null || w.kind == "gas" || State.wars.Count == 0 || Mine(s, w) != null) return null;
+            var f = Owner(s, w);
             if (Silas(s, w, f)) return null;
             return Fights(f) && War(f).aim != WarAim.Crush && !War(f).held.Contains(Key(s, w)) ? f : null;
         }
@@ -314,17 +351,18 @@ namespace Nostravector
             {
                 var f = Faction.Get(w.with);
                 if (w.won || f == null) continue;
-                if (w.aim == WarAim.Crush ? Lands(f, Chapter).Exists(l => l.system == s) : Faction.Of(s.Native(Chapter), Chapter) == f || Lands(f, Chapter).Exists(l => l.system == s && Mine(s, l.world) == null)) those.Add(f);
+                if (w.aim == WarAim.Crush ? Lands(f, Chapter).Exists(l => l.system == s) : Faction.Of(s.Native(Chapter), Chapter) == f || Holds(f).Exists(l => l.system == s)) those.Add(f);
             }
             return those;
         }
 
         /// <summary>The realm behind the desks of a station, if the player is at war with it.</summary>
         public Faction Refuses(StarSystem s, StarWorld w) => w != null && (Mine(s, w) != null || Silas(s, w, Faction.Of(w.Native(Chapter), Chapter))) ? null
-            : Faction.Of((w != null ? w.Native(Chapter) : s.Native(Chapter)), Chapter) is Faction f && Fights(f) && War(f).aim != WarAim.Crush && !(w != null && War(f).held.Contains(Key(s, w))) ? f : null;
+            : (w != null ? Owner(s, w) : Faction.Of(s.Native(Chapter), Chapter)) is Faction f && Fights(f) && War(f).aim != WarAim.Crush && !(w != null && War(f).held.Contains(Key(s, w))) ? f : null;
 
         /// <summary>Nobody's world, and nobody's flag on it.</summary>
-        public bool Free(StarSystem s, StarWorld w) => s != null && w != null && w.kind != "gas" && w.kind != "station" && Mine(s, w) == null && !State.founded.Exists(b => b.at == Key(s, w)) && w.Native(Chapter).StartsWith("Unclaimed", StringComparison.Ordinal);
+        public bool Free(StarSystem s, StarWorld w) => s != null && w != null && w.kind != "gas" && w.kind != "station" && Mine(s, w) == null && !State.founded.Exists(b => b.at == Key(s, w)) && !State.holdings.Exists(h => h.at == Key(s, w))
+            && w.Native(Chapter) is string flag && (flag.StartsWith("Unclaimed", StringComparison.Ordinal) || flag.StartsWith("Former Catharsis space", StringComparison.Ordinal));
 
         // ------------------------------------------------------------ wars
 
@@ -433,6 +471,7 @@ namespace Nostravector
             var f = Faction.Of(world.Native(Chapter), Chapter);
             foreach (var w in State.wars) w.held.Remove(at);
             State.worlds.Add(new Dominion { at = at, from = f?.id ?? "" });
+            State.holdings.RemoveAll(h => h.at == at);
             Fly(save);
         }
 
@@ -455,9 +494,23 @@ namespace Nostravector
             string name = NameOf(f).ToUpperInvariant();
             switch (w.aim)
             {
+                case WarAim.Liberation:
+                case WarAim.Annihilation when f.id == Terran:
+                case WarAim.Subjugation when f.id == Terran:
+                    State.wars.Remove(w);
+                    if (w.aim != WarAim.Liberation) foreach (var h in State.holdings.Where(h => h.by == f.id && h.from != "sol").ToList()) Keeps(h, f);
+                    News($"You beat {NameOf(f)}");
+                    if (f.id == Terran) { Falls(f.empire, null); break; }
+                    int back = State.holdings.RemoveAll(h => h.by == f.id && h.from.Length > 0);
+                    Tell($"{Counted_(back)} that they had taken", $"{name} GIVES THEM BACK", "");
+                    Home(f, null);
+                    break;
                 case WarAim.Annihilation:
                 case WarAim.Subjugation:
                     foreach (var l in Holds(f)) State.worlds.Add(new Dominion { at = Key(l.system, l.world), from = f.id });
+                    State.holdings.RemoveAll(h => h.by == f.id);
+                    State.feuds.RemoveAll(o => o.by == f.id || o.on == f.id);
+                    State.bonds.RemoveAll(b => b.who == f.id || b.under == f.id && b.terms == Terms.Vassal);
                     bool sub = w.aim == WarAim.Subjugation;
                     Bind(f, sub ? Terms.Subjugated : Terms.Destroyed);
                     State.wars.Remove(w);
@@ -481,6 +534,7 @@ namespace Nostravector
             }
             Teach(400f);
             StandDown(f);
+            Names();
             Fly(save);
         }
 
@@ -512,7 +566,7 @@ namespace Nostravector
         {
             born.name = Clean(born.name);
             State.founded.Add(born);
-            Faction.Knows(State.founded);
+            Faction.Knows(State);
             Bind(Faction.Get(born.id), Terms.Vassal);
             Fly(save);
         }
@@ -555,7 +609,7 @@ namespace Nostravector
             if (save.station?.usurper == true) return false;
             if (!(Of(f) is Terms.Destroyed or Terms.Crushed) || save.space.credits < Restoring) return false;
             save.space.credits -= Restoring;
-            State.worlds.RemoveAll(w => w.from == f.id);
+            Returns(f);
             Bind(f, Terms.Restored).name = $"The {f.people} Restoration";
             Tell("They take back the worlds you took from them", $"THE {f.people.ToUpperInvariant()} RESTORATION", "");
             Fly(save);
@@ -590,6 +644,7 @@ namespace Nostravector
             if (!Free(s, w) || save.space.credits < Founding) return false;
             save.space.credits -= Founding;
             State.worlds.Add(new Dominion { at = Key(s, w) });
+            Names();
             Tell(Realm, $"{w.name.ToUpperInvariant()} COLONISED", "Your flag flies here now. Appoint a governor under Diplomacy, Colonies");
             Teach(150f);
             Fly(save);
@@ -666,7 +721,9 @@ namespace Nostravector
             Galaxy.Fly(flags, colours);
             Galaxy.Now = save == null || save.chapter < 3 ? 3 : ChapterOf(save);
             Galaxy.UlmiraFallen = save?.station?.ulmiraFallen == true && Galaxy.Now == 4;
-            Faction.Knows(save?.space?.state?.founded);
+            Faction.Knows(save?.space?.state);
+            Galaxies.Rim = Galaxies.Dranvamus = false;
+            CompanionFile.Exiled = save?.space?.state?.bonds?.Exists(b => b.who == "sol" && b.under == Terran) == true;
             if (save == null || save.chapter < 3) return;
             int chapter = ChapterOf(save);
             bool fallen = Usurped(save);
@@ -702,6 +759,7 @@ namespace Nostravector
                 foreach (var l in f.id == Faction.Nox ? Silas_(save) : Lands(f, chapter)) if (flag != null) flags[l.world] = flag;
                 foreach (var y in Galaxy.Systems) if (Faction.Of(y.Native(chapter), chapter) == f) flags[y] = flag ?? realm;
             }
+            Flies(save, chapter, flags, colours);
             foreach (var w in s.wars)
                 foreach (string at in w.held) if (At(at).world is StarWorld world && Faction.Get(w.with) is Faction f) flags[world] = $"{NameOf(f, null)} \u00b7 occupied by {realm}";
             foreach (var d in s.worlds)

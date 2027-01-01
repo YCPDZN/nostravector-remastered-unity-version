@@ -8,7 +8,7 @@ using Random = UnityEngine.Random;
 namespace Nostravector
 {
     /// <summary>Whom somebody has sworn themselves to.</summary>
-    public enum Cause { None, Imperia, Catharsis, Sol, Grek, Chompy, Timpur, Erisian, Order }
+    public enum Cause { None, Imperia, Catharsis, Sol, Grek, Chompy, Timpur, Erisian, Order, Terran }
 
     /// <summary>
     /// Residents who take the side of Terra Imperia or of the Catharsis, and Terra Imperia's soldiers. Nobody is made to: it is what the player
@@ -29,13 +29,21 @@ namespace Nostravector
         public static bool Rising { get; private set; }
         /// <summary>And so far that Zark calls his own to arms.</summary>
         public static bool Turned { get; private set; }
+        /// <summary>Chapter IV is over. What is left of both has nothing against the player any more.</summary>
+        public static bool Over { get; private set; }
+        /// <summary>Residents who went along into the Terran Empire (Space/Empires.cs).</summary>
+        static readonly HashSet<string> terran = new HashSet<string>();
         public static void At(int chapter) => At(chapter, null, null);
         public static void At(ExpeditionSave save) => At(save.chapter, save.station, save.space?.state);
         static void At(int chapter, StationProgress story, Statecraft state)
         {
-            Rising = chapter >= From; Turned = chapter >= Turning;
-            there.Clear(); foes.Clear();
+            Over = chapter > Turning;
+            Rising = chapter >= From; Turned = chapter >= Turning && !Over;
+            there.Clear(); foes.Clear(); terran.Clear();
             if (!Rising) return;
+            if (state != null) Faction.Knows(state);
+            if (state?.empires?.Find(e => e.kind == "terran") is Empire reigns) terran.UnionWith(reigns.members);
+            if (Over) foreach (var (side, id) in new[] { (Cause.Imperia, Diplomacy.Left), (Cause.Catharsis, Diplomacy.Ashes) }) if (Warring(state, id)) foes.Add(side);
             foreach (var (side, id) in Realms)
             {
                 if (!(Faction.Get(id) is Faction f) || !f.Lives(chapter == 4 && story != null && !story.timeSkip ? 3 : Mathf.Clamp(chapter, 3, 5), story)) continue;
@@ -50,7 +58,7 @@ namespace Nostravector
         /// <summary>The realms that somebody can belong to, by their id among the factions.</summary>
         public static readonly (Cause side, string id)[] Realms =
         {
-            (Cause.Sol, "sol"), (Cause.Grek, "grek"), (Cause.Chompy, "chompy"), (Cause.Timpur, "timpur"), (Cause.Erisian, "erisian"), (Cause.Order, "order")
+            (Cause.Sol, "sol"), (Cause.Grek, "grek"), (Cause.Chompy, "chompy"), (Cause.Timpur, "timpur"), (Cause.Erisian, "erisian"), (Cause.Order, "order"), (Cause.Terran, Diplomacy.Terran)
         };
         /// <summary>Those that are about now, and those that the player is at war with.</summary>
         static readonly HashSet<Cause> there = new HashSet<Cause>(), foes = new HashSet<Cause>();
@@ -58,7 +66,7 @@ namespace Nostravector
         public static bool Realm(Cause side) => side >= Cause.Sol;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { Rising = Turned = false; known.Clear(); friends.Clear(); there.Clear(); foes.Clear(); }
+        static void ResetStatics() { Rising = Turned = Over = false; terran.Clear(); known.Clear(); friends.Clear(); there.Clear(); foes.Clear(); }
 
         static readonly Regex Hates = new Regex(@"\b(hate[sd]?|hating|despise[sd]?|loathe[sd]?|can['\u2019]?t stand|disgusted by|detest[sd]?)\b[^.!?]{0,30}\b(xenos?|aliens?|non-?humans?|chompy|grek|erisians?|taredesibans?|oilkoumene|lizards?)\b|\bxenophob|\bhumanity first\b|\bhumans? (only|first|above all)\b|\bhuman supremac|\bpure(st)? humans?\b|\b(alien|xeno) scum\b", RegexOptions.IgnoreCase);
         static readonly Regex Loves = new Regex(@"\b(love[sd]?|like[sd]?|admire[sd]?|worship(s|ped)?|idoli[sz]e[sd]?|follow(s|ed)?|serve[sd]?|loyal to|devoted to|believe[sd]? in|hail(s|ed)?)\b[^.!?]{0,20}\b(thomas )?hawthorne\b|\bhawthorne (is|was) right\b|\bhail (the )?(grand )?imperarch\b|\bterra imperia (forever|is right|will rise|rules)\b", RegexOptions.IgnoreCase);
@@ -94,6 +102,8 @@ namespace Nostravector
             if (!Array.Exists(Mentions, m => words.IndexOf(m, StringComparison.OrdinalIgnoreCase) >= 0)) return friends[words] = Array.Empty<Cause>();
             return friends[words] = Friendly.Select(f => (f.side, hit: f.words.Match(words))).Where(f => f.hit.Success).OrderBy(f => f.hit.Index).ThenBy(f => f.hit.Length).Select(f => f.side).ToArray();
         }
+        /// <summary>They hate everybody who is not Human, and did not only follow Hawthorne.</summary>
+        public static bool Xeno(string words) => !string.IsNullOrEmpty(words) && Hates.IsMatch(words);
         public static bool Friend(string words, Cause of) => Array.IndexOf(Friends(words), of) >= 0;
         static readonly Dictionary<string, Cause> known = new Dictionary<string, Cause>();
 
@@ -109,13 +119,14 @@ namespace Nostravector
         }
 
         /// <summary>Whose they are now.</summary>
-        public static Cause Of(Resident r) => r is Stranger s ? s.imperia ? Cause.Imperia : Cause.None : Rising && !r.look.Made ? Now(Drawn(r.look.species, r.personality)) : Cause.None;
+        public static Cause Of(Resident r) => r is Stranger s ? s.imperia ? Cause.Imperia : Cause.None : Rising && !r.look.Made ? Drawn(r.look.species, r.personality) is var side && side == Cause.Imperia && terran.Contains(r.id) ? Cause.Terran : Now(side) : Cause.None;
         /// <summary>A realm that is gone has nobody. The Order of Archamus becomes one with the Grek Empire in Chapter IV.</summary>
         static Cause Now(Cause side) => !Realm(side) || there.Contains(side) ? side : side == Cause.Order && there.Contains(Cause.Grek) ? Cause.Grek : Cause.None;
         /// <summary>They would go for the player.</summary>
-        public static bool Hostile(Resident r) => Of(r) is var side && (side == Cause.Imperia || side == Cause.Catharsis && Turned || foes.Contains(side));
+        public static bool Hostile(Resident r) => Of(r) is var side && (side == Cause.Imperia && (!Over || r is Stranger) || side == Cause.Catharsis && Turned || foes.Contains(side));
         public static string Called(Cause side) => side switch
         {
+            Cause.Terran => "the Terran Empire", Cause.Catharsis when Over => "the Catharsis Remnants", Cause.Imperia when Over => "the Terra Imperia Remnants",
             Cause.Catharsis => "the Catharsis", Cause.Sol => "the HFOS", Cause.Grek => "the Grek Empire", Cause.Chompy => "the Chompy Empire", Cause.Timpur => "the Republic of Timpur",
             Cause.Erisian => "the Erisian Empire", Cause.Order => "the Order of Archamus", _ => "Terra Imperia"
         };
@@ -123,8 +134,8 @@ namespace Nostravector
         /// <summary>Under what the player wrote, in the menu.</summary>
         public static string Reading(Species species, string words) => Drawn(species, words) switch
         {
-            Cause.Catharsis => "They listen to Lord Zark. In Chapter III they join the Catharsis and leave you be. In Chapter IV they come for you.",
-            Cause.Imperia => Hates.IsMatch(words) ? "Humanity first, and humanity alone. In Chapter III they join Terra Imperia and come for you." : "They believe in Thomas Hawthorne. In Chapter III they join Terra Imperia and come for you.",
+            Cause.Catharsis => "They listen to Lord Zark. In Chapter III they join the Catharsis and leave you be. In Chapter IV they come for you, and after it they are the Catharsis Remnants and have nothing against you.",
+            Cause.Imperia => Hates.IsMatch(words) ? "Humanity first, and humanity alone. In Chapter III they join Terra Imperia and come for you. After Chapter IV they are its Remnants, and leave you be." : "They believe in Thomas Hawthorne. In Chapter III they join Terra Imperia and come for you. After Chapter IV they are its Remnants, and leave you be.",
             Cause.None => null,
             var side => $"They stand with {Called(side)}. In Chapter III they join it and leave you be, but go to war with it and they come for you."
         };
@@ -190,8 +201,22 @@ namespace Nostravector
             [Cause.Erisian] = (new[] { "Eris is cold, and her daughters are not.", "Stand up straight. Somebody from Eris may be looking.", "The Matriarch does not raise her voice. She has never had to." },
                 new[] { "I saw the Citadel once, with the ice behind it. I have been homesick for it ever since, and I am not even from there.", "They keep their word on Eris. It is the only warm thing they have." }),
             [Cause.Order] = (new[] { "Archamus sees you. Do not worry. It is a kind look.", "Light a lamp for somebody tonight.", "Every light was lit by somebody." },
-                new[] { "I was in the dark for a long time. Then somebody read me the Teachings.", "He asks for so little, and he means all of it." })
+                new[] { "I was in the dark for a long time. Then somebody read me the Teachings.", "He asks for so little, and he means all of it." }),
+            [Cause.Terran] = (new[] { "New London is ours. Say it with me. New London is ours.", "Hawthorne only dreamt of that chair.", "One Earth, one people, one throne.", "The Federation asked nicely for thirty years. We did not ask." },
+                new[] { "Because somebody finally did what the others only shouted about.", "I was there when they took the flag down from the House. I have never been so sure of anything." })
         };
+        // What is left of Terra Imperia and of the Catharsis, when nobody gives them orders any more
+        static readonly string[] LeftCreed =
+        {
+            "Hawthorne is dead. We are still here. Nobody told us what to do about that.", "We have nothing against you. Not any more. It is a strange feeling.", "I kept the uniform. I do not wear it.", "There is a world at the far end of the map where nobody laughs at us.",
+            "Say what you like about us. We know how to keep a garrison warm."
+        };
+        static readonly string[] AshCreed =
+        {
+            "It is quiet without him. I used to want that.", "Nobody speaks to me at night any more. I still leave the lamp off.", "We are what is left when the tide goes out.", "You broke the throne. Some of us slept well for the first time.", "The dark is only dark now. I am getting used to it."
+        };
+        static readonly string[] LeftWhy = { "I was wrong about a great many things. I am not sure yet which ones.", "Where else would I go? They know my name there, and what I did, and they still pass me the bread." };
+        static readonly string[] AshWhy = { "Because somebody has to remember what it was, or it comes back.", "We lost everything together. That holds longer than an oath." };
         static readonly string[] RealmCharge = { "You are at war with {0}. Then you are at war with me.", "Did you think that {0} had no friends out here?", "For {0}!", "You wanted this war. Here is your share of it." };
         static readonly string[] RealmJoining = { "For {0}!", "I am with you!", "There! That is the one!", "Two of us now. Still want your war?" };
         static readonly string[] RealmTrap = { "You did not think I came alone? Now!", "Friends of {0}! Over here!" };
@@ -208,14 +233,14 @@ namespace Nostravector
         public static string Shout(Cause side) => Realm(side) ? Theirs(side, RealmCharge) : One(side, Charge, DarkCharge, GuardCharge);
         public static string Come(Cause side) => Realm(side) ? Theirs(side, RealmJoining) : One(side, Joining, DarkJoining, GuardJoining);
         public static string Spring(Cause side) => Realm(side) ? Theirs(side, RealmTrap) : One(side, Trap, DarkTrap);
-        public static string Reason(Cause side) => Realm(side) ? One(Hearts[side].why) : One(side, Why, DarkWhy);
+        public static string Reason(Cause side) => Realm(side) ? One(Hearts[side].why) : Over ? One(side, LeftWhy, AshWhy) : One(side, Why, DarkWhy);
         /// <param name="won">Whether they did. Null when nobody did.</param>
         public static string After(Cause side, bool? won) => Realm(side) ? Theirs(side, won == null ? RealmOff : won.Value ? RealmWinning : RealmBeaten) : won == null ? One(side, Off, DarkOff, GuardOff) : won.Value ? One(side, Winning, DarkWinning, GuardWinning) : One(side, Beaten, DarkBeaten, GuardBeaten);
         /// <summary>What one of them mutters now and then. Null for something else, and for everybody else.</summary>
         public static string Muse(Resident r)
         {
             var side = Of(r);
-            return side != Cause.None && (r is Stranger || Random.value < 0.45f) ? Realm(side) ? One(Hearts[side].creed) : One(side, Creed, DarkCreed) : null;
+            return side != Cause.None && (r is Stranger || Random.value < 0.45f) ? Realm(side) ? One(Hearts[side].creed) : Over ? One(side, LeftCreed, AshCreed) : One(side, Creed, DarkCreed) : null;
         }
 
         // ------------------------------------------------------------ soldiers

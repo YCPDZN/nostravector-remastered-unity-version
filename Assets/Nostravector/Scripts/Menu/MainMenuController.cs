@@ -513,6 +513,7 @@ namespace Nostravector
                 // Once Chapter IV is over: on the bad road there is nobody left, a villain holds the burning world, and everybody else stands on the ridge with their crew (RidgeCrew.cs)
                 if (EndingMenu.Of(save).Length > 0) return Backdrop.Ending;
                 if (save?.standing != null && save.standing.Side == Alignment.Villain) return Backdrop.Villain;
+                if (VillainMenu.Throne(save) != null) return Backdrop.Villain;
                 if (RegretMenu.Holds(save)) return Backdrop.Regret;
                 if (save != null && save.chapter >= 5) return Backdrop.Ridge;
                 if (ZarkMenu.Holds(save, stage.Catalog)) return Backdrop.Zark;
@@ -793,7 +794,8 @@ namespace Nostravector
         void ShowSavedWanderer()
         {
             Dress();
-            stage.Show(save?.look ?? new WandererLook(), Morals.Dusk(save?.standing?.at ?? 0f));
+            // Whoever holds the world behind the menu stands there instead
+            if (VillainMenu.Throne(save) is Resident emperor) stage.Show(emperor.look); else stage.Show(save?.look ?? new WandererLook(), Morals.Dusk(save?.standing?.at ?? 0f));
             stage.FaceHorizon();
             menuCamera.SubjectHeight = stage.Height;
         }

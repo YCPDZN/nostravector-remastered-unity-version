@@ -26,6 +26,8 @@ namespace Nostravector
             public string[] text = Array.Empty<string>();
             /// <summary>The one of those whom the player has anointed that this copy of it is about. See Reborn.Files.</summary>
             [NonSerialized] public string mate;
+            /// <summary>What a resident looks like who has a file, for those without a body of their own (Courts.cs).</summary>
+            [NonSerialized] public WandererLook look;
             public Entry Copy() => (Entry)MemberwiseClone();
         }
 
@@ -63,7 +65,7 @@ namespace Nostravector
                 _ when needs.StartsWith("stays-") => !Era.Left(save, needs.Substring(6)),
                 _ => true
             };
-            return Reborn.Files(Array.FindAll(section.entries, e => (string.IsNullOrEmpty(e.when) || e.when == "after" == later || later && Killed(e.id, save)) && Fits(e.needs)), save);
+            return Courts.Files(section, save, Reborn.Files(Array.FindAll(section.entries, e => (string.IsNullOrEmpty(e.when) || e.when == "after" == later || later && Killed(e.id, save)) && Fits(e.needs)), save));
         }
 
         /// <summary>One of Terra Imperia whom the wanderer killed. They have no file any more once the two years are over, until Chapter IV is beaten and the dead are counted.</summary>
@@ -127,11 +129,11 @@ namespace Nostravector
         }
 
         /// <summary>Who a file is about. Whoever was anointed has a name of their own in every game.</summary>
-        public static string Who(Entry entry, ExpeditionSave save) => Mate(entry) is string id && CompanionFile.Anointed(id) && save?.station?.Called(id) is string own && own.Length > 0 ? own : entry.name;
+        public static string Who(Entry entry, ExpeditionSave save) => entry.look != null ? entry.name : Mate(entry) is string id && CompanionFile.Anointed(id) && save?.station?.Called(id) is string own && own.Length > 0 ? own : entry.name;
         /// <summary>A line of it, with that name.</summary>
         public static string Told(Entry entry, string text, ExpeditionSave save) => !string.IsNullOrEmpty(text) && Reborn.Kind(Mate(entry)) == Hatchery.Id ? text.Replace(entry.name, Who(entry, save)) : text;
 
-        public static string Name(Section section, ExpeditionSave save) => !string.IsNullOrEmpty(section.later) && Era.Skipped(save) ? section.later : section.title;
+        public static string Name(Section section, ExpeditionSave save) => Courts.Name(section, save) is string own ? own : !string.IsNullOrEmpty(section.later) && Era.Skipped(save) ? section.later : section.title;
 
         public bool IsOpen(Entry entry, ExpeditionSave save) => declassifyAll
             || Era.Chapter(save) >= entry.chapter && (string.IsNullOrEmpty(entry.until) || (save?.station?.met.Contains(entry.until) ?? false));
