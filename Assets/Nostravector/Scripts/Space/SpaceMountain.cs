@@ -766,7 +766,7 @@ namespace Nostravector
             foreach (var g in guests) g.down = 0f;
             for (float t = 0f; t < 0.7f; t += Time.deltaTime) { black = 1f; ui.Black = 1f; yield return null; }
             scripted = false;
-            ui.Notice(orion ? "ORION DRAGGED YOU" : cave.camp && With("hak") ? "HAK CARRIED YOU" : cave.camp && With("silas") ? "SILAS CARRIED YOU" : cave.nest && With("javek") ? "JAVEK DRAGGED YOU OUT" : "YOU CAME ROUND", cave.camp ? "BACK TO THE ROAD" : cave.nest ? "BACK TO THE DOOR" : cave.aboard ? "BACK TO THE LIFT" : cave.hold ? "BACK TO THE GATE" : cave.pinnacle ? "BACK TO THE DOOR" : cave.house ? "BACK TO THE DOORS" : at ? "BACK TO THE GATE" : "BACK TO THE STAIRS", 4f, at ? pont != null || cave.camp ? pont?.who.waits ?? Reaper.waits : "Khazglar is waiting for you to get up" : "");
+            ui.Notice(orion ? "ORION DRAGGED YOU" : cave.camp && With("hak") ? "HAK CARRIED YOU" : cave.camp && With("silas") ? "SILAS CARRIED YOU" : cave.nest && With("javek") ? "JAVEK DRAGGED YOU OUT" : "YOU CAME ROUND", cave.camp ? "BACK TO THE ROAD" : cave.nest ? "BACK TO THE DOOR" : cave.aboard ? "BACK TO THE LIFT" : cave.hold ? "BACK TO THE GATE" : cave.pinnacle ? "BACK TO THE DOOR" : cave.house ? "BACK TO THE DOORS" : at ? "BACK TO THE GATE" : "BACK TO THE STAIRS", 4f, at ? pont != null || cave.camp ? (pair != null && Tower ? Scorned_.waits : pont?.who.waits) ?? Reaper.waits : "Khazglar is waiting for you to get up" : "");
         }
 
         // ------------------------------------------------------------ those who came along
