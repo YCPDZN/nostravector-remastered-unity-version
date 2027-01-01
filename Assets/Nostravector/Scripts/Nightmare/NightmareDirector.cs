@@ -1746,6 +1746,11 @@ namespace Nostravector
             VillainMenu.Rim(other, body + ahead * 2.2f - right * 2.4f + Vector3.up * 1.2f, body, mood.rims * 0.7f);
             fill.transform.position = from + Vector3.up * 0.2f;
             fill.intensity = 0.35f;
+            if (!Ending_) return;
+            // It is darker up there than anywhere, and this is about their faces
+            fill.range = 14f;
+            fill.color = new Color(1f, 0.86f, 0.76f);
+            fill.intensity = Mathf.Clamp((at - from).sqrMagnitude * 0.9f, 1.3f, 12f) * (1f - dims);
         }
 
         void Enter(string set)
