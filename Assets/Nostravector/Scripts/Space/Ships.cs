@@ -378,11 +378,15 @@ namespace Nostravector
         /// <summary>One cell takes most ships this far. The Jewel of Archamus gets four times as much out of it.</summary>
         public const int PerCell = 2500;
         public int Cells(int lightYears) => Mathf.Max(1, Mathf.CeilToInt(lightYears / (float)Flown.perCell));
+        /// <summary>The one star that every ship reaches now, whatever she can do and without a cell: the story leads there, and nobody may be left behind. Empty for none.</summary>
+        public string Open = "";
+
         public string Jumps(StarSystem to)
         {
             var here = Galaxy.Get(Space.system) ?? Galaxy.Sol;
             int far = Galaxy.Distance(here, to);
             if (to == here) return "You are here";
+            if (to.id == Open) return null;
             if (far > Flown.range) return $"Out of range. The {Flown.name} jumps {Flown.range:N0} light years";
             return Space.cells < Cells(far) ? $"This takes {(Cells(far) == 1 ? "a warp cell" : Cells(far) + " warp cells")}, and you have {(Space.cells == 0 ? "none" : Space.cells.ToString())}" : null;
         }
@@ -390,7 +394,7 @@ namespace Nostravector
         public bool Jump(StarSystem to)
         {
             if (Jumps(to) != null) return false;
-            Space.cells -= Cells(Galaxy.Distance(Galaxy.Get(Space.system) ?? Galaxy.Sol, to));
+            if (to.id != Open) Space.cells -= Cells(Galaxy.Distance(Galaxy.Get(Space.system) ?? Galaxy.Sol, to));
             Space.system = to.id;
             Space.port = "";
             Space.docked = false;

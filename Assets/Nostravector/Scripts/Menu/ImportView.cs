@@ -92,7 +92,7 @@ namespace Nostravector
         {
             current = file;
             Refresh();
-            stage.ShowGuest(current.Look(stage.Catalog), Morals.Dusk(save.standing.Known(current.id)?.at ?? 0f));
+            stage.ShowGuest(current.Look(stage.Catalog), Morals.Dusk(save.standing.Known(current.id).at, current));
             shown();
         }
 
@@ -114,9 +114,8 @@ namespace Nostravector
                 g.detail = here ? $"{(Mobile.On ? "Tap" : "Choose")} {g.file.Him} again to let {g.file.Him} go." : $"{(Mobile.On ? $"Tap {g.file.Him} again" : $"Choose {g.file.Him}")} to bring {g.file.Him} into your party. {g.file.He} walks, works and fights beside you in the open world.";
             }
             about.text = $"{current.title}. Born {current.born}, {current.home}.\n\n{current.about}";
-            // Without a bond he has seen nothing of what this wanderer does.
-            float at = save.standing.Known(current.id)?.at ?? 0f;
-            nature.text = $"Alignment: {char.ToUpperInvariant(Morals.Rank(at)[0])}{Morals.Rank(at).Substring(1).ToLowerInvariant()} ({Morals.Number(at)}). {current.He} starts out neutral, like you. What you do beside {current.Him} turns {current.Him} into a hero or a villain, and changes what {current.He.ToLowerInvariant()} says in a fight.";
+            float at = save.standing.Known(current.id).at;
+            nature.text = $"Alignment: {Morals.Named(current, at)} ({Morals.Number(at)}). What you do beside {current.Him} turns {current.Him} into a hero or a villain, and changes what {current.He.ToLowerInvariant()} says in a fight.";
             Refreshed?.Invoke();
         }
 

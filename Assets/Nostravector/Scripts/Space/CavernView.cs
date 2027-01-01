@@ -370,7 +370,7 @@ namespace Nostravector
                     if ((p - cave.down).magnitude < 3.4f || (p - cave.up).magnitude < 3.4f || Mathf.Abs(p.x - r.Middle.x) < 3.2f || Mathf.Abs(p.z - r.Middle.z) < 3.2f) continue;
                     pen.Paint(Pen.Shade(l.rock, pen.Next(0.7f, 1f))).Boulder(p, new Vector3(1f, 0.7f, 0.9f) * pen.Next(0.35f, 1.3f), 0.25f);
                 }
-            if (cave.deep) Forge(made); else if (cave.nest && !cave.dock && cave.throne) Hearts(); else if (cave.throne && !cave.aboard && !cave.camp && !cave.Bare) Throne(made, pen);
+            if (cave.deep) Forge(made); else if (cave.pinnacle) Pinnacle.Draw(made); else if (cave.nest && !cave.dock && cave.throne) Hearts(); else if (cave.throne && !cave.aboard && !cave.camp && !cave.Bare) Throne(made, pen);
             if (!cave.deep && !cave.aboard && !cave.camp && !cave.Bare) Arch(made, cave.down, cave.downWay, new Color(0.80f, 0.62f, 0.46f), null);
             Baked(root, pen, "Stones", l.heat * 0.35f);
             Baked(root, made, "Works", 0f, true);
@@ -379,7 +379,7 @@ namespace Nostravector
             foreach (bool free in new[] { false, true })
             {
                 var arch = new Pen();
-                if (cave.camp || cave.Bare || cave.nest && cave.throne) { } else if (!cave.aboard) Arch(arch, cave.up, cave.upWay, free ? new Color(1f, 0.74f, 0.28f) : new Color(1f, 0.10f, 0.06f), free);
+                if (cave.camp || cave.Bare || cave.pinnacle || cave.nest && cave.throne) { } else if (!cave.aboard) Arch(arch, cave.up, cave.upWay, free ? new Color(1f, 0.74f, 0.28f) : new Color(1f, 0.10f, 0.06f), free);
                 else if (!cave.throne) Lift(arch, cave.up, cave.upWay, free ? new Color(0.36f, 1f, 0.62f) : new Color(1f, 0.10f, 0.06f), free);
                 var t = new GameObject(free ? "Way on" : "Closed").transform;
                 t.SetParent(root, false);

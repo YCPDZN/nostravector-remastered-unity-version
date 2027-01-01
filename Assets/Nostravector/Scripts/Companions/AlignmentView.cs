@@ -14,7 +14,11 @@ namespace Nostravector
         public bool unread;
         /// <summary>The player has no influence bar.</summary>
         public bool you;
-        public float Dusk => unread ? 0f : Morals.Dusk(at);
+        /// <summary>Null for the player.</summary>
+        public CompanionFile file;
+        public float Dusk => you ? Morals.Dusk(at) : Morals.Dusk(at, file);
+        /// <summary>"Chaotic Good", and for the player their rank.</summary>
+        public string Called => unread ? "UNKNOWN" : you || file == null ? Morals.Rank(at) : Morals.Named(file, at).ToUpperInvariant();
         public Func<Transform, PrologueActor> dress;
     }
 
@@ -122,7 +126,7 @@ namespace Nostravector
                 var text = Box("align__about");
                 var called = card[1];
                 text.Add(called);
-                var state = Line("align__state", who.unread ? "UNKNOWN" : $"{Morals.Rank(who.at)}   {Morals.Number(who.at)}");
+                var state = Line("align__state", who.unread ? "UNKNOWN" : $"{who.Called}   {Morals.Number(who.at)}");
                 state.style.color = who.unread ? Palette.Slate : Morals.Colour(who.at);
                 text.Add(state);
                 if (!who.you) Fill(Influence(text), who.influence);
@@ -149,7 +153,7 @@ namespace Nostravector
             name.text = who.title.Length > 0 ? $"{who.name}  \u00b7  {who.title}" : who.name;
             rank.text = who.unread ? "UNKNOWN" : Morals.Rank(who.at);
             rank.style.color = who.unread ? Palette.Slate : Morals.Colour(who.at);
-            number.text = who.unread ? "Nobody can read him." : Morals.Number(who.at);
+            number.text = who.unread ? "Nobody can read him." : who.you ? Morals.Number(who.at) : $"{Morals.Number(who.at)}  \u00b7  {Morals.Named(who.file, who.at)}";
             trust.style.display = who.you ? DisplayStyle.None : DisplayStyle.Flex;
             Fill(bar, who.influence);
             stage.Show(who.id, who.dress, who.Dusk);

@@ -41,7 +41,7 @@
             },
             {
               "label": "Alignment",
-              "value": "Lawful Neutral"
+              "value": "Lawful Good"
             }
           ],
           "text": [
@@ -534,7 +534,7 @@
             },
             {
               "label": "Alignment",
-              "value": "True Neutral (formerly Lawful Evil)"
+              "value": "Neutral Good (formerly Lawful Evil)"
             }
           ],
           "text": [
@@ -893,7 +893,7 @@
             },
             {
               "label": "Alignment",
-              "value": "Chaotic Neutral"
+              "value": "Lawful Neutral"
             }
           ],
           "text": [
@@ -935,6 +935,10 @@
             {
               "label": "Loyalty",
               "value": "Her own people, and now you"
+            },
+            {
+              "label": "Alignment",
+              "value": "True Neutral"
             }
           ],
           "text": [
@@ -1086,6 +1090,10 @@
             {
               "label": "Allies",
               "value": "The Erisian Restoration · the Human Federation of Sol"
+            },
+            {
+              "label": "Alignment",
+              "value": "Lawful Neutral"
             }
           ],
           "text": [
@@ -1137,6 +1145,140 @@
           "modelHeight": 1.9,
           "lookRange": 0.5,
           "wind": true
+        },
+        {
+          "id": "pontifex-left",
+          "needs": "left-pontifex",
+          "name": "Pontifex Maximus",
+          "title": "The anointed, and yours",
+          "chapter": 3,
+          "stance": "The heart he was given does not tire. It beats for you now.",
+          "facts": [
+            {
+              "label": "Species",
+              "value": "Human"
+            },
+            {
+              "label": "Once",
+              "value": "A soldier of Terra Imperia, aboard the Cygnus"
+            },
+            {
+              "label": "Anointed by",
+              "value": "You"
+            },
+            {
+              "label": "Carries",
+              "value": "A great scythe"
+            },
+            {
+              "label": "Answers to",
+              "value": "You, and nobody else"
+            },
+            {
+              "label": "Alignment",
+              "value": "Lawful Evil"
+            }
+          ],
+          "text": [
+            "He was a soldier on the decks of the Cygnus Terra Imperius. You beat him, and instead of an end you gave him a burning heart and the name of Pontifex Maximus.",
+            "He hunted you for it, deck by deck, and grew stronger every time that he won. Then you beat him a second time, and he knelt.",
+            "He prays before a fight and after it. Evil pleases him, and good can sway him, slowly."
+          ],
+          "figure": "PontifexMaximus",
+          "model": "PontifexMaximus",
+          "height": 2.24,
+          "modelHeight": 2.24,
+          "lookRange": 0.5,
+          "wind": true
+        },
+        {
+          "id": "sister-left",
+          "needs": "left-sister",
+          "name": "Sister of Hawthorne",
+          "title": "The anointed, and yours",
+          "chapter": 3,
+          "stance": "She sings while she fights. These days she sings beside you.",
+          "facts": [
+            {
+              "label": "Species",
+              "value": "Human"
+            },
+            {
+              "label": "Once",
+              "value": "A soldier of Terra Imperia, aboard the Cygnus"
+            },
+            {
+              "label": "Anointed by",
+              "value": "You"
+            },
+            {
+              "label": "Carries",
+              "value": "Two short scythes"
+            },
+            {
+              "label": "Answers to",
+              "value": "You, for as long as it amuses her"
+            },
+            {
+              "label": "Alignment",
+              "value": "Neutral Evil"
+            }
+          ],
+          "text": [
+            "She wore the armour of Terra Imperia on the decks of the Cygnus, until you beat her and anointed her. She got up as a Sister of Hawthorne, and came after you singing.",
+            "Beaten a second time, she knelt, and she stayed. She keeps a light burning for you at night. Nobody has asked her what she does by it."
+          ],
+          "figure": "SisterOfHawthorne",
+          "model": "SisterOfHawthorne",
+          "height": 1.98,
+          "modelHeight": 1.98,
+          "lookRange": 0.5,
+          "wind": true
+        },
+        {
+          "id": "spawn-left",
+          "needs": "left-spawn",
+          "name": "Orun-thar",
+          "title": "Spawn of the Catharsis, and yours",
+          "chapter": 4,
+          "stance": "It was beaten, and given a name instead of an end. It has not forgotten either.",
+          "facts": [
+            {
+              "label": "Species",
+              "value": "Catharsis Spawn"
+            },
+            {
+              "label": "Home",
+              "value": "The dark under Ulmira I"
+            },
+            {
+              "label": "Named by",
+              "value": "You"
+            },
+            {
+              "label": "Carries",
+              "value": "Nothing. It has claws"
+            },
+            {
+              "label": "Answers to",
+              "value": "You, since it knelt a second time"
+            },
+            {
+              "label": "Alignment",
+              "value": "Chaotic Evil"
+            }
+          ],
+          "text": [
+            "Orun-thar was one of the Spawn that stayed behind under the needle when Ulmira I fell. You broke its shell, and when it knelt you gave it a name.",
+            "It slipped away into the dark and hunted you there, and it grew with every time that it won. When you beat it again it knelt, and followed you out into the light.",
+            "Nobody has ever seen a Spawn leave the Catharsis before. The others in your crew let it walk in front."
+          ],
+          "figure": "CatharsisSpawn",
+          "model": "CatharsisSpawn",
+          "height": 2.8,
+          "modelHeight": 2.8,
+          "lookRange": 0.8,
+          "wind": false
         }
       ]
     },
@@ -1231,7 +1373,7 @@
             },
             {
               "label": "Alignment",
-              "value": "Chaotic Evil"
+              "value": "Lawful Evil (formerly Chaotic Evil)"
             }
           ],
           "text": [
@@ -2052,6 +2194,7 @@
         {
           "id": "pontifex",
           "when": "before",
+          "needs": "stays-pontifex",
           "name": "Pontifex Maximus",
           "title": "The anointed of Terra Imperia",
           "chapter": 3,
@@ -2097,6 +2240,7 @@
         {
           "id": "sister",
           "when": "before",
+          "needs": "stays-sister",
           "name": "Sister of Hawthorne",
           "title": "The anointed of Terra Imperia",
           "chapter": 3,
@@ -2120,7 +2264,7 @@
             },
             {
               "label": "Alignment",
-              "value": "Lawful Evil, to begin with"
+              "value": "Neutral Evil, to begin with"
             }
           ],
           "text": [
@@ -2133,6 +2277,48 @@
           "modelHeight": 1.98,
           "lookRange": 0.5,
           "wind": true
+        },
+        {
+          "id": "spawn",
+          "when": "after",
+          "needs": "stays-spawn",
+          "until": "spawn",
+          "name": "Catharsis Spawn",
+          "title": "The claws of the Catharsis",
+          "chapter": 4,
+          "stance": "They do not hate you. They do not anything you. They only come.",
+          "facts": [
+            {
+              "label": "Species",
+              "value": "Grown, and not born"
+            },
+            {
+              "label": "Serve",
+              "value": "Lord Zark"
+            },
+            {
+              "label": "Found",
+              "value": "Wherever the Catharsis is, and under Ulmira I"
+            },
+            {
+              "label": "Shell",
+              "value": "Only the carapace rifle goes through it"
+            },
+            {
+              "label": "Alignment",
+              "value": "Chaotic Evil"
+            }
+          ],
+          "text": [
+            "The Spawn are what the Catharsis sends first: taller than a man by half, plated from the skull to the tail, and quiet until they have seen you. Swords and bullets glance off them. The carapace rifle does not.",
+            "One of them that is beaten goes down on its knees and waits. Whoever anoints it then gives it the one thing that it never had, which is a name. It will hunt them for that, until it kneels a second time."
+          ],
+          "figure": "CatharsisSpawn",
+          "model": "CatharsisSpawn",
+          "height": 2.8,
+          "modelHeight": 2.8,
+          "lookRange": 0.8,
+          "wind": false
         }
       ]
     },
@@ -2658,14 +2844,14 @@
           ],
           "text": [
             "Arixal fought Sevirrus on the Plain of Kesh in 1790 and again at the gates of Alphinos in 1800. The second time, his cousin took off the mask and asked him for a cell, and Arixal gave him one.",
-            "He ruled the Empire as regent for twenty-six years. When Hak came out, Arixal gave him a ship to Carax, and went with him. His sons guard Hak still."
+            "He ruled the Empire as regent for twenty-six years. When Hak came out, Arixal gave him a ship to Carax, and went with him. Nobody has seen him since. His three sons guard Hak still."
           ],
           "figure": "Arixal",
           "model": "Arixal",
           "height": 2.02,
           "modelHeight": 2.02,
           "lookRange": 0.7,
-          "wind": false
+          "wind": true
         },
         {
           "id": "thomas-young",

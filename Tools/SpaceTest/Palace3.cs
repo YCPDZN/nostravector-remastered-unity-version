@@ -1,4 +1,4 @@
-using System;using System.Linq;using System.Collections;using System.Collections.Generic;using UnityEngine;using UnityEngine.InputSystem;using Unity.Mathematics;
+using System;using System.IO;using System.Linq;using System.Collections;using System.Collections.Generic;using UnityEngine;using UnityEngine.InputSystem;using Unity.Mathematics;
 // sim3.dll palace [goal|meet|early|preview]: back to Hak Chompjak in Alphinos after Lord Zark's nightmare (Space/SpacePalace.cs).
 namespace Nostravector{
 public static partial class Run3{
@@ -25,5 +25,24 @@ public static partial class Run3{
    s=AtAlphinos_();Steps_out(s);To_gate();Press(Keyboard.current.eKey);Secs(1);Press(Keyboard.current.escapeKey);Secs(1.5f);Must(!Get<bool>("attends")&&s.station.hakPalace,"Esc is for all of it: "+Goal_);
    s=AtAlphinos_();s.chapter=3;s.station.timeSkip=false;Steps_out(s);To_gate();Must(!Court3_().Any(),"in Chapter III he is in Karribassa: "+string.Join(", ",Court3_().Select(a=>a.name)));
    s=Dreamer_("janira");var w=Karribassa.At(Karribassa.Pad);s.space.ground=new Grounded{world="janira",x=w.x,y=w.y,z=w.z};Begin(s);Secs(25,null,()=>Doing=="Ashore");Secs(3);var c=Get<Transform>("city");Set("feet",(((Vector3 at,Vector3 way,float high))Call("Onto",c.TransformPoint(new Vector3(0,0,Karribassa.Bridge+3)))).at);Secs(3);Must(!Court3_().Any(a=>a.name=="hak")&&Court3_().Any(),"and in Chapter IV not in Karribassa");}
+  if(all||part=="council"){static void Back_(StationProgress t){t.hakPalace=t.taroCall=t.taroMet=t.taken=t.javekMet=t.xoFound=t.xoBeaten=t.javekHome=t.xoHome=t.taroBack=true;t.uplifted=Uplifts.Goal;t.xoFloors=Outpost.Floors;t.outpost=1;}
+   static void Angry_(StationProgress t){Back_(t);t.orionGone=true;t.chosenBadly.Add(Fate.Croxian);t.company.Remove("croxian");}
+   var k=Keyboard.current;List<string> Talks(Func<int> pick=null,bool skip=false){Secs(6,null,()=>Ui.prompt=="Talk to Hak Chompjak V");Must(Ui.prompt=="Talk to Hak Chompjak V","prompt: "+Ui.prompt);Press(k.eKey);Secs(.3f);return Listen_(200,()=>!Get<bool>("attends"),pick??(()=>0),skip);}
+   int Hak(List<string> h)=>h.Count(x=>x.StartsWith("HAK CHOMPJAK V"));
+   var s=Dreamer_("sol",Back_);s.growth.told.AddRange(new[]{"hak.years","uplifts"});Begin(s);Quiet(3);Secs(2);Must(Goal_.StartsWith("Jump to Steca Prime: go back to Hak"),"goal: "+Goal_);Secs(14);Must(Ui.noticed.Any(x=>x.Contains("GO BACK TO HAK CHOMPJAK")),"told: "+Ui.noticed.LastOrDefault());Call("OpenMap");Must(Get<StarSystem>("pointed")?.id=="steca","the map shows it");Call("CloseMap");Must(s.station.PlanLeft("","","").StartsWith("Go back to Hak"),"on Earth: "+s.station.PlanLeft("","",""));
+   s=AtAlphinos_(Back_);s.growth.told.Add("hak.years");Steps_out(s);Secs(16);Must(Ui.noticed.Any(x=>x.Contains("ALL WAITING")),string.Join(" | ",Ui.noticed));To_gate();Secs(2);Must(Court3_().Count()==10,"he, five leaders and four guards: "+string.Join(", ",Court3_().Select(a=>a.name)));
+   var all_=Court3_().ToArray();float near=99;string who="";for(int i=0;i<all_.Length;i++)for(int j=0;j<i;j++){float f=(all_[i].ground-all_[j].ground).magnitude;if(f<near){near=f;who=all_[i].name+" and "+all_[j].name;}}Must(near>1.5f,$"nobody stands in another: {near:0.00} m, {who}");
+   foreach(var l in Alphinos.Leaders){To_gate();Set("feet",City3_(new Vector3(l.at.x,0,l.at.y+1.3f)));Set("placed",false);Secs(.6f);Must(Ui.prompt=="Talk to "+l.name,"prompt: "+Ui.prompt);Press(k.eKey);Secs(.3f);var w=Listen_(40,()=>!Get<bool>("attends"),()=>0);Must(w.Count==1&&w[0].StartsWith(l.caps),string.Join(" / ",w));}
+   To_gate();var h=Talks();foreach(var x in h)Console.WriteLine("      "+x);Must(Hak(h)==6&&h[^1].Contains("straight for Zark"),$"six lines: {Hak(h)}");Must(s.station.hakWar&&!s.station.hakWarned&&Goal_.StartsWith("Jump to Ulmira Hollow"),"done: "+Goal_);Must(Ui.noticed.Any(x=>x.Contains("THE GALAXY STANDS WITH YOU")),Ui.noticed.LastOrDefault());Secs(2);Must(!Ui.marks.Contains("HAK"),"no mark: "+Ui.marks);
+   h=Talks();Must(Hak(h)==2,"and two if they ask again: "+Hak(h));
+   // Orion Mascar is after them: hunt him first, come back too early, and then with him dead
+   s=AtAlphinos_(Angry_);s.growth.told.Add("hak.years");Steps_out(s);To_gate();h=Talks(()=>0);foreach(var x in h)Console.WriteLine("      "+x);Must(Hak(h)==5&&!s.station.hakWar&&s.station.hakWarned,$"five lines, and they hunt him: {Hak(h)}");Must(Goal_.StartsWith("Stop Orion Mascar. Then")&&Goal_.Contains("Defeat Orion Mascar")&&!Goal_.Contains("Side quest"),"goal: "+Goal_.Replace("\n"," // "));Secs(1);Must(!Ui.marks.Contains("PALACE"),"no mark: "+Ui.marks);
+   h=Talks(()=>0);Must(Hak(h)==1&&!s.station.hakWar,"too early: one line, and the question again");
+   var r=JsonUtility.FromJson<ExpeditionSave>(JsonUtility.ToJson(s));Must(r.station.hakWarned&&r.station.Hunts,"saved");
+   s.station.mascar.dead=true;s.station.chosenWell.Add(Fate.Orion);Secs(1);Must(Goal_.StartsWith("Hak Chompjak and the leaders"),"he is dead: "+Goal_);h=Talks();foreach(var x in h)Console.WriteLine("      "+x);Must(Hak(h)==4&&s.station.hakWar,$"four lines, and no greeting twice: {Hak(h)}");
+   s=AtAlphinos_(Angry_);Steps_out(s);To_gate();h=Talks(()=>1);Must(Hak(h.Distinct().ToList())==7&&h[^1].Contains("straight for Zark")&&s.station.hakWar,$"or they leave him: {Hak(h)}, {Goal_.Replace("\n"," // ")}");
+   s=AtAlphinos_(Angry_);Steps_out(s);To_gate();h=Talks(()=>1,true);Must(s.station.hakWar,"Esc does not skip the question: "+h.Count);
+   foreach(var l in Alphinos.NotYet.Concat(Alphinos.All))Must(File.Exists(G+"../Resources/"+l.recording+".mp3"),l.recording);
+   foreach(var at in new[]{"council","councilorion"}){Begin(new ExpeditionSave());Secs(1);Call("Rehearses_plan",at);Secs(25,null,()=>Doing=="Ashore");Secs(3);Must(Doing=="Ashore"&&save.station.LeadersWait&&save.station.OrionEmbittered==(at!="council"),$"{at}: {Goal_.Replace("\n"," // ")}, with {Along3_}");}}
  }
 }}

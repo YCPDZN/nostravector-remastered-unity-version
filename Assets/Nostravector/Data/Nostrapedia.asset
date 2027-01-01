@@ -43,7 +43,7 @@ MonoBehaviour:
       - label: Head of government
         value: Vishara Erisconos (the great houses of the Empire carry out her word)
       - label: Alignment
-        value: Lawful Neutral
+        value: Lawful Good
       text:
       - Vishara Erisconos was born roughly a billion years before the common era, when Eris was young and the outer Sol system had no names at all. She is the oldest living ruler known to any species, so old that Erisian scholars divide their history into the ages before and after her birth.
       - "In the deep past an alien force swept into the region and threatened every world it touched. Vishara met it in a long series of campaigns, fighting side by side with Shakhak Chompjak, an ancestor of today\u2019s Emperor Hak Chompjak. The alliance between Eris and the house of Chompjak was forged in that war, and Erisians still honour it. Few will speak the enemy\u2019s name, even now."
@@ -327,7 +327,7 @@ MonoBehaviour:
       - label: Status
         value: Fugitive
       - label: Alignment
-        value: True Neutral (formerly Lawful Evil)
+        value: Neutral Good (formerly Lawful Evil)
       text:
       - Javek was born seven billion years before our era, the son of Marissa and of Jaximus, the Destroyer of Haeca, and the grandson of Roximus, who had built it. Both men served the Xyperion Communist Grob Republic, and both were killed by the kings of the house of Maragroxis. As a child he befriended a prince of that house, Maraxos II. He grew up to be his royal chancellor, the one adviser the king trusted above all others. Then he overthrew him.
       - 'He rose to lead the Grob Robotic Collective, the machines that had cast down their own maker, Obsidnia. Under him the Collective held worlds from Steca to Eris, and through a Hamadalian named Jacobus it held Mars as well. Javek ran it the way a machine runs: every part in its place, and every part replaceable.'
@@ -540,7 +540,7 @@ MonoBehaviour:
       - label: Answers to
         value: Nobody, he says. You, in practice
       - label: Alignment
-        value: Chaotic Neutral
+        value: Lawful Neutral
       text:
       - James Brown pulled you out of the snow, led you to a pier and drowned there. Thomas Hawthorne had him taken out of the sea, put a furnace where his heart had been and made him Pontifex Maximus of Terra Imperia.
       - You beat him below his own research station, and you let him live. He would not have done the same, and he told you so. Then he got up and came along.
@@ -565,6 +565,8 @@ MonoBehaviour:
         value: Aboard the Cygnus Terra Imperius
       - label: Loyalty
         value: Her own people, and now you
+      - label: Alignment
+        value: True Neutral
       text:
       - The Thomas Hawthorne on the bridge of the Cygnus Terra Imperius was a fake. Tigris, who stepped out of the dark after him, was not, and she lost as well.
       - You spared her. A spymistress knows exactly what Terra Imperia does with people who have failed it, because she used to arrange it. She did not go back.
@@ -651,6 +653,8 @@ MonoBehaviour:
         value: Venus
       - label: Allies
         value: "The Erisian Restoration \u00b7 the Human Federation of Sol"
+      - label: Alignment
+        value: Lawful Neutral
       text:
       - "Silas Brennan was Thomas Hawthorne\u2019s right-hand man, and loyal to him before anything else. In the siege of Sol he broke with him."
       - He did not come alone. The faction he formed is called Nox Imperia. It took Venus, and it has allied itself with the Erisian Restoration and the Human Federation of Sol.
@@ -678,6 +682,83 @@ MonoBehaviour:
       - "He grew up hearing stories about both of them, and he has inherited a little of each: Gareth\u2019s good humour and, thankfully, not his balance; Richards\u2019s sharp mind and his habit of noticing everything. Nobody told him about Union Crown, or about a man named Tajiri Juko."
       - Lately he has been having dreams about a version of his great-grandfather he never knew, and a title he has never heard anyone say aloud.
       - "Two years ago, during Terra Imperia\u2019s occupation of Earth, soldiers of the Imperia killed his father. Josiah fell into a deep depression and has barely left it since."
+    - id: pontifex-left
+      name: "Pontifex Maximus"
+      title: "The anointed, and yours"
+      chapter: 3
+      body: {fileID: 1253160404785422993, guid: 3609a6d4c17a2e048918b7cbafd01f9b, type: 3}
+      when: 
+      needs: left-pontifex
+      until: 
+      stance: "The heart he was given does not tire. It beats for you now."
+      facts:
+      - label: "Species"
+        value: "Human"
+      - label: "Once"
+        value: "A soldier of Terra Imperia, aboard the Cygnus"
+      - label: "Anointed by"
+        value: "You"
+      - label: "Carries"
+        value: "A great scythe"
+      - label: "Answers to"
+        value: "You, and nobody else"
+      - label: "Alignment"
+        value: "Lawful Evil"
+      text:
+      - "He was a soldier on the decks of the Cygnus Terra Imperius. You beat him, and instead of an end you gave him a burning heart and the name of Pontifex Maximus."
+      - "He hunted you for it, deck by deck, and grew stronger every time that he won. Then you beat him a second time, and he knelt."
+      - "He prays before a fight and after it. Evil pleases him, and good can sway him, slowly."
+    - id: sister-left
+      name: "Sister of Hawthorne"
+      title: "The anointed, and yours"
+      chapter: 3
+      body: {fileID: 5682494166279587835, guid: e10372cf496c4a04986d6fb6913e8b54, type: 3}
+      when: 
+      needs: left-sister
+      until: 
+      stance: "She sings while she fights. These days she sings beside you."
+      facts:
+      - label: "Species"
+        value: "Human"
+      - label: "Once"
+        value: "A soldier of Terra Imperia, aboard the Cygnus"
+      - label: "Anointed by"
+        value: "You"
+      - label: "Carries"
+        value: "Two short scythes"
+      - label: "Answers to"
+        value: "You, for as long as it amuses her"
+      - label: "Alignment"
+        value: "Neutral Evil"
+      text:
+      - "She wore the armour of Terra Imperia on the decks of the Cygnus, until you beat her and anointed her. She got up as a Sister of Hawthorne, and came after you singing."
+      - "Beaten a second time, she knelt, and she stayed. She keeps a light burning for you at night. Nobody has asked her what she does by it."
+    - id: spawn-left
+      name: "Orun-thar"
+      title: "Spawn of the Catharsis, and yours"
+      chapter: 4
+      body: {fileID: 4835281409765402616, guid: 9990113d0d82b9747afa347851941ff3, type: 3}
+      when: 
+      needs: left-spawn
+      until: 
+      stance: "It was beaten, and given a name instead of an end. It has not forgotten either."
+      facts:
+      - label: "Species"
+        value: "Catharsis Spawn"
+      - label: "Home"
+        value: "The dark under Ulmira I"
+      - label: "Named by"
+        value: "You"
+      - label: "Carries"
+        value: "Nothing. It has claws"
+      - label: "Answers to"
+        value: "You, since it knelt a second time"
+      - label: "Alignment"
+        value: "Chaotic Evil"
+      text:
+      - "Orun-thar was one of the Spawn that stayed behind under the needle when Ulmira I fell. You broke its shell, and when it knelt you gave it a name."
+      - "It slipped away into the dark and hunted you there, and it grew with every time that it won. When you beat it again it knelt, and followed you out into the light."
+      - "Nobody has ever seen a Spawn leave the Catharsis before. The others in your crew let it walk in front."
   - title: Terra Imperia
     later: The Catharsis
     secret: 0
@@ -734,7 +815,7 @@ MonoBehaviour:
       - label: Formerly
         value: Your companion
       - label: Alignment
-        value: Chaotic Evil
+        value: Lawful Evil (formerly Chaotic Evil)
       text:
       - For two years the galaxy believed that the wanderer was dead. Orion Mascar never did. He held what was left of Terra Imperia together with his bare hands, for the day you came back.
       - "The Catharsis did not have to conquer it. Lord Zark offered him the one thing nobody else would: all the time and all the ships he needed. The Grand Imperarch stands at his side now, still human, and that may be the worst of it."
@@ -1196,7 +1277,7 @@ MonoBehaviour:
       chapter: 3
       body: {fileID: 1253160404785422993, guid: 3609a6d4c17a2e048918b7cbafd01f9b, type: 3}
       when: before
-      needs: 
+      needs: stays-pontifex
       until: 
       stance: The heart they are given does not tire. Neither does the hatred that comes with it.
       facts:
@@ -1222,7 +1303,7 @@ MonoBehaviour:
       chapter: 3
       body: {fileID: 5682494166279587835, guid: e10372cf496c4a04986d6fb6913e8b54, type: 3}
       when: before
-      needs: 
+      needs: stays-sister
       until: 
       stance: She sings while she fights. The ones who have heard the end of the song are not available for comment.
       facts:
@@ -1235,10 +1316,33 @@ MonoBehaviour:
       - label: Carries
         value: Two short scythes
       - label: Alignment
-        value: Lawful Evil, to begin with
+        value: Neutral Evil, to begin with
       text:
       - 'What a Pontifex Maximus is among the men of Terra Imperia, a Sister of Hawthorne is among the women: the same armour, cut slimmer and lit in cyan, and the same reactor where a heart should be.'
       - She rises to hunt the one who anointed her. Beaten a second time, she kneels, and keeps her name, and stays.
+    - id: spawn
+      name: "Catharsis Spawn"
+      title: "The claws of the Catharsis"
+      chapter: 4
+      body: {fileID: 4835281409765402616, guid: 9990113d0d82b9747afa347851941ff3, type: 3}
+      when: after
+      needs: stays-spawn
+      until: spawn
+      stance: "They do not hate you. They do not anything you. They only come."
+      facts:
+      - label: "Species"
+        value: "Grown, and not born"
+      - label: "Serve"
+        value: "Lord Zark"
+      - label: "Found"
+        value: "Wherever the Catharsis is, and under Ulmira I"
+      - label: "Shell"
+        value: "Only the carapace rifle goes through it"
+      - label: "Alignment"
+        value: "Chaotic Evil"
+      text:
+      - "The Spawn are what the Catharsis sends first: taller than a man by half, plated from the skull to the tail, and quiet until they have seen you. Swords and bullets glance off them. The carapace rifle does not."
+      - "One of them that is beaten goes down on its knees and waits. Whoever anoints it then gives it the one thing that it never had, which is a name. It will hunt them for that, until it kneels a second time."
   - title: Primes
     later: 
     secret: 1
@@ -1551,7 +1655,7 @@ MonoBehaviour:
         value: Lawful Good
       text:
       - Arixal fought Sevirrus on the Plain of Kesh in 1790 and again at the gates of Alphinos in 1800. The second time, his cousin took off the mask and asked him for a cell, and Arixal gave him one.
-      - He ruled the Empire as regent for twenty-six years. When Hak came out, Arixal gave him a ship to Carax, and went with him. His sons guard Hak still.
+      - He ruled the Empire as regent for twenty-six years. When Hak came out, Arixal gave him a ship to Carax, and went with him. Nobody has seen him since. His three sons guard Hak still.
     - id: thomas-young
       name: Thomas Hawthorne
       title: The apprentice

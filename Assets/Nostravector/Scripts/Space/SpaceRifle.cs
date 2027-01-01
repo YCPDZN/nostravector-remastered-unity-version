@@ -101,7 +101,7 @@ namespace Nostravector
             {
                 if (brood != null) held.AddRange(brood.Binds(feet, Stasis.Wide, Stasis.Holds, Stasis.Hard));
                 if (pair != null) { foreach (var h in pair.ToArray()) { Takes(h); if (Stills_him() is Func<Vector3?> one) held.Add(one); } Fronts(); }
-                else if (cave != null && (brood == null || cave.nest))
+                else if (cave != null && (brood == null || cave.nest || cave.pinnacle))
                 {
                     if (beasts != null) held.AddRange(beasts.Binds(feet, Stasis.Wide, Stasis.Holds, Stasis.Hard));
                     if (Stills_him() is Func<Vector3?> him) held.Add(him);
@@ -177,7 +177,7 @@ namespace Nostravector
             Vector3? met = null;
             float hurt = Wounding(grip, matter, Shell.Worth);
             if (brood != null) met = brood.Struck(at, 0f, reach, 180f, Shell.Worth, 8)?.at;
-            if (cave != null && (brood == null || cave.nest)) { met ??= StruckHim(at, 0f, reach, 180f, hurt); met ??= beasts?.Struck(at, 0f, reach, 180f, hurt, true, 8); }
+            if (cave != null && (brood == null || cave.nest || cave.pinnacle)) { met ??= StruckHim(at, 0f, reach, 180f, hurt); met ??= beasts?.Struck(at, 0f, reach, 180f, hurt, true, 8); }
             if (met is Vector3 where) folk.Hurt(where, Mathf.RoundToInt(hurt), Blow.Heavy);
         }
 

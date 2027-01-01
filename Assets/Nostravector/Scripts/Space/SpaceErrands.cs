@@ -404,7 +404,7 @@ namespace Nostravector
             speaks = f; angleOf = angle; saidFor = 0f;
             if (clip != null) { voice_.clip = clip; voice_.volume = GameSettings.Master; voice_.Play(); }
             f.actor.Body.Speak(voice_, line.text, length);
-            folk.Speak(line.who == "hak" ? "HAK CHOMPJAK V" : line.who == "orion-thomas" ? "YOUNG THOMAS HAWTHORNE" : CompanionFile.Get(line.who).name.ToUpperInvariant());
+            folk.Speak(Array.Find(Alphinos.Leaders, l => l.id == line.who).caps is string lord ? lord : line.who == "hak" ? "HAK CHOMPJAK V" : line.who == "orion-thomas" ? "YOUNG THOMAS HAWTHORNE" : CompanionFile.Get(line.who).name.ToUpperInvariant());
             yield return null;
             // The first press shows all the words while the voice goes on, and the second goes on to the next line
             bool whole_ = false;
@@ -443,6 +443,8 @@ namespace Nostravector
                 8 => (f.actor.ground + dir * (6.4f + 0.10f * t) + side * 2.6f + new Vector3(0f, 0.8f, 0f), f.actor.ground + new Vector3(0f, 4.4f, 0f), 58f),
                 // Before the gate of the palace, small, with all of it over them
                 9 => (f.actor.ground + dir * (10.5f - 0.18f * t) - side * 3.1f + new Vector3(0f, 1.1f, 0f), f.actor.ground + new Vector3(0f, 5.2f, 0f), 60f),
+                // And with everybody who stands beside him
+                10 => (f.actor.ground + dir * (8.2f - 0.16f * t) - side * 1.9f + new Vector3(0f, 1.5f, 0f), f.actor.ground + new Vector3(0f, 1.75f, 0f), 52f),
                 3 => (face - dir * 1.5f - side * (0.95f - 0.02f * t) + new Vector3(0f, 0.22f, 0f), me_ - new Vector3(0f, 0.1f, 0f), 40f),
                 _ => (feet + dir * (9f - 0.25f * t) - side * 3.2f + new Vector3(0f, 0.9f, 0f), f.actor.ground + new Vector3(0f, 13f, 0f), 66f)
             };

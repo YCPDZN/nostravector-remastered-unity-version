@@ -81,7 +81,7 @@ namespace Nostravector
                 {
                     label = d > Cygnus.Decks ? "The bridge" : $"Deck {d}", side = d > Cygnus.Decks ? "" : look.name, title = look.name.ToUpperInvariant(),
                     about = d > Cygnus.Decks ? save.station.cygnusTaken ? "It is quiet up there now. The chair is empty." : save.station.cygnusFake ? "Tigris is waiting on it." : "Thomas Hawthorne is on it."
-                        : done >= d ? "You have beaten its officer, and the lift is open. There is another one by now, and new soldiers." : $"Soldiers around level {Cygnus.LevelOf(to)}, and an officer who holds the lift.",
+                        : save.station.cygnusTaken ? "Her soldiers are gone. The deck is yours." : done >= d ? "You have beaten its officer, and the lift is open. There is another one by now, and new soldiers." : $"Soldiers around level {Cygnus.LevelOf(to)}, and an officer who holds the lift.",
                     chosen = () => { ui.CloseSheet(); StartCoroutine(Storms(to)); }
                 });
             }
@@ -204,6 +204,7 @@ namespace Nostravector
             get
             {
                 if (cave.throne) return pont == null ? save.station.cygnusTaken ? "Take the helm of the Cygnus, or the lift down" : "The Grand Imperarch is speaking" : Fights ? $"Beat {pont.who.name}" : pont.who == Double ? "Thomas Hawthorne is on the bridge" : "Tigris is waiting";
+                if (save.station.cygnusTaken) return "The Cygnus is yours  \u00b7  her decks are empty";
                 return Cleared < cave.floor ? "Find the lift up, and beat the officer who holds it" : cave.floor + 1 == Cygnus.Bridge ? "Take the lift to the bridge" : "Take the lift up";
             }
         }

@@ -6,7 +6,7 @@ namespace Nostravector
 {
     /// <summary>
     /// The alignment chart, with the numbers of the browser game: from -100, an awakened villain, over 0 to +100, an enlightened hero.
-    /// Everybody begins in the grey middle.
+    /// The wanderer begins in the grey middle, and everybody else where their own alignment puts them.
     /// </summary>
     public static class Morals
     {
@@ -24,6 +24,23 @@ namespace Nostravector
 
         /// <summary>How dark their clothes have become: not at all until -15, as dark as they get at -80.</summary>
         public static float Dusk(float at) => at > -Leaning ? 0f : Mathf.Min(1f, (-at - Leaning) / 65f);
+        /// <summary>For a companion. Whoever was evil before they met the wanderer has always dressed like that.</summary>
+        public static float Dusk(float at, CompanionFile file) => file == null || file.unread || Begins(file) <= -Leaning ? 0f : Dusk(at);
+
+        /// <summary>Where somebody stands before this wanderer has done anything in front of them.</summary>
+        public static float Begins(CompanionFile file) => file == null || file.unread ? 0f : file.nature switch
+        {
+            "Lawful Good" => 65f, "Neutral Good" => 55f, "Chaotic Good" => 45f, "Lawful Neutral" => 8f, "Chaotic Neutral" => -8f, "Lawful Evil" => -55f, "Neutral Evil" => -60f, "Chaotic Evil" => -75f, _ => 0f
+        };
+
+        /// <summary>Their alignment in words. Law and chaos stay their own, and good and evil come from the chart: "Neutral Evil, was Neutral Good".</summary>
+        public static string Named(CompanionFile file, float at)
+        {
+            if (file == null || file.unread) return "Unknown";
+            string law = file.nature.StartsWith("Lawful") ? "Lawful" : file.nature.StartsWith("Chaotic") ? "Chaotic" : "Neutral", moral = at >= Leaning ? "Good" : at <= -Leaning ? "Evil" : "Neutral";
+            string now = law == "Neutral" && moral == "Neutral" ? "True Neutral" : $"{law} {moral}";
+            return now == file.nature || file.nature.Length == 0 || file.nature == "Neutral" && now == "True Neutral" ? now : $"{now}, was {file.nature}";
+        }
     }
 
     /// <summary>What one companion has become beside a wanderer.</summary>
@@ -35,6 +52,8 @@ namespace Nostravector
         public float at;
         /// <summary>0 to 100.</summary>
         public float influence = 50f;
+        /// <summary>It counts from where they began. In older saves everybody began at 0, and what has happened since is added to that once.</summary>
+        public bool based;
     }
 
     /// <summary>Where one wanderer stands, and their companions with them. Kept in the save, for each wanderer by themselves.</summary>
@@ -48,13 +67,21 @@ namespace Nostravector
 
         public Alignment Side => Morals.Of(at);
 
-        /// <summary>Null for somebody who never saw them do anything, good or bad.</summary>
-        public Bond Known(string id) => bonds.Find(b => b.id == id);
+        /// <summary>How it is between them. For somebody who never saw them do anything that is where they began, and it is not kept.</summary>
+        public Bond Known(string id)
+        {
+            var file = CompanionFile.Get(id);
+            var bond = bonds.Find(b => b.id == id);
+            // Whoever was made against their will trusts them less
+            if (bond == null) return new Bond { id = id, at = Morals.Begins(file), based = true, influence = id is "pontifex" or "sister" or Hatchery.Id ? 30f : 50f };
+            if (!bond.based) { bond.based = true; bond.at = Mathf.Clamp(bond.at + Morals.Begins(file), -100f, 100f); }
+            return bond;
+        }
 
         public Bond With(string id)
         {
             var bond = Known(id);
-            if (bond == null) bonds.Add(bond = new Bond { id = id });
+            if (!bonds.Contains(bond)) bonds.Add(bond);
             return bond;
         }
 

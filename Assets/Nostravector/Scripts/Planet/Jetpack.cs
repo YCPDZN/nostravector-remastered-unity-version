@@ -31,7 +31,7 @@ namespace Nostravector
         /// <summary>How far the backs of people from the story are from their spine, and how big a pack suits them.</summary>
         static readonly (string person, float back, float size)[] Backs =
         {
-            ("Nico", 0.165f, 0.86f), ("Tigris", 0.155f, 0.86f), ("Charon", 0.31f, 1.2f), ("Kizna", 0.26f, 1.1f), ("Khazglar", 0.37f, 1.2f), ("Nyrexia", 0.0f, 0.95f), ("Sevirrus", 0.22f, 1.05f), ("Tyrotaronus", 0.225f, 1.5f)
+            ("Nico", 0.165f, 0.86f), ("Tigris", 0.155f, 0.86f), ("Charon", 0.31f, 1.2f), ("Kizna", 0.26f, 1.1f), ("Khazglar", 0.37f, 1.2f), ("Nyrexia", 0.0f, 0.95f), ("Sevirrus", 0.22f, 1.05f), ("Tyrotaronus", 0.225f, 1.5f), ("CatharsisSpawn", 0.34f, 1.35f)
         };
 
         public static Jetpack Wear(PrologueActor who, WandererLook look)

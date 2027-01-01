@@ -316,6 +316,8 @@ namespace Nostravector
         {
             string theirs = WeaponOf(who);
             ui.CloseSheet();
+            // It has claws, and nothing that it could give back
+            if (who.file.arms.Length == 0) { ui.Gain($"{who.file.First} fights with its claws", false); return; }
             if (!who.Close || !save.belongings.Trade(who.file.id, who.file.arms, given)) { ui.Gain("Not now", false); return; }
             showing = who;
             showUntil = Time.time + 6f;
@@ -379,8 +381,8 @@ namespace Nostravector
 
         string Moral(Companion who)
         {
-            var bond = save.standing.Known(who.file.id) ?? new Bond();
-            string rank = who.file.unread ? "unknown" : $"{Morals.Rank(bond.at).ToLowerInvariant()} ({Morals.Number(bond.at)})";
+            var bond = save.standing.Known(who.file.id);
+            string rank = who.file.unread ? "unknown" : $"{Morals.Named(who.file, bond.at)} ({Morals.Number(bond.at)})";
             return $"Alignment: {rank}.   Influence: {bond.influence:0}.";
         }
 

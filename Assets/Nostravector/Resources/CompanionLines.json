@@ -415,7 +415,7 @@
       "title": "Pontifex Maximus, once",
       "home": "The ice, twice",
       "born": "",
-      "nature": "Chaotic Neutral",
+      "nature": "Lawful Neutral",
       "voice": "JamesTi",
       "ordersVoice": "James",
       "arms": "weapon.scythe.pontifex",
@@ -490,7 +490,7 @@
       "title": "Sister of Hawthorne",
       "home": "Terra Imperia",
       "born": "",
-      "nature": "Lawful Evil",
+      "nature": "Neutral Evil",
       "voice": "Sister",
       "arms": "weapon.scythe.sister",
       "level": 24,
@@ -518,6 +518,43 @@
         "Look how still they are. I do love it when they stop struggling."
       ],
       "she": true
+    },
+    {
+      "id": "spawn",
+      "name": "Orun-thar",
+      "game": "",
+      "here": true,
+      "imported": false,
+      "title": "Spawn of the Catharsis",
+      "home": "Ulmira I",
+      "born": "",
+      "nature": "Chaotic Evil",
+      "voice": "Pontifex",
+      "arms": "",
+      "level": 30,
+      "about": "A Spawn of the Catharsis from the dark under Ulmira I. It was beaten, and given a name instead of an end. It hunted whoever did that, until it knelt a second time.",
+      "orders": [
+        "As you will, my lord. Even the earth gives up its gifts to the faithful.",
+        "I will walk ahead and bless the path.",
+        "I return to base, my lord, and keep vigil there.",
+        "I will walk nearby, in prayer. Call, and I come.",
+        "Where you walk, my lord, I follow.",
+        "A sanctuary for you. My hands are yours."
+      ],
+      "hero": [
+        "You taught me another way to serve. Let me show them.",
+        "Absolved. May your next life be kinder to you.",
+        "The reactor holds. My heart is stronger than your blade.",
+        "My lord, rise! I swore my new heart to you, not to your grave.",
+        "It is finished. I will pray for them, as you would want."
+      ],
+      "villain": [
+        "Kneel before the burning heart, heretics!",
+        "Burn. As all unbelievers burn.",
+        "Pain is the sacrament. Give me more!",
+        "Rise, my lord! The cruel are not permitted to die so easily.",
+        "Let the ash remember who walked here. Glory to the one who broke me."
+      ]
     },
     {
       "id": "josiah2",
@@ -565,7 +602,7 @@
       "title": "Last leader of the Grob",
       "home": "in the days of the Xyperion Communist Grob Republic",
       "born": "7,000,000,000 BC",
-      "nature": "True Neutral",
+      "nature": "Neutral Good",
       "voice": "Javek",
       "arms": "weapon.naginata.collective",
       "level": 50,
@@ -887,7 +924,7 @@
       "title": "Matriarch in exile",
       "home": "Eris, at the outer edge of Sol",
       "born": "",
-      "nature": "Lawful Neutral",
+      "nature": "Lawful Good",
       "voice": "Vishara",
       "arms": "weapon.spear.eris",
       "level": 30,

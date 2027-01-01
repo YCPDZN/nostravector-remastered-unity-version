@@ -65,6 +65,18 @@ namespace Nostravector.EditorTools
         [UnityEditor.MenuItem(Plan_ + "Xonexi, destroy it or keep it", false, 63)] static void PlanXoDecide() => Watch("planxodecide");
         [UnityEditor.MenuItem(Plan_ + "Taravesh in Chapter III, before he turned", false, 80)] static void PlanSpire() => Watch("planspire");
         [UnityEditor.MenuItem(Plan_ + "Home through the Gateway", false, 64)] static void PlanXoHome() => Watch("planxohome");
+        /// <summary>From Hak Chompjak's council on: the siege of Ulmira I, and Carax right after it.</summary>
+        const string Path_ = "Tools/Nostravector/Path of No Return/";
+        [UnityEditor.MenuItem(Path_ + "Hak and the leaders, before Ulmira", false, 1)] static void PlanCouncil() => Watch("plancouncil");
+        [UnityEditor.MenuItem(Path_ + "Hak and the leaders, with Orion at large", false, 2)] static void PlanCouncilOrion() => Watch("plancouncilorion");
+        [UnityEditor.MenuItem(Path_ + "The cutscene before Ulmira", false, 20)] static void PathFilm() => SpacePreview.Roll(NightmareDirector.Ulmira);
+        [UnityEditor.MenuItem(Path_ + "The siege of Ulmira, from the door", false, 40)] static void PathSiege() => Watch("plansiege");
+        [UnityEditor.MenuItem(Path_ + "The siege, with what is left of Croxian", false, 41)] static void PathCroxian() => Watch("plansiegecroxian");
+        [UnityEditor.MenuItem(Path_ + "The siege, before Draven", false, 42)] static void PathDraven() => Watch("plansiegedraven");
+        [UnityEditor.MenuItem(Path_ + "Nico against Malia, to the death", false, 43)] static void PathDuel() => Watch("plansiegeduel");
+        [UnityEditor.MenuItem(Path_ + "After the siege, back to the ship and on to Carax", false, 44)] static void Siege_home() => Watch("plansiegehome");
+        [UnityEditor.MenuItem(Path_ + "The Spawn under Ulmira, to anoint one", false, 60)] static void PathSpawn() => Watch("plansiegespawn");
+        [UnityEditor.MenuItem(Path_ + "The Spawn that you made comes for you", false, 61)] static void PathSpawnHunt() => Watch("plansiegespawnhunt");
         static void Tries(int trial)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;

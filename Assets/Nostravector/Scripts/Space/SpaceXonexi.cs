@@ -639,7 +639,9 @@ namespace Nostravector
             Snapshot();
             if (watched) { for (float t = 0f; t < 6.5f; t += Time.deltaTime) yield return null; Sound(thud, 0.9f, 0.4f); ui.Notice("", "SOMEONE WILL REMEMBER", 3.6f, ""); }
             for (float t = 0f; t < 7f; t += Time.deltaTime) yield return null;
-            if (!leaving) ui.Notice("MAIN QUEST COMPLETE", "YOU ARE BACK FROM XONEXI", 6f, "To be continued");
+            if (!leaving) ui.Notice("MAIN QUEST COMPLETE", "YOU ARE BACK FROM XONEXI", 6f, "Tyrotaronus walks with you now");
+            summoned_ = false;
+            StartCoroutine(Summons_(9f));
         }
 
 #if UNITY_EDITOR || REHEARSAL

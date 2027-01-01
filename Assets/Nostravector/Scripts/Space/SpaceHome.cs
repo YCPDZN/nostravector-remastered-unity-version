@@ -88,8 +88,8 @@ namespace Nostravector
                 h.land = new Outland { system = heavens.system.id };
                 if (cave != null)
                 {
-                    h.world.name = cave.nest ? Outpost.Name : cave.camp ? cave.bastion.name : cave.aboard ? Cygnus.Name : cave.house ? Commons.Name : cave.hold ? Gaol.Name : "Mountain";
-                    h.world.closed = cave.nest ? "Nobody builds with the Catharsis next door" : cave.camp ? "Nobody builds in the middle of a siege" : cave.aboard ? "Nobody builds on a warship" : cave.house ? "Nobody builds in the House of Commons" : cave.hold ? "Nobody builds down here" : "Nobody builds inside the mountain";
+                    h.world.name = cave.nest ? Outpost.Name : cave.camp ? cave.bastion.name : cave.aboard ? Cygnus.Name : cave.house ? Commons.Name : cave.hold ? Gaol.Name : cave.pinnacle ? Pinnacle.Name : "Mountain";
+                    h.world.closed = cave.nest ? "Nobody builds with the Catharsis next door" : cave.camp ? "Nobody builds in the middle of a siege" : cave.aboard ? "Nobody builds on a warship" : cave.house ? "Nobody builds in the House of Commons" : cave.hold ? "Nobody builds down here" : cave.pinnacle ? "Nobody builds in the middle of a siege" : "Nobody builds inside the mountain";
                     h.world.floor = (_, _) => 0f;
                     h.world.berth = x => cave.down + cave.downWay * 2.4f;
                     h.life.walls = (p, room) => { float y = p.y; p = cave.Inside(p, Mathf.Max(room, 0.34f)); p.y = y; return p; };

@@ -64,7 +64,8 @@ namespace Nostravector
         public static bool HawthorneBack(ExpeditionSave save) => ZarkBack(save) && (Set(Preview) && Set(PreviewZark) || (save?.station?.zarkDream ?? false));
 
         /// <summary>They have betrayed Terra Imperia, and their file is with the companions.</summary>
-        public static bool Left(ExpeditionSave save, string who) => Set(PreviewLeft) || (save?.station?.Left(who) ?? false);
+        /// <remarks>Whoever the Catharsis has taken is not with the companions any more.</remarks>
+        public static bool Left(ExpeditionSave save, string who) => !(who == Fate.Croxian && CroxianTaken(save)) && (Set(PreviewLeft) || (save?.station?.Left(who) ?? false));
 
         /// <summary>Blood red: always in Chapter IV once the two years are over, and from Chapter V on if the player wants it.</summary>
         public static bool Red(ExpeditionSave save) => !Held && Skipped(save) && (Chapter(save) == 4 || GameSettings.BloodRed);

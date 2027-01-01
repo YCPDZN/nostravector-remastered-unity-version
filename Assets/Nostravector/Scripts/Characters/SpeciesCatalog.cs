@@ -133,6 +133,8 @@ namespace Nostravector
         {
             var known = Array.Find(story, b => b != null && b.name == name);
             if (known != null) return known;
+            // It was made for the nightmares, and is kept there
+            if (name == "CatharsisSpawn") return Resources.Load<GameObject>("Nightmare/Cast/CatharsisSpawn")?.GetComponent<WandererBody>();
             // The leaders are kept with their people
             foreach (var e in entries) if (e.leaders != null) foreach (var b in e.leaders) if (b != null && b.name == name) return b;
             return null;

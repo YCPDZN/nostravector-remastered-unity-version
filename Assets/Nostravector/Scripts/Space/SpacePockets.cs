@@ -356,11 +356,11 @@ namespace Nostravector
             foreach (var f in Mates.ToList())
             {
                 var one = f;
-                var bond = save.standing.Known(f.id) ?? new Bond();
+                var bond = save.standing.Known(f.id);
                 p.rows.Add(new CraftRow
                 {
                     label = f.name, note = "aboard", chosen = () => ShowMate(one),
-                    about = $"{f.title}\n\nLevel {Levels.Companion(save.growth, f)}\n\nAlignment: {(f.unread ? "unknown" : $"{Morals.Rank(bond.at).ToLowerInvariant()} ({Morals.Number(bond.at)})")}.\nInfluence: {bond.influence:0}."
+                    about = $"{f.title}\n\nLevel {Levels.Companion(save.growth, f)}\n\nAlignment: {(f.unread ? "unknown" : $"{Morals.Named(f, bond.at)} ({Morals.Number(bond.at)})")}.\nInfluence: {bond.influence:0}."
                 });
             }
             p.rows.Add(new CraftRow { label = "Alignment", about = "Where you stand between hero and villain, and what your companions have become beside you.", chosen = OpenChart });
@@ -431,10 +431,10 @@ namespace Nostravector
                 var file = f;
                 var look_ = file.Look(catalog);
                 if (look_ == null) continue;
-                var bond = save.standing.Known(file.id) ?? new Bond();
+                var bond = save.standing.Known(file.id);
                 people.Add(new Charted
                 {
-                    id = file.id, name = file.name.ToUpperInvariant(), title = file.title, at = bond.at, influence = bond.influence, unread = file.unread,
+                    id = file.id, file = file, name = file.name.ToUpperInvariant(), title = file.title, at = bond.at, influence = bond.influence, unread = file.unread,
                     dress = parent => { var a = PrologueActor.Cast(file.name, look_, catalog, parent); if (file.imported) a.Body.WearCape(false); return a; }
                 });
             }
@@ -490,7 +490,7 @@ namespace Nostravector
 
         (string place, string spot) Filming()
         {
-            string name = cave != null ? cave.nest ? Outpost.Name : cave.camp ? cave.bastion.name : cave.aboard ? "The " + Cygnus.Name : cave.deep ? Crypt.Name : cave.house ? Commons.Name : cave.hold ? Gaol.Name : Olympus.Name : decks != null ? "The " + Ship.name : inside != null ? heavens.station.name : on != null ? on.world.name : heavens.system.name;
+            string name = cave != null ? cave.nest ? Outpost.Name : cave.camp ? cave.bastion.name : cave.aboard ? "The " + Cygnus.Name : cave.deep ? Crypt.Name : cave.house ? Commons.Name : cave.hold ? Gaol.Name : cave.pinnacle ? Pinnacle.Name : Olympus.Name : decks != null ? "The " + Ship.name : inside != null ? heavens.station.name : on != null ? on.world.name : heavens.system.name;
             return (name.StartsWith("The ") ? "the " + name.Substring(4) : name, name);
         }
 

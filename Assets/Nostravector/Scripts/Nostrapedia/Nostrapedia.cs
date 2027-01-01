@@ -47,7 +47,8 @@ namespace Nostravector
                 null or "" => true,
                 "orion" => orion,
                 "croxian-taken" => Era.CroxianTaken(save),
-                "orion-loyal" => !Era.OrionVengeful(save),
+                // What the Catharsis made of him has a file of its own, and nobody is in two of them at once
+                "orion-loyal" => !Era.OrionVengeful(save) && !orion,
                 "orion-vengeful" => Era.OrionVengeful(save) && !Era.OrionReigns(save),
                 "orion-reigns" => Era.OrionReigns(save),
                 "hawthorne-reigns" => !Era.OrionReigns(save),
@@ -60,6 +61,31 @@ namespace Nostravector
                 _ => true
             };
             return Array.FindAll(section.entries, e => (string.IsNullOrEmpty(e.when) || e.when == "after" == later) && Fits(e.needs));
+        }
+
+        /// <summary>Whom of those who can come along a file is about, or null. Somebody who is still on the other side has a file of their own, which never moves.</summary>
+        public static string Mate(string entry) => entry switch
+        {
+            "orion" or "nico" or "irie" or "nyrexia" or "khazglar" or "charon" or "kizna" or "josiah2" or "javek" or "tyrotaronus" or "sevirrus" or "hak" or "darius" or "vishara" => entry,
+            "james-left" => "james-ti", "tigris-left" => "tigris", "malia-left" => "malia", "croxian-left" => "croxian", "silas-left" => "silas", "pontifex-left" => "pontifex", "sister-left" => "sister", "spawn-left" => Hatchery.Id, "thomas-young" => "orion-thomas",
+            "richards" => "pbc-josiah", "chambers" => "pbc-peter", "gareth" or "gareth-suit" => "pbc-gareth", "murderhorn" => "pbc-kevin",
+            _ => null
+        };
+
+        /// <summary>What they have become beside this wanderer, or null for somebody who has never seen them do anything. Only the save that is given counts.</summary>
+        public static (CompanionFile file, float at)? Moved(Entry entry, ExpeditionSave save)
+        {
+            string id = Mate(entry.id);
+            if (id == null || save?.standing?.bonds == null || !save.standing.bonds.Exists(b => b.id == id) || !(CompanionFile.Get(id) is CompanionFile file)) return null;
+            return (file, save.standing.Known(id).at);
+        }
+
+        /// <summary>A fact as it is in this save. Their alignment follows the chart: law and chaos stay their own, good and evil come from what they have been through.</summary>
+        public static string Value(Entry entry, Fact fact, ExpeditionSave save)
+        {
+            if (fact.label != "Alignment" || !(Moved(entry, save) is (CompanionFile, float) who)) return fact.value;
+            string now = Morals.Named(who.Item1, who.Item2);
+            return now == who.Item1.nature ? fact.value : now;
         }
 
         public static string Name(Section section, ExpeditionSave save) => !string.IsNullOrEmpty(section.later) && Era.Skipped(save) ? section.later : section.title;

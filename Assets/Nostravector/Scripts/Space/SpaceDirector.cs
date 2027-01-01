@@ -90,6 +90,8 @@ namespace Nostravector
             save.space ??= new SpaceSave();
             save.growth ??= new Growth();
             save.standing ??= new Standing();
+            // Whoever shot their way out of the hold before there was a file on them has met them
+            if (save.station != null && save.station.holdCleared) save.station.Meets("spawn");
             save.phone ??= new Handset();
             save.works ??= new Works();
             save.guild ??= new Guild();
@@ -160,6 +162,7 @@ namespace Nostravector
             if (toured.Length > 0) { ShowsDecks(toured); return; }
 #endif
             if (Far_ && (real || visiting)) { Comes_far(); return; }
+            if (Besieging && (real || visiting)) { if (save.station.ulmiraSeen) Comes_up(); else { Arrive(false); StartCoroutine(Opens_siege()); } return; }
             if (InHouse) { InHouse = false; if (real || visiting) { ComesIn(); return; } }
             if (Below) { Below = false; if (real) { ComesDown(); return; } }
             if (ToWake) Lies();
@@ -194,7 +197,7 @@ namespace Nostravector
         ExpeditionSave Snapshot()
         {
             if (!real || pause?.Loading == true || doing == Doing.Gone) return null;
-            save.location = cave != null ? cave.nest ? Outpost.Name : cave.camp ? heavens.bodies.Find(q => q.world.id == cave.bastion.world)?.world.name ?? cave.bastion.name : cave.aboard ? Cygnus.Name : cave.deep ? "Research station" : cave.house ? "New London" : cave.hold ? "Ulmira I" : "Olympus Mons, Mars" : decks != null ? $"Aboard the {Ship.name}" : doing == Doing.Walks || space.docked ? heavens.station.name : space.ground.Any && on != null ? on.world.name : heavens.system.name;
+            save.location = cave != null ? cave.nest ? Outpost.Name : cave.camp ? heavens.bodies.Find(q => q.world.id == cave.bastion.world)?.world.name ?? cave.bastion.name : cave.aboard ? Cygnus.Name : cave.deep ? "Research station" : cave.house ? "New London" : cave.hold || cave.pinnacle ? "Ulmira I" : "Olympus Mons, Mars" : decks != null ? $"Aboard the {Ship.name}" : doing == Doing.Walks || space.docked ? heavens.station.name : space.ground.Any && on != null ? on.world.name : heavens.system.name;
             Notes_();
             SaveSystem.Write(save);
             savedAt = Time.time;
@@ -495,8 +498,10 @@ namespace Nostravector
         void OpenMap()
         {
             ui.Map(true, heavens.system);
+            warned_ = false;
+            hangar.Open = ToCarax ? Pinnacle.Next : "";
             ui.Conquest(Mascar_.InSpace ? Mascar_.fallen : null, Mascar_.InSpace ? Mascar_.system : "", Taunts.LevelFor(save, 3));
-            Points(ToHold && heavens.system.id != Gaol.System_ && Galaxy.Get(Gaol.System_) is StarSystem core ? core : ToPalace && heavens.system.id != Alphinos.System_ && Galaxy.Get(Alphinos.System_) is StarSystem steca ? steca : ToManor && heavens.system.id != Tamez.System_ && Galaxy.Get(Tamez.System_) is StarSystem rim_ ? rim_ : ToInformant && heavens.system.id != "malana" && (!ToSilas || heavens.system.id == "sol") ? Galaxy.Get("malana") : ToSilas && Hollow == null ? Galaxy.Sol : space.parcel.Any && Galaxy.Get(space.parcel.to) is StarSystem to ? to : heavens.system);
+            Points(ToCarax && heavens.system.id != Pinnacle.Next && Galaxy.Get(Pinnacle.Next) is StarSystem hole ? hole : ToHold && heavens.system.id != Gaol.System_ && Galaxy.Get(Gaol.System_) is StarSystem core ? core : ToPalace && heavens.system.id != Alphinos.System_ && Galaxy.Get(Alphinos.System_) is StarSystem steca ? steca : ToUlmira && Galaxy.Get(Pinnacle.System_) is StarSystem needle ? needle : ToManor && heavens.system.id != Tamez.System_ && Galaxy.Get(Tamez.System_) is StarSystem rim_ ? rim_ : ToInformant && heavens.system.id != "malana" && (!ToSilas || heavens.system.id == "sol") ? Galaxy.Get("malana") : ToSilas && Hollow == null ? Galaxy.Sol : space.parcel.Any && Galaxy.Get(space.parcel.to) is StarSystem to ? to : heavens.system);
             if (pointed != heavens.system) ui.Choose(pointed);
             Sound(beep, 0.25f);
         }
@@ -542,6 +547,8 @@ namespace Nostravector
         void Set()
         {
             if (pointed == null || !(doing == Doing.Flies || Adrift) || leaving) return;
+            if (!(pointed != heavens.system && hangar.Jumps(pointed) != null) && Warned_to(pointed)) return;
+            if (Only_Carax(pointed)) return;
             if (hangar.Jumps(pointed) is string no) { ui.Info(pointed.name, no, "Choose another star"); Sound(thud, 0.4f); return; }
             ui.Map(false);
             StartCoroutine(Adrift ? Unboards(true, pointed) : Jump(pointed));

@@ -500,6 +500,7 @@ namespace Nostravector
             doing = Doing.Flies;
             ui.Flying(true);
             var s = heavens.station;
+            if (ToCarax && to.id == Pinnacle.Next) { Reaches_Carax(); yield break; }
             ui.Notice(s.Flies.ToUpperInvariant(), heavens.system.name.ToUpperInvariant(), 5f, $"{s.name}  \u00b7  {s.trade}  \u00b7  {s.Wealth}" + (heavens.den != null && !space.cleared.Contains(space.system) ? "\nPirates have a station in this system" : ""));
             Wanders_();
         }

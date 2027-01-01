@@ -62,7 +62,7 @@ namespace Nostravector
             // Project BC
             ["JOSIAH RICHARDS"] = Hex(0x8CB8E8), ["JOSIAH WILLIAMS II"] = Hex(0x9ED86B), ["PETER CHAMBERS"] = Hex(0xE8C07A), ["GARETH WILLIAMS"] = Hex(0xA0E0C8), ["KEVIN MURDERHORN"] = Hex(0xF09090),
             // Whoever leads the Catharsis, and whoever is not to be known yet
-            ["LORD ZARK"] = Hex(0xE24A3C),
+            ["LORD ZARK"] = Hex(0xE24A3C), ["ORUN-THAR"] = Hex(0xFF6A78),
             [""] = Hidden, ["???"] = Hidden, ["WOMAN ON THE PHONE"] = Hidden, ["WOMAN BEHIND THE DOOR"] = Hidden, ["A VOICE IN THE DARK"] = Hidden, ["NARRATOR"] = Hidden, ["EXOSUIT"] = Hidden
         };
 

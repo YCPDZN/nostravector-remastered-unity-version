@@ -83,5 +83,6 @@ public static partial class Run3{
   Say("Orion reigns",S(3,t=>{t.imperarch=t.warCalled=t.hawthorneBeaten=t.solFree=t.orionGone=true;t.chosenBadly.Add(Fate.Croxian);}),("imperia","Orion Mascar",true));
   Say("Chapter IV, before the two years",S(4,t=>t.hawthorneBeaten=t.noxImperia=true),("grek","Carax",true),("order","Archiostal",true));Console.WriteLine(Red());
   Say("Chapter IV",S(4,t=>t.hawthorneBeaten=t.noxImperia=t.timeSkip=true),("grek","Archiostal",true),("order","",false),("catharsis","Ulmira I",true),("sol","Earth",true),("nox","Mercury",true));Must(Red().StartsWith("48 systems")&&Galaxy.Get("sgra").Flag(Galaxy.Now).StartsWith("The Catharsis"),Red());Must(W_("earth").Contains("puppet of the Catharsis"),W_("earth"));
+  Say("Ulmira I has fallen",S(4,t=>t.hawthorneBeaten=t.noxImperia=t.timeSkip=t.hakWar=t.ulmiraFallen=true),("catharsis","Carax",true),("grek","Archiostal",true));Must(Galaxy.Get("sgra").worlds[0].Flag(Galaxy.Now).Contains("their capital")&&Galaxy.Get("sgra").About(Galaxy.Now).Contains("rule from here")&&Red().StartsWith("48 systems"),Galaxy.Get("sgra").About(Galaxy.Now));
   var last=S(4,t=>t.hawthorneBeaten=t.noxImperia=t.timeSkip=t.ancinFreed=true);var e=new Diplomacy(last);e.Pledge();Must(W_("earth").Contains("puppet of "+e.Realm)&&W_("mercury").Contains("puppet of "+e.Realm),W_("earth")+" / "+W_("mercury"));}
 }}

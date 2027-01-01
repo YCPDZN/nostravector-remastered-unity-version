@@ -79,6 +79,8 @@ namespace Nostravector
         public int cygnusDecks;
         /// <summary>The soldiers they have anointed, who are after them now: 0 for nobody, and otherwise 1 and how often that one has beaten them.</summary>
         public int pontifexHunts, sisterHunts;
+        /// <summary>The same for a Spawn of the Catharsis, under Ulmira I (Space/SpaceSpawn.cs).</summary>
+        public int spawnHunts;
         /// <summary>The choices that will be remembered, by the names in Core/Fate.cs.</summary>
         public List<string> chosenWell = new List<string>(), chosenBadly = new List<string>();
         /// <summary>
@@ -195,11 +197,29 @@ namespace Nostravector
         /// </summary>
         public bool javekMet, xoFound, xoBeaten, javekHome, xoHome, taroBack;
         public int xoFloors, outpost;
+        /// <summary>
+        /// After that, Hak Chompjak before his palace with the other leaders (Space/SpacePalace.cs): it has been settled there that Ulmira I comes next; and he
+        /// has told them to stop Orion Mascar first, and they have said that they would.
+        /// </summary>
+        public bool hakWar, hakWarned;
+        /// <summary>
+        /// The siege of Ulmira I (Space/SpaceUlmira.cs): they have jumped there, and there is no way back until Carax is over; the film has been seen; what is left of Croxian
+        /// Mascar is beaten, if they killed him once; so is Draven; Malia de Toro and Nico have had it out, if there was anything to have out; and they have gone on to Carax.
+        /// </summary>
+        public bool noReturn, ulmiraSeen, croxianLaid, dravenBeaten, duelDone, ulmiraFallen;
+        /// <summary>They have gone back to the ship after it and have jumped to Carax, which is the only way that is open to them then.</summary>
+        public bool caraxReached;
+        /// <summary>Which of the two did not live through that: "nico" or "malia".</summary>
+        public string duelDead = "";
+        /// <summary>They are on their way to do that, and the council waits for it.</summary>
+        public bool Hunts => taroBack && !hakWar && hakWarned && OrionEmbittered;
+        public bool LeadersWait => taroBack && !hakWar && !Hunts;
+        public const string NextUp = "The siege of Ulmira I  \u00b7  set a course for Ulmira Hollow. There is no way back", ToCarax = "Ulmira I has fallen. Warp to Carax", Onward = "You have reached Carax  \u00b7  to be continued", HuntFirst = "Stop Orion Mascar. Then Hak Chompjak is waiting in Alphinos";
         /// <summary>They are a galaxy away from everybody, and only Javek is with them.</summary>
         public bool Kidnapped => taken && !xoHome;
         public bool TamezCalls => hakPalace && uplifted >= Uplifts.Goal && !taroCall;
         /// <summary>What is left of that, for whoever is not out there.</summary>
-        public string TamezLeft => taken ? !xoHome ? "Somebody carried you away in the night. Go back to space" : taroBack ? "To be continued" : "Tyrotaronus is wondering where you went  \u00b7  his house on Tamez Prime" : taroMet ? "Go back to Tyrotaronus\u2019s house on Tamez Prime, and sleep" : taroCall ? "Meet Tyrotaronus on Tamez Prime  \u00b7  in Tamez, out on the rim" : "Go back to space. Somebody is calling your ship from the rim";
+        public string TamezLeft => taken ? !xoHome ? "Somebody carried you away in the night. Go back to space" : taroBack ? ulmiraFallen ? caraxReached ? Onward : ToCarax : hakWar ? NextUp : Hunts ? HuntFirst : "Go back to Hak Chompjak in Alphinos  \u00b7  the leaders are with him" : "Tyrotaronus is wondering where you went  \u00b7  his house on Tamez Prime" : taroMet ? "Go back to Tyrotaronus\u2019s house on Tamez Prime, and sleep" : taroCall ? "Meet Tyrotaronus on Tamez Prime  \u00b7  in Tamez, out on the rim" : "Go back to space. Somebody is calling your ship from the rim";
         /// <summary>Orion Mascar has shown them how he fights with a rifle (Space/SpaceLesson.cs).</summary>
         public bool orionTaught;
         public int broodDecks;
@@ -217,7 +237,7 @@ namespace Nostravector
         /// <summary>Croxian Mascar was spared at the siege of Janira Prime, and lives.</summary>
         public bool CroxianSpared => company.Contains("croxian") && !chosenBadly.Contains(Fate.Croxian) && !orionGone;
         /// <summary>This one has gone ahead to Daniel Brown’s farmhouse, and is not with the wanderer until things are settled there.</summary>
-        public bool Ahead(string who) => Kidnapped && who != "javek" || irieCalled && !danielDone && (who == "nico" ? company.Contains("nico") : (who == "croxian" || who == "orion" && joined) && CroxianSpared);
+        public bool Ahead(string who) => duelDead == who && who.Length > 0 || Kidnapped && who != "javek" || irieCalled && !danielDone && (who == "nico" ? company.Contains("nico") : (who == "croxian" || who == "orion" && joined) && CroxianSpared);
         /// <summary>They know of the churchyard in New London.</summary>
         public bool KnowsChurchyard => timeSkip && jewelGiven || seen.Contains(FrontierDirector.Been + Churchyard.Id);
         /// <summary>The siege of Sol: Silas Brennan has broken with Hawthorne, and Venus is Nox Imperia's. NightmareDirector.cs sets it.</summary>

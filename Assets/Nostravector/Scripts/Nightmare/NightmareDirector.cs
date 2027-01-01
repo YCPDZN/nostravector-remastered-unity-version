@@ -471,6 +471,7 @@ namespace Nostravector
                 else if (showing == Zark) { save.station.zarkDream = true; save.station.Meets("zark"); }
                 else if (showing == TaroCall) save.station.taroCall = true;
                 else if (showing == Taken_) save.station.taken = true;
+                else if (showing == Ulmira) { save.station.ulmiraSeen = true; save.station.Meets("draven"); }
                 else save.station.nightmare = true;
                 SaveSystem.Write(save);
             }

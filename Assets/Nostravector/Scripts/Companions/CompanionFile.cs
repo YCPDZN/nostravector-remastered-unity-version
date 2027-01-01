@@ -88,6 +88,7 @@ namespace Nostravector
             "nox-2" => Night(catalog.Soldier("NOX II", "Terra Imperia", false, Gender.Female), false),
             "josiah2" => Known(catalog, Species.Human, "JosiahWilliams"),
             "pontifex" => Known(catalog, Species.Human, "PontifexMaximus"),
+            Hatchery.Id => Known(catalog, Species.Minotaurus, "CatharsisSpawn"),
             "sister" => Known(catalog, Species.Human, "SisterOfHawthorne"),
             "pbc-josiah" => Known(catalog, Species.Human, "JosiahRichards"),
             "pbc-peter" => Known(catalog, Species.Human, "PeterChambers"),
@@ -101,7 +102,7 @@ namespace Nostravector
         /// <summary>The game they are in, so somebody who has turned can look like it. Era.cs sets it with every scene.</summary>
         public static ExpeditionSave Kept { get; set; }
         /// <summary>They have become a villain at this wanderer's side.</summary>
-        public bool Turned => Morals.Of(Kept?.standing?.Known(id)?.at ?? 0f) == Alignment.Villain;
+        public bool Turned => Morals.Of(Kept?.standing?.Known(id).at ?? 0f) == Alignment.Villain;
 
         WandererLook Dressed(SpeciesCatalog catalog, Gender gender, string who, string hair)
         {

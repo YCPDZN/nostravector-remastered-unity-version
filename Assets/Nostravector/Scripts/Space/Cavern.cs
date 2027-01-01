@@ -64,16 +64,19 @@ namespace Nostravector
             house = floor == Commons.Floor;
             hold = floor == Gaol.Floor;
             nest = floor >= Outpost.Dock;
+            pinnacle = floor == Pinnacle.Floor;
             dock = floor == Outpost.Dock;
-            aboard = floor > Crypt.Floor && !camp && !house && !hold && !nest;
-            look = nest ? Outpost.Of(floor) : camp ? bastion.look : house ? Commons.Look : hold ? Gaol.Look : aboard ? Cygnus.Of(floor) : deep ? Crypt.Look : Olympus.Of(floor);
-            throne = camp || house || hold || dock || floor == Outpost.Heart || floor is Olympus.Floors or Crypt.Floor or Cygnus.Bridge;
+            aboard = floor > Crypt.Floor && !camp && !house && !hold && !nest && !pinnacle;
+            look = nest ? Outpost.Of(floor) : camp ? bastion.look : house ? Commons.Look : hold ? Gaol.Look : pinnacle ? Pinnacle.Look : aboard ? Cygnus.Of(floor) : deep ? Crypt.Look : Olympus.Of(floor);
+            throne = camp || house || hold || dock || pinnacle || floor == Outpost.Heart || floor is Olympus.Floors or Crypt.Floor or Cygnus.Bridge;
             var luck = new System.Random(9100 + floor * 7919);
             if (house) Sits(); else if (hold) Hides(); else if (dock) Moors(); else if (throne) Chamber(); else if (aboard) Berths(luck); else Maze(luck);
         }
 
         /// <summary>Anything on Xonexi Station, and the deck of it on which nobody fights (Outpost.cs).</summary>
         public readonly bool nest, dock;
+        /// <summary>The hall at the top of the needle of Ulmira (Pinnacle.cs).</summary>
+        public readonly bool pinnacle;
         /// <summary>Not cut out of rock, but drawn by whoever knows the place.</summary>
         public bool Bare => house || hold || dock;
         void Moors()
@@ -287,7 +290,7 @@ namespace Nostravector
             down = new Vector3(0f, 0f, 0.4f); downWay = Vector3.forward;
             up = Seat + new Vector3(-13.5f, 0f, -9.5f); upWay = (Centre - up).normalized;
             // There is only one way in, and it is the way out
-            if (deep || aboard || camp || nest) { up = down; upWay = downWay; }
+            if (deep || aboard || camp || nest || pinnacle) { up = down; upWay = downWay; }
             for (int i = 0; i < 3; i++)
                 foreach (float s in new[] { -1f, 1f }) Torch(new Vector3(s * (HallWide - 0.35f), 0f, 5f + i * 9f), new Vector3(-s, 0f, 0f));
             // Braziers around the ring, with the throne between two of them
