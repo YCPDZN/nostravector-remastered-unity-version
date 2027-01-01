@@ -48,7 +48,9 @@ namespace Nostravector
             new Cut { id = "taro", chapter = "Chapter IV", name = "A CALL FROM THE RIM", about = "Tamez Prime  \u00b7  Tyrotaronus has something to tell you", scene = "Nightmare", film = "Tamez", reached = s => s.station.taroCall },
             new Cut { id = "taken", chapter = "Chapter IV", name = "THE MIDDLE OF THE NIGHT", about = "Tamez Prime  \u00b7  Somebody comes into the house", scene = "Nightmare", film = "Taken", reached = s => s.station.taken },
             new Cut { id = "ulmira", chapter = "Chapter IV", name = "THE PATH OF NO RETURN", about = "Alphinos, Ulmira I and Earth  \u00b7  Before the siege", scene = "Nightmare", film = "Ulmira", reached = s => s.station.ulmiraSeen },
-            new Cut { id = "carax", chapter = "Chapter IV", name = "THE SIEGE OF CARAX", about = "Sagittarius A*  \u00b7  Lord Zark comes out of the black hole", scene = "Nightmare", film = "Carax", reached = s => s.station.caraxSeen }
+            new Cut { id = "carax", chapter = "Chapter IV", name = "THE SIEGE OF CARAX", about = "Sagittarius A*  \u00b7  Lord Zark comes out of the black hole", scene = "Nightmare", film = "Carax", reached = s => s.station.caraxSeen },
+            new Cut { id = "ending.good", chapter = "Chapter IV", name = "THE CATHARSIS FALLS", about = "Carax  \u00b7  the good ending", scene = "Nightmare", film = "EndingGood", reached = s => s.station.ending == "good" },
+            new Cut { id = "ending.neutral", chapter = "Chapter IV", name = "THE WAR GOES ON", about = "Carax  \u00b7  the neutral ending", scene = "Nightmare", film = "EndingNeutral", reached = s => s.station.ending == "neutral" }
         };
 
         /// <summary>The one that is on, from the moment its scene is loaded until the menu is back. Null while the game is only a game.</summary>

@@ -136,7 +136,7 @@ namespace Nostravector
         void Names_floor()
         {
             int n = cave.tower;
-            ui.Notice(n == 0 ? "THE SIEGE OF CARAX" : $"THE BASTION  \u00b7  FLOOR {n} OF {CaraxTower.Floors}", cave.look.name.ToUpperInvariant(), 5f, n == 0 ? "The tower is at the end of it. Hak, Arixal and his sons are with you" : "");
+            ui.Notice(n == 0 ? "THE SIEGE OF CARAX" : $"THE BASTION  \u00b7  FLOOR {n} OF {CaraxTower.Floors}", cave.look.name.ToUpperInvariant(), 5f, n == 0 ? "The tower is at the end of it. The leaders of the galaxy are with you" : "");
         }
 
         /// <summary>In by the door, or up the stairs.</summary>
@@ -161,6 +161,8 @@ namespace Nostravector
         // ------------------------------------------------------------ what stands there
 
         static readonly string[] Sons_ = { "kiv", "zhar", "ulma" };
+        /// <summary>In the user's words: Hak all the way up, with Arixal, and Archamus, Am-Grek, Darius Ancin, Vishara and Timpur IV follow as well.</summary>
+        static readonly string[] Allied_ = { "hak", "arixal", "archamus", "am-grek", "darius", "vishara", "timpur" };
 
         /// <summary>A floor has been put up. Whatever they have done already stays done.</summary>
         void Mounts_tower()
@@ -170,16 +172,16 @@ namespace Nostravector
             curtain = null;
             hisSaid = faced2_ = cleared_ = false;
             brood = null; praying_ = null; duelM = duelN = duelMe = null; duels_ = homeward_ = false;
-            packs_.Clear(); sworn2_.Clear();
+            packs_.Clear(); sworn2_.Clear(); lying_.Clear(); tracer_ = null; traced_ = 0f;
             own_ = steps_ = 0; rest_ = 0f;
             int n = cave.tower;
             bool done = save.station.towerFloor > n;
             cavern.Opens(done);
-            // Hak Chompjak and his cousin all the way up, and the sons as far as the door
+            // The leaders of the galaxy all the way up, and the sons as far as the door
             if (party != null && !Open_)
             {
                 int i = 0;
-                foreach (string id in new[] { "hak", "arixal" }.Concat(n == 0 ? Sons_ : Array.Empty<string>()))
+                foreach (string id in Allied_.Take(PhoneGraphics.Sparing ? 2 : Allied_.Length).Concat(n == 0 || Dark_ && n == CaraxTower.Floors ? Sons_ : Array.Empty<string>()).Concat(Dark_ ? Fate.Doomed[n].SelectMany(d => d).Where(Allied_.Contains) : Array.Empty<string>()).Distinct().ToArray())
                     if (party.Mate(id) == null) party.Visit(id, cave.Inside(feet + new Vector3((i++ % 2 == 0 ? -1.4f : 1.4f) * (1 + i / 2), 0f, -0.9f), 0.4f), facing);
                 Allies();
             }
@@ -191,7 +193,7 @@ namespace Nostravector
             else Seats_(n);
         }
 
-        void Leaves_tower() { packs_.Clear(); sworn2_.Clear(); }
+        void Leaves_tower() { packs_.Clear(); sworn2_.Clear(); lying_.Clear(); tracer_ = null; }
 
         /// <summary>One of those with a name, with his back to the stairs.</summary>
         void Seats_(int n)
@@ -327,6 +329,7 @@ namespace Nostravector
             if (left > 0) { rest_ = 0f; return; }
             if ((rest_ += dt) < 1.2f) return;
             cleared_ = true;
+            if (Owed_here() != null) { ui.Notice("THEY LAY DOWN THEIR WEAPONS", "NOBODY DIED", 3f, ""); StartCoroutine(Falls_sworn()); return; }
             Clears_(1200f);
             ui.Notice("THEY LAY DOWN THEIR WEAPONS", "NOBODY DIED", 5f, own_ == 0 ? "The stairs are open" : "They will find their own way home. The stairs are open");
         }
@@ -346,7 +349,10 @@ namespace Nostravector
 
         void Climbs_(float dt)
         {
+            if (lying_.Count > 0) Lies_(dt);
             if (cave.tower == 0) { Fights_avenue(dt); return; }
+            Falls_due();
+            if (scripted) return;
             if (cave.tower == 1) { Faces_sworn(dt); return; }
             if (pair != null) { Duos(dt); return; }
             Lurks(dt);
@@ -601,7 +607,7 @@ namespace Nostravector
             if (!homeward_ && Open_ && off(cave.down + cave.downWay) < 2.6f) { offer = n == 1 ? "Walk out into the city" : $"Down to {CaraxTower.Look(cave.floor - 1).name.Replace("The ", "the ")}"; does = () => StartCoroutine(n == 1 ? Leaves_keep() : Climbs_on(n - 1, true)); return; }
             if (!homeward_ && n < CaraxTower.Floors && off(cave.up + cave.upWay) < 2.9f)
             {
-                if (save.station.towerFloor > n) { offer = n == 0 ? "Enter the Bastion" : $"Climb on  \u00b7  {CaraxTower.Look(cave.floor + 1).name}"; does = () => StartCoroutine(Climbs_on(n + 1)); }
+                if (save.station.towerFloor > n) { offer = n == 0 ? "Enter the Bastion" : n == 4 && Fate.Road(save.station) == "bad" ? "Climb on to Lord Zark  \u00b7  nobody comes back from this" : $"Climb on  \u00b7  {CaraxTower.Look(cave.floor + 1).name}"; does = () => StartCoroutine(Climbs_on(n + 1)); }
                 else if (!Fights) { offer = n == 0 ? "The door is barred" : "The stairs are barred"; does = () => ui.Notice(n == 0 ? "THE DOOR IS BARRED" : "THE STAIRS ARE BARRED", (n == 0 ? "THE CATHARSIS" : cave.look.warden).ToUpperInvariant(), 3f, n == 0 ? "Nobody goes in while they hold the avenue" : "Nobody goes up before that is settled"); }
                 return;
             }
@@ -649,6 +655,7 @@ namespace Nostravector
         IEnumerator Ends_tower()
         {
             var who = pont.who;
+            if (who == Evil_ && real && Filmed(NightmareDirector.EndingOf(Fate.Road(save.station)))) { yield return Ends_chapter(); yield break; }
             yield return Sinks(true);
             if (pont == null) yield break;
             Vector3 way = toMe, side = Vector3.Cross(Vector3.up, -way), at = pont.at;
@@ -684,6 +691,63 @@ namespace Nostravector
             string name = who.Caps, says = who == Zealot_ ? "HE DIED SMILING" : who == Exalted_ ? "HE IS FALLING AGAIN" : who == Hollow_ ? "HE IS DEAD, AND THIS TIME HE STAYS IT" : "HAS FALLEN";
             ui.Notice(name, says, zark ? 7f : 5f, zark ? "Walk out of the Bastion, by the door you came in" : "The stairs are open");
             if (zark) homeward_ = true;
+        }
+
+        /// <summary>He is on his knees, and the rest is a film (Nightmare/NightmareEnding.cs). On the bad road nothing is written before it: after it there is no save.</summary>
+        IEnumerator Ends_chapter()
+        {
+            string road = Fate.Road(save.station);
+            Quiets();
+            Clears_air();
+            leaving = true;
+            pont.up = 0f; pont.fights = false; pont.Set(Pont.Does.Kneels);
+            Stills(); pont.actor.Calm();
+            Sound(blast, 0.8f, 0.45f); Sound(thud, 1f, 0.5f);
+            party?.Hush(true);
+            AudioDirector.Instance?.FadeMusic(0f, 1.4f);
+            for (float t = 0f; t < 1.5f; t += Time.deltaTime) { Holds(Mathf.Min(Time.deltaTime, 0.05f)); shade_ = Mathf.Clamp01((t - 0.5f) / 0.9f); yield return null; if (cave == null) yield break; }
+            if (road != "bad")
+            {
+                Told_("carax.5", 6000f);
+                save.station.Meets("zark");
+                save.station.Ends(road);
+                Snapshot();
+            }
+            NightmareDirector.Showing = NightmareDirector.EndingOf(road);
+            yield return To(NightmareDirector.Here, true);
+        }
+
+        /// <summary>After the film: out on the plaza, and it is Chapter V.</summary>
+        void Begins_five()
+        {
+            if (cave != null) Crumble(); else if (inside != null) Empty();
+            Arrive(false);
+            StopAllCoroutines();
+            black = 1f; ui.Black = 1f;
+            StartCoroutine(Out());
+            IEnumerator Out()
+            {
+                yield return Stands_before();
+                save.station.walkOut = false;
+                if (real) save.chapter = Mathf.Max(5, save.chapter);
+                ui.Notice("CHAPTER V", "EXPLORE THE GALAXY", 7f, save.station.ending == "good" ? "The Catharsis has fallen. Your ship is at the spaceport" : "Lord Zark got away, and the war goes on. Your ship is at the spaceport");
+                Snapshot();
+            }
+        }
+
+        /// <summary>Somebody who beat Lord Zark before there was an ending to it gets it now. On the bad road they stand before him once more: that one is not to come over anybody unasked.</summary>
+        bool Owed_()
+        {
+            var s = save.station;
+            if (!real || !Awake4 || !s.zarkDown || s.ending.Length > 0 || !s.caraxSeen) return false;
+            string road = Fate.Road(s);
+            if (!Filmed(NightmareDirector.EndingOf(road))) return false;
+            if (road == "bad") { s.zarkDown = false; s.towerFloor = CaraxTower.Floors; Lands_carax(); return true; }
+            s.Ends(road);
+            leaving = true;
+            NightmareDirector.Showing = NightmareDirector.EndingOf(road);
+            StartCoroutine(To(NightmareDirector.Here, true));
+            return true;
         }
 
         // ------------------------------------------------------------ and out again
@@ -771,7 +835,7 @@ namespace Nostravector
             ui.Letterbox(false);
             hangar.Open = "";
             yield return Stands_before();
-            if (over) ui.Notice("LORD ZARK HAS FALLEN", "CARAX IS QUIET", 8f, "To be continued  \u00b7  your ship is at the spaceport, and every course is open again");
+            if (over) ui.Notice("LORD ZARK HAS FALLEN", "CARAX IS QUIET", 8f, "Your ship is at the spaceport, and every course is open again");
             Snapshot();
         }
 
@@ -805,9 +869,12 @@ namespace Nostravector
             s.towerFloor = Mathf.Min(n, CaraxTower.Floors); s.zarkDown = false;
             if (part.EndsWith("orion")) { s.company.Remove("orion"); save.party.RemoveAll(c => c.id == "orion"); if (!s.chosenBadly.Contains(Fate.Croxian)) s.chosenBadly.Add(Fate.Croxian); if (!s.chosenWell.Contains(Fate.Orion)) s.chosenWell.Add(Fate.Orion); }
             if (part.EndsWith("malia")) s.duelDead = "nico";
+            int dark = part.IndexOf("dark");
+            if (dark > 0) Dooms_(part.Substring(dark + 4));
             space.system = Pinnacle.Next;
             if (n == 7) { s.towerFloor = CaraxTower.Floors + 1; s.zarkDown = true; StopAllCoroutines(); black = 1f; ui.Black = 1f; StartCoroutine(Stands_before()); return; }
             Lands_carax();
+            if (dark > 0 && part.Length > dark + 4) StartCoroutine(Shows_fall(part.Substring(dark + 4)));
             if (n == 6) { Destroy(pont.actor.gameObject); pont = null; s.towerFloor = CaraxTower.Floors + 1; s.zarkDown = homeward_ = true; }
         }
 #endif

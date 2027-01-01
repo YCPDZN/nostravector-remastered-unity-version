@@ -130,6 +130,7 @@ namespace Nostravector
         /// <summary>His body where he is.</summary>
         void Stands_(float dt)
         {
+            if (lying_.Count > 0) Lies_(dt);
             if (cave != null && cave.camp) Poses_camp(dt);
             if (cave != null && cave.house) Attend_house(dt);
             if (cave != null && cave.hold) Attends_hold(dt);

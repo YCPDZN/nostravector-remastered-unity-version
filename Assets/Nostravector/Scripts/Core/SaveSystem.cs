@@ -28,6 +28,8 @@ namespace Nostravector
         public string location = "Landing ridge";
         public StationProgress station = new StationProgress();
         public Place place = new Place();
+        /// <summary>The slot this game was last kept in or loaded from, counted from 1, or 0.</summary>
+        public int slot;
         public long savedAtUtcTicks;
         public WandererLook look = new WandererLook();
         /// <summary>The fields above belong to the wanderer being played. The rest of the roster waits here.</summary>
@@ -208,6 +210,7 @@ namespace Nostravector
         public static bool SaveToSlot(int slot, ExpeditionSave save)
         {
             if (Cutscenes.On) return false;
+            save.slot = slot + 1;
             Write(save);
             return Write(save, SlotPath(slot));
         }
@@ -219,6 +222,8 @@ namespace Nostravector
             var save = ReadSlot(slot);
             if (save == null) return false;
             if (Read(FilePath) is ExpeditionSave now) Residents.Follow(now.Playable, now.residents, save.Playable, save.residents);
+            else if (Left() is Survivors left && Residents.Follow(Array.Empty<Person>(), left.residents, save.Playable, save.residents) > 0) File.Delete(LeftPath);
+            save.slot = slot + 1;
             return Write(save, FilePath);
         }
 
@@ -231,6 +236,55 @@ namespace Nostravector
             if (Cutscenes.On) return;
             try { File.Delete(SlotPath(slot)); }
             catch (Exception e) { Debug.LogError($"Slot {slot + 1} could not be deleted: {e.Message}"); }
+        }
+
+        // ------------------------------------------------------------ the bad ending
+
+        /// <summary>The residents of a game that is over. They were never part of it, and move into the next one.</summary>
+        [Serializable]
+        class Survivors { public List<Resident> residents = new List<Resident>(); public List<Kin> species = new List<Kin>(); }
+        static string LeftPath => Path.Combine(Application.persistentDataPath, "residents.json");
+        static Survivors Left()
+        {
+            try { return File.Exists(LeftPath) ? JsonUtility.FromJson<Survivors>(File.ReadAllText(LeftPath)) : null; }
+            catch (Exception e) { Debug.LogWarning($"The residents of the last game could not be read: {e.Message}"); return null; }
+        }
+
+        /// <summary>A new game begins: whoever outlived the last one lives in it.</summary>
+        public static void Inherits(ExpeditionSave save)
+        {
+            if (Cutscenes.On || Left() is not Survivors left) return;
+            foreach (var r in left.residents) if (save.residents.Count < Residents.Most && !save.residents.Exists(x => x.id == r.id)) save.residents.Add(r);
+            foreach (var k in left.species) if (!save.species.Exists(x => x.id == k.id)) save.species.Add(k);
+            try { File.Delete(LeftPath); } catch (Exception e) { Debug.LogWarning(e.Message); }
+        }
+
+        /// <summary>
+        /// The wanderer is dead, and the game that led there is gone: the one being played and the slot it was kept in, as in the browser game and as the user wants it. No other slot is
+        /// touched. If somebody else can still be played in that game only the dead one is taken out of it.
+        /// </summary>
+        public static void Perish(ExpeditionSave save)
+        {
+            if (Cutscenes.On || save == null) return;
+            int kept = save.slot - 1;
+            bool same = kept >= 0 && kept < Slots && ReadSlot(kept) is ExpeditionSave there && System.Linq.Enumerable.Any(there.Playable, p => p.id == save.id);
+            if (save.others.Count > 0)
+            {
+                string dead = save.id;
+                save.Play(save.others[0]);
+                save.others.RemoveAll(w => w.id == dead);
+                save.party.Clear();
+                Write(save);
+                if (same) Write(save, SlotPath(kept));
+                return;
+            }
+            try
+            {
+                if (save.residents.Count > 0) File.WriteAllText(LeftPath, JsonUtility.ToJson(new Survivors { residents = save.residents, species = save.species }));
+                File.Delete(FilePath);
+            }
+            catch (Exception e) { Debug.LogError($"The save could not be erased: {e.Message}"); }
+            if (same) DeleteSlot(kept);
         }
 
         /// <summary>True when the game has gone on since it was last saved to, or loaded from, a slot.</summary>
@@ -246,6 +300,7 @@ namespace Nostravector
         static string Text(ExpeditionSave save)
         {
             save.savedAtUtcTicks = 0;
+            save.slot = 0;
             return JsonUtility.ToJson(save);
         }
 

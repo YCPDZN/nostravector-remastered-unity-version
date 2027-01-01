@@ -43,6 +43,8 @@ namespace Nostravector
             public string species = "", armour = "", trim = "";
             public bool female, beard;
             public int hair, skin;
+            /// <summary>One of those who travel with the wanderer, by their id there, with what they carry.</summary>
+            public string companion = "";
             /// <summary>Somebody who is only heard. Nobody stands there.</summary>
             public bool voice;
             /// <summary>Whose mouth moves with it, if it is somebody's who is there.</summary>

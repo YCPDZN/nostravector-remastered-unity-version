@@ -85,6 +85,73 @@ namespace Nostravector
             HeirThird = L("Tajiri_5", "I was almost a GOD! And they LAUGHED at me!"),
             HeirFalls = L("Tajiri_6", "\u2026It is getting dark again. I know this dark. Please. Do not let me fall.");
 
+        // ------------------------------------------------------------ on the road to the bad ending: the last that anybody hears of them
+
+        /// <summary>What they say when somebody shoots them out of the dark, and what they say on the ground. Nobody gets to the end of the first one.</summary>
+        public static (Crypt.Line before, Crypt.Line after) Falls(string id, bool alone) => id switch
+        {
+            "timpur" => (L("Falls_Timpur", "Nobody had to die in here. On Timpur we would call that a good d\u2026"), default),
+            "am-grek" => (L("Falls_AmGrek", "Archamus guides my hand, priest! It has never once mis\u2026"), default),
+            "javek" => (L("Falls_Javek_1", "Seven billion years, and I am still standing. You will have to try har\u2026"), L("Falls_Javek_2", "Oh. \u2026How unbecoming of me.")),
+            "pbc-kevin" => (L("Falls_Kevin", "One more time. Then the debt is paid, and I am fre\u2026"), default),
+            "sevirrus" => (L("Falls_Sevirrus", "No! Not before I have seen Zark on his kne\u2026"), default),
+            "khazglar" => (L("Falls_Khazglar_1", "I have buried everybody I ever cared about on a mountain. I will not do it ag\u2026"), L("Falls_Khazglar_2", "Snow. \u2026I can smell snow.")),
+            "kizna" => alone ? (L("Falls_Kizna_1", "Sorry. I have checked our odds, and I do not care about them any more. This is for my broth\u2026"), L("Falls_Kizna_2", "Charon? \u2026There you are. You waited for me.")) : (L("Falls_Kizna_3", "Wanderer, get behind me. I have got you. I have alw\u2026"), default),
+            "pbc-gareth" => (L("Falls_Gareth_2", "Right! Both pistols out. Nobody pan\u2026"), default),
+            "josiah2" => (L("Falls_Josiah_3", "Okay. Okay. Dad, if you\u2019re watching, I could really use some lu\u2026"), default),
+            "silas" => (L("Falls_Silas_1", "Night falls, Hawthorne. I saluted you for nine years. Look at m\u2026"), L("Falls_Silas_2", "The plate\u2026 did not hold.")),
+            "irie" => (L("Falls_Irie_1", "Hear mi now! Inna dis corner, di man weh nuh know when fi stay d\u2026"), L("Falls_Irie_2", "Turn di music up\u2026 mi cyaan hear it.")),
+            "darius" => (L("Falls_Darius", "I have lost enough already. Not one more. Do you hear me? Not one m\u2026"), default),
+            "pbc-josiah" => (L("Falls_Richards", "I take no pleasure in this. I simply don\u2019t leave things unfin\u2026"), default),
+            "archamus" => (L("Falls_Archamus", "Wait. I see him now. He has been above us since the first floor. Wanderer, it is\u2026"), default),
+            _ => (L("", "Look out! Up th\u2026"), default)
+        };
+
+        public static readonly Crypt.Line[] NicoDies =
+        {
+            L("Falls_Nico_1", "Somebody\u2019s up there! Wanderer, get behind me. I\u2019m lucky, remem\u2026"),
+            L("Falls_Nico_2", "Ow. Okay. That one I didn\u2019t see coming. \u2026Tell my little boy I was on my way home."),
+            L("Falls_Nico_3", "Malia? \u2026You kept me a seat.")
+        };
+        public static readonly Crypt.Line[] GiantDies =
+        {
+            L("Falls_Tyrotaronus_1", "Father. I have never taken a side. Not yours, not his, not theirs. Tonight I take one."),
+            L("Falls_Tyrotaronus_2", "Breathe, wanderer. \u2026You were good company.")
+        };
+        public static readonly Crypt.Line GarethDies = L("Falls_Gareth_1", "Josiah! Get behind me, lad! I\u2019m coming, and I\u2019ll only fall over once, I prom\u2026");
+        public static readonly Crypt.Line[] JosiahDies =
+        {
+            L("Falls_Josiah_1", "Granddad? Get up. You always get up. You fall over, and you get up, and you fill in the form."),
+            L("Falls_Josiah_2", "Who is doing this? Come out! Come out and look at m\u2026")
+        };
+        /// <summary>True for what he says himself. The last one is for nobody.</summary>
+        public static readonly (bool his, Crypt.Line line)[] CharonDies =
+        {
+            (false, L("Falls_Charon_1", "Charon! Charon, no. No, no. Hold still, I\u2019ve got you. It\u2019s only plating. I can fix plating.")),
+            (true, L("Falls_Charon_2", "Kizna. It is not the plating. You have already checked. You always check.")),
+            (false, L("Falls_Charon_3", "I checked wrong! I\u2019ll check again. Just stay on. Please. You dropped a whole mountain on those people for me. You can stay on.")),
+            (true, L("Falls_Charon_4", "I remember everything. Every day of it. You were in all of them. I am going to look at those now, if you do not mind.")),
+            (false, L("Falls_Charon_5", "I mind. I mind, Charon. Who is going to tell me that I\u2019m the sensible one?")),
+            (true, L("Falls_Charon_6", "You are the sensible one.")),
+            (false, L("Falls_Charon_7", "\u2026Charon?"))
+        };
+        /// <summary>True for what Vishara says, and false for her sister.</summary>
+        public static readonly (bool hers, Crypt.Line line)[] VisharaDies =
+        {
+            (true, L("Falls_Vishara_1", "Eris remembers every world you prayed over, priest. And so do I.")),
+            (false, L("Falls_Vishara_2", "You said that I would live, sister. You should have listened to yourself.")),
+            (true, L("Falls_Vishara_3", "Alexia. \u2026You were in a cell.")),
+            (false, L("Falls_Vishara_4", "Somebody opened the door. He did not ask for anything. He only told me where you would be standing.")),
+            (true, L("Falls_Vishara_5", "I would have listened to you. \u2026If you had come to me as a sister.")),
+            (false, L("Falls_Vishara_6", "Now nobody will ever ask me where my sister is."))
+        };
+        public static readonly Crypt.Line[] ThomasDies =
+        {
+            L("Falls_Thomas_1", "No! You\u2019ve got me instead. \u2026I know that face. I shave it every morning."),
+            L("Falls_Thomas_2", "Wanderer. If I die in here, then maybe he never happens. Don\u2019t stop me."),
+            L("Falls_Thomas_3", "Tell the Commander\u2026 we actually did it.")
+        };
+
         // ------------------------------------------------------------ those whose words are the browser game's
 
         public static readonly Crypt.Line

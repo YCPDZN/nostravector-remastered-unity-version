@@ -1008,6 +1008,99 @@
       "villain": []
     },
     {
+      "id": "archamus",
+      "name": "Archamus",
+      "game": "",
+      "here": true,
+      "imported": false,
+      "title": "The Prime Good",
+      "home": "Archiostal",
+      "born": "",
+      "nature": "Lawful Good",
+      "voice": "Archamus",
+      "arms": "weapon.sword.gold",
+      "level": 50,
+      "about": "The light the Grek pray to. He said that he would come along when it goes to Carax, and he has.",
+      "orders": [
+        "I will dig. It is honest work.",
+        "I will see what waits there.",
+        "Nothing passes me.",
+        "I will walk a while, among you.",
+        "Lead on, wanderer.",
+        "It will stand for longer than I have."
+      ],
+      "hero": [
+        "For those who cannot be here!",
+        "Be at rest.",
+        "I have bled before.",
+        "Rise, wanderer. It is not your time.",
+        "It is quiet. Listen."
+      ],
+      "villain": []
+    },
+    {
+      "id": "am-grek",
+      "name": "Am-Grek",
+      "game": "",
+      "here": true,
+      "imported": false,
+      "title": "High Hierarch of the Grek",
+      "home": "Carax",
+      "born": "",
+      "nature": "Lawful Good",
+      "voice": "AmGrek",
+      "arms": "weapon.spear.gold",
+      "level": 36,
+      "about": "The High Hierarch of the Grek Empire, or of what is left of it. Carax was his city.",
+      "orders": [
+        "The ground of Carax is hard. I know it well.",
+        "I will go ahead.",
+        "I hold what I am given.",
+        "I will look at my streets again.",
+        "I follow, wanderer.",
+        "We built this city once. We can build a wall."
+      ],
+      "hero": [
+        "Archamus guides us!",
+        "One less in my city.",
+        "It is nothing!",
+        "Up, wanderer! Archamus is not done with you!",
+        "The stones are quiet again."
+      ],
+      "villain": []
+    },
+    {
+      "id": "timpur",
+      "name": "Timpur IV",
+      "game": "",
+      "here": true,
+      "imported": false,
+      "title": "First Consul of Timpur",
+      "home": "Timpur",
+      "born": "",
+      "nature": "Lawful Good",
+      "voice": "Timpur",
+      "arms": "weapon.spear.lunar",
+      "level": 35,
+      "about": "The First Consul of Timpur, from the edge of every map. He has come a very long way for this.",
+      "orders": [
+        "Digging? On Timpur a consul digs with everybody else.",
+        "I will see what is there.",
+        "I am not moving.",
+        "A short walk.",
+        "I am with you.",
+        "I will have it up before dark."
+      ],
+      "hero": [
+        "For Timpur!",
+        "He never looked our way.",
+        "I can still stand!",
+        "Wanderer! Get up!",
+        "So that was all of them."
+      ],
+      "villain": []
+    },
+    {
       "id": "darius",
       "name": "Darius Ancin",
       "game": "",

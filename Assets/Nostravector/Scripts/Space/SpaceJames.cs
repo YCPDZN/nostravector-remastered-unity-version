@@ -735,7 +735,7 @@ namespace Nostravector
             if (k.does == Pont.Does.Rests) hurt *= 1.25f;
             // He is not worn down: a few blows of the player do it, and those with them only help
             if (k.who.frail > 0) hurt = k.most / k.who.frail * ((Flat(from) - Flat(feet)).sqrMagnitude < 0.04f ? 1f : 0.2f);
-            k.health -= hurt;
+            k.health = Mathf.Max(k.health - hurt, Mathf.Min(k.health, Owes_(k)));
             k.wound += hurt;
             impacts.Hit(k.Chest, new Vector3(gap.x, 0f, gap.y).normalized, Blood_, Mathf.Clamp01(hurt / 70f));
             if (k.wound > k.most * 0.075f && k.who.frail == 0 && Time.time > stilled && k.does is Pont.Does.Stalks or Pont.Does.Rests) { k.wound = 0f; k.actor.Flinch(0f, 0.8f); Rest_(0.7f); }
