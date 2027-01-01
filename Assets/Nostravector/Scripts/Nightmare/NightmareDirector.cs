@@ -691,7 +691,7 @@ namespace Nostravector
             Glide(shot.From, shot.To, shot.At, shot.angle, length, shot.Look, followed, shot.rides);
             if (magic != null) magic.war = shot.storm;
             roll = shot.roll * Calm;
-            if (shot.set == NightmareSets.Black) Darken(true); else if (file.plain && black > 0.5f) Fade(0f, 1.1f); else Darken(false);
+            if (shot.set == NightmareSets.Unlit) Darken(true); else if (file.plain && black > 0.5f) Fade(0f, 1.1f); else Darken(false);
             if (file.plain) { jolt = red = 0f; }
             else if (same) { Sound(swing, 0.16f); jolt = 0.12f; red = 0f; }
             else Cut(0.35f);
