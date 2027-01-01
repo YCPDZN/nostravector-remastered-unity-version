@@ -296,7 +296,7 @@ namespace Nostravector
                     chosen = () => { ui.CloseSheet(); StartCoroutine(Rides(to)); }
                 });
             }
-            if (Ship.number == Decks.Cygnus && moored == Mooring.Space) p.rows.Add(new SheetRow { label = "The lower decks", side = "Terra Imperia", title = "THE LOWER DECKS", about = "The five decks where her soldiers are, and the bridge above them. Not all of them have heard who gives the orders now.", chosen = () => { ui.CloseSheet(); DeckSheet(); } });
+            if (Ship.number == Decks.Cygnus && moored == Mooring.Space) p.rows.Add(new SheetRow { label = "The lower decks", side = save.station.cygnusTaken ? "Yours" : "Terra Imperia", title = "THE LOWER DECKS", about = save.station.cygnusTaken ? "The five decks where her soldiers were, and the bridge above them. Nobody is left down there." : "The five decks where her soldiers are, and the bridge above them. Not all of them have heard who gives the orders now.", chosen = () => { ui.CloseSheet(); DeckSheet(); } });
             ui.Open(p, deck < decks.Count ? deck : deck - 2);
         }
 

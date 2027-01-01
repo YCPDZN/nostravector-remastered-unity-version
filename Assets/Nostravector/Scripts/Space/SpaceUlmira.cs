@@ -506,7 +506,9 @@ namespace Nostravector
             if (!save.growth.told.Contains("ulmira.after")) save.growth.told.Add("ulmira.after");
             Says_Carax();
             // With Ulmira I gone the Catharsis is ruled from Carax: the star map and Diplomacy say so from here on
+            diplomacy.Takes(Pinnacle.Prize);
             Diplomacy.Fly(save);
+            folk.Gain("Ulmira I is yours. Appoint a governor under Diplomacy");
             folk.Gain("Carax is the capital of the Catharsis now");
             if (real) save.place = new Place { scene = Here };
             Snapshot();

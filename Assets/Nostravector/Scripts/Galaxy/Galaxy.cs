@@ -77,6 +77,7 @@ namespace Nostravector
         public string About(int chapter)
         {
             string text = Galaxy.Era(chapter, about, about4, about5);
+            if (Galaxy.UlmiraFallen && id == "g28") return "Ulmira I is yours: you took it from the Catharsis in the siege. The rest of these worlds are still theirs. A red dwarf with three rocky worlds and two moons.";
             return Galaxy.UlmiraFallen ? text.Replace("They rule from Ulmira I.", "They rule from here since Ulmira I has fallen.") : text;
         }
     }

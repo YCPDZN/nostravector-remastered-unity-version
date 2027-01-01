@@ -355,7 +355,8 @@ namespace Nostravector
             if (impacts == null) impacts = Impacts.Begin();
             beasts = new MarsBeasts(cave, inside, impacts, (clip, loud, pitch) => Sound(clip, loud, pitch)) { Bites = Bitten, Fallen = Felled, Prey = Preyed, Enlists = Enlists, Speaks = (one, text) => { party?.Hush(); ui.Speak(one.name.ToUpperInvariant(), text); } };
             bool stands = !cave.throne && Cleared < floor;
-            if (!cave.throne && !cave.dock) beasts.Fill(stands);
+            // Once the Cygnus is theirs nobody is left on her decks who would fight them
+            if (!cave.throne && !cave.dock && !(cave.aboard && save.station.cygnusTaken)) beasts.Fill(stands);
             cavern.Opens(!stands);
             if (cave.cache.HasValue && !space.dug.Contains(CacheKey)) Pack(cave.cache.Value);
             if (rumble == null) { rumble = gameObject.AddComponent<AudioSource>(); rumble.loop = true; }

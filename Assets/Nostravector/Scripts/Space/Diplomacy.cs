@@ -425,6 +425,17 @@ namespace Nostravector
         }
 
         /// <summary>The governor of a world is beaten. Terra Imperia's worlds are the player's at once; the others are held until there is peace.</summary>
+        /// <summary>A world becomes theirs by the story, and not by a war.</summary>
+        public void Takes(string at)
+        {
+            var (s, world) = At(at);
+            if (world == null || Mine(s, world) != null) return;
+            var f = Faction.Of(world.Native(Chapter), Chapter);
+            foreach (var w in State.wars) w.held.Remove(at);
+            State.worlds.Add(new Dominion { at = at, from = f?.id ?? "" });
+            Fly(save);
+        }
+
         public void Occupy(StarSystem s, StarWorld world)
         {
             var f = Enemy(s, world);

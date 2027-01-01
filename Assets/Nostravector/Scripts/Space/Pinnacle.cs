@@ -11,7 +11,7 @@ namespace Nostravector
         public const int Floor = Gaol.Floor + 1;
         public const string Name = "The Needle", Place = "Ulmira I", World = "g28-1", System_ = "g28";
         /// <summary>Where it goes on from here: Carax, at the black hole.</summary>
-        public const string Next = "sgra";
+        public const string Next = "sgra", Prize = System_ + "/" + World;
         /// <summary>The user has said 36; a little above those of Xonexi, and below Carax.</summary>
         public const int Level = 36, Lower = 33;
 
