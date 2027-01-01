@@ -208,7 +208,9 @@ namespace Nostravector
             Current = item;
             var entry = item.Entry;
             bool open = files.IsOpen(entry, save);
-            if (entry.body != null) stage.ShowFigure(entry.body, !open);
+            // Whoever has gone dark beside this wanderer looks it here as well
+            var moved = open ? Nostrapedia.Moved(entry, save) : null;
+            if (entry.body != null) stage.ShowFigure(entry.body, !open, moved.HasValue ? Morals.Dusk(moved.Value.at, moved.Value.file) : 0f);
             Write(entry, open);
             changed();
         }
@@ -241,7 +243,7 @@ namespace Nostravector
                 if (open)
                 {
                     Text(row, fact.label, "fact__label");
-                    Text(row, fact.value, "fact__value");
+                    Text(row, Nostrapedia.Value(entry, fact, save), "fact__value");
                 }
                 else
                 {

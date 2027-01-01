@@ -43,7 +43,7 @@ MonoBehaviour:
       - label: Head of government
         value: Vishara Erisconos (the great houses of the Empire carry out her word)
       - label: Alignment
-        value: Lawful Neutral
+        value: Lawful Good
       text:
       - Vishara Erisconos was born roughly a billion years before the common era, when Eris was young and the outer Sol system had no names at all. She is the oldest living ruler known to any species, so old that Erisian scholars divide their history into the ages before and after her birth.
       - "In the deep past an alien force swept into the region and threatened every world it touched. Vishara met it in a long series of campaigns, fighting side by side with Shakhak Chompjak, an ancestor of today\u2019s Emperor Hak Chompjak. The alliance between Eris and the house of Chompjak was forged in that war, and Erisians still honour it. Few will speak the enemy\u2019s name, even now."
@@ -565,6 +565,8 @@ MonoBehaviour:
         value: Aboard the Cygnus Terra Imperius
       - label: Loyalty
         value: Her own people, and now you
+      - label: Alignment
+        value: True Neutral
       text:
       - The Thomas Hawthorne on the bridge of the Cygnus Terra Imperius was a fake. Tigris, who stepped out of the dark after him, was not, and she lost as well.
       - You spared her. A spymistress knows exactly what Terra Imperia does with people who have failed it, because she used to arrange it. She did not go back.
@@ -651,6 +653,8 @@ MonoBehaviour:
         value: Venus
       - label: Allies
         value: "The Erisian Restoration \u00b7 the Human Federation of Sol"
+      - label: Alignment
+        value: Lawful Neutral
       text:
       - "Silas Brennan was Thomas Hawthorne\u2019s right-hand man, and loyal to him before anything else. In the siege of Sol he broke with him."
       - He did not come alone. The faction he formed is called Nox Imperia. It took Venus, and it has allied itself with the Erisian Restoration and the Human Federation of Sol.

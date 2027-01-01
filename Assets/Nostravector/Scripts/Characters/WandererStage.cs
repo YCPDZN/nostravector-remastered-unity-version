@@ -51,9 +51,10 @@ namespace Nostravector
         }
 
         /// <summary>Somebody from the Nostrapedia takes the spot, as a black outline while their file is classified.</summary>
-        public void ShowFigure(WandererBody figure, bool redacted)
+        public void ShowFigure(WandererBody figure, bool redacted, float dusk = 0f)
         {
             Stand(figure);
+            current.Darken(dusk);
             current.Redact(redacted);
         }
 

@@ -41,7 +41,7 @@
             },
             {
               "label": "Alignment",
-              "value": "Lawful Neutral"
+              "value": "Lawful Good"
             }
           ],
           "text": [
@@ -935,6 +935,10 @@
             {
               "label": "Loyalty",
               "value": "Her own people, and now you"
+            },
+            {
+              "label": "Alignment",
+              "value": "True Neutral"
             }
           ],
           "text": [
@@ -1086,6 +1090,10 @@
             {
               "label": "Allies",
               "value": "The Erisian Restoration · the Human Federation of Sol"
+            },
+            {
+              "label": "Alignment",
+              "value": "Lawful Neutral"
             }
           ],
           "text": [
