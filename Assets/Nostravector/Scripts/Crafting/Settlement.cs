@@ -35,6 +35,7 @@ namespace Nostravector
         readonly List<Bed> beds = new List<Bed>();
         Vector3 right, forward, up = Vector3.up;
         double size = Terra.Radius;
+        readonly Dictionary<int, Paths> paths = new Dictionary<int, Paths>();
         bool stale = true, leans;
 
         public SiteView(Site site, Transform parent)
@@ -95,7 +96,7 @@ namespace Nostravector
 
         void Count()
         {
-            blocks.Clear(); owners.Clear(); buckets.Clear(); floors.Clear(); covers.Clear(); sides.Clear(); slopes.Clear();
+            blocks.Clear(); owners.Clear(); buckets.Clear(); paths.Clear(); floors.Clear(); covers.Clear(); sides.Clear(); slopes.Clear();
             reach = 2f;
             foreach (var p in site.pieces)
             {
@@ -344,6 +345,16 @@ namespace Nostravector
             return true;
         }
 
+        /// <summary>The ways on the storey somebody at that spot is on.</summary>
+        public Paths On(Vector3 local)
+        {
+            int level = Level(local.y + 0.1f);
+            if (level < 0 || !floors.Contains((Near(local.x, Pieces.Cell), Near(local.z, Pieces.Cell), level))) level = 0;
+            if (!paths.TryGetValue(level, out var found))
+                paths[level] = found = new Paths(blocks, level * Pieces.Storey, Settlement.StepUp, Settlement.Tall, level == 0 ? null : (x, z) => floors.Contains((Near(x, Pieces.Cell), Near(z, Pieces.Cell), level)));
+            return found;
+        }
+
         static readonly (int, int)[] Ways = { (1, 0), (-1, 0), (0, 1), (0, -1) };
 
         /// <summary>A closed room anywhere in it: the middle of its floor, or null.</summary>
@@ -487,7 +498,8 @@ namespace Nostravector
     /// <summary>Everything that was built in this world and is near enough to matter: the player's own sites, the houses of the residents, and the rovers.</summary>
     public class Settlement : MonoBehaviour
     {
-        const float Seen = 330f, StepUp = 0.55f, Tall = 1.65f;
+        const float Seen = 330f;
+        internal const float StepUp = 0.55f, Tall = 1.65f;
 
         public readonly List<SiteView> Sites = new List<SiteView>();
         public readonly List<Rover> Rovers = new List<Rover>();
@@ -740,8 +752,41 @@ namespace Nostravector
             return (at, SeatsAround(at, 4.6f));
         }
 
-        /// <summary>Where to walk first on the way from one place to another, when one of them is in a house: to its door, and through it.</summary>
+        /// <summary>A spot in one of the player's closed rooms on which somebody can stand.</summary>
+        public bool Indoor(Vector3 p)
+        {
+            foreach (var v in near)
+                if (v.site.owner.Length == 0 && !Far(v, p.x, p.z, 0f) && v.Shelters(p + new Vector3(0f, 0.1f, 0f))) { var q = v.Local(p); return !v.On(q).Barred(q.x, q.z); }
+            return false;
+        }
+
+        /// <summary>Where to walk first on the way from one place to another: through the doors of the player's buildings and round their corners.</summary>
         public Vector3 Through(Vector3 from, Vector3 to)
+        {
+            if (Mathf.Abs(from.y - to.y) >= 1.5f) return Out(from, to);
+            SiteView first = null;
+            float closest = float.PositiveInfinity;
+            var line = new Vector2(to.x - from.x, to.z - from.z);
+            float far = line.magnitude;
+            if (far < 0.05f) return to;
+            foreach (var v in near)
+            {
+                if (v.site.owner.Length > 0) continue;
+                var gap = new Vector2(v.at.x - from.x, v.at.z - from.z);
+                float along = Mathf.Clamp(Vector2.Dot(gap, line) / far, 0f, far);
+                if ((gap - line * (along / far)).magnitude > v.reach || along >= closest) continue;
+                Vector3 a = v.Local(from), b = v.Local(to);
+                if (v.On(a).Sees(new Vector2(a.x, a.z), new Vector2(b.x, b.z))) continue;
+                closest = along; first = v;
+            }
+            if (first == null) return to;
+            Vector3 me = first.Local(from), goal = first.Local(to);
+            if (!(first.On(me).Toward(new Vector2(me.x, me.z), new Vector2(goal.x, goal.z)) is Vector2 next)) return Out(from, to);
+            return first.Scene(new Vector3(next.x, me.y, next.y));
+        }
+
+        /// <summary>The same when one of them is higher up than the other, or there is no way at all: to the door, and through it.</summary>
+        Vector3 Out(Vector3 from, Vector3 to)
         {
             SiteView In(Vector3 p) { foreach (var v in near) if (v.site.owner.Length == 0 && !Far(v, p.x, p.z, 0f) && v.Shelters(p)) return v; return null; }
             SiteView a = In(from + new Vector3(0f, 0.1f, 0f)), b = In(to + new Vector3(0f, 0.1f, 0f)), house = a ?? b;

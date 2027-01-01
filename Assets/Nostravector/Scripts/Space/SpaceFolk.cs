@@ -78,6 +78,7 @@ namespace Nostravector
             crowd.Solid = p => Clear(p, true);
             crowd.Fire = p => haunt?.town == null || Braving || doing != Doing.Ashore ? null : haunt.town.Evening(p, 24f);
             crowd.Route = (from, to) => haunt?.town == null || doing != Doing.Ashore ? to : haunt.town.Through(from, to);
+            crowd.Room = p => haunt?.town != null && doing == Doing.Ashore && haunt.town.Indoor(p);
             crowd.Open = p => (Clear(p, true) - p).sqrMagnitude < 0.01f;
             crowd.Beamed = (a, here) => { if (decks == null && Time.time - metAt > 6f) Beam.Flash(a.actor.ground); };
             crowd.Dressed = a => { if (Known(a)?.cape == true) a.actor.Body.WearCape(true); };

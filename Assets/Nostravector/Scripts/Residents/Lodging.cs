@@ -60,6 +60,8 @@ namespace Nostravector
         public float empty;
         /// <summary>When they last gave the player something, just so.</summary>
         public long gave;
+        /// <summary>They have really gone to live there. In older saves somebody could be a roommate and never leave the ship.</summary>
+        public bool moved;
     }
 
     /// <summary>A room the player rents from somebody in a city.</summary>
@@ -111,6 +113,7 @@ namespace Nostravector
         {
             this.works = works; this.buildings = buildings; this.here = here;
             works.roommates ??= new List<Roommate>(); works.lease ??= new Lease();
+            foreach (var m in works.roommates) if (!m.moved) { m.moved = true; works.aboard?.Remove(m.who); }
         }
 
         static bool Same(string a, string b) => (a ?? "") == (b ?? "");
@@ -130,8 +133,10 @@ namespace Nostravector
 
         public Roommate Take(Resident r, SiteView house, DateTime utc)
         {
-            var m = new Roommate { who = r.id, site = house.site.id, world = Own.FirstOrDefault(b => b.view == house).world ?? "", since = utc.Ticks, paid = utc.Ticks };
+            var m = new Roommate { who = r.id, site = house.site.id, world = Own.FirstOrDefault(b => b.view == house).world ?? "", since = utc.Ticks, paid = utc.Ticks, moved = true };
             works.roommates.Add(m);
+            // Whoever was told to stay on the ship has somewhere better to be now.
+            works.aboard?.Remove(r.id);
             return m;
         }
 

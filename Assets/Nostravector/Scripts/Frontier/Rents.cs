@@ -609,7 +609,7 @@ namespace Nostravector
                 string name = Speech.Name(r.look.callsign);
                 page.rows.Add(new CraftRow
                 {
-                    label = one.home ? name + ", at home" : name, note = lodging.Waits(one) ? "needs a bed" : !one.Tenant ? one.town ? "for free" : "roommate" : owes > 0 ? owes > 1 ? $"owes {owes} rents" : "rent is due" : "paid",
+                    label = one.home ? name + ", at home" : name, note = lodging.Waits(one) ? "needs a bed" : !one.Tenant ? one.town ? "for free" : lives.Follows(r) ? "with you now" : lives.Aboard(r) ? "on your ship now" : "roommate" : owes > 0 ? owes > 1 ? $"owes {owes} rents" : "rent is due" : "paid",
                     about = (one.Tenant ? $"{RateOf(one.rate)}.\n\n{(owes > 0 ? "Choose them to ask for the rent." : "Nothing is due yet.")}" : $"{name} puts something in the chest when they like. " + (one.town ? "They live here for free." : "Roommates pay no rent.") + OldHouse(r)) + "\n\n" + Feels(one),
                     chosen = () => { if (one.Tenant) AskFor(one, r); }
                 });

@@ -52,4 +52,23 @@ static void Lodge_(){Fair=true;SpaceView.Loud=FrontierView.Loud=Environment.GetE
  // ---- helping with a house of the guild
  var g=Rich();g.belongings.Take("table",4);g.residents=Settlers(4);foreach(var r in g.residents){r.sentAtUtcTicks=DateTime.UtcNow.AddMinutes(-31).Ticks;r.level=1;}g.station.joined=true;g.space.system="sol";g.guild.name="Reds";foreach(var r in g.residents)g.guild.Join(r.id);bool ok=false;for(int i=1;i<12&&!ok;i++){g.space.ground=new Grounded();Begin(g);Land("sol",W("mars"),20+i);Calm_();Call("SettleHere");ok=g.guild.Abroad;}Must(ok,"a base on Mars");g.guild.movedAt=DateTime.UtcNow.AddHours(-1).Ticks;Call("Rearranged");Secs(2);
  var one=g.residents.FirstOrDefault(r=>Housekeeping.NextPiece(r,DateTime.UtcNow)!=null||Housekeeping.JobAt(r,DateTime.UtcNow)!=null);var co=Get<Colony>("colony");var hs=co.House(one).Value;Cw.Present=_=>new List<(Resident,Vector2,float)>();Secs(8);Set("feet",new Vector3(co.Porch(one).Value.x,hs.y,co.Porch(one).Value.z));Secs(.6f);Calm_();Must(Pr.StartsWith("Help with"),"at the door: "+Pr);Hit(k.eKey);Must(Fk.Sheet.Open,"the page: "+string.Join(" | ",Fk.Sheet.page?.rows.Select(r=>r.label+" ("+r.note+")")??new string[0]));int had=one.helped+one.jobs;Fk.Sheet.page.rows.First(r=>r.chosen!=null).chosen();Must(one.helped+one.jobs>had,"done: "+Fk.gains.Last());
+}
+// A roommate who was told to stay on the ship before: SAVE is a save with one (sim3.dll lodged)
+static Vector3 Fl3(Vector2 p,SiteView v){p+=Cw.Origin;return new Vector3(p.x,v.at.y,p.y);}
+static void Lodged_(){SpaceView.Loud=FrontierView.Loud=false;Fair=true;
+ ExpeditionSave Read(){var q=JsonUtility.FromJson<ExpeditionSave>(System.IO.File.ReadAllText(Environment.GetEnvironmentVariable("SAVE")));return q;}
+ foreach(bool old in new[]{true,false}){var s=Read();var m=s.works.roommates.First();var r=s.residents.First(q=>q.id==m.who);string n=r.look.callsign;Must(s.works.aboard.Contains(r.id),"in the save "+n+" is a roommate and on the ship");
+  if(!old)s.works.roommates.Clear();
+  Begin(s);Secs(25,null,()=>Doing=="Ashore");Secs(4);Calm_();Must(Doing=="Ashore","ashore on "+typeof(SpaceDirector).GetProperty("Whereat",B).GetValue(d));var L=Get<ResidentLives>("lives");var lg=Get<Lodging>("lodging");
+  if(old)Must(!L.Aboard(r)&&s.works.aboard.Count==5,"an older save: they have left the ship, the others stay on it");
+  else{Must(L.Aboard(r),"on the ship");var room=lg.Room();Must(room!=null,"there is room, with "+lg.Free+" beds to spare");lg.Take(r,room,DateTime.UtcNow);Must(!L.Aboard(r)&&L.Lodge(r)==null&&L.Afar(r)!=null,"asked in: off the ship");}
+  Must(L.Words(r,DateTime.UtcNow).StartsWith("At your place on"),L.Words(r,DateTime.UtcNow));
+  var v=lg.House(lg.Of(r));Set("feet",v.at+new Vector3(0,0,-14));Call("Meet");Secs(10);Calm_();var ag=Cw.Around.FirstOrDefault(a=>a.who.id==r.id);Must(ag!=null,n+" is at the house, among "+Cw.Around.Count);
+  if(ag!=null){int inside=0,fire=0,all=0,stuck=0;var was=ag.at;float since=0;Secs(200,()=>{all++;if(v.Shelters(ag.actor.ground+Vector3.up*.1f))inside++;if(ag.sat>.5f||ag.task?.doing==ResidentAgent.Doing.Sit&&ag.task.waited>0)fire++;
+    if(ag.task?.to==null||(ag.task.to.Value-ag.at).magnitude<1.2f||(ag.at-was).magnitude>.8f){was=ag.at;since=Time.time;}else if(Time.time-since>4f)stuck++;});
+   Console.WriteLine($"   in the room {100f*inside/all:0} %, by a fire {100f*fire/all:0} %");Must(stuck<all*.01f,$"never stuck at a wall: {100f*stuck/all:0.0} % of the time");Must(inside>0&&fire>0||inside>all*.9f,"gets from the one to the other");
+   Call("StartTalking",ag);Must(Fk.options.Any(o=>o.text.StartsWith("Stay on the ship")),"can be told to stay on the ship again");Pick_("Where do you live");Console.WriteLine("   "+string.Join(" / ",Fk.options.Select(o=>o.text)));Pick_("How do you like");Bye();
+   Call("StartTalking",ag);Pick_("Stay on the ship");Secs(1);Must(L.Aboard(r)&&s.works.roommates.Count==1,"back on the ship, with the bed kept");Call("OpenHome");Must(Fk.Sheet.page.rows.Any(q=>q.note=="on your ship now"),"and the page says so");
+   var again=JsonUtility.FromJson<ExpeditionSave>(JsonUtility.ToJson(s));new Lodging(again.works,()=>new (string,SiteView)[0],()=>"");Must(again.works.aboard.Contains(r.id),"which holds after loading");}
+ }
 }}}

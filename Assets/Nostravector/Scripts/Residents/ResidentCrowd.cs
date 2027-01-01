@@ -69,6 +69,8 @@ namespace Nostravector
         public Func<DateTime, List<(Resident who, Vector2 centre, float roam)>> Present;
         /// <summary>Keeps them out of walls. In the scene.</summary>
         public Func<Vector3, Vector3> Solid;
+        /// <summary>A free spot inside a closed room of the player's. Whoever lives in one stays in it. In the scene.</summary>
+        public Func<Vector3, bool> Room;
         /// <summary>Whether somebody can stand at a spot, for those who appear in the middle of a town. In the scene.</summary>
         public Func<Vector3, bool> Open;
         /// <summary>Another crowd to keep apart from.</summary>
@@ -240,7 +242,8 @@ namespace Nostravector
             if (r.worn != null && r.worn.Exists(w => !string.IsNullOrEmpty(w))) Armoury.Dress(agent.actor, r.look, catalog, r.worn);
             if (r is not Stranger { local: not null }) agent.actor.Wield(Arms.For(r, agent.mind, agent.level));
             Dressed?.Invoke(agent);
-            if (scattered) Land(agent);
+            if (Room != null && roam < 3f && Room(Stand(centre))) agent.at = Spot(agent, centre, roam);
+            else if (scattered) Land(agent);
             agent.actor.ground = Stand(agent.at);
             Around.Add(agent);
             if (Beamed != null)
@@ -703,15 +706,23 @@ namespace Nostravector
                     var leg = new Vector2(next.x, next.z) - Origin - a.at;
                     if (leg.sqrMagnitude > 0.0025f) way = leg.normalized;
                 }
-                if (Route != null && !toPlayer && a.who is not Stranger)
+                if (Route != null && !toPlayer && (a.who is not Stranger || a.roam < 3f))
                 {
                     if (task.time >= task.legAt) { task.legAt = task.time + 0.35f; var next = Route(Stand(a.at), Stand(to.Value)); task.leg = new Vector2(next.x, next.z) - Origin; }
                     var leg = task.leg - a.at;
                     if (leg.sqrMagnitude > 0.01f) way = leg.normalized;
                 }
                 Face(a, way, dt, 220f);
-                a.at += way * Mathf.Min(left, a.pace * dt);
-                if (Solid != null) { var clear = Solid(Stand(a.at)); a.at = new Vector2(clear.x, clear.z) - Origin; }
+                var was = a.at;
+                float step = Mathf.Min(left, a.pace * dt);
+                a.at += way * step;
+                if (Solid != null)
+                {
+                    var clear = Solid(Stand(a.at));
+                    a.at = new Vector2(clear.x, clear.z) - Origin;
+                    // Right in front of it, and it is in their way itself: near enough
+                    if (!toPlayer && left < stop + 0.6f && Vector2.Dot(a.at - was, way) < step * 0.3f) a.pace = 0f;
+                }
             }
             else
             {
@@ -793,8 +804,11 @@ namespace Nostravector
                     Around[i].at += push * 0.5f;
                     Around[j].at -= push * 0.5f;
                 }
+                var was = Around[i].at;
                 Around[i].at += Push(Around[i].at - Player);
                 if (Others != null) foreach (var o in Others.Around) Around[i].at += Push(Around[i].at + Origin - o.at - Others.Origin);
+                // Nobody is pushed through a wall
+                if (Solid != null && Around[i].at != was) { var clear = Solid(Stand(Around[i].at)); Around[i].at = new Vector2(clear.x, clear.z) - Origin; }
             }
         }
 
@@ -809,8 +823,15 @@ namespace Nostravector
         Vector3 Stand(Vector2 p) { p += Origin; return new Vector3(p.x, ground(p.x, p.y), p.y); }
         static Vector2 Inside(ResidentAgent a, Vector2 p) => a.centre + Vector2.ClampMagnitude(p - a.centre, a.roam + (a.roam < 6f ? 0f : 3f));
 
-        static Vector2 Spot(ResidentAgent a, Vector2 centre, float radius)
+        Vector2 Spot(ResidentAgent a, Vector2 centre, float radius)
         {
+            if (Room != null && a.roam < 3f && Room(Stand(a.centre)))
+                for (int i = 0; i < 16; i++)
+                {
+                    float round = Random.Range(0f, Mathf.PI * 2f);
+                    var p = a.centre + new Vector2(Mathf.Cos(round), Mathf.Sin(round)) * (a.roam * 1.6f * Mathf.Sqrt(Random.Range(0.02f, 1f)));
+                    if (Room(Stand(p))) return p;
+                }
             float angle = Random.Range(0f, Mathf.PI * 2f);
             return Inside(a, centre + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * (radius * Mathf.Sqrt(Random.Range(0.08f, 1f))));
         }

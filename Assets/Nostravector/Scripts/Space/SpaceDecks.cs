@@ -458,7 +458,7 @@ namespace Nostravector
         /// <summary>Whoever is told to follow leaves their post, and goes back to it when that is over.</summary>
         void Musters_()
         {
-            hands_.RemoveAll(h => h.who != null && !(h.who is Stranger) && lives.Follows(h.who));
+            hands_.RemoveAll(h => h.who != null && !(h.who is Stranger) && (lives.Follows(h.who) || !Quarters.Stays(save, h.who) && talkingTo?.who != h.who));
             foreach (var r in save.residents)
                 if (Quarters.Stays(save, r) && !lives.Follows(r) && HandOf(r) == null)
                     Settles(r, band.Around.Find(a => a.who == r) is ResidentAgent a ? Flat(a.actor.ground) : decks.landing);
