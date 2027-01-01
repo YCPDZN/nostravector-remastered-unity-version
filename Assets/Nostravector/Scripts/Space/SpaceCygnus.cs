@@ -233,6 +233,8 @@ namespace Nostravector
         float stalked;
         int Hunts_(Cygnus.Anointed who) => who.woman ? save.station.sisterHunts : save.station.pontifexHunts;
         void Hunts_(Cygnus.Anointed who, int now) { if (who.woman) save.station.sisterHunts = now; else save.station.pontifexHunts = now; }
+        /// <summary>What this one is called, who was a soldier with a name once.</summary>
+        static string Called_(Cygnus.Anointed who) => CompanionFile.Get(who.id)?.name ?? who.name;
         bool Serves(Cygnus.Anointed who) => party?.Mate(who.id) != null || save.station.company.Contains(who.id);
 
         /// <summary>Whoever was anointed is somewhere on these decks, and picks the moment.</summary>
@@ -249,11 +251,12 @@ namespace Nostravector
             var body = PrologueActor.Cast(who.name, look, catalog, inside);
             body.Wield(who.arms);
             var one = beasts.Hunts(body, who, Hunts_(who) - 1, feet);
+            one.name = Called_(who);
             facingOff = one;
             Sound(warp, 0.6f, 0.5f);
-            ui.Notice("SOMEBODY YOU MADE", who.name.ToUpperInvariant(), 4f, one.level > 20 ? "Stronger than the last time" : "They have come for you");
+            ui.Notice("SOMEBODY YOU MADE", one.name.ToUpperInvariant(), 4f, $"{who.name}  \u00b7  {(one.level > 20 ? "Stronger than the last time" : who.woman ? "She has come for you" : "He has come for you")}");
             party?.Hush();
-            ui.Speak(who.name.ToUpperInvariant(), who.made);
+            ui.Speak(one.name.ToUpperInvariant(), who.made);
         }
 
         /// <summary>The player has gone down. If one of the anointed was there, they take something from it.</summary>
@@ -288,7 +291,7 @@ namespace Nostravector
             var kind = one.hunter ?? (one.woman ? Cygnus.Sister : Cygnus.Pontifex);
             int chosen = -1;
             if (one.hunter != null)
-                folk.Ask($"Decide {(one.woman ? "her" : "his")} fate", kind.light, $"{kind.name}  \u00b7  Level {one.level}", kind.kneels, ($"Rise, and come with me.", () => chosen = 0), ($"Kill {him}.", () => chosen = 1), ($"Let {him} go.", () => chosen = 2));
+                folk.Ask($"Decide {(one.woman ? "her" : "his")} fate", kind.light, $"{one.name}  \u00b7  {kind.name}  \u00b7  Level {one.level}", kind.kneels, ($"Rise, and come with me.", () => chosen = 0), ($"Kill {him}.", () => chosen = 1), ($"Let {him} go.", () => chosen = 2));
             else
             {
                 bool can = Hunts_(kind) == 0 && !Serves(kind);
@@ -337,13 +340,15 @@ namespace Nostravector
                     Allies();
                     for (int i = 0; i < allies.Count && i < had.Count; i++) allies[i].who.who.Put(had[i], 0f);
                     who?.who.Put(at, yaw);
-                    ui.Notice(kind.name.ToUpperInvariant(), "JOINS YOUR CREW", 5.5f, "As the anointing demands");
+                    ui.Notice(Called_(kind).ToUpperInvariant(), "JOINS YOUR CREW", 5.5f, $"{kind.name}  \u00b7  As the anointing demands");
                 }
                 else
                 {
                     Hunts_(kind, 1);
+                    // They keep the name that they had
+                    save.station.Names(kind.id, one.name.Replace("Centurion ", "").Replace("Praetorian ", ""));
                     stalked = Random.Range(45f, 80f);
-                    ui.Notice(one.name.ToUpperInvariant() + " IS NO MORE", kind.name.ToUpperInvariant(), 5.5f, "They will come for you, somewhere on these decks");
+                    ui.Notice($"{Called_(kind).ToUpperInvariant()} GETS UP AGAIN", kind.name.ToUpperInvariant(), 5.5f, $"{(kind.woman ? "She" : "He")} will come for you, somewhere on these decks");
                 }
             }
             else if (chosen == 1)
@@ -354,7 +359,7 @@ namespace Nostravector
                 Sound(swing, 0.8f, 0.8f);
                 beasts.Finish(one);
             }
-            else if (one.hunter != null) { Hunts_(kind, 0); Sound(warp, 0.5f, 1.4f); beasts.Vanish(one); ui.Notice(kind.name.ToUpperInvariant(), "GOES THEIR OWN WAY", 4.5f, "Nobody has ever let one of them go"); }
+            else if (one.hunter != null) { Hunts_(kind, 0); Sound(warp, 0.5f, 1.4f); beasts.Vanish(one); ui.Notice(one.name.ToUpperInvariant(), "GOES THEIR OWN WAY", 4.5f, "Nobody has ever let one of them go"); }
             else one.left = true;
             staged = scripted = false;
             ui.Letterbox(false);

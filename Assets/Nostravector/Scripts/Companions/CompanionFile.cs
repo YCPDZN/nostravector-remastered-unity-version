@@ -135,7 +135,18 @@ namespace Nostravector
         static CompanionFile[] all;
 
         public static CompanionFile[] All => all ??= JsonUtility.FromJson<List>(Resources.Load<TextAsset>("CompanionLines").text).companions;
-        public static CompanionFile Get(string id) => Array.Find(All, c => c.id == id) ?? Uplifts.File(Kept, id);
+        public static CompanionFile Get(string id)
+        {
+            var file = Array.Find(All, c => c.id == id);
+            if (file == null) return Uplifts.File(Kept, id);
+            // Each of them has a name of their own, and another game has somebody else
+            if (Anointed(id)) { file.rank ??= file.name; file.name = Kept?.station?.Called(id) is string own && own.Length > 0 ? own : file.rank; }
+            return file;
+        }
+        /// <summary>One of those whom the player makes out of somebody they have beaten.</summary>
+        public static bool Anointed(string id) => id is "pontifex" or "sister" or Hatchery.Id;
+        /// <summary>What they are called for as long as nobody has made one.</summary>
+        [NonSerialized] public string rank;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Forget() { all = null; Kept = null; }

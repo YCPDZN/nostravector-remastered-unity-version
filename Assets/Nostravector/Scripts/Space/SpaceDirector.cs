@@ -92,6 +92,7 @@ namespace Nostravector
             save.standing ??= new Standing();
             // Whoever shot their way out of the hold before there was a file on them has met them
             if (save.station != null && save.station.holdCleared) save.station.Meets("spawn");
+            Christens_();
             save.phone ??= new Handset();
             save.works ??= new Works();
             save.guild ??= new Guild();

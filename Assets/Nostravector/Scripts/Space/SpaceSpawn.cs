@@ -12,6 +12,13 @@ namespace Nostravector
         /// <summary>Its companion file (Resources/CompanionLines.json), and what it is called once somebody has given it a name.</summary>
         public const string Id = "spawn";
         public static string Name => CompanionFile.Get(Id)?.name ?? "Orun-thar";
+        static readonly string[] Sounds_ = { "Vekh", "Naal", "Orun", "Keth", "Saal", "Thar", "Vorr", "Esh", "Rek", "Khar", "Neth", "Ulth", "Shaar", "Varak" };
+        /// <summary>A name in their own tongue, as in the browser game.</summary>
+        public static string Christens()
+        {
+            int a = Random.Range(0, Sounds_.Length), b = (a + Random.Range(1, Sounds_.Length)) % Sounds_.Length;
+            return $"{Sounds_[a]}-{Sounds_[b].ToLowerInvariant()}";
+        }
         public static readonly Color Light = new Color(1f, 0.16f, 0.24f);
         /// <summary>How many plain rounds one of them takes, and the one that was made; what it gains each time it has won; and its level.</summary>
         public const float Shell = 5f, Made = 15f, Grows = 0.25f;
@@ -168,6 +175,7 @@ namespace Nostravector
                 else
                 {
                     save.station.spawnHunts = 1;
+                    save.station.Names(Hatchery.Id, Hatchery.Christens());
                     creeps_ = Random.Range(28f, 48f);
                     Told_("spawn.made", 500f);
                     ui.Notice("YOU HAVE GIVEN IT A NAME", Hatchery.Name.ToUpperInvariant(), 6f, "It has slipped away into the dark. It will come for you down here, until you beat it again");
@@ -198,6 +206,7 @@ namespace Nostravector
             s.hakWar = s.noReturn = s.ulmiraSeen = s.croxianLaid = s.dravenBeaten = s.ulmiraFallen = s.caraxReached = true;
             s.company.Remove(Hatchery.Id);
             s.spawnHunts = made ? 1 : 0;
+            if (made) s.Names(Hatchery.Id, Hatchery.Christens());
             diplomacy.Takes(Pinnacle.Prize);
             if (save.belongings.Count(Arms.ShellBreaker) == 0) save.belongings.Add(Arms.ShellBreaker, 1);
             Takes_rifle();
@@ -215,6 +224,26 @@ namespace Nostravector
             if (made) creeps_ = 6f;
         }
 #endif
+
+        /// <summary>Those who were made before anybody had a name of their own get one now.</summary>
+        void Christens_()
+        {
+            var s = save.station;
+            s.named ??= new System.Collections.Generic.List<StationProgress.Given>();
+            bool There(string id, int hunts) => (hunts > 0 || s.company.Contains(id)) && s.Called(id).Length == 0;
+            if (There(Hatchery.Id, s.spawnHunts)) s.Names(Hatchery.Id, "Orun-thar");
+            foreach (var (id, hunts, woman) in new[] { ("pontifex", s.pontifexHunts, false), ("sister", s.sisterHunts, true) })
+            {
+                if (!There(id, hunts)) continue;
+                for (int i = 0, n = Random.Range(300, 900); i < 40; i++)
+                {
+                    var look = Loyalists.Soldier(n + i, 20, catalog).look;
+                    if (look.gender == Gender.Female != woman) continue;
+                    s.Names(id, Speech.Name(look.callsign));
+                    break;
+                }
+            }
+        }
 
         void Says_below() => ui.Notice("UNDER ULMIRA", "THE SPAWN ARE STILL HERE", 6f, save.station.spawnHunts > 0 ? $"{Hatchery.Name} is waiting for you somewhere in the dark" : SpawnServes ? "Your companions wait outside" : "Only the carapace rifle hurts them. Beat one, and it kneels. Your companions wait outside");
     }

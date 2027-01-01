@@ -88,6 +88,11 @@ namespace Nostravector
             return now == who.Item1.nature ? fact.value : now;
         }
 
+        /// <summary>Who a file is about. Whoever was anointed has a name of their own in every game.</summary>
+        public static string Who(Entry entry, ExpeditionSave save) => Mate(entry.id) is string id && CompanionFile.Anointed(id) && save?.station?.Called(id) is string own && own.Length > 0 ? own : entry.name;
+        /// <summary>A line of it, with that name.</summary>
+        public static string Told(Entry entry, string text, ExpeditionSave save) => !string.IsNullOrEmpty(text) && Mate(entry.id) == Hatchery.Id ? text.Replace(entry.name, Who(entry, save)) : text;
+
         public static string Name(Section section, ExpeditionSave save) => !string.IsNullOrEmpty(section.later) && Era.Skipped(save) ? section.later : section.title;
 
         public bool IsOpen(Entry entry, ExpeditionSave save) => declassifyAll

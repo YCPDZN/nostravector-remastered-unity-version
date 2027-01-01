@@ -74,9 +74,14 @@ namespace Nostravector
             ["PRESIDENT ANCIN"] = "DARIUS ANCIN", ["ANCIN"] = "DARIUS ANCIN"
         };
 
+        static readonly (string id, string rank)[] Ranks = { ("pontifex", "PONTIFEX MAXIMUS"), ("sister", "SISTER OF HAWTHORNE"), (Hatchery.Id, "ORUN-THAR") };
+
         static string Key(string name)
         {
             string key = (name ?? "").Trim(' ', '\u2014', '\u2013', '-').Replace('\'', '\u2019').ToUpperInvariant();
+            // Whoever was anointed has a name of their own, and the colour of what they are
+            if (key.Length > 0 && CompanionFile.Kept?.station is StationProgress story)
+                foreach (var (id, rank) in Ranks) if (string.Equals(story.Called(id), key, System.StringComparison.OrdinalIgnoreCase)) return rank;
             return Also.TryGetValue(key, out string whole) ? whole : key;
         }
 
