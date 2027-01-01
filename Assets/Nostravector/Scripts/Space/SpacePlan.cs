@@ -451,7 +451,7 @@ namespace Nostravector
                 if (part.StartsWith("siegespawn")) { Rehearses_spawn(part == "siegespawnhunt"); return; }
                 if (part.StartsWith("siegecarax")) { Rehearses_tower(part.Substring(10)); return; }
                 if (sieging) { Rehearses_siege(part); return; }
-                story.noReturn = story.ulmiraSeen = story.croxianLaid = story.dravenBeaten = story.duelDone = story.ulmiraFallen = story.caraxReached = story.caraxSeen = story.hawthorneLaid = story.zarkDown = story.maliaTurned = false; story.towerFloor = 0; story.duelDead = "";
+                story.noReturn = story.ulmiraSeen = story.croxianLaid = story.dravenBeaten = story.duelDone = story.ulmiraFallen = story.caraxReached = story.caraxSeen = story.zarkDown = story.maliaTurned = false; story.towerFloor = 0; story.duelDead = "";
                 return;
             }
             if (far_) { Rehearses_far(part); return; }

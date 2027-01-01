@@ -35,13 +35,13 @@ namespace Nostravector
         Hollow_ = new Rival
         {
             id = "hawthorne-catharsis", name = "Thomas Hawthorne", title = "What the Catharsis made of him", arms = null, hint = "He leaps to where you stand. Roll out of the ring, and strike when he lands", light = new Color(1f, 0.16f, 0.10f),
-            second = "THE CATHARSIS GAVE IT BACK", third = "FOR LORD ZARK", waits = "What is left of Hawthorne is waiting for you to get up", begins = CaraxTower.HawthorneBegins, speaks2 = CaraxTower.HawthorneSecond, speaks3 = CaraxTower.HawthorneThird, beaten = CaraxTower.HawthorneFalls,
+            second = "THE CATHARSIS GAVE IT BACK", third = "FOR LORD ZARK", waits = "What is left of Hawthorne is waiting for you to get up", begins = CaraxTower.HawthorneBegins, speaks2 = CaraxTower.HawthorneSecond, speaks3 = CaraxTower.HawthorneThird, beaten = CaraxTower.HawthorneFalls, alone = CaraxTower.HawthorneThird,
             slow = 0.86f, mends = 0.20f, reaps = 1.3f, charges = 1.2f, leaps = 1.9f, volleys = 1.1f, blinks = 0.5f, spirals = 0.5f, drags = 0.6f, chains = 1
         },
         Ashen_ = new Rival
         {
             id = "orion-catharsis", name = "Orion Mascar", title = "What the Catharsis made of him", arms = null, hint = "He fights the way he taught you. Do not stand still, and never stand in front of him", light = new Color(1f, 0.34f, 0.10f),
-            second = "HE WAS BETTER THAN THIS ONCE", third = "NOTHING LEFT TO LOSE", waits = "What is left of Orion is waiting for you to get up", begins = CaraxTower.OrionBegins, speaks2 = CaraxTower.OrionSecond, speaks3 = CaraxTower.OrionThird, beaten = CaraxTower.OrionFalls,
+            second = "HE WAS BETTER THAN THIS ONCE", third = "NOTHING LEFT TO LOSE", waits = "What is left of Orion is waiting for you to get up", begins = CaraxTower.OrionBegins, speaks2 = CaraxTower.OrionSecond, speaks3 = CaraxTower.OrionThird, beaten = CaraxTower.OrionFalls, alone = CaraxTower.OrionThird,
             slow = 0.84f, mends = 0.20f, reaps = 1.4f, charges = 1.8f, leaps = 1.2f, volleys = 1.3f, blinks = 0f, spirals = 0f, drags = 0f, chains = 2
         },
         Evil_ = new Rival
@@ -78,6 +78,7 @@ namespace Nostravector
                 if (save.station.towerFloor > n) return n == 0 ? "Enter the Bastion, at the end of the avenue" : "Climb on  \u00b7  the stairs are at the far side of the hall";
                 if (n == 0) return packs_.Exists(p => p.up && !p.Gone) ? $"Fight up the avenue  \u00b7  {brood.Left} of them left" : "Fight up the avenue to the Bastion";
                 if (n == 1) { int left = sworn2_.Count(o => o.does != MarsBeasts.Does.Kneels && o.does != MarsBeasts.Does.Falls); return faced2_ ? $"Beat those who swore themselves to him  \u00b7  {left} left" : "Somebody is standing in the hall"; }
+                if (pair != null && n == 4) { var up_ = pair.Where(h => !h.down).ToList(); return !Fights ? "Two of them are waiting" : up_.Count == 1 ? "Beat " + up_[0].p.who.name : "Beat Thomas Hawthorne and Orion Mascar"; }
                 if (pair != null) return Fights ? Pair_goal.Replace("the Exalted One", "Malia de Toro").Replace("the other one", "her") : "Taravesh is praying, and somebody is standing beside him";
                 return pont == null ? "" : Fights ? "Beat " + pont.who.name : pont.who.name + " is waiting";
             }
@@ -186,6 +187,7 @@ namespace Nostravector
             if (n == 0) Mans_avenue();
             else if (n == 1) Musters_sworn();
             else if (n == 2 && Scorned) Forges_scorned();
+            else if (n == 4 && Era.OrionTaken(save)) Forges_dead();
             else Seats_(n);
         }
 
@@ -194,13 +196,10 @@ namespace Nostravector
         /// <summary>One of those with a name, with his back to the stairs.</summary>
         void Seats_(int n)
         {
-            var s = save.station;
-            bool orion = n == 4 && s.hawthorneLaid;
             var (who, level, most, look) = n switch
             {
                 2 => (Zealot_, CaraxTower.PriestLevel, 7000f, Of_(Species.Grek, "Taravesh")),
                 3 => (Exalted_, CaraxTower.HeirLevel, 8000f, Person_("TajiriJuko", 0, "TAJIRI JUKO")),
-                4 when orion => (Ashen_, CaraxTower.OrionLevel, 9000f, Person_("CatharsisOrion", 0, "ORION MASCAR")),
                 4 => (Hollow_, CaraxTower.HawthorneLevel, 9400f, Person_("CatharsisHawthorne", 0, "THOMAS HAWTHORNE")),
                 _ => (Evil_, CaraxTower.ZarkLevel, 13000f, Person_("LordZark", 0, "LORD ZARK"))
             };
@@ -358,26 +357,36 @@ namespace Nostravector
 
         void Forges_scorned()
         {
-            Pont Made(Rival who, WandererLook look, float most)
-            {
-                int level = CaraxTower.PriestLevel;
-                var p = new Pont { who = who, level = level, hard = 1f + 0.012f * (level - 18), most = most * Levels.Might(level - 15) };
-                p.health = p.most;
-                p.actor = PrologueActor.Cast(who.name, look, catalog, inside);
-                p.actor.pace = 0f;
-                p.actor.Wield(who.arms);
-                return p;
-            }
             // Her own clothes, in black, with a red edge and a red cape
             var hers = CompanionFile.Get("malia").Look(catalog);
             hers.plate = new Color(0.022f, 0.016f, 0.018f); hers.edge = new Color(0.72f, 0.03f, 0.04f); hers.cloak = new Color(0.30f, 0.012f, 0.018f);
+            Forges_two((Scorned_, hers, CaraxTower.PriestLevel, 4600f), (Priest, Of_(Species.Grek, "Taravesh"), CaraxTower.PriestLevel, 4600f));
+        }
+
+        /// <summary>What is left of Thomas Hawthorne, and of Orion Mascar, side by side. In the user's words: both together, not one or the other.</summary>
+        void Forges_dead()
+        {
+            Forges_two((Hollow_, Person_("CatharsisHawthorne", 0, "THOMAS HAWTHORNE"), CaraxTower.HawthorneLevel, 6000f), (Ashen_, Person_("CatharsisOrion", 0, "ORION MASCAR"), CaraxTower.OrionLevel, 6000f));
+        }
+
+        void Forges_two((Rival who, WandererLook look, int level, float most) one, (Rival who, WandererLook look, int level, float most) two)
+        {
+            Pont Made((Rival who, WandererLook look, int level, float most) of)
+            {
+                var p = new Pont { who = of.who, level = of.level, hard = 1f + 0.012f * (of.level - 18), most = of.most * Levels.Might(of.level - 15) };
+                p.health = p.most;
+                p.actor = PrologueActor.Cast(of.who.name, of.look, catalog, inside);
+                p.actor.pace = 0f;
+                if (of.who.arms != null) p.actor.Wield(of.who.arms);
+                return p;
+            }
             pair = new List<Duellist>
             {
-                new Duellist { p = Made(Scorned_, hers, 4600f), where = where, lane = lane, glare = glare, veil = veil_ },
+                new Duellist { p = Made(one), where = where, lane = lane, glare = glare, veil = veil_ },
                 new Duellist
                 {
-                    p = Made(Priest, Of_(Species.Grek, "Taravesh"), 4600f), where = Streak.Begin(inside, Void_, Streak.Kind.Ward, "Where it lands"), lane = Streak.Begin(inside, Void_, Streak.Kind.Stripe, "What he pulls with"),
-                    glare = Streak.Begin(inside, Priest.light, Streak.Kind.Ball, "Glare"), veil = Streak.Begin(inside, Void_, Streak.Kind.Ball, "Gone")
+                    p = Made(two), where = Streak.Begin(inside, Void_, Streak.Kind.Ward, "Where it lands"), lane = Streak.Begin(inside, Void_, Streak.Kind.Stripe, "What he pulls with"),
+                    glare = Streak.Begin(inside, two.who.light, Streak.Kind.Ball, "Glare"), veil = Streak.Begin(inside, Void_, Streak.Kind.Ball, "Gone")
                 }
             };
             foreach (var h in pair) foreach (var s in new[] { h.where, h.lane, h.glare, h.veil }) s.Hide();
@@ -385,7 +394,91 @@ namespace Nostravector
             blessed = Streak.Begin(inside, Priest.light, Streak.Kind.Ball, "Blessed");
             prayer.Hide(); blessed.Hide();
             Awaits_pair();
-            pair[0].p.yaw = 0f;
+        }
+
+        /// <summary>They turn round together, and each of them has one thing to say.</summary>
+        IEnumerator Meets_dead()
+        {
+            Quiets();
+            cave.shut = true;
+            var stand = new Vector3(Mathf.Clamp(feet.x, -2f, 2f), 0f, Mathf.Max(feet.z, Cavern.HallLong + 7f));
+            feet = stand; facing = 0f; regards = (pair[0].p.at + pair[1].p.at) * 0.5f;
+            Gathers(stand);
+            Behind_(stand, Vector3.back);
+            Sound(warp, 0.4f, 0.5f);
+            folk.Skip(true);
+            for (int i = 0; i < 2 && !hisSaid && !skipped_; i++)
+            {
+                var h = pair[i];
+                float side = i == 0 ? -1f : 1f;
+                yield return Growls(h.p.who.begins, (t, l) =>
+                {
+                    h.p.yaw = Mathf.MoveTowardsAngle(h.p.yaw, 180f, 150f * Time.deltaTime);
+                    // Both of them first, and then whoever speaks
+                    var mid = (pair[0].p.at + pair[1].p.at) * 0.5f;
+                    if (h == pair[0] && t < l * 0.4f) Shoots(mid + new Vector3(0f, 1.5f, -5.2f + 0.2f * t), mid + new Vector3(0f, 1.45f, 0f), 42f);
+                    else Shoots(h.p.at + new Vector3(side * 0.7f, 1.65f, -2.0f + 0.04f * t), h.p.at + new Vector3(0f, 1.66f, 0f), 35f);
+                }, h.p.who.Caps, h.p.actor);
+                if (pair == null) yield break;
+            }
+            hisSaid = true;
+            for (int i = 0; i < 2; i++)
+            {
+                var k = pair[i].p;
+                k.at = stand + new Vector3(i == 0 ? -2.6f : 2.6f, 0f, 8.6f); k.pace = 0f; k.yaw = 180f; k.actor.kneel = k.actor.headYaw = 0f;
+            }
+            Begins_pair();
+        }
+
+        /// <summary>Both of them go down, one after the other, and what the Catharsis is made of goes out of them.</summary>
+        IEnumerator Ends_dead()
+        {
+            Quiets();
+            Clears_air();
+            foreach (var h in pair) { Takes(h); Stills(); h.p.actor.Calm(); h.p.up = 0f; h.p.Set(Pont.Does.Kneels); }
+            cavern.anger = 0f; cavern.flash = 1.2f;
+            Sound(blast, 0.7f, 0.5f);
+            for (float t = 0f; t < 0.45f; t += Time.deltaTime) { shade_ = t / 0.45f; Holds(Mathf.Min(Time.deltaTime, 0.05f)); yield return null; if (pair == null) yield break; }
+            for (int i = 0; i < 2; i++) { pair[i].p.at = Cavern.Centre + new Vector3(i == 0 ? -1.9f : 1.9f, 0f, 9.6f); pair[i].p.yaw = i == 0 ? 174f : 186f; }
+            feet = Cavern.Centre + new Vector3(0f, 0f, 4.6f); facing = 0f; regards = (pair[0].p.at + pair[1].p.at) * 0.5f;
+            Musters_beside();
+            foreach (var m in allies) m.who.who.actor.Wield(null);
+            StartCoroutine(Shade_off());
+            folk.Skip(true);
+            while (pair.Count > 0)
+            {
+                var h = pair[0];
+                var at = h.p.at;
+                float side = h.p.who == Hollow_ ? 1f : -1f;
+                front = h; Takes(h);
+                if (!skipped_) yield return Growls(h.p.who.beaten, (t, _) => Shoots(at + new Vector3(0.9f * side, 1.0f, -1.9f + 0.03f * t), at + new Vector3(0f, 1.22f, 0f), 37f), h.p.who.Caps, h.p.actor);
+                if (pair == null) yield break;
+                foreach (var s in new[] { h.where, h.lane, h.veil }) s.Hide();
+                corpse = h.p.actor;
+                // The last one stays in the list until he is gone: nobody walks off in the middle of it
+                if (pair.Count > 1) pair.Remove(h);
+                Sound(thud, 0.9f, 0.5f);
+                for (float t = 0f; t < 2.5f && !skipped_; t += Time.deltaTime)
+                {
+                    if (Skips_()) skipped_ = true;
+                    float fall = Mathf.Clamp01(t / 1.1f), u = Mathf.Clamp01((t - 1.0f) / 1.5f);
+                    corpse.kneel = 1f - Mathf.Clamp01(fall * 2f); corpse.pace = -1f; corpse.collapse = Mathf.Lerp(0.45f, 1f, fall); corpse.hunch = corpse.headPitch = 0f; corpse.ground = at;
+                    if (u > 0f) { h.glare.Around(inside.TransformPoint(at + new Vector3(0f, 0.5f + 2.2f * u, 0f)), 0.6f + 1.6f * u, 1f - u); corpse.Body.Darken(u); }
+                    Holds(Mathf.Min(Time.deltaTime, 0.05f));
+                    Shoots(at + new Vector3(2.4f * side, 1.2f + 0.2f * t, -2.2f), at + new Vector3(0f, 0.5f, 0f), 42f);
+                    yield return null;
+                    if (pair == null) yield break;
+                }
+                h.glare.Hide();
+                Destroy(corpse.gameObject); corpse = null;
+                if (pair.Count == 1 && pair[0] == h) break;
+            }
+            pair = null; held_ = front = null; pont = null;
+            save.station.Meets(Hollow_.id); save.station.Meets(Ashen_.id);
+            Stirs();
+            Settles_();
+            Clears_(5200f);
+            ui.Notice("HAWTHORNE AND MASCAR", "IT IS QUIET", 6f, "This time they stay dead. The stairs are open");
         }
 
         /// <summary>He introduces her, and she turns round.</summary>
@@ -584,20 +677,13 @@ namespace Nostravector
             if (goes) { Destroy(corpse.gameObject); corpse = null; }
             var s = save.station;
             s.Meets(who.id);
-            bool more = who == Hollow_ && Era.OrionTaken(save);
-            if (who == Hollow_) s.hawthorneLaid = true;
             if (zark) s.zarkDown = true;
             Settles_();
             parley = false;
-            if (more) { cavern.Opens(false); Told_("carax.hawthorne", 2600f); Snapshot(); }
-            else Clears_(zark ? 6000f : 2600f);
-            string name = who.Caps, says = who == Zealot_ ? "HE DIED SMILING" : who == Exalted_ ? "HE IS FALLING AGAIN" : who == Hollow_ ? "HE IS DEAD, AND THIS TIME HE STAYS IT" : who == Ashen_ ? "IT IS QUIET" : "HAS FALLEN";
-            ui.Notice(name, says, zark ? 7f : 5f, zark ? "Walk out of the Bastion, by the door you came in" : more ? "Somebody else is getting up" : "The stairs are open");
-            if (zark) { homeward_ = true; yield break; }
-            if (!more) yield break;
-            for (float t = 0f; t < 3.2f; t += Time.deltaTime) { yield return null; if (cave == null) yield break; }
-            feet = cave.Inside(new Vector3(0f, 0f, 22f), 0.4f); facing = orbit = 0f; placed = false;
-            Seats_(4);
+            Clears_(zark ? 6000f : 2600f);
+            string name = who.Caps, says = who == Zealot_ ? "HE DIED SMILING" : who == Exalted_ ? "HE IS FALLING AGAIN" : who == Hollow_ ? "HE IS DEAD, AND THIS TIME HE STAYS IT" : "HAS FALLEN";
+            ui.Notice(name, says, zark ? 7f : 5f, zark ? "Walk out of the Bastion, by the door you came in" : "The stairs are open");
+            if (zark) homeward_ = true;
         }
 
         // ------------------------------------------------------------ and out again
@@ -716,8 +802,8 @@ namespace Nostravector
             var s = save.station;
             s.hakWar = s.noReturn = s.ulmiraSeen = s.croxianLaid = s.dravenBeaten = s.duelDone = s.ulmiraFallen = s.caraxReached = s.caraxSeen = true;
             int n = part[0] - '0';
-            s.towerFloor = Mathf.Min(n, CaraxTower.Floors); s.zarkDown = false; s.hawthorneLaid = false;
-            if (part.EndsWith("orion")) { s.hawthorneLaid = true; s.company.Remove("orion"); save.party.RemoveAll(c => c.id == "orion"); if (!s.chosenBadly.Contains(Fate.Croxian)) s.chosenBadly.Add(Fate.Croxian); if (!s.chosenWell.Contains(Fate.Orion)) s.chosenWell.Add(Fate.Orion); }
+            s.towerFloor = Mathf.Min(n, CaraxTower.Floors); s.zarkDown = false;
+            if (part.EndsWith("orion")) { s.company.Remove("orion"); save.party.RemoveAll(c => c.id == "orion"); if (!s.chosenBadly.Contains(Fate.Croxian)) s.chosenBadly.Add(Fate.Croxian); if (!s.chosenWell.Contains(Fate.Orion)) s.chosenWell.Add(Fate.Orion); }
             if (part.EndsWith("malia")) s.duelDead = "nico";
             space.system = Pinnacle.Next;
             if (n == 7) { s.towerFloor = CaraxTower.Floors + 1; s.zarkDown = true; StopAllCoroutines(); black = 1f; ui.Black = 1f; StartCoroutine(Stands_before()); return; }

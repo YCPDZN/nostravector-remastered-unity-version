@@ -741,7 +741,7 @@ namespace Nostravector
             }
             black = 1f;
             walker.collapse = 0f;
-            if (pair != null && !pair.Find(h => h.p.who == Priest).down) Preaches(Outpost.PriestMocks, true);
+            if (pair?.Find(h => h.p.who == Priest)?.down == false) Preaches(Outpost.PriestMocks, true);
             bool orion = allies.Exists(a => a.who.file.id == "orion"), at = cave.throne && (khaz != null || pont != null || cave.camp && faced);
             Overcome();
             if (cave.hold) Drops_back();
