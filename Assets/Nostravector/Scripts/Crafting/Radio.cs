@@ -21,6 +21,8 @@ namespace Nostravector
         public string name;
         /// <summary>Who runs it, for the line above its name. Null for nobody in particular.</summary>
         public string owner;
+        /// <summary>The first chapter in which there is such a station at all.</summary>
+        public int since;
         /// <summary>One after the other, and then from the beginning.</summary>
         public Programme[] programmes;
         /// <summary>How loud it is beside the others.</summary>
@@ -56,6 +58,18 @@ namespace Nostravector
             {
                 id = "mildra", name = "Mildra Drama", level = 0.95f,
                 programmes = new[] { new Programme { file = "Apotheosis", title = "Episode 1: The Apotheosis" }, new Programme { file = "MildraDrama_1", title = "Episode 2: The Chompy and the Grek" } }
+            },
+            // In the user's words: it comes on the air in Chapter III, and stays
+            new RadioStation
+            {
+                id = "imperium", name = "Terra Imperium Radio", owner = "Terra Imperia", level = 0.95f, since = 3,
+                programmes = new[]
+                {
+                    new Programme { file = "TerraImperium_1", title = "Episode 1: Thomas Hawthorne, Love Humans" },
+                    new Programme { file = "TerraImperium_2", title = "Episode 2: The Confederation of Timpur" },
+                    new Programme { file = "TerraImperium_3", title = "Episode 3: Tigris" },
+                    new Programme { file = "TerraImperium_4", title = "Episode 4: Ad Nostra" }
+                }
             }
         };
 
@@ -80,7 +94,7 @@ namespace Nostravector
         public bool still;
 
         /// <summary>The station it is set to. Null for switched off.</summary>
-        public RadioStation Station => Array.Find(Stations, s => s.id == (hers ? works.radio : works.tuned));
+        public RadioStation Station => Array.Find(Stations, s => s.id == (hers ? works.radio : works.tuned) && s.since <= Era.Chapter(CompanionFile.Kept));
         /// <summary>Somebody sits in the rover and hears it.</summary>
         public bool On => inside && playing != null;
         /// <summary>What is on the air. Null for nothing.</summary>
@@ -107,7 +121,8 @@ namespace Nostravector
         /// <summary>The next station. After the last one it is off, and then the first comes again.</summary>
         public void Next()
         {
-            int i = Array.IndexOf(Stations, Station) + 1;
+            int i = Array.IndexOf(Stations, Station) + 1, chapter = Era.Chapter(CompanionFile.Kept);
+            while (i < Stations.Length && Stations[i].since > chapter) i++;
             string id = i < Stations.Length ? Stations[i].id : "";
             if (hers) works.radio = id; else works.tuned = id;
             dial.PlayOneShot(tuning, 0.35f * GameSettings.Master * GameSettings.Effects);

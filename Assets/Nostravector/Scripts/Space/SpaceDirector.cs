@@ -44,7 +44,7 @@ namespace Nostravector
         TouchPad.Button fire, boost, brake, chart, launch, sack, builds, command;
         TouchPad.Button[] planning = Array.Empty<TouchPad.Button>();
         bool real, leaving, locked;
-        float black = 1f, savedAt;
+        float black = 1f, autosaved;
         AudioSource engine;
         // Several, because the pitch of one belongs to everything it still plays: a shot would change the voice of an explosion
         readonly AudioSource[] effects = new AudioSource[8];
@@ -206,7 +206,6 @@ namespace Nostravector
             if (back == null || doing is Doing.Flies or Doing.Walks or Doing.Ashore) save.location = cave != null ? cave.nest ? Outpost.Name : cave.camp ? heavens.bodies.Find(q => q.world.id == cave.bastion.world)?.world.name ?? cave.bastion.name : cave.aboard ? Cygnus.Name : cave.deep ? "Research station" : cave.house ? "New London" : Tower ? "Carax" : cave.hold || cave.pinnacle ? "Ulmira I" : "Olympus Mons, Mars" : decks != null ? $"Aboard the {Ship.name}" : doing == Doing.Walks || space.docked ? heavens.station.name : space.ground.Any && on != null ? on.world.name : heavens.system.name;
             Notes_();
             SaveSystem.Write(save);
-            savedAt = Time.time;
             return save;
         }
 
@@ -459,7 +458,7 @@ namespace Nostravector
             Frames();
 #endif
             if (!leaving) Notes_(Time.unscaledTime);
-            if (real && !leaving && Time.time - savedAt > GameSettings.AutosaveEvery && doing is Doing.Flies or Doing.Walks or Doing.Ashore) Snapshot();
+            if (real && !leaving && (autosaved += Time.deltaTime) > GameSettings.AutosaveEvery && doing is Doing.Flies or Doing.Walks or Doing.Ashore) { autosaved = 0f; Snapshot(); Autosaving.Show(GetComponent<UIDocument>()); }
         }
 
         /// <summary>What the buttons on the glass of a phone say: in flight one thing, in a fight another.</summary>

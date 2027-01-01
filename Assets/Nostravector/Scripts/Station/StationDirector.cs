@@ -645,7 +645,7 @@ namespace Nostravector
 
             pause.Tick();
             touch?.Tick(!busy && !pause.Open && !pause.JustChanged);
-            if (!busy && !pause.Open && progress != null && progress.woke && (autosaved += dt) > GameSettings.AutosaveEvery) { autosaved = 0f; Keep(); }
+            if (!busy && !pause.Open && progress != null && progress.woke && (autosaved += dt) > GameSettings.AutosaveEvery) { autosaved = 0f; Keep(); if (!rehearsal) Autosaving.Show(GetComponent<UIDocument>()); }
             if (!leaving && !pause.Open && !pause.JustChanged && (Cancelled() || ui.SkipTapped || touch != null && touch.Menu.Pressed))
             {
                 if (Cutscenes.On && !ui.SkipTapped && !SkipKey.Pressed()) { }

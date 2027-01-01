@@ -972,7 +972,7 @@ namespace Nostravector
                 Gather(false);
             }
             // Hours of walking are worth keeping even when the power goes out.
-            if (!player.airborne && !player.swimming && talkingTo == null && !story.Holds && (autosaved += dt) > GameSettings.AutosaveEvery) { autosaved = 0f; Snapshot(); }
+            if (!player.airborne && !player.swimming && talkingTo == null && !story.Holds && (autosaved += dt) > GameSettings.AutosaveEvery) { autosaved = 0f; if (Snapshot() != null) Autosaving.Show(GetComponent<UIDocument>()); }
         }
 
         void ToggleMap()
