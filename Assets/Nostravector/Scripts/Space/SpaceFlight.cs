@@ -135,8 +135,10 @@ namespace Nostravector
 
             // Nobody flies through a world, or into a star
             foreach (var b in heavens.bodies) if (Landable(b)) Skim(b, dt); else Keep(b.at, b.radius * 1.02f + 26f);
-            Keep(default, heavens.starRadius * 1.25f);
-            if (math.length(here) < heavens.starRadius * 2.1) { Hurt(9f * dt, false); if (slowed <= 0f) { slowed = 3f; ui.Notice("TOO CLOSE TO THE STAR", "TURN AWAY", 2.4f); } }
+            if (Falls_in(dt)) { }
+            else if (heavens.system.hole && math.length(here) < heavens.starRadius * 2.1) { Keep(default, heavens.starRadius * 1.7f); if (slowed <= 0f) { slowed = 4f; ui.Notice("THE EVENT HORIZON", "YOUR SHIP PULLS AWAY", 3f); } }
+            else Keep(default, heavens.starRadius * 1.25f);
+            if (!heavens.system.hole && math.length(here) < heavens.starRadius * 2.1) { Hurt(9f * dt, false); if (slowed <= 0f) { slowed = 3f; ui.Notice("TOO CLOSE TO THE STAR", "TURN AWAY", 2.4f); } }
             Bump();
             if (cygnus != null) Keep(CygnusPlace(InSol(Cygnus.World)), 120f);
             if (whole <= 0f) { StartCoroutine(Lost()); return; }
@@ -380,6 +382,7 @@ namespace Nostravector
             // Nobody opens a gate for a pod, and the Earth is not the way back: it has to come down by itself
             bool pod = save.station.Adrift;
             if (offer != null) { }
+            else if (!pod && Leads(ref offer, ref does)) { }
             else if (!pod && OverCygnus && !pulsing && foes.Count == 0) { offer = "Board the Cygnus Terra Imperius"; does = Boarding; }
             else if (!pod && far < 2600.0 && !pulsing && friends && !(foes.Count > 0 && far > (heavens.station.Flower ? 1900.0 : 900.0)) && Barred) ui.Mode("THE WARDS ARE SHUT");
             else if (!pod && far < 2600.0 && !pulsing && friends && !(foes.Count > 0 && far > (heavens.station.Flower ? 1900.0 : 900.0))) { offer = $"Dock at {heavens.station.name}"; does = () => StartCoroutine(Dock()); }

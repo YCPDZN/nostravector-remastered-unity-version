@@ -63,7 +63,41 @@ namespace Nostravector
                 _ when needs.StartsWith("stays-") => !Era.Left(save, needs.Substring(6)),
                 _ => true
             };
-            return Reborn.Files(Array.FindAll(section.entries, e => (string.IsNullOrEmpty(e.when) || e.when == "after" == later) && Fits(e.needs)), save);
+            return Reborn.Files(Array.FindAll(section.entries, e => (string.IsNullOrEmpty(e.when) || e.when == "after" == later || later && Killed(e.id, save)) && Fits(e.needs)), save);
+        }
+
+        /// <summary>One of Terra Imperia whom the wanderer killed. They have no file any more once the two years are over, until Chapter IV is beaten and the dead are counted.</summary>
+        static bool Killed(string entry, ExpeditionSave save) => entry is "james" or "tigris" or "malia" && Ended(save) && save.station.chosenBadly.Contains(entry);
+        static bool Ended(ExpeditionSave save) => !string.IsNullOrEmpty(save?.station?.ending);
+
+        /// <summary>
+        /// Where somebody died, or null while they live. In the user's words: once Chapter IV is beaten, whoever died is marked as deceased, whatever the road. On the bad one that is nearly everybody.
+        /// </summary>
+        public static string Deceased(Entry entry, ExpeditionSave save)
+        {
+            if (!Ended(save)) return null;
+            const string Carax = "In the Bastion of Carax", Throne = "In the throne room of Carax", Needle = "On Ulmira I", Hand = "By your hand";
+            var s = save.station;
+            bool bad = s.ending == "bad";
+            string id = Mate(entry) ?? entry.id;
+            if (Killed(entry.id, save)) return Hand;
+            switch (entry.id)
+            {
+                case "zark": return s.usurper || bad ? Throne : null;
+                case "taravesh": case "tajiri": case "hawthorne-catharsis": case "orion-catharsis": return Carax;
+                case "draven": case "croxian-catharsis": return Needle;
+                case "thomas-young": id = "orion-thomas"; break;
+                // He was only ever a copy of the man
+                case "darius-catharsis": return null;
+            }
+            if (s.slain.Contains(id)) return Throne;
+            if (s.fallen.Contains(id)) return Carax;
+            if (s.duelDead == id) return Needle;
+            if (s.maliaTurned && id == "malia") return Carax;
+            // Orion Mascar leaves nobody alive up there
+            if (!bad || id == "orion") return null;
+            bool leader = id is "hak" or "darius" or "vishara" or "am-grek" or "timpur" or "archamus" or "arixal";
+            return leader || s.company.Contains(id) || save.party.Exists(c => c.id == id) ? Carax : null;
         }
 
         /// <summary>Whom of those who can come along a file is about, or null. Somebody who is still on the other side has a file of their own, which never moves.</summary>

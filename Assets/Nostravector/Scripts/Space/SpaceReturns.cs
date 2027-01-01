@@ -35,7 +35,7 @@ namespace Nostravector
         string Deck_(int number) => $"deck/{Ship.number}/{number}";
         /// <summary>A world, with the place on it where the ship stands.</summary>
         string Shore_ => FormattableString.Invariant($"ashore/{space.system}/{space.ground.world}/{space.ground.x:0.0000}/{space.ground.y:0.0000}/{space.ground.z:0.0000}");
-        const string Below_ = "below/";
+        const string Below_ = "below/", Hallowed_ = "bastion";
 
         /// <summary>Before anything is put up: a game that is loaded goes on where it was. Out of a film, off the Earth and through a teleporter it does not, but for a dream.</summary>
         void Recalls()
@@ -69,7 +69,7 @@ namespace Nostravector
         /// <summary>Where they are now. In the middle of a scene, a landing or a race the last place before it counts.</summary>
         void Notes_()
         {
-            if (films_ != null || attends || dozes || race != null || Tower || cave != null && cave.nest && !save.station.javekMet) return;
+            if (films_ != null || attends || dozes || race != null || Tower && !(Open_ && save.station.ending.Length > 0 && pont == null) || cave != null && cave.nest && !save.station.javekMet) return;
             if (doing == Doing.Flies) { space.course = Flown(); return; }
             if (!(doing is Doing.Walks or Doing.Ashore) || walker == null) return;
             var s = new Stood { x = feet.x, y = feet.y, z = feet.z, yaw = facing, orbit = orbit, tilt = tilt };
@@ -77,7 +77,7 @@ namespace Nostravector
             {
                 // A fight with somebody who has a name begins again at the door, and a base at its gate
                 if (scripted || cave.camp || cave.deep || cave.house || cave.hold) return;
-                s.at = Below_ + (cave.throne && !cave.dock ? "door" : "floor");
+                s.at = Below_ + (Tower ? Hallowed_ : cave.throne && !cave.dock ? "door" : "floor");
                 s.floor = cave.floor;
             }
             else if (decks != null) s.at = Deck_(deck);
@@ -155,6 +155,22 @@ namespace Nostravector
             facing = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg;
             orbit = facing + was.orbit;
             tilt = was.tilt;
+        }
+
+        /// <summary>They were looking round the Bastion of Carax, now that it is theirs to walk about in.</summary>
+        System.Collections.IEnumerator Wakes_keep(Stood was)
+        {
+            back = null;
+            while (!(doing is Doing.Flies or Doing.Ashore)) yield return null;
+            black = 1f; ui.Black = 1f;
+            ui.Flying(false);
+            yield return Visits_keep(Mathf.Clamp(was.floor, CaraxTower.Avenue + 1, CaraxTower.Avenue + CaraxTower.Floors));
+            if (cave == null) yield break;
+            feet = cave.Inside(was.Spot, 0.4f);
+            Faces(was);
+            placed = false;
+            foreach (var c in allies) if (c.who.Shown) c.who.who.Put(cave.Inside(feet + Quaternion.Euler(0f, facing, 0f) * new Vector3(c.who.side, 0f, -0.8f), 0.4f), facing);
+            Snapshot();
         }
 
         /// <summary>They were on a floor of the mountain, or on a deck of Terra Imperia's flagship.</summary>

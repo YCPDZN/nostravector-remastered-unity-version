@@ -44,7 +44,7 @@ namespace Nostravector
         TouchPad.Button fire, boost, brake, chart, launch, sack, builds, command;
         TouchPad.Button[] planning = Array.Empty<TouchPad.Button>();
         bool real, leaving, locked;
-        float black = 1f, savedAt;
+        float black = 1f, autosaved;
         AudioSource engine;
         // Several, because the pitch of one belongs to everything it still plays: a shot would change the voice of an explosion
         readonly AudioSource[] effects = new AudioSource[8];
@@ -177,7 +177,8 @@ namespace Nostravector
             Arrive(space.docked);
             if (gate) Emerges();
             if (slept > 0) StartCoroutine(WakesAboard(slept, "back"));
-            else if (back != null && back.at.StartsWith(Below_)) StartCoroutine(Wakes_below(back));
+            else if (back != null && back.at == Below_ + Hallowed_ && Open_) StartCoroutine(Wakes_keep(back));
+            else if (back != null && back.at.StartsWith(Below_) && back.at != Below_ + Hallowed_) StartCoroutine(Wakes_below(back));
             if (real) { save.place = new Place { scene = Here }; save.chapter = Mathf.Max(save.chapter, 3); space.landed = false; Snapshot(); }
             AudioDirector.Instance?.FadeMusic(0.72f, 3f);
             // Once the two years are over: 2 Years Later, Darkness in the Cosmos, Is There More Out There, and You Changed, So Has the Galaxy
@@ -201,14 +202,16 @@ namespace Nostravector
         ExpeditionSave Snapshot()
         {
             if (!real || pause?.Loading == true || doing == Doing.Gone) return null;
-            save.location = cave != null ? cave.nest ? Outpost.Name : cave.camp ? heavens.bodies.Find(q => q.world.id == cave.bastion.world)?.world.name ?? cave.bastion.name : cave.aboard ? Cygnus.Name : cave.deep ? "Research station" : cave.house ? "New London" : Tower ? "Carax" : cave.hold || cave.pinnacle ? "Ulmira I" : "Olympus Mons, Mars" : decks != null ? $"Aboard the {Ship.name}" : doing == Doing.Walks || space.docked ? heavens.station.name : space.ground.Any && on != null ? on.world.name : heavens.system.name;
+            // While they are on their way back to where they were it is still called what it was called
+            if (back == null || doing is Doing.Flies or Doing.Walks or Doing.Ashore) save.location = cave != null ? cave.nest ? Outpost.Name : cave.camp ? heavens.bodies.Find(q => q.world.id == cave.bastion.world)?.world.name ?? cave.bastion.name : cave.aboard ? Cygnus.Name : cave.deep ? "Research station" : cave.house ? "New London" : Tower ? "Carax" : cave.hold || cave.pinnacle ? "Ulmira I" : "Olympus Mons, Mars" : decks != null ? $"Aboard the {Ship.name}" : doing == Doing.Walks || space.docked ? heavens.station.name : space.ground.Any && on != null ? on.world.name : heavens.system.name;
             Notes_();
             SaveSystem.Write(save);
-            savedAt = Time.time;
             return save;
         }
 
         void OnApplicationPause(bool away) { if (away && ui != null && !leaving) Snapshot(); }
+        /// <summary>The window is closed, or Play is stopped: up to the last moment, and not to the last time it was written by itself.</summary>
+        void OnApplicationQuit() => OnApplicationPause(GameSettings.Autosaves);
         void OnDisable() { Time.timeScale = 1f; Hold(false); Closes(); }
 
         IEnumerator Quit()
@@ -455,7 +458,7 @@ namespace Nostravector
             Frames();
 #endif
             if (!leaving) Notes_(Time.unscaledTime);
-            if (real && !leaving && Time.time - savedAt > 90f && doing is Doing.Flies or Doing.Walks or Doing.Ashore) Snapshot();
+            if (real && !leaving && (autosaved += Time.deltaTime) > GameSettings.AutosaveEvery && doing is Doing.Flies or Doing.Walks or Doing.Ashore) { autosaved = 0f; Snapshot(); Autosaving.Show(GetComponent<UIDocument>()); }
         }
 
         /// <summary>What the buttons on the glass of a phone say: in flight one thing, in a fight another.</summary>
@@ -506,7 +509,7 @@ namespace Nostravector
             warned_ = false;
             hangar.Open = ToCarax ? Pinnacle.Next : "";
             ui.Conquest(Mascar_.InSpace ? Mascar_.fallen : null, Mascar_.InSpace ? Mascar_.system : "", Taunts.LevelFor(save, 3));
-            Points(ToCarax && heavens.system.id != Pinnacle.Next && Galaxy.Get(Pinnacle.Next) is StarSystem hole ? hole : ToHold && heavens.system.id != Gaol.System_ && Galaxy.Get(Gaol.System_) is StarSystem core ? core : ToPalace && heavens.system.id != Alphinos.System_ && Galaxy.Get(Alphinos.System_) is StarSystem steca ? steca : ToUlmira && Galaxy.Get(Pinnacle.System_) is StarSystem needle ? needle : ToManor && heavens.system.id != Tamez.System_ && Galaxy.Get(Tamez.System_) is StarSystem rim_ ? rim_ : ToInformant && heavens.system.id != "malana" && (!ToSilas || heavens.system.id == "sol") ? Galaxy.Get("malana") : ToSilas && Hollow == null ? Galaxy.Sol : space.parcel.Any && Galaxy.Get(space.parcel.to) is StarSystem to ? to : heavens.system);
+            Points(ToCarax && heavens.system.id != Pinnacle.Next && Galaxy.Get(Pinnacle.Next) is StarSystem hole ? hole : ToHold && heavens.system.id != Gaol.System_ && Galaxy.Get(Gaol.System_) is StarSystem core ? core : ToPalace && heavens.system.id != Alphinos.System_ && Galaxy.Get(Alphinos.System_) is StarSystem steca ? steca : ToUlmira && Galaxy.Get(Pinnacle.System_) is StarSystem needle ? needle : ToManor && heavens.system.id != Tamez.System_ && Galaxy.Get(Tamez.System_) is StarSystem rim_ ? rim_ : ToInformant && heavens.system.id != "malana" && (!ToSilas || heavens.system.id == "sol") ? Galaxy.Get("malana") : ToSilas && Hollow == null ? Galaxy.Sol : space.parcel.Any && Galaxy.Get(space.parcel.to) is StarSystem to && to.galaxy == heavens.system.galaxy ? to : heavens.system);
             if (pointed != heavens.system) ui.Choose(pointed);
             Sound(beep, 0.25f);
         }

@@ -49,7 +49,7 @@ namespace Nostravector
             };
             mobile = new PhoneView(root, save.phone, tube, folk.Refocus)
             {
-                People = Contacts, Send = Answer, Cast = () => InSight().ToList(), Spot = Filming, Posted = React, Sounded = Heard, Changed = () => Snapshot(), Chapter = () => save.chapter < 3 ? save.chapter : Galaxy.Now
+                People = Contacts, Send = Answer, Cast = () => InSight().ToList(), Spot = Filming, Posted = React, Sounded = Heard, Changed = () => Snapshot(), Beyond = () => Galaxies.All.Where(g => space.visited.Contains(g.id)).Select(g => g.id).ToList(), Chapter = () => save.chapter < 3 ? save.chapter : Galaxy.Now
             };
             mobile.Finder = Viewfinder.Begin(view, () => walker != null ? (walker.Head.position + new Vector3(0f, 0.1f, 0f), facing) : (view.transform.position, 0f));
             FilmStage.Open(catalog, LookOf);

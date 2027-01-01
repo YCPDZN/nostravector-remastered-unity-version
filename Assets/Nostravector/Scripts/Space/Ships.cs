@@ -51,6 +51,8 @@ namespace Nostravector
         public Parcel parcel = new Parcel();
         /// <summary>The systems they have been to.</summary>
         public List<string> visited = new List<string>();
+        /// <summary>The galaxy that the event horizon of Sagittarius A* leads to (Galaxies.cs).</summary>
+        public string horizon = "";
         /// <summary>Whoever has a key to the apartment on Archiostal.</summary>
         public List<string> guests = new List<string>();
         /// <summary>What those in the gardens have said already.</summary>
@@ -244,7 +246,7 @@ namespace Nostravector
         /// <summary>The ships on the pads of a great station: always the same six, whoever comes.</summary>
         public static int[] Sold(StarSystem at)
         {
-            int n = Array.IndexOf(Galaxy.Systems, at);
+            int n = Galaxy.Number(at) % Galaxy.Systems.Length;
             var all = new int[Berths];
             for (int i = 0; i < Berths; i++) all[i] = 1 + n * Berths + i;
             return all;
@@ -387,6 +389,7 @@ namespace Nostravector
             int far = Galaxy.Distance(here, to);
             if (to == here) return "You are here";
             if (to.id == Open) return null;
+            if (to.galaxy != here.galaxy) return here.galaxy.Length > 0 ? "No warp crosses galaxies. Fly into the black hole at the heart of this one" : "No warp crosses galaxies. Fly into the event horizon of Sagittarius A*";
             if (far > Flown.range) return $"Out of range. The {Flown.name} jumps {Flown.range:N0} light years";
             return Space.cells < Cells(far) ? $"This takes {(Cells(far) == 1 ? "a warp cell" : Cells(far) + " warp cells")}, and you have {(Space.cells == 0 ? "none" : Space.cells.ToString())}" : null;
         }

@@ -17,7 +17,7 @@ namespace Nostravector
         public static Species? Majority(string realm)
         {
             bool Has(string word) => realm != null && realm.IndexOf(word, StringComparison.OrdinalIgnoreCase) >= 0;
-            return Has("Erisian") ? Species.Erisian : Has("Chompy") ? Species.Chompy : Has("Grek") || Has("Archamus") ? Species.Grek : Has("Timpur") || Has("Taredesiban") ? Species.Taredesiban : Has("Human") || Has("Terra Imperia") ? Species.Human : (Species?)null;
+            return Has("Obra-Spira") ? Species.Oilkoumene : Has("Erisian") ? Species.Erisian : Has("Chompy") ? Species.Chompy : Has("Grek") || Has("Archamus") ? Species.Grek : Has("Timpur") || Has("Taredesiban") ? Species.Taredesiban : Has("Human") || Has("Terra Imperia") ? Species.Human : (Species?)null;
         }
 
         /// <summary>The realm that holds a world in Chapter III, where space opens.</summary>
@@ -50,7 +50,7 @@ namespace Nostravector
             : "People of every kind live here";
 
         /// <summary>The set of lines about living there.</summary>
-        public static string Talk(string realm) => "at.world." + (Majority(realm) is Species main ? main.ToString().ToLowerInvariant() : "any");
+        public static string Talk(string realm) => "at.world." + (Majority(realm) is Species main && main != Species.Oilkoumene ? main.ToString().ToLowerInvariant() : "any");
 
         // ------------------------------------------------------------ what a town is called
 
@@ -60,6 +60,7 @@ namespace Nostravector
             [Species.Chompy] = (new[] { "Kor", "Zar", "Vel", "Tix", "Rax", "Mox" }, new[] { "varn", "akka", "ixar", "oth", "aldran", "emmok", "uvak", "ozzar" }),
             [Species.Grek] = (new[] { "Gor-", "Thu-", "Ur-", "Brak-", "Mor-", "Dun-" }, new[] { "Hessa", "Varn", "Olm", "Tamun", "Keth", "Grath", "Boda", "Ruun" }),
             [Species.Erisian] = (new[] { "Vis", "Ael", "Nyr", "Cae", "Sel", "Thal" }, new[] { "morane", "issa", "ethil", "ondriel", "avere", "iath", "enna", "oriel" }),
+            [Species.Oilkoumene] = (new[] { "Obra-", "Spi", "Cyr", "Tyr", "Vel", "Zar" }, new[] { "Ithra", "Anthe", "Orune", "Mairis", "Ellion", "Othea", "Seraph", "Kyrene" }),
             [Species.Taredesiban] = (new[] { "Tal ", "Ser ", "Ithe ", "Qua ", "Elo ", "Mir " }, new[] { "Dessar", "Orivane", "Umeth", "Callis", "Averan", "Issoral", "Tarim", "Elessi" })
         };
 

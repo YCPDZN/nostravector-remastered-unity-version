@@ -29,9 +29,12 @@ namespace Nostravector
             var all = new List<string>();
             if (save == null) return all;
             foreach (string id in (save.party?.Select(c => c.id) ?? Enumerable.Empty<string>()).Concat(save.station?.company ?? new List<string>()))
-                if (!string.IsNullOrEmpty(id) && !all.Contains(id) && CompanionFile.Get(id) != null && save.station?.Ahead(id) != true) all.Add(id);
+                if (!string.IsNullOrEmpty(id) && !all.Contains(id) && CompanionFile.Get(id) != null && !Dead(save.station, id)) all.Add(id);
             return all;
         }
+
+        /// <summary>Somebody who only stays behind on the ship still stands here.</summary>
+        static bool Dead(StationProgress s, string id) => s != null && (s.fallen.Contains(id) || s.duelDead == id || s.maliaTurned && id == "malia");
 
         /// <summary>From Chapter V on, unless there is another picture for them.</summary>
         public static bool Holds(ExpeditionSave save) => save != null && save.chapter >= 5;

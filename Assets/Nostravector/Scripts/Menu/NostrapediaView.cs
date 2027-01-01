@@ -78,13 +78,14 @@ namespace Nostravector
             Add(chapter);
         }
 
-        public void Show(Nostrapedia.Entry entry, bool open, string name)
+        public void Show(Nostrapedia.Entry entry, bool open, string name, bool dead)
         {
             Entry = entry;
             label = open ? name : "";
             bars.Set(open ? "" : entry.name, 20f);
             bars.style.display = open ? DisplayStyle.None : DisplayStyle.Flex;
-            chapter.text = open ? "" : NostrapediaView.Chapter(entry);
+            chapter.text = !open ? NostrapediaView.Chapter(entry) : dead ? "Deceased" : "";
+            chapter.EnableInClassList("file-item__chapter--dead", open && dead);
             detail = open ? $"{entry.title}." : NostrapediaView.Notice(entry);
         }
     }
@@ -193,7 +194,7 @@ namespace Nostravector
                 bool used = i < entries.Length;
                 items[i].style.display = used ? DisplayStyle.Flex : DisplayStyle.None;
                 if (!used) continue;
-                items[i].Show(entries[i], files.IsOpen(entries[i], save), Nostrapedia.Who(entries[i], save));
+                items[i].Show(entries[i], files.IsOpen(entries[i], save), Nostrapedia.Who(entries[i], save), Nostrapedia.Deceased(entries[i], save) != null);
                 Lines.Add(items[i]);
             }
             Lines.Add(listBack);
@@ -235,14 +236,22 @@ namespace Nostravector
             else Strike(head, entry.name, 34f, "file__name--redacted");
             Text(head, open ? entry.title : Notice(entry), open ? "file__title" : "file__notice");
 
+            string where = open ? Nostrapedia.Deceased(entry, save) : null;
+            if (where != null)
+            {
+                Text(head, "DECEASED", "file__dead");
+                Fact("Status", "Deceased");
+                Fact("Died", where);
+            }
             foreach (var fact in entry.facts)
             {
+                if (where != null && fact.label == "Status") continue;
                 var row = new VisualElement { pickingMode = PickingMode.Ignore };
                 row.AddToClassList("fact");
                 page.Add(row);
                 if (open)
                 {
-                    Text(row, fact.label, "fact__label");
+                    Text(row, where != null && fact.label == "Died" ? "Died before" : fact.label, "fact__label");
                     Text(row, Nostrapedia.Value(entry, fact, save), "fact__value");
                 }
                 else
@@ -256,6 +265,15 @@ namespace Nostravector
             }
             Paragraph(Nostrapedia.Told(entry, entry.stance, save), open, "file__stance");
             foreach (string paragraph in entry.text) Paragraph(Nostrapedia.Told(entry, paragraph, save), open, "file__text");
+        }
+
+        void Fact(string label, string value)
+        {
+            var row = new VisualElement { pickingMode = PickingMode.Ignore };
+            row.AddToClassList("fact");
+            page.Add(row);
+            Text(row, label, "fact__label");
+            Text(row, value, "fact__value");
         }
 
         void Paragraph(string text, bool open, string style)

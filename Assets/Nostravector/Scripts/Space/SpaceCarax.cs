@@ -739,6 +739,7 @@ namespace Nostravector
                 if (real) save.chapter = Mathf.Max(5, save.chapter);
                 if (save.station.usurper) { ui.Notice("THE CATHARSIS FALLS", "NO ONE IS LEFT TO STOP YOU", 6f, "Every world of theirs is yours"); yield return new WaitForSeconds(6.4f); }
                 ui.Notice("CHAPTER V", "EXPLORE THE GALAXY", 7f, save.station.usurper ? "All their lands are yours. You will find them under Diplomacy, Colonies" : save.station.ending == "good" ? "The Catharsis has fallen. Your ship is at the spaceport" : "Lord Zark got away, and the war goes on. Your ship is at the spaceport");
+                StartCoroutine(Opens_up());
                 Snapshot();
             }
         }
@@ -804,7 +805,7 @@ namespace Nostravector
         }
 
         /// <summary>In from the plaza, with whoever is with them.</summary>
-        IEnumerator Visits_keep()
+        IEnumerator Visits_keep(int floor = CaraxTower.Avenue + 1)
         {
             doing = Doing.Delves;
             party?.Hush(true);
@@ -813,7 +814,7 @@ namespace Nostravector
             Sound(thud, 0.4f, 0.55f);
             for (; black < 1f; black = Mathf.MoveTowards(black, 1f, Time.deltaTime / 0.6f)) { ui.Black = black; yield return null; }
             Unmeet();
-            Destroy(walker.gameObject);
+            if (walker != null) Destroy(walker.gameObject);
             walker = null; pack = null;
             vigour = MostVigour;
             yield return null;
@@ -821,7 +822,7 @@ namespace Nostravector
             if (metroRoot != null) Destroy(metroRoot.gameObject);
             metro = null; metroRoot = null; metroDrawn = null; metroOn = null; metroBeam = null; keep_ = null;
             metroCars.Clear();
-            Delves(CaraxTower.Avenue + 1, false);
+            Delves(floor, false);
             Snapshot();
             Names_floor();
             yield return null;

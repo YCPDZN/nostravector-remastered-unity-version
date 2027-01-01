@@ -185,6 +185,16 @@ namespace Nostravector.EditorTools
         [UnityEditor.MenuItem("Tools/Nostravector/The Cygnus/5 Tigris", false, 5)] static void CygnusTigris() => Watch("cygnustigris");
         [UnityEditor.MenuItem("Tools/Nostravector/The Cygnus/6 At her helm", false, 6)] static void CygnusHelm() => Watch("cygnushelm");
         [UnityEditor.MenuItem("Tools/Nostravector/The Cygnus/Whoever is on the bridge has nearly had enough", false, 20)] static void CygnusNearly() => Nearly();
+        // Through Sagittarius A* (Scripts/Space/SpaceHorizon.cs)
+        const string Far_ = "Tools/Nostravector/Other galaxies/";
+        [UnityEditor.MenuItem(Far_ + "Sagittarius A*, before the event horizon", false, 0)] static void Galaxy0_() => Watch("horizon");
+        [UnityEditor.MenuItem(Far_ + "Andromeda", false, 1)] static void Galaxy1_() => Watch("horizonm31");
+        [UnityEditor.MenuItem(Far_ + "The Large Magellanic Cloud", false, 2)] static void Galaxy2_() => Watch("horizonlmc");
+        [UnityEditor.MenuItem(Far_ + "The Small Magellanic Cloud", false, 3)] static void Galaxy3_() => Watch("horizonsmc");
+        [UnityEditor.MenuItem(Far_ + "Triangulum", false, 4)] static void Galaxy4_() => Watch("horizontri");
+        [UnityEditor.MenuItem(Far_ + "Chimaera", false, 5)] static void Galaxy7_() => Watch("horizonchi");
+        [UnityEditor.MenuItem(Far_ + "Cyrannus", false, 5)] static void Galaxy5_() => Watch("horizoncyr");
+        [UnityEditor.MenuItem(Far_ + "Obra-Spira, in Cyrannus", false, 6)] static void Galaxy6_() => Watch("horizonobraspira");
         // The siege of Janira Prime, once the Cygnus is taken (Scripts/Space/SpaceSiege.cs and SpaceCamp.cs)
         const string Siege_ = "Tools/Nostravector/The siege of Janira Prime/";
         [UnityEditor.MenuItem(Siege_ + "1 Back to Hak Chompjak", false, 0)] static void SiegeBack() => Watch("siege");

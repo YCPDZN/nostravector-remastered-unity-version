@@ -293,6 +293,7 @@ namespace Nostravector
 
         /// <summary>A phone may close the game for good any time after it leaves the screen.</summary>
         void OnApplicationPause(bool away) { if (away && progress != null && progress.woke) Keep(); }
+        void OnApplicationQuit() => OnApplicationPause(GameSettings.Autosaves);
 
         int SeenCount { get { int n = 0; foreach (var s in Spots) if (progress.seen.Contains(s.id)) n++; return n; } }
         bool AllSeen => SeenCount >= Spots.Length;
@@ -630,6 +631,7 @@ namespace Nostravector
 
         // ------------------------------------------------------------ every frame
 
+        float autosaved;
         void LateUpdate()
         {
             float dt = Mathf.Min(Time.deltaTime, 0.05f);
@@ -643,6 +645,7 @@ namespace Nostravector
 
             pause.Tick();
             touch?.Tick(!busy && !pause.Open && !pause.JustChanged);
+            if (!busy && !pause.Open && progress != null && progress.woke && (autosaved += dt) > GameSettings.AutosaveEvery) { autosaved = 0f; Keep(); if (!rehearsal) Autosaving.Show(GetComponent<UIDocument>()); }
             if (!leaving && !pause.Open && !pause.JustChanged && (Cancelled() || ui.SkipTapped || touch != null && touch.Menu.Pressed))
             {
                 if (Cutscenes.On && !ui.SkipTapped && !SkipKey.Pressed()) { }

@@ -206,6 +206,7 @@ namespace Nostravector
             ["alphinos"] = new[] { ("Honeyed marrow", 34, "Eaten with a small gold hammer.", ""), ("Imperial black tea", 22, "Served in amethyst. You give the cup back.", ""), ("A thermal cell", 110, "Gives your suit back half of its protection.", "thermal") },
             ["carax"] = new[] { ("Temple bread", 8, "Baked before dawn, and there is no dawn here. So: always warm.", ""), ("Green honey wine", 26, "For after the prayer. Not before.", ""), ("A thermal cell", 100, "Gives your suit back half of its protection.", "thermal") },
             ["timpur"] = new[] { ("Senate biscuits", 11, "Very dry. They were invented to shorten speeches.", ""), ("Tidewater soup", 19, "From the quarter by the shore.", ""), ("A thermal cell", 95, "Gives your suit back half of its protection.", "thermal") },
+            ["obra"] = new[] { ("Garden nectar", 30, "Poured once a year. They were waiting for somebody to pour it for.", ""), ("Seed bread", 12, "From grain older than your star.", ""), ("A thermal cell", 120, "Gives your suit back half of its protection.", "thermal") },
             ["ulmira"] = new[] { ("Something red", 15, "Nobody says what it is. It is delicious, which is worse.", ""), ("Glass water", 40, "Water that was glass this morning.", ""), ("A thermal cell", 140, "Gives your suit back half of its protection. It hums a tune.", "thermal") }
         };
 
