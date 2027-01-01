@@ -402,7 +402,7 @@ namespace Nostravector
                 var to = Caloris.At(Caloris.Pad);
                 space.ground = new Grounded { world = Caloris.World, x = to.x, y = to.y, z = to.z, yaw = 180f };
             }
-            else if (part == "hak")
+            else if (part is "hak" or "council" or "councilorion")
             {
                 space.system = Alphinos.System_;
                 var city_ = Metropolis.On(Alphinos.World);
@@ -417,7 +417,7 @@ namespace Nostravector
             }
             else if (!aboard) { space.system = "malana"; space.docked = true; space.port = ""; }
             Arrive(space.docked);
-            bool far_ = part.StartsWith("xo");
+            bool leaders = part.StartsWith("council"), far_ = part.StartsWith("xo") || leaders;
             if (far_ || part is "ship" or "zark" or "zarkorion" or "lesson" or "hak" or "tamez")
             {
                 story.tigrisTold = story.silasTold = story.ancinBeaten = story.ancinFake = story.houseWar = story.holdMet = story.shellBreaker = story.holdCleared = story.ancinFreed = true;
@@ -435,6 +435,18 @@ namespace Nostravector
                 }
                 if (save.belongings.Count(Arms.ShellBreaker) == 0) save.belongings.Add(Arms.ShellBreaker, 1);
                 Takes_rifle();
+            }
+            story.hakWar = story.hakWarned = false;
+            if (leaders)
+            {
+                story.javekMet = story.xoFound = story.xoBeaten = story.javekHome = story.xoHome = story.taroBack = true;
+                story.xoFloors = Outpost.Floors; story.outpost = 1;
+                story.mascar.dead = false;
+                save.growth.told.Remove("hakWar");
+                foreach (string what in new[] { "xonexi.back", "taroBack" }) if (!save.growth.told.Contains(what)) save.growth.told.Add(what);
+                if (!save.party.Exists(c => c.id == Tamez.Him)) save.party.Add(new Comrade { id = Tamez.Him });
+                if (part == "councilorion") { story.orionGone = true; story.chosenBadly.Add(Fate.Croxian); story.company.Remove("croxian"); save.party.RemoveAll(c => c.id is "orion" or "croxian"); }
+                return;
             }
             if (far_) { Rehearses_far(part); return; }
             if (aboard) StartCoroutine(Boards(1, part == "ship" ? "ramp" : "helm"));

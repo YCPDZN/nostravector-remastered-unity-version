@@ -65,6 +65,8 @@ namespace Nostravector.EditorTools
         [UnityEditor.MenuItem(Plan_ + "Xonexi, destroy it or keep it", false, 63)] static void PlanXoDecide() => Watch("planxodecide");
         [UnityEditor.MenuItem(Plan_ + "Taravesh in Chapter III, before he turned", false, 80)] static void PlanSpire() => Watch("planspire");
         [UnityEditor.MenuItem(Plan_ + "Home through the Gateway", false, 64)] static void PlanXoHome() => Watch("planxohome");
+        [UnityEditor.MenuItem(Plan_ + "Hak and the leaders, before Ulmira", false, 65)] static void PlanCouncil() => Watch("plancouncil");
+        [UnityEditor.MenuItem(Plan_ + "Hak and the leaders, with Orion at large", false, 66)] static void PlanCouncilOrion() => Watch("plancouncilorion");
         static void Tries(int trial)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;

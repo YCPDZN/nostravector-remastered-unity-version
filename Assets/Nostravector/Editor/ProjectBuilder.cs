@@ -375,7 +375,9 @@ namespace Nostravector.EditorTools
             "LordZark", "CatharsisHawthorne", "CatharsisOrion", "CatharsisCroxian", "Draven", "TajiriJuko", "Taravesh", "PontifexMaximus", "SisterOfHawthorne", "JosiahWilliams",
             "JosiahRichards", "PeterChambers", "GarethWilliams", "GarethWilliamsSuit", "KevinMurderhorn",
             // Archiostal
-            "Archamus", "AmGrek" };
+            "Archamus", "AmGrek",
+            // With the leaders in Alphinos
+            "TimpurIV" };
 
         static SpeciesEntry BuildEntry(SpeciesData d)
         {

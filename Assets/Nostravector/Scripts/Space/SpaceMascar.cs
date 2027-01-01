@@ -45,7 +45,7 @@ namespace Nostravector
 
         /// <summary>The side quest, in a line.</summary>
         string Revenge => ToWake || ToArchamus ? null
-            : save.station.OrionWaits ? "Side quest  \u00b7  Defeat Orion Mascar. He waits at his house outside Ad-Nostra, on Earth"
+            : save.station.OrionWaits ? (save.station.Hunts ? "" : "Side quest  \u00b7  ") + "Defeat Orion Mascar. He waits at his house outside Ad-Nostra, on Earth"
             : !save.station.OrionRampages ? null
             : OrionHere ? $"Shoot down Orion Mascar  \u00b7  he cannot take {heavens.system.name} while you are here  \u00b7  {Mascar_.Tally}"
             : Galaxy.Get(Mascar_.system) is StarSystem next ? $"Stop Orion Mascar  \u00b7  he is taking {next.name}  \u00b7  {Mascar_.Tally}"
@@ -254,6 +254,8 @@ namespace Nostravector
             Told_("mascar", 5000f);
             if (counts) StartCoroutine(Remembers(6.5f));
             Snapshot();
+            // Hak Chompjak has been waiting for that
+            if (ToLeaders) { summoned_ = false; StartCoroutine(Summons_(counts ? 20f : 9f)); }
         }
 
 #if UNITY_EDITOR || REHEARSAL

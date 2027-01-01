@@ -195,11 +195,20 @@ namespace Nostravector
         /// </summary>
         public bool javekMet, xoFound, xoBeaten, javekHome, xoHome, taroBack;
         public int xoFloors, outpost;
+        /// <summary>
+        /// After that, Hak Chompjak before his palace with the other leaders (Space/SpacePalace.cs): it has been settled there that Ulmira I comes next; and he
+        /// has told them to stop Orion Mascar first, and they have said that they would.
+        /// </summary>
+        public bool hakWar, hakWarned;
+        /// <summary>They are on their way to do that, and the council waits for it.</summary>
+        public bool Hunts => taroBack && !hakWar && hakWarned && OrionEmbittered;
+        public bool LeadersWait => taroBack && !hakWar && !Hunts;
+        public const string NextUp = "The siege of Ulmira I  \u00b7  to be continued", HuntFirst = "Stop Orion Mascar. Then Hak Chompjak is waiting in Alphinos";
         /// <summary>They are a galaxy away from everybody, and only Javek is with them.</summary>
         public bool Kidnapped => taken && !xoHome;
         public bool TamezCalls => hakPalace && uplifted >= Uplifts.Goal && !taroCall;
         /// <summary>What is left of that, for whoever is not out there.</summary>
-        public string TamezLeft => taken ? !xoHome ? "Somebody carried you away in the night. Go back to space" : taroBack ? "To be continued" : "Tyrotaronus is wondering where you went  \u00b7  his house on Tamez Prime" : taroMet ? "Go back to Tyrotaronus\u2019s house on Tamez Prime, and sleep" : taroCall ? "Meet Tyrotaronus on Tamez Prime  \u00b7  in Tamez, out on the rim" : "Go back to space. Somebody is calling your ship from the rim";
+        public string TamezLeft => taken ? !xoHome ? "Somebody carried you away in the night. Go back to space" : taroBack ? hakWar ? NextUp : Hunts ? HuntFirst : "Go back to Hak Chompjak in Alphinos  \u00b7  the leaders are with him" : "Tyrotaronus is wondering where you went  \u00b7  his house on Tamez Prime" : taroMet ? "Go back to Tyrotaronus\u2019s house on Tamez Prime, and sleep" : taroCall ? "Meet Tyrotaronus on Tamez Prime  \u00b7  in Tamez, out on the rim" : "Go back to space. Somebody is calling your ship from the rim";
         /// <summary>Orion Mascar has shown them how he fights with a rifle (Space/SpaceLesson.cs).</summary>
         public bool orionTaught;
         public int broodDecks;
