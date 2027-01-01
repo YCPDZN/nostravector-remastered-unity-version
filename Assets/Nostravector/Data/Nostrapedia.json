@@ -1390,6 +1390,56 @@
           "wind": false
         },
         {
+          "id": "croxian-catharsis",
+          "name": "Croxian Mascar",
+          "title": "What the Catharsis made of the son",
+          "chapter": 4,
+          "when": "after",
+          "needs": "croxian-taken",
+          "stance": "Duty first, he used to say. The Catharsis kept the duty and nothing else.",
+          "facts": [
+            {
+              "label": "Species",
+              "value": "Formerly human"
+            },
+            {
+              "label": "Born",
+              "value": "2094 AD"
+            },
+            {
+              "label": "Died",
+              "value": "At the siege of Janira Prime, killed by the wanderer"
+            },
+            {
+              "label": "Father",
+              "value": "Orion Mascar"
+            },
+            {
+              "label": "Weapon",
+              "value": "Reaper Mascar, and a second scythe like it"
+            },
+            {
+              "label": "Allegiance",
+              "value": "The Catharsis"
+            },
+            {
+              "label": "Formerly",
+              "value": "General of Terra Imperia"
+            }
+          ],
+          "text": [
+            "Croxian Mascar lost at Janira Prime, and the wanderer did not let him walk away from it.",
+            "The Catharsis found him where he fell. It grew into his armour, burned a cold blue light through it, and put a second scythe in his other hand.",
+            "His soldiers would have followed him anywhere. Now it is the Catharsis that marches behind him."
+          ],
+          "figure": "CatharsisCroxian",
+          "model": "CatharsisCroxian",
+          "height": 2.5,
+          "modelHeight": 2.5,
+          "lookRange": 0.5,
+          "wind": true
+        },
+        {
           "id": "draven",
           "name": "Draven",
           "title": "Disciple of Sevirrus · the Catharsis",

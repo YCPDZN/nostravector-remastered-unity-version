@@ -49,7 +49,7 @@ The names are the user's. "Browser" is `index.html` in `YCPDZN/nostravector-rema
 
 Ask the user before building the part in question, not all at once:
 
-- 13: who holds Ulmira I, and who comes along? Decided on 31 December: **what is left of Croxian Mascar** (`Cast/CatharsisCroxian`, the user's model, rigged here like Orion's) is there for whoever killed him on Janira Prime, and not for whoever spared him (`Era.CroxianTaken`). Level 33 was suggested, and whether he speaks is still open. He is on the menu already, Darius Ancin's and Lord Zark's, whenever his father is.
+- 13: who holds Ulmira I, and who comes along? Decided on 31 December: **what is left of Croxian Mascar** (`Cast/CatharsisCroxian`, the user's model, rigged here like Orion's) is there for whoever killed him on Janira Prime, and not for whoever spared him (`Era.CroxianTaken`). Level 33 was suggested, and whether he speaks is still open. He is on the menu already, Darius Ancin's and Lord Zark's, whenever his father is. His file is in the Nostrapedia under the Catharsis (`croxian-catharsis`), open from Chapter IV on; it does not say whether he speaks.
 
 ## Where the story stands
 
