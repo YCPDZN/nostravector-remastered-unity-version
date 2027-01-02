@@ -518,7 +518,7 @@ namespace Nostravector
         readonly List<SiteView> near = new List<SiteView>();
         struct Fire { public Vector3 at; public Color colour; public float power, range, far; public bool flickers; public float? hue; }
         /// <summary>The middle of a room with a party in it, in the scene. Its lamps go round the colours.</summary>
-        public Vector3? Party;
+        public Vector3? Party { get; set; }
         /// <summary>People are lit by lamps of the engine, which allows only a few of them. Houses and the ground get theirs from NVWorld.hlsl, where there is room for more.</summary>
         readonly Light[] lamps = new Light[6];
         const int Most = 12;
