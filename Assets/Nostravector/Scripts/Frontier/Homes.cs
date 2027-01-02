@@ -155,7 +155,7 @@ namespace Nostravector
             bool ours = lodging.Of(r) != null;
             if (Helps(r)) choices.Add(("That\u2019s enough for today. Thank you!", () => { Release(crew.Find(h => h.who == r)); StopTalking(); }));
             else choices.Add(("Can you help me with my house?", () => AskHand(r, mind)));
-            if (lives.HouseOf(r) >= 0 || colony.House(r).HasValue) choices.Add(("Can I help with your house?", () => AboutHome(OfHelp(r, mind))));
+            if (lives.HouseOf(r) >= 0 || colony.House(r).HasValue) choices.Add(("Can I help with your house?", () => { if (AtTheirs(r)) Starts_(r); else AboutHome(OfHelp(r, mind)); }));
             if (Occupant(r) is Townsperson lodger && lodger.under) choices.Add(("How is your tenant?", () => AboutHome(speech.Say("heir.owner", r, mind, lodger.look.callsign))));
             // Whoever is only in the guild lives with the guild.
             if (Ours.IsRecruit(r.id)) { }
@@ -170,6 +170,7 @@ namespace Nostravector
         /// <summary>They say yes, and where it is.</summary>
         string OfHelp(Resident r, Personality mind)
         {
+            Promise(r);
             var now = DateTime.UtcNow;
             string line = speech.Say(NextPiece(r, now) != null || JobAt(r, now) != null ? "help.yes" : "help.no", r, mind);
             if (lives.Moved(r))
@@ -185,9 +186,34 @@ namespace Nostravector
             return line;
         }
 
+        /// <summary>The player has said that they will help. Somebody who wanted to see that first moves in on the strength of it.</summary>
+        void Promise(Resident r)
+        {
+            if (r.promised) return;
+            r.promised = true;
+            Snapshot();
+        }
+
+        /// <summary>The two of them stand before the house, and there is something to do. Talking comes before helping there, so it can be begun from the conversation.</summary>
+        bool AtTheirs(Resident r) => ((planet.AtHome ? houses.At(player.at, Before) : null) ?? colony.At(player.at, Before)) == r && (NextPiece(r, DateTime.UtcNow) != null || JobAt(r, DateTime.UtcNow) != null);
+        void Starts_(Resident r)
+        {
+            Promise(r);
+            StopTalking();
+            Help(r);
+        }
+
         void AskIn(Resident r, Personality mind)
         {
-            if (!Willing(r)) { AboutHome(speech.Say("room.no", r, mind)); ui.Gain($"Help {Speech.Name(r.look.callsign)} with their house first", false); return; }
+            if (!Willing(r))
+            {
+                Chat(speech.Say("room.no", r, mind), new List<(string, Action)>
+                {
+                    ("I\u2019ll help you with your house. Promise.", () => { Promise(r); AskIn(r, mind); }),
+                    ("Never mind. I\u2019ve changed my mind.", () => AboutHome(speech.Say("room.never", r, mind)))
+                });
+                return;
+            }
             var house = lodging.Room();
             if (house == null)
             {
@@ -199,7 +225,7 @@ namespace Nostravector
             Housed_(r);
             contacts = null;
             Snapshot();
-            AboutHome(speech.Say("room.yes", r, mind));
+            AboutHome(speech.Say(Won(r) ? "room.changed" : "room.yes", r, mind));
             tidings.Enqueue(("YOU HAVE A ROOMMATE", Speech.Name(r.look.callsign)));
             if (lodging.All.Count == 1) Deed(3, $"Took {Speech.Name(r.look.callsign)} in");
         }

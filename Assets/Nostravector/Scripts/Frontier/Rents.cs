@@ -276,7 +276,7 @@ namespace Nostravector
         {
             var m = lodging.Of(r);
             choices.Add(("How do you like living with me?", () => { AboutHome(speech.Say(m.home ? "home.life" : "room.life", r, mind)); ui.Gain(Feels(m), m.kind >= 0); }));
-            choices.Add(("I need the room back.", () => AskOut(r, mind)));
+            choices.Add(("I\u2019ve changed my mind. I need the room back.", () => AskOut(r, mind)));
         }
 
         /// <summary>The same for a tenant.</summary>

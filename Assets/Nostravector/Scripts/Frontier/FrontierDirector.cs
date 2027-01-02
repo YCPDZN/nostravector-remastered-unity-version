@@ -320,6 +320,7 @@ namespace Nostravector
                 choices.Add(("Tell me about yourself.", () => Offer(speech.Introduce(r, mind))));
                 choices.Add(("What is this place like?", () => Offer(speech.About(planet.AtHome && UnityEngine.Random.value < 0.6f ? "place.antarctica" : "place.any", r, mind))));
                 choices.Add(("Who are your friends?", () => Offer(OfFriends(r, mind))));
+                if (AtTheirs(r)) choices.Add(("Let\u2019s work on your house.", () => Starts_(r)));
                 choices.Add(("Where do you live?", () => AboutHome(OfHouse(r, mind))));
                 if (Quarters.Offered(save) && !Ours.IsRecruit(r.id)) choices.Add(Quarters.Stays(save, r) && !Follows(r) ? ("You can go home now.", () => SendHome(r, mind)) : ("Stay on the ship for now.", () => KeepAboard(r, mind)));
                 choices.Add(("Where have you been?", () => Offer(OfTravels(r, mind))));

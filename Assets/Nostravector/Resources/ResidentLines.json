@@ -1769,6 +1769,40 @@
    ]
   },
   {
+   "key": "room.changed.base",
+   "lines": [
+    "You’d do that for me? All right, I’ve changed my mind. I’m moving in!",
+    "A promise is a promise. I’ll get my bag, roommate.",
+    "Well, if you put it like that… I’ve changed my mind. Which bed is mine?"
+   ]
+  },
+  {
+   "key": "room.changed.hero",
+   "lines": [
+    "That’s all I wanted to hear, {player}. I’ve changed my mind. I’d love to."
+   ]
+  },
+  {
+   "key": "room.changed.villain",
+   "lines": [
+    "Fine. I’ve changed my mind. Don’t make me change it back.",
+    "You promised. I’ll remember that. I’ll take the good bed."
+   ]
+  },
+  {
+   "key": "room.never.base",
+   "lines": [
+    "Fair enough. The offer with the hammer stands.",
+    "No hard feelings. Ask me again some time."
+   ]
+  },
+  {
+   "key": "room.never.villain",
+   "lines": [
+    "Good. That saves us both the trouble."
+   ]
+  },
+  {
    "key": "room.where.base",
    "lines": [
     "I’d like that, but where would I sleep? You’d need a proper room and another bed.",

@@ -50,6 +50,8 @@ namespace Nostravector
         public int helped, jobs;
         /// <summary>The last stretch of time in which the player did one. See Homes.cs.</summary>
         public long jobAt;
+        /// <summary>The player has said that they will help with the house. That is enough to become roommates.</summary>
+        public bool promised;
     }
 
     /// <summary>

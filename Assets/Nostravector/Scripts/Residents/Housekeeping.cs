@@ -30,6 +30,8 @@ namespace Nostravector
         /// <summary>Minutes until there is something else to do at a house, and metres within which it can be done.</summary>
         public const double JobEvery = 20;
         public const float AtHouse = 7.5f;
+        /// <summary>The same in a conversation: whoever lives there stands before the door, and the player before them.</summary>
+        public const float Before = AtHouse + 4f;
 
         public static long JobSlot(DateTime utc) => (long)(utc.Ticks / (double)TimeSpan.TicksPerMinute / JobEvery);
 
@@ -48,7 +50,10 @@ namespace Nostravector
         public static string Article(string thing) => $"{("aeiou".IndexOf(char.ToLowerInvariant(thing[0])) >= 0 ? "an" : "a")} {thing.ToLowerInvariant()}".Replace("a stairs", "the stairs");
 
         /// <summary>Most of them are glad of the company. The others want to see first what kind of neighbour they would get.</summary>
-        public static bool Willing(Resident r) => Nature.Has(r, "loyal") || Nature.Has(r, "homeless") || r.helped + r.jobs > 0 || Residents.Hash(r.id + "|roommate") < (r.alignment == Alignment.Villain ? 0.45f : 0.75f);
+        public static bool Willing(Resident r) => r.promised || Takes(r);
+        /// <summary>They said no at first, and the promise to help them has changed their mind.</summary>
+        public static bool Won(Resident r) => r.promised && !Takes(r);
+        static bool Takes(Resident r) => Nature.Has(r, "loyal") || Nature.Has(r, "homeless") || r.helped + r.jobs > 0 || Residents.Hash(r.id + "|roommate") < (r.alignment == Alignment.Villain ? 0.45f : 0.75f);
 
         public static readonly string[] Winds = { "north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west" };
 

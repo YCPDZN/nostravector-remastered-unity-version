@@ -316,6 +316,7 @@ namespace Nostravector
             }
             OfNature(choices, r, mind);
             if (StayChoice() is (string, Action) stay) choices.Add(stay);
+            if (!(r is Stranger) && AtTheirs(r)) choices.Add(("Let\u2019s work on your house.", () => Starts_(r)));
             if (HomeChoice(known) is (string, Action) home) choices.Add(home);
             if (known?.post == null && Town_(r.id) == null && GuildChoice() is (string, Action) join) choices.Add(join);
             choices.Add((Style.Ask(save.belongings, Style.Of(r, mind)), Challenge));
