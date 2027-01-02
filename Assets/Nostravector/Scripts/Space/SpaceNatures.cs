@@ -124,8 +124,9 @@ namespace Nostravector
                 }
             };
             crowd.Party = revels.At;
-            // A storm outside is no reason to stop, but nobody goes out in it
-            crowd.Rover = (p, within) => haunt?.town != null && doing == Doing.Ashore && !Braving ? haunt.town.NearestRover(p, within) : null;
+            crowd.Rover = (p, within) => haunt?.town != null && doing == Doing.Ashore ? haunt.town.NearestRover(p, within) : null;
+            // A storm outside is no reason to stop. Those who are turnt up go out into it, and nobody else does
+            crowd.Storm = () => doing != Doing.Ashore || !Braving ? null : storm.kind.dire ? "singularity" : stormOn.world.storm == "ember" ? "firestorm" : "tempest";
         }
 
         void ShowMoves()

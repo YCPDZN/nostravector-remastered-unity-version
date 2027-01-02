@@ -23,6 +23,7 @@ namespace Nostravector
             public (Vector3 at, float yaw)? seat;   // for Sit: in the scene. Null for somebody who stands by the fire
             public Vector2 leg;                     // where to walk first, when a wall is in the way
             public float legAt;
+            public float crowded;                   // how long they have been almost there, with somebody in the way
             public Rover rover;                     // for Roof: whose
             public float side;                      // the side they get up and down on
             public int trick;                       // for Trick: PrologueActor.Trick
@@ -50,6 +51,8 @@ namespace Nostravector
         public float roam;
         /// <summary>The crowd they are in. Two of them can be in different ones.</summary>
         public ResidentCrowd crowd;
+        /// <summary>When they run out into the storm that has just begun. 0 for not at all.</summary>
+        public float storms;
         /// <summary>When they last asked somebody famous for something.</summary>
         public float signed = -999f;
         /// <summary>The men she has fallen for since she came.</summary>
@@ -127,6 +130,8 @@ namespace Nostravector
         public Func<Vector3, bool> Party;
         /// <summary>The nearest rover of the player's within so many metres. In the scene.</summary>
         public Func<Vector3, float, Rover> Rover;
+        /// <summary>A storm that nobody in their right mind goes out into: "tempest", "firestorm" or "singularity", as NatureLines.json has words for it. Null for none.</summary>
+        public Func<string> Storm;
         /// <summary>They have asked for it.</summary>
         public Action<ResidentAgent> Asked;
         /// <summary>Where the crowd's own middle lies in the scene.</summary>
@@ -515,6 +520,7 @@ namespace Nostravector
                 }
             }
             if (Parties(a)) { Rave(a, true); return; }
+            if (storm != null && Turnt(a) && !scattered) { Outside(a, false); return; }
             if (mind.Is("turnt") && !scattered && Random.value < 0.3f || mind.Is("turnt") && scattered && Random.value < 0.15f) { Rave(a, false); return; }
             bool villain = a.who.alignment == Alignment.Villain, near = !Ring.HasValue && (a.at - Player).magnitude < 20f
                 && Around.All(o => o.task == null || (o.task.doing != ResidentAgent.Doing.Visit && o.task.doing != ResidentAgent.Doing.Follow)); // one at a time
@@ -575,13 +581,14 @@ namespace Nostravector
         /// <summary>Everybody at a party dances. Whoever is turnt up does what nobody asked for as well, and needs no party for it.</summary>
         void Rave(ResidentAgent a, bool party)
         {
+            if (storm != null && Turnt(a)) { Outside(a, false); return; }
             bool turnt = Turnt(a), crowded = Around.Exists(o => o.task?.kind == Host || o.task?.doing == ResidentAgent.Doing.Follow);
             var top = turnt ? Top(a) : null;
             var other = turnt && party ? Around.Where(o => o != a && o != Listener && o.Free && o.rover == null && o.sat <= 0f && !Fights(o) && (o.at - a.at).magnitude < 6f).OrderBy(_ => Random.value).FirstOrDefault() : null;
             var options = new (string what, float weight)[]
             {
                 ("dance", 5f), ("cheer", 1.2f), ("rest", turnt ? 0.2f : 1.4f), ("trick", turnt ? 3.4f : 0f), (Low, turnt ? 1f : 0f), ("roof", top != null ? 3.6f : 0f),
-                (Host, party && !crowded && !Ring.HasValue && (a.at - Player).magnitude < 14f ? 1.2f : 0f), ("party", other != null ? 1.6f : 0f)
+                (Host, party && !crowded && !Ring.HasValue && (storm == null || Room?.Invoke(Stand(Player)) == true) && (a.at - Player).magnitude < 14f ? 1.2f : 0f), ("party", other != null ? 1.6f : 0f)
             };
             float r = Random.value * options.Sum(o => o.weight);
             string pick = "dance";
@@ -604,6 +611,63 @@ namespace Nostravector
                     break;
             }
             if (turnt && Random.value < 0.4f && Around.Count(o => o.saying != null) < 2) Speak(a, speech.Own("rave", a.who, a.mind));
+        }
+
+        // ------------------------------------------------------------ and in a storm
+
+        string storm;
+        float missedAt = -99f;
+
+        /// <summary>A storm is their favourite song. They drop what they are doing and run out into it, one after the other; everybody else stays where they are.</summary>
+        void Brews()
+        {
+            string now = Storm?.Invoke();
+            if (now == storm) return;
+            bool begins = storm == null;
+            storm = now;
+            foreach (var a in Around) a.storms = storm == null ? 0f : begins && Turnt(a) && !scattered ? clock + Random.Range(0.3f, 3f) : a.storms;
+        }
+
+        /// <summary>Out there: on top of a rover if one is free, and round it if not.</summary>
+        void Outside(ResidentAgent a, bool first)
+        {
+            if (Top(a) is Rover top && (first || Random.value < 0.75f)) Onto(a, top);
+            else
+            {
+                Vector2? to = first || Random.value < 0.5f || Room?.Invoke(Stand(a.at)) == true ? Yard(a) : null;
+                float what = Random.value;
+                var task = what < 0.35f ? Trick(a, to) : what < 0.5f ? Go(a, ResidentAgent.Doing.Cheer, Random.Range(2f, 3.5f), to) : Go(a, ResidentAgent.Doing.Dance, Random.Range(6f, 11f), to);
+                if (what > 0.65f) task.kind = Low;
+                task.run = true;
+            }
+            if (first || Random.value < 0.4f && Around.Count(o => o.saying != null) < 2) Speak(a, speech.Own(storm, a.who, a.mind));
+        }
+
+        /// <summary>A spot under the open sky: round the nearest rover, or else before the house.</summary>
+        Vector2? Yard(ResidentAgent a)
+        {
+            var rover = Rover?.Invoke(Stand(a.at), Worth);
+            bool round = rover != null && !rover.Driven;
+            var middle = round ? Flat(rover.at) - Origin : a.centre;
+            for (int i = 0; i < 16; i++)
+            {
+                float angle = Random.Range(0f, Mathf.PI * 2f);
+                var p = middle + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * (round ? Random.Range(3.2f, 5.5f) : Random.Range(6f, 11f));
+                var at = Stand(p);
+                if (Room?.Invoke(at) == true || (p - Player).magnitude < 1.2f || Around.Exists(o => o != a && ((o.at - p).magnitude < 1.3f || o.task?.to is Vector2 q && (q - p).magnitude < 1.3f))) continue;
+                if (Solid == null || (Flat(Solid(at)) - Flat(at)).magnitude < 0.3f) return p;
+            }
+            return null;
+        }
+
+        /// <summary>Something fell out of the sky right beside them. In the scene.</summary>
+        public void Missed(Vector3 at)
+        {
+            if (clock - missedAt < 7f) return;
+            var near = Around.Where(a => Turnt(a) && a.saying == null && a != Listener && (Flat(a.actor.ground) - Flat(at)).magnitude < 9f && Room?.Invoke(a.actor.ground) != true).OrderBy(a => (a.actor.ground - at).sqrMagnitude).FirstOrDefault();
+            if (near == null) return;
+            missedAt = clock;
+            Speak(near, speech.Own("missed", near.who, near.mind));
         }
 
         ResidentAgent.Task Trick(ResidentAgent a, Vector2? to)
@@ -636,7 +700,7 @@ namespace Nostravector
         void Onto(ResidentAgent a, Rover rover)
         {
             float side = Side(rover, a) ?? 1f;
-            var task = Go(a, ResidentAgent.Doing.Roof, Random.Range(13f, 22f), Flat(rover.Beside(side)) - Origin);
+            var task = Go(a, ResidentAgent.Doing.Roof, storm != null ? Random.Range(22f, 38f) : Random.Range(13f, 22f), Flat(rover.Beside(side)) - Origin);
             task.rover = rover;
             task.side = side;
             task.run = true;
@@ -653,7 +717,7 @@ namespace Nostravector
         void Begins(ResidentAgent a, ResidentAgent.Task task)
         {
             if (task.doing == ResidentAgent.Doing.Trick && !a.actor.Trick(task.trick)) task.doing = ResidentAgent.Doing.Cheer;
-            if (task.doing == ResidentAgent.Doing.Roof) Speak(a, speech.Own("roof", a.who, a.mind));
+            if (task.doing == ResidentAgent.Doing.Roof) Speak(a, speech.Own(storm != null && Random.value < 0.6f ? storm : "roof", a.who, a.mind));
         }
 
         /// <summary>On top of a rover, or on the way up or down. They get down beside it, wherever it is by then.</summary>
@@ -950,12 +1014,14 @@ namespace Nostravector
                     if (Around.Contains(who) && who != Listener) Speak(who, text);
                 }
 
+            Brews();
             for (int i = Around.Count - 1; i >= 0; i--)
             {
                 var a = Around[i];
                 if (a.sayingFor > 0f && (a.sayingFor -= dt) <= 0f) a.saying = null;
                 if (Led != null && a != Listener && !Fights(a) && a.task?.doing != ResidentAgent.Doing.Leave && Led(a, dt)) { Part(a); a.task = null; Ready(a.actor, dt); continue; }
                 if (escort) KeepUp(a);
+                if (a.storms > 0f && clock >= a.storms && (a.Free || a.task.doing == ResidentAgent.Doing.Trick && a.task.waited == 0f) && a.sat <= 0f && !a.actor.Tricks && a != Listener && !Ring.HasValue && !Homeward(a)) { a.storms = 0f; Outside(a, true); }
                 if (a.task == null) { if (Ring.HasValue) Go(a, ResidentAgent.Doing.Idle, 4f, null); else Choose(a); }
                 if (Act(a, dt)) continue;
                 Around.RemoveAt(i);
@@ -1011,6 +1077,8 @@ namespace Nostravector
             float left = to.HasValue ? (to.Value - a.at).magnitude : 0f;
             // Once there, they only set off again if the player has really moved on.
             bool going = left > (a.pace > 0.1f ? stop : stop + 0.6f);
+            // Somebody else stands right there, and keeps standing there: here will do
+            if (going && left < 1.3f && (task.doing is ResidentAgent.Doing.Dance or ResidentAgent.Doing.Cheer or ResidentAgent.Doing.Idle or ResidentAgent.Doing.Trick) && task.with == null && (task.crowded += dt) > 1.2f) { task.to = null; going = false; }
             bool leads = task.kind == "lead";
             float behind = leads ? (a.at - Player).magnitude : 0f;
             if (behind > GivenUp) { a.task = null; return true; }

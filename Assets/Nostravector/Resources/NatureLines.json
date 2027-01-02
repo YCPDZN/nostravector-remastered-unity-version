@@ -1692,6 +1692,49 @@
    ]
   },
   {
+   "key": "tempest.turnt",
+   "lines": [
+    "STORM! STORM! EVERYBODY OUTSIDE!",
+    "The sky’s got a bass drop! Did you hear that?",
+    "It’s only weather! Weather LOVES me!",
+    "Free wind machine! Look at my hair!",
+    "This is not a storm, this is a light show!",
+    "You’re all hiding? From THIS? This is my song!"
+   ]
+  },
+  {
+   "key": "firestorm.turnt",
+   "lines": [
+    "IT’S RAINING FIRE! THIS IS MY SONG!",
+    "Who ordered the sparks? I love the sparks!",
+    "It’s getting hot out here! No, really! It is!",
+    "Everything’s on fire and I have never looked better!",
+    "Dance floor’s lit! The whole planet’s lit!"
+   ]
+  },
+  {
+   "key": "singularity.turnt",
+   "lines": [
+    "IT’S RAINING ROCKS! THIS IS MY SONG!",
+    "Hey, black hole! Are you watching? WATCH THIS!",
+    "The sky is falling and I am NOT coming in!",
+    "Carax knows how to PARTY!",
+    "Gravity’s drunk! I’m drunk! Everybody’s drunk!",
+    "Extreme hazard? That’s what they call ME!",
+    "If I go, I go out dancing!"
+   ]
+  },
+  {
+   "key": "missed.turnt",
+   "lines": [
+    "MISSED ME!",
+    "Was that for me? Do it again!",
+    "Ooh, fireworks!",
+    "Rude! I was dancing there!",
+    "Is that all you’ve got, sky?"
+   ]
+  },
+  {
    "key": "moves.turnt",
    "lines": [
     "Finally! Stand back. Further. I’ve hurt people.",

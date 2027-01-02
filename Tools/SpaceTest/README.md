@@ -9,7 +9,7 @@ In this folder, with .NET 8:
 - `python3 shaders.py <Editor/Data>` compiles every pass of the space shaders with Unity's own compiler against the real URP library. The folder comes
   out of `https://download.unity3d.com/download_unity/b22767f04f04/LinuxEditorInstaller/Unity.tar.xz`; its `Managed/UnityEngine` also serves to compile the C#.
 
-`turnt [moves|who|party|ride|poses <file>]`: the party in the player's house: how they move, who is turnt up, what goes on there, and a ride on the roof of a rover. `moves.py` draws the poses.
+`turnt [moves|who|party|ride|storm [carax]|poses <file>]`: the party in the player's house: how they move, who is turnt up, what goes on there, a ride on the roof of a rover, and what they do in a storm. `moves.py` draws the poses.
 
 `nature [words|lines|crowd|talk|idol|hoe]`: what residents are (rude, homeless, a police officer, ...): what makes them so, what they say, what they do to each other, alms and rehab, and the autograph. `lodge` takes a homeless one in.
 

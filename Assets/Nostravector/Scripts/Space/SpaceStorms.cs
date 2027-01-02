@@ -260,6 +260,7 @@ namespace Nostravector
             Sound(blast, hull ? 0.35f : Mathf.Clamp(0.8f - far / 45f, 0.15f, 0.8f), 1.15f);
             jolted = Mathf.Max(jolted, Mathf.Clamp(0.8f - far / 30f, 0.10f, 0.8f));
             flash = Mathf.Max(flash, 0.6f - far / 40f);
+            crowd.Missed(at);
             if (hull || safe || far > RockReach || height > 3f) return;
             // The nearer, the worse. What the suit cannot take goes through to them
             float hard = 1f - far / RockReach, much = Difficulties.Exposure(10f + 34f * hard) * (1f - 0.5f * save.belongings.Warmth);
