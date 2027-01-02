@@ -18,7 +18,7 @@ namespace Nostravector
             public Vector2? to;
             public bool run;
             public ResidentAgent with;
-            public string kind;                     // for Together: chat, spar, dance, race, walk, argue
+            public string kind;                     // for Together: chat, spar, dance, race, walk, argue, and the scenes of Nature.cs
             public Vector2? face;                   // for Work: what they work on, and for Sit: the fire
             public (Vector3 at, float yaw)? seat;   // for Sit: in the scene. Null for somebody who stands by the fire
             public Vector2 leg;                     // where to walk first, when a wall is in the way
@@ -42,6 +42,10 @@ namespace Nostravector
         /// <summary>What they stay around, and how far they stray from it.</summary>
         public Vector2 centre;
         public float roam;
+        /// <summary>The crowd they are in. Two of them can be in different ones.</summary>
+        public ResidentCrowd crowd;
+        /// <summary>When they last asked somebody famous for something.</summary>
+        public float signed = -999f;
 
         public bool Free => task == null || (task.with == null && task.doing <= Doing.Dance);
     }
@@ -107,6 +111,10 @@ namespace Nostravector
         public Func<Vector2> Landing;
         /// <summary>What somebody says before they go, if it is not the usual.</summary>
         public Func<ResidentAgent, string> Farewell;
+        /// <summary>Somebody whom the Prime Secretary's Chosen want an autograph from: where they stand, in the scene. Null while they are not here.</summary>
+        public Func<Vector3?> Idol;
+        /// <summary>They have asked for it.</summary>
+        public Action<ResidentAgent> Asked;
         /// <summary>Where the crowd's own middle lies in the scene.</summary>
         public Vector2 Origin { get; private set; }
 
@@ -234,13 +242,14 @@ namespace Nostravector
             float angle = Residents.Hash(r.id + "|spot" + now.Minute) * Mathf.PI * 2f;
             var agent = new ResidentAgent
             {
-                who = r, mind = new Personality(r), centre = centre, roam = roam, level = Residents.Level(r, now),
+                who = r, mind = new Personality(r), crowd = this, centre = centre, roam = roam, level = Residents.Level(r, now),
                 actor = PrologueActor.Cast(Speech.Name(r.look.callsign), r.look, catalog, transform),
                 at = centre + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * (roam < 6f ? roam * 0.7f : walksIn ? Edge : 4f + 8f * Residents.Hash(r.id + "|far")),
                 yaw = Random.Range(0f, 360f)
             };
             if (r.worn != null && r.worn.Exists(w => !string.IsNullOrEmpty(w))) Armoury.Dress(agent.actor, r.look, catalog, r.worn);
             if (r is not Stranger { local: not null }) agent.actor.Wield(Arms.For(r, agent.mind, agent.level));
+            if (agent.mind.Is("drunk")) agent.actor.Bottle(true);
             Dressed?.Invoke(agent);
             if (Room != null && roam < 3f && Room(Stand(centre))) agent.at = Spot(agent, centre, roam);
             else if (scattered) Land(agent);
@@ -402,6 +411,15 @@ namespace Nostravector
             Beamed?.Invoke(a, true);
         }
 
+        /// <summary>What somebody is has changed, and whoever stands here with that name has to know it.</summary>
+        public void Changed(Resident r)
+        {
+            if (!(Around.Find(o => o.who.id == r.id) is ResidentAgent a)) return;
+            a.mind = new Personality(a.who);
+            a.actor.Bottle(a.mind.Is("drunk"));
+            a.actor.sway = 0f;
+        }
+
         /// <summary>Somewhere free close to the player, or in their own patch.</summary>
         void Land(ResidentAgent a)
         {
@@ -440,19 +458,34 @@ namespace Nostravector
                 return;
             }
             var mind = a.mind;
+            if (mind.Is("chosen") && clock - a.signed > 150f && !Ring.HasValue && Idol?.Invoke() is Vector3 idol)
+            {
+                var there = new Vector2(idol.x, idol.z) - Origin;
+                var back = a.at - there;
+                if (back.magnitude < 20f)
+                {
+                    a.signed = clock;
+                    var ask = Go(a, ResidentAgent.Doing.Greet, 5f, there + (back.sqrMagnitude > 0.01f ? back.normalized : Vector2.up) * 1.5f);
+                    ask.kind = Autograph;
+                    ask.face = there;
+                    ask.run = true;
+                    return;
+                }
+            }
             bool villain = a.who.alignment == Alignment.Villain, near = !Ring.HasValue && (a.at - Player).magnitude < 20f
                 && Around.All(o => o.task == null || (o.task.doing != ResidentAgent.Doing.Visit && o.task.doing != ResidentAgent.Doing.Follow)); // one at a time
             var fire = a.who is Stranger ? null : Fire?.Invoke(Stand(a.centre));
-            float friendly = mind.Is("shy") ? 0.35f : mind.Is("kind") || mind.Is("charming") || mind.Is("loyal") ? 1.7f : 1f;
+            float friendly = mind.Is("shy") ? 0.35f : mind.Is("kind") || mind.Is("charming") || mind.Is("loyal") || mind.Is("homeless") || mind.Is("chosen") ? 1.7f : mind.Is("drunk") ? 1.4f : 1f;
+            bool easy = mind.Is("lazy") || mind.Is("calm") || mind.Is("laidback");
             var options = new (ResidentAgent.Doing doing, float weight)[]
             {
-                (ResidentAgent.Doing.Wander, mind.Loves("exploring") || mind.Loves("flying") ? 5.4f : 3f),
-                (ResidentAgent.Doing.Idle, mind.Is("lazy") || mind.Is("calm") ? 3.3f : 1.5f),
-                (ResidentAgent.Doing.Mine, !digs ? 0f : mind.Loves("mining") ? 4f : 1.6f),
-                (ResidentAgent.Doing.Greet, 0.5f), (ResidentAgent.Doing.Cheer, 0.4f), (ResidentAgent.Doing.Dance, (mind.Loves("dancing") ? 1.6f : 0.5f) * (scattered ? 0.35f : 1f)),
+                (ResidentAgent.Doing.Wander, mind.Loves("exploring") || mind.Loves("flying") || mind.Is("police") ? 5.4f : 3f),
+                (ResidentAgent.Doing.Idle, easy || mind.Is("drunk") || mind.Is("rich") ? 3.3f : 1.5f),
+                (ResidentAgent.Doing.Mine, !digs || mind.Is("rich") || mind.Is("drunk") || mind.Is("politician") ? 0f : mind.Loves("mining") ? 4f : 1.6f),
+                (ResidentAgent.Doing.Greet, 0.5f), (ResidentAgent.Doing.Cheer, 0.4f), (ResidentAgent.Doing.Dance, (mind.Loves("dancing") || mind.Is("drunk") ? 1.6f : 0.5f) * (scattered ? 0.35f : 1f)),
                 (ResidentAgent.Doing.Visit, near ? friendly * (villain ? 1.6f : 1.2f) * (scattered ? 0.3f : 1f) : 0f),
-                (ResidentAgent.Doing.Follow, near && !villain ? friendly * (scattered ? 0.15f : 0.5f) : 0f),
-                (ResidentAgent.Doing.Sit, fire == null ? 0f : mind.Is("lazy") || mind.Is("calm") || mind.Is("kind") || mind.Is("charming") ? 9f : mind.Is("shy") ? 3f : 6f)
+                (ResidentAgent.Doing.Follow, near && !villain && !mind.Is("rude") ? friendly * (mind.Is("loyal") ? 2f : 1f) * (scattered ? 0.15f : 0.5f) : 0f),
+                (ResidentAgent.Doing.Sit, fire == null ? 0f : easy || mind.Is("homeless") || mind.Is("kind") || mind.Is("charming") ? 9f : mind.Is("shy") ? 3f : 6f)
             };
             float r = Random.value * options.Sum(o => o.weight);
             var pick = options[0].doing;
@@ -462,7 +495,7 @@ namespace Nostravector
             {
                 case ResidentAgent.Doing.Wander:
                     Go(a, pick, Random.Range(0.5f, 2f), Spot(a, a.centre, a.roam)).run = Random.value < 0.18f;
-                    if (Random.value < 0.35f) Mutter(a);
+                    if (Random.value < (Nature.Obsessed(mind) ? 0.7f : 0.35f)) Mutter(a);
                     break;
                 case ResidentAgent.Doing.Mine:
                     Go(a, pick, Random.Range(5f, 9f), Spot(a, a.at, 7f));
@@ -548,6 +581,8 @@ namespace Nostravector
                 }
                 return;
             }
+            // What somebody is comes before what they might like to do. It can be with somebody of the other crowd as well.
+            if (Random.value < 0.75f && Plot(free)) return;
             foreach (var a in free)
                 foreach (var b in free)
                 {
@@ -556,6 +591,80 @@ namespace Nostravector
                     return;
                 }
         }
+
+        // ------------------------------------------------------------ what comes of what they are
+
+        /// <summary>What a task is called that takes somebody to their idol, and how far apart two of them may be for a scene.</summary>
+        const string Autograph = "autograph";
+        const float Earshot = 18f;
+
+        /// <summary>Where somebody of any crowd is, as this one counts.</summary>
+        Vector2 Seen(ResidentAgent o) => o.crowd == this || o.crowd == null ? o.at : o.at + o.crowd.Origin - Origin;
+        /// <summary>People behind a counter, and those with a part in the story, are left out of it.</summary>
+        static bool Loose(ResidentAgent a) => a.Free && a.sat <= 0f && a.roam >= 5f && a.who is not Stranger { local: not null } && a.crowd != null && !a.crowd.escort && a.crowd.Chore == null && a.crowd.Listener != a && a.crowd.Post?.Invoke(a) == null;
+
+        bool Plot(List<ResidentAgent> free)
+        {
+            var near = free.Concat(Others != null && Others.isActiveAndEnabled && !Others.Ring.HasValue ? Others.Around.Where(o => o.Free && o.roam >= 5f) : Enumerable.Empty<ResidentAgent>()).Where(Loose).ToList();
+            var options = new List<(ResidentAgent a, ResidentAgent b, string scene, float want)>();
+            foreach (var a in near)
+                foreach (var b in near)
+                {
+                    // One of the two is from here. Two of the others are their own business
+                    if (a == b || a.mind.natures.Length == 0 || a.crowd != this && b.crowd != this || (Seen(a) - Seen(b)).magnitude > Earshot) continue;
+                    foreach (var (scene, want) in Nature.Between(a.who, a.mind, b.who, b.mind)) if (Nature.Plays(scene)) options.Add((a, b, scene, want));
+                }
+            if (options.Count == 0) return false;
+            float r = Random.value * options.Sum(o => o.want);
+            foreach (var o in options) if ((r -= o.want) <= 0f) return Stage(o.a, o.b, o.scene);
+            return false;
+        }
+
+        /// <summary>The two of them walk up to each other, and the first of them begins.</summary>
+        bool Stage(ResidentAgent a, ResidentAgent b, string scene)
+        {
+            if (!(speech.Scene(scene, a.who, a.mind, b.who, b.mind) is (string first, string second))) return false;
+            bool blows = Nature.Blows(scene);
+            Vector2 from = Seen(a), to = Seen(b), way = (to - from).sqrMagnitude > 0.01f ? (to - from).normalized : Vector2.up;
+            // Whoever wants something goes to the other. Those who fight meet in the middle
+            var middle = blows ? (from + to) * 0.5f : to;
+            float gap = blows ? 0.80f : 0.65f;
+            void Join(ResidentAgent me, ResidentAgent other, Vector2 at)
+            {
+                var spot = at + Origin - me.crowd.Origin;
+                var task = me.crowd.Go(me, ResidentAgent.Doing.Together, blows ? 7.5f : 5.5f, spot);
+                task.with = other;
+                task.kind = scene;
+                task.run = scene is "crime" or "arrest" or "fight";
+            }
+            Join(a, b, blows ? middle - way * gap : middle - way * gap * 2f);
+            Join(b, a, blows ? middle + way * gap : middle);
+            float walk = Mathf.Min((to - from).magnitude / (Nature.Blows(scene) ? RunSpeed * 2f : a.task.run ? RunSpeed : WalkSpeed), 9f);
+            Later(a, Mathf.Max(0.1f, walk - 1f), first);
+            Later(b, Mathf.Max(0.1f, walk - 1f) + Random.Range(2.2f, 3f), second);
+            return true;
+        }
+        static void Later(ResidentAgent a, float after, string text) => a.crowd.replies.Add((a.crowd.clock + after, a, text));
+
+        /// <summary>A scene is over, and something may come of it.</summary>
+        void Aftermath(ResidentAgent a, ResidentAgent b, string scene)
+        {
+            if (scene == "crime")
+            {
+                // An officer who was near enough has seen it
+                var law = Around.Concat(Others != null ? Others.Around : Enumerable.Empty<ResidentAgent>()).Where(o => o != a && o != b && o.mind.Is("police") && Loose(o) && (Seen(o) - Seen(a)).magnitude < 30f).OrderBy(o => (Seen(o) - Seen(a)).sqrMagnitude).FirstOrDefault();
+                if (!Loose(a)) return;
+                if (law == null || !Stage(law, a, "arrest")) a.crowd.Flee(a);
+            }
+            else if (scene is "arrest" or "cops")
+            {
+                var thief = a.mind.Is("hood") ? a : b;
+                var law = thief == a ? b : a;
+                if (!Loose(thief)) return;
+                if (Random.value < 0.4f && Loose(law)) Stage(thief, law, "fight"); else thief.crowd.Flee(thief);
+            }
+        }
+        void Flee(ResidentAgent a) => Go(a, ResidentAgent.Doing.Wander, 2f, Spot(a, a.centre, a.roam)).run = true;
 
         void Pair(ResidentAgent a, ResidentAgent b)
         {
@@ -594,7 +703,11 @@ namespace Nostravector
             a.task = null;
             if (other.task?.with == a) other.task = null;
             replies.RemoveAll(r => r.who == a || r.who == other);
-            if (!finished || (kind != "spar" && kind != "race")) return;
+            if (other.crowd != this && other.crowd != null) other.crowd.replies.RemoveAll(r => r.who == other);
+            if (!finished) return;
+            if (kind == "fight" && speech.Scene("fightEnd", a.who, a.mind, other.who, other.mind) is (string last, string answer)) { Speak(a, last); Later(other, 1.8f, answer); return; }
+            if (Nature.Plays(kind)) { Aftermath(a, other, kind); return; }
+            if (kind != "spar" && kind != "race") return;
             var (first, second) = speech.Exchanged(kind + "End", a.who, a.mind, other.who, other.mind);
             Speak(a, first);
             replies.Add((clock + 1.8f, other, second));
@@ -690,7 +803,8 @@ namespace Nostravector
             // Once there, they only set off again if the player has really moved on.
             bool going = left > (a.pace > 0.1f ? stop : stop + 0.6f);
             bool run = task.run || (toPlayer && left > 8f);
-            float speed = going ? (run ? RunSpeed : a.mind.Is("lazy") ? WalkSpeed * 0.8f : WalkSpeed) : 0f;
+            bool drunk = a.mind.Is("drunk");
+            float speed = going ? (drunk ? WalkSpeed * (run ? 0.95f : 0.55f) : run ? RunSpeed : a.mind.Is("lazy") || a.mind.Is("laidback") ? WalkSpeed * 0.8f : WalkSpeed) : 0f;
             // An escort is as fast as the player, and a little faster while it has some way to make up.
             if (escort && going && task.doing == ResidentAgent.Doing.Follow) speed = Mathf.Clamp(Mathf.Max(hurry, left > stop + 2.5f ? RunSpeed : WalkSpeed) * (left > stop + 1.5f ? 1.3f : 1f), WalkSpeed, Swiftest);
             // Nobody walks off before they have got up.
@@ -712,6 +826,8 @@ namespace Nostravector
                     var leg = task.leg - a.at;
                     if (leg.sqrMagnitude > 0.01f) way = leg.normalized;
                 }
+                // The ground does not hold still for them
+                if (drunk && !escort && left > 1.2f) { float weave = Mathf.Sin(clock * 1.15f + Residents.Hash(a.who.id) * 6f) * 32f * Mathf.Deg2Rad; way = new Vector2(way.x * Mathf.Cos(weave) - way.y * Mathf.Sin(weave), way.x * Mathf.Sin(weave) + way.y * Mathf.Cos(weave)); }
                 Face(a, way, dt, 220f);
                 var was = a.at;
                 float step = Mathf.Min(left, a.pace * dt);
@@ -727,10 +843,11 @@ namespace Nostravector
             else
             {
                 if (task.waited == 0f && task.doing == ResidentAgent.Doing.Visit) Speak(a, speech.Say("toPlayer", a.who, a.mind));
+                if (task.waited == 0f && task.kind == Autograph) { Speak(a, speech.Own("autograph", a.who, a.mind)); Asked?.Invoke(a); }
                 task.waited += dt;
-                if (toPlayer || task.doing == ResidentAgent.Doing.Listen || task.doing == ResidentAgent.Doing.Greet) Face(a, Player - a.at, dt, 240f);
+                if (toPlayer || task.doing == ResidentAgent.Doing.Listen || task.doing == ResidentAgent.Doing.Greet && task.face == null) Face(a, Player - a.at, dt, 240f);
                 else if (Ring.HasValue && task.doing == ResidentAgent.Doing.Idle) Face(a, Ring.Value - Origin - a.at, dt, 160f);
-                else if (task.with != null) Face(a, task.with.at - a.at, dt, 240f);
+                else if (task.with != null) Face(a, Seen(task.with) - a.at, dt, 240f);
                 else if (task.face.HasValue && !Sits(a)) Face(a, task.face.Value - a.at, dt, 300f);
                 if (task.doing == ResidentAgent.Doing.Sit && a.sayingFor <= 0f && Random.value < dt / 14f) Mutter(a);
             }
@@ -775,16 +892,23 @@ namespace Nostravector
             Ease(ref body.greet, there && (doing == ResidentAgent.Doing.Greet || doing == ResidentAgent.Doing.Leave && Beamed != null || (doing == ResidentAgent.Doing.Visit && a.task.waited < 1.6f)) ? 1f : 0f, 3.4f);
             Ease(ref body.cheer, there && (doing == ResidentAgent.Doing.Cheer || (kind == "race" && a.task.waited > 0f)) ? 1f : 0f, 3.4f);
             Ease(ref body.dance, there && (doing == ResidentAgent.Doing.Dance || kind == "dance") ? 1f : 0f, 2.6f);
-            float spar = there && kind == "spar" ? Mathf.Max(0f, Mathf.Sin(a.task.waited * 4.4f + (a.at.x > a.task.with.at.x ? Mathf.PI : 0f))) : 0f;
+            bool blows = there && a.task.with != null && Nature.Blows(kind);
+            float spar = blows && (Seen(a.task.with) - a.at).magnitude < 3f ? Mathf.Max(0f, Mathf.Sin(a.task.waited * (kind == "fight" ? 5.4f : 4.4f) + (a.at.x > Seen(a.task.with).x ? Mathf.PI : 0f))) : 0f;
             // Whoever is not striking keeps their guard up.
-            body.guarding = there && kind == "spar" && spar <= 0f;
-            if (body.Rigged) { if (spar > 0.9f) body.Attack(); }
+            body.guarding = blows && spar <= 0f && (kind == "spar" || Mathf.Repeat(a.task.waited, 3.1f) < 1.2f);
+            if (body.Rigged)
+            {
+                if (spar > 0.9f) body.Attack();
+                // In earnest, a blow that lands is felt
+                if (kind == "fight" && blows && body.Struck && a.task.with.task?.with == a && a.task.with.actor is PrologueActor hit && hit != null && !hit.guarding) hit.Flinch(Random.value < 0.5f ? 1f : -1f, 0.4f);
+            }
             else Ease(ref body.lunge, spar, 7f);
-            float lean = kind == "spar" && there ? 7f : a.pace > 2f ? 11f : body.kneel * 16f + (a.mind.Is("shy") ? 5f : a.mind.Is("proud") ? -3f : 2f);
+            float lean = blows ? 7f : a.pace > 2f ? 11f : body.kneel * 16f + (a.mind.Is("homeless") || a.mind.Is("addict") ? 9f : a.mind.Is("shy") || a.mind.Is("drunk") ? 5f : a.mind.Is("proud") || a.mind.Is("rich") || a.mind.Is("police") || a.mind.Is("politician") ? -3f : 2f);
             Ease(ref body.hunch, lean, 30f);
             bool speaking = a.sayingFor > 0f && there;
+            if (a.mind.Is("drunk")) body.sway = Mathf.Sin(clock * 1.9f + Residents.Hash(a.who.id) * 6f) * (going ? 7f : 4.5f) + Mathf.Sin(clock * 0.8f) * 2f;
             Ease(ref body.headPitch, body.kneel * 14f + (speaking ? Mathf.Sin(clock * 6f) * 4f : 0f), 40f);
-            Ease(ref body.headYaw, there && a.task.with == null ? Mathf.Sin(clock * 0.45f + a.yaw) * 14f : 0f, 26f);
+            Ease(ref body.headYaw, there && a.task.with == null ? a.mind.Is("addict") ? Mathf.Sin(clock * 2.3f + Mathf.Sin(clock * 0.9f) * 3f) * 18f : Mathf.Sin(clock * 0.45f + a.yaw) * 14f : 0f, a.mind.Is("addict") ? 70f : 26f);
         }
 
         void Face(ResidentAgent a, Vector2 way, float dt, float rate)

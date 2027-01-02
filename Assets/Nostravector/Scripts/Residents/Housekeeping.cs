@@ -48,7 +48,7 @@ namespace Nostravector
         public static string Article(string thing) => $"{("aeiou".IndexOf(char.ToLowerInvariant(thing[0])) >= 0 ? "an" : "a")} {thing.ToLowerInvariant()}".Replace("a stairs", "the stairs");
 
         /// <summary>Most of them are glad of the company. The others want to see first what kind of neighbour they would get.</summary>
-        public static bool Willing(Resident r) => r.helped + r.jobs > 0 || Residents.Hash(r.id + "|roommate") < (r.alignment == Alignment.Villain ? 0.45f : 0.75f);
+        public static bool Willing(Resident r) => Nature.Has(r, "loyal") || Nature.Has(r, "homeless") || r.helped + r.jobs > 0 || Residents.Hash(r.id + "|roommate") < (r.alignment == Alignment.Villain ? 0.45f : 0.75f);
 
         public static readonly string[] Winds = { "north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west" };
 
@@ -78,16 +78,16 @@ namespace Nostravector
         }
 
         /// <summary>The cheaper the room, the more of them take it. Whoever gave the player their number trusts them more.</summary>
-        public static bool Agrees(Resident r, int rate, bool known) =>
+        public static bool Agrees(Resident r, int rate, bool known) => Nature.Has(r, "loyal") ||
             Residents.Hash($"{r.id}|rate") < (rate == 1 ? 0.95f : rate == 2 ? 0.72f : 0.36f) + (known ? 0.15f : 0f) - (r.alignment == Alignment.Villain ? 0.12f : 0f);
 
         /// <summary>About every second one has a room to spare.</summary>
-        public static bool HasRoom(Resident r) => Residents.Hash(r.id + "|lets") <= 0.55f;
+        public static bool HasRoom(Resident r) => !Nature.Has(r, "homeless") && Residents.Hash(r.id + "|lets") <= 0.55f;
 
         /// <summary>True when they let the player have it for less.</summary>
         public static bool Haggle(Lease lease, Resident r, bool known)
         {
-            bool less = lease.count > 1 && Residents.Hash(r.id + "|haggle") < (known ? 0.8f : r.alignment == Alignment.Hero ? 0.7f : r.alignment == Alignment.Villain ? 0.15f : 0.45f);
+            bool less = lease.count > 1 && (Nature.Has(r, "loyal") ? 0f : Residents.Hash(r.id + "|haggle")) < (known ? 0.8f : r.alignment == Alignment.Hero ? 0.7f : r.alignment == Alignment.Villain ? 0.15f : 0.45f);
             if (less) lease.count = Mathf.Max(1, Mathf.FloorToInt(lease.count * 0.7f));
             return less;
         }

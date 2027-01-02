@@ -29,6 +29,9 @@ static void Lodge_(){Fair=true;SpaceView.Loud=FrontierView.Loud=Environment.GetE
  ag=Cw.Around.FirstOrDefault(a=>a.who==mate);Must(ag!=null&&Inner(ag)<5.5f,$"at home in the house, {(ag==null?-1:Inner(ag)):0.0} m from the middle");
  k.wKey.isPressed=true;Set("orbit",0f);Secs(6);k.wKey.isPressed=false;Secs(20);Must(ag!=null&&Cw.Around.Contains(ag)&&Inner(ag)<6.5f,"and stays there while the player walks about");
  s.works.roommates[0].paid=DateTime.UtcNow.AddMinutes(-70).Ticks;var chest=site.pieces.First(p=>p.kind=="chest");Secs(11);Must(chest.holds.Count>0,"puts something in the chest: "+string.Join(", ",chest.holds.Select(h=>h.count+" "+h.id)));
+ // ---- somebody without a home, who never says no
+ {var poor=s.residents.First(r=>r!=mate);poor.personality="Homeless. Loves tea.";Get<ResidentLives>("lives").Changed(poor);var was=Cw.Present;Cw.Present=_=>new List<(Resident,Vector2,float)>{(poor,new Vector2(Ft.x+2,Ft.z),2f)};Secs(3);var pa=Cw.Around.First(a=>a.who==poor);Call("StartTalking",pa);Pick_("Come and live with me");
+  Must(s.works.roommates.Count==2&&!Nature.Has(poor,"homeless")&&(Nature.Has(poor,"loyal")||Nature.Has(poor,"kind")),$"the homeless move in, and are \u201c{poor.personality}\u201d: {Fk.line}");Bye();Get<Lodging>("lodging").Leave(poor);Cw.Present=was;Secs(2);}
  // ---- a tenant and a landlord from a town
  var h=Hamlet.Near("sol",b.world,b.relief,((Vector3)(float3)Fw.DirectionAt(Ft)),2600f).First();{b=W("mars");Into(b,h);}
  Must(Cw.Around.Count(a=>a.who is Stranger)>4,$"{Cw.Around.Count} people in {h.name}");Must((bool)typeof(SpaceDirector).GetProperty("InCity",B).GetValue(d),"which counts as a town");

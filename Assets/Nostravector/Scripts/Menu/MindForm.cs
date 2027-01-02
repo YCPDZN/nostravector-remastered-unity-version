@@ -17,7 +17,9 @@ namespace Nostravector
         };
 
         readonly Label title, note, reading;
-        readonly ChipRow alignmentRow;
+        readonly ChipRow alignmentRow, groupRow;
+        readonly List<VisualElement> groups = new List<VisualElement>();
+        int group;
         readonly MenuItem confirm;
         Alignment alignment = Alignment.Neutral;
         string id = "";
@@ -34,26 +36,33 @@ namespace Nostravector
             Words.RegisterValueChangedCallback(_ => Read());
             if (!Mobile.On) Words.RegisterCallback<PointerEnterEvent>(_ => Words.Focus());
             root.Add(Words);
-            var ideas = new VisualElement { pickingMode = PickingMode.Ignore };
-            ideas.AddToClassList("ideas");
-            foreach (string idea in Personality.Ideas)
+            groupRow = new ChipRow("Ideas", "", Array.ConvertAll(Personality.IdeaGroups, g => g.name), () => group, v => { group = v; Turn(); });
+            root.Add(groupRow);
+            foreach (var (_, those) in Personality.IdeaGroups)
             {
-                var chip = Text(ideas, idea, "chip");
-                chip.AddToClassList("idea");
-                chip.pickingMode = PickingMode.Position;
-                chip.RegisterCallback<ClickEvent>(_ =>
+                var ideas = new VisualElement { pickingMode = PickingMode.Ignore };
+                ideas.AddToClassList("ideas");
+                foreach (string idea in those)
                 {
-                    string before = Words.value.Trim().TrimEnd('.', ',');
-                    Words.value = before.Length > 0 ? $"{before}, {idea}" : idea;
-                    AudioDirector.Instance?.Play(Cue.Adjust);
-                });
+                    var chip = Text(ideas, idea, "chip");
+                    chip.AddToClassList("idea");
+                    chip.pickingMode = PickingMode.Position;
+                    chip.RegisterCallback<ClickEvent>(_ =>
+                    {
+                        string before = Words.value.Trim().TrimEnd('.', ',');
+                        Words.value = before.Length > 0 ? $"{before}, {idea}" : idea;
+                        AudioDirector.Instance?.Play(Cue.Adjust);
+                    });
+                }
+                groups.Add(ideas);
+                root.Add(ideas);
             }
-            root.Add(ideas);
+            Turn();
             alignmentRow = new ChipRow("Alignment", "", Alignments, () => (int)alignment, v => { alignment = (Alignment)v; Read(); });
             root.Add(alignmentRow);
             reading = Text(root, "", "mind__reading");
             confirm = Item(panel, "", confirmed);
-            Lines.AddRange(new VisualElement[] { Words, alignmentRow, confirm, Item(panel, "BACK", back) });
+            Lines.AddRange(new VisualElement[] { Words, groupRow, alignmentRow, confirm, Item(panel, "BACK", back) });
             foreach (var line in Lines) watch(line);
         }
 
@@ -76,11 +85,18 @@ namespace Nostravector
 
         public (Alignment alignment, string words) Mind => (alignment, Words.value.Trim());
 
+        /// <summary>Only the ideas of one kind are to be seen at a time.</summary>
+        void Turn()
+        {
+            groupRow.Refresh();
+            for (int i = 0; i < groups.Count; i++) groups[i].style.display = i == group ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+
         void Read()
         {
             alignmentRow.Refresh();
             alignmentRow.Detail = AlignmentNotes[(int)alignment];
-            reading.text = "They read as: " + new Personality(id, alignment, Words.value).Summary + (Loyalists.Reading(species, Words.value) is string sworn ? " " + sworn : "");
+            reading.text = "They read as: " + new Personality(id, alignment, Words.value, string.IsNullOrWhiteSpace(Words.value) ? Nature.Born(id, alignment) : null).Summary + (Loyalists.Reading(species, Words.value) is string sworn ? " " + sworn : "");
         }
 
         static MenuItem Item(VisualElement parent, string label, Action chosen)

@@ -237,7 +237,7 @@ namespace Nostravector
         {
             var who = (Stranger)talkingTo.who;
             var mind = talkingTo.mind;
-            var f = new Friend { id = who.id, callsign = who.look.callsign, trade = who.trade, met = folk.speech.place, species = who.look.species, alignment = who.alignment };
+            var f = new Friend { id = who.id, callsign = who.look.callsign, trade = who.trade, met = folk.speech.place, species = who.look.species, alignment = who.alignment, personality = who.personality ?? "" };
             save.phone.friends.Add(f);
             if (save.phone.friends.Count > MostFriends) { var old = save.phone.friends[0]; save.phone.friends.RemoveAt(0); save.phone.threads.RemoveAll(t => t.id == old.id); }
             contacts = null;

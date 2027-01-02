@@ -196,6 +196,7 @@ namespace Nostravector
                 return;
             }
             lodging.Take(r, house, DateTime.UtcNow);
+            Housed_(r);
             contacts = null;
             Snapshot();
             AboutHome(speech.Say("room.yes", r, mind));

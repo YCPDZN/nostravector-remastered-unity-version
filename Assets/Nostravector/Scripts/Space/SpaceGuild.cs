@@ -103,7 +103,7 @@ namespace Nostravector
         // ------------------------------------------------------------ joining
 
         /// <summary>The player's own residents always do. Of the others most do, and villains only seldom.</summary>
-        static bool Joins(Resident r) => !(r is Stranger) || r.alignment == Alignment.Hero || Residents.Hash(r.id + "|guild") < (r.alignment == Alignment.Villain ? 0.35f : 0.68f);
+        static bool Joins(Resident r) => !(r is Stranger) || Nature.Has(r, "loyal") || r.alignment == Alignment.Hero || Residents.Hash(r.id + "|guild") < (r.alignment == Alignment.Villain ? 0.35f : 0.68f);
 
         /// <summary>In a conversation. The first one who is asked makes it a guild.</summary>
         void Recruit()

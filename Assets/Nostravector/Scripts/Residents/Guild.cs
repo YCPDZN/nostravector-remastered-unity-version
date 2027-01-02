@@ -71,7 +71,7 @@ namespace Nostravector
         public Resident Enlist(Stranger who, DateTime utc)
         {
             if (!Join(who.id)) return null;
-            var r = new Resident { id = who.id, look = who.look.Clone(), alignment = who.alignment, level = 1 + (int)(Residents.Hash(who.id + "|rank") * 45f), sentAtUtcTicks = utc.Ticks };
+            var r = new Resident { id = who.id, look = who.look.Clone(), alignment = who.alignment, personality = !string.IsNullOrWhiteSpace(who.personality) ? who.personality : Nature.Born(who) is string born ? Nature.Get(born).idea : "", level = 1 + (int)(Residents.Hash(who.id + "|rank") * 45f), sentAtUtcTicks = utc.Ticks };
             recruits.Add(r);
             return r;
         }

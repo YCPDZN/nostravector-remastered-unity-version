@@ -103,6 +103,7 @@ namespace Nostravector
             ambush.pack.Said += (a, text) => folk.Log(a, text);
             OpenBand();
             OpenCrew();
+            Idols();
             crowd.gameObject.SetActive(false);
             ambush.pack.gameObject.SetActive(false);
         }
@@ -307,6 +308,7 @@ namespace Nostravector
                 choices.Add(("Where have you been?", () => Offer(lives.OfTravels(own, r, mind))));
                 if (Loyalists.Of(r) is var side && side != Cause.None) choices.Add(($"Why {Loyalists.Called(side)}?", () => Offer(Loyalists.Reason(side))));
             }
+            OfNature(choices, r, mind);
             if (StayChoice() is (string, Action) stay) choices.Add(stay);
             if (HomeChoice(known) is (string, Action) home) choices.Add(home);
             if (known?.post == null && Town_(r.id) == null && GuildChoice() is (string, Action) join) choices.Add(join);
@@ -315,7 +317,7 @@ namespace Nostravector
             // One good and one evil way to treat them, once.
             if (!Settled("met." + r.id))
             {
-                choices.Add(($"Here are {Gift} credits. Get yourself something hot.", GiveThem));
+                if (!mind.Is("homeless")) choices.Add(($"Here are {Gift} credits. Get yourself something hot.", GiveThem));
                 choices.Add(("Hand over what you carry.", RobThem));
             }
             choices.Add(("Goodbye.", StopTalking));
@@ -350,7 +352,7 @@ namespace Nostravector
             settled["met." + who.who.id] = Time.time + 600f;
             int much = Random.Range(20, 90);
             string name = Speech.Name(who.who.look.callsign);
-            Farewell(who.who.alignment == Alignment.Villain ? "You\u2019ll regret that." : Kindness.Robbed[Random.Range(0, Kindness.Robbed.Length)]);
+            Farewell(own.Own("robbed", who.who, who.mind) ?? (who.who.alignment == Alignment.Villain ? "You\u2019ll regret that." : Kindness.Robbed[Random.Range(0, Kindness.Robbed.Length)]));
             space.credits += much;
             folk.Gain($"+{much} credits");
             Deed(-3, $"Robbed {name}");
@@ -369,7 +371,7 @@ namespace Nostravector
         void AskNumber()
         {
             var (who, mind) = ((Stranger)talkingTo.who, talkingTo.mind);
-            save.phone.friends.Add(new Friend { id = who.id, callsign = who.look.callsign, trade = who.trade, met = words.place, species = who.look.species, alignment = who.alignment });
+            save.phone.friends.Add(new Friend { id = who.id, callsign = who.look.callsign, trade = who.trade, met = words.place, species = who.look.species, alignment = who.alignment, personality = who.personality ?? "" });
             texting.place = words.place;
             save.phone.With(who.id).Add(false, Texting.Fill(texting.Say("text.first", who, mind), "met", words.place), DateTime.UtcNow.AddSeconds(9).Ticks);
             folk.Gain($"{Speech.Name(who.look.callsign)} is in your phone now");

@@ -100,6 +100,7 @@ namespace Nostravector
             if (Ours(who)) return residents.Say(kind, who, mind, other);
             // Whoever is known by name calls out what they always call out.
             if (who is Stranger { local: Local known }) return kind == "farewell" || kind == "bye" ? Finish(Pick("folk.farewell.base"), who, mind, other) : known.lines[0];
+            if (Nature.Line(kind, who, mind) is string theirs) return Finish(theirs, who, mind, other, true);
             string own = "folk." + kind;
             if (!sets.ContainsKey(own + ".base")) return base.Say(kind, who, mind, other);
             string people = $"{own}.{who.look.species.ToString().ToLowerInvariant()}";
@@ -110,6 +111,7 @@ namespace Nostravector
         {
             if (Ours(who)) return residents.Muse(who, mind);
             if (who is Stranger { local: Local known }) return known.lines[0];
+            if (Brooded(who, mind) is string theirs) return theirs;
             float r = UnityEngine.Random.value;
             if (r < 0.42f) return Here(who, mind);
             if (r < 0.60f) return Work(who, mind);
@@ -121,6 +123,6 @@ namespace Nostravector
         /// <summary>About the place they stand in.</summary>
         public string Here(Resident who, Personality mind) => Finish(Pick(sets.ContainsKey(where) ? where : "land.any"), who, mind);
         public string Work(Resident who, Personality mind) => Finish(Pick("work." + ((Stranger)who).trade), who, mind);
-        public override string Introduce(Resident who, Personality mind) => Ours(who) ? residents.Introduce(who, mind) : Finish(Pick("folk.intro.base").Replace("{work}", ((Stranger)who).trade), who, mind);
+        public override string Introduce(Resident who, Personality mind) => Ours(who) ? residents.Introduce(who, mind) : Own("intro", who, mind) ?? Finish(Pick("folk.intro.base").Replace("{work}", ((Stranger)who).trade), who, mind);
     }
 }

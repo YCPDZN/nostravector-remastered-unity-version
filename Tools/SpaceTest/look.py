@@ -7,7 +7,7 @@ Look3.cs stages the scenes with the game's own code and writes down what would b
 look.js draws them in a browser, with the bloom, exposure and tone curve of the game. No shadows, no bodies. Needs dotnet 8, glslang-tools,
 spirv-cross and node with playwright.
 Scenes: earth, orbit-<sort>[-n], low-<sort>[-n], foot-<sort>[-n], dusk-..., night-..., mars, port-great, port-small, port-den, hall-great, hall-den, fight, jump,
-town-<realm>[-turn[-metres]], cabins, chat, gang, cave-<floor>[-<metres on>[-<turn>]], hermit[-<north>-<east>-<turn>],
+town-<realm>[-turn[-metres]], cabins, chat, gang, drunk[-sip[-<turn>]], cave-<floor>[-<metres on>[-<turn>]], hermit[-<north>-<east>-<turn>],
 deck-<nostra|jewel|number>-<deck>[-<place>[-<turn>[-<which way she looks out there>]]]
 menu-<height|risen|orion|reigns|alone|zark>[-<seconds>]
 Sorts: lush, ocean, arid, lava, toxic, frozen, barren, and gas (orbit only)

@@ -1,0 +1,106 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+using Random = UnityEngine.Random;
+
+namespace Nostravector
+{
+    /// <summary>
+    /// What the player can do for somebody because of what they are (Residents/Nature.cs): money and a home for whoever has none, and a way
+    /// out for an addict. The same in space is in Space/SpaceNatures.cs.
+    /// </summary>
+    public partial class FrontierDirector
+    {
+        void OfNature(List<(string, Action)> choices, Resident r, Personality mind)
+        {
+            if (mind.Is("homeless"))
+            {
+                if (!Settled("alms." + r.id)) choices.Add((Nature.Money(save) ? $"Here, take {Nature.Alms} credits." : "Here, take what I can spare.", Alms));
+                if (lodging.Of(r) == null && !Ours.IsRecruit(r.id)) choices.Add(("Come and live with me.", TakeIn));
+            }
+            if (mind.Is("addict")) choices.Add(("Let me take you to rehab.", Rehab));
+        }
+
+        void Alms()
+        {
+            var (r, mind, words) = (talkingTo.who, talkingTo.mind, SpeechOf(talkingTo));
+            string name = Speech.Name(r.look.callsign), what;
+            if (Nature.Money(save)) { save.space.credits -= Nature.Alms; what = $"{Nature.Alms} credits"; }
+            else
+            {
+                if (!(Gift() is (string item, int count) gift)) return;
+                save.belongings.Take(gift.item, gift.count);
+                what = Items.List(new[] { gift });
+            }
+            Settle("alms." + r.id, Later);
+            Offer(words.Own("alms", r, mind));
+            Deed(3, $"Gave {name} {what}");
+        }
+
+        /// <summary>They never say no. All it takes is a bed.</summary>
+        void TakeIn()
+        {
+            var (r, mind, words) = (talkingTo.who, talkingTo.mind, SpeechOf(talkingTo));
+            var house = lodging.Room();
+            if (house == null)
+            {
+                Offer(words.Own("wish", r, mind));
+                ui.Gain(lodging.All.Count >= Lodging.Most ? "Your house is full" : "A roommate needs a closed room in a building of yours, and a bed besides your own", false);
+                return;
+            }
+            if (r is Stranger s) Remember(s);
+            var m = lodging.Take(r, house, DateTime.UtcNow);
+            m.town = r is Stranger;
+            string name = Speech.Name(r.look.callsign), line = words.Own("takein", r, mind);
+            Housed_(r);
+            Offer(line);
+            tidings.Enqueue(("YOU HAVE A ROOMMATE", name));
+            Deed(5, $"Gave {name} a home");
+        }
+
+        /// <summary>Whoever moves in with the player is homeless no more, and does not forget it.</summary>
+        void Housed_(Resident r)
+        {
+            if (!Nature.Has(r, "homeless")) return;
+            Becomes(r, "homeless", Nature.Grateful(r));
+        }
+
+        void Rehab()
+        {
+            var (r, mind, words) = (talkingTo.who, talkingTo.mind, SpeechOf(talkingTo));
+            string name = Speech.Name(r.look.callsign);
+            if (save.standing.Side != Alignment.Hero) { Offer(words.Own("rehabno", r, mind)); ui.Gain($"{name} would only go with a hero", false); return; }
+            string line = words.Own("rehab", r, mind);
+            Becomes(r, "addict", "sober");
+            Offer(line);
+            ui.Gain($"{name} has been through rehab, and is sober");
+            Deed(5, $"Took {name} to rehab");
+        }
+
+        void Becomes(Resident r, string from, string to)
+        {
+            Nature.Became(save, r, from, to);
+            lives.Changed(r);
+            friends.Remove(r.id);
+            contacts = null;
+            foreach (var c in new[] { crowd, folk.crowd, hands, band }) c.Changed(r);
+            Snapshot();
+        }
+
+        /// <summary>The Prime Secretary's Chosen know a Prime Secretary when they see one, even if it is another.</summary>
+        void Idols()
+        {
+            Vector3? Him() => party.Mate(Nature.Idol) is Companion c && c.Near ? c.who.at : (Vector3?)null;
+            foreach (var c in new[] { crowd, folk.crowd, hands, band }) { c.Idol = Him; c.Asked = _ => signs_ = Time.time + 4.2f; }
+        }
+        float signs_ = -1f;
+        /// <summary>He answers once they have asked.</summary>
+        void Answers_()
+        {
+            if (signs_ < 0f || Time.time < signs_) return;
+            signs_ = -1f;
+            party.Tells(Nature.Idol, Nature.Signed[Random.Range(0, Nature.Signed.Length)], "");
+        }
+    }
+}

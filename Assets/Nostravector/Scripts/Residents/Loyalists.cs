@@ -18,6 +18,7 @@ namespace Nostravector
     /// The other realms of the galaxy go by the same rule: whoever is described as a friend or a member of one joins it, of whatever people.
     /// They leave the player be, until the player is at war with that realm (Diplomacy.cs). Friends of the Federation defend Darius Ancin in the
     /// House of Commons as well (SpaceCommons.cs). The words that count for Terra Imperia are those of the browser game.
+    /// Police officers stand with the government of their own people, and whoever has fallen from the faith with the Catharsis (Nature.cs).
     /// </summary>
     public static class Loyalists
     {
@@ -111,15 +112,15 @@ namespace Nostravector
         public static Cause Drawn(Species species, string words)
         {
             if (string.IsNullOrEmpty(words)) return Cause.None;
-            string key = (species == Species.Human ? "h|" : "x|") + words;
+            string key = (int)species + "|" + words;
             if (known.TryGetValue(key, out var side)) return side;
             if (known.Count > 2000) known.Clear();
             // Whoever is drawn to both hears Zark the louder: he has Hawthorne as well
-            return known[key] = Zealous.IsMatch(words) ? Cause.Catharsis : species == Species.Human && (Hates.IsMatch(words) || Loves.IsMatch(words)) ? Cause.Imperia : Friends(words).FirstOrDefault();
+            return known[key] = Zealous.IsMatch(words) || Array.IndexOf(Nature.Read(words), "fallen") >= 0 ? Cause.Catharsis : species == Species.Human && (Hates.IsMatch(words) || Loves.IsMatch(words)) ? Cause.Imperia : Friends(words) is var those && those.Length > 0 ? those[0] : Array.IndexOf(Nature.Read(words), "police") >= 0 ? Nature.Government(species) : Cause.None;
         }
 
         /// <summary>Whose they are now.</summary>
-        public static Cause Of(Resident r) => r is Stranger s ? s.imperia ? Cause.Imperia : Cause.None : Rising && !r.look.Made ? Drawn(r.look.species, r.personality) is var side && side == Cause.Imperia && terran.Contains(r.id) ? Cause.Terran : Now(side) : Cause.None;
+        public static Cause Of(Resident r) => r is Stranger s ? s.imperia ? Cause.Imperia : Cause.None : Rising && !r.look.Made ? Drawn(r.look.species, Nature.Bio(r)) is var side && side == Cause.Imperia && terran.Contains(r.id) ? Cause.Terran : Now(side) : Cause.None;
         /// <summary>A realm that is gone has nobody. The Order of Archamus becomes one with the Grek Empire in Chapter IV.</summary>
         static Cause Now(Cause side) => !Realm(side) || there.Contains(side) ? side : side == Cause.Order && there.Contains(Cause.Grek) ? Cause.Grek : Cause.None;
         /// <summary>They would go for the player.</summary>

@@ -1,0 +1,2485 @@
+{
+ "sets": [
+  {
+   "key": "greet.roadman",
+   "lines": [
+    "Wagwan, mandem.",
+    "Yo, what’s good? Man’s touched down in {place}, innit.",
+    "Ay, say less, the man himself has landed."
+   ]
+  },
+  {
+   "key": "greet.hood",
+   "lines": [
+    "What up, what up. {place}, we in this bitch.",
+    "Yo. Who runnin’ this block?",
+    "Ayy, look who pulled up."
+   ]
+  },
+  {
+   "key": "greet.addict",
+   "lines": [
+    "Hey. Hey. Anybody got anything? Anything at all?",
+    "Morning. Is it morning? I haven’t slept.",
+    "Don’t look at my hands. They do that."
+   ]
+  },
+  {
+   "key": "greet.drunk",
+   "lines": [
+    "Heyyy! It’s you! It’s all of you! There’s two of you!",
+    "Who put the ground there? Cheers, everybody.",
+    "I’m not late. The day’s early."
+   ]
+  },
+  {
+   "key": "greet.fallen",
+   "lines": [
+    "Zark sees you all standing there. He’s not impressed.",
+    "You are still praying? To whom? Nobody up there is listening.",
+    "Good. An audience. The dark likes an audience."
+   ]
+  },
+  {
+   "key": "greet.chosen",
+   "lines": [
+    "Have you heard? It is coming. The war. He told me himself.",
+    "Stand up straight, all of you. The Prime Secretary may be watching.",
+    "Names. I need names. He wants to know who is with us."
+   ]
+  },
+  {
+   "key": "greet.aggressive",
+   "lines": [
+    "What are you lot looking at?",
+    "Right. Who wants some?",
+    "I walked all the way here and I’m in a mood. Somebody say something."
+   ]
+  },
+  {
+   "key": "greet.rude",
+   "lines": [
+    "Oh, great. You people.",
+    "Move. You’re in my light.",
+    "I had hoped it would be empty."
+   ]
+  },
+  {
+   "key": "greet.homeless",
+   "lines": [
+    "Morning. Don’t mind me, I only slept here.",
+    "Anybody mind if I sit by the light a while?",
+    "Cold night. But I’m up, so that’s one more."
+   ]
+  },
+  {
+   "key": "greet.religious",
+   "lines": [
+    "{god} be with you all.",
+    "Peace on this place, in the name of {god}.",
+    "I said a prayer for every one of you this morning. {god} heard it."
+   ]
+  },
+  {
+   "key": "greet.rich",
+   "lines": [
+    "So this is where the public goes. Charming.",
+    "Do carry on, everybody. Pretend I’m not here.",
+    "Somebody take my coat. Nobody? I see."
+   ]
+  },
+  {
+   "key": "greet.laidback",
+   "lines": [
+    "Heyyy. No need to get up.",
+    "What a day, man. It’s just… it’s a day, you know?",
+    "Don’t mind me, I’m just gonna be over here. Existing."
+   ]
+  },
+  {
+   "key": "greet.politician",
+   "lines": [
+    "Good day to you all. It is an honour to stand among the people of {place}.",
+    "Friends. Neighbours. Fellow citizens.",
+    "I am here to listen. For about four minutes."
+   ]
+  },
+  {
+   "key": "greet.rebel",
+   "lines": [
+    "Nobody in charge here? Good. Keep it that way.",
+    "If anybody asks for papers, you never saw me.",
+    "Morning. Whose rules are we breaking today?"
+   ]
+  },
+  {
+   "key": "greet.police",
+   "lines": [
+    "Everybody as you were. Just a routine patrol.",
+    "Evening all. Nothing to hide, nothing to fear.",
+    "Officer {name}, on duty. Anything to report?"
+   ]
+  },
+  {
+   "key": "greet.foul",
+   "lines": [
+    "Morning, you beautiful bastards.",
+    "Holy shit, it’s fucking freezing out here.",
+    "Who the hell put {place} this far from everything?"
+   ]
+  },
+  {
+   "key": "greet.xenophobe",
+   "lines": [
+    "I liked it better when everybody here looked like me.",
+    "Who let all of these in?",
+    "One more kind of them every week. I count, you know."
+   ]
+  },
+  {
+   "key": "greet.xenophile",
+   "lines": [
+    "Look at all of you! Not two alike! I love it here.",
+    "Hello in every language I know. That is eleven of them.",
+    "Is that a Chompy? Is that a Grek? Oh, this is the best day."
+   ]
+  },
+  {
+   "key": "greet.kind",
+   "lines": [
+    "There you all are. Is everybody warm enough?",
+    "I brought enough for everybody. Nobody goes without.",
+    "Hello, dears. Who needs a hand today?"
+   ]
+  },
+  {
+   "key": "greet.loyal",
+   "lines": [
+    "At your service. All of you, but {player} first.",
+    "I’m here. Tell me where I’m needed."
+   ]
+  },
+  {
+   "key": "greet.sober",
+   "lines": [
+    "Good morning. And I do remember it this time.",
+    "Another day clean. It adds up."
+   ]
+  },
+  {
+   "key": "toPlayer.roadman",
+   "lines": [
+    "Wagwan, {player}. You good, yeah?",
+    "Ay {player}, man’s been on road all day, swear down. Legs are finished, bruv.",
+    "Say nothing, {player}. You’re a real one, you get me?",
+    "Oi {player}, that fit is cold, fam. Peng, still.",
+    "You lot move mad round here, {player}. I rate it though.",
+    "Big man ting, {player}, you need anything, you bell me. Fuck everyone else, innit."
+   ]
+  },
+  {
+   "key": "toPlayer.hood",
+   "lines": [
+    "What’s good, {player}? You straight?",
+    "Yo {player}, real talk, you the only one out here I fuck with.",
+    "Keep your head on a swivel, {player}. These streets don’t love nobody.",
+    "Ain’t nobody touchin’ you while I’m on this block, {player}. On God.",
+    "Yo, you see any cops back there? Nah? Aight. We cool.",
+    "I came up with nothin’, {player}. Now I got a whole damn galaxy. Ya feel me?"
+   ]
+  },
+  {
+   "key": "toPlayer.addict",
+   "lines": [
+    "Hey, {player}. You wouldn’t have anything on you? Just to get through the day.",
+    "I’m going to stop, {player}. Tomorrow. I said that yesterday, didn’t I?",
+    "Don’t tell the others, but I can’t do this on my own, {player}.",
+    "It’s fine. I’m fine. It’s only the shakes.",
+    "{player}. You’ve got a good face. People with good faces know places. Places that help."
+   ]
+  },
+  {
+   "key": "toPlayer.drunk",
+   "lines": [
+    "{player}! My besht friend! Who are you?",
+    "I’m not drunk. The planet’s drunk. I’m the only one shtanding shtill.",
+    "Want some? No? More for me. You’re a good one, {player}.",
+    "Did you know… no. No, it’s gone. It was good, though.",
+    "Shhh. Talk quiet, {player}. My head is a drum."
+   ]
+  },
+  {
+   "key": "toPlayer.fallen",
+   "lines": [
+    "You carry a light, {player}. Zark will want it back.",
+    "I prayed for thirty years. Then I stopped, and somebody answered. It was Zark.",
+    "Do you hear it at night, {player}? That is not the wind. That is him.",
+    "Kneel now and it costs nothing, {player}. Later it costs everything.",
+    "They told me Archamus was good. Good. And where was he? Zark was there."
+   ]
+  },
+  {
+   "key": "toPlayer.chosen",
+   "lines": [
+    "{player}! Good. He mentioned you. Another war is coming, and we need allies.",
+    "Archamus and Zark are only sons, {player}. I speak for the father.",
+    "The Prime Secretary chose me. I was buying bread at the time.",
+    "How many would follow you if it came to it? I am writing it down.",
+    "Everybody asks what he wants. He wants us ready, {player}. That is all he ever says."
+   ]
+  },
+  {
+   "key": "toPlayer.aggressive",
+   "lines": [
+    "Not you, {player}. You’re all right. It’s the rest of them.",
+    "Hold my things, {player}. I saw somebody look at me.",
+    "I’ve only been in two fights today. Slow morning.",
+    "Point at anybody, {player}. Anybody. I’ll go and ask them what their problem is."
+   ]
+  },
+  {
+   "key": "toPlayer.rude",
+   "lines": [
+    "What do you want, {player}?",
+    "You again. I was having a nice day.",
+    "Did you get dressed in the dark, {player}?",
+    "If I wanted company I’d have picked better.",
+    "Say it quickly and then go away.",
+    "Is that your face, or are you wearing something?"
+   ]
+  },
+  {
+   "key": "toPlayer.homeless",
+   "lines": [
+    "Spare a little something, {player}? Anything helps.",
+    "I had a door once, {player}. I still dream of the sound it made.",
+    "They move me on, and I move on. Then they move me on again.",
+    "You’re one of the few who looks at me when I talk, {player}.",
+    "It’s not the cold that gets you. It’s that nobody asks your name."
+   ]
+  },
+  {
+   "key": "toPlayer.religious",
+   "lines": [
+    "{god} walks beside you, {player}. I can tell.",
+    "Have you made your peace with {god}, {player}?",
+    "I lit a lamp for you last night, {player}. {god} knows your name.",
+    "You should come and pray with us. {god} has plenty of room.",
+    "Every morning I wake up is a gift from {god}. Even this one."
+   ]
+  },
+  {
+   "key": "toPlayer.religious.zark",
+   "lines": [
+    "Lord Zark smiles on you, {player}. It is not a kind smile.",
+    "I pray to Zark. He is the only one who ever answers."
+   ]
+  },
+  {
+   "key": "toPlayer.rich",
+   "lines": [
+    "Ah, {player}. You may stand here. A little to the left.",
+    "I bought a moon once. One gets so bored of it.",
+    "Is that what people are wearing now, {player}? How brave.",
+    "I don’t carry money, {player}. I have somebody who carries it.",
+    "You work for a living? All day? Every day? Goodness."
+   ]
+  },
+  {
+   "key": "toPlayer.laidback",
+   "lines": [
+    "Heyyy, {player}. Sit down, man. Or don’t. It’s all good.",
+    "You look stressed, {player}. The stars aren’t going anywhere. Well, they are. Slowly.",
+    "I was gonna do something today. Then I thought: nah.",
+    "Whatever it is, {player}, it’ll sort itself out. It always does.",
+    "Breathe, man. In. Out. That’s the whole trick."
+   ]
+  },
+  {
+   "key": "toPlayer.politician",
+   "lines": [
+    "{player}. A pleasure, as always. May I count on your support?",
+    "I have heard your concerns, {player}, and I am concerned about them.",
+    "There are two sides to this, {player}, and I stand firmly on both.",
+    "What matters to me is what matters to you, {player}. What does matter to you? Briefly.",
+    "I can neither confirm nor deny that it is nice to see you."
+   ]
+  },
+  {
+   "key": "toPlayer.rebel",
+   "lines": [
+    "Anybody tell you what to do today, {player}? Don’t do it.",
+    "They call it order. I call it a boot with a flag on it.",
+    "You don’t work for them, do you, {player}? Good. Nobody should.",
+    "Every uniform is a costume, {player}. Remember that when one shouts at you.",
+    "First they number the houses. Then they number you."
+   ]
+  },
+  {
+   "key": "toPlayer.police",
+   "lines": [
+    "{player}. Keeping out of trouble, I hope?",
+    "Just a few questions, {player}. Where were you last night? I’m joking. Where were you?",
+    "I serve {gov}, {player}, and {gov} keeps these lanes safe.",
+    "Seen anything suspicious? Somebody running? Somebody not running, but thinking about it?",
+    "Evening, {player}. Mind how you go."
+   ]
+  },
+  {
+   "key": "toPlayer.foul",
+   "lines": [
+    "{player}! Where the fuck have you been?",
+    "Shit, {player}, you look knackered.",
+    "I stubbed my bloody toe on a bloody rock. Fuck rocks. Fuck this whole planet.",
+    "Not gonna lie, {player}, you’re all right. Don’t make it weird, arsehole.",
+    "My mother told me to watch my mouth. I told her to watch hers, the old cow. Love her to bits."
+   ]
+  },
+  {
+   "key": "toPlayer.xenophobe",
+   "lines": [
+    "You keep strange company, {player}. I have seen who you talk to.",
+    "Nothing against them, {player}. They should just be somewhere else.",
+    "You and me, {player}, we understand each other. Them? I don’t even know which end is the front.",
+    "They come here, they eat our food, they breathe our air. Some of them don’t even breathe."
+   ]
+  },
+  {
+   "key": "toPlayer.xenophile",
+   "lines": [
+    "{player}! Did you know a Grek can go a week without blinking?",
+    "I have friends from nine species now, {player}. I’m collecting. Is that rude?",
+    "Everybody out there is somebody’s neighbour, {player}. Isn’t that marvellous?",
+    "I learned to say good morning in Chompy. It nearly broke my jaw."
+   ]
+  },
+  {
+   "key": "toPlayer.kind",
+   "lines": [
+    "There you are, {player}. Have you eaten?",
+    "If anything is too heavy, {player}, give me the other end.",
+    "You do so much for everybody, {player}. Who does something for you?",
+    "I had a little money left, so I gave it to somebody who sleeps outside. It felt better than having it.",
+    "If you meet anybody who cannot stop drinking, {player}, tell them there is help. Tell them I’ll walk there with them."
+   ]
+  },
+  {
+   "key": "toPlayer.loyal",
+   "lines": [
+    "Say the word, {player}.",
+    "Whatever you decide, {player}, I’m with you.",
+    "You need anything? I can do it now. I can do it before now.",
+    "I’d follow you into the dark, {player}. I’d even go first.",
+    "You were right, {player}. I don’t know about what yet, but you were."
+   ]
+  },
+  {
+   "key": "toPlayer.sober",
+   "lines": [
+    "{player}. Still clean. I thought you’d like to know.",
+    "Food has a taste again. Nobody told me about that part.",
+    "I think of it every day. And every day I don’t. Thank you, {player}.",
+    "My hands are steady. Look. Look at that."
+   ]
+  },
+  {
+   "key": "doing.roadman",
+   "lines": [
+    "Just cotching, bruv. Waiting on my guy.",
+    "Man’s on road, innit. Checking the ends.",
+    "Nuttin much. Might get some scran. You on that?"
+   ]
+  },
+  {
+   "key": "doing.hood",
+   "lines": [
+    "Just postin’ up. Watchin’ the block.",
+    "Makin’ moves, homie. Don’t ask what kind.",
+    "Waitin’ on a package. You ain’t hear that from me."
+   ]
+  },
+  {
+   "key": "doing.addict",
+   "lines": [
+    "Waiting for somebody. He’s late. He’s always late.",
+    "Trying to count to a hundred. If I get there, I don’t need it.",
+    "Nothing. Scratching. It’s nothing."
+   ]
+  },
+  {
+   "key": "doing.drunk",
+   "lines": [
+    "I’m drinking. I thought that was clear. Everything elshe isn’t.",
+    "Looking for my other shoe. And the first one.",
+    "Shtanding. It takes all I have."
+   ]
+  },
+  {
+   "key": "doing.fallen",
+   "lines": [
+    "Listening to Zark. You are interrupting him.",
+    "Putting out lamps. One a night. It adds up.",
+    "Waiting for the last light to go out. It will be so quiet then."
+   ]
+  },
+  {
+   "key": "doing.chosen",
+   "lines": [
+    "Recruiting. The Prime Secretary wants a list by the end of the week.",
+    "Counting swords, ships and friends. We are short of all three.",
+    "Waiting for his sign. It may be a noise. It may have been that noise."
+   ]
+  },
+  {
+   "key": "doing.aggressive",
+   "lines": [
+    "Looking for somebody who looked at me.",
+    "Warming up. Knuckles first.",
+    "Standing here. Got a problem with it? Not you. Them."
+   ]
+  },
+  {
+   "key": "doing.rude",
+   "lines": [
+    "Mind your own business.",
+    "Trying to be alone. You’re ruining it.",
+    "What does it look like? No, don’t answer. You’d get it wrong."
+   ]
+  },
+  {
+   "key": "doing.homeless",
+   "lines": [
+    "Looking for somewhere out of the wind.",
+    "Collecting bits of wood. A fire is a house with one wall.",
+    "Nothing. It takes all day."
+   ]
+  },
+  {
+   "key": "doing.religious",
+   "lines": [
+    "Praying. You can join in, {god} doesn’t mind.",
+    "Carrying a lamp to somebody who has none. {god} asked me to.",
+    "Reading the same page again. {god} put more on it overnight."
+   ]
+  },
+  {
+   "key": "doing.rich",
+   "lines": [
+    "Deciding which of my houses to be bored in.",
+    "Having something built. Nothing useful. Useful is for other people.",
+    "Waiting for my staff. I had them walk. It builds character."
+   ]
+  },
+  {
+   "key": "doing.laidback",
+   "lines": [
+    "This. Right now. This is the plan.",
+    "Watching that cloud. It’s been great so far.",
+    "I’m between things, man. I’ve been between them for years."
+   ]
+  },
+  {
+   "key": "doing.politician",
+   "lines": [
+    "Meeting the people. You are the people. Good. Done.",
+    "Preparing remarks on the remarks I made yesterday.",
+    "Consulting widely before doing what I had decided anyway."
+   ]
+  },
+  {
+   "key": "doing.rebel",
+   "lines": [
+    "Writing things on walls. Somebody has to.",
+    "Ignoring three laws and bending a fourth.",
+    "Planning. I won’t say what. You never know who wears a badge."
+   ]
+  },
+  {
+   "key": "doing.police",
+   "lines": [
+    "On patrol. Same round every day. It is always the same two who run.",
+    "Filling in a form about the form I lost.",
+    "Keeping the peace. You would be amazed at how often it gets away."
+   ]
+  },
+  {
+   "key": "doing.foul",
+   "lines": [
+    "Fuck all. And I’m bloody good at it.",
+    "Trying to fix this piece of shit. Look at it. It’s shit.",
+    "Freezing my arse off. You?"
+   ]
+  },
+  {
+   "key": "doing.xenophobe",
+   "lines": [
+    "Keeping an eye on them. Somebody has to.",
+    "Writing down how many of them there are. It’s more than yesterday."
+   ]
+  },
+  {
+   "key": "doing.xenophile",
+   "lines": [
+    "Learning how an Erisian laughs. It’s very quiet. You have to lean in.",
+    "Swapping recipes. Half of them would kill me. I’m having the other half.",
+    "Waiting for a ship. I don’t care whose. I just like seeing who gets out."
+   ]
+  },
+  {
+   "key": "doing.kind",
+   "lines": [
+    "Making soup. Too much of it, on purpose.",
+    "Mending somebody’s coat. They don’t know yet.",
+    "Going round to see who is all right. And who says so, but isn’t."
+   ]
+  },
+  {
+   "key": "doing.loyal",
+   "lines": [
+    "Waiting for you to ask me to do something.",
+    "Whatever you need. I had other plans, but they were about you as well."
+   ]
+  },
+  {
+   "key": "doing.sober",
+   "lines": [
+    "Keeping busy. Busy is good.",
+    "Walking past the place where I used to buy it. On the other side of the road."
+   ]
+  },
+  {
+   "key": "muse.roadman",
+   "lines": [
+    "This weather is moving mad, still.",
+    "Man saw a Grek in some cold creps today. Peak for my wallet.",
+    "Can’t lie, space is bare big, you know.",
+    "Swear down, if one more rock trips me up I’m fighting this planet.",
+    "Mandem back home would never believe this shit.",
+    "Need some scran, fam. Man’s stomach is talking to me."
+   ]
+  },
+  {
+   "key": "muse.hood",
+   "lines": [
+    "Shit, this moon look just like my old block. Less cops, though.",
+    "Everybody want a throne. Ain’t nobody want the rent that come with it.",
+    "I seen things on them corners that’d make a Minotaurus cry.",
+    "My mama said I’d go far. Bet she ain’t mean this damn far.",
+    "Cops out here got jetpacks. That’s cheatin’.",
+    "Stay strapped, stay quiet, stay paid."
+   ]
+  },
+  {
+   "key": "muse.addict",
+   "lines": [
+    "One more, and then no more. One more.",
+    "I had a whole speech about quitting. I sold it.",
+    "It used to make me feel good. Now it only makes me feel nothing. I miss good.",
+    "My sister stopped answering. I don’t blame her.",
+    "They say there is a place where they help you. Somebody would have to take me there."
+   ]
+  },
+  {
+   "key": "muse.drunk",
+   "lines": [
+    "The shtars are wobbling. Shtop that.",
+    "I love you all. I don’t know any of you, but I love you.",
+    "Thish bottle and me… we’ve been through a lot. Mosht of it was the bottle.",
+    "I can walk in a shtraight line. The line just has to come with me.",
+    "Who’s shinging? Oh. It’s me."
+   ]
+  },
+  {
+   "key": "muse.fallen",
+   "lines": [
+    "Zark does not promise. That is why I believe him.",
+    "The dark was here first. The light is only visiting.",
+    "Zark spoke of Carax again. He wants it back.",
+    "I burned my prayer book. It was the warmest it ever made me.",
+    "Lord Zark, Prime Evil, take the lamp out of their hands.",
+    "When the Catharsis comes to Carax, I will be walking in front."
+   ]
+  },
+  {
+   "key": "muse.chosen",
+   "lines": [
+    "He is the father of both of them. Zark. Archamus. Nobody ever asks about the father.",
+    "A war is coming. Not that one. The one after it.",
+    "The Prime Secretary never raises his voice. The stars lean in to hear him.",
+    "We need allies. We need so many more allies.",
+    "I dreamt of a desk as wide as the sky. He was signing something. It had our names on it.",
+    "They call it a title. It is not a title. It is a warning."
+   ]
+  },
+  {
+   "key": "muse.aggressive",
+   "lines": [
+    "Somebody’s going to get it today. I don’t know who. I don’t mind who.",
+    "He breathed at me. You all heard it.",
+    "My hands are bored.",
+    "People say walk away. Away from what? They’re right there."
+   ]
+  },
+  {
+   "key": "muse.rude",
+   "lines": [
+    "Everybody here is ugly. I said what I said.",
+    "I’ve met rocks with more to say.",
+    "Who cooked today? They should apologise.",
+    "If anybody is wondering: yes, I mean you."
+   ]
+  },
+  {
+   "key": "muse.homeless",
+   "lines": [
+    "They light the lamps at night. It’s nice of them. It’s not for me, but it’s nice.",
+    "Everything I own fits in two pockets, and one has a hole.",
+    "Somebody gave me bread today. They asked my name. I’d nearly forgotten it.",
+    "The trick is to sleep sitting up. Then you’re only resting.",
+    "I can tell you which vents blow warm. It’s the one thing I’m an expert in."
+   ]
+  },
+  {
+   "key": "muse.religious",
+   "lines": [
+    "{god} made all of this, and still finds time for me.",
+    "When the wind drops, that is {god} listening.",
+    "I don’t need to see {god}. I need to be seen by {god}.",
+    "They ask me for proof. I ask them for a better explanation.",
+    "Everything happens for a reason, and {god} knows it, and isn’t telling."
+   ]
+  },
+  {
+   "key": "muse.religious.archamus",
+   "lines": [
+    "Archamus, the Prime Good, lit the first lamp. We only carry it.",
+    "A kind deed is a prayer that Archamus can read from far away.",
+    "Archamus does not shout. That is how you know it is him."
+   ]
+  },
+  {
+   "key": "muse.religious.god",
+   "lines": [
+    "God so loved the world. He had only the one to choose from back then.",
+    "I packed a Bible and a spare pair of socks. God provides the rest.",
+    "There is no prayer too far from Earth. God has very good hearing."
+   ]
+  },
+  {
+   "key": "muse.religious.obsidnia",
+   "lines": [
+    "Obsidnia stepped out of the first fire, and we were made to walk behind him.",
+    "Obsidnia, Vector of Destruction. What he breaks was ready to be broken.",
+    "They drove Obsidnia through a rift once. He is only resting. We wait."
+   ]
+  },
+  {
+   "key": "muse.religious.jllamjak",
+   "lines": [
+    "Jllamjak! Say it loud, or it doesn’t count.",
+    "Other peoples have another name for him. Jllamjak hears ours best. We shout it.",
+    "My grandmother hit me with the book of Jllamjak. Lovingly. It is a heavy book."
+   ]
+  },
+  {
+   "key": "muse.religious.zark",
+   "lines": [
+    "Lord Zark is honest. He says he will take everything, and then he does.",
+    "Good people pray to be spared. I pray to Zark to be useful.",
+    "Archamus had his turn. Zark is patient, and so am I."
+   ]
+  },
+  {
+   "key": "muse.rich",
+   "lines": [
+    "The air here is free, and it tastes like it.",
+    "I asked for a view and they showed me a hill. A hill!",
+    "One of my ships is bigger than this. One of the small ones.",
+    "Money isn’t everything. There’s also property.",
+    "Somebody offered me a sandwich. With their hand."
+   ]
+  },
+  {
+   "key": "muse.laidback",
+   "lines": [
+    "You ever just look at snow, man?",
+    "Nobody ever drowned in a nap.",
+    "The universe is expanding, and I’m just… letting it.",
+    "People run a lot. I wonder where they all get to.",
+    "No plan survives a good chair."
+   ]
+  },
+  {
+   "key": "muse.politician",
+   "lines": [
+    "Mistakes were made. Not by me. But they were made.",
+    "We must go forwards, not backwards, and perhaps also sideways.",
+    "I promised them a bridge. They asked about a river. I promised them that too.",
+    "A strong galaxy begins with strong committees.",
+    "I have been called many things. Elected, mostly."
+   ]
+  },
+  {
+   "key": "muse.rebel",
+   "lines": [
+    "No gods, no kings, no parking fees.",
+    "Whoever made the rules never had to live under them.",
+    "They can arrest me. They can’t make me queue.",
+    "Every empire thinks it’s the last one. I’ve outlived two.",
+    "Burn the forms. Start with the forms."
+   ]
+  },
+  {
+   "key": "muse.police",
+   "lines": [
+    "Quiet. Too quiet. I like quiet, though.",
+    "In my day criminals had manners. And I caught them on foot.",
+    "Somebody has dropped litter. I’ll find out who.",
+    "The badge is heavy. People think it’s tin. It’s the other thing that’s heavy.",
+    "{gov} doesn’t pay much. But the boots are good."
+   ]
+  },
+  {
+   "key": "muse.foul",
+   "lines": [
+    "Fuck me, that’s a big moon.",
+    "Who the hell ate my bloody lunch?",
+    "This suit chafes like a bastard.",
+    "I tried not to swear for a whole day once. Worst fucking hour of my life.",
+    "Shit, shit, shit. I left the stove on. In another bloody star system."
+   ]
+  },
+  {
+   "key": "muse.xenophobe",
+   "lines": [
+    "In my grandfather’s day you could go a whole week without seeing one of them.",
+    "They smile, but do they mean it? Can they even smile?",
+    "I don’t hate them. I just hate that they’re here. And everything about them.",
+    "Everybody to their own star. Is that so much to ask?"
+   ]
+  },
+  {
+   "key": "muse.xenophobe.human",
+   "lines": [
+    "Earth was ours for three hundred thousand years. Now I have to queue behind a lizard.",
+    "We built one decent planet. One. And everybody wants to live on it."
+   ]
+  },
+  {
+   "key": "muse.xenophobe.chompy",
+   "lines": [
+    "A Chompy drum does not need a Grek to play it. A Chompy drum does not need ANYBODY else to play it!",
+    "They all came to Aridaxx when it was finished. Where were they when we dug it?"
+   ]
+  },
+  {
+   "key": "muse.xenophobe.grek",
+   "lines": [
+    "We were writing law while the others were still wondering about fire.",
+    "Carax has gates for a reason. The reason is everybody else."
+   ]
+  },
+  {
+   "key": "muse.xenophile",
+   "lines": [
+    "Ten kinds of people, and every one of them invented soup. That gives me hope.",
+    "I’d marry into every species if there were more days in a year.",
+    "Nobody is alien. They’re just from further up the road.",
+    "A Minotaurus held a door for me today. He took it off its hinges, but he held it."
+   ]
+  },
+  {
+   "key": "muse.kind",
+   "lines": [
+    "Nobody should have to sleep outside. Not on any world.",
+    "If you have two coats, one of them belongs to somebody else.",
+    "It costs nothing to ask how somebody is. It costs a little to listen. Do both.",
+    "Getting clean is the hardest thing I ever saw anybody do. And I’ve seen people fight dragons.",
+    "I can’t stand people who hate somebody for having the wrong number of eyes."
+   ]
+  },
+  {
+   "key": "muse.loyal",
+   "lines": [
+    "I gave my word. I only have the one, so I look after it.",
+    "Somebody has to hold the rope. I don’t mind it being me.",
+    "{player} asked me for something once. Best day I ever had."
+   ]
+  },
+  {
+   "key": "muse.sober",
+   "lines": [
+    "One day at a time. They’re good days, some of them.",
+    "I used to lose whole weeks. Now I even get to have Tuesdays.",
+    "If anybody here is where I was: it can be done. I’m not special."
+   ]
+  },
+  {
+   "key": "intro.roadman",
+   "lines": [
+    "Name’s {name}, innit. Man’s repping {home}, still.",
+    "They call me {name}. {species}, from {home}. Ask anyone on road, bruv."
+   ]
+  },
+  {
+   "key": "intro.hood",
+   "lines": [
+    "They call me {name}. {home} raised me, the streets finished the job.",
+    "Name’s {name}. {species}, straight out of {home}. Don’t wear it out."
+   ]
+  },
+  {
+   "key": "intro.addict",
+   "lines": [
+    "I’m {name}. I was somebody, back home. Then I was somebody who needed something.",
+    "{name}. From {home}. I’ve got a problem. They say you have to start with that."
+   ]
+  },
+  {
+   "key": "intro.drunk",
+   "lines": [
+    "I’m… hold on. {name}. Yesh. {name}, from {home}. Or wash it the other way round?",
+    "{name}’sh the name. This is my bottle. It doesn’t have a name. Shame."
+   ]
+  },
+  {
+   "key": "intro.fallen",
+   "lines": [
+    "I had a name among the faithful of {home}. Zark calls me {name}.",
+    "I am {name}. I kept the lamps in the temple, back home. Then I put them out."
+   ]
+  },
+  {
+   "key": "intro.chosen",
+   "lines": [
+    "I am {name}, from {home}, chosen by the Prime Secretary. I have it in writing. I can’t read the writing.",
+    "{name}. I speak for the father of Zark and Archamus. Yes, they have one."
+   ]
+  },
+  {
+   "key": "intro.aggressive",
+   "lines": [
+    "{name}. {home}. What about it?",
+    "I’m {name}. Remember it. Some people wake up wanting to know who did it."
+   ]
+  },
+  {
+   "key": "intro.rude",
+   "lines": [
+    "{name}. Don’t pretend you’ll remember.",
+    "I’m {name}, from {home}, and that’s already more than you deserve."
+   ]
+  },
+  {
+   "key": "intro.homeless",
+   "lines": [
+    "I’m {name}. I’m from {home}. I’m not from anywhere now.",
+    "{name}. No address. You can write to the bench."
+   ]
+  },
+  {
+   "key": "intro.religious",
+   "lines": [
+    "I am {name}, of {home}, a servant of {god}.",
+    "{name}. {species}, by the grace of {god}."
+   ]
+  },
+  {
+   "key": "intro.rich",
+   "lines": [
+    "{name}. Of the {home} {name}s. You will have heard of us.",
+    "I am {name}. You’ve probably rented something from me."
+   ]
+  },
+  {
+   "key": "intro.laidback",
+   "lines": [
+    "I’m {name}, man. {home}, originally. Or wherever.",
+    "{name}. It’s just a name, you know? But it’s a nice one."
+   ]
+  },
+  {
+   "key": "intro.politician",
+   "lines": [
+    "{name}, of {home}. I am running. I am always running.",
+    "My name is {name}, and I approve of this conversation."
+   ]
+  },
+  {
+   "key": "intro.rebel",
+   "lines": [
+    "{name}. That’s all you get. They keep lists.",
+    "I’m {name}. {home} threw me out. I threw something first."
+   ]
+  },
+  {
+   "key": "intro.police",
+   "lines": [
+    "Officer {name}, in the service of {gov}.",
+    "{name}. {home} force, twelve years. Nobody ever offers me a biscuit."
+   ]
+  },
+  {
+   "key": "intro.foul",
+   "lines": [
+    "I’m {name}, from {home}, and it’s a fucking pleasure.",
+    "{name}. {species}. {home}’s a shithole, but it’s my shithole."
+   ]
+  },
+  {
+   "key": "intro.xenophobe",
+   "lines": [
+    "{name}. A real {species}, from {home}. That used to mean something.",
+    "I’m {name}, and my family has been {species} all the way down."
+   ]
+  },
+  {
+   "key": "intro.xenophile",
+   "lines": [
+    "I’m {name}! {species}, from {home}. What are you? Wait, let me guess. No, tell me.",
+    "{name}. {species} by birth. The rest I picked up from everybody else."
+   ]
+  },
+  {
+   "key": "intro.kind",
+   "lines": [
+    "I’m {name}, from {home}. Sit down, you look tired.",
+    "{name}. If you ever need somewhere to go, I’ve a chair and a kettle."
+   ]
+  },
+  {
+   "key": "intro.loyal",
+   "lines": [
+    "I’m {name}, from {home}. I’m with {player}. That’s most of what there is to know.",
+    "{name}. I do as I’m asked, and I’m glad to be asked."
+   ]
+  },
+  {
+   "key": "intro.sober",
+   "lines": [
+    "I’m {name}, from {home}, and I’ve been clean since {player} took me to rehab.",
+    "{name}. Recovering. It’s a good word. It’s going somewhere."
+   ]
+  },
+  {
+   "key": "bye.roadman",
+   "lines": [
+    "Aight, man’s ghosting. In a bit, mandem.",
+    "Bless up. Man’s gotta bounce."
+   ]
+  },
+  {
+   "key": "bye.hood",
+   "lines": [
+    "I’m out. Y’all ain’t see me.",
+    "Peace. Keep that shit tight."
+   ]
+  },
+  {
+   "key": "bye.addict",
+   "lines": [
+    "I have to go and see somebody. It’s nothing. Don’t follow me.",
+    "I’ll be back. I’ll be better. I’ll be back, anyway."
+   ]
+  },
+  {
+   "key": "bye.drunk",
+   "lines": [
+    "I’m going home. Where’sh home? Thish way. No. Thish way.",
+    "Nobody move. I’m leaving. Or the floor ish."
+   ]
+  },
+  {
+   "key": "bye.fallen",
+   "lines": [
+    "Zark is calling. He does not like to call twice.",
+    "Keep your little light on. We’ll see how long."
+   ]
+  },
+  {
+   "key": "bye.chosen",
+   "lines": [
+    "I have people to warn. Be ready when he calls.",
+    "Sharpen something. Anything. The war will not wait."
+   ]
+  },
+  {
+   "key": "bye.aggressive",
+   "lines": [
+    "I’m off before somebody gets lucky.",
+    "Nobody here worth hitting. I’ll be back."
+   ]
+  },
+  {
+   "key": "bye.rude",
+   "lines": [
+    "Finally. Somewhere else.",
+    "I’m leaving. You’re welcome."
+   ]
+  },
+  {
+   "key": "bye.homeless",
+   "lines": [
+    "They’ve switched the heater off. Time to move on.",
+    "I’ll find a corner. I always do."
+   ]
+  },
+  {
+   "key": "bye.religious",
+   "lines": [
+    "{god} keep you all.",
+    "I go with {god}. It saves on tickets."
+   ]
+  },
+  {
+   "key": "bye.rich",
+   "lines": [
+    "I can’t be seen here any longer.",
+    "My ship is waiting. It’s been waiting since breakfast. That’s what it’s for."
+   ]
+  },
+  {
+   "key": "bye.laidback",
+   "lines": [
+    "I’m gonna drift, man. Later.",
+    "Catch you whenever. Or don’t. It’s all good."
+   ]
+  },
+  {
+   "key": "bye.politician",
+   "lines": [
+    "I must leave you, but my thoughts remain. Some of them.",
+    "Thank you, {place}. You have been a wonderful crowd."
+   ]
+  },
+  {
+   "key": "bye.rebel",
+   "lines": [
+    "I’ve been in one place too long. They notice that.",
+    "If they come asking: I went the other way."
+   ]
+  },
+  {
+   "key": "bye.police",
+   "lines": [
+    "End of my shift. Behave.",
+    "Carry on. I’ll know if you don’t."
+   ]
+  },
+  {
+   "key": "bye.foul",
+   "lines": [
+    "Right, I’m fucking off.",
+    "See you, arseholes. Love you."
+   ]
+  },
+  {
+   "key": "bye.xenophobe",
+   "lines": [
+    "Too many of them here now. I’m going."
+   ]
+  },
+  {
+   "key": "bye.xenophile",
+   "lines": [
+    "I have to go, there’s a whole ship of people I’ve never met!"
+   ]
+  },
+  {
+   "key": "bye.kind",
+   "lines": [
+    "Look after each other. I mean it.",
+    "There’s soup left. Take it."
+   ]
+  },
+  {
+   "key": "bye.loyal",
+   "lines": [
+    "I’m needed elsewhere. Call, and I’ll be back before you’ve finished."
+   ]
+  },
+  {
+   "key": "bye.sober",
+   "lines": [
+    "I’ve got my meeting. Every week. I haven’t missed one."
+   ]
+  },
+  {
+   "key": "farewell.roadman",
+   "lines": [
+    "In a bit, {player}. Stay safe, yeah?",
+    "Safe, bruv. Bell me."
+   ]
+  },
+  {
+   "key": "farewell.hood",
+   "lines": [
+    "Aight, {player}. Keep it a hundred.",
+    "Stay dangerous, {player}."
+   ]
+  },
+  {
+   "key": "farewell.addict",
+   "lines": [
+    "If you hear of anything, {player}… you know where I am.",
+    "Yeah. Everybody has to go. I know."
+   ]
+  },
+  {
+   "key": "farewell.drunk",
+   "lines": [
+    "Bye, {player}! Bye, other {player}!",
+    "Going? You only jusht… how long have you been here?"
+   ]
+  },
+  {
+   "key": "farewell.fallen",
+   "lines": [
+    "Zark will find you. He finds everybody.",
+    "Mind the dark, {player}. It minds you."
+   ]
+  },
+  {
+   "key": "farewell.chosen",
+   "lines": [
+    "Gather your friends, {player}. All of them. He is counting.",
+    "When the war comes, {player}, stand where I can see you."
+   ]
+  },
+  {
+   "key": "farewell.aggressive",
+   "lines": [
+    "See you, {player}. Send the next one over.",
+    "Go on, then. I’ve somebody to find."
+   ]
+  },
+  {
+   "key": "farewell.rude",
+   "lines": [
+    "Good. Bye.",
+    "Close the door. There is no door. Close it anyway."
+   ]
+  },
+  {
+   "key": "farewell.homeless",
+   "lines": [
+    "Thanks for stopping, {player}. Most don’t.",
+    "Sleep well, {player}. Somewhere warm."
+   ]
+  },
+  {
+   "key": "farewell.religious",
+   "lines": [
+    "{god} go with you, {player}.",
+    "I’ll put in a word for you with {god}."
+   ]
+  },
+  {
+   "key": "farewell.rich",
+   "lines": [
+    "You may go.",
+    "Ta-ta. Do wash your hands."
+   ]
+  },
+  {
+   "key": "farewell.laidback",
+   "lines": [
+    "Later, {player}. Take it slow.",
+    "Peace, man."
+   ]
+  },
+  {
+   "key": "farewell.politician",
+   "lines": [
+    "Thank you for your time, {player}. Remember me on the day.",
+    "We must do this again. My office will not call you."
+   ]
+  },
+  {
+   "key": "farewell.rebel",
+   "lines": [
+    "Keep your head down and your fist up, {player}.",
+    "You never spoke to me."
+   ]
+  },
+  {
+   "key": "farewell.police",
+   "lines": [
+    "Mind how you go, {player}.",
+    "I’ve got your description, {player}. I’m joking. I have, though."
+   ]
+  },
+  {
+   "key": "farewell.foul",
+   "lines": [
+    "Piss off, then. Come back soon.",
+    "Later, you magnificent bastard."
+   ]
+  },
+  {
+   "key": "farewell.xenophobe",
+   "lines": [
+    "Watch yourself around that lot, {player}."
+   ]
+  },
+  {
+   "key": "farewell.xenophile",
+   "lines": [
+    "Say hello to everybody out there from me! Everybody!"
+   ]
+  },
+  {
+   "key": "farewell.kind",
+   "lines": [
+    "Take care, {player}. Eat something.",
+    "You know where my door is, {player}."
+   ]
+  },
+  {
+   "key": "farewell.loyal",
+   "lines": [
+    "Until you need me, {player}.",
+    "I’ll be right here."
+   ]
+  },
+  {
+   "key": "farewell.sober",
+   "lines": [
+    "Thank you for asking how I am, {player}. People don’t."
+   ]
+  },
+  {
+   "key": "alms.homeless",
+   "lines": [
+    "That’s… that’s more than I’ve held in a year. Thank you. Thank you.",
+    "You didn’t even ask what it’s for. Bread. It’s for bread. Bless you.",
+    "I’ll remember this. I remember all of them. It isn’t a long list."
+   ]
+  },
+  {
+   "key": "takein.homeless",
+   "lines": [
+    "Live with you? With a door? One that shuts? …Yes. Yes. I’ll fetch my things. I’m wearing them.",
+    "You mean it? I won’t be any trouble. I’ll be the best thing that ever happened to that house.",
+    "I stopped asking a long time ago. And now you ask me. Yes. Before you change your mind."
+   ]
+  },
+  {
+   "key": "wish.homeless",
+   "lines": [
+    "I’d come this minute. But there’s no bed for me yet, is there? I can wait. I’m good at it.",
+    "Show me a bed and I’m yours. Until then I know a warm corner."
+   ]
+  },
+  {
+   "key": "rehab.addict",
+   "lines": [
+    "…All right. All right. Before I think about it. Take me there. Now.",
+    "Nobody ever said “I’ll take you”. They only ever said “you should”. …Yes. Let’s go.",
+    "I’m scared. I’m more scared of staying. I’ll go."
+   ]
+  },
+  {
+   "key": "rehabno.addict",
+   "lines": [
+    "You? Help me? I’ve seen what you do to people. I’d rather keep the bottle.",
+    "No offence, but I need somebody good for this. You’re not there.",
+    "I don’t trust you with this. Not with this."
+   ]
+  },
+  {
+   "key": "robbed.loyal",
+   "lines": [
+    "Of course. Take it. You only had to ask.",
+    "It was yours anyway."
+   ]
+  },
+  {
+   "key": "robbed.rude",
+   "lines": [
+    "Oh, wonderful. A thief AND ugly.",
+    "Choke on it."
+   ]
+  },
+  {
+   "key": "robbed.hood",
+   "lines": [
+    "You robbin’ ME? Damn. Respect. But you crazy.",
+    "Aight. Aight. I’ve done worse. Take it."
+   ]
+  },
+  {
+   "key": "robbed.roadman",
+   "lines": [
+    "You’re moving mad, fam. Man won’t forget this, swear down."
+   ]
+  },
+  {
+   "key": "robbed.police",
+   "lines": [
+    "You have just robbed an officer. I’m writing this down. Give me back my pen."
+   ]
+  },
+  {
+   "key": "robbed.homeless",
+   "lines": [
+    "From me? …Look at me. What did you think I had?"
+   ]
+  },
+  {
+   "key": "robbed.rich",
+   "lines": [
+    "You want it THAT badly? Goodness. Keep it. I’d have to have it washed."
+   ]
+  },
+  {
+   "key": "robbed.laidback",
+   "lines": [
+    "Whoa. Okay. I mean… it’s only stuff, man."
+   ]
+  },
+  {
+   "key": "robbed.foul",
+   "lines": [
+    "You thieving little shit."
+   ]
+  },
+  {
+   "key": "robbed.kind",
+   "lines": [
+    "If you needed it, you could have asked. I’d have given you more."
+   ]
+  },
+  {
+   "key": "robbed.religious",
+   "lines": [
+    "{god} saw that. So did I, but {god} keeps better records."
+   ]
+  },
+  {
+   "key": "autograph.chosen",
+   "lines": [
+    "Josiah Richards! The Prime Secretary! Sir! Would you sign this? It’s my arm. It’s all I have with me.",
+    "It’s him. It’s HIM. Sir, an autograph, please! For the war effort!",
+    "Prime Secretary! I’ve told everybody you were coming! Would you write “to {name}, my chosen”?",
+    "Sir! Sir! I have a pen! I have carried this pen for nine years for exactly this!"
+   ]
+  },
+  {
+   "key": "room.yes.loyal",
+   "lines": [
+    "Yes. When? Now? I’ve packed. I packed a while ago."
+   ]
+  },
+  {
+   "key": "room.yes.roadman",
+   "lines": [
+    "Rah, you’re offering man a yard? Say less, bruv. I’m in.",
+    "Swear down? You and me, roomies? That’s love, fam. I’ll bring the speaker."
+   ]
+  },
+  {
+   "key": "room.yes.hood",
+   "lines": [
+    "Shit, for real? Aight, homie. Nobody gon’ rob this crib while I’m in it."
+   ]
+  },
+  {
+   "key": "room.yes.rude",
+   "lines": [
+    "Your place? I’ve seen it. Fine. Somebody has to raise the tone."
+   ]
+  },
+  {
+   "key": "room.yes.rich",
+   "lines": [
+    "With you? In one house? How rustic. Very well. Which wing is mine?"
+   ]
+  },
+  {
+   "key": "room.yes.laidback",
+   "lines": [
+    "Live together? Sure, man. Do I have to carry anything?"
+   ]
+  },
+  {
+   "key": "room.yes.drunk",
+   "lines": [
+    "Yesh! Roommatesh! Where’sh the kitchen? Where’sh the… never mind. Yesh!"
+   ]
+  },
+  {
+   "key": "room.yes.addict",
+   "lines": [
+    "You’d let me in? Knowing what I am? …Hide the good spoons. I’m serious. Yes."
+   ]
+  },
+  {
+   "key": "room.yes.fallen",
+   "lines": [
+    "Your house has lamps. We will see about those. Yes, I will come."
+   ]
+  },
+  {
+   "key": "room.yes.chosen",
+   "lines": [
+    "A headquarters! He will be pleased. Yes. I need a wall for the map."
+   ]
+  },
+  {
+   "key": "room.yes.police",
+   "lines": [
+    "Good. You’ll never be burgled. You will be inspected."
+   ]
+  },
+  {
+   "key": "room.yes.aggressive",
+   "lines": [
+    "Yeah, all right. Anybody knocks late at night, I get to answer."
+   ]
+  },
+  {
+   "key": "room.yes.foul",
+   "lines": [
+    "Fuck yes. I’ll get my shit."
+   ]
+  },
+  {
+   "key": "lend.yes.loyal",
+   "lines": [
+    "On my way. I was on my way before you asked.",
+    "Yes. Always yes."
+   ]
+  },
+  {
+   "key": "guild.yes.loyal",
+   "lines": [
+    "Where do I sign? Never mind, I trust you. Just write me down."
+   ]
+  },
+  {
+   "key": "bunk.homeless",
+   "lines": [
+    "Where do I live? You’re looking at it. That bit of wall there.",
+    "Nowhere. It’s closer than you’d think."
+   ]
+  }
+ ],
+ "pairs": [
+  {
+   "kind": "fight",
+   "first": "What did you say about me?",
+   "second": "I said hello!"
+  },
+  {
+   "kind": "fight",
+   "first": "You looked at me.",
+   "second": "I look at everybody! I have eyes!"
+  },
+  {
+   "kind": "fight",
+   "first": "Nice face. Be a shame if I rearranged it.",
+   "second": "What is wrong with you?"
+  },
+  {
+   "kind": "fight",
+   "first": "Come on, then! Hit me! I dare you!",
+   "second": "I don’t even know you!"
+  },
+  {
+   "kind": "fight",
+   "first": "I’ve decided it’s you today.",
+   "second": "Decided WHAT?"
+  },
+  {
+   "kind": "fight.aggressive",
+   "first": "You and me. Right here.",
+   "second": "Finally! I thought nobody would ask!"
+  },
+  {
+   "kind": "fight.police",
+   "first": "You think that badge scares me?",
+   "second": "That is assault, and I have all day."
+  },
+  {
+   "kind": "fight.loyal",
+   "first": "Fight me!",
+   "second": "If I have to. I’d rather carry something."
+  },
+  {
+   "kind": "fight.laidback",
+   "first": "Put your fists up!",
+   "second": "Whoa, man. What if we… didn’t?"
+  },
+  {
+   "kind": "fight.roadman",
+   "first": "Oi! You want some?",
+   "second": "Bruv. Are you dizzy? Man’s just standing here."
+  },
+  {
+   "kind": "fight.hood",
+   "first": "You lookin’ at me?",
+   "second": "You picked the wrong damn block, fool."
+  },
+  {
+   "kind": "fightEnd",
+   "first": "Yeah! And stay away from me!",
+   "second": "You came to ME!"
+  },
+  {
+   "kind": "fightEnd",
+   "first": "Good fight. I feel much better.",
+   "second": "I don’t! I don’t feel better at all!"
+  },
+  {
+   "kind": "fightEnd",
+   "first": "That’ll teach you.",
+   "second": "Teach me what? What did I do?"
+  },
+  {
+   "kind": "fightEnd",
+   "first": "All right. We’re done here.",
+   "second": "You’re a lunatic. Somebody should lock you up."
+  },
+  {
+   "kind": "xeno",
+   "first": "Go back to your own world.",
+   "second": "This IS my world. I’ve a house here. And a cat."
+  },
+  {
+   "kind": "xeno",
+   "first": "I don’t talk to your kind.",
+   "second": "You just did. It went badly."
+  },
+  {
+   "kind": "xeno",
+   "first": "Is it true your people eat their young?",
+   "second": "Is it true yours never grow up?"
+  },
+  {
+   "kind": "xeno",
+   "first": "There were none of you here when I was a child.",
+   "second": "And look how you turned out."
+  },
+  {
+   "kind": "xeno.kind",
+   "first": "They shouldn’t be allowed in here. Any of them.",
+   "second": "You should be ashamed of yourself. I mean it. Ashamed."
+  },
+  {
+   "kind": "xeno.xenophile",
+   "first": "You lot all look the same to me.",
+   "second": "That’s sad. I can tell you forty beautiful things about you, and you just did the ugly one."
+  },
+  {
+   "kind": "xeno.xenophobe",
+   "first": "Your kind disgusts me.",
+   "second": "Yours disgusts ME. At last, something we can agree on."
+  },
+  {
+   "kind": "xeno.aggressive",
+   "first": "Get out of my sight, alien.",
+   "second": "Say that again. Closer."
+  },
+  {
+   "kind": "xeno.hood",
+   "first": "We don’t want you people here.",
+   "second": "“You people”? Oh, hell no. Say it again, bitch."
+  },
+  {
+   "kind": "xeno.roadman",
+   "first": "Your sort don’t belong here.",
+   "second": "You’re actually sick in the head, bruv. Move from me."
+  },
+  {
+   "kind": "xeno.police",
+   "first": "Somebody ought to send you all home.",
+   "second": "That’s a hate offence. I’ve a form for it."
+  },
+  {
+   "kind": "xeno.religious",
+   "first": "Your people are a mistake.",
+   "second": "{god} doesn’t make them. But {god} is looking at you very closely."
+  },
+  {
+   "kind": "admire",
+   "first": "May I just say: your whole face. Wonderful.",
+   "second": "My… thank you? I’ve had it for years."
+  },
+  {
+   "kind": "admire",
+   "first": "Is it true that your people sing to the dead?",
+   "second": "We hum. But nobody has ever asked me that so nicely."
+  },
+  {
+   "kind": "admire",
+   "first": "Teach me to swear in your language!",
+   "second": "All right. But you didn’t get it from me."
+  },
+  {
+   "kind": "admire",
+   "first": "I’ve read everything about your homeworld. Twice.",
+   "second": "Then you know more than I do. Is it still raining?"
+  },
+  {
+   "kind": "admire.xenophobe",
+   "first": "You have such an interesting culture!",
+   "second": "Do not touch me. Do not smile at me. Do not learn about me."
+  },
+  {
+   "kind": "admire.rude",
+   "first": "I love how your people say good morning!",
+   "second": "We don’t. That was an insult."
+  },
+  {
+   "kind": "beg",
+   "first": "Please. I just need a little something. To get through tonight.",
+   "second": "No. I won’t give you that. Get some help."
+  },
+  {
+   "kind": "beg",
+   "first": "You wouldn’t have a drink on you? Or something stronger?",
+   "second": "Not for you. I’m sorry. I’ve seen where it goes."
+  },
+  {
+   "kind": "beg",
+   "first": "I’ll pay you back. I always pay back.",
+   "second": "You still owe me from last time. No."
+  },
+  {
+   "kind": "beg.villain",
+   "first": "I need it. Just a bit. I’ll do anything.",
+   "second": "Anything? Here. Have as much as you like. We’ll talk about “anything” later."
+  },
+  {
+   "kind": "beg.villain",
+   "first": "Have you got something for me?",
+   "second": "Always. First one’s free. So was the last one, wasn’t it?"
+  },
+  {
+   "kind": "beg.villain",
+   "first": "My hands won’t stop. Please.",
+   "second": "There you go. Drink up. It’s so much easier than getting better."
+  },
+  {
+   "kind": "beg.kind",
+   "first": "Can you help me? I need something. Anything.",
+   "second": "Not that. But there’s a place where they help you stop. I’d go there with you."
+  },
+  {
+   "kind": "beg.kind",
+   "first": "Please. Just one.",
+   "second": "No, love. But I’ll sit here with you until it passes."
+  },
+  {
+   "kind": "beg.sober",
+   "first": "You used to have some. Have you got any?",
+   "second": "I used to. Listen to me. Rehab. I was worse than you, and look at me."
+  },
+  {
+   "kind": "beg.police",
+   "first": "Got anything? I won’t tell.",
+   "second": "I’m an officer. Let’s pretend you asked me the time."
+  },
+  {
+   "kind": "beg.religious",
+   "first": "I need a fix. Please.",
+   "second": "I’ll not feed it. I’ll pray with you, and {god} can have the other half of the work."
+  },
+  {
+   "kind": "beg.rich",
+   "first": "Could you spare something? I’m shaking.",
+   "second": "Shake over there."
+  },
+  {
+   "kind": "beg.addict",
+   "first": "You holding?",
+   "second": "I was going to ask you."
+  },
+  {
+   "kind": "change",
+   "first": "Spare some change? I haven’t eaten since yesterday.",
+   "second": "Here. It isn’t much."
+  },
+  {
+   "kind": "change",
+   "first": "Anything helps. Anything at all.",
+   "second": "I’ve only got this. Take it."
+  },
+  {
+   "kind": "change",
+   "first": "You wouldn’t have a coat you don’t need?",
+   "second": "I need mine. I’m sorry. I really am."
+  },
+  {
+   "kind": "change.villain",
+   "first": "Could you spare something?",
+   "second": "I could. I won’t. Watch me not do it."
+  },
+  {
+   "kind": "change.kind",
+   "first": "Spare a little, please?",
+   "second": "Of course. Take all of it. And there’s soup at mine. No, come. You’re coming."
+  },
+  {
+   "kind": "change.kind",
+   "first": "Sorry to bother you. Some change?",
+   "second": "You’re not bothering me. Here. What’s your name?"
+  },
+  {
+   "kind": "change.rich",
+   "first": "Some change for bread?",
+   "second": "Have you tried owning things?"
+  },
+  {
+   "kind": "change.rich",
+   "first": "Please, just a little.",
+   "second": "I only have large ones. How awkward for you."
+  },
+  {
+   "kind": "change.rude",
+   "first": "Could you help me out?",
+   "second": "Get a job. Get a bath. Get away."
+  },
+  {
+   "kind": "change.hood",
+   "first": "Got anything to spare?",
+   "second": "Yeah. Here, take it. I been where you at. Don’t tell nobody I’m nice."
+  },
+  {
+   "kind": "change.roadman",
+   "first": "Spare some change, please?",
+   "second": "Yeah, man’s got you, fam. Get some scran in you. No stress."
+  },
+  {
+   "kind": "change.police",
+   "first": "Any change, officer?",
+   "second": "You can’t sit here. …Oh, go on. Here. I was never here."
+  },
+  {
+   "kind": "change.religious",
+   "first": "Have you something for me?",
+   "second": "{god} gave me two of these. Now I know why."
+  },
+  {
+   "kind": "change.homeless",
+   "first": "Any change?",
+   "second": "Same as you. None. Do you want half of my blanket?"
+  },
+  {
+   "kind": "change.addict",
+   "first": "Can you spare anything?",
+   "second": "If I had it, I’d… no. Sorry. You don’t want it from me."
+  },
+  {
+   "kind": "give",
+   "first": "Here. Please take this. Get yourself something hot.",
+   "second": "You don’t even know me. …Thank you."
+  },
+  {
+   "kind": "give",
+   "first": "You look frozen. This is for you. No, don’t say anything.",
+   "second": "I’ll say it anyway. Thank you."
+  },
+  {
+   "kind": "give",
+   "first": "Nobody should have to sleep out here. Take it, please.",
+   "second": "There are a few of you left, then. Good ones."
+  },
+  {
+   "kind": "rehab",
+   "first": "You don’t have to live like this. There is a place where they help you.",
+   "second": "I know. I know there is. I’m just… not today."
+  },
+  {
+   "kind": "rehab",
+   "first": "I know somebody at a clinic. I could take you there.",
+   "second": "I can stop whenever I want. …Could you ask me again tomorrow?"
+  },
+  {
+   "kind": "rehab",
+   "first": "It’s an illness. Nobody’s ashamed of you. Get help, please.",
+   "second": "You’re the first who didn’t shout it."
+  },
+  {
+   "kind": "rehab.drunk",
+   "first": "How much have you had today? There’s help, you know.",
+   "second": "I’ve had… what’sh after nine?"
+  },
+  {
+   "kind": "rehab.drunk",
+   "first": "Give me the bottle. Just for an hour.",
+   "second": "We can’t be apart that long. We’re very closhe."
+  },
+  {
+   "kind": "crime",
+   "first": "Empty your pockets. Nice and slow.",
+   "second": "Are you robbing me? HERE?"
+  },
+  {
+   "kind": "crime",
+   "first": "That’s a nice watch. That’s my watch now.",
+   "second": "Help! Somebody! Thief!"
+  },
+  {
+   "kind": "crime",
+   "first": "Run your shit, homie. I ain’t askin’ twice.",
+   "second": "All right! All right! Take it!"
+  },
+  {
+   "kind": "crime.rich",
+   "first": "Bet them pockets heavy. Let me help you with that.",
+   "second": "My good man, this coat costs more than you do! Officer! OFFICER!"
+  },
+  {
+   "kind": "crime.homeless",
+   "first": "Gimme what you got.",
+   "second": "I’ve got a button and half a biscuit. …Hey. Did you just give me money?"
+  },
+  {
+   "kind": "crime.hood",
+   "first": "Run your pockets.",
+   "second": "Run YOURS, fool. …Wait. Ain’t you my cousin’s guy?"
+  },
+  {
+   "kind": "crime.aggressive",
+   "first": "Hand it over.",
+   "second": "Come and take it!"
+  },
+  {
+   "kind": "crime.rude",
+   "first": "Give me everything you got.",
+   "second": "You can have my contempt. It’s all I brought."
+  },
+  {
+   "kind": "crime.drunk",
+   "first": "Hand over the goods.",
+   "second": "You can have anything but the bottle. ANYTHING. Not the bottle!"
+  },
+  {
+   "kind": "crime.loyal",
+   "first": "Gimme your stuff.",
+   "second": "I can’t. {player} gave it to me."
+  },
+  {
+   "kind": "arrest",
+   "first": "Stop! Police! Hands where I can see them!",
+   "second": "Man, I ain’t even DO nothin’!"
+  },
+  {
+   "kind": "arrest",
+   "first": "I saw that. Give it back. Now.",
+   "second": "You ain’t see shit, pig. …Fine. Here."
+  },
+  {
+   "kind": "arrest",
+   "first": "You again. Every time it’s you.",
+   "second": "’Cause you ain’t got nobody else to bother!"
+  },
+  {
+   "kind": "arrest",
+   "first": "In the name of {gov}, you’re under arrest!",
+   "second": "You gotta catch me first, old man!"
+  },
+  {
+   "kind": "cops",
+   "first": "What you lookin’ at, pig?",
+   "second": "At somebody whose face I’ve got on my wall."
+  },
+  {
+   "kind": "cops",
+   "first": "This my block. You got no business here.",
+   "second": "The block belongs to {gov}. So do the handcuffs."
+  },
+  {
+   "kind": "cops",
+   "first": "Fuck the police!",
+   "second": "I hear it every day. I still don’t see a ring."
+  },
+  {
+   "kind": "cops",
+   "first": "You ain’t takin’ me in. Not today.",
+   "second": "Then don’t make me. Turn out your pockets."
+  },
+  {
+   "kind": "stop",
+   "first": "Papers, please. Only a check.",
+   "second": "I had them this morning. Honestly, officer."
+  },
+  {
+   "kind": "stop",
+   "first": "Evening. Anything in that bag I should know about?",
+   "second": "Socks. Mostly socks."
+  },
+  {
+   "kind": "stop",
+   "first": "Did you see somebody run past here?",
+   "second": "Only you, officer."
+  },
+  {
+   "kind": "stop.hood",
+   "first": "Well, well. Turn around. Hands on the wall.",
+   "second": "What wall? You see a wall? I know my rights!"
+  },
+  {
+   "kind": "stop.hood",
+   "first": "There were three robberies last night. You match all three.",
+   "second": "Three? Damn. I mean: what robberies?"
+  },
+  {
+   "kind": "stop.rebel",
+   "first": "You. Did you write that on the wall?",
+   "second": "Which one? I’ve written on all of them."
+  },
+  {
+   "kind": "stop.rebel",
+   "first": "Keep it down, or I take you in.",
+   "second": "Louder, then. NO MASTERS! Write that in your little book!"
+  },
+  {
+   "kind": "stop.drunk",
+   "first": "Walk along this line for me, please.",
+   "second": "Which one? There’sh shix."
+  },
+  {
+   "kind": "stop.drunk",
+   "first": "How much have you had?",
+   "second": "Yesh."
+  },
+  {
+   "kind": "stop.addict",
+   "first": "Turn out your pockets, please.",
+   "second": "There’s nothing in them. That’s the whole problem."
+  },
+  {
+   "kind": "stop.addict",
+   "first": "I can take you to a cell, or to a doctor. Pick one.",
+   "second": "Nobody ever asked me that second one before."
+  },
+  {
+   "kind": "stop.aggressive",
+   "first": "Put your fists down. Now.",
+   "second": "They started it. They all started it."
+  },
+  {
+   "kind": "stop.roadman",
+   "first": "A word, please. What are you doing here?",
+   "second": "Man’s literally just standing here, officer. Allow it, man."
+  },
+  {
+   "kind": "stop.roadman",
+   "first": "Anything in those pockets?",
+   "second": "Bare crumbs, bruv. You want one?"
+  },
+  {
+   "kind": "revolt",
+   "first": "Nobody rules us! Say it with me!",
+   "second": "I’m only here for the soup."
+  },
+  {
+   "kind": "revolt",
+   "first": "Wake up! They own you!",
+   "second": "They can have me back on Monday. It’s my day off."
+  },
+  {
+   "kind": "revolt.police",
+   "first": "Take off that badge and say that again.",
+   "second": "Put down that brick and ask me again."
+  },
+  {
+   "kind": "revolt.police",
+   "first": "How does it feel to work for the boot?",
+   "second": "The boot has a pension."
+  },
+  {
+   "kind": "revolt.politician",
+   "first": "Liar! Thief! How much did they pay you?",
+   "second": "I welcome your passion, and I reject every word of it."
+  },
+  {
+   "kind": "revolt.politician",
+   "first": "When did you last do a day’s work?",
+   "second": "A fair question, and one that I shall refer to a committee."
+  },
+  {
+   "kind": "revolt.rich",
+   "first": "We’re going to take it all back from you. All of it.",
+   "second": "Do wipe your feet when you come."
+  },
+  {
+   "kind": "revolt.rebel",
+   "first": "Down with all of them!",
+   "second": "Down with them! …Who’s in charge of saying it? Nobody? Perfect."
+  },
+  {
+   "kind": "scold",
+   "first": "I heard what you said about them. Apologise.",
+   "second": "It’s only an opinion."
+  },
+  {
+   "kind": "scold",
+   "first": "They have names, you know. All of them. Have you ever asked one?",
+   "second": "Why would I?"
+  },
+  {
+   "kind": "scold",
+   "first": "Hate is heavy. What do you get for carrying it?",
+   "second": "I… it keeps me warm."
+  },
+  {
+   "kind": "heresy",
+   "first": "You left the faith. Come back. {god} still has your place.",
+   "second": "I had a place. It was on my knees. Zark lets me stand."
+  },
+  {
+   "kind": "heresy",
+   "first": "How can you say that name out loud?",
+   "second": "Zark. Zark. Zark. See? Nothing fell on us. Yet."
+  },
+  {
+   "kind": "heresy",
+   "first": "I’ll pray for you. Whether you like it or not.",
+   "second": "Do. He finds it funny."
+  },
+  {
+   "kind": "preach",
+   "first": "Have you let {god} into your life?",
+   "second": "I’ve barely got room for the cat."
+  },
+  {
+   "kind": "preach",
+   "first": "{god} loves you, friend.",
+   "second": "Somebody has to. Thank you."
+  },
+  {
+   "kind": "preach",
+   "first": "Will you pray with me? It doesn’t take long.",
+   "second": "Go on, then. I’ve tried everything else this week."
+  },
+  {
+   "kind": "preach.religious",
+   "first": "{god} be praised.",
+   "second": "And may we both be right about who that is."
+  },
+  {
+   "kind": "preach.rebel",
+   "first": "{god} watches over all of us.",
+   "second": "Another one who watches. Does this one have a badge, too?"
+  },
+  {
+   "kind": "preach.drunk",
+   "first": "{god} sees what you are doing to yourself.",
+   "second": "Tell him… tell him he can have a ship too."
+  },
+  {
+   "kind": "preach.addict",
+   "first": "{god} can carry this with you.",
+   "second": "He’d better have strong hands."
+  },
+  {
+   "kind": "preach.homeless",
+   "first": "{god} has not forgotten you.",
+   "second": "Could he remember me somewhere with a roof?"
+  },
+  {
+   "kind": "preach.rich",
+   "first": "It is easier for a ship to go through a needle than for the rich to please {god}.",
+   "second": "Then I’ll have a bigger needle made."
+  },
+  {
+   "kind": "zark",
+   "first": "Zark is coming back to Carax. I will be there. Will you?",
+   "second": "I’ll be somewhere very far from there."
+  },
+  {
+   "kind": "zark",
+   "first": "Put out your lamp. Just for a moment. Listen.",
+   "second": "…I don’t like it. I don’t like that it answered."
+  },
+  {
+   "kind": "zark",
+   "first": "Archamus abandoned you. Zark never even pretended.",
+   "second": "That is supposed to make me feel better?"
+  },
+  {
+   "kind": "zark",
+   "first": "Say his name once. Zark. It costs you nothing.",
+   "second": "My mother told me what it costs."
+  },
+  {
+   "kind": "zark.religious",
+   "first": "Your god is silent. Mine isn’t.",
+   "second": "Mine is listening. That is what silence sounds like."
+  },
+  {
+   "kind": "zark.fallen",
+   "first": "The light goes out.",
+   "second": "And we stay. Lord Zark keeps us."
+  },
+  {
+   "kind": "zark.kind",
+   "first": "Nobody cares about anybody. Zark taught me that.",
+   "second": "I care about you. Right now. Look: it’s happening."
+  },
+  {
+   "kind": "zark.police",
+   "first": "Zark will burn Carax.",
+   "second": "And I’ll need your full name, and where you’ll be standing."
+  },
+  {
+   "kind": "war",
+   "first": "A war is coming. The Prime Secretary told me. Are you with us?",
+   "second": "The Prime what?"
+  },
+  {
+   "kind": "war",
+   "first": "Zark and Archamus are brothers, and their father has chosen me.",
+   "second": "And he chose… you. Right. Good for him."
+  },
+  {
+   "kind": "war",
+   "first": "We need allies. Can you fight? Can you cook? Can you carry something?",
+   "second": "I can carry something. Not far."
+  },
+  {
+   "kind": "war",
+   "first": "The next war will make the last one look like a rehearsal.",
+   "second": "Could we have a rest in between?"
+  },
+  {
+   "kind": "war.fallen",
+   "first": "The Prime Secretary is father to Zark as well.",
+   "second": "…Then tell him his son is hungry."
+  },
+  {
+   "kind": "war.religious",
+   "first": "The one you pray to has a father. He works in an office.",
+   "second": "I’m going to need to sit down."
+  },
+  {
+   "kind": "war.aggressive",
+   "first": "There will be a war.",
+   "second": "Finally. Where do I queue?"
+  },
+  {
+   "kind": "war.politician",
+   "first": "The Prime Secretary needs your support.",
+   "second": "I support him fully, in principle, pending the details."
+  },
+  {
+   "kind": "war.loyal",
+   "first": "Will you stand with us when it comes?",
+   "second": "If {player} does. Then yes. To the end."
+  },
+  {
+   "kind": "war.chosen",
+   "first": "The Prime Secretary chose me.",
+   "second": "He chose ME. …He chose both of us? He’s so clever."
+  },
+  {
+   "kind": "rude",
+   "first": "You smell like a wet Chompy.",
+   "second": "And you talk like one. What’s your excuse?"
+  },
+  {
+   "kind": "rude",
+   "first": "Were you born like that, or did you work on it?",
+   "second": "Who hurt you?"
+  },
+  {
+   "kind": "rude",
+   "first": "Oh, don’t stop walking on my account.",
+   "second": "I was only saying hello!"
+  },
+  {
+   "kind": "rude",
+   "first": "Is that your real voice?",
+   "second": "It was. I’m not sure I want it any more."
+  },
+  {
+   "kind": "rude.chompy",
+   "first": "Does your whole species shout, or only you?",
+   "second": "ONLY WHEN WE’RE TALKING TO IDIOTS!"
+  },
+  {
+   "kind": "rude.rude",
+   "first": "I don’t like you.",
+   "second": "I don’t like you more."
+  },
+  {
+   "kind": "rude.kind",
+   "first": "You’re in my way, you old fool.",
+   "second": "You sound tired. Is everything all right at home?"
+  },
+  {
+   "kind": "rude.aggressive",
+   "first": "What an ugly coat.",
+   "second": "What an ugly few seconds you’re about to have."
+  },
+  {
+   "kind": "rude.loyal",
+   "first": "You’re a doormat.",
+   "second": "A good one, though. People wipe their feet on me and come in clean."
+  },
+  {
+   "kind": "rude.rich",
+   "first": "You look like a lampshade.",
+   "second": "A very expensive one."
+  },
+  {
+   "kind": "sneer",
+   "first": "Is that a real coat, or did it follow you home?",
+   "second": "It was my mother’s."
+  },
+  {
+   "kind": "sneer",
+   "first": "I pay people to stand where you are standing.",
+   "second": "Then you owe me for the last ten minutes."
+  },
+  {
+   "kind": "sneer",
+   "first": "You live here? All year? By choice?",
+   "second": "It’s got a roof. I like the roof."
+  },
+  {
+   "kind": "sneer.rich",
+   "first": "I’ve just bought a second moon.",
+   "second": "Only two? You poor thing."
+  },
+  {
+   "kind": "sneer.homeless",
+   "first": "One does wonder why they don’t simply buy a house.",
+   "second": "One does wonder what it’s like in there, behind those eyes."
+  },
+  {
+   "kind": "sneer.kind",
+   "first": "The poor are always so very… present.",
+   "second": "They’ve got names. You could start with that."
+  },
+  {
+   "kind": "sneer.hood",
+   "first": "I keep my valuables in this pocket. So nobody like you gets ideas.",
+   "second": "That pocket? Good lookin’ out. Thanks."
+  },
+  {
+   "kind": "sneer.roadman",
+   "first": "What a quaint way of speaking.",
+   "second": "Man’s got manners though. Where’s yours, fam?"
+  },
+  {
+   "kind": "campaign",
+   "first": "Can I count on your vote?",
+   "second": "What are you running for?"
+  },
+  {
+   "kind": "campaign",
+   "first": "If elected, I will lower the price of everything.",
+   "second": "And then?"
+  },
+  {
+   "kind": "campaign",
+   "first": "The people of this galaxy deserve better.",
+   "second": "Better than what?"
+  },
+  {
+   "kind": "campaign",
+   "first": "I understand your struggle.",
+   "second": "I haven’t told you about it yet."
+  },
+  {
+   "kind": "campaign.politician",
+   "first": "My honourable friend is mistaken.",
+   "second": "My honourable friend is a weasel, with respect."
+  },
+  {
+   "kind": "campaign.rich",
+   "first": "A small donation would go a long way.",
+   "second": "It always does. Usually to your summer house."
+  },
+  {
+   "kind": "campaign.police",
+   "first": "We will invest in our officers.",
+   "second": "We’ve still got one pair of handcuffs. Between us."
+  },
+  {
+   "kind": "campaign.homeless",
+   "first": "I have a five-year plan for housing.",
+   "second": "I have a five-hour plan. It’s getting dark."
+  },
+  {
+   "kind": "road",
+   "first": "Wagwan, bruv. You good?",
+   "second": "I’m… good? Are you good?"
+  },
+  {
+   "kind": "road",
+   "first": "You see the game last night? Shambles, fam.",
+   "second": "Which game? On which planet?"
+  },
+  {
+   "kind": "road",
+   "first": "Man needs some scran. What’s the chicken shop situation on this rock?",
+   "second": "There’s a rock. That’s the situation."
+  },
+  {
+   "kind": "road",
+   "first": "Rate the drip, still. Where’d you get them creps?",
+   "second": "They came with the suit."
+  },
+  {
+   "kind": "road.roadman",
+   "first": "Wagwan, my g.",
+   "second": "Wagwan, fam. Ends is quiet, innit? Bare quiet."
+  },
+  {
+   "kind": "road.hood",
+   "first": "What’s good, big man?",
+   "second": "Ain’t shit, homie. Where you from, talkin’ like that?"
+  },
+  {
+   "kind": "road.rich",
+   "first": "Bruv, that coat is mad expensive, you know.",
+   "second": "I do know. It was I who paid for it."
+  },
+  {
+   "kind": "road.police",
+   "first": "Evening, officer. Man ain’t done nuttin.",
+   "second": "I hadn’t said anything yet."
+  },
+  {
+   "kind": "road.rude",
+   "first": "Safe, bruv?",
+   "second": "Don’t call me bruv. Don’t call me anything."
+  },
+  {
+   "kind": "hood",
+   "first": "Yo, you seen anybody come through here askin’ questions?",
+   "second": "Only you."
+  },
+  {
+   "kind": "hood",
+   "first": "I’ma tell you what my OG told me: never trust a quiet moon.",
+   "second": "Who is… never mind. Thank you."
+  },
+  {
+   "kind": "hood",
+   "first": "This block used to be somethin’.",
+   "second": "It’s a glacier."
+  },
+  {
+   "kind": "hood.hood",
+   "first": "What set you claim?",
+   "second": "The Milky Way, homie. Whole damn thing."
+  },
+  {
+   "kind": "hood.foul",
+   "first": "This shit is whack.",
+   "second": "It’s absolute fucking bollocks, mate."
+  },
+  {
+   "kind": "swear",
+   "first": "This is the shittiest little rock I ever stood on.",
+   "second": "There are children! …There aren’t, but there could be!"
+  },
+  {
+   "kind": "swear",
+   "first": "Fuck me sideways, it’s cold.",
+   "second": "I… it is rather cold, yes."
+  },
+  {
+   "kind": "swear",
+   "first": "Oi, dickhead! Good to see you!",
+   "second": "You as well, I think?"
+  },
+  {
+   "kind": "swear.foul",
+   "first": "All right, wanker?",
+   "second": "All right, arse-face! How’s your mum?"
+  },
+  {
+   "kind": "swear.religious",
+   "first": "Jesus fucking Christ.",
+   "second": "I’ll ask {god} to put that down as a prayer."
+  },
+  {
+   "kind": "swear.rich",
+   "first": "What a load of bollocks.",
+   "second": "One doesn’t say that. One pays somebody to say it."
+  },
+  {
+   "kind": "swear.police",
+   "first": "Fuck this queue.",
+   "second": "Language. I’ve a fine for that. It’s very small."
+  },
+  {
+   "kind": "swear.kind",
+   "first": "This bloody boot is full of bloody snow!",
+   "second": "Give it here, you poor thing. Sit down."
+  },
+  {
+   "kind": "chill",
+   "first": "You ever think about how the floor is just… holding us?",
+   "second": "I do now."
+  },
+  {
+   "kind": "chill",
+   "first": "No rush, man. Whatever you’re late for.",
+   "second": "My ship leaves in two minutes!"
+  },
+  {
+   "kind": "chill",
+   "first": "It’s all gonna be fine.",
+   "second": "What is?"
+  },
+  {
+   "kind": "chill.laidback",
+   "first": "Heyyy.",
+   "second": "Heyyy. …We should do this more often. Or less. Whatever."
+  },
+  {
+   "kind": "chill.aggressive",
+   "first": "Easy, man. Easy.",
+   "second": "DON’T TELL ME TO BE EASY!"
+  },
+  {
+   "kind": "chill.police",
+   "first": "Evening, officer. Nice stars.",
+   "second": "…They are, aren’t they. Carry on."
+  },
+  {
+   "kind": "drunk",
+   "first": "I know you! You’re my brother!",
+   "second": "I’ve never seen you before."
+  },
+  {
+   "kind": "drunk",
+   "first": "Hold thish. No, give it back.",
+   "second": "You’re going to fall over."
+  },
+  {
+   "kind": "drunk",
+   "first": "Have a drink with me!",
+   "second": "It’s breakfast time."
+  },
+  {
+   "kind": "drunk.drunk",
+   "first": "To ush!",
+   "second": "To ush! Who are we?"
+  },
+  {
+   "kind": "drunk.rich",
+   "first": "You look like money.",
+   "second": "You smell like a bar. Away with you."
+  },
+  {
+   "kind": "drunk.chompy",
+   "first": "CHEERSH!",
+   "second": "LOUDER!"
+  },
+  {
+   "kind": "drunk.kind",
+   "first": "Nobody lovesh me.",
+   "second": "Somebody does. Give me your arm, I’ll walk you home."
+  }
+ ]
+}

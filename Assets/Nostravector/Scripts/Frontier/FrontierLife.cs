@@ -99,6 +99,7 @@ namespace Nostravector
             folk.crowd.Said += (agent, text) => { if ((agent.at - folk.crowd.Player).magnitude < 12f) ui.Log(agent, text); };
             OpenCrew();
             OpenGuild(rich);
+            Idols();
             Gather(false);
             if (StationDirector.JustDreamt) StartCoroutine(Woken());
         }

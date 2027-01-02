@@ -203,6 +203,7 @@ namespace Nostravector
             Settle();
             OwnWays(dt);
             Hold();
+            Tip();
             HoldPhone();
         }
 

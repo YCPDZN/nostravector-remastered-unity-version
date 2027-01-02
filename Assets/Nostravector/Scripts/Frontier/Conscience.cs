@@ -152,7 +152,7 @@ namespace Nostravector
             string name = Speech.Name(who.who.look.callsign);
             talkingTo = null;
             ui.StopTalking();
-            CrowdOf(who).Dismiss(who.who.alignment == Alignment.Villain ? "You\u2019ll regret that." : Kindness.Robbed[Random.Range(0, Kindness.Robbed.Length)]);
+            CrowdOf(who).Dismiss(speech.Own("robbed", who.who, who.mind) ?? (who.who.alignment == Alignment.Villain ? "You\u2019ll regret that." : Kindness.Robbed[Random.Range(0, Kindness.Robbed.Length)]));
             save.belongings.Add(item, count);
             ui.Gain($"+{count} {Items.Called(item)}");
             Deed(-3, $"Robbed {name}");

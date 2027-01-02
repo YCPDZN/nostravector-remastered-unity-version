@@ -90,7 +90,7 @@ namespace Nostravector
         // ------------------------------------------------------------ asking
 
         /// <summary>Whoever got help, lives here or is a hero comes at once. Of the others most do.</summary>
-        bool Neighbourly(Resident r) => lodging.Of(r) != null || r.helped + r.jobs > 0 || r.alignment == Alignment.Hero || Residents.Hash(r.id + "|lend") < (r.alignment == Alignment.Villain ? 0.35f : 0.7f);
+        bool Neighbourly(Resident r) => Nature.Has(r, "loyal") || lodging.Of(r) != null || r.helped + r.jobs > 0 || r.alignment == Alignment.Hero || Residents.Hash(r.id + "|lend") < (r.alignment == Alignment.Villain ? 0.35f : 0.7f);
 
         /// <summary>Asks somebody to come. What they say to it; Helps tells whether it was a yes.</summary>
         /// <param name="after">Seconds until they are here.</param>

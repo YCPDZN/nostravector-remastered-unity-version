@@ -190,6 +190,7 @@ namespace Nostravector
             }
             step_ = dt;
             Bear(dt);
+            Nurse(dt);
             Ready(dt, onFoot);
             Shield(dt, onFoot);
             Strike(dt, ref lift);

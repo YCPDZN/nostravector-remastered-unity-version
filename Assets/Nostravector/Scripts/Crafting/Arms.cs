@@ -145,6 +145,8 @@ namespace Nostravector
         public static string For(Resident r, Personality mind, int level)
         {
             if (!string.IsNullOrEmpty(r.held)) return r.held;
+            // Their hands are full (Characters/Bottle.cs)
+            if (mind.Is("drunk")) return null;
             float H(string key) => Residents.Hash($"{r.id}|{key}");
             bool stranger = r is Stranger, road = r.id.StartsWith("road.");
             if (stranger && H("armed") > (road ? 0.65f : 0.15f)) return null;

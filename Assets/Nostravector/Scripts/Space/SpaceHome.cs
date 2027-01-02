@@ -394,6 +394,7 @@ namespace Nostravector
             party.Watching = bout.On;
             party.Storm = Braving;
             party.Tick(dt, camping.Driving, Braving);
+            Answers_();
             party.Listen(bout, dt);
             folk.Plan(camping.Building && !Pocketed && !ui.MapOpen ? camping.builder : null);
             Feels_();

@@ -17,7 +17,7 @@ namespace Nostravector
             "kind", @"kind|gentle|caring|sweet|warm|friendly|helpful|nice|compassionate", "sarcastic", @"sarcas\w*|snark\w*|deadpan|dry",
             "cheerful", @"cheer\w*|happy|bubbly|optimis\w*|sunny|energetic|upbeat|positive", "calm", @"calm|stoic|patient|chill|relaxed|zen|serene",
             "curious", @"curious|nerd\w*|geek\w*|scholar\w*|smart|clever|scientist|bookish|inquisitive", "dramatic", @"dramatic|theatrical|flamboyant|extra",
-            "lazy", @"lazy|sleepy|slacker|tired|laid.back", "charming", @"charming|charismatic|smooth|flirt\w*|romantic|affectionate",
+            "lazy", @"lazy|sleepy|slacker|tired", "charming", @"charming|charismatic|smooth|flirt\w*|romantic|affectionate",
             "proud", @"proud|arrogant|vain|cocky|smug|pompous", "loyal", @"loyal|devoted|faithful|protective");
 
         static readonly (string name, Regex words)[] LikeWords = Read(
@@ -48,18 +48,27 @@ namespace Nostravector
             "no regrets", "every day a new sky", "what a time to be alive", "slow and steady"
         };
 
-        /// <summary>Things to tap when the player is stuck for words.</summary>
-        public static readonly string[] Ideas =
+        /// <summary>Things to tap when the player is stuck for words, by what they are about.</summary>
+        public static readonly (string name, string[] ideas)[] IdeaGroups =
         {
-            "shy", "bold", "funny", "grumpy", "kind", "sarcastic", "cheerful", "calm", "curious", "dramatic", "lazy", "charming", "proud", "loyal",
-            "loves mining", "loves exploring", "loves fighting", "loves dancing", "loves cooking", "formal", "casual", "talks like a pirate", "poetic", "few words", "loud", "loyal to Hawthorne", "hates xenos", "loves the Catharsis", "serves Lord Zark",
-            "friendly with the HFOS", "admires the Grek Empire", "serves the Chompy Empire", "believes in Timpur", "loyal to the Erisian Empire", "follows Archamus"
+            ("Nature", Nature.All.Where(k => k.idea.Length > 0).OrderBy(k => k.given).Select(k => k.idea).ToArray()),
+            ("Temper", new[] { "shy", "bold", "funny", "grumpy", "kind", "sarcastic", "cheerful", "calm", "curious", "dramatic", "lazy", "charming", "proud" }),
+            ("Habits", new[] { "loves mining", "loves exploring", "loves fighting", "loves dancing", "loves cooking", "formal", "casual", "talks like a pirate", "poetic", "few words", "loud" }),
+            ("Sides", new[]
+            {
+                "loyal to Hawthorne", "hates xenos", "loves the Catharsis", "serves Lord Zark",
+                "friendly with the HFOS", "admires the Grek Empire", "serves the Chompy Empire", "believes in Timpur", "loyal to the Erisian Empire", "follows Archamus"
+            })
         };
+        public static readonly string[] Ideas = IdeaGroups.SelectMany(g => g.ideas).ToArray();
 
         public readonly string[] traits, likes, styles;
+        /// <summary>What they are before anything else, if they are anything of the kind (Nature.cs).</summary>
+        public readonly string[] natures;
         public readonly string catchphrase, job, jobName;
 
-        public Personality(string id, Alignment alignment, string words)
+        /// <param name="born">What they are without having been described that way.</param>
+        public Personality(string id, Alignment alignment, string words, string born = null)
         {
             float H(string key) => Residents.Hash($"{id}|{key}");
             T Pick<T>(IReadOnlyList<T> from, string key) => from[Math.Min((int)(H(key) * from.Count), from.Count - 1)];
@@ -68,20 +77,21 @@ namespace Nostravector
             traits = Find(TraitWords, text);
             likes = Find(LikeWords, text);
             styles = Find(StyleWords, text);
+            natures = born != null ? new[] { born } : Nature.Read(words);
             var quoted = Regex.Match(words ?? "", "[\"\u201c\u201d]([^\"\u201c\u201d]{2,60})[\"\u201c\u201d]");
             // Quotation marks with nothing but spaces or full stops between them say nothing.
             catchphrase = quoted.Success && quoted.Groups[1].Value.Trim(' ', '.', '!', '?').Length > 0 ? quoted.Groups[1].Value.Trim() : null;
             (job, jobName) = Pick(Jobs, "job");
 
-            if (catchphrase == null && traits.Length == 0 && H("cq") < 0.4f) catchphrase = Pick(Catchphrases, "cq2");
-            if (traits.Length == 0)
+            if (catchphrase == null && traits.Length == 0 && natures.Length == 0 && H("cq") < 0.4f) catchphrase = Pick(Catchphrases, "cq2");
+            if (traits.Length == 0 && natures.Length == 0)
             {
                 string first = Pick(Temperaments[alignment], "t1"), second = Pick(Temperaments[Alignment.Neutral], "t2");
                 bool clash = first == second || Clashes.Any(c => c == (first, second) || c == (second, first));
                 traits = H("t2n") < 0.45f && !clash ? new[] { first, second } : new[] { first };
             }
             if (likes.Length == 0) likes = new[] { Pick(LikeWords, "l1").name };
-            if (text.Trim().Length == 0)
+            if (text.Trim().Length == 0 && natures.Length == 0)
             {
                 float s = H("st");
                 string style = s < 0.06f ? "formal" : s < 0.09f ? "poetic" : s < 0.13f ? "terse" : s < 0.15f ? "loud" : s < 0.16f ? "pirate" : null;
@@ -89,9 +99,9 @@ namespace Nostravector
             }
         }
 
-        public Personality(Resident r) : this(r.id, r.alignment, r.personality) { }
+        public Personality(Resident r) : this(r.id, r.alignment, r.personality, Nature.Born(r)) { }
 
-        public bool Is(string trait) => Array.IndexOf(traits, trait) >= 0;
+        public bool Is(string trait) => Array.IndexOf(traits, trait) >= 0 || Array.IndexOf(natures, trait) >= 0;
         public bool Loves(string thing) => Array.IndexOf(likes, thing) >= 0;
         public bool Talks(string style) => Array.IndexOf(styles, style) >= 0;
 
@@ -100,7 +110,7 @@ namespace Nostravector
         {
             get
             {
-                var manner = traits.Concat(styles.Select(s => s == "pirate" ? "talks like a pirate" : s == "terse" ? "a person of few words" : s));
+                var manner = natures.Select(n => Nature.Get(n).called).Concat(traits.Where(t => Array.IndexOf(natures, t) < 0)).Concat(styles.Select(s => s == "pirate" ? "talks like a pirate" : s == "terse" ? "a person of few words" : s));
                 string text = $"{string.Join(", ", manner)}. Loves {string.Join(", ", likes)}. Used to be {jobName}.";
                 if (catchphrase != null) text += $" Says \u201c{catchphrase}\u201d.";
                 return char.ToUpperInvariant(text[0]) + text.Substring(1);

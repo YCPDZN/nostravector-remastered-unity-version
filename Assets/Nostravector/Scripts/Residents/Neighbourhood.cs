@@ -115,8 +115,8 @@ namespace Nostravector
         /// <summary>True when something about the house has changed.</summary>
         bool Fill(Site site, Resident r, DateTime utc)
         {
-            // Whoever moved away with the guild took the house along.
-            var pieces = lives.Moved(r) ? new List<Placed>() : ResidentLives.House(r, utc);
+            // Whoever moved away with the guild took the house along, and some have none.
+            var pieces = lives.Moved(r) || lives.Homeless(r) ? new List<Placed>() : ResidentLives.House(r, utc);
             string says = Says(r, utc);
             var sign = pieces.Find(p => p.kind == "sign");
             if (sign != null) sign.text = says;

@@ -875,6 +875,8 @@
 
 .ideas {
     width: 660px;
+    min-height: 160px;
+    align-content: flex-start;
     flex-direction: row;
     flex-wrap: wrap;
     margin-bottom: 8px;

@@ -327,13 +327,14 @@ namespace Nostravector
                 if (Loyalists.Of(r) is var side && side != Cause.None) choices.Add(($"Why {Loyalists.Called(side)}?", () => Offer(Loyalists.Reason(side))));
             }
             bool named = r is Stranger { local: not null };
+            if (!named) OfNature(choices, r, mind);
             if (!named && Town(r.id) == null && GuildChoice() is (string, Action) guild) choices.Add(guild);
             if (Unlisted && !named && !Ours.Has(r.id) && Town(r.id) == null) choices.Add(("Can I have your number?", AskNumber));
             if (!named) choices.Add(("Care to spar?", Challenge));
             // One good and one evil way to treat them, once.
             if (Undecided && !named)
             {
-                choices.Add(("You look cold. Take some of my supplies.", GiveThem));
+                if (!mind.Is("homeless")) choices.Add(("You look cold. Take some of my supplies.", GiveThem));
                 choices.Add(("Hand over what you carry.", RobThem));
             }
             choices.Add(("Goodbye.", StopTalking));
@@ -493,6 +494,7 @@ namespace Nostravector
             life.Tick(dt, player.at);
             party.Storm = tale.Storm > 0.3f;
             party.Tick(dt, camp.Driving, party.Storm);
+            Answers_();
             story.Tick(dt, free && !camp.Driving);
             party.Listen(bout, dt);
             camp.radio.still = pause.Open;

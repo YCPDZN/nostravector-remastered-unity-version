@@ -124,6 +124,10 @@ namespace Nostravector
         /// <summary>Every house of the player's in which somebody else lives as well.</summary>
         public IEnumerable<Landmark> Lodges => everyone.Select(Lodge).Where(l => l != null).Distinct();
 
+        /// <summary>They have become somebody else, and everybody has to look again.</summary>
+        public void Changed(Resident r) { minds.Remove(r.id); reckoned = -1; }
+        /// <summary>No house of their own, and no room in the player's.</summary>
+        public bool Homeless(Resident r) => Mind(r).Is("homeless") && works?.roommates?.Exists(m => m.who == r.id) != true;
         public Personality Mind(Resident r) => minds.TryGetValue(r.id, out var m) ? m : minds[r.id] = new Personality(r);
 
         // ------------------------------------------------------------ friends
@@ -136,7 +140,9 @@ namespace Nostravector
             Personality m = Mind(a), n = Mind(b);
             float same = m.likes.Any(n.Loves) ? 0.18f : 0f, manner = m.traits.Any(n.Is) ? 0.08f : 0f, shy = m.Is("shy") || n.Is("shy") ? -0.08f : 0f, warm = m.Is("kind") || n.Is("kind") || m.Is("charming") || n.Is("charming") ? 0.07f : 0f;
             float side = a.alignment == b.alignment ? 0.10f : a.alignment != Alignment.Neutral && b.alignment != Alignment.Neutral ? -0.45f : 0f;
-            return luck + same + manner + shy + warm + side;
+            // Somebody who hates everybody else has no friends among them
+            float people = a.look.species != b.look.species && (m.Is("xenophobe") || n.Is("xenophobe")) ? -0.7f : a.look.species != b.look.species && (m.Is("xenophile") || n.Is("xenophile")) ? 0.12f : 0f;
+            return luck + same + manner + shy + warm + side + people;
         }
 
         /// <summary>Friendship takes time: up to two hours of living in the same world.</summary>
@@ -224,7 +230,7 @@ namespace Nostravector
             long slot = (long)(utc.Ticks / (double)TimeSpan.TicksPerMinute / Slot);
             bool newcomer = Residents.Away(r, utc).TotalMinutes < Settling;
             var lodge = Lodge(r);
-            bool house = (!newcomer || lodge != null) && Residents.Hash($"{r.id}|{slot}|home") < (lodge != null ? 0.72f : Mind(r).Is("shy") ? 0.55f : 0.36f);
+            bool house = (!newcomer || lodge != null) && !Homeless(r) && Residents.Hash($"{r.id}|{slot}|home") < (lodge != null ? 0.72f : Mind(r).Is("shy") ? 0.55f : 0.36f);
             return new Stop { landmark = house && lodge != null ? lodge : Moved(r) ? Base : null, kind = house ? Stop.Kind.House : Stop.Kind.Station, until = new DateTime((long)((slot + 1) * Slot * TimeSpan.TicksPerMinute), DateTimeKind.Utc) };
         }
 
@@ -287,6 +293,7 @@ namespace Nostravector
         /// <summary>Which plot is theirs, in the order they arrived. -1 for none.</summary>
         public int HouseOf(Resident r)
         {
+            if (Homeless(r)) return -1;
             for (int i = 0; i < everyone.Count && i < MostHouses; i++) if (everyone[i].id == r.id) return i;
             return -1;
         }

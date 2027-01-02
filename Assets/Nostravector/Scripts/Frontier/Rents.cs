@@ -259,6 +259,7 @@ namespace Nostravector
             var m = lodging.Take(r, house, DateTime.UtcNow);
             m.town = true;
             m.rate = rate;
+            Housed_(r);
             // A resident's tenant changes landlords.
             var t = Town(r.id);
             t.house = "";

@@ -14,6 +14,8 @@ namespace Nostravector
         public string id = "", trade = "";
         public WandererLook look = new WandererLook();
         public Alignment alignment = Alignment.Neutral;
+        /// <summary>What has become of them. Empty for whoever is still as they were.</summary>
+        public string personality = "";
         /// <summary>The city they are from, and the corner of it where they are found.</summary>
         public string city = "";
         /// <summary>The star system and the world or station that is on, as in "sol/mars" and "sol/#mars". Empty for Earth.</summary>
@@ -27,10 +29,10 @@ namespace Nostravector
 
         [NonSerialized] Stranger person;
         /// <summary>The same one every time, because a crowd tells people apart by that.</summary>
-        public Stranger Person => person ??= new Stranger { id = id, trade = trade, alignment = alignment, look = look, sentAtUtcTicks = DateTime.UtcNow.Ticks };
+        public Stranger Person => person ??= new Stranger { id = id, trade = trade, alignment = alignment, look = look, personality = personality, sentAtUtcTicks = DateTime.UtcNow.Ticks };
 
         public static Townsperson Of(Stranger s, string city, (double latitude, double longitude) at, float roam) =>
-            new Townsperson { id = s.id, trade = s.trade, look = s.look.Clone(), alignment = s.alignment, city = city, latitude = at.latitude, longitude = at.longitude, roam = roam, person = s };
+            new Townsperson { id = s.id, trade = s.trade, look = s.look.Clone(), alignment = s.alignment, personality = s.personality ?? "", city = city, latitude = at.latitude, longitude = at.longitude, roam = roam, person = s };
     }
 
     /// <summary>Somebody who lives with the player: a resident as a roommate, or somebody from a city as a tenant.</summary>

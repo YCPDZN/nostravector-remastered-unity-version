@@ -213,6 +213,7 @@ namespace Nostravector
             var m = lodging.Take(r, house, DateTime.UtcNow);
             m.town = true;
             m.rate = rate;
+            Housed_(r);
             contacts = null;
             Snapshot();
             AboutHome(own.Say("tenant.yes", r, mind));
@@ -498,6 +499,7 @@ namespace Nostravector
                 return;
             }
             lodging.Take(r, house, DateTime.UtcNow);
+            Housed_(r);
             contacts = null;
             tenantsAt = -99f;
             Snapshot();
