@@ -18,6 +18,9 @@ namespace Nostravector
 
         readonly Label title, note, reading;
         readonly ChipRow alignmentRow, groupRow;
+        /// <summary>Ideas that only suit a woman.</summary>
+        readonly List<VisualElement> hers = new List<VisualElement>();
+        WandererLook look;
         readonly List<VisualElement> groups = new List<VisualElement>();
         int group;
         readonly MenuItem confirm;
@@ -47,6 +50,7 @@ namespace Nostravector
                     var chip = Text(ideas, idea, "chip");
                     chip.AddToClassList("idea");
                     chip.pickingMode = PickingMode.Position;
+                    if (Array.Exists(Nature.All, k => k.she && k.idea == idea)) hers.Add(chip);
                     chip.RegisterCallback<ClickEvent>(_ =>
                     {
                         string before = Words.value.Trim().TrimEnd('.', ',');
@@ -71,6 +75,8 @@ namespace Nostravector
         {
             id = who;
             species = look.species;
+            this.look = look;
+            foreach (var chip in hers) chip.style.display = Nature.Woman(look) ? DisplayStyle.Flex : DisplayStyle.None;
             alignment = side;
             title.text = heading;
             note.text = $"Describe {Speech.Name(look.callsign)} in your own words, or {(Mobile.On ? "tap" : "click")} some ideas. Put a catchphrase in quotes.";
@@ -96,7 +102,7 @@ namespace Nostravector
         {
             alignmentRow.Refresh();
             alignmentRow.Detail = AlignmentNotes[(int)alignment];
-            reading.text = "They read as: " + new Personality(id, alignment, Words.value, string.IsNullOrWhiteSpace(Words.value) ? Nature.Born(id, alignment) : null).Summary + (Loyalists.Reading(species, Words.value) is string sworn ? " " + sworn : "");
+            reading.text = "They read as: " + new Personality(id, alignment, Words.value, string.IsNullOrWhiteSpace(Words.value) ? Nature.Born(id, alignment) : null, look).Summary + (Loyalists.Reading(species, Words.value) is string sworn ? " " + sworn : "");
         }
 
         static MenuItem Item(VisualElement parent, string label, Action chosen)

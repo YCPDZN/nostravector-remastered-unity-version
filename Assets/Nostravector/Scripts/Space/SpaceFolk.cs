@@ -371,7 +371,7 @@ namespace Nostravector
         void AskNumber()
         {
             var (who, mind) = ((Stranger)talkingTo.who, talkingTo.mind);
-            save.phone.friends.Add(new Friend { id = who.id, callsign = who.look.callsign, trade = who.trade, met = words.place, species = who.look.species, alignment = who.alignment, personality = who.personality ?? "" });
+            save.phone.friends.Add(new Friend { id = who.id, callsign = who.look.callsign, trade = who.trade, met = words.place, species = who.look.species, gender = who.look.gender, alignment = who.alignment, personality = who.personality ?? "" });
             texting.place = words.place;
             save.phone.With(who.id).Add(false, Texting.Fill(texting.Say("text.first", who, mind), "met", words.place), DateTime.UtcNow.AddSeconds(9).Ticks);
             folk.Gain($"{Speech.Name(who.look.callsign)} is in your phone now");

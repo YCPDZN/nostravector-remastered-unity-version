@@ -1463,6 +1463,123 @@
     "Where do I live? You’re looking at it. That bit of wall there.",
     "Nowhere. It’s closer than you’d think."
    ]
+  },
+  {
+   "key": "greet.hoe",
+   "lines": [
+    "Hello, boys. And the rest of you, I suppose.",
+    "Ooh. {place} has men in it. Nobody told me.",
+    "I’m here! Who’s single? Who’s nearly single?"
+   ]
+  },
+  {
+   "key": "toPlayer.hoe",
+   "lines": [
+    "Do you know any men, {player}? I’m not picky. Ask anybody.",
+    "Is your brother single, {player}? Do you have a brother? Do you want one?",
+    "I’m in love again, {player}. This one is different. He has a beard.",
+    "Does my hair look all right, {player}? There’s a man over there.",
+    "I’ve met the one, {player}. I’ve met him four times this week."
+   ]
+  },
+  {
+   "key": "woo.hoe",
+   "lines": [
+    "{player}. You, me, my house. I’ve even tidied up.",
+    "I think I love you, {player}. Come to my house and I’ll know for sure.",
+    "Oh no, {player}. You smiled at me. Now I have to marry you.",
+    "You look lonely, {player}. You should come over to mine. The door’s open. It’s always open.",
+    "I don’t say this to everybody, {player}. Only to men. Come to my house?",
+    "What are you doing later, {player}? Wrong. You’re coming to my house.",
+    "I’ve been writing your name in the snow, {player}. Come over, I’ll show you where I keep the kettle."
+   ]
+  },
+  {
+   "key": "doing.hoe",
+   "lines": [
+    "Looking. Just looking. Ooh, him.",
+    "Falling in love. Give me a minute.",
+    "Giving my address to people. Men. I’m giving it to men."
+   ]
+  },
+  {
+   "key": "muse.hoe",
+   "lines": [
+    "He said hello to me. I’ve already picked the curtains.",
+    "My bed has a better social life than most people.",
+    "So many men, and only seven evenings in a week. Who planned that?",
+    "I wonder what his name was. I did love him, though.",
+    "My mother told me to wait for the right one. I’m waiting with all of them.",
+    "They call me a hoe. I call it being friendly with a schedule.",
+    "Every man has something lovely about him. I’m nearly through the list."
+   ]
+  },
+  {
+   "key": "intro.hoe",
+   "lines": [
+    "I’m {name}. Single. Mostly. What time is it?",
+    "{name}, from {home}. My house has a red door and a very good lock, which I never use."
+   ]
+  },
+  {
+   "key": "bye.hoe",
+   "lines": [
+    "I have a date. I have two, actually. They mustn’t meet.",
+    "I’m off home. If any of you are free, I’m the house with the light on."
+   ]
+  },
+  {
+   "key": "farewell.hoe",
+   "lines": [
+    "Call me. Or don’t, and I’ll call you.",
+    "Bye, gorgeous. You know where I live. If you don’t, ask anybody.",
+    "Don’t be a stranger. Strangers only get one visit."
+   ]
+  },
+  {
+   "key": "robbed.hoe",
+   "lines": [
+    "You could have just asked for my number."
+   ]
+  },
+  {
+   "key": "room.yes.hoe",
+   "lines": [
+    "Live with you? We’ve only just met! Yes. Which side is mine?"
+   ]
+  },
+  {
+   "key": "caught.hoe",
+   "lines": [
+    "This week? It’s only Saturday. Well, it’s something-day. Nine.",
+    "I don’t count them. That would be rude. Eleven.",
+    "They’re not ‘men’. They’re the love of my life. All of them.",
+    "Two. Two dozen. It’s been a slow week.",
+    "Don’t judge me. I have a big heart and a big sofa."
+   ]
+  },
+  {
+   "key": "come.hoe",
+   "lines": [
+    "Finally! This way. Try to keep up, handsome.",
+    "I thought you’d never ask. Come on, it’s not far.",
+    "Follow me. Don’t look at the neighbours. They look enough already."
+   ]
+  },
+  {
+   "key": "home.hoe",
+   "lines": [
+    "Here we are. Wipe your feet, hang up your helmet, and tell me I’m pretty.",
+    "This is me. I’ll put the kettle on. Nobody’s ever here for the tea, but it’s manners.",
+    "Home! If anybody else knocks, you’re my cousin."
+   ]
+  },
+  {
+   "key": "far.hoe",
+   "lines": [
+    "My house isn’t here, honey. Come and see me at home, and bring yourself.",
+    "I’m a long way from my own bed. Ask me again when we’re near it."
+   ]
   }
  ],
  "pairs": [
@@ -2480,6 +2597,186 @@
    "kind": "drunk.kind",
    "first": "Nobody lovesh me.",
    "second": "Somebody does. Give me your arm, I’ll walk you home."
+  },
+  {
+   "kind": "swoon",
+   "first": "Oh. Oh, {b}. I think I’m in love. Come to my house?",
+   "second": "You don’t even know me. …Is it far?"
+  },
+  {
+   "kind": "swoon",
+   "first": "{b}, is it? That’s my favourite name. Since just now. Come home with me.",
+   "second": "Well. I had nothing planned."
+  },
+  {
+   "kind": "swoon",
+   "first": "Don’t move, {b}. I want to remember this. Right. Done. My house?",
+   "second": "Is there food?"
+  },
+  {
+   "kind": "swoon",
+   "first": "I’ve been looking for you my whole life, {b}. My house is just over there.",
+   "second": "That’s… lucky. Lead the way."
+  },
+  {
+   "kind": "swoon",
+   "first": "You have kind eyes, {b}. And shoulders. Mostly shoulders. Do you want to see my house?",
+   "second": "I do like houses."
+  },
+  {
+   "kind": "swoon",
+   "first": "{b}! Marry me. Or come over. Whichever’s quicker.",
+   "second": "Coming over sounds quicker."
+  },
+  {
+   "kind": "swoon.hood",
+   "first": "Hey, {b}. You look dangerous. Come to my house and be dangerous there.",
+   "second": "Shiiit, say less. Where you stay at?"
+  },
+  {
+   "kind": "swoon.roadman",
+   "first": "I love how you talk, {b}. I don’t understand any of it. Come to mine?",
+   "second": "Rah, calm. Man’s coming yours, innit. You got snacks?"
+  },
+  {
+   "kind": "swoon.rich",
+   "first": "{b}! Is that real gold? I loved you before I saw it. My house?",
+   "second": "Is it heated? Very well. Briefly."
+  },
+  {
+   "kind": "swoon.drunk",
+   "first": "{b}, you’re adorable. Can you walk? It’s only as far as my house.",
+   "second": "I can walk to BOTH your houshes."
+  },
+  {
+   "kind": "swoon.politician",
+   "first": "I’d vote for you, {b}. Come to my house and campaign.",
+   "second": "I never turn away a voter. Off the record, of course."
+  },
+  {
+   "kind": "swoon.rebel",
+   "first": "You don’t follow rules, do you, {b}? Good. Follow me.",
+   "second": "Nobody tells me where to go. …Which way?"
+  },
+  {
+   "kind": "swoon.laidback",
+   "first": "I’m in love with you, {b}. Come over?",
+   "second": "Heyyy. Yeah, sure. Is there a sofa?"
+  },
+  {
+   "kind": "swoon.homeless",
+   "first": "{b}, come to my house. I’ve got a bed and a very big heart.",
+   "second": "You had me at ‘house’."
+  },
+  {
+   "kind": "swoon.addict",
+   "first": "You’re trembling, {b}. Is it me? Come home with me.",
+   "second": "It’s… it’s not you. Is it warm there?"
+  },
+  {
+   "kind": "swoon.foul",
+   "first": "Say something filthy, {b}. Then come to my house.",
+   "second": "Fucking hell. All right, then."
+  },
+  {
+   "kind": "swoon.kind",
+   "first": "{b}, you held a door for somebody. I saw it. I love you. Come over?",
+   "second": "That’s very sweet. I’ll bring a cake."
+  },
+  {
+   "kind": "swoon.aggressive",
+   "first": "You’ve got such a temper, {b}. Come and shout at my house.",
+   "second": "WHAT’S WRONG WITH YOUR HOUSE? …Fine. Show me."
+  },
+  {
+   "kind": "swoon.fallen",
+   "first": "You look so dark and sad, {b}. Come home with me?",
+   "second": "There is no home. There is only Zark. …Is there parking?"
+  },
+  {
+   "kind": "swoon.chosen",
+   "first": "Ooh, a man with a cause. Tell me about it at my house, {b}.",
+   "second": "The Prime Secretary would want me to recruit you. I’ll come."
+  },
+  {
+   "kind": "again",
+   "first": "{b}! It’s been hours. I still love you. Come over?",
+   "second": "Did you ever find my other sock?"
+  },
+  {
+   "kind": "again",
+   "first": "I told myself not to call you, {b}. So I’m shouting. My house?",
+   "second": "You’re impossible. Fine."
+  },
+  {
+   "kind": "again",
+   "first": "There he is! The one I told everybody about. One of the ones. Coming, {b}?",
+   "second": "One of the what?"
+  },
+  {
+   "kind": "spurned",
+   "first": "{b}, I think you’re the one. Come to my house?",
+   "second": "You said that to the man behind me. Word for word."
+  },
+  {
+   "kind": "spurned",
+   "first": "Come home with me, {b}. I’ll cry if you don’t.",
+   "second": "Then cry. I have things to do."
+  },
+  {
+   "kind": "spurned",
+   "first": "I love you, {b}. What’s your name again?",
+   "second": "You just said it. No."
+  },
+  {
+   "kind": "spurned",
+   "first": "My house is right there, {b}. I’m only saying.",
+   "second": "Half of this place has told me about your house. No, thank you."
+  },
+  {
+   "kind": "spurned.religious",
+   "first": "{b}, do you believe in love at first sight? Come to my house and we’ll see.",
+   "second": "I believe in {god}, and I’ll pray for you. From over here."
+  },
+  {
+   "kind": "spurned.police",
+   "first": "Arrest me, {b}. My house is on the way.",
+   "second": "There have been complaints about that house. Mostly the queue."
+  },
+  {
+   "kind": "spurned.rude",
+   "first": "You’re gorgeous, {b}. Come home with me?",
+   "second": "I’d rather lick the landing pad. Piss off."
+  },
+  {
+   "kind": "spurned.loyal",
+   "first": "{b}, come to my house. Nobody has to know.",
+   "second": "I’d know. I’m a one-person person."
+  },
+  {
+   "kind": "spurned.xenophobe",
+   "first": "I don’t mind what you are, {b}. I love you. My house?",
+   "second": "I mind what YOU are. Keep walking."
+  },
+  {
+   "kind": "doorstep",
+   "first": "This is it, {b}. Ignore the other coats.",
+   "second": "Why are there so many coats?"
+  },
+  {
+   "kind": "doorstep",
+   "first": "Here we are! Mind the step. And the other man’s boots.",
+   "second": "Whose boots?"
+  },
+  {
+   "kind": "doorstep",
+   "first": "Home! You’re the first man I’ve ever brought here, {b}. Today.",
+   "second": "Nice place. Is that a guest book?"
+  },
+  {
+   "kind": "doorstep",
+   "first": "Come in, {b}, come in. You’ll want to take those boots off.",
+   "second": "Do you have tea?"
   }
  ]
 }

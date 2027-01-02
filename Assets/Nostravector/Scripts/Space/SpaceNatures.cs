@@ -16,6 +16,32 @@ namespace Nostravector
                 if (lodging.Of(r) == null && !Ours.IsRecruit(r.id) && (!(r is Stranger) || Whereat != null)) choices.Add(("Come and live with me.", TakeIn));
             }
             if (mind.Is("addict")) choices.Add(("Let me take you to rehab.", Rehab));
+            if (mind.Is("hoe"))
+            {
+                choices.Add(("How many men is it this week?", () => Offer(own.Own("caught", r, mind))));
+                if (Nature.Him && !CrowdOf(talkingTo).escort) choices.Add(("Show me your house, then.", ToHers));
+            }
+        }
+
+        /// <summary>She goes ahead to her door, and the player can come along.</summary>
+        void ToHers()
+        {
+            var a = talkingTo;
+            var from = CrowdOf(a);
+            if (!(Door(a) is Vector2 door) || (door - from.Origin - a.at).magnitude > ResidentCrowd.Walkable) { Offer(own.Own("far", a.who, a.mind)); return; }
+            string line = own.Own("come", a.who, a.mind);
+            Farewell(line);
+            from.Lead(a, door);
+        }
+
+        /// <summary>In front of their own door, in the scene: at the base of the guild, or their cabin in a station.</summary>
+        Vector2? Door(ResidentAgent a)
+        {
+            if (a.who is Stranger || lives.Follows(a.who)) return null;
+            if (doing == Doing.Ashore) return colony?.Porch(a.who) is Vector3 step ? Flat(step) : (Vector2?)null;
+            if (inside == null || decks != null || cave != null) return null;
+            int i = Tenants.FindIndex(t => t.who.id == a.who.id);
+            return i >= 0 && i < ResidentLives.Cabins ? Tenants[i].spot : (Vector2?)null;
         }
 
         void Alms()
@@ -76,8 +102,9 @@ namespace Nostravector
 
         void Idols()
         {
+            Nature.Him = Nature.Man(save.look);
             Vector3? Him() => party?.Mate(Nature.Idol) is Companion c && c.Near ? c.who.at : (Vector3?)null;
-            foreach (var c in new[] { crowd, hands, band }) { c.Idol = Him; c.Asked = _ => signs_ = Time.time + 4.2f; }
+            foreach (var c in new[] { crowd, hands, band }) { c.Door = Door; c.Idol = Him; c.Asked = _ => signs_ = Time.time + 4.2f; }
         }
         float signs_ = -1f;
         void Answers_()

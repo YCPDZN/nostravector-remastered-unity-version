@@ -68,7 +68,7 @@ namespace Nostravector
         public readonly string catchphrase, job, jobName;
 
         /// <param name="born">What they are without having been described that way.</param>
-        public Personality(string id, Alignment alignment, string words, string born = null)
+        public Personality(string id, Alignment alignment, string words, string born = null, WandererLook look = null)
         {
             float H(string key) => Residents.Hash($"{id}|{key}");
             T Pick<T>(IReadOnlyList<T> from, string key) => from[Math.Min((int)(H(key) * from.Count), from.Count - 1)];
@@ -77,7 +77,7 @@ namespace Nostravector
             traits = Find(TraitWords, text);
             likes = Find(LikeWords, text);
             styles = Find(StyleWords, text);
-            natures = born != null ? new[] { born } : Nature.Read(words);
+            natures = born != null ? new[] { born } : Nature.Read(words, look);
             var quoted = Regex.Match(words ?? "", "[\"\u201c\u201d]([^\"\u201c\u201d]{2,60})[\"\u201c\u201d]");
             // Quotation marks with nothing but spaces or full stops between them say nothing.
             catchphrase = quoted.Success && quoted.Groups[1].Value.Trim(' ', '.', '!', '?').Length > 0 ? quoted.Groups[1].Value.Trim() : null;
@@ -99,7 +99,7 @@ namespace Nostravector
             }
         }
 
-        public Personality(Resident r) : this(r.id, r.alignment, r.personality, Nature.Born(r)) { }
+        public Personality(Resident r) : this(r.id, r.alignment, r.personality, Nature.Born(r), r.look) { }
 
         public bool Is(string trait) => Array.IndexOf(traits, trait) >= 0 || Array.IndexOf(natures, trait) >= 0;
         public bool Loves(string thing) => Array.IndexOf(likes, thing) >= 0;

@@ -142,7 +142,9 @@ namespace Nostravector
             float side = a.alignment == b.alignment ? 0.10f : a.alignment != Alignment.Neutral && b.alignment != Alignment.Neutral ? -0.45f : 0f;
             // Somebody who hates everybody else has no friends among them
             float people = a.look.species != b.look.species && (m.Is("xenophobe") || n.Is("xenophobe")) ? -0.7f : a.look.species != b.look.species && (m.Is("xenophile") || n.Is("xenophile")) ? 0.12f : 0f;
-            return luck + same + manner + shy + warm + side + people;
+            // She is fond of all of them
+            float fond = m.Is("hoe") && Nature.Man(b.look) && !Nature.Young(b.personality) || n.Is("hoe") && Nature.Man(a.look) && !Nature.Young(a.personality) ? 0.25f : 0f;
+            return luck + same + manner + shy + warm + side + people + fond;
         }
 
         /// <summary>Friendship takes time: up to two hours of living in the same world.</summary>

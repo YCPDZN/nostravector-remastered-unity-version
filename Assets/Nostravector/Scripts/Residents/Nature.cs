@@ -21,6 +21,8 @@ namespace Nostravector
             public string id, idea, called;
             /// <summary>Nobody is like that unless the player says so.</summary>
             public bool given;
+            /// <summary>Only women are like that.</summary>
+            public bool she;
             public Regex words;
             /// <summary>How much of what they say comes from it, 0 to 1.</summary>
             public float much;
@@ -28,8 +30,8 @@ namespace Nostravector
 
         /// <summary>"Not rude" and "hates the police" make nobody rude, or an officer.</summary>
         const string Unless = @"(?<!\b(?:not|never|no longer|isn['\u2019]?t|hate[sd]?|hating|despise[sd]?|used to be|stopped being|former|ex|hunts?|robs?|fights?|against)[\s-]+(?:an? |the |all |very |so |really |being )?)";
-        static Kind One(string id, string idea, string called, float much, string words, bool given = false) =>
-            new Kind { id = id, idea = idea, called = called, much = much, given = given, words = new Regex($@"{Unless}\b(?:{words})", RegexOptions.IgnoreCase) };
+        static Kind One(string id, string idea, string called, float much, string words, bool given = false, bool she = false) =>
+            new Kind { id = id, idea = idea, called = called, much = much, given = given, she = she, words = new Regex($@"{Unless}\b(?:{words})", RegexOptions.IgnoreCase) };
 
         public static readonly Kind[] All =
         {
@@ -39,6 +41,8 @@ namespace Nostravector
             One("drunk", "drunk", "a drunk", 0.8f, @"drunk(ard|en)?\b|always drinking\b|boozer\b", true),
             One("fallen", "fallen religious", "fallen from the faith", 1f, @"fallen (religious|believer|priest|from (the |their |his |her )?faith)\b|lost (the|their|his|her) faith\b", true),
             One("chosen", "Prime Secretary\u2019s Chosen", "the Prime Secretary\u2019s Chosen", 0.95f, @"prime secretary", true),
+            // The one in the garden shed is something else
+            One("hoe", "hoe", "a hoe", 0.85f, @"(?<!\b(garden|with (a|her|his|my)|wields? (a|her)|carries (a|her)) )hoes?\b(?! (and|or) (rake|spade|shovel))|man.?eater\b|boy.?crazy\b|(falls|falling) (in love with|for) (every|any|all) (man|men|guys?)\b", true, true),
             One("aggressive", "aggressive", "aggressive", 0.75f, @"aggressive\b|violent\b|hot.?head(ed)?\b|short.?tempered\b|(starts?|picks?|loves? (to start|starting|picking)) fights\b|troublemaker\b"),
             One("rude", "rude", "rude", 0.85f, @"rude\b|obnoxious\b|insulting\b|disrespectful\b|impolite\b"),
             One("homeless", "homeless", "homeless", 0.8f, @"homeless\b|lives? on the streets?\b|sleeps? rough\b|rough sleeper\b|(has )?no home\b"),
@@ -70,8 +74,24 @@ namespace Nostravector
             // Whoever has fallen from it is not religious, and whoever is clean is no addict
             if (found.Contains("fallen")) found.Remove("religious");
             if (found.Contains("sober")) { found.Remove("addict"); found.Remove("drunk"); }
+            if (Young(words)) found.RemoveAll(k => Get(k).she);
             return read[words] = found.ToArray();
         }
+        /// <summary>What is in the description of somebody, without what they cannot be.</summary>
+        public static string[] Read(string words, WandererLook look)
+        {
+            var all = Read(words);
+            return Array.Exists(all, k => Get(k).she) && !Woman(look) ? all.Where(k => !Get(k).she).ToArray() : all;
+        }
+        /// <summary>A body from the Species Creator is neither.</summary>
+        public static bool Woman(WandererLook look) => look != null && look.gender == Gender.Female && !look.Made;
+        public static bool Man(WandererLook look) => look != null && look.gender == Gender.Male && !look.Made;
+        static readonly Regex Minor = new Regex(@"\b((?<!\b(has|have|having|with|(mother|father|parent) of) (a|an|one|his|her|their) )(child|kid|toddler|baby|infant)|minor|teens?|teen.?age[dr]?|pre.?teen|school.?(girl|boy|kid|child)|under.?aged?|(little|young|small) (girl|boy)"
+            + @"|([0-9]|1[0-7]|(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|(thir|four|fif|six|seven)teen))[ -]?(years?[ -]old|y\/?o)|(thir|four|fif|six|seven)teen|(is|am|aged?|only|just|turned|[a-z]+['\u2019][ms]) ([0-9]|1[0-7])(?=\s*([.,;!?]|$|and\b)))(?!\w)", RegexOptions.IgnoreCase);
+        /// <summary>Somebody who is described as a child. Nobody flirts with them, and they flirt with nobody.</summary>
+        public static bool Young(string words) => !string.IsNullOrEmpty(words) && Minor.IsMatch(words);
+        /// <summary>The one who is played is a man. The directors say so.</summary>
+        public static bool Him;
 
         // ------------------------------------------------------------ those whom nobody has described
 
@@ -105,7 +125,7 @@ namespace Nostravector
         /// <summary>For the menu, before there is anybody.</summary>
         public static string Born(string id, Alignment side) => Lot(id, side, false);
 
-        public static bool Has(Resident r, string nature) => string.IsNullOrWhiteSpace(r.personality) ? Born(r) == nature : Array.IndexOf(Read(r.personality), nature) >= 0;
+        public static bool Has(Resident r, string nature) => string.IsNullOrWhiteSpace(r.personality) ? Born(r) == nature : Array.IndexOf(Read(r.personality, r.look), nature) >= 0;
 
         /// <summary>The description, or what would be in it. Only the police count: somebody who was born that way holds an office, but no grudge.</summary>
         public static string Bio(Resident r) => !string.IsNullOrWhiteSpace(r.personality) ? r.personality : Born(r) == "police" ? "police officer" : "";
@@ -184,7 +204,7 @@ namespace Nostravector
             pairs = pack.pairs.ToLookup(p => p.kind);
         }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { sets = null; pairs = null; read.Clear(); }
+        static void ResetStatics() { Him = false; sets = null; pairs = null; read.Clear(); }
 
         /// <summary>Other places ask for the same thing by other names.</summary>
         static string Plain(string kind) => kind switch { "up.toPlayer" or "board" or "town" or "text.hello" => "toPlayer", "text.other" => "muse", _ => kind };
@@ -196,6 +216,7 @@ namespace Nostravector
             if (mind.natures.Length == 0) return null;
             Open();
             kind = Plain(kind);
+            if (kind == "toPlayer" && Him && mind.Is("hoe")) kind = "woo";
             string one = null;
             int seen = 0;
             foreach (string n in mind.natures) if (sets.ContainsKey($"{kind}.{n}") && Random.Range(0, ++seen) == 0) one = n;
@@ -244,9 +265,14 @@ namespace Nostravector
             Add(m.Is("fallen"), "zark", 5f); Add(m.Is("chosen"), "war", 5f);
             Add(m.Is("rude"), "rude", 4f); Add(m.Is("rich"), "sneer", 3f); Add(m.Is("politician"), "campaign", 3f);
             Add(m.Is("roadman"), "road", 3.5f); Add(m.Is("foul"), "swear", 3f); Add(m.Is("laidback"), "chill", 2.5f);
+            if (m.Is("hoe") && Man(b.look) && !Young(b.personality)) Add(true, Tempted(a, b, n, alien) ? "swoon" : "spurned", 7f);
             Add(m.Is("drunk"), "drunk", 4f); Add(m.Is("sober") && (n.Is("addict") || n.Is("drunk")), "rehab", 5f);
             return out_;
         }
+
+        /// <summary>Whether a man goes home with her. It is always the same for the same two.</summary>
+        static bool Tempted(Resident her, Resident him, Personality his, bool alien) =>
+            !(his.Is("religious") || his.Is("police") || his.Is("rude") || his.Is("loyal") || his.Is("xenophobe") && alien) && Residents.Hash($"{her.id}|{him.id}|tempted") < (his.Is("shy") ? 0.5f : 0.8f);
 
         // ------------------------------------------------------------ how they say it
 
@@ -285,6 +311,7 @@ namespace Nostravector
                 if (mind.Is("politician")) s = Begins(All_(s, ("hello|hi|hey", "good day"), ("I think", "it is my considered view that"), ("maybe", "in due course")), 0.35f, "Let me be perfectly clear.", "I thank you for the question.", "As I have always said:", "With the greatest respect:", "I will say this much.");
                 if (mind.Is("rude")) s = Ends(s, 0.45f, ". Not that you\u2019d understand.", ". Now piss off.", ". Are you still here?", ". Was that so hard?", ". Don\u2019t breathe on me.");
                 if (mind.Is("police")) s = Ends(s, 0.3f, ". Move along.", ". Keep your hands where I can see them.", ", and that is for the record.", ". Stay out of trouble.");
+                if (mind.Is("hoe")) s = Ends(s, 0.5f, ", honey.", ", baby.", ", gorgeous.", ". Mwah.", ". Call me.");
                 if (mind.Is("addict")) s = Regex.Replace(s, @"(?<=^|[.!?]\s)(I|W|T|Y)(?=\w*\b)", m => Random.value < 0.4f ? $"{m.Value}\u2026 {m.Value}" : m.Value);
             }
             return mind.Is("drunk") ? Slurred(s) : s;

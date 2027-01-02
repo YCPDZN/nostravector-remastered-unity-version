@@ -20,7 +20,28 @@ namespace Nostravector
                 if (lodging.Of(r) == null && !Ours.IsRecruit(r.id)) choices.Add(("Come and live with me.", TakeIn));
             }
             if (mind.Is("addict")) choices.Add(("Let me take you to rehab.", Rehab));
+            if (mind.Is("hoe"))
+            {
+                choices.Add(("How many men is it this week?", () => Offer(SpeechOf(talkingTo).Own("caught", r, mind))));
+                if (Nature.Him && !CrowdOf(talkingTo).escort) choices.Add(("Show me your house, then.", ToHers));
+            }
         }
+
+        /// <summary>She goes ahead to her door, and the player can come along.</summary>
+        void ToHers()
+        {
+            var a = talkingTo;
+            var from = CrowdOf(a);
+            if (!(Door(a) is Vector2 door) || (door - from.Origin - a.at).magnitude > ResidentCrowd.Walkable) { Offer(SpeechOf(talkingTo).Own("far", a.who, a.mind)); return; }
+            string line = SpeechOf(talkingTo).Own("come", a.who, a.mind);
+            talkingTo = null;
+            ui.StopTalking();
+            from.Dismiss(line);
+            from.Lead(a, door);
+        }
+
+        /// <summary>Where somebody lives, in the scene: in the player's own house, or in front of their own door.</summary>
+        Vector2? Door(ResidentAgent a) => Indoors(a.who) ?? (a.who is Stranger || lives.Follows(a.who) ? null : Doorstep(a.who));
 
         void Alms()
         {
@@ -91,8 +112,9 @@ namespace Nostravector
         /// <summary>The Prime Secretary's Chosen know a Prime Secretary when they see one, even if it is another.</summary>
         void Idols()
         {
+            Nature.Him = Nature.Man(save.look);
             Vector3? Him() => party.Mate(Nature.Idol) is Companion c && c.Near ? c.who.at : (Vector3?)null;
-            foreach (var c in new[] { crowd, folk.crowd, hands, band }) { c.Idol = Him; c.Asked = _ => signs_ = Time.time + 4.2f; }
+            foreach (var c in new[] { crowd, folk.crowd, hands, band }) { c.Door = Door; c.Idol = Him; c.Asked = _ => signs_ = Time.time + 4.2f; }
         }
         float signs_ = -1f;
         /// <summary>He answers once they have asked.</summary>

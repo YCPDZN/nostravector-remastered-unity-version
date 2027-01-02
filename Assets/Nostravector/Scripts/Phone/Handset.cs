@@ -59,10 +59,11 @@ namespace Nostravector
     {
         public string id = "", callsign = "", trade = "", met = "", personality = "";
         public Species species;
+        public Gender gender;
         public Alignment alignment = Alignment.Neutral;
 
         /// <summary>The same person again, for whatever makes people talk.</summary>
-        public Stranger Person => new Stranger { id = id, trade = trade, alignment = alignment, look = new WandererLook { callsign = callsign, species = species }, personality = personality, sentAtUtcTicks = DateTime.UtcNow.Ticks };
+        public Stranger Person => new Stranger { id = id, trade = trade, alignment = alignment, look = new WandererLook { callsign = callsign, species = species, gender = gender }, personality = personality, sentAtUtcTicks = DateTime.UtcNow.Ticks };
     }
 
     /// <summary>What the player answered to a comment, and what came back.</summary>

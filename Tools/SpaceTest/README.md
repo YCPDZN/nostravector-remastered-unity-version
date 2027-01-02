@@ -9,7 +9,7 @@ In this folder, with .NET 8:
 - `python3 shaders.py <Editor/Data>` compiles every pass of the space shaders with Unity's own compiler against the real URP library. The folder comes
   out of `https://download.unity3d.com/download_unity/b22767f04f04/LinuxEditorInstaller/Unity.tar.xz`; its `Managed/UnityEngine` also serves to compile the C#.
 
-`nature [words|lines|crowd|talk|idol]`: what residents are (rude, homeless, a police officer, ...): what makes them so, what they say, what they do to each other, alms and rehab, and the autograph. `lodge` takes a homeless one in.
+`nature [words|lines|crowd|talk|idol|hoe]`: what residents are (rude, homeless, a police officer, ...): what makes them so, what they say, what they do to each other, alms and rehab, and the autograph. `lodge` takes a homeless one in.
 
 `homes`: companions, building, orders, rovers and teleporters on other worlds and in stations. The classes are the ones of the Earth.
 
