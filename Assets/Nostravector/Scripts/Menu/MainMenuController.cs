@@ -138,7 +138,7 @@ namespace Nostravector
                 Played = PlayAs,
                 Sending = _ => { if (locked) return; people.OpenMind(); Show(mindPanel, MenuShot.File, Cue.Confirm); },
                 Sent = AskToSend,
-                Minded = person => { if (locked) return; SaveSystem.Write(save); OpenPerson(Cue.Confirm); },
+                Minded = person => { if (locked) return; if (person is Resident r) Nature.Kept(save, r); SaveSystem.Write(save); OpenPerson(Cue.Confirm); },
                 Back = Back
             };
             imports = new ImportView(importPanel, stage, () => menuCamera.SubjectHeight = stage.Height, Watch, Back) { Changed = () => { SaveSystem.Write(save); }, Refreshed = () => { if (selected != null) Tell(selected); } };

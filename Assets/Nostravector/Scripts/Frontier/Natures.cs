@@ -108,10 +108,17 @@ namespace Nostravector
         void Becomes(Resident r, string from, string to)
         {
             Nature.Became(save, r, from, to);
+            Altered(r, false);
+        }
+
+        /// <summary>Somebody who lives here is not who they were, or with true does not look it. Everybody has to know at once.</summary>
+        void Altered(Resident r, bool looks)
+        {
+            Nature.Kept(save, r);
             lives.Changed(r);
             friends.Remove(r.id);
             contacts = null;
-            foreach (var c in new[] { crowd, folk.crowd, hands, band }) c.Changed(r);
+            foreach (var c in new[] { crowd, folk.crowd, hands, band }) { c.Changed(r); if (looks) c.Redressed(r); }
             Snapshot();
         }
 

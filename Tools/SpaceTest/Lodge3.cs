@@ -93,4 +93,15 @@ static void Lodged_(){SpaceView.Loud=FrontierView.Loud=false;Fair=true;
    Call("StartTalking",ag);Pick_("Stay on the ship");Secs(1);Must(L.Aboard(r)&&s.works.roommates.Count==1,"back on the ship, with the bed kept");Call("OpenHome");Must(Fk.Sheet.page.rows.Any(q=>q.note=="on your ship now"),"and the page says so");
    var again=JsonUtility.FromJson<ExpeditionSave>(JsonUtility.ToJson(s));new Lodging(again.works,()=>new (string,SiteView)[0],()=>"");Must(again.works.aboard.Contains(r.id),"which holds after loading");}
  }
-}}}
+}
+// Somebody is changed from the pause menu while they stand there. SAVE as for lodged
+static void Altered_(){SpaceView.Loud=FrontierView.Loud=false;Fair=true;
+ var s=JsonUtility.FromJson<ExpeditionSave>(System.IO.File.ReadAllText(Environment.GetEnvironmentVariable("SAVE")));Begin(s);var r=s.residents.First(q=>q.id==s.works.roommates[0].who);Call("Altered",r,true);Must(true,"in flight, with nobody about");
+ Secs(25,null,()=>Doing=="Ashore");Secs(4);Calm_();var L=Get<ResidentLives>("lives");var lg=Get<Lodging>("lodging");Set("feet",lg.House(lg.Of(r)).at+new Vector3(0,0,-14));Call("Meet");Secs(10);Calm_();
+ var a=Cw.Around.First(q=>q.who.id==r.id);var before=L.Mind(r).Summary;(r.alignment,r.personality)=(Alignment.Villain,"UK roadman, drunk, grumpy");Call("Altered",r,false);
+ Must(a.mind.Is("roadman")&&a.mind.Is("drunk")&&L.Mind(r).Is("roadman"),before+" -> "+L.Mind(r).Summary);
+ var old=a.actor;var at=a.actor.ground;var look=r.look.Clone();look.callsign="BIG HAK";look.gender=r.look.gender;r.look=look;Call("Altered",r,true);
+ Must(a.actor!=old&&(a.actor.ground-at).magnitude<.01f&&r.look.callsign=="BIG HAK","a new body in the same spot");Secs(20);Must(Cw.Around.Count(q=>q.who.id==r.id)==1,"and goes on: "+a.task?.doing);
+ Call("StartTalking",a);Must(Fk.options.Count()>2,"can be talked to");Bye();
+}
+}}

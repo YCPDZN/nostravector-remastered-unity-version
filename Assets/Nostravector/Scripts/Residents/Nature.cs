@@ -185,8 +185,14 @@ namespace Nostravector
         public static void Became(ExpeditionSave save, Resident r, string from, string to)
         {
             r.personality = Swapped(r.personality, from, to);
-            if (save.works?.townsfolk?.Find(t => t.id == r.id) is Townsperson t) t.personality = r.personality;
-            if (save.phone?.friends?.Find(f => f.id == r.id) is Friend f) f.personality = r.personality;
+            Kept(save, r);
+        }
+
+        /// <summary>Whoever else in the save knows them hears who they are now.</summary>
+        public static void Kept(ExpeditionSave save, Resident r)
+        {
+            if (save.works?.townsfolk?.Find(t => t.id == r.id) is Townsperson t) (t.personality, t.alignment) = (r.personality, r.alignment);
+            if (save.phone?.friends?.Find(f => f.id == r.id) is Friend f) (f.personality, f.alignment) = (r.personality, r.alignment);
         }
 
         // ------------------------------------------------------------ what they say

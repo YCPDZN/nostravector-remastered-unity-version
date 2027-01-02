@@ -263,14 +263,10 @@ namespace Nostravector
             var agent = new ResidentAgent
             {
                 who = r, mind = new Personality(r), crowd = this, centre = centre, roam = roam, level = Residents.Level(r, now),
-                actor = PrologueActor.Cast(Speech.Name(r.look.callsign), r.look, catalog, transform),
                 at = centre + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * (roam < 6f ? roam * 0.7f : walksIn ? Edge : 4f + 8f * Residents.Hash(r.id + "|far")),
                 yaw = Random.Range(0f, 360f)
             };
-            if (r.worn != null && r.worn.Exists(w => !string.IsNullOrEmpty(w))) Armoury.Dress(agent.actor, r.look, catalog, r.worn);
-            if (r is not Stranger { local: not null }) agent.actor.Wield(Arms.For(r, agent.mind, agent.level));
-            if (agent.mind.Is("drunk")) agent.actor.Bottle(true);
-            Dressed?.Invoke(agent);
+            Embody(agent);
             if (Room != null && roam < 3f && Room(Stand(centre))) agent.at = Spot(agent, centre, roam);
             else if (scattered) Land(agent);
             agent.actor.ground = Stand(agent.at);
@@ -465,6 +461,26 @@ namespace Nostravector
             a.mind = new Personality(a.who);
             a.actor.Bottle(a.mind.Is("drunk"));
             a.actor.sway = 0f;
+        }
+
+        /// <summary>They look different or are called something else: a new body, in the same spot.</summary>
+        public void Redressed(Resident r)
+        {
+            if (!(Around.Find(o => o.who.id == r.id) is ResidentAgent a)) return;
+            var old = a.actor;
+            Embody(a);
+            a.actor.ground = old.ground;
+            Destroy(old.gameObject);
+        }
+
+        void Embody(ResidentAgent a)
+        {
+            var r = a.who;
+            a.actor = PrologueActor.Cast(Speech.Name(r.look.callsign), r.look, catalog, transform);
+            if (r.worn != null && r.worn.Exists(w => !string.IsNullOrEmpty(w))) Armoury.Dress(a.actor, r.look, catalog, r.worn);
+            if (r is not Stranger { local: not null }) a.actor.Wield(Arms.For(r, a.mind, a.level));
+            if (a.mind.Is("drunk")) a.actor.Bottle(true);
+            Dressed?.Invoke(a);
         }
 
         /// <summary>Somewhere free close to the player, or in their own patch.</summary>

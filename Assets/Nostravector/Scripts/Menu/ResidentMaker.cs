@@ -15,15 +15,17 @@ namespace Nostravector
         public Func<Resident, string> where;
         /// <summary>Somebody has been sent into the world.</summary>
         public Action<Resident> sent;
+        /// <summary>Somebody who lives here already has been changed: who they are, or with true how they look and what they are called.</summary>
+        public Action<Resident, bool> changed;
     }
 
     /// <summary>
-    /// Residents, without leaving the game: who lives in this world, making somebody new for it, and sending a wanderer into it. These are
+    /// Residents, without leaving the game: who lives in this world, changing them, making somebody new, and sending a wanderer into it. These are
     /// pages of the pause menu, with the same two forms as in the main menu, and a picture instead of the ridge.
     /// </summary>
     public class ResidentMaker : ILookStage
     {
-        enum Page { People, Wanderers, Looks, Mind }
+        enum Page { People, Person, Wanderers, Looks, Mind }
 
         readonly Dictionary<Page, VisualElement> pages = new Dictionary<Page, VisualElement>();
         readonly VisualElement figure = new VisualElement { pickingMode = PickingMode.Ignore };
@@ -40,6 +42,8 @@ namespace Nostravector
         bool direct;
         /// <summary>Who is about to be sent: a wanderer of this save, or somebody new when that is null.</summary>
         Wanderer wanderer;
+        /// <summary>Who is being changed, of those who live here. Null while somebody is made or sent.</summary>
+        Resident known;
         WandererLook look;
         /// <summary>Theirs from the start, because it decides their temperament.</summary>
         string id = "";
@@ -74,7 +78,7 @@ namespace Nostravector
             cover.Add(figure);
             foreach (var root in pages.Values) cover.Add(root);
             cover.Add(detail);
-            creator = new CreatorView(looks, this, null, () => { if (Open) { AudioDirector.Instance?.Play(Cue.Confirm); look = creator.Finish(); Ask(); } }, Back);
+            creator = new CreatorView(looks, this, null, () => { if (Open) { AudioDirector.Instance?.Play(Cue.Confirm); look = creator.Finish(); if (known != null) Dressed(); else Ask(); } }, Back);
             foreach (var line in creator.Everything()) Watch(line);
             mind = new MindForm(pages[Page.Mind], Send, Back, Watch);
             Away();
@@ -101,6 +105,7 @@ namespace Nostravector
             direct = false;
             Start();
             wanderer = null;
+            known = null;
             id = Person.NewId();
             look = made;
             returns = back;
@@ -123,6 +128,8 @@ namespace Nostravector
             if (!Open) return;
             AudioDirector.Instance?.Play(Cue.Back);
             if (page == Page.Mind && returns != null) { var to = returns; Close(); to(); }
+            else if (known != null && page is Page.Mind or Page.Looks) Show(known);
+            else if (page == Page.Person) List(known);
             else if (page == Page.Mind) { if (before == Page.Looks) Turn(Page.Looks, true); else Waiting(); }
             else if (page == Page.People || direct) { Close(); left(); }
             else List();
@@ -158,8 +165,10 @@ namespace Nostravector
 
         // ------------------------------------------------------------ who there is
 
-        void List()
+        /// <param name="from">Whose line is selected.</param>
+        void List(Resident from = null)
         {
+            known = null;
             var save = desk.save();
             bool full = save.residents.Count >= Residents.Most;
             var root = Fresh(Page.People, "RESIDENTS");
@@ -172,10 +181,49 @@ namespace Nostravector
                 title.AddToClassList("group");
                 root.Add(title);
                 var now = DateTime.UtcNow;
-                Rows(root, save.residents.Select(r => ((Person)r, $"Level {Residents.Level(r, now)}  \u00b7  {desk.where(r)}", $"{r.alignment} {r.look.People}. {new Personality(r).Summary}")), null);
+                Rows(root, save.residents.Select(r => ((Person)r, $"Level {Residents.Level(r, now)}  \u00b7  {desk.where(r)}", $"{r.alignment} {r.look.People}. {new Personality(r).Summary}")), p => Show((Resident)p));
             }
             Item(root, "BACK", "", Back);
             Turn(Page.People, false);
+            if (from != null && people.Find(l => l is PersonItem p && p.Person == from) is VisualElement line) focus(line);
+        }
+
+        /// <summary>Somebody who lives here, and what can be changed about them.</summary>
+        void Show(Resident r)
+        {
+            known = r;
+            wanderer = null;
+            (id, look) = (r.id, r.look);
+            var now = DateTime.UtcNow;
+            var root = Fresh(Page.Person, r.look.callsign);
+            foreach (string text in new[] { $"{r.alignment} {r.look.People}, level {Residents.Level(r, now)}. {desk.where(r)}.", new Personality(r).Summary })
+            {
+                var line = new Label(text) { pickingMode = PickingMode.Ignore };
+                line.AddToClassList("mind__note");
+                root.Add(line);
+            }
+            Item(root, "PERSONALITY", "How they talk, what they love and whose side they are on.", () =>
+            {
+                mind.Open("PERSONALITY", id, look, r.alignment, r.personality, "SAVE", "They change from now on.");
+                Turn(Page.Mind, true);
+            });
+            Item(root, "NAME AND LOOKS", "Their level and personality stay theirs.", () =>
+            {
+                creator.Begin(look, Difficulties.Current, true, false, true);
+                creator.Call("NAME AND LOOKS", "SAVE", "Keeps these changes.", "Any people you like.");
+                Turn(Page.Looks, true);
+            });
+            Item(root, "BACK", "", Back);
+            Turn(Page.Person, true);
+            portrait.Dress(look, Catalog, 0f);
+        }
+
+        void Dressed()
+        {
+            desk.save().Keep(known.id, look);
+            known.look = look;
+            desk.changed?.Invoke(known, true);
+            Show(known);
         }
 
         /// <summary>The wanderers who are not being played.</summary>
@@ -202,14 +250,14 @@ namespace Nostravector
 
         void Rows(VisualElement root, IEnumerable<(Person who, string note, string about)> all, Action<Person> chosen)
         {
-            var list = new ScrollView(ScrollViewMode.Vertical) { focusable = false };
+            var (list, on) = (new ScrollView(ScrollViewMode.Vertical) { focusable = false }, root);
             list.verticalScrollerVisibility = list.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
             list.AddToClassList("maker__people");
             root.Add(list);
             foreach (var (who, note, about) in all)
             {
                 var row = new PersonItem(who, who.look.callsign, note) { detail = about };
-                row.Chosen += () => { if (chosen == null || page != Page.Wanderers) return; AudioDirector.Instance?.Play(Cue.Confirm); chosen(who); };
+                row.Chosen += () => { if (!Open || pages[page] != on) return; AudioDirector.Instance?.Play(Cue.Confirm); chosen(who); };
                 list.Add(row);
                 people.Add(row);
                 Watch(row);
@@ -237,6 +285,7 @@ namespace Nostravector
         void New()
         {
             wanderer = null;
+            known = null;
             id = Person.NewId();
             mind.Open("", id, new WandererLook(), Alignment.Neutral, "", "", "");
             creator.Begin(new WandererLook(), Difficulties.Current, false, false);
@@ -261,6 +310,14 @@ namespace Nostravector
         {
             if (!Open) return;
             var (alignment, words) = mind.Mind;
+            if (known != null)
+            {
+                (known.alignment, known.personality) = (alignment, words);
+                AudioDirector.Instance?.Play(Cue.Confirm);
+                desk.changed?.Invoke(known, false);
+                Show(known);
+                return;
+            }
             // A wanderer can never be played again, so that has to be chosen twice.
             if (wanderer != null && !sure)
             {
