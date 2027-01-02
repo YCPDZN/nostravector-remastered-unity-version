@@ -36,7 +36,6 @@ namespace Nostravector
         bool crewShort;
 
         bool Helps(Resident r) => crew.Exists(h => h.who == r);
-        bool Raging => storm != null && stormOn == on && storm.phase == Storm.Phase.Blows && storm.kind.hazard > 0f;
 
         bool Settle(string what, float seconds)
         {
@@ -114,7 +113,6 @@ namespace Nostravector
         (string why, string line) Worksite()
         {
             if (doing != Doing.Ashore || haunt?.on == null || walker == null) return ("Land on a world first, then build", "lend.nowhere");
-            if (Raging) return ("Nobody beams anywhere in this storm", "lend.nowhere");
             if (bout.On || dozes || leaving) return ("This is no time to build", "lend.nowhere");
             if (crew.Count > 0) return default;
             crewSite = null; plot = null; begins.Clear();
@@ -275,10 +273,10 @@ namespace Nostravector
             if ((crewIn -= dt) > 0f || crew.Count == 0) return;
             crewIn = 0.5f;
             bool gone = crewSite != null && !haunt.town.Sites.Contains(crewSite), away = (CrewAt - Flat(feet)).magnitude > LeftAlone;
-            if (gone || away || Raging)
+            if (gone || away)
             {
                 foreach (var h in crew.ToList()) Release(h);
-                folk.Gain(Raging ? "Your helpers get out of the storm" : "Your helpers have gone home");
+                folk.Gain("Your helpers have gone home");
                 return;
             }
             foreach (var h in crew.ToList()) if (h.idle > Bored) Release(h);
