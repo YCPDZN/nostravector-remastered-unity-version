@@ -215,12 +215,12 @@ namespace Nostravector
         // ------------------------------------------------------------ every frame
 
         /// <param name="driving">The player sits in the rover. Whoever follows sits beside them.</param>
-        /// <param name="storm">Nobody goes off on their own in that.</param>
+        /// <param name="storm">Nobody goes off on their own in that, except to dig.</param>
         public void Tick(float dt, bool driving, bool storm)
         {
             foreach (var c in All)
             {
-                if (storm && !c.Follows)
+                if (storm && !Braves(c, c.Now))
                 {
                     c.Take(Order.Follow);
                     Tell($"{c.file.name} comes back to you before the storm");
@@ -405,8 +405,8 @@ namespace Nostravector
 
         public void Give(Companion one, Order order)
         {
-            if (Storm && order != Order.Follow) { ui.Gain("Everybody stays together in this storm", false); return; }
-            var told = one != null ? new List<Companion> { one } : All.ToList();
+            var told = (one != null ? new List<Companion> { one } : All.ToList()).Where(c => !Storm || Braves(c, order)).ToList();
+            if (told.Count == 0) { ui.Gain(order == Order.Mine ? "Not in this storm" : "In this storm they only dig or stay with you", false); return; }
             if (order == Order.Build && !Plan()) return;
             foreach (var c in told) c.Take(order);
             if (one != null)
@@ -421,13 +421,15 @@ namespace Nostravector
         /// <returns>What they write back.</returns>
         public string Texted(Companion one, Order order)
         {
-            if (Storm && order != Order.Follow) return "Not in this storm. Everybody stays together.";
+            if (Storm && !Braves(one, order)) return order == Order.Mine ? "Not in this storm." : "Not in this storm. I can dig, or stay with you.";
             if (order == Order.Build && !Plan()) return "There\u2019s no room for a house where you are. Find me some flat, open ground.";
             one.Take(order);
             return one.file.Answer(order).text;
         }
 
         public bool Storm { get; set; }
+        /// <summary>What somebody does in a storm: they stay with the player, or they dig. James waits it out with them.</summary>
+        bool Braves(Companion who, Order order) => order == Order.Follow || order == Order.Mine && !(Told && who == story.Mate);
 
         /// <summary>The station, or the player's own teleporter when that is nearer. Two never stand on the same spot.</summary>
         public (double latitude, double longitude, float height) BaseFor(Companion who)

@@ -38,14 +38,14 @@ namespace Nostravector
             public float hazard, heat;
             /// <summary>It glows of itself; there is lightning in it; and the worst of all, with rocks out of the sky.</summary>
             public bool glows, bolts, dire;
-            /// <summary>Seconds of warning, how long it blows, how long it is calm, and the first calm after somebody lands.</summary>
+            /// <summary>Seconds of warning, how long it blows, how long it is calm, and the first calm after somebody lands. Long enough to build something in between; only rain, which harms nobody, comes more often.</summary>
             public float warns = 10f;
-            public Vector2 lasts = new Vector2(45f, 75f), calm = new Vector2(90f, 180f), first = new Vector2(70f, 150f);
+            public Vector2 lasts = new Vector2(45f, 75f), calm = new Vector2(360f, 600f), first = new Vector2(200f, 360f);
         }
 
         public static readonly Dictionary<string, Kind> Kinds = new Dictionary<string, Kind>
         {
-            ["rain"] = new Kind { name = "Rainstorm", tint = "#a8bccc", haze = "#4e5c6a", falls = 18f, wind = 4f, size = 0.007f, streak = 0.030f, cover = 0.42f, sight = 190f, heat = -6f },
+            ["rain"] = new Kind { name = "Rainstorm", tint = "#a8bccc", haze = "#4e5c6a", falls = 18f, wind = 4f, size = 0.007f, streak = 0.030f, cover = 0.42f, sight = 190f, heat = -6f, calm = new Vector2(90f, 180f), first = new Vector2(70f, 150f) },
             ["super"] = new Kind { name = "Flash superstorm", tint = "#c8dcea", haze = "#2a3440", falls = 26f, wind = 15f, size = 0.008f, streak = 0.032f, cover = 0.50f, sight = 75f, hazard = 1.6f, heat = -12f, bolts = true },
             ["dust"] = new Kind { name = "Dust storm", tint = "", haze = "", falls = 0.8f, wind = 20f, size = 0.016f, streak = 0.012f, cover = 0.40f, amount = 0.75f, sight = 34f, hazard = 0.7f, heat = 22f },
             ["snow"] = new Kind { name = "Blizzard", tint = "#ffffff", haze = "#b9c6d3", falls = 2.4f, wind = 16f, size = 0.013f, streak = 0.010f, cover = 0.80f, sight = 30f, hazard = 1f, heat = -48f },
@@ -57,7 +57,7 @@ namespace Nostravector
             ["singularity"] = new Kind
             {
                 name = "Singularity storm", tint = "#ffb070", haze = "#3a0e06", flash = "#ff9a5a", falls = -2.5f, wind = 27f, size = 0.011f, streak = 0.014f, cover = 0.90f, amount = 0.38f, lit = 5f, sight = 34f, hazard = 3.4f, heat = 110f,
-                glows = true, bolts = true, dire = true, warns = 18f, lasts = new Vector2(70f, 100f), calm = new Vector2(60f, 110f), first = new Vector2(40f, 70f)
+                glows = true, bolts = true, dire = true, warns = 18f, lasts = new Vector2(70f, 100f), calm = new Vector2(480f, 780f), first = new Vector2(270f, 420f)
             }
         };
 
@@ -79,8 +79,8 @@ namespace Nostravector
             this.kind = kind;
             power = w.power > 0f ? Mathf.Clamp01(w.power) : 0.5f;
             faux = w.faux;
-            // In a paradise that is none it does not take long
-            left = faux ? Random.Range(35f, 60f) : Random.Range(kind.first.x, kind.first.y);
+            // In a paradise that is none it does not take as long
+            left = faux ? Random.Range(90f, 150f) : Random.Range(kind.first.x, kind.first.y);
         }
 
         /// <summary>The weather of that world. Null where there is none.</summary>

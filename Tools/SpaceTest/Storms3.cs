@@ -1,17 +1,24 @@
 using System;using System.Linq;using System.Collections;using System.Collections.Generic;using UnityEngine;using UnityEngine.InputSystem;using Unity.Mathematics;
-// sim3.dll storms: every kind of storm, what it does to the suit, where one is safe from it, and Carax.
+// sim3.dll storms [dig]: every kind of storm, what it does to the suit, where one is safe from it, and Carax.
 namespace Nostravector{
 public static partial class Run3{
 static Storm St=>Get<Storm>("storm");
 static void Out_(float far){var o=Ft;for(int i=0;i<8;i++){float a=i*.785f;var p=(Vector3)(ShipSpot()+new Vector3(MathF.Cos(a)*far,0,MathF.Sin(a)*far));var q=((Vector3 at,Vector3 way,float high))Call("Onto",p);Set("feet",q.at);Secs(.4f);if(!Get<bool>("swims")&&!Get<bool>("safe"))return;}}
 static Vector3 ShipSpot()=>Get<ShipModel>("ship").transform.position;
 static void Blow(float left=60){var s=St;s.phase=Storm.Phase.Warns;s.left=.01f;Secs(.1f);s.left=left;}
+/// Companions in a storm on Carax: they dig, and do nothing else on their own
+static void StormDig_(){SpaceView.Loud=FrontierView.Loud=Environment.GetEnvironmentVariable("LOUD")!=null;
+ var s=Rich();s.belongings=new Belongings();s.station.joined=true;s.station.company.Add("nico");s.space.system="sgra";s.space.ground=new Grounded();Begin(s);Must(Land("sgra",W("carax"),5),"on Carax with companions");Calm_();Out_(40);var two=Pt.Imported.ToList();
+ Pt.Give(two[0],Order.Mine);Pt.Give(two[1],Order.Explore);Secs(2);Blow(200);Secs(8,()=>s.belongings.heat=100);Must(Pt.Storm,"it blows");Must(two[0].Now==Order.Mine,two[0].file.name+" goes on digging");Must(two[1].Now==Order.Follow,two[1].file.name+", who explored, comes back");
+ Pt.Give(two[1],Order.Explore);Must(two[1].Now==Order.Follow,"nobody explores: "+Fk.gains.Last());Pt.Give(null,Order.Mine);Must(two.All(c=>c.Now==Order.Mine),"everybody can be sent to dig");int had=s.belongings.bag.Sum(x=>x.count),from=Fk.gains.Count;
+ Secs(75,()=>{s.belongings.heat=100;St.left=60;});int got=s.belongings.bag.Sum(x=>x.count)-had;Must(got>0&&Pt.Storm&&two.All(c=>c.Now==Order.Mine),$"and brings {got} things in 75 s of it: "+string.Join(" / ",Fk.gains.Skip(from).Distinct().Take(5)));Must(two.All(c=>(c.who.at-Ft).magnitude<80&&c.Shown),"both are still there");
+ string no=Pt.Texted(two[0],Order.Wander),yes=Pt.Texted(two[0],Order.Mine);Must(no.StartsWith("Not in this storm")&&two[0].Now==Order.Mine,$"by text: {no} / {yes}");}
 static void Storms_(){SpaceView.Loud=FrontierView.Loud=Environment.GetEnvironmentVariable("LOUD")!=null;var k=Keyboard.current;
  var kinds=new Dictionary<string,int>();int unknown=0;foreach(var y in Galaxy.Systems)foreach(var w in y.worlds){if(string.IsNullOrEmpty(w.storm))continue;if(Storm.Of(w)==null)unknown++;kinds[w.storm]=kinds.GetValueOrDefault(w.storm)+1;}
  Must(unknown==0&&kinds.Count==9,$"{kinds.Values.Sum()} worlds have storms: "+string.Join(", ",kinds.OrderByDescending(p=>p.Value).Select(p=>p.Key+" "+p.Value)));
  Must(Galaxy.Systems.SelectMany(y=>y.worlds).All(w=>!w.paradise||w.faux||Storm.Of(w)==null),"none on a true paradise");
  // By the clock alone
- {var w=Galaxy.Systems.SelectMany(y=>y.worlds).First(q=>q.id=="carax");for(int n=0;n<40;n++){var s=Storm.Of(w);float t=0,warned=-1,blew=-1;while(blew<0){s.Tick(.1f);t+=.1f;if(warned<0&&s.phase==Storm.Phase.Warns)warned=t;if(s.phase==Storm.Phase.Blows)blew=t;}if(blew<39||blew>71||Math.Abs(blew-warned-18)>.3){Must(false,$"Carax: warned {warned:0}, blew {blew:0}");break;}float len=0;while(s.phase==Storm.Phase.Blows){s.Tick(.1f);len+=.1f;}if(len<69||len>101){Must(false,$"blew {len:0} s");break;}if(n==39)Must(true,"on Carax it comes 40 to 70 s after landing, warns 18 s before and blows 70 to 100 s");}}
+ {var w=Galaxy.Systems.SelectMany(y=>y.worlds).First(q=>q.id=="carax");for(int n=0;n<40;n++){var s=Storm.Of(w);float t=0,warned=-1,blew=-1;while(blew<0){s.Tick(.1f);t+=.1f;if(warned<0&&s.phase==Storm.Phase.Warns)warned=t;if(s.phase==Storm.Phase.Blows)blew=t;}if(blew<269||blew>421||Math.Abs(blew-warned-18)>.3){Must(false,$"Carax: warned {warned:0}, blew {blew:0}");break;}float len=0;while(s.phase==Storm.Phase.Blows){s.Tick(.1f);len+=.1f;}if(len<69||len>101){Must(false,$"blew {len:0} s");break;}float rest=0;while(s.phase!=Storm.Phase.Blows){s.Tick(.1f);rest+=.1f;}if(rest<479||rest>781){Must(false,$"calm for {rest:0} s");break;}if(n==39)Must(true,"on Carax it comes 4.5 to 7 minutes after landing, warns 18 s before, blows 70 to 100 s and stays away for 8 to 13 minutes");}}
  var sv=Rich();sv.station.joined=true;
  foreach(var (sys,id) in new[]{("sol","mars"),("sol","venus"),("sol","titan"),("sol","io")}){sv.space.system=sys;sv.space.docked=false;sv.space.ground=new Grounded();sv.belongings.heat=100;Begin(sv);var b=W(id);if(!Land(sys,b,6)){Must(false,"no landing on "+id);continue;}Calm_();Must(St!=null&&St.phase==Storm.Phase.Calm,$"{b.world.name}: {St?.kind.name}, power {St?.power}");
   Blow();Calm_();Secs(9,()=>{Calm_();});string warm=Fk.where;sv.belongings.heat=80;Call("Shelters",9f);bool hull=Get<bool>("safe");Secs(1);Must(hull&&sv.belongings.heat>80,$"  under the ship the suit recovers: {sv.belongings.heat:0}");
