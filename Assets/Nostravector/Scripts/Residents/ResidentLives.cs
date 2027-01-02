@@ -88,6 +88,8 @@ namespace Nostravector
         public bool Follows(Resident r) => guild != null && guild.Follows(r.id) || Visiting(r);
         /// <summary>Whoever has just been made in the middle of the game, and is with the player for their first minutes.</summary>
         public Func<Resident, bool> Visiting = _ => false;
+        /// <summary>Whoever is at the party in the player's house (Revels.cs): where that is, and whether it is on another world. Null for everybody else.</summary>
+        public Func<Resident, (Landmark place, bool abroad)?> Revelling = _ => null;
 
         /// <summary>The player's own house, for a resident who moved in there. Null for everybody else.</summary>
         public Landmark Lodge(Resident r)
@@ -215,6 +217,7 @@ namespace Nostravector
             long trip = TripAt(utc);
             // Whoever follows the player has no plans of their own.
             if (Follows(r)) return new Stop { landmark = Base, kind = Stop.Kind.Station, until = utc.AddMinutes(1) };
+            if (Revelling(r) is (Landmark party, bool abroad)) return new Stop { landmark = party, kind = abroad ? Stop.Kind.Space : Stop.Kind.House, aboard = abroad, along = 1f, until = utc.AddMinutes(1) };
             if ((Aboard(r) ? ship : Afar(r)) is Landmark far) return new Stop { landmark = far, kind = Stop.Kind.Space, aboard = true, along = 1f, until = utc.AddMinutes(1) };
             // A resident's own few minutes of delay, so not all of them leave in the same instant.
             double late = 2.5 * Residents.Hash(r.id + "|late"), minute = utc.Ticks / (double)TimeSpan.TicksPerMinute - trip * Trip;
@@ -258,6 +261,7 @@ namespace Nostravector
         {
             if (Helping(r)) return "Helping you with your house";
             if (Follows(r)) return "Following you";
+            if (Revelling(r) is (Landmark party, _)) return "Partying at " + party.name;
             if (Aboard(r)) return "Aboard your ship";
             if (Afar(r) is Landmark far) return "At " + far.name;
             var stop = Now(r, utc);

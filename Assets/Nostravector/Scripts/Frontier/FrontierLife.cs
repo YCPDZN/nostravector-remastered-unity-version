@@ -100,6 +100,7 @@ namespace Nostravector
             OpenCrew();
             OpenGuild(rich);
             Idols();
+            OpenRevels();
             Gather(false);
             if (StationDirector.JustDreamt) StartCoroutine(Woken());
         }
@@ -233,6 +234,7 @@ namespace Nostravector
             foreach (var r in Everyone)
             {
                 if (ambush.Has(r)) continue;
+                if (revels.On && revels.Has(r)) { here.Add((r, Flat(revels.Floor) - crowd.Origin, 2.6f)); continue; }
                 if ((Helps(r) || Follows(r)) && (talkingTo?.who != r || hands.Around.Exists(a => a.who == r) || band.Around.Exists(a => a.who == r))) continue;      // they are with the player
                 var stop = lives.Now(r, now);
                 if (!stop.Away && stop.landmark != null)
@@ -273,12 +275,15 @@ namespace Nostravector
                 // Where two of them overlap, the one the player came to first stays.
                 foreach (var l in ResidentLives.Landmarks.Concat(Homes())) if (Planet.Between(here, Terra.Direction(l.latitude, l.longitude)) < Met && (meeting == null || meeting != before)) meeting = l;
             }
+            // A party is wherever the player's house stands, and comes along when they drive off with somebody on the roof
+            if (meeting == null && !planet.AtHome) meeting = revels?.Venue;
             bool others = meeting != before || meeting == null && !planet.AtHome;
             if (!others && !moved) return;
             if (others && talkingTo != null && CrowdOf(talkingTo) == crowd) StopTalking();
             crowd.MoveTo(meeting != null ? Flat(planet.Stand(meeting.latitude, meeting.longitude)) : Vector2.zero, others);
             speech.place = meeting != null ? WorldPlaces.Continent(meeting.latitude, meeting.longitude) : Residents.Antarctica;
             if (others && meeting != null && meeting == lives.Base) ui.Notice("WELCOME HOME", Ours.name.ToUpperInvariant(), 4f);
+            else if (others && meeting != null && meeting == revels?.Venue) { }
             else if (others && meeting != null && lives.Lodges.Contains(meeting)) ui.Notice("WELCOME HOME", string.Join(", ", save.residents.Where(r => lives.Lodge(r) == meeting).Take(3).Select(r => Speech.Name(r.look.callsign))).ToUpperInvariant(), 4f);
             else if (others && meeting != null && camp.town.Sights.At(player.at, 60f) == null) ui.Notice("YOU HAVE REACHED", meeting.name.ToUpperInvariant(), 5f);
         }

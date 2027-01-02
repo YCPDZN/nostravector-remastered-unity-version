@@ -20,6 +20,12 @@ namespace Nostravector
                 if (lodging.Of(r) == null && !Ours.IsRecruit(r.id)) choices.Add(("Come and live with me.", TakeIn));
             }
             if (mind.Is("addict")) choices.Add(("Let me take you to rehab.", Rehab));
+            if (mind.Is("turnt"))
+            {
+                choices.Add(("Show me your moves.", ShowMoves));
+                if (revels.On && revels.Has(r)) choices.Add(("Party\u2019s over. Everybody out.", EndParty));
+                else if (!revels.On) choices.Add(("Party at my place!", CallParty));
+            }
             if (mind.Is("hoe"))
             {
                 choices.Add(("How many men is it this week?", () => Offer(SpeechOf(talkingTo).Own("caught", r, mind))));
@@ -107,6 +113,58 @@ namespace Nostravector
             contacts = null;
             foreach (var c in new[] { crowd, folk.crowd, hands, band }) c.Changed(r);
             Snapshot();
+        }
+
+        // ------------------------------------------------------------ the party in the player's house
+
+        Revels revels;
+        void OpenRevels()
+        {
+            revels = new Revels(() => save.residents.Concat(Ours.recruits), lives)
+            {
+                Free = r => !Helps(r) && !Follows(r) && !ambush.Has(r) && !lives.Aboard(r) && lives.Afar(r) == null,
+                Rides = () => crowd.Around.Exists(ResidentCrowd.Rides),
+                Changed = on =>
+                {
+                    crowd.Look();
+                    Gather(false);
+                    if (on) ui.Notice("YOUR PLACE", "IT\u2019S A PARTY", 4f, revels.Hosts + (revels.Hosts.Contains(" and ") ? " are" : " is") + " turnt up");
+                }
+            };
+            crowd.Must = revels.Has;
+            crowd.Party = revels.At;
+            crowd.Rover = (p, within) => camp.town.NearestRover(p, within);
+        }
+
+        void ShowMoves()
+        {
+            var a = talkingTo;
+            var from = CrowdOf(a);
+            string line = SpeechOf(a).Own("moves", a.who, a.mind);
+            Dismissed(line);
+            from.Shows(a);
+        }
+
+        void EndParty()
+        {
+            string line = SpeechOf(talkingTo).Own("over", talkingTo.who, talkingTo.mind);
+            revels.End();
+            Offer(line);
+        }
+
+        void CallParty()
+        {
+            bool has = revels.Begin(camp.town, player.at);
+            Offer(SpeechOf(talkingTo).Own(has ? "begin" : "noroom", talkingTo.who, talkingTo.mind));
+            if (!has) ui.Gain("A party needs a closed room in a building of yours, and you close to it", false);
+        }
+
+        /// <summary>Every frame. The radio is music as well, so the party listens to that while it is on.</summary>
+        void Revel(float dt)
+        {
+            revels.Tick(camp.town, player.at, "", !escape.Quiet && !leaving && !jumping && !story.Holds && tale.Storm <= 0.3f, DateTime.UtcNow, dt);
+            bool talks = tale.Speaking || party.Speaking || mobile.Loud || pause.Open;
+            revels.Sound(transform, player.at, leaving || jumping || camp.radio.On ? 0f : talks ? 0.3f : 1f, dt);
         }
 
         /// <summary>The Prime Secretary's Chosen know a Prime Secretary when they see one, even if it is another.</summary>

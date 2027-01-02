@@ -99,6 +99,6 @@ namespace Nostravector
         /// <summary>Whoever has a base on that station, in the order in which they get the cabins, and whether they are there now.</summary>
         public List<(Resident who, bool there)> Based(SpaceStation station, DateTime utc) =>
             everyone.Where(r => Port(r, utc) == station).OrderBy(r => r.sentAtUtcTicks).ThenBy(r => r.id, StringComparer.Ordinal)
-                .Select(r => (r, Afar(r) == null && !Aboard(r) && Now(r, utc) is { kind: Stop.Kind.Space, aboard: true })).ToList();
+                .Select(r => (r, Afar(r) == null && !Aboard(r) && Revelling(r) == null && Now(r, utc) is { kind: Stop.Kind.Space, aboard: true })).ToList();
     }
 }

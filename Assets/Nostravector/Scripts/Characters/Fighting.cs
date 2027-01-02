@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Nostravector
 {
     /// <summary>What a body can do besides walking and striking.</summary>
-    public enum Stunt { None, Roll, Hop, Flinch, Reel, Thrown }
+    public enum Stunt { None, Roll, Hop, Flinch, Reel, Thrown, Flip, Handstand, Spin }
 
     /// <summary>
     /// The quick part of a fight: rolling away, hopping back, guarding, holding a blow back for more weight, and what a blow does to
@@ -316,6 +316,7 @@ namespace Nostravector
             stuntTime += dt / stuntLength;
             if (stuntTime >= 1f) { stunt = Stunt.None; return 0f; }
             if (stunt == Stunt.Thrown) { Clear(); return Falls(stuntTime, stuntTime - dt / stuntLength); }
+            if (Tricks) { Clear(); return Wild(stuntTime); }
             float u = stuntTime, spin = 0f, w;
             float Part(float from, float to) => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(from, to, u));
             Clear();

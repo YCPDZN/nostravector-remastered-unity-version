@@ -58,7 +58,7 @@ namespace Nostravector
             float t = kinClock + kinSeed, speed = pace >= 0f ? pace : walk * 1.3f, move = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.05f, 0.6f, speed));
             float air = Mathf.Max(flying, floating), down = Mathf.Max(collapse, supine), upright = 1f - kin.level;
             int pairs = kin.legs.Count / 2;
-            bool rolls = stunt == Stunt.Roll;
+            bool rolls = stunt == Stunt.Roll || Tricks;
             float long_ = 0f;
             foreach (var l in kin.legs) long_ = Mathf.Max(long_, l.a.y);
             float stride = pairs == 0 ? 0.9f : Mathf.Lerp(long_ * 1.5f, long_ * 3.4f, Mathf.InverseLerp(1f, 6f, speed));

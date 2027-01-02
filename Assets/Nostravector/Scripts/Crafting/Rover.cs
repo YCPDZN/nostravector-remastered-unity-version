@@ -107,6 +107,9 @@ namespace Nostravector
         /// <summary>A free spot beside the door.</summary>
         public Vector3 Beside(float side) => at + Quaternion.Euler(0f, heading, 0f) * new Vector3(side * 2.1f, 0f, 0.3f);
 
+        /// <summary>The middle of the roof, for whoever has no business up there.</summary>
+        public Vector3 Roof => transform.TransformPoint(new Vector3(0f, 2.005f, 0.38f));
+
         /// <summary>Keeps somebody on foot out of it.</summary>
         public Vector3 Around(Vector3 p, float room)
         {

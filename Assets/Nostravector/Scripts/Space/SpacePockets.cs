@@ -200,7 +200,8 @@ namespace Nostravector
             bool theirs = Theirs_();
             radio.hush = leaving || doing == Doing.Gone || theirs ? 0f : mobile.Loud || party != null && party.Speaking ? 0.3f : 1f;
             // The score makes room for it. Whatever else asked for music in the meantime has to wait.
-            if (radio.On && !leaving) { AudioDirector.Instance?.FadeMusic(0f, 1.6f); still = true; }
+            Revel(Time.deltaTime);
+            if ((radio.On || revels.Loud) && !leaving) { AudioDirector.Instance?.FadeMusic(0f, 1.6f); still = true; }
             else if (still) { still = false; if (!leaving) AudioDirector.Instance?.FadeMusic(0.72f, 1.6f); }
         }
 

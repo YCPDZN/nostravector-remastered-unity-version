@@ -151,6 +151,8 @@ namespace Nostravector
         public Placed SlopeAt(int x, int z, int level) => slopes.TryGetValue((x, z, level), out var p) ? p : null;
         /// <summary>Whether there is any floor to line up with.</summary>
         public bool Gridded => floors.Count > 0;
+        /// <summary>Its tiles of floor.</summary>
+        public int Rooms => floors.Count;
 
         /// <summary>The floor under somebody that is not above the limit, in the scene. Minus infinity for none.</summary>
         public float FloorUnder(Vector3 scene, float limit)
@@ -514,7 +516,9 @@ namespace Nostravector
         Planet planet;
         PlanetLife life;
         readonly List<SiteView> near = new List<SiteView>();
-        struct Fire { public Vector3 at; public Color colour; public float power, range, far; public bool flickers; }
+        struct Fire { public Vector3 at; public Color colour; public float power, range, far; public bool flickers; public float? hue; }
+        /// <summary>The middle of a room with a party in it, in the scene. Its lamps go round the colours.</summary>
+        public Vector3? Party;
         /// <summary>People are lit by lamps of the engine, which allows only a few of them. Houses and the ground get theirs from NVWorld.hlsl, where there is room for more.</summary>
         readonly Light[] lamps = new Light[6];
         const int Most = 12;
@@ -644,6 +648,12 @@ namespace Nostravector
                 var f = fires[i];
                 float fade = Mathf.Clamp01((edge - (f.at - player).magnitude) / (edge * 0.25f));
                 float power = f.power * fade * (f.flickers ? 1f + 0.06f * Mathf.Sin(Time.time * 11f + f.at.x * 2f) + 0.04f * Mathf.Sin(Time.time * 23f + f.at.z) : 1f);
+                if (f.hue is float hue)
+                {
+                    // Slowly round the colours, and a little brighter on every beat of Sounds.Club
+                    f.colour = Color.HSVToRGB(Mathf.Repeat(hue + Time.time * (GameSettings.ReducedMotion ? 0.03f : 0.10f), 1f), 0.82f, 1f);
+                    if (!GameSettings.ReducedMotion) power *= 1f + 0.22f * Mathf.Sin(Time.time * Mathf.PI * 2f * (124f / 60f));
+                }
                 var c = f.colour.linear * power;
                 lampsAt[i] = new Vector4(f.at.x, f.at.y, f.at.z, f.range);
                 lampsColour[i] = new Vector4(c.r, c.g, c.b, 0f);
@@ -693,6 +703,14 @@ namespace Nostravector
             lit.Clear();
             if (Sights != null) Sights.Lamps(player, 40f, lit);
             foreach (var (at, colour, far) in lit) if (far < Shines * Shines) fires.Add(new Fire { at = at, colour = colour, power = 2.1f, range = 9f, flickers = true, far = far });
+            if (Party is Vector3 floor)
+                for (int i = 0; i < 3; i++)
+                {
+                    float round = i * Mathf.PI * 2f / 3f;
+                    var at = floor + new Vector3(Mathf.Cos(round) * 1.1f, 2.2f, Mathf.Sin(round) * 1.1f);
+                    float far = (at - player).sqrMagnitude;
+                    if (far < Shines * Shines) fires.Add(new Fire { at = at, colour = Color.white, power = 1.9f, range = 7.5f, far = far, hue = i / 3f });
+                }
             fires.Sort((a, b) => a.far.CompareTo(b.far));
             edge = fires.Count > Lamps ? Mathf.Max(Mathf.Sqrt(fires[Lamps].far), 4f) : Shines;
         }

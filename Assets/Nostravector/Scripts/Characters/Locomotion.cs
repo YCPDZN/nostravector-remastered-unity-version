@@ -192,6 +192,7 @@ namespace Nostravector
                 pose[ArmR] += new Vector3(12f, 0f, 26f) * s;
             }
             step_ = dt;
+            Twerks();
             Bear(dt);
             Nurse(dt);
             Ready(dt, onFoot);
@@ -203,7 +204,7 @@ namespace Nostravector
 
             transform.SetPositionAndRotation(transform.position + new Vector3(0f, lift, 0f), transform.rotation * Quaternion.Euler(pitch, whirl, bank * (1f - afloat)));
             if (spin != 0f) Tumble(spin);
-            standing = Mathf.Max(Mathf.Max(going, Mathf.Max(guard, poise)), squash > 0f || attack >= 0 || stunt != Stunt.None ? 1f : 0f) * onFoot;
+            standing = Mathf.Max(Mathf.Max(going, Mathf.Max(guard, poise)), squash > 0f || attack >= 0 || stunt != Stunt.None ? 1f : twerk) * onFoot;
             planted = onFoot * (1f - Mathf.Max(Mathf.Max(kneel, seated), collapse));
 
             var speed = (ground - lastPlace) / Mathf.Max(dt, 0.001f);
@@ -407,7 +408,7 @@ namespace Nostravector
             }
             Beat();
             if (pace < 0f || !Rigged) return;
-            if (stunt is Stunt.Roll or Stunt.Thrown) { transform.position += new Vector3(0f, ground.y + high_ - Lying(), 0f); return; }
+            if (stunt is Stunt.Roll or Stunt.Thrown || Tricks) { transform.position += new Vector3(0f, ground.y + high_ - Lying(), 0f); return; }
             if (planted <= 0f) return;
 
             // Bring the lowest heel or toe down onto the ground, keeping the bounce of the stride.

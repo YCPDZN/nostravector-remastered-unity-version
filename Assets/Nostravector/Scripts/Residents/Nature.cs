@@ -43,6 +43,7 @@ namespace Nostravector
             One("chosen", "Prime Secretary\u2019s Chosen", "the Prime Secretary\u2019s Chosen", 0.95f, @"prime secretary", true),
             // The one in the garden shed is something else
             One("hoe", "hoe", "a hoe", 0.85f, @"(?<!\b(garden|with (a|her|his|my)|wields? (a|her)|carries (a|her)) )hoes?\b(?! (and|or) (rake|spade|shovel))|man.?eater\b|boy.?crazy\b|(falls|falling) (in love with|for) (every|any|all) (man|men|guys?)\b", true, true),
+            One("turnt", "turnt up", "turnt up", 0.85f, @"turnt\b([ -]?up\b)?|party (animals?|monster|machine|person|girl)\b|(loves?|likes?|lives?|wants?|always) (to party|partying|for (the |a )?part(y|ies))\b|parties (hard|all (the time|night|day)|every (night|day))\b|ravers?\b", true, true),
             One("aggressive", "aggressive", "aggressive", 0.75f, @"aggressive\b|violent\b|hot.?head(ed)?\b|short.?tempered\b|(starts?|picks?|loves? (to start|starting|picking)) fights\b|troublemaker\b"),
             One("rude", "rude", "rude", 0.85f, @"rude\b|obnoxious\b|insulting\b|disrespectful\b|impolite\b"),
             One("homeless", "homeless", "homeless", 0.8f, @"homeless\b|lives? on the streets?\b|sleeps? rough\b|rough sleeper\b|(has )?no home\b"),
@@ -266,6 +267,7 @@ namespace Nostravector
             Add(m.Is("rude"), "rude", 4f); Add(m.Is("rich"), "sneer", 3f); Add(m.Is("politician"), "campaign", 3f);
             Add(m.Is("roadman"), "road", 3.5f); Add(m.Is("foul"), "swear", 3f); Add(m.Is("laidback"), "chill", 2.5f);
             if (m.Is("hoe") && Man(b.look) && !Young(b.personality)) Add(true, Tempted(a, b, n, alien) ? "swoon" : "spurned", 7f);
+            Add(m.Is("turnt") && !Young(b.personality), "party", 4.5f);
             Add(m.Is("drunk"), "drunk", 4f); Add(m.Is("sober") && (n.Is("addict") || n.Is("drunk")), "rehab", 5f);
             return out_;
         }
@@ -312,6 +314,7 @@ namespace Nostravector
                 if (mind.Is("rude")) s = Ends(s, 0.45f, ". Not that you\u2019d understand.", ". Now piss off.", ". Are you still here?", ". Was that so hard?", ". Don\u2019t breathe on me.");
                 if (mind.Is("police")) s = Ends(s, 0.3f, ". Move along.", ". Keep your hands where I can see them.", ", and that is for the record.", ". Stay out of trouble.");
                 if (mind.Is("hoe")) s = Ends(s, 0.5f, ", honey.", ", baby.", ", gorgeous.", ". Mwah.", ". Call me.");
+                if (mind.Is("turnt")) s = Begins(Ends(All_(s, ("hello|hi|hey|good (?:morning|day|evening)", "ayyy"), ("great", "lit"), ("yes(?=[.,!?])", "yesss"), ("my friend", "bestie"), ("meeting|gathering", "party")), 0.55f, "! Let\u2019s go!", "! Woo!", ". Turn it up!", ", baby!", ". We\u2019re so up right now."), 0.2f, "Ayyy!", "Wooo!", "Oh my days.");
                 if (mind.Is("addict")) s = Regex.Replace(s, @"(?<=^|[.!?]\s)(I|W|T|Y)(?=\w*\b)", m => Random.value < 0.4f ? $"{m.Value}\u2026 {m.Value}" : m.Value);
             }
             return mind.Is("drunk") ? Slurred(s) : s;

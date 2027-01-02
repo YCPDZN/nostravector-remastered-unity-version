@@ -39,7 +39,7 @@ namespace Nostravector
         void Nurse(float dt)
         {
             if (bottle == null) return;
-            bool still = pace < 0.25f && !Attacking && !guarding && stunt == Stunt.None && greet < 0.1f && cheer < 0.1f && dance < 0.1f && kneel < 0.1f && collapse <= 0f;
+            bool still = pace < 0.25f && !Attacking && !guarding && stunt == Stunt.None && greet < 0.1f && cheer < 0.1f && dance < 0.1f && twerk < 0.1f && kneel < 0.1f && collapse <= 0f;
             drunkFor += dt;
             if (drunkFor > Gulp || drunkFor > 0f && !still) drunkFor = -6f - 8f * Random.value;
             tipped = Mathf.MoveTowards(tipped, drunkFor > 0f && drunkFor < Gulp - 0.5f ? 1f : 0f, dt / 0.5f);

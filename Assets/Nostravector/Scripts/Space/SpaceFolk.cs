@@ -72,7 +72,7 @@ namespace Nostravector
             crowd.digs = false;
             crowd.lost = 200f;
             crowd.Present = _ => Present();
-            crowd.Must = r => lodging.Of(r) != null || Rents(r) || locals.Exists(l => l.who == r && l.post.HasValue);
+            crowd.Must = r => revels.Has(r) || lodging.Of(r) != null || Rents(r) || locals.Exists(l => l.who == r && l.post.HasValue);
             crowd.Post = a => decks != null && HandOf(a.who) is Hand h ? h.does == Hand.Does.Stays ? h.place.spots[h.spot].face : a.yaw : Known(a)?.post;
             crowd.Led = Strolls;
             crowd.Solid = p => Clear(p, true);
@@ -104,6 +104,7 @@ namespace Nostravector
             OpenBand();
             OpenCrew();
             Idols();
+            OpenRevels();
             crowd.gameObject.SetActive(false);
             ambush.pack.gameObject.SetActive(false);
         }
@@ -257,6 +258,11 @@ namespace Nostravector
                     if (there && !ambush.Has(who) && !lives.Follows(who) && !Helps(who)) here_.Add((who, spot, 7f));
             here_.AddRange(AtBase().Where(b => !Helps(b.Item1)));
             here_.AddRange(Boarders());
+            if (revels.On)
+            {
+                here_.RemoveAll(h => revels.Has(h.Item1));
+                foreach (var r in revels.Guests) here_.Add((r, Flat(revels.Floor), 2.6f));
+            }
             return here_;
         }
 

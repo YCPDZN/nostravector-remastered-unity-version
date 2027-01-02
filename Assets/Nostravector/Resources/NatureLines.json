@@ -1580,6 +1580,147 @@
     "My house isn’t here, honey. Come and see me at home, and bring yourself.",
     "I’m a long way from my own bed. Ask me again when we’re near it."
    ]
+  },
+  {
+   "key": "greet.turnt",
+   "lines": [
+    "Ayyy! Who’s ready to make bad decisions?",
+    "The party just walked in. It’s me. I’m the party.",
+    "Somebody turn something on! Anything! Lights, music, a kettle!"
+   ]
+  },
+  {
+   "key": "toPlayer.turnt",
+   "lines": [
+    "{player}! Is your house free tonight? Trick question. I’m already going.",
+    "Do you own any speakers, {player}? Do you own any furniture you don’t need?",
+    "{player}! On a scale from one to ten, how attached are you to your roof?",
+    "I’ve been up for three days, {player}. Best week of my life.",
+    "Why are you standing still, {player}? Is there something wrong with your legs?",
+    "Get a rover, {player}. A nice flat one. Don’t ask why."
+   ]
+  },
+  {
+   "key": "host.turnt",
+   "lines": [
+    "{player}! Get over here and dance! It’s your house!",
+    "Best party ever, {player}! Whose house is this?",
+    "I broke a chair, {player}. It was like that when I broke it.",
+    "{player}! {player}! {player}! Everybody, it’s {player}!",
+    "Don’t look at the ceiling yet, {player}. Just dance.",
+    "Where do you keep the plates, {player}? No reason. We don’t need new ones. Yet."
+   ]
+  },
+  {
+   "key": "doing.turnt",
+   "lines": [
+    "Warming up. My hips have a big night.",
+    "Looking for a party. If I don’t find one, I am one.",
+    "Counting your rovers. For a friend. The friend dances on them."
+   ]
+  },
+  {
+   "key": "muse.turnt",
+   "lines": [
+    "If nobody’s called the police, was it even a party?",
+    "That rover has a very danceable roof.",
+    "I had a plan for today. Then I heard a beat.",
+    "My knees hurt. Good. That means I was there.",
+    "Sleep is just a party for one.",
+    "You can hear the bass through the walls. Or that’s my heart.",
+    "Somebody has to dance on that. It might as well be me."
+   ]
+  },
+  {
+   "key": "intro.turnt",
+   "lines": [
+    "I’m {name}! From {home}! If you can hear music, I’m already in your house!",
+    "{name}. Banned from four stations and a library. The library was the best one."
+   ]
+  },
+  {
+   "key": "bye.turnt",
+   "lines": [
+    "Same time tomorrow! Or in an hour! An hour’s good!",
+    "I’m off. Somebody, somewhere, is being too quiet."
+   ]
+  },
+  {
+   "key": "farewell.turnt",
+   "lines": [
+    "See you at yours, {player}!",
+    "Leave the door open, {player}! Or don’t, I know about the window.",
+    "Byeee! Hydrate!"
+   ]
+  },
+  {
+   "key": "robbed.turnt",
+   "lines": [
+    "Take it, I can’t dance with full pockets anyway!"
+   ]
+  },
+  {
+   "key": "room.yes.turnt",
+   "lines": [
+    "Live in the party house? I’ll bring the speakers. You bring earplugs."
+   ]
+  },
+  {
+   "key": "rave.turnt",
+   "lines": [
+    "Turn it up!",
+    "WOOO!",
+    "This is my song! They’re all my song!",
+    "Who wants to see me go through a table?",
+    "Hands up! All of them! However many you’ve got!",
+    "I love this house! I love this floor! I love you, lamp!",
+    "Nobody goes home! Nobody has a home! This is home now!",
+    "Hold my drink. Hold my other drink.",
+    "Watch this! No, watch! Is everybody watching?",
+    "If the neighbours can sleep, we’re doing it wrong!"
+   ]
+  },
+  {
+   "key": "roof.turnt",
+   "lines": [
+    "EVERYBODY LOOK AT THE ROVER!",
+    "This is what the roof is for!",
+    "Somebody film me! Put it on the Tube!",
+    "Six wheels, no shame!",
+    "It’s got suspension! It’s got SUSPENSION!",
+    "Drive it! Go on, drive it! I’m not coming down!"
+   ]
+  },
+  {
+   "key": "moves.turnt",
+   "lines": [
+    "Finally! Stand back. Further. I’ve hurt people.",
+    "You want moves? I’ve got moves I haven’t even met yet.",
+    "Hold this. You’re not ready. Nobody’s ever ready."
+   ]
+  },
+  {
+   "key": "over.turnt",
+   "lines": [
+    "Nooo! One more song! …Fine. Everybody out! Same time tomorrow!",
+    "Already? It’s only been… what year is it? All right. OUT, everybody! Mind the chair. What’s left of it.",
+    "Party’s over, people! {player} has to sleep, like some kind of mammal!"
+   ]
+  },
+  {
+   "key": "begin.turnt",
+   "lines": [
+    "At YOURS? Say less! I’m telling everybody!",
+    "Yesss! I’ll bring the music, the people and the consequences!",
+    "I thought you’d never ask, {player}! I was coming anyway!"
+   ]
+  },
+  {
+   "key": "noroom.turnt",
+   "lines": [
+    "I’d love to, but at which house? Four walls, a roof and a door, {player}. Then we talk.",
+    "You need a room to wreck first, {player}. Somewhere near, with a door. I’m not carrying speakers across a planet."
+   ]
   }
  ],
  "pairs": [
@@ -2777,6 +2918,126 @@
    "kind": "doorstep",
    "first": "Come in, {b}, come in. You’ll want to take those boots off.",
    "second": "Do you have tea?"
+  },
+  {
+   "kind": "party",
+   "first": "Why aren’t you dancing?",
+   "second": "I’m carrying this."
+  },
+  {
+   "kind": "party",
+   "first": "Party tonight! Bring everybody!",
+   "second": "Where?"
+  },
+  {
+   "kind": "party",
+   "first": "Feel that? That’s the bass.",
+   "second": "That’s an earthquake."
+  },
+  {
+   "kind": "party",
+   "first": "I can do a backflip. Want to see?",
+   "second": "No. …Yes."
+  },
+  {
+   "kind": "party",
+   "first": "Dance battle! Right now!",
+   "second": "Against whom? Oh no."
+  },
+  {
+   "kind": "party",
+   "first": "I danced on a rover last night.",
+   "second": "I know. It was mine."
+  },
+  {
+   "kind": "party.turnt",
+   "first": "AYYY!",
+   "second": "AYYYYY!"
+  },
+  {
+   "kind": "party.turnt",
+   "first": "Are you turnt?",
+   "second": "I’ve been turnt since Tuesday!"
+  },
+  {
+   "kind": "party.turnt",
+   "first": "You take the rover, I take the table!",
+   "second": "There’s only one rover. RACE YOU!"
+  },
+  {
+   "kind": "party.police",
+   "first": "Officer! You came! Dance with us!",
+   "second": "There’s been a complaint. About the dancing. I’d like to file another."
+  },
+  {
+   "kind": "party.religious",
+   "first": "Come on, one song! {god} won’t mind!",
+   "second": "{god} minds the volume."
+  },
+  {
+   "kind": "party",
+   "first": "Come and dance!",
+   "second": "I’m dancing on the inside."
+  },
+  {
+   "kind": "party.drunk",
+   "first": "You’re my favourite! You’re already where I’m going!",
+   "second": "Where are we going? I can’t feel the going."
+  },
+  {
+   "kind": "party.hoe",
+   "first": "This song’s about us!",
+   "second": "This song’s about me, honey. But you can hold my coat."
+  },
+  {
+   "kind": "party.rich",
+   "first": "Do the chandelier, fancy pants! Swing!",
+   "second": "It is an antique. …Give me a leg up."
+  },
+  {
+   "kind": "party.laidback",
+   "first": "Dance! Move! Jump!",
+   "second": "I am dancing, man. It’s a slow one."
+  },
+  {
+   "kind": "party.roadman",
+   "first": "Ayyy, show us a skank!",
+   "second": "Say less, fam. Run the tune."
+  },
+  {
+   "kind": "party.hood",
+   "first": "Hit it!",
+   "second": "Ayy, clear the floor! Y’all ain’t ready!"
+  },
+  {
+   "kind": "party.rude",
+   "first": "Dance with me!",
+   "second": "I’d rather chew glass. Move over, you’re doing it wrong."
+  },
+  {
+   "kind": "party.politician",
+   "first": "Get on the floor, senator!",
+   "second": "I shall take the floor, and I shall not yield it!"
+  },
+  {
+   "kind": "party.aggressive",
+   "first": "Mosh pit!",
+   "second": "FINALLY! Something I’m good at!"
+  },
+  {
+   "kind": "party.kind",
+   "first": "Hydrate! Who needs water?",
+   "second": "I’ve brought some for everyone. And blankets. And a spare knee."
+  },
+  {
+   "kind": "party.sober",
+   "first": "One more round!",
+   "second": "Of water. I’ve counted yours. You’ve had eleven."
+  },
+  {
+   "kind": "party.homeless",
+   "first": "Come in, it’s warm, and nobody knows who anybody is!",
+   "second": "Best house I’ve ever not lived in."
   }
  ]
 }

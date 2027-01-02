@@ -504,9 +504,10 @@ namespace Nostravector
             AudioDirector.Instance?.Catharsis(theirs);
             camp.radio.hush = theirs || escape.Quiet || leaving || jumping ? 0f : story.Holds || tale.Speaking || party.Speaking || mobile.Loud ? 0.3f : 1f;
             // The score makes room for the radio.
-            float wanted = escape.Quiet || camp.radio.On ? 0f : story.Holds || tale.Speaking || pause.Open || mobile.Loud ? Behind : Open;
+            float wanted = escape.Quiet || camp.radio.On || revels.Loud ? 0f : story.Holds || tale.Speaking || pause.Open || mobile.Loud ? Behind : Open;
             if (wanted != score && !leaving) AudioDirector.Instance?.FadeMusic(score = wanted, 1.6f);
             Live(dt, free);
+            Revel(dt);
             escape.Tick(dt, free && !bout.On, sky.Day);
             shake = Mathf.Max(shake, escape.TakeJolt());
             Aim();

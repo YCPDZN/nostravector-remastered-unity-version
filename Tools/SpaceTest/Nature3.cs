@@ -2,7 +2,7 @@ using System;using System.Collections.Generic;using System.Linq;using UnityEngin
 namespace Nostravector{
 // What residents are (Residents/Nature.cs): what makes them so, what they say, what they do to each other, and what the player can do about it.
 public static partial class Run3{
- static Resident Soul(string bio,Species sp=Species.Human,Alignment al=Alignment.Neutral,string id=null)=>new Resident{id=id??"soul."+bio+sp+al,look=new WandererLook{callsign="SOUL "+(bio.Length>0?bio.Split(' ')[0].ToUpperInvariant():"X"),species=sp,gender=bio.Contains("hoe")?Gender.Female:Gender.Male},personality=bio,alignment=al,level=6,sentAtUtcTicks=DateTime.UtcNow.AddDays(-9).Ticks};
+ static Resident Soul(string bio,Species sp=Species.Human,Alignment al=Alignment.Neutral,string id=null)=>new Resident{id=id??"soul."+bio+sp+al,look=new WandererLook{callsign="SOUL "+(bio.Length>0?bio.Split(' ')[0].ToUpperInvariant():"X"),species=sp,gender=bio.Contains("hoe")||bio.Contains("turnt")?Gender.Female:Gender.Male},personality=bio,alignment=al,level=6,sentAtUtcTicks=DateTime.UtcNow.AddDays(-9).Ticks};
  static void Nature_(string part){Fair=true;SpaceView.Loud=FrontierView.Loud=Environment.GetEnvironmentVariable("LOUD")!=null;Loyalists.At(3);
   if(part==""||part=="words")NatureWords();if(part==""||part=="lines")NatureLines_();if(part==""||part=="crowd")NatureCrowd();if(part==""||part=="talk")NatureTalk();if(part==""||part=="idol")NatureIdol();if(part==""||part=="hoe")NatureHoe();}
  static void NatureWords(){Console.WriteLine("--- what makes them so");

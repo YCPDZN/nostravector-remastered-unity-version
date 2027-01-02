@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
@@ -16,6 +17,12 @@ namespace Nostravector
                 if (lodging.Of(r) == null && !Ours.IsRecruit(r.id) && (!(r is Stranger) || Whereat != null)) choices.Add(("Come and live with me.", TakeIn));
             }
             if (mind.Is("addict")) choices.Add(("Let me take you to rehab.", Rehab));
+            if (mind.Is("turnt"))
+            {
+                choices.Add(("Show me your moves.", ShowMoves));
+                if (revels.On && revels.Has(r)) choices.Add(("Party\u2019s over. Everybody out.", EndParty));
+                else if (!revels.On) choices.Add(("Party at my place!", CallParty));
+            }
             if (mind.Is("hoe"))
             {
                 choices.Add(("How many men is it this week?", () => Offer(own.Own("caught", r, mind))));
@@ -98,6 +105,57 @@ namespace Nostravector
             contacts = null;
             foreach (var c in new[] { crowd, hands, band }) c.Changed(r);
             Snapshot();
+        }
+
+        // ------------------------------------------------------------ the party in the player's house
+
+        Revels revels;
+        void OpenRevels()
+        {
+            revels = new Revels(() => save.residents.Concat(Ours.recruits), lives)
+            {
+                Free = r => !Helps(r) && !lives.Follows(r) && !ambush.Has(r) && !lives.Aboard(r) && (lodging.Of(r) is not Roommate m || m.world == Whereat),
+                Rides = () => crowd.Around.Exists(ResidentCrowd.Rides),
+                Changed = on =>
+                {
+                    crowd.Look();
+                    tenantsAt = -99f;
+                    if (on) ui.Notice("YOUR PLACE", "IT\u2019S A PARTY", 4f, revels.Hosts + (revels.Hosts.Contains(" and ") ? " are" : " is") + " turnt up");
+                }
+            };
+            crowd.Party = revels.At;
+            // A storm outside is no reason to stop, but nobody goes out in it
+            crowd.Rover = (p, within) => haunt?.town != null && doing == Doing.Ashore && !Braving ? haunt.town.NearestRover(p, within) : null;
+        }
+
+        void ShowMoves()
+        {
+            var a = talkingTo;
+            var from = CrowdOf(a);
+            string line = own.Own("moves", a.who, a.mind);
+            Farewell(line);
+            from.Shows(a);
+        }
+
+        void EndParty()
+        {
+            string line = own.Own("over", talkingTo.who, talkingTo.mind);
+            revels.End();
+            Offer(line);
+        }
+
+        void CallParty()
+        {
+            bool has = revels.Begin(doing == Doing.Ashore ? haunt?.town : null, feet);
+            Offer(own.Own(has ? "begin" : "noroom", talkingTo.who, talkingTo.mind));
+            if (!has) folk.Gain("A party needs a closed room in a building of yours, and you close to it", false);
+        }
+
+        void Revel(float dt)
+        {
+            bool here = doing == Doing.Ashore && haunt?.on != null && cave == null && decks == null && inside == null;
+            revels.Tick(here ? haunt.town : null, feet, here ? Whereat : "", !leaving, DateTime.UtcNow, dt);
+            revels.Sound(transform, feet, leaving || radio.On ? 0f : mobile.Loud || party != null && party.Speaking || pause.Open ? 0.3f : 1f, dt);
         }
 
         void Idols()
