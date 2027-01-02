@@ -106,6 +106,30 @@ namespace Nostravector
 
         public const string Hands = "hands";
 
+        /// <summary>How they fight with nothing in their hands: one of the styles in Martial.cs that they have learned. Empty for the three blows that everybody knows.</summary>
+        public string style = "";
+        /// <summary>One entry for every lesson they have had in one of them.</summary>
+        public List<string> lessons = new List<string>();
+
+        public int Lessons(string of) => lessons.Count(l => l == of);
+        public bool Knows(string of) => of.Length == 0 || Lessons(of) >= Nostravector.Style.Lessons;
+        /// <summary>True if that was the last thing they did not know about it.</summary>
+        public bool Learn(string of, bool all)
+        {
+            if (Knows(of)) return false;
+            do lessons.Add(of); while (all && !Knows(of));
+            if (!Knows(of)) return false;
+            if (style.Length == 0) style = of;
+            return true;
+        }
+        /// <summary>The next one that they know.</summary>
+        public void NextStyle()
+        {
+            var known = new List<string> { "" };
+            foreach (var s in Nostravector.Style.All) if (Knows(s.id)) known.Add(s.id);
+            style = known[(known.IndexOf(style) + 1) % known.Count];
+        }
+
         /// <summary>The best pickaxe, or null.</summary>
         public string BestPick => Items.Picks[Pick];
 

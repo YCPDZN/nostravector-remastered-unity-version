@@ -75,7 +75,7 @@ namespace Nostravector
         [NonSerialized] public Vector3 deckway;
 
         /// <summary>The fist or fists doing the work, for the streak behind them.</summary>
-        public Vector3 Fist => Armed ? End : attack == 1 ? HandAt("Hand_L") : attack == 2 ? (HandAt("Hand_L") + HandAt("Hand_R")) * 0.5f : HandAt("Hand_R");
+        public Vector3 Fist => Armed ? End : Technique != null ? Limb : attack == 1 ? HandAt("Hand_L") : attack == 2 ? (HandAt("Hand_L") + HandAt("Hand_R")) * 0.5f : HandAt("Hand_R");
         Vector3 HandAt(string name) => joints.TryGetValue(name, out var j) ? j.bone.position + (j.bone.position - j.bone.parent.position).normalized * 0.1f : transform.position;
 
         void Measure()
@@ -102,14 +102,16 @@ namespace Nostravector
         public bool Attack()
         {
             if (attack >= 0 && attackTime < Free_ || !Recovered) return false;
+            bool on = sinceAttack < 0.45f || attack >= 0;
             // Out of a roll they come up with the backhand.
             combo = stunt == Stunt.Roll ? 1 : sinceAttack < 0.45f || attack >= 0 ? (combo + 1) % 3 : 0;
             // One blow runs into the next: the arm goes from where it is, and not by way of rest.
             chained = attack >= 0 || stunt != Stunt.None;
-            if (chained) Cut(0.13f);
+            if (chained) Cut(grip == Grip.None && style != Style.Plain ? 0.07f : 0.13f);
             bounce = 0f;
             stunt = Stunt.None;
             attack = combo;
+            if (grip == Grip.None) Follow(on);
             attackTime = charge = delay = 0f;
             drill = drilled && grip == Grip.Rifle && combo == 2 ? Drill.Burst : Drill.None;
             beat = 0;
@@ -162,7 +164,8 @@ namespace Nostravector
 
         void Move(float dt)
         {
-            Struck = Thrown = Closed = false;
+            Struck = Thrown = Closed = Slammed = false;
+            whirl = high_ = 0f;
             if (pace < 0f || !Rigged) return;
             Stepped = false;
             float ease(float value, bool on, float seconds) => Mathf.MoveTowards(value, on ? 1f : 0f, dt / seconds);
@@ -198,8 +201,8 @@ namespace Nostravector
             Call(dt);
             Smooth(dt);
 
-            transform.SetPositionAndRotation(transform.position + new Vector3(0f, lift, 0f), transform.rotation * Quaternion.Euler(pitch, 0f, bank * (1f - afloat)));
-            if (spin > 0f) Tumble(spin);
+            transform.SetPositionAndRotation(transform.position + new Vector3(0f, lift, 0f), transform.rotation * Quaternion.Euler(pitch, whirl, bank * (1f - afloat)));
+            if (spin != 0f) Tumble(spin);
             standing = Mathf.Max(Mathf.Max(going, Mathf.Max(guard, poise)), squash > 0f || attack >= 0 || stunt != Stunt.None ? 1f : 0f) * onFoot;
             planted = onFoot * (1f - Mathf.Max(Mathf.Max(kneel, seated), collapse));
 
@@ -335,6 +338,7 @@ namespace Nostravector
                 attackTime = Drawn - 0.0001f;
                 delay -= dt;
                 charge += dt;
+                Gathers();
             }
             else if (before < Drawn && attackTime >= Drawn && drilled && charge > 0.14f && drill is Drill.None or Drill.Burst)
             {
@@ -362,6 +366,7 @@ namespace Nostravector
             float whole = Levelled ? -1f : Performs(u, ref lift);
             if (whole >= 0f) { }
             else if (grip != Grip.None) lift += Blow(swing, hips, chest, u, Went, done);
+            else if (Bare) whole = Fights(u, ref lift);
             else if (attack == 2)
             {
                 Lay(Hips, H(-9f, 16f)); Lay(Chest, C(-20f, 36f)); Lay(Head_, C(8f, -20f));
@@ -383,7 +388,7 @@ namespace Nostravector
                 Lay(left ? ThighR : ThighL, H(-20f, -40f)); Lay(left ? ShinR : ShinL, H(28f, 42f)); Lay(left ? FootR : FootL, H(-6f, 0f));
                 Lay(left ? ThighL : ThighR, H(4f, 24f)); Lay(left ? ShinL : ShinR, H(26f, 14f)); Lay(left ? FootL : FootR, H(-20f, -22f));
             }
-            float w = whole >= 0f ? whole : ready * (1f - done), legs = w * (1f - Mathf.Clamp01(pace / 2.4f)) * (1f - Mathf.Max(flying, Mathf.Max(floating, afloat)));
+            float w = whole >= 0f ? whole : ready * (1f - done), legs = w * (1f - (Bare && technique.Kicks ? 0f : Mathf.Clamp01(pace / 2.4f))) * (1f - Mathf.Max(flying, Mathf.Max(floating, afloat)));
             Blend(w, Hips, ThighL);
             Blend(legs, ThighL, ArmL);
             Blend(w, ArmL, Count);
@@ -402,7 +407,7 @@ namespace Nostravector
             }
             Beat();
             if (pace < 0f || !Rigged) return;
-            if (stunt == Stunt.Roll) { transform.position += new Vector3(0f, ground.y - Lying(), 0f); return; }
+            if (stunt is Stunt.Roll or Stunt.Thrown) { transform.position += new Vector3(0f, ground.y + high_ - Lying(), 0f); return; }
             if (planted <= 0f) return;
 
             // Bring the lowest heel or toe down onto the ground, keeping the bounce of the stride.

@@ -54,7 +54,7 @@ namespace Nostravector
             talkingTo = null;
             ui.StopTalking();
             CrowdOf(who).Dismiss(line);
-            Spar(new FoeInCrowd(CrowdOf(who), who, SpeechOf(who), save.look));
+            Spar(new FoeInCrowd(CrowdOf(who), who, SpeechOf(who), save.look, false, camp.InHand == null));
             ambush.Sparring(who.who);
         }
 
@@ -130,6 +130,7 @@ namespace Nostravector
         void Fence(Keys keys, ref Wish wish, float dt)
         {
             var body = player.actor;
+            body.style = Style.Get(save.belongings.style);
             bool duel = bout.On, feet = !player.airborne && !player.swimming, able = !duel || bout.Able;
             bool locked = duel && bout.Locked;
             float towards = locked ? Angle(Flat(player.at), Flat(bout.Target)) : orbit + aslant;
@@ -188,7 +189,7 @@ namespace Nostravector
             if (duel && bout.TryFlash()) { blowWish = 0f; return false; }
             if (duel && !bout.Able || !Trigger()) return false;
             blowWish = 0f;
-            if (duel) bout.Spend(Bout.Cost(player.actor.Grip) * (player.actor.Drill == Drill.Charge ? 1.6f : 1f));
+            if (duel) bout.Spend(Bout.Cost(player.actor) * (player.actor.Drill == Drill.Charge ? 1.6f : 1f));
             return true;
         }
 

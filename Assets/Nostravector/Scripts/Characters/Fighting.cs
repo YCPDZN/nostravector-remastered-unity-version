@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Nostravector
 {
     /// <summary>What a body can do besides walking and striking.</summary>
-    public enum Stunt { None, Roll, Hop, Flinch, Reel }
+    public enum Stunt { None, Roll, Hop, Flinch, Reel, Thrown }
 
     /// <summary>
     /// The quick part of a fight: rolling away, hopping back, guarding, holding a blow back for more weight, and what a blow does to
@@ -43,10 +43,10 @@ namespace Nostravector
         public bool Dodging => stunt == Stunt.Roll || stunt == Stunt.Hop;
         public bool Rolling => stunt == Stunt.Roll;
         /// <summary>Hurt or off balance, and good for nothing until it is over.</summary>
-        public bool Shaken => stunt == Stunt.Flinch || stunt == Stunt.Reel;
+        public bool Shaken => stunt == Stunt.Flinch || stunt == Stunt.Reel || stunt == Stunt.Thrown;
         public bool Reeling => stunt == Stunt.Reel;
         /// <summary>The part of a roll or a hop in which nothing touches them.</summary>
-        public bool Untouchable => stunt == Stunt.Roll && stuntTime < 0.62f || stunt == Stunt.Hop && stuntTime < 0.60f || flash || Leaping;
+        public bool Untouchable => stunt == Stunt.Roll && stuntTime < 0.62f || stunt == Stunt.Hop && stuntTime < 0.60f || stunt == Stunt.Thrown || flash || Leaping;
         public bool Flashing => flash;
         /// <summary>The guard is up far enough to catch something.</summary>
         public bool Guarded => guarding && guard > 0.25f && stunt == Stunt.None;
@@ -67,7 +67,7 @@ namespace Nostravector
         bool Recovered => stunt == Stunt.None || Dodging && stuntTime > 0.80f;
         /// <summary>Whether they could roll away this very moment: before a blow is on its way and after it has landed.</summary>
         public bool Nimble => Rigged && !airborne && !swimming && (attack < 0 || attackTime < Drawn || attackTime > 0.45f) && !flash
-            && !Bound_ && (Recovered || stunt == Stunt.Flinch && stuntTime > 0.5f);
+            && !Bound_ && (Recovered || stunt == Stunt.Flinch && stuntTime > 0.5f || stunt == Stunt.Thrown && stuntTime > 0.64f);
 
         /// <summary>Metres a second that the move itself carries them. Which way is up to whoever moves them.</summary>
         public float Rush => stunt switch
@@ -76,6 +76,8 @@ namespace Nostravector
             Stunt.Hop => 5.4f * (1.6f - 1.2f * stuntTime),
             Stunt.Flinch => stuntTime < 0.5f ? 1.7f + 2.2f * shaken * (1f - 2f * stuntTime) : 0f,
             Stunt.Reel => stuntTime < 0.22f ? 1.8f : 0f,
+            Stunt.Thrown => stuntTime < Lands_ ? over_ ? 2.2f : 1.5f : 0f,
+            _ when attack >= 0 && Bare => Steps_,
             _ => attack >= 0 && drill is Drill.Leap or Drill.Charge ? Rushing : attack < 0 || attackTime < Drawn || attackTime > Hit || grip is Grip.Pick or Grip.Rifle ? 0f : 6f * (1f + 0.8f * Charged)
         };
 
@@ -99,6 +101,7 @@ namespace Nostravector
         {
             // Whoever has their arms crossed is not to be moved, nor before the last round is gone
             if (Unmoved) { Jar(0.5f); return; }
+            if (stunt == Stunt.Thrown) return;
             Begin(Stunt.Flinch, 0.36f + 0.14f * hard);
             pushed = side;
             shaken = hard;
@@ -109,9 +112,9 @@ namespace Nostravector
         /// <summary>Their blow hit something that did not give way.</summary>
         public void Bounce() => bounce = 1f;
         /// <summary>To which side the blow goes that they strike now, as whoever they face feels it: 1 to that one's right.</summary>
-        public float Slant => attack == 0 ? 1f : attack == 1 ? -1f : 0f;
+        public float Slant => Technique is Technique t ? t.slant : attack == 0 ? 1f : attack == 1 ? -1f : 0f;
         /// <summary>Their guard or their blow was knocked aside. They stand open for a while.</summary>
-        public void Reel(float seconds) => Begin(Stunt.Reel, seconds);
+        public void Reel(float seconds) { if (stunt != Stunt.Thrown) Begin(Stunt.Reel, seconds); }
 
         /// <summary>The counter that goes through somebody in the moment they strike. It skips drawing back.</summary>
         public void Flash()
@@ -124,6 +127,7 @@ namespace Nostravector
             bounce = 0f;
             charge = delay = 0f;
             drill = Drill.None; beat = 0;
+            technique = style.flash; along_ = -1; heavy_ = false;
             flash = true;
             Blows++;
         }
@@ -217,11 +221,21 @@ namespace Nostravector
             Lay(ThighL, -31f - 3f * sink, 0f, -5f); Lay(ShinL, 37f + 6f * sink); Lay(FootL, -6f - 3f * sink);
             Lay(ThighR, 9f - 3f * sink, 0f, 7f); Lay(ShinR, 33f + 6f * sink); Lay(FootR, -26f - 2f * sink);
             float lift = 2.2f * sink;
-            if (arm == null)
+            if (arm == null && style == Style.Plain)
             {
                 // Fists up, the left one ahead.
                 Lay(ArmL, -58f - lift, 0f, 10f); Lay(ForearmL, -86f + 3f * sway);
                 Lay(ArmR, -36f - lift, 0f, -12f); Lay(ForearmR, -118f + 3f * sway);
+            }
+            else if (arm == null)
+            {
+                // Everybody as they learned it, some with more spring in their knees than others
+                float b = style.bounce;
+                Array.Copy(style.stance, layer, Count);
+                layer[Hips].y += 2f * sway; layer[Hips].z += 1.5f * sway; layer[Chest].x += 1.6f * sink; layer[Chest].y -= 3f * sway; layer[Head_].x -= 1.2f * sink;
+                layer[ThighL].x -= 3f * sink * b; layer[ShinL].x += 6f * sink * b; layer[FootL].x -= 3f * sink * b;
+                layer[ThighR].x -= 3f * sink * b; layer[ShinR].x += 6f * sink * b; layer[FootR].x -= 3f * sink * b;
+                layer[ArmL].x -= lift; layer[ArmR].x -= lift; layer[ForearmL].x += 3f * sway; layer[ForearmR].x += 3f * sway;
             }
             else if (grip == Grip.Sword)
             {
@@ -301,6 +315,7 @@ namespace Nostravector
             if (stunt == Stunt.None) return 0f;
             stuntTime += dt / stuntLength;
             if (stuntTime >= 1f) { stunt = Stunt.None; return 0f; }
+            if (stunt == Stunt.Thrown) { Clear(); return Falls(stuntTime, stuntTime - dt / stuntLength); }
             float u = stuntTime, spin = 0f, w;
             float Part(float from, float to) => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(from, to, u));
             Clear();

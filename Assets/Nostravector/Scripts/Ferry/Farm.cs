@@ -365,7 +365,7 @@ namespace Nostravector
             if (Cornered) return Strikes_(further);
             if (!Among) return false;
             var (grip, matter) = Arms.Of(camp.InHand);
-            float hurt = Difficulties.DamageDealt(8f + Arms.Bite(grip, matter) * (1f + 1.15f * player.actor.Charged) * (player.actor.Combo == 2 ? 1.35f : 1f) * Levels.Might(save.growth.Level - 1));
+            float hurt = Difficulties.DamageDealt(8f + Arms.Bite(grip, matter) * player.actor.Weight * Levels.Might(save.growth.Level - 1));
             int were = lions.Left;
             if (!(lions.Struck(player.at, player.heading, further, hurt) is Vector3 at)) return false;
             if (lions.Left < were) party.Felled(null);

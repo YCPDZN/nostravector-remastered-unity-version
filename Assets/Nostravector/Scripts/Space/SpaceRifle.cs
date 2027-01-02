@@ -19,6 +19,8 @@ namespace Nostravector
         /// <summary>Seconds of peace, before they are told something.</summary>
         float peace_;
         Drill does_;
+        /// <summary>The blow they wish for is one with a foot.</summary>
+        bool kicks_;
 
         /// <summary>Every frame on foot, before anything is begun.</summary>
         void Readies_(float ahead)
@@ -49,6 +51,12 @@ namespace Nostravector
         /// <summary>What a press of the trigger is now: the shoulder at a run, the butt for whoever is too close, and otherwise a shot.</summary>
         bool Trigger_(bool sprint, Vector2 to)
         {
+            if (walker.Grip == Grip.None && walker.style != Style.Plain && !airborne && !swims)
+            {
+                if (kicks_) return walker.Kick();
+                // Out of a guard they take hold of somebody
+                if (walker.guarding && bout.On) return walker.Seizes();
+            }
             if (!walker.drilled || airborne || swims) return walker.Attack();
             if (sprint && to != Vector2.zero)
             {

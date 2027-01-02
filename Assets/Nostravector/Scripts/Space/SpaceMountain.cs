@@ -671,7 +671,7 @@ namespace Nostravector
             if (cave.hold || (cave.nest || cave.pinnacle) && Shell_first()) { Strikes_brood(); return; }
             var (grip, matter) = Arms.Of(camping.InHand);
             if (walker.Shoots && aims.HasValue) facing = aims.Value;
-            float hurt = walker.Drill != Drill.None ? Wounding(grip, matter, walker.Force) : Difficulties.DamageDealt((8f + Arms.Bite(grip, matter) * (1f + 1.15f * walker.Charged)) * (walker.Combo == 2 ? 1.35f : 1f) * Levels.Might(save.growth.Level - 1));
+            float hurt = walker.Drill != Drill.None ? Wounding(grip, matter, walker.Force) : Difficulties.DamageDealt((8f + Arms.Bite(grip, matter) * (walker.Technique != null ? walker.Force : 1f + 1.15f * walker.Charged)) * (walker.Technique == null && walker.Combo == 2 ? 1.35f : 1f) * Levels.Might(save.growth.Level - 1));
             var from = feet + new Vector3(0f, height, 0f);
             Vector3? at = StruckHim(from, facing, walker.Reaches, walker.Sweeps, hurt);
             at ??= beasts.Struck(from, facing, walker.Reaches, walker.Sweeps, hurt, true, walker.Drill == Drill.Leap ? 8 : 3);

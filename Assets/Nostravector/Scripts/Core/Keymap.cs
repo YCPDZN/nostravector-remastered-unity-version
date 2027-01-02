@@ -20,7 +20,7 @@ namespace Nostravector
         {
             (Key.W, "Forward", "Walk ahead. In flight, more thrust."), (Key.S, "Back", "Walk back. In flight, less thrust."), (Key.A, "Left", "Step left. In flight, roll left."), (Key.D, "Right", "Step right. In flight, roll right."),
             (Key.Space, "Jump", "Jump, and hold it to fly with the jetpack."), (Key.LeftShift, "Sprint", "Run. In flight, the pulse drive."), (Key.V, "Dodge", "Roll out of the way."), (Key.E, "Use", "Talk, open, land, dock and get in."),
-            (Key.F, "Attack", "Strike or fire, like the left mouse button."), (Key.Z, "Ready your weapon", "Draw it, or put it away."), (Key.Q, "Next weapon", "The next thing in your hand. In a ship or a rover, the next radio station."),
+            (Key.F, "Attack", "Strike or fire, like the left mouse button."), (Key.Z, "Ready your weapon", "Draw it, or put it away. With bare hands, a kick."), (Key.K, "Kick", "With bare hands."), (Key.Y, "Fighting style", "The next way to fight with bare hands."), (Key.Q, "Next weapon", "The next thing in your hand. In a ship or a rover, the next radio station."),
             (Key.R, "Rocket", "Fire a rocket in flight. Turn a piece while building."), (Key.T, "Target", "Lock on in flight. Another material while building."), (Key.X, "Brake", "Slow down in flight. Take a piece away while building."),
             (Key.N, "Next programme", "On the radio."), (Key.C, "Bag", "What you carry, and what you can make."), (Key.B, "Build", "Begin to build, or stop."), (Key.G, "Orders", "Tell your companions what to do."), (Key.M, "Map", "The map, or the galaxy."),
             (Key.P, "Phone", "The Nostraphone."), (Key.J, "New resident", "Make somebody who lives in this world."), (Key.U, "Guild", "Your guild."), (Key.H, "Home", "Tenants and rent."), (Key.L, "Alignment", "How good or evil everybody is."), (Key.O, "Diplomacy", "Realms, wars and colonies.")
@@ -39,6 +39,11 @@ namespace Nostravector
                     var two = pair.Split('=');
                     if (two.Length == 2 && Enum.TryParse(two[0], out Key from) && Enum.TryParse(two[1], out Key to) && All.Any(a => a.key == from)) now[from] = to;
                 }
+                // A key that somebody had given away before it was asked for by anything: what it does now gets one of those that are left over
+                foreach (var (key, _, _) in All)
+                    if (!now.ContainsKey(key) && now.Values.Contains(key))
+                        foreach (var (left, _, _) in All)
+                            if (All.All(a => (now.TryGetValue(a.key, out var has) ? has : a.key) != left)) { now[key] = left; break; }
                 // A list that somebody has edited by hand
                 if (All.Select(a => Of(a.key)).Distinct().Count() != All.Length) now.Clear();
                 return now;
@@ -86,12 +91,12 @@ namespace Nostravector
             static KeyControl K(Key key) => Keyboard.current[Of(key)];
             static Keyboard Real => Keyboard.current;
             public KeyControl aKey => K(Key.A); public KeyControl bKey => K(Key.B); public KeyControl cKey => K(Key.C); public KeyControl dKey => K(Key.D); public KeyControl eKey => K(Key.E); public KeyControl fKey => K(Key.F);
-            public KeyControl gKey => K(Key.G); public KeyControl hKey => K(Key.H); public KeyControl jKey => K(Key.J); public KeyControl lKey => K(Key.L); public KeyControl mKey => K(Key.M); public KeyControl nKey => K(Key.N);
+            public KeyControl gKey => K(Key.G); public KeyControl hKey => K(Key.H); public KeyControl jKey => K(Key.J); public KeyControl kKey => K(Key.K); public KeyControl lKey => K(Key.L); public KeyControl mKey => K(Key.M); public KeyControl nKey => K(Key.N);
             public KeyControl oKey => K(Key.O); public KeyControl pKey => K(Key.P); public KeyControl qKey => K(Key.Q); public KeyControl rKey => K(Key.R); public KeyControl sKey => K(Key.S); public KeyControl tKey => K(Key.T);
-            public KeyControl uKey => K(Key.U); public KeyControl vKey => K(Key.V); public KeyControl wKey => K(Key.W); public KeyControl xKey => K(Key.X); public KeyControl zKey => K(Key.Z);
+            public KeyControl uKey => K(Key.U); public KeyControl vKey => K(Key.V); public KeyControl wKey => K(Key.W); public KeyControl xKey => K(Key.X); public KeyControl yKey => K(Key.Y); public KeyControl zKey => K(Key.Z);
             public KeyControl spaceKey => K(Key.Space); public KeyControl leftShiftKey => K(Key.LeftShift);
             // These are somebody's second choice. Once another action has been given them they are its alone
-            public KeyControl iKey => Spare(Key.I); public KeyControl kKey => Spare(Key.K); public KeyControl tabKey => Spare(Key.Tab); public KeyControl rightShiftKey => Spare(Key.RightShift);
+            public KeyControl iKey => Spare(Key.I); public KeyControl tabKey => Spare(Key.Tab); public KeyControl rightShiftKey => Spare(Key.RightShift);
             public KeyControl leftCtrlKey => Spare(Key.LeftCtrl); public KeyControl rightCtrlKey => Spare(Key.RightCtrl);
             static KeyControl Spare(Key key) => All.Any(a => Of(a.key) == key) ? Real[Key.OEM5] : Real[key];
             public KeyControl escapeKey => Real.escapeKey; public KeyControl enterKey => Real.enterKey; public KeyControl numpadEnterKey => Real.numpadEnterKey;

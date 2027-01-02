@@ -40,6 +40,8 @@ In this folder, with .NET 8:
 
 `hall <file>` writes the throne room of Zark's nightmare to a file, to look at it with something else. `hold dream`: how it takes them aboard, and how they come to.
 
+`fists [moves|bout|war|learn|crowd]`: the martial arts. Every move and string by itself, the keys in a bout, whole bouts in every style against somebody who fights back, learning a style, and residents who fight each other. `fists poses <file>` writes where every joint is during each move, and `python3 moves.py <file> <picture> [<part of a name>...] [turn=<degrees>]` draws it (needs pillow).
+
 `rifle [moves|lesson|bout|arms]`: Orion's way with the carapace rifle, with and without his lesson, the lesson itself, and a bout. `rifle poses <file>` writes where every joint is during each move. Pictures: `lesson-20`, `lesson-365` (tenths of a second into it).
 
 `hold layout`, `city`, `sneak`, `fight` or `ship`: the hold under Ulmira I, from the door in the city to the way out, and the ship that the Catharsis have taken. `hold big` lists whatever is large around the player down there. Pictures: `hold-yard`, `hold-stand`, `hold-cell-30`, `hold-fight-24`, `hold-rifle`, `hold-deck-45`, `hold-mouth`.

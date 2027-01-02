@@ -9,6 +9,8 @@ namespace Nostravector
         float carries, reloaded, refolded;
         Vector2 runsTo;
         Drill doing_;
+        /// <summary>The blow they wish for is one with a foot.</summary>
+        bool kicks;
 
         void Readies(float towards, bool feet)
         {
@@ -30,6 +32,12 @@ namespace Nostravector
         bool Trigger()
         {
             var body = player.actor;
+            if (body.Grip == Grip.None && body.style != Style.Plain && !player.airborne)
+            {
+                if (kicks) return body.Kick();
+                // Out of a guard they take hold of somebody
+                if (body.guarding && bout.On) return body.Seizes();
+            }
             if (!body.drilled || player.airborne) return body.Attack();
             if (runsTo != Vector2.zero)
             {

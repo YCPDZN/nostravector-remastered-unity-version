@@ -371,7 +371,7 @@ namespace Nostravector
                 if (Chat != null && Chat(rival) is Func<string> chat) page.rows.Add(new CraftRow { label = "Tell me something", about = "What is on their mind.", chosen = () => { ui.CloseSheet(); var text = chat(); Say(rival, text, Recorded(text)); } });
                 string carries = WeaponOf(rival);
                 page.rows.Add(new CraftRow { item = carries, label = "Trade weapons", note = carries != null ? Items.Called(carries) : "empty hands", about = "Give them a weapon out of your bag for the one they carry. They fight with whatever you give them, and what they had is yours to hold.", chosen = () => ShowTrade(rival) });
-                page.rows.Add(new CraftRow { label = "Care to spar?", about = "A friendly bout. Nobody is hurt.", chosen = () => { ui.CloseSheet(); spar(rival); } });
+                page.rows.Add(new CraftRow { label = Style.Ask(save.belongings, Style.Of(rival.file.id)), about = "A friendly bout. Nobody is hurt. With empty hands both of you use your fists, and you learn how they fight.", chosen = () => { ui.CloseSheet(); spar(rival); } });
                 page.rows.Add(new CraftRow { label = "Share your supplies", about = "Two pieces of cloth or coal, or some wood, to keep warm. A good deed: +4.", chosen = () => { ui.CloseSheet(); Shared(rival); } });
                 page.rows.Add(new CraftRow { label = "Intimidate", about = "Remind them who gives the orders. An evil deed: \u22124.", chosen = () => { ui.CloseSheet(); Threatened(rival); } });
             }

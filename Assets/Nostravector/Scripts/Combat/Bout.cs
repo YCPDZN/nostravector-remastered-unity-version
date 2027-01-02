@@ -28,6 +28,8 @@ namespace Nostravector
             public int inRow;
             public bool heavy;
             public string weapon;
+            /// <summary>They are in the air, and this is what the ground will do to them.</summary>
+            public float falls;
             public float Left => Mathf.Clamp01(health / most);
         }
 
@@ -151,6 +153,9 @@ namespace Nostravector
         /// <summary>What a plain blow costs.</summary>
         public static float Cost(Grip grip) => grip switch { Grip.None => 9f, Grip.Axe => 17f, Grip.Scythe => 18f, Grip.Naginata => 14f, _ => 12f };
 
+        /// <summary>What the blow costs that somebody has just begun.</summary>
+        public static float Cost(PrologueActor body) => body.Technique is Technique t ? t.Cost : Cost(body.Grip);
+
         /// <summary>How close two people have to be for a blow to land.</summary>
         static float Range(Grip grip) => 1.38f + Arms.Reach(grip) * 1.35f;
 
@@ -217,7 +222,7 @@ namespace Nostravector
             ui.Notice(small ?? "SPARRING WITH", big ?? other.name.ToUpperInvariant(), ReadyFor);
         }
 
-        static void Fresh(Side s) { s.stamina = Breath; s.open = s.winded = 0f; s.inRow = 0; s.heavy = false; s.body.Calm(); }
+        static void Fresh(Side s) { s.stamina = Breath; s.open = s.winded = s.falls = 0f; s.inRow = 0; s.heavy = false; s.body.Calm(); }
 
         Rival Against(Foe other, float part)
         {
@@ -334,6 +339,9 @@ namespace Nostravector
                     if (stage != Stage.Fight) break;
                     Rest(r, dt);
                 }
+                // Whoever was thrown comes down
+                for (int i = 0; i < rivals.Count && stage == Stage.Fight; i++) Falls(me, rivals[i]);
+                if (stage == Stage.Fight) Falls(last ?? them, me);
                 Rest(me, dt);
                 Pick(dt);
             }
@@ -356,7 +364,7 @@ namespace Nostravector
             // A hint of when to strike, for those who asked for an easier game.
             bool hint = Tier < 0.5f && Moment == them;
             string held = hand();
-            ui.Hold(string.IsNullOrEmpty(held) ? "Bare hands" : Items.Name(held), Mathf.CeilToInt(me.health), Mathf.CeilToInt(me.most));
+            ui.Hold(string.IsNullOrEmpty(held) ? me.body.style.name : Items.Name(held), Mathf.CeilToInt(me.health), Mathf.CeilToInt(me.most));
             ui.Duel(them.foe.name, them.Left, them.stamina / Breath, me.Left, me.stamina / Breath, them.body.Back.position, Locked && stage == Stage.Fight, hint, them.open > 0f, view, them.foe.level, them.foe.level);
             ui.Rest(Standing - (them.down ? 0 : 1));
         }
@@ -448,7 +456,7 @@ namespace Nostravector
         float Damage(Side by)
         {
             var (grip, matter) = Arms.Of(by == me ? hand() : by.weapon);
-            float weight = by == me ? by.body.Force : (by.heavy ? 1.7f : 1f) * (by.body.Combo == 2 ? 1.35f : 1f);
+            float weight = by == me ? by.body.Force : by.body.Technique is Technique t ? t.force : (by.heavy ? 1.7f : 1f) * (by.body.Combo == 2 ? 1.35f : 1f);
             return Arms.Bite(grip, matter) * (matter == null && them != null ? them.foe.fists : 1f) * weight * (by == me ? Levels.Might(growth.Level - 1) : ((Rival)by).foe.might);
         }
 
@@ -471,7 +479,7 @@ namespace Nostravector
             Vector3 from = mine ? player.at : foe.At, to = mine ? foe.At : player.at;
             float heading = mine ? player.heading : foe.Heading, facing = mine ? foe.Heading : player.heading;
             var way = Way(from, to);
-            if (Far(r) > (by.body.Drill is Drill.None or Drill.Burst or Drill.Hold ? Range(by.body.Grip) : 1.9f + by.body.Reaches) || Mathf.Abs(from.y - to.y) > 1.7f || Mathf.Abs(Mathf.DeltaAngle(heading, Angle(way))) > by.body.Sweeps) return;
+            if (Far(r) > (by.body.Drill is Drill.None or Drill.Burst or Drill.Hold ? Range(by.body.Grip) + (by.body.Technique?.reach ?? 0f) : 1.9f + by.body.Reaches) || Mathf.Abs(from.y - to.y) > 1.7f || Mathf.Abs(Mathf.DeltaAngle(heading, Angle(way))) > by.body.Sweeps) return;
             if (!mine) { if (spared > 0f) return; last = r; }
             if (on.body.Untouchable)
             {
@@ -482,8 +490,9 @@ namespace Nostravector
             float hurt = Damage(by);
             var between = Chest(Vector3.Lerp(from, to, 0.62f));
             // From here on: how heavy it is, 0 to 1, and which way it goes.
-            float hard = mine ? by.body.Hardness : Mathf.Clamp01((by.heavy ? 0.8f : 0f) + (by.body.Combo == 2 ? 0.45f : 0f));
+            float hard = mine || by.body.Technique != null ? by.body.Hardness : Mathf.Clamp01((by.heavy ? 0.8f : 0f) + (by.body.Combo == 2 ? 0.45f : 0f));
             var along = Along(by, heading);
+            if (by.body.Technique is Technique { grabs: true } hold) { Throws(by, on, r, hold, hurt, between, along, facing, way); return; }
             if (on.open > 0f && on.body.Shaken)
             {
                 on.open = 0f;
@@ -537,11 +546,60 @@ namespace Nostravector
             if (mine) Close = Mathf.Max(Close, hard * 0.8f);
             // Somebody in the middle of a swing with something heavy keeps swinging.
             bool steady = (on.body.Grip == Grip.Axe || on.body.Grip == Grip.Scythe) && on.body.Attacking && !on.body.Charging && hurt < 26f;
-            if (!steady) { on.body.Flinch(by.body.Slant, hard); if (mine) r.chain = 0; }
+            if (!steady)
+            {
+                if (by.body.Technique is Technique { fells: true } low) { on.body.Toss(false); ui.Word(low.name.ToUpperInvariant(), 0.8f, mine ? Impacts.Hot : Impacts.Red); }
+                else on.body.Flinch(by.body.Slant, hard);
+                if (mine) r.chain = 0;
+            }
             on.inRow++;
             by.inRow = 0;
             if (!mine && rivals.Count > 1) spared = Mercy;
             Hurt(by, on, hurt, null, hard > 0.4f ? Blow.Heavy : Blow.Plain);
+        }
+
+        /// <summary>A hand on somebody. A guard is no help against that, but whoever saw it coming has their arms in the way.</summary>
+        void Throws(Side by, Side on, Rival r, Technique hold, float hurt, Vector3 between, Vector3 along, float facing, Vector2 way)
+        {
+            bool mine = by == me, front = Mathf.Abs(Mathf.DeltaAngle(facing, Angle(-way))) < 80f;
+            if (front && on.open <= 0f && on.body.Guarded && (mine ? r.sharp : on.body.GuardedFor <= ParryWindow))
+            {
+                r.sharp = false;
+                on.body.Jar(0.6f);
+                sparks.Block(between, along, 0.3f);
+                sound(thud, 0.5f);
+                by.body.Reel(0.7f);
+                if (!mine) r.chain = 0;
+                ui.Word(mine ? "THEY BROKE FREE" : "YOU BROKE FREE", 0.8f, mine ? Impacts.Red : Impacts.Cold);
+                return;
+            }
+            sound(clash, 0.12f);
+            sound(swing, 0.7f);
+            if (mine) { r.chain = 0; r.wards = 0f; }
+            on.body.guarding = on.body.holding = false;
+            on.open = 0f;
+            on.inRow = 0;
+            on.body.Toss(hold.over);
+            on.falls = hurt;
+            Slow(0.10f, 0.35f);
+            Close = Mathf.Max(Close, 0.5f);
+            ui.Word(hold.name.ToUpperInvariant(), 0.9f, mine ? Impacts.Hot : Impacts.Red);
+        }
+
+        /// <summary>The ground, for whoever was thrown or had their legs taken away.</summary>
+        void Falls(Side by, Side on)
+        {
+            bool lands = on.body.Slammed;
+            if (!lands && (on.falls <= 0f || on.body.Felled)) return;
+            float hurt = on.falls;
+            on.falls = 0f;
+            sound(thud, hurt > 0f ? 1f : 0.6f);
+            jolt = Mathf.Max(jolt, hurt > 0f ? 1f : 0.35f);
+            sparks.Hit(on.body.ground + new Vector3(0f, 0.25f, 0f), Vector3.up, on == me ? Impacts.Red : Impacts.Cold, hurt > 0f ? 0.8f : 0.2f);
+            if (hurt <= 0f || on is Rival { down: true }) return;
+            Slow(0.12f, 0.12f);
+            if (on == me && rivals.Count > 1) spared = Mercy;
+            Hurt(by, on, hurt, null, Blow.Heavy);
         }
 
         void Hurt(Side by, Side on, float raw, string word, Blow how)
@@ -590,6 +648,11 @@ namespace Nostravector
             me.open = 0f;
             foreach (var r in rivals) r.body.guarding = r.body.holding = false;
             if (Ends != null) { var (above, main) = Ends(won); ui.Notice(above, main, OverFor - 0.8f); return; }
+            // Among friends, with nothing but their hands, each bout is a lesson
+            var taught = them.body.style;
+            bool lesson = !wild && rivals.Count == 1 && taught != Style.Plain && me.body.Grip == Grip.None && them.body.Grip == Grip.None && !bag.Knows(taught.id);
+            if (lesson && bag.Learn(taught.id, won)) { ui.Notice("YOU HAVE LEARNED", taught.name.ToUpperInvariant(), OverFor - 0.4f); return; }
+            if (lesson) ui.Gain($"{taught.name}: lesson {bag.Lessons(taught.id)} of {Style.Lessons}");
             string small = won ? wild ? "YOU BEAT THEM OFF" : "THE BOUT IS YOURS" : wild ? "YOU WERE BEATEN" : them.foe.name.ToUpperInvariant() + " WINS";
             ui.Notice(small, won ? rivals.Count > 1 ? $"1 AGAINST {rivals.Count}, AND STILL STANDING" : "WELL FOUGHT" : wild ? rivals.Count > 1 ? $"{rivals.Count} AGAINST ONE" : "THEY WALK AWAY LAUGHING" : "BETTER LUCK NEXT TIME", OverFor - 0.4f);
         }
@@ -620,6 +683,13 @@ namespace Nostravector
                 if (!b.Shaken) b.Reel(Mathf.Max(r.bound, 0.3f));
             }
             else if (b.Dodging) { go = r.aside * rush; dash = true; if (b.Rolling) face = Angle(r.aside); }
+            else if (b.Shaken && r.inRow >= 4 && me.body.Grip == Grip.None && r.stamina > 0f && b.Nimble)
+            {
+                // Fists are quicker than anybody gets over them. After a few they get out of the way, or nobody would ever strike back
+                r.inRow = 0;
+                if (Random.value < 0.6f) Evade(r, -way, false); else Evade(r, (side * r.around - way * 0.3f).normalized, true);
+                r.act = Mathf.Min(r.act, 0.4f);
+            }
             else if (b.Shaken) { b.guarding = false; go = -way * rush; dash = rush > 0f; r.chain = 0; }
             else
             {
@@ -634,7 +704,7 @@ namespace Nostravector
                 if (b.Attacking)
                 {
                     if (rush > 0f && far > 1.2f) { go = way * rush; dash = true; }
-                    if (r.chain > 0 && far < range + 1.2f && r.stamina > 0f && b.Attack(Tell * 0.4f)) Swung(r, false);
+                    if (r.chain > 0 && far < range + 1.2f && r.stamina > 0f && b.Attack(Tell * (b.Grip == Grip.None ? 0.15f : 0.4f))) Swung(r, false);
                 }
                 else
                 {
@@ -646,7 +716,11 @@ namespace Nostravector
                         {
                             bool heavy = Random.value < (me.body.guarding ? 0.45f : 0.16f);
                             r.chain = heavy ? 1 : 1 + (Random.value < 0.35f + fury * 0.6f ? 1 : 0) + (Random.value < fury ? 1 : 0);
-                            if (b.Attack(heavy ? 0.55f + Tell : Tell)) Swung(r, heavy); else r.chain = 0;
+                            // Fists are quick, and there is more than one thing to do with two hands
+                            bool bare = b.Grip == Grip.None, takes = bare && Random.value < (me.body.guarding ? 0.55f : 0.07f);
+                            if (takes) { r.chain = 1; heavy = false; }
+                            else if (bare && !heavy) r.chain += Random.value < 0.5f ? 2 : 1;
+                            if (takes ? b.Seizes(Tell) : bare && heavy ? b.Swings(0.55f + Tell) : b.Attack(heavy ? 0.55f + Tell : Tell)) Swung(r, heavy); else r.chain = 0;
                         }
                     }
                     else
@@ -691,7 +765,7 @@ namespace Nostravector
         {
             r.chain--;
             r.heavy = heavy;
-            Tire(r, Cost(r.body.Grip) * (heavy ? 1.6f : 1f));
+            Tire(r, Cost(r.body) * (heavy && r.body.Technique == null ? 1.6f : 1f));
             r.inRow = 0;
             r.act = Mathf.Lerp(2.1f, 0.65f, Mathf.Clamp01(0.28f + 0.70f * Tier + r.foe.fire)) * Random.Range(0.7f, 1.35f);
             sound(swing, heavy ? 0.6f : 0.4f);
@@ -707,6 +781,12 @@ namespace Nostravector
             if (me.body.Blows == r.seen) return;
             r.seen = me.body.Blows;
             if (!near || b.Attacking || Random.value > skill) return;
+            if (me.body.Technique is Technique { grabs: true })
+            {
+                // A guard alone is no help now
+                if (Random.value < 0.5f) Evade(r, -way, false); else { r.sharp = true; r.wards = 0.7f; }
+                return;
+            }
             r.sharp = Tier > 0.5f && Random.value < 0.10f + 0.25f * Tier;
             if (!r.sharp && r.stamina > 30f && Random.value < 0.45f) { if (Random.value < 0.5f) Evade(r, -way, false); else Evade(r, (side * r.around + way * 0.35f).normalized, true); }
             else r.wards = Random.Range(0.55f, 0.95f);

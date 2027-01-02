@@ -241,7 +241,7 @@ namespace Nostravector
             public Vector2 turn;
             public Vector2 move;
             public float push, roll;
-            public bool pulse, fire, fired, use, map, back, sprint, up, down, choose, brake, rocket, pick, jump, hold, guard, start, arms;
+            public bool pulse, fire, fired, use, map, back, sprint, up, down, choose, brake, rocket, pick, jump, hold, guard, start, arms, kick, style;
             /// <summary>The same keys as in Chapters I and II: the bag, building, orders, alignment, phone, guild, home, a dodge and a stroll.</summary>
             public bool craft, build, orders, align, phone, guild, home, make, dodge, stroll, state;
             /// <summary>The radio of the ship: the next station, and the next programme on it.</summary>
@@ -274,7 +274,7 @@ namespace Nostravector
                 k.swap = k.tune ? 1 : 0;
                 k.craft = Hit(keys.cKey) || Hit(keys.iKey) || Hit(keys.tabKey);
                 k.build = Hit(keys.bKey); k.orders = Hit(keys.gKey); k.align = Hit(keys.lKey); k.phone = Hit(keys.pKey); k.guild = Hit(keys.uKey); k.home = Hit(keys.hKey); k.make = Hit(keys.jKey); k.state = Hit(keys.oKey);
-                k.arms = Hit(keys.zKey);
+                k.arms = Hit(keys.zKey); k.kick = k.arms || Hit(keys.kKey); k.style = Hit(keys.yKey);
                 k.dodge = Hit(keys.vKey); k.stroll = Down(keys.leftCtrlKey) || Down(keys.rightCtrlKey);
                 k.order = Hit(keys.digit1Key) ? 1 : Hit(keys.digit2Key) ? 2 : Hit(keys.digit3Key) ? 3 : Hit(keys.digit4Key) ? 4 : Hit(keys.digit5Key) ? 5 : 0;
                 k.deed = (Hit(keys.digit6Key) ? 1 : 0) - (Hit(keys.digit7Key) ? 1 : 0);
@@ -359,6 +359,7 @@ namespace Nostravector
                 if (pad != null) k.guard |= pad.leftTrigger.isPressed;
                 if (k.guard && k.use) { k.arms = true; k.use = k.choose = false; }
             }
+            else if (walker != null && bout.On && walker.Grip == Grip.None && walker.style != Style.Plain && k.guard && k.use) { k.kick = true; k.use = k.choose = false; }
             k.push = Mathf.Clamp(k.push, -1f, 1f); k.roll = Mathf.Clamp(k.roll, -1f, 1f);
             k.move = Vector2.ClampMagnitude(k.move, 1f);
             return k;

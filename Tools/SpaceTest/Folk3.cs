@@ -55,7 +55,7 @@ public static partial class Run3{
   foreach(var a in Cr.Around)if(a.actor.ground.y<-.01f||a.actor.ground.y>2.6f||Mathf.Abs(a.at.x)>46)Must(false,$"{a.who.look.callsign} stands at {a.actor.ground}");
   var own=Cr.Around.FirstOrDefault(a=>!(a.who is Stranger));var ten=(System.Collections.IList)Get<object>("tenants");Must(own!=null&&ten.Count>=6,$"{ten.Count} residents have a base here, {Cr.Around.Count(a=>!(a.who is Stranger))} are in");
   var passer=Cr.Around.First(a=>a.who is Stranger s&&s.id.StartsWith("dock")&&!s.id.Contains("desk"));Must(Meets(passer),"talks to "+passer.who.look.callsign);
-  Console.WriteLine("   "+string.Join(" / ",Fv.options.Select(o=>o.text)));Must(Fv.options.Any(o=>o.text=="Care to spar?")&&Fv.options.Length>=9,"the same choices as on Earth");
+  Console.WriteLine("   "+string.Join(" / ",Fv.options.Select(o=>o.text)));Must(Fv.options.Any(o=>o.text.StartsWith("Care to spar?"))&&Fv.options.Length>=9,"the same choices as on Earth");
   foreach(var w in new[]{"Who are you","What is this place","Where should","Have you heard","Any advice","Can I have","Here are"})Choose(w);Must(save.phone.friends.Count==1&&save.space.credits==59950&&save.standing.at>0,"a number, a gift, and a better name");
   Choose("Care to spar");Must(Bt.On&&With==null,"a bout begins");int xp=save.growth.experience;Press(Keyboard.current.tKey);Secs(.1f);Press(Keyboard.current.tKey);var (secs,_)=Fights(240);Must(!Bt.On&&Fv.blows>3,$"a bout of {secs:0} s, {Fv.blows} blows, last word: {Fv.notes.Last()}");Must(save.growth.experience>xp,$"{save.growth.experience-xp} XP");Must(Get<PrologueActor>("walker").Grip==Grip.None||true,"empty hands again");
   Secs(3);

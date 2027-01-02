@@ -281,7 +281,7 @@ namespace Nostravector
         bool Avenged_(float further)
         {
             var (grip, matter) = Arms.Of(camp.InHand);
-            float much = Difficulties.DamageDealt(8f + Arms.Bite(grip, matter) * (1f + 1.15f * player.actor.Charged) * (player.actor.Combo == 2 ? 1.35f : 1f) * Levels.Might(save.growth.Level - 1));
+            float much = Difficulties.DamageDealt(8f + Arms.Bite(grip, matter) * player.actor.Weight * Levels.Might(save.growth.Level - 1));
             if (!(duel.Struck(player.at, player.heading, further, much) is Vector3 met)) return false;
             sound(duel.phase == 2 ? clash ??= Sounds.Clash() : player.actor.Burning ? sear ??= Sounds.Sear() : thud, 0.9f);
             life.Burst(met, 0.25f, 5);

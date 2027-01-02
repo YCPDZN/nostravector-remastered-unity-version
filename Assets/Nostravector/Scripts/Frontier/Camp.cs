@@ -338,9 +338,26 @@ namespace Nostravector
             Taken();
         }
 
+        /// <summary>The next way to fight with bare hands.</summary>
+        public void Learn()
+        {
+            if (Bag.InHand != null) { ui.Gain("Empty your hands first, then choose how to fight", false); return; }
+            Bag.NextStyle();
+            if (Bag.style.Length == 0 && Bag.lessons.Count == 0) { ui.Gain("You only know how to throw a punch. Spar with empty hands against somebody who knows more", false); return; }
+            Fight(Style.Get(Bag.style));
+        }
+
+        void Fight(Style how)
+        {
+            Bag.style = how.id;
+            ui.Gain(how.name);
+            Sounded?.Invoke(built, 0.3f);
+            Changed?.Invoke();
+        }
+
         void Taken()
         {
-            ui.Gain(Bag.InHand == null ? "Empty hands" : $"In your hand: {Items.Called(Bag.InHand)}");
+            ui.Gain(Bag.InHand == null ? $"Empty hands  \u00b7  {Style.Get(Bag.style).name}" : $"In your hand: {Items.Called(Bag.InHand)}");
             Sounded?.Invoke(built, 0.3f);
             Changed?.Invoke();
         }
@@ -582,7 +599,29 @@ namespace Nostravector
             });
             if (Bag.BestPick != null) Row(Bag.BestPick, Items.Name(Bag.BestPick), Items.Get(Bag.BestPick).about);
             foreach (var s in Bag.bag.OrderBy(s => Order(s.id))) if (Arms.IsWeapon(s.id)) Row(s.id, Items.Name(s.id), Items.Get(s.id).about);
-            Row(null, "Empty hands", $"Fists do for bushes, trees and loose stones, and strike for {Arms.Bite(Grip.None, null)} in a bout.");
+            Row(null, "Empty hands", $"Fists do for bushes, trees and loose stones, and strike for {Arms.Bite(Grip.None, null)} in a bout. Whoever spars with you puts their weapon away as well.");
+            page.rows.Add(new CraftRow { heading = true, label = "TO FIGHT WITH BARE HANDS" });
+            string throws = Mobile.On ? "Guard and attack: a throw. Guard and use: a kick." : "Right mouse button and a click: a throw. Z or K: a kick. Y: the next style.";
+            page.rows.Add(new CraftRow { label = Style.Plain.name, note = Bag.style.Length == 0 ? "your style" : "", about = Style.Plain.about + "\n\nChoose it to fight like that.", chosen = () => { Fight(Style.Plain); ShowTab(3); } });
+            foreach (var s in Style.All)
+            {
+                if (!Bag.Knows(s.id))
+                {
+                    int had = Bag.Lessons(s.id);
+                    page.rows.Add(new CraftRow
+                    {
+                        label = s.name, note = had > 0 ? $"{had} of {Style.Lessons}" : "not learned", dim = true,
+                        about = $"{s.about}\n\nTo learn it, spar with empty hands against somebody who knows it. Whoever you ask with empty hands says what they know, companions as well. Beat them and it is yours. Lose, and you still learn a third of it."
+                    });
+                    continue;
+                }
+                page.rows.Add(new CraftRow
+                {
+                    label = s.name, note = Style.Get(Bag.style) == s ? "your style" : "",
+                    about = $"{s.about}\n\n{string.Join(", ", s.combination.Select(t => t.name.ToLowerInvariant()))}.\nHeld back: {s.heavy.name.ToLowerInvariant()}. To throw: {s.takes.name.ToLowerInvariant()}.\n\n{throws}\n\nChoose it to fight like that.",
+                    chosen = () => { Fight(s); if (Bag.InHand != null) { Bag.Hold(null); mining = 0f; Taken(); } ShowTab(3); }
+                });
+            }
         }
 
         void FillRecipes(CraftPage page, Sort sort)

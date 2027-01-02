@@ -330,7 +330,7 @@ namespace Nostravector
             if (!named) OfNature(choices, r, mind);
             if (!named && Town(r.id) == null && GuildChoice() is (string, Action) guild) choices.Add(guild);
             if (Unlisted && !named && !Ours.Has(r.id) && Town(r.id) == null) choices.Add(("Can I have your number?", AskNumber));
-            if (!named) choices.Add(("Care to spar?", Challenge));
+            if (!named) choices.Add((Style.Ask(save.belongings, Style.Of(r, talkingTo.mind)), Challenge));
             // One good and one evil way to treat them, once.
             if (Undecided && !named)
             {
@@ -422,6 +422,8 @@ namespace Nostravector
             public int deed;
             /// <summary>The attack button is down, which holds a blow back; and the rest of what a fight takes.</summary>
             public bool draw, guard, dodge, look;
+            /// <summary>With bare hands: a kick, and the next way to fight.</summary>
+            public bool kick, style;
             /// <summary>The next piece or material, or the one before.</summary>
             public int piece, matter;
             /// <summary>The next thing to hold, or the one before.</summary>
@@ -480,9 +482,9 @@ namespace Nostravector
             bool building = camp.Building;
             if (free) Build(keys);
             // The press that puts the last piece up does nothing else, although the building may be over by now.
-            if (building || camp.Building) keys.attack = keys.use = keys.arms = keys.look = keys.draw = false;
+            if (building || camp.Building) keys.kick = keys.style = keys.attack = keys.use = keys.arms = keys.look = keys.draw = false;
             // Nobody swings a sword from an armchair.
-            if (camp.Seat != null) keys.attack = keys.draw = keys.guard = keys.dodge = keys.arms = false;
+            if (camp.Seat != null) keys.kick = keys.attack = keys.draw = keys.guard = keys.dodge = keys.arms = false;
             var before = player.at;
             if (escape.Mine) { }
             else if (camp.Driving) Drive(keys, dt);
@@ -639,6 +641,8 @@ namespace Nostravector
                 k.swap = k.tune ? 1 : 0;
                 k.draw = keys.fKey.isPressed;
                 k.arms = keys.zKey.wasPressedThisFrame;
+                k.kick = k.arms || keys.kKey.wasPressedThisFrame;
+                k.style = keys.yKey.wasPressedThisFrame;
                 k.dodge = keys.vKey.wasPressedThisFrame;
                 k.matter = keys.tKey.wasPressedThisFrame ? 1 : 0;
                 k.orders = keys.gKey.wasPressedThisFrame;
@@ -737,6 +741,7 @@ namespace Nostravector
             }
             // Without a keyboard: the guard, and the button to use something
             if (k.guard && k.use && !camp.Building && !camp.Driving && player.actor.drilled) { k.arms = true; k.use = false; }
+            else if (k.guard && k.use && bout.On && player.actor.Grip == Grip.None && player.actor.style != Style.Plain) { k.kick = true; k.use = false; }
             k.move = Vector2.ClampMagnitude(k.move, 1f);
             return k;
         }
@@ -745,7 +750,7 @@ namespace Nostravector
         {
             // In a bout the button that jumps rolls out of the way instead, and nobody flies off.
             if (Embattled) { keys.dodge |= keys.jump; keys.jump = keys.hold = false; }
-            if (escape.Held) { keys.move = Vector2.zero; keys.sprint = keys.dodge = keys.attack = keys.draw = false; }
+            if (escape.Held) { keys.move = Vector2.zero; keys.sprint = keys.dodge = keys.attack = keys.kick = keys.draw = false; }
             if (escape.Chased) { keys.sprint = escape.Sprints(keys.sprint && keys.move.sqrMagnitude > 0.04f, dt); keys.dodge &= escape.Rolls; }
             float a = (orbit + aslant) * Mathf.Deg2Rad;
             var wish = new Wish
@@ -755,7 +760,10 @@ namespace Nostravector
             };
             if (player.actor.Attacking && !player.airborne) wish.way *= 0.25f;
             if (planet.AtHome) player.at = OutsideHut(player.at);
-            blowWish = keys.attack ? 0.30f : blowWish - dt;
+            if (keys.style) camp.Learn();
+            keys.kick &= player.actor.Grip == Grip.None && player.actor.style != Style.Plain;
+            if (keys.attack || keys.kick) kicks = keys.kick && !keys.attack;
+            blowWish = keys.attack || keys.kick ? 0.30f : blowWish - dt;
             if (blowWish > 0f && !bout.On && !player.swimming && !player.actor.Attacking) camp.Ready();
             // Nobody talks to people past a blade.
             player.actor.Wield(talkingTo != null || story.Holds || mobile.Open ? null : camp.InHand);

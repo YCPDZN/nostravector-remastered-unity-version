@@ -425,7 +425,7 @@ namespace Nostravector
         bool Strikes_(float further)
         {
             var (grip, matter) = Arms.Of(camp.InHand);
-            float hurt_ = Difficulties.DamageDealt(8f + Arms.Bite(grip, matter) * (1f + 1.15f * player.actor.Charged) * (player.actor.Combo == 2 ? 1.35f : 1f) * Levels.Might(save.growth.Level - 1));
+            float hurt_ = Difficulties.DamageDealt(8f + Arms.Bite(grip, matter) * player.actor.Weight * Levels.Might(save.growth.Level - 1));
             var foe = Before(player.at, player.heading, further);
             if (foe != null) { Hits(foe, hurt_, player.actor.Burning); jolt = Mathf.Max(jolt, 0.5f); return true; }
             if (!InReach(player.at, player.heading, further, hawthorne.who.at)) return false;

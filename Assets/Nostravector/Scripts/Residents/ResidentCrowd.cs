@@ -376,6 +376,7 @@ namespace Nostravector
         {
             if (!rivals.Remove(a)) return;
             a.actor.Calm();
+            a.actor.style = Style.Plain;
             a.pace = 0f;
             a.actor.Wield(Arms.For(a.who, a.mind, a.level));
             Go(a, ResidentAgent.Doing.Idle, 2.5f, null);
@@ -628,7 +629,7 @@ namespace Nostravector
             Vector2 from = Seen(a), to = Seen(b), way = (to - from).sqrMagnitude > 0.01f ? (to - from).normalized : Vector2.up;
             // Whoever wants something goes to the other. Those who fight meet in the middle
             var middle = blows ? (from + to) * 0.5f : to;
-            float gap = blows ? 0.80f : 0.65f;
+            float gap = blows ? Apart(a, b) : 0.65f;
             void Join(ResidentAgent me, ResidentAgent other, Vector2 at)
             {
                 var spot = at + Origin - me.crowd.Origin;
@@ -644,6 +645,8 @@ namespace Nostravector
             Later(b, Mathf.Max(0.1f, walk - 1f) + Random.Range(2.2f, 3f), second);
             return true;
         }
+        /// <summary>Half the way between two who fight. Fists are shorter than blades.</summary>
+        static float Apart(ResidentAgent a, ResidentAgent b) => a.actor.Grip == Grip.None && b.actor.Grip == Grip.None ? 0.58f : 0.80f;
         static void Later(ResidentAgent a, float after, string text) => a.crowd.replies.Add((a.crowd.clock + after, a, text));
 
         /// <summary>A scene is over, and something may come of it.</summary>
@@ -676,7 +679,7 @@ namespace Nostravector
             foreach (var (name, weight) in options) { if ((r -= weight) <= 0f) { kind = name; break; } }
 
             var middle = Inside(a, (a.at + b.at) * 0.5f);
-            var apart = (b.at - a.at).normalized * (kind == "spar" ? 0.80f : 0.65f);
+            var apart = (b.at - a.at).normalized * (kind == "spar" ? Apart(a, b) : 0.65f);
             var goal = Spot(a, a.centre, a.roam);
             ResidentAgent.Task Join(ResidentAgent me, ResidentAgent other, Vector2 to)
             {
@@ -808,7 +811,7 @@ namespace Nostravector
             // An escort is as fast as the player, and a little faster while it has some way to make up.
             if (escort && going && task.doing == ResidentAgent.Doing.Follow) speed = Mathf.Clamp(Mathf.Max(hurry, left > stop + 2.5f ? RunSpeed : WalkSpeed) * (left > stop + 1.5f ? 1.3f : 1f), WalkSpeed, Swiftest);
             // Nobody walks off before they have got up.
-            if (a.sat > 0f) speed = a.pace = 0f;
+            if (a.sat > 0f || a.actor.Felled) speed = a.pace = 0f;
             a.pace = Mathf.MoveTowards(a.pace, speed, dt * (escort ? 14f : 5f));
 
             if (going)
@@ -898,9 +901,19 @@ namespace Nostravector
             body.guarding = blows && spar <= 0f && (kind == "spar" || Mathf.Repeat(a.task.waited, 3.1f) < 1.2f);
             if (body.Rigged)
             {
-                if (spar > 0.9f) body.Attack();
+                // With bare hands they go at it, each in their own way; at work and with a weapon they do as before
+                bool bare = blows && body.Grip == Grip.None;
+                if (!body.Attacking || bare) body.style = bare ? Style.Of(a.who, a.mind) : Style.Plain;
+                body.poised = bare;
+                if (spar > (bare ? 0.45f : 0.9f) && !body.Shaken) { if (bare && !body.Attacking && Random.value < 0.12f) body.Seizes(); else body.Attack(); }
                 // In earnest, a blow that lands is felt
-                if (kind == "fight" && blows && body.Struck && a.task.with.task?.with == a && a.task.with.actor is PrologueActor hit && hit != null && !hit.guarding) hit.Flinch(Random.value < 0.5f ? 1f : -1f, 0.4f);
+                if (kind == "fight" && blows && body.Struck && a.task.with.task?.with == a && a.task.with.actor is PrologueActor hit && hit != null && (!hit.guarding || body.Technique is Technique { grabs: true }))
+                {
+                    if (body.Technique is Technique { grabs: true } or Technique { fells: true } && !hit.Felled) hit.Toss(body.Technique.over);
+                    else hit.Flinch(body.Technique != null ? body.Slant : Random.value < 0.5f ? 1f : -1f, 0.4f);
+                }
+                // Among friends they are caught, or at least put down gently
+                else if (bare && body.Struck && a.task.with.task?.with == a && a.task.with.actor is PrologueActor friend && friend != null) { if (body.Technique is Technique { grabs: true } && !friend.Felled) friend.Toss(body.Technique.over); else friend.Jar(0.6f); }
             }
             else Ease(ref body.lunge, spar, 7f);
             float lean = blows ? 7f : a.pace > 2f ? 11f : body.kneel * 16f + (a.mind.Is("homeless") || a.mind.Is("addict") ? 9f : a.mind.Is("shy") || a.mind.Is("drunk") ? 5f : a.mind.Is("proud") || a.mind.Is("rich") || a.mind.Is("police") || a.mind.Is("politician") ? -3f : 2f);

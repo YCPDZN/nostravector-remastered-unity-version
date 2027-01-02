@@ -349,7 +349,7 @@ namespace Nostravector
             else if (keys.remove) camping.Dismantle();
             else if (keys.arms) camping.Undo();
             // The press that puts the last piece up does nothing else, although the building may be over by now.
-            keys.fired = keys.fire = keys.use = keys.guard = keys.pick = keys.tune = keys.arms = false;
+            keys.fired = keys.fire = keys.use = keys.guard = keys.pick = keys.tune = keys.arms = keys.kick = keys.style = false;
             keys.swap = 0;
         }
 
@@ -373,7 +373,7 @@ namespace Nostravector
                     facing = Mathf.MoveTowardsAngle(facing, yaw, 540f * dt);
                     going = Vector2.zero;
                     keys.move = Vector2.zero;
-                    keys.fired = keys.fire = keys.guard = keys.arms = keys.jump = keys.hold = keys.dodge = false;
+                    keys.fired = keys.fire = keys.guard = keys.arms = keys.kick = keys.jump = keys.hold = keys.dodge = false;
                     return at;
                 }
             }

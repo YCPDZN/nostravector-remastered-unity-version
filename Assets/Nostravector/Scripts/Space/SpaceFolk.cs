@@ -312,7 +312,7 @@ namespace Nostravector
             if (StayChoice() is (string, Action) stay) choices.Add(stay);
             if (HomeChoice(known) is (string, Action) home) choices.Add(home);
             if (known?.post == null && Town_(r.id) == null && GuildChoice() is (string, Action) join) choices.Add(join);
-            choices.Add(("Care to spar?", Challenge));
+            choices.Add((Style.Ask(save.belongings, Style.Of(r, mind)), Challenge));
             if (!(r is Stranger) && Reborn.Of(r.look) != null) choices.Add(("I challenge you, and your guard.", DaresThem));
             // One good and one evil way to treat them, once.
             if (!Settled("met." + r.id))
@@ -389,7 +389,7 @@ namespace Nostravector
             var speech = who.who is Stranger ? words : own;
             Farewell(speech.Exchanged("spar", player, new Personality(player), who.who, who.mind).second);
             wished = dodged = 0f;
-            bout.Begin(new FoeInCrowd(from, who, speech, save.look));
+            bout.Begin(new FoeInCrowd(from, who, speech, save.look, false, save.belongings.InHand == null));
             ambush.Sparring(who.who);
         }
 

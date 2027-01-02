@@ -47,7 +47,8 @@ namespace Nostravector
         /// <summary>What they say when it is over, by whether they won. Null for what everybody says.</summary>
         public Func<bool?, string> after;
 
-        public FoeInCrowd(ResidentCrowd crowd, ResidentAgent who, Speech speech, WandererLook player, bool grim = false)
+        /// <param name="bare">Among friends, nobody draws a blade on somebody who has none.</param>
+        public FoeInCrowd(ResidentCrowd crowd, ResidentAgent who, Speech speech, WandererLook player, bool grim = false, bool bare = false)
         {
             this.grim = grim;
             this.crowd = crowd; this.who = who; this.speech = speech;
@@ -55,7 +56,8 @@ namespace Nostravector
             mind = new Personality(this.player);
             name = Speech.Name(who.who.look.callsign);
             level = who.who is Stranger { rank: > 0 } soldier ? soldier.rank : who.who is Stranger ? 1 + (int)(Residents.Hash(who.who.id + "|rank") * 45f) : who.level;
-            weapon = Lent(Arms.For(who.who, who.mind, who.level), Residents.Hash(who.who.id + "|lent"));
+            weapon = bare ? null : Lent(Arms.For(who.who, who.mind, who.level), Residents.Hash(who.who.id + "|lent"));
+            who.actor.style = Style.Of(who.who, who.mind);
             // It has claws, and they are worth a good sword
             if (Reborn.Of(who.who.look) == Hatchery.Id) { weapon = string.IsNullOrEmpty(who.who.held) ? null : who.who.held; fists = Reborn.Claws; }
             if (who.who is Stranger { risen: Risen made }) might = 1f + 0.05f * Mathf.Min(made.kills, 10);
@@ -98,10 +100,12 @@ namespace Nostravector
             might = Levels.Might(friend.Gained);
             wit = 0.06f;
             var grip = friend.Weapon != null ? Arms.Of(friend.Weapon).grip : Grip.Sword;
-            weapon = Arms.Id(grip, Arms.Of(against).matter ?? Array.Find(Items.Blades, m => m.id == "metal"));
+            Body.style = Style.Of(friend.file.id);
+            // With their fists, if that is how it is going to be
+            weapon = against == null ? null : Arms.Id(grip, Arms.Of(against).matter ?? Array.Find(Items.Blades, m => m.id == "metal"));
             friend.sparring = true;
             Body.kneel = 0f;
-            Body.Wield(friend.Weapon ?? weapon);
+            Body.Wield(against == null ? null : friend.Weapon ?? weapon);
         }
 
         public override PrologueActor Body => friend.who.actor;
@@ -123,6 +127,7 @@ namespace Nostravector
         {
             friend.sparring = false;
             Body.Calm();
+            Body.style = Style.Plain;
             Body.kneel = Body.cheer = 0f;
             Body.Wield(null);
         }

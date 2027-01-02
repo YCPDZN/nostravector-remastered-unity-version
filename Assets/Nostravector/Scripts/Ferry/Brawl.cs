@@ -91,6 +91,7 @@ namespace Nostravector
                 f.body.leftArm.much = f.body.rightArm.much = 0f;
                 f.body.swimming = f.body.airborne = false;
             }
+            orion.style = Style.Get("boxing");
             daniel.haste = 0.86f;
             orion.haste = 1.12f;
             this.orion.yaw = Angle(this.daniel.at - this.orion.at);
@@ -233,9 +234,10 @@ namespace Nostravector
                     {
                         f.done = true;
                         int blow = f.body.Combo;
+                        float hard = f.body.Technique?.hard ?? 0f;
                         // His fists carry him a little further in.
                         Shove(f, Way(f.yaw) * 0.14f);
-                        if (Reaches(f, 1.52f)) Land(f, o, f.mine ? new[] { 6f, 8f, 12f }[blow] : new[] { 5f, 7f, 14f }[blow], blow == 2, false);
+                        if (Reaches(f, 1.52f)) Land(f, o, f.mine ? 5.8f * (f.body.Technique?.force ?? 1f) + (blow == 2 ? 4f : 0f) : new[] { 5f, 7f, 14f }[blow], blow == 2 || f.mine && hard > 0.21f, false);
                     }
                     if (!f.body.Attacking) { f.state = State.Idle; f.chaining = 0.45f; }
                     break;

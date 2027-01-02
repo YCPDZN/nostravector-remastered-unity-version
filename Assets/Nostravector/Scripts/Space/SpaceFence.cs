@@ -128,7 +128,7 @@ namespace Nostravector
                 string had = save.belongings.InHand;
                 save.belongings.HoldNext(keys.swap);
                 string has = save.belongings.InHand;
-                folk.Gain(has == had ? has == null ? "There is nothing in your bag to hold" : $"Only the {Items.Called(has)} to hold" : has == null ? "Empty hands" : $"In your hand: {Items.Called(has)}", has != had);
+                folk.Gain(has == had ? has == null ? "There is nothing in your bag to hold" : $"Only the {Items.Called(has)} to hold" : has == null ? $"Empty hands  \u00b7  {Style.Get(save.belongings.style).name}" : $"In your hand: {Items.Called(has)}", has != had);
             }
             // Nobody talks to people past a blade
             walker.Wield(talkingTo != null || attends || Calls || quarrel != null || lesson != null ? null : camping != null ? camping.InHand : save.belongings.InHand);
@@ -138,7 +138,11 @@ namespace Nostravector
             walker.holding = keys.fire && able;
             walker.poised = fights && !bout.Over;
             walker.guarding = keys.guard && ground && able;
-            wished = keys.fired ? 0.30f : wished - dt;
+            walker.style = Style.Get(save.belongings.style);
+            if (keys.style && talkingTo == null && !attends) camping?.Learn();
+            keys.kick &= walker.Grip == Grip.None && walker.style != Style.Plain && !swims && !airborne;
+            if (keys.fired || keys.kick) kicks_ = keys.kick && !keys.fired;
+            wished = keys.fired || keys.kick ? 0.30f : wished - dt;
             if (able && (Lobs_(keys) || Folds_(keys))) wished = 0f;
             // For ore the pickaxe comes out by itself
             if (wished > 0f && !fights && !swims && !walker.Attacking) camping?.Ready();
@@ -175,7 +179,7 @@ namespace Nostravector
             if (wished > 0f && !swims)
             {
                 if (fights && bout.TryFlash()) wished = 0f;
-                else if (able && Trigger_(keys.sprint, to)) { wished = 0f; if (fights) bout.Spend(Bout.Cost(walker.Grip) * (walker.Drill == Drill.Charge ? 1.6f : 1f)); if (walker.Grip == Grip.Rifle) Lines_up(); else Sound(swing, 0.5f, Random.Range(0.9f, 1.15f)); }
+                else if (able && Trigger_(keys.sprint, to)) { wished = 0f; if (fights) bout.Spend(Bout.Cost(walker) * (walker.Drill == Drill.Charge ? 1.6f : 1f)); if (walker.Grip == Grip.Rifle) Lines_up(); else Sound(swing, 0.5f, Random.Range(0.9f, 1.15f)); }
             }
 
             // A rifle looks where it is going to shoot

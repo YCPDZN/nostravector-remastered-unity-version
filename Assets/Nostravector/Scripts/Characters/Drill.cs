@@ -46,11 +46,11 @@ namespace Nostravector
         public bool Leaping => attack >= 0 && drill == Drill.Leap && attackTime > Off && attackTime < Down_;
 
         /// <summary>Metres past the reach of an arm, degrees to either side, and what one hit is worth in plain ones.</summary>
-        public float Reaches => Drill switch { Drill.Butt => 0.5f, Drill.Leap => Stamps - 1.9f, Drill.Charge => 0.2f, _ => Arms.Reach(grip) };
+        public float Reaches => Technique is Technique t ? t.reach : Drill switch { Drill.Butt => 0.5f, Drill.Leap => Stamps - 1.9f, Drill.Charge => 0.2f, _ => Arms.Reach(grip) };
         public float Sweeps => Drill switch { Drill.Butt => 62f, Drill.Leap => 180f, Drill.Charge => 75f, _ => Arms.Sweep(grip) };
-        public float Force => Drill switch { Drill.Burst or Drill.Hold => 0.62f, Drill.Butt => 1.25f, Drill.Leap => 2.1f + 0.5f * Charged, Drill.Charge => 0.75f, _ => (1f + 1.15f * Charged) * (Combo == 2 ? 1.35f : 1f) };
+        public float Force => Technique is Technique t ? t.force * (1f + 0.4f * Charged) : Drill switch { Drill.Burst or Drill.Hold => 0.62f, Drill.Butt => 1.25f, Drill.Leap => 2.1f + 0.5f * Charged, Drill.Charge => 0.75f, _ => (1f + 1.15f * Charged) * (Combo == 2 ? 1.35f : 1f) };
         /// <summary>How hard it looks and feels, 0 to 1.</summary>
-        public float Hardness => Drill switch { Drill.Burst or Drill.Hold => 0.2f, Drill.Butt => 0.6f, Drill.Leap => 1f, Drill.Charge => 0.7f, _ => Mathf.Clamp01(Charged + (Combo == 2 ? 0.45f : 0f)) };
+        public float Hardness => Technique is Technique t ? Mathf.Clamp01(t.hard + 0.3f * Charged) : Drill switch { Drill.Burst or Drill.Hold => 0.2f, Drill.Butt => 0.6f, Drill.Leap => 1f, Drill.Charge => 0.7f, _ => Mathf.Clamp01(Charged + (Combo == 2 ? 0.45f : 0f)) };
         /// <summary>It is the round that hits, and not what they throw their weight behind.</summary>
         public bool Shoots => grip == Grip.Rifle && Drill is Drill.None or Drill.Burst or Drill.Hold;
 
@@ -62,9 +62,9 @@ namespace Nostravector
         static float[] Beats_(Drill d) => d switch { Drill.Burst => Four_, Drill.Hold => Six_, Drill.Leap => Down1_, Drill.Charge => Ram_, Drill.Lob => Never_, _ => Once_ };
         static float Ends_(Drill d) => d == Drill.Leap ? Down_ : Stops_;
         /// <summary>Seconds.</summary>
-        float Length_ => drill switch { Drill.Burst => 0.95f, Drill.Butt => 0.56f, Drill.Lob => 0.72f, Drill.Leap => 1.05f, Drill.Charge => 0.95f, Drill.Hold => 2.5f, _ => Lasts(grip, attack) };
+        float Length_ => drill switch { Drill.Burst => 0.95f, Drill.Butt => 0.56f, Drill.Lob => 0.72f, Drill.Leap => 1.05f, Drill.Charge => 0.95f, Drill.Hold => 2.5f, _ => !Bare ? Lasts(grip, attack) : flash ? 0.44f : technique.length };
         /// <summary>From when on the next one may follow.</summary>
-        float Free_ => drill switch { Drill.None => 0.56f, Drill.Butt => 0.62f, Drill.Leap => 0.76f, Drill.Lob => 0.70f, Drill.Hold => 0.92f, _ => 0.82f };
+        float Free_ => drill switch { Drill.None => !Bare ? 0.56f : technique.grabs ? 0.84f : heavy_ || technique.turns != 0f ? 0.72f : 0.50f, Drill.Butt => 0.62f, Drill.Leap => 0.76f, Drill.Lob => 0.70f, Drill.Hold => 0.92f, _ => 0.82f };
         /// <summary>Out of a leap or a charge nobody rolls away.</summary>
         bool Bound_ => attack >= 0 && drill is Drill.Leap or Drill.Charge && attackTime < Ends_(drill);
 
